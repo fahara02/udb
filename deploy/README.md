@@ -254,9 +254,13 @@ UDB_MTLS_CLIENT_CA_PATH=/run/udb-tls/client-ca.pem
 ```
 
 Production mode also turns on `UDB_PG_TLS_REQUIRED`. Either enable TLS on
-Postgres and use `sslmode=require` (or stricter) in `UDB_PG_DSN`, or set
+Postgres and use `sslmode=verify-full` (or `verify-ca`) with `sslrootcert=` in
+`UDB_PG_DSN` (`sslmode=require` checks no certificate and is refused), or set
 `UDB_PG_TLS_REQUIRED=false` explicitly when Postgres is only on the private
-compose network. `udb env --profile enterprise` prints the full production
+compose network. The same holds for Redis (`rediss://` or
+`UDB_REDIS_TLS_REQUIRED=false`) and other outbound backends
+(`UDB_OUTBOUND_TLS_REQUIRED`). Production mode also needs broker certificates
+even behind a proxy, and the compose healthcheck must then probe with TLS. `udb env --profile enterprise` prints the full production
 template to compare against.
 
 In both postures:

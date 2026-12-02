@@ -1119,8 +1119,44 @@ pub trait SessionStore: Send + Sync {
 }
 
 /// API/service key persistence.
+#[derive(Debug)]
+pub enum ApiKeyMutationError {
+    Stale,
+    Unsupported,
+    Storage(String),
+}
+
+impl std::fmt::Display for ApiKeyMutationError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Stale => f.write_str("API key predecessor is no longer eligible"),
+            Self::Unsupported => f.write_str("scoped atomic API key mutation is unavailable"),
+            Self::Storage(message) => f.write_str(message),
+        }
+    }
+}
+
 #[async_trait]
 pub trait ApiKeyStore: Send + Sync {
+    /// The exact predecessor previously resolved under the verified caller.
+    /// Stores without a scoped atomic transition must not use put-then-revoke.
+    async fn rotate_scoped(
+        &self,
+        _previous: &ApiKeyRecord,
+        _new_record: ApiKeyRecord,
+        _now_unix: u64,
+    ) -> Result<(), ApiKeyMutationError> {
+        Err(ApiKeyMutationError::Unsupported)
+    }
+
+    async fn revoke_scoped(
+        &self,
+        _previous: &ApiKeyRecord,
+        _now_unix: u64,
+    ) -> Result<bool, ApiKeyMutationError> {
+        Err(ApiKeyMutationError::Unsupported)
+    }
+
     async fn put(&self, record: ApiKeyRecord) -> Result<(), String>;
     async fn get_by_prefix(&self, key_prefix: &str) -> Result<Option<ApiKeyRecord>, String>;
     async fn list_for_principal(
@@ -1174,20 +1210,16 @@ pub trait ApiKeyStore: Send + Sync {
     async fn touch_last_used(&self, _key_prefix: &str, _now_unix: u64) -> Result<(), String> {
         Ok(())
     }
-    /// Atomically replace the key identified by `old_key_prefix` with
-    /// `new_record` (#209). The default does put-then-revoke, which is NOT
-    /// atomic — a revoke failure after a successful put leaves both keys active
-    /// (split-brain). Persistent stores override this with a single transaction
-    /// so the insert + revoke commit or roll back together.
+    /// Legacy prefix entrypoint. Stores without atomic support fail closed.
+    /// Callers that resolved a predecessor must use rotate_scoped instead.
     async fn rotate(
         &self,
         old_key_prefix: &str,
         new_record: ApiKeyRecord,
         now_unix: u64,
     ) -> Result<(), String> {
-        self.put(new_record).await?;
-        self.revoke(old_key_prefix, now_unix).await?;
-        Ok(())
+        let _ = (old_key_prefix, new_record, now_unix);
+        Err(ApiKeyMutationError::Unsupported.to_string())
     }
 }
 
@@ -2679,23 +2711,70 @@ fn api_key_write_op(record: &ApiKeyRecord, status: ApiKeyStatus) -> Result<Logic
 }
 
 impl PostgresApiKeyStore {
-    /// The revoke `UPDATE`, parameterized so `rotate` can renumber the binds.
-    /// `prefix_param`/`now_param` are the 1-based positional placeholders the
-    /// caller will bind (`put`/`revoke` use `$1`/`$2`; `rotate` uses `$12`/`$13`).
-    fn revoke_sql(&self, prefix_param: u8, now_param: u8) -> String {
+    /// Both mutation paths lock the same immutable predecessor. Expiry is
+    /// evaluated AFTER the row lock, using DB wall time rather than tx-start
+    /// time. Standalone revocation intentionally remains valid after expiry.
+    async fn revoke_predecessor_on(
+        &self,
+        conn: &mut sqlx::PgConnection,
+        previous: &ApiKeyRecord,
+        now_unix: u64,
+        rotating: bool,
+    ) -> Result<(), ApiKeyMutationError> {
         let rel = self.relation();
         let m = &self.model;
-        let status_col = m.q("status");
-        let deleted_at = m.q("deleted_at");
+        let key_id = m.q("key_id");
+        let prefix = m.q("key_prefix");
+        let hash = m.q("key_hash");
+        let owner = m.q("owner_id");
+        let tenant = m.q("tenant_id");
+        let project = m.q("project_id");
+        let status = m.q("status");
+        let deleted = m.q("deleted_at");
         let deleted_by = m.q("deleted_by");
         let revoked_by = m.q("revoked_by");
-        let revoke_reason = m.q("revoke_reason");
-        let owner_id = m.q("owner_id");
-        let key_prefix_col = m.q("key_prefix");
-        format!(
-            "UPDATE {rel} SET {status_col} = 'REVOKED', {deleted_at} = to_timestamp(${now_param}::DOUBLE PRECISION), {deleted_by} = {owner_id}, {revoked_by} = {owner_id}, {revoke_reason} = 'revoked' \
-             WHERE {key_prefix_col} = ${prefix_param} AND {deleted_at} IS NULL"
-        )
+        let reason = m.q("revoke_reason");
+        let expires = m.q("expires_at");
+        let selected: Option<String> = sqlx::query_scalar(&format!(
+            "SELECT {key_id}::text FROM {rel} WHERE {prefix} = $1 AND {hash} = $2 AND {owner} = $3 AND {tenant} = $4 AND COALESCE({project}, '') = $5 FOR UPDATE"
+        ))
+        .bind(&previous.key_prefix)
+        .bind(&previous.key_hash)
+        .bind(&previous.principal_id)
+        .bind(&previous.tenant_id)
+        .bind(&previous.project_id)
+        .fetch_optional(&mut *conn)
+        .await
+        .map_err(|err| ApiKeyMutationError::Storage(format!("lock API key predecessor failed: {err}")))?;
+        let selected = selected.ok_or(ApiKeyMutationError::Stale)?;
+        let expiry = if rotating {
+            format!(" AND ({expires} IS NULL OR {expires} > clock_timestamp())")
+        } else {
+            String::new()
+        };
+        let eligible_status = if rotating {
+            format!("{status} = 'ACTIVE'")
+        } else {
+            format!("{status} IN ('ACTIVE', 'EXPIRED')")
+        };
+        let result = sqlx::query(&format!(
+            "UPDATE {rel} SET {status} = 'REVOKED', {deleted} = to_timestamp($7::DOUBLE PRECISION), {deleted_by} = {owner}, {revoked_by} = {owner}, {reason} = 'revoked' WHERE {key_id}::text = $1 AND {hash} = $2 AND {prefix} = $3 AND {owner} = $4 AND {tenant} = $5 AND COALESCE({project}, '') = $6 AND COALESCE(EXTRACT(EPOCH FROM {expires})::BIGINT, 0) = $8 AND {eligible_status} AND {deleted} IS NULL{expiry}"
+        ))
+        .bind(selected)
+        .bind(&previous.key_hash)
+        .bind(&previous.key_prefix)
+        .bind(&previous.principal_id)
+        .bind(&previous.tenant_id)
+        .bind(&previous.project_id)
+        .bind(now_unix as i64)
+        .bind(previous.expires_at_unix as i64)
+        .execute(&mut *conn)
+        .await
+        .map_err(|err| ApiKeyMutationError::Storage(format!("transition API key predecessor failed: {err}")))?;
+        if result.rows_affected() != 1 {
+            return Err(ApiKeyMutationError::Stale);
+        }
+        Ok(())
     }
 
     pub fn new(pool: PgPool, schema: impl Into<String>) -> Self {
@@ -2705,6 +2784,7 @@ impl PostgresApiKeyStore {
             model: native_model(
                 "udb.core.apikey.entity.v1.ApiKey",
                 &[
+                    "key_id",
                     "key_prefix",
                     "key_hash",
                     "name",
@@ -2736,6 +2816,66 @@ impl PostgresApiKeyStore {
 
 #[async_trait]
 impl ApiKeyStore for PostgresApiKeyStore {
+    async fn rotate_scoped(
+        &self,
+        previous: &ApiKeyRecord,
+        new_record: ApiKeyRecord,
+        now_unix: u64,
+    ) -> Result<(), ApiKeyMutationError> {
+        if previous.key_hash.is_empty()
+            || previous.principal_id != new_record.principal_id
+            || previous.tenant_id != new_record.tenant_id
+            || previous.project_id != new_record.project_id
+            || previous.expires_at_unix != new_record.expires_at_unix
+            || previous.key_hash == new_record.key_hash
+            || previous.key_prefix == new_record.key_prefix
+            || new_record.revoked_at_unix != 0
+        {
+            return Err(ApiKeyMutationError::Stale);
+        }
+        let storage =
+            |err| ApiKeyMutationError::Storage(format!("rotate API key transaction failed: {err}"));
+        let mut tx = self.pool.begin().await.map_err(storage)?;
+        if let Err(err) = self
+            .revoke_predecessor_on(&mut tx, previous, now_unix, true)
+            .await
+        {
+            tx.rollback().await.map_err(storage)?;
+            return Err(err);
+        }
+        let mut insert = api_key_write_op(&new_record, ApiKeyStatus::Active)
+            .map_err(ApiKeyMutationError::Storage)?;
+        insert.conflict = ConflictStrategy::Error;
+        let inserted = execute_typed_write_on(&mut *tx, insert)
+            .await
+            .map_err(ApiKeyMutationError::Storage)?;
+        if inserted != 1 {
+            tx.rollback().await.map_err(storage)?;
+            return Err(ApiKeyMutationError::Stale);
+        }
+        tx.commit().await.map_err(storage)?;
+        Ok(())
+    }
+
+    async fn revoke_scoped(
+        &self,
+        previous: &ApiKeyRecord,
+        now_unix: u64,
+    ) -> Result<bool, ApiKeyMutationError> {
+        let storage =
+            |err| ApiKeyMutationError::Storage(format!("revoke API key transaction failed: {err}"));
+        let mut tx = self.pool.begin().await.map_err(storage)?;
+        if let Err(err) = self
+            .revoke_predecessor_on(&mut tx, previous, now_unix, false)
+            .await
+        {
+            tx.rollback().await.map_err(storage)?;
+            return Err(err);
+        }
+        tx.commit().await.map_err(storage)?;
+        Ok(true)
+    }
+
     async fn put(&self, record: ApiKeyRecord) -> Result<(), String> {
         let status = if record.revoked_at_unix > 0 {
             ApiKeyStatus::Revoked
@@ -2752,31 +2892,13 @@ impl ApiKeyStore for PostgresApiKeyStore {
         new_record: ApiKeyRecord,
         now_unix: u64,
     ) -> Result<(), String> {
-        // #209: insert-new + revoke-old in ONE transaction so a revoke failure
-        // after a successful insert can't leave both keys active (split-brain).
-        let status = if new_record.revoked_at_unix > 0 {
-            ApiKeyStatus::Revoked
-        } else {
-            ApiKeyStatus::Active
-        };
-        let mut tx = self
-            .pool
-            .begin()
+        let previous = self
+            .get_by_prefix(old_key_prefix)
+            .await?
+            .ok_or_else(|| ApiKeyMutationError::Stale.to_string())?;
+        self.rotate_scoped(&previous, new_record, now_unix)
             .await
-            .map_err(|err| format!("rotate api key begin failed: {err}"))?;
-        execute_typed_write_on(&mut *tx, api_key_write_op(&new_record, status)?)
-            .await
-            .map_err(|err| format!("rotate api key insert failed: {err}"))?;
-        sqlx::query(&self.revoke_sql(1, 2))
-            .bind(old_key_prefix)
-            .bind(now_unix as i64)
-            .execute(&mut *tx)
-            .await
-            .map_err(|err| format!("rotate api key revoke failed: {err}"))?;
-        tx.commit()
-            .await
-            .map_err(|err| format!("rotate api key commit failed: {err}"))?;
-        Ok(())
+            .map_err(|err| err.to_string())
     }
 
     async fn get_by_prefix(&self, key_prefix: &str) -> Result<Option<ApiKeyRecord>, String> {
@@ -3041,13 +3163,14 @@ impl ApiKeyStore for PostgresApiKeyStore {
     }
 
     async fn revoke(&self, key_prefix: &str, now_unix: u64) -> Result<bool, String> {
-        let result = sqlx::query(&self.revoke_sql(1, 2))
-            .bind(key_prefix)
-            .bind(now_unix as i64)
-            .execute(&self.pool)
-            .await
-            .map_err(|err| format!("revoke api key failed: {err}"))?;
-        Ok(result.rows_affected() > 0)
+        let Some(previous) = self.get_by_prefix(key_prefix).await? else {
+            return Ok(false);
+        };
+        match self.revoke_scoped(&previous, now_unix).await {
+            Ok(value) => Ok(value),
+            Err(ApiKeyMutationError::Stale) => Ok(false),
+            Err(err) => Err(err.to_string()),
+        }
     }
 
     async fn touch_last_used(&self, key_prefix: &str, now_unix: u64) -> Result<(), String> {
@@ -4122,7 +4245,19 @@ pub async fn rotate_api_key(
     now_unix: u64,
     template: ApiKeyRecord,
 ) -> Result<ApiKeyRecord, String> {
-    let mut new_rec = template;
+    let previous = store
+        .get_by_prefix(old_key_prefix)
+        .await?
+        .ok_or_else(|| ApiKeyMutationError::Stale.to_string())?;
+    if template.principal_id != previous.principal_id
+        || template.tenant_id != previous.tenant_id
+        || template.project_id != previous.project_id
+        || template.scopes != previous.scopes
+        || template.expires_at_unix != previous.expires_at_unix
+    {
+        return Err(ApiKeyMutationError::Stale.to_string());
+    }
+    let mut new_rec = previous.clone();
     new_rec.key_prefix = api_key_prefix(new_raw_key);
     new_rec.key_hash = hash_secret(new_raw_key, hash_key);
     new_rec.created_at_unix = now_unix;
@@ -4131,8 +4266,9 @@ pub async fn rotate_api_key(
     // store) so a revoke failure can't leave both keys active. Avoids the prior
     // `put(clone())` + separate `revoke()` split-brain window.
     store
-        .rotate(old_key_prefix, new_rec.clone(), now_unix)
-        .await?;
+        .rotate_scoped(&previous, new_rec.clone(), now_unix)
+        .await
+        .map_err(|err| err.to_string())?;
     Ok(new_rec)
 }
 

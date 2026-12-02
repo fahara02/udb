@@ -1655,7 +1655,23 @@ impl AuthnServiceImpl {
         )?;
         let old_status = account_status_to_proto(rec.status);
         rec.status = account_status_from_proto(req.new_status);
-        rec.updated_at_unix = now_unix();
+        let now = now_unix();
+        rec.updated_at_unix = now;
+        // Back to ACTIVE is also the admin unlock: clear the failed-sign-in lock,
+        // which a status change would otherwise leave in force for 15 minutes.
+        if req.new_status == authn_entity_pb::UserStatus::Active as i32 {
+            rec.failed_login_count = 0;
+            rec.locked_until_unix = 0;
+        }
+        // A blocked user keeps no live credential: a status that refuses sign-in
+        // also ends every session and refresh family, in the same transaction, so
+        // nothing minted before the change keeps working after it.
+        let ends_sessions = matches!(
+            authn_entity_pb::UserStatus::try_from(req.new_status),
+            Ok(authn_entity_pb::UserStatus::Suspended
+                | authn_entity_pb::UserStatus::Locked
+                | authn_entity_pb::UserStatus::Deactivated)
+        );
         let event = AuthEvent::new(
             topics::USER_STATUS_CHANGED,
             rec.user_id.clone(),
@@ -1695,6 +1711,19 @@ impl AuthnServiceImpl {
             .put_user_in_tx(&mut *tx, rec.clone())
             .await
             .map_err(|err| authn_core_internal_status("change_user_status_store", err))?;
+        if ends_sessions {
+            self.sessions
+                .revoke_all_for_principal_in_tx(&mut *tx, &rec.user_id, now)
+                .await
+                .map_err(|err| {
+                    authn_core_internal_status(
+                        "change_user_status_revoke_sessions",
+                        err.to_string(),
+                    )
+                })?;
+            self.revoke_all_user_families_on(&mut *tx, &rec.user_id, "user_status_changed")
+                .await?;
+        }
         self.emit_event_in_tx(&mut *tx, event).await?;
         tx.commit().await.map_err(|err| {
             authn_core_internal_status(

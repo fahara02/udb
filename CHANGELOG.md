@@ -7,6 +7,81 @@ release line was tagged.
 
 ## [Unreleased]
 
+## [0.6.23] - 2026-12-03
+
+### Breaking for callers
+
+- **Logout and RevokeSession end only the caller's own sessions** unless the
+  caller holds an admin scope (`udb:admin`, `udb:auth:admin`) or is a service
+  account. Before, any holder of `udb:authn:logout` or
+  `udb:authn:revoke-session` could end another user's sessions by naming that
+  user's principal or a session ID. A person who names another principal, or a
+  session another principal owns, now gets `PermissionDenied` (reason
+  `session_owner`).
+
+### Added
+
+- **A leading-wildcard `$like` / `$ilike` runs on a column with a live trigram
+  index.** On PostgreSQL, a search such as `{"patient_name": {"$ilike":
+  "%Rahman%"}}` was always refused as a full-table scan. It is now served when
+  the manifest declares a plain single-column GIN `gin_trgm_ops` index on that
+  column (a `trigram_index` column or an explicit index) and the live database
+  proves that index exists, is valid and is ready. The proof is cached for 30
+  seconds. The pattern must hold a run of at least three letters or digits for
+  the index to use; `%Ra%` stays refused. Every OR branch must qualify, a
+  negated leading wildcard stays refused, and every other planner rule
+  (tenant and project predicates, scopes) still applies. Without a proven
+  index the refusal is unchanged.
+- **`udb auth user disable|enable|deactivate --user <uuid> [--reason <r>]`**
+  drives `ChangeUserStatus`. `disable` sets SUSPENDED and `deactivate` sets
+  DEACTIVATED; `enable` sets ACTIVE. The user row, roles and audit history are
+  kept, and no email is sent.
+
+### Fixed
+
+- **A signed-in user can always sign out.** Logout needed
+  `udb:authn:logout`, which a person's token carries only when a role grants
+  it, so every ordinary user's own sign-out was refused with
+  `UDB_SCOPE_MISSING`. A person's bearer may now call Logout without that
+  scope; the handler confines it to the caller's own sessions.
+- **Suspending, locking or deactivating a user ends their sessions.**
+  `ChangeUserStatus` to SUSPENDED, LOCKED or DEACTIVATED now revokes every
+  session and refresh-token family of the user in the same transaction as the
+  status change. A change back to ACTIVE also clears the failed-sign-in lock.
+  `Authenticate` with a server-side `session_id` and `RefreshSession` for a
+  person's session now refuse a user who is not ACTIVE or
+  PENDING_VERIFICATION, as password sign-in already did.
+- **`--proto <dir>` is honoured by `udb plan`, `udb drift`, `udb
+  manifest-export` and every other command that reads a proto root.** Only
+  `udb up` read it; the rest silently used `./proto`. An explicit `--proto`
+  wins over a positional root.
+- **API-key rotation and revocation are compare-and-swap.** Two concurrent
+  rotations of one key could each commit a successor, leaving two active keys.
+  Rotate and revoke now lock the exact predecessor row the caller resolved and
+  transition it only if it is unchanged; the loser gets `FailedPrecondition`
+  ("API key predecessor is no longer eligible"). An expired key can no longer
+  be rotated (it can still be revoked). A store without an atomic transition
+  refuses instead of doing put-then-revoke.
+- **An escaped leading wildcard in `$like` / `$ilike` is a literal prefix on
+  PostgreSQL.** `\%name%` and `\_name` were refused as leading-wildcard scans;
+  on PostgreSQL the escaped character is a literal, so the pattern is anchored
+  and now accepted. Both planner paths share one check, and a non-string
+  pattern is refused on both.
+- The `PurgeSubject` hint for user accounts named `AuthnService.DeleteUser`,
+  which does not exist. It now names `ChangeUserStatus` DEACTIVATED and, for
+  SCIM users, `ScimDeleteUser`.
+- `deploy/README.md` said `sslmode=require` satisfies the production
+  Postgres TLS rule; the outbound gate accepts only `verify-ca` or
+  `verify-full`.
+
+- **An API key can be named by its row UUID as well as its prefix.**
+  `GetApiKey`, `UpdateApiKey`, `RevokeApiKey` and `RotateApiKey` matched
+  `key_id` against the key prefix only (`udbk_…`, the `key_id` every read
+  returns). The UUID in the `key_id` column of `udb_authn.api_keys` was
+  answered `NotFound`, and the `udb auth api-key update` help asked for a
+  UUID. Both now resolve to the same key, and an unknown value is still
+  `NotFound`. Responses and events keep naming the key by its prefix.
+
 ## [0.6.22] - 2026-11-17
 
 ### Breaking for callers

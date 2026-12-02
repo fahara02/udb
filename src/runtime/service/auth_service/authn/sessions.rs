@@ -108,6 +108,76 @@ fn logout_family_scope(
     )
 }
 
+/// Who a served Logout/RevokeSession may act on. A person ends only their own
+/// sessions; an admin-scoped caller or a service account (whose grant carried
+/// the method scope through the gate) may end another principal's. Direct
+/// in-process callers (no claim context installed) keep their explicit target.
+enum SessionRevokeAuthority {
+    Any,
+    OwnOnly(String),
+}
+
+fn session_revoke_authority() -> Result<SessionRevokeAuthority, Status> {
+    use crate::runtime::service::method_security::{claim_context_present, current_claim_context};
+    if !claim_context_present() {
+        return Ok(SessionRevokeAuthority::Any);
+    }
+    let claim = current_claim_context();
+    if !claim.authenticated {
+        return Err(Status::unauthenticated(
+            "ending a session requires a signed-in caller",
+        ));
+    }
+    if claim.has_admin_scope() || claim.is_service_account_bearer() {
+        return Ok(SessionRevokeAuthority::Any);
+    }
+    let subject = claim.subject.trim();
+    if subject.is_empty() {
+        return Err(session_permission_denied(
+            "a caller without a subject can only end sessions with an admin scope",
+        ));
+    }
+    Ok(SessionRevokeAuthority::OwnOnly(subject.to_string()))
+}
+
+fn session_permission_denied(message: &'static str) -> Status {
+    session_policy_status_with_code(
+        tonic::Code::PermissionDenied,
+        "session_revoke",
+        "session_owner",
+        message,
+    )
+}
+
+impl SessionRevokeAuthority {
+    /// The principal whose sessions an all-sessions request ends. A person who
+    /// names no principal means themselves; naming another is refused.
+    fn principal_target(&self, requested: &str) -> Result<String, Status> {
+        let requested = requested.trim();
+        match self {
+            Self::Any => Ok(requested.to_string()),
+            Self::OwnOnly(own) if requested.is_empty() || requested == own => Ok(own.clone()),
+            Self::OwnOnly(_) => Err(session_permission_denied(
+                "a signed-in user can only end their own sessions",
+            )),
+        }
+    }
+
+    /// Refuse a single-session revoke of a session another principal owns.
+    fn check_session(&self, record: Option<&SessionRecord>) -> Result<(), Status> {
+        match (self, record) {
+            (Self::OwnOnly(own), Some(rec))
+                if rec.principal_id.trim() != own && rec.user_id.trim() != own =>
+            {
+                Err(session_permission_denied(
+                    "a signed-in user can only end their own sessions",
+                ))
+            }
+            _ => Ok(()),
+        }
+    }
+}
+
 fn validate_session_response(
     rec: Option<SessionRecord>,
     now_unix: u64,
@@ -411,6 +481,88 @@ mod tests {
                 "must be a non-empty principal id when all_sessions is true",
             )],
         );
+    }
+
+    #[tokio::test]
+    async fn a_person_ends_only_their_own_sessions() {
+        use crate::runtime::service::method_security::{
+            scope_claim_context_for_test, test_claim_context,
+        };
+        let person = || test_claim_context("user-a", "tenant-a", "project-a", &[], &[]);
+        let context = |principal: &str| crate::proto::udb::core::common::v1::RequestContext {
+            principal_id: principal.to_string(),
+            ..Default::default()
+        };
+
+        let err = scope_claim_context_for_test(
+            person(),
+            session_test_service().logout(Request::new(authn_pb::LogoutRequest {
+                all_sessions: true,
+                context: Some(context("user-b")),
+                ..Default::default()
+            })),
+        )
+        .await
+        .expect_err("a person must not end another user's sessions");
+        assert_eq!(err.code(), tonic::Code::PermissionDenied);
+
+        let err = scope_claim_context_for_test(
+            person(),
+            session_test_service().revoke_session(Request::new(authn_pb::RevokeSessionRequest {
+                all_for_principal: true,
+                principal_id: "user-b".to_string(),
+                ..Default::default()
+            })),
+        )
+        .await
+        .expect_err("a person must not revoke another user's sessions");
+        assert_eq!(err.code(), tonic::Code::PermissionDenied);
+
+        // Naming nobody, or naming yourself, targets your own sessions.
+        let own = scope_claim_context_for_test(person(), async {
+            let authority = session_revoke_authority()?;
+            Ok::<_, Status>((
+                authority.principal_target("")?,
+                authority.principal_target("user-a")?,
+            ))
+        })
+        .await
+        .expect("own sessions");
+        assert_eq!(own, ("user-a".to_string(), "user-a".to_string()));
+
+        // A single session owned by someone else is refused; your own passes.
+        let mut other = session_record();
+        other.principal_id = "user-b".to_string();
+        other.user_id = "user-b".to_string();
+        let mut mine = session_record();
+        mine.principal_id = "user-a".to_string();
+        mine.user_id = "user-a".to_string();
+        let authority = SessionRevokeAuthority::OwnOnly("user-a".to_string());
+        assert_eq!(
+            authority.check_session(Some(&other)).unwrap_err().code(),
+            tonic::Code::PermissionDenied
+        );
+        assert!(authority.check_session(Some(&mine)).is_ok());
+        assert!(authority.check_session(None).is_ok());
+
+        // An admin scope or a service account may act on another principal.
+        for claim in [
+            test_claim_context("admin", "tenant-a", "project-a", &["udb:auth:admin"], &[]),
+            {
+                let mut service = test_claim_context("svc", "tenant-a", "project-a", &[], &[]);
+                service.service_identity = "svc:medview".to_string();
+                service.credential_type =
+                    crate::proto::udb::core::common::v1::CredentialType::ServiceAccount as i32;
+                service
+            },
+        ] {
+            let target = scope_claim_context_for_test(claim, async {
+                session_revoke_authority()?.principal_target("user-b")
+            })
+            .await
+            .expect("privileged callers may target another principal");
+            assert_eq!(target, "user-b");
+        }
     }
 
     #[tokio::test]
@@ -816,6 +968,24 @@ impl AuthnServiceImpl {
                         &rec.scopes,
                     )
                     .await?;
+                } else if self
+                    .load_subject_user(&rec.user_id)
+                    .await?
+                    .is_some_and(|user| {
+                        user.status != authn::AccountStatus::Active
+                            && user.status != authn::AccountStatus::PendingVerification
+                    })
+                {
+                    // A person's session never outlives a suspension: end it
+                    // instead of extending it.
+                    let hash = authn::hash_secret(&req.session_id, &self.hash_key());
+                    self.sessions
+                        .revoke(&hash, now)
+                        .await
+                        .map_err(|err| session_internal_status("refresh_session_revoke", err))?;
+                    return Err(Status::unauthenticated(
+                        "session is not active (revoked, expired, or unknown)",
+                    ));
                 }
                 // Phase L2: emit a session-refresh event (no raw token material —
                 // a public handle derived from the session-id hash is used).
@@ -861,13 +1031,15 @@ impl AuthnServiceImpl {
         let req = request.into_inner();
         let now = now_unix();
         let (tenant_id, project_id) = logout_family_scope(req.context.as_ref())?;
+        let authority = session_revoke_authority()?;
         if req.all_for_principal && !req.principal_id.trim().is_empty() {
+            let principal_id = authority.principal_target(&req.principal_id)?;
             let propagation_started = std::time::Instant::now();
-            self.revoke_families_for_principal(&req.principal_id, &tenant_id, &project_id)
+            self.revoke_families_for_principal(&principal_id, &tenant_id, &project_id)
                 .await?;
             let n = self
                 .sessions
-                .revoke_all_for_principal(&req.principal_id, now)
+                .revoke_all_for_principal(&principal_id, now)
                 .await
                 .map_err(|err| session_internal_status("revoke_sessions_for_principal", err))?;
             self.metrics.observe_revocation_propagation_seconds(
@@ -882,6 +1054,14 @@ impl AuthnServiceImpl {
         }
         let hash = authn::hash_secret(&req.session_id, &self.hash_key());
         let public_session_id = public_session_handle_from_hash(&hash);
+        if let SessionRevokeAuthority::OwnOnly(_) = authority {
+            let record = self
+                .sessions
+                .get(&hash)
+                .await
+                .map_err(|err| session_internal_status("revoke_session_owner", err))?;
+            authority.check_session(record.as_ref())?;
+        }
         let ok = self
             .sessions
             .revoke(&hash, now)
@@ -1091,13 +1271,15 @@ impl AuthnServiceImpl {
         let req = request.into_inner();
         let now = now_unix();
         let (tenant_id, project_id) = logout_family_scope(req.context.as_ref())?;
+        let authority = session_revoke_authority()?;
         let count = if req.all_sessions {
             let propagation_started = std::time::Instant::now();
-            let principal_id = req
-                .context
-                .as_ref()
-                .map(|ctx| ctx.principal_id.clone())
-                .unwrap_or_default();
+            let principal_id = authority.principal_target(
+                &req.context
+                    .as_ref()
+                    .map(|ctx| ctx.principal_id.clone())
+                    .unwrap_or_default(),
+            )?;
             if principal_id.trim().is_empty() {
                 return Err(session_invalid_fields(
                     "context.principal_id is required for all_sessions logout",
@@ -1124,6 +1306,14 @@ impl AuthnServiceImpl {
                 })?
         } else {
             let hash = authn::hash_secret(&req.session_id, &self.hash_key());
+            if let SessionRevokeAuthority::OwnOnly(_) = authority {
+                let record = self
+                    .sessions
+                    .get(&hash)
+                    .await
+                    .map_err(|err| session_internal_status("logout_session_owner", err))?;
+                authority.check_session(record.as_ref())?;
+            }
             let revoked = self
                 .sessions
                 .revoke(&hash, now)

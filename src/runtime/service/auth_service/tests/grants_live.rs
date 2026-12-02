@@ -1347,6 +1347,65 @@ async fn live_postgres_grant_widening_keeps_keys_and_key_update_adds_the_scope()
     assert!(validate("udb:authn:get-user").await);
     assert!(validate("udb:read").await);
 
+    // The row's UUID (the key_id column an operator reads from the table) names
+    // the same key as the prefix the API returns: update resolves either.
+    let api_keys = crate::runtime::native_catalog::native_model(
+        "udb.core.apikey.entity.v1.ApiKey",
+        &["key_id", "key_prefix"],
+    );
+    let row_uuid: String = sqlx::query_scalar(&format!(
+        "SELECT {id}::text FROM {rel} WHERE {prefix} = $1",
+        id = api_keys.q("key_id"),
+        rel = api_keys.relation,
+        prefix = api_keys.q("key_prefix"),
+    ))
+    .bind(&key_id)
+    .fetch_one(&pool)
+    .await
+    .expect("read the key row's UUID");
+    assert_ne!(row_uuid, key_id, "the row UUID is not the API key_id");
+    let by_uuid = scope_claim_context_for_test(
+        claim(),
+        apikey.update_api_key(Request::new(apikey_pb::UpdateApiKeyRequest {
+            key_id: row_uuid.clone(),
+            scopes: vec![
+                "udb:read".to_string(),
+                "udb:write".to_string(),
+                "udb:authn:get-user".to_string(),
+            ],
+            update_mask: Some(prost_types::FieldMask {
+                paths: vec!["scopes".to_string()],
+            }),
+            ..Default::default()
+        })),
+    )
+    .await
+    .expect("update the key by its row UUID")
+    .into_inner()
+    .key
+    .expect("updated key");
+    assert_eq!(
+        by_uuid.key_id, key_id,
+        "the response names the key by its prefix"
+    );
+    assert!(by_uuid.scopes_json.contains("udb:write"));
+    assert!(validate("udb:write").await);
+    // A UUID that names no key stays NotFound.
+    let missing = scope_claim_context_for_test(
+        claim(),
+        apikey.update_api_key(Request::new(apikey_pb::UpdateApiKeyRequest {
+            key_id: uuid::Uuid::new_v4().to_string(),
+            scopes: vec!["udb:read".to_string()],
+            update_mask: Some(prost_types::FieldMask {
+                paths: vec!["scopes".to_string()],
+            }),
+            ..Default::default()
+        })),
+    )
+    .await
+    .expect_err("an unknown UUID is not found");
+    assert_eq!(missing.code(), tonic::Code::NotFound);
+
     // A scope the grant does not hold is refused, not silently dropped.
     let refused = scope_claim_context_for_test(
         claim(),

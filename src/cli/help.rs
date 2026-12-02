@@ -469,6 +469,20 @@ const COMMANDS: &[CmdHelp] = &[
   --scope <s>`. `udb identity apply` does all of this from a declaration file.",
     },
     CmdHelp {
+        name: "auth user",
+        group: "Auth & policy",
+        summary: "Disable, re-enable or deactivate a user without deleting it.",
+        usage: "udb auth user <disable|enable|deactivate> --user <uuid> [--reason <r>]",
+        details: "\
+  Needs UDB_AUTH_TARGET (or UDB_GRPC_TARGET) and UDB_AUTH_TOKEN with
+  udb:authn:change-user-status (or an admin scope) in the user's tenant.
+  disable:    status SUSPENDED. Sign-in is refused on every path and every session
+              and refresh token of the user ends in the same transaction.
+  deactivate: status DEACTIVATED, with the same effect, for a permanent removal.
+  enable:     status ACTIVE. Also clears the failed-sign-in lock.
+  The user row, its roles and its audit history are kept, and no email is sent.",
+    },
+    CmdHelp {
         name: "auth login",
         group: "Auth & policy",
         summary: "Sign in through AuthnService.Login and save (or print) the access token.",
@@ -509,8 +523,10 @@ const COMMANDS: &[CmdHelp] = &[
         name: "auth api-key update",
         group: "Auth & policy",
         summary: "Review a key's scopes against its account's current grant, keeping the secret.",
-        usage: "udb auth api-key update --key-id <uuid> --scope <s> [--scope <s>…]",
-        details: "  Needs UDB_AUTH_TARGET (or UDB_GRPC_TARGET) and UDB_AUTH_TOKEN. The scopes REPLACE the
+        usage: "udb auth api-key update --key-id <prefix|uuid> --scope <s> [--scope <s>…]",
+        details: "  --key-id is the key prefix (`udbk_…`, the key_id every read returns) or the
+  key's UUID (the key_id column of udb_authn.api_keys); both name the same key.
+  Needs UDB_AUTH_TARGET (or UDB_GRPC_TARGET) and UDB_AUTH_TOKEN. The scopes REPLACE the
   key's scopes and must be within the service account's current grant (a scope
   outside it is refused). The key is re-pinned to the current grant revision.
   To add a scope to a running service: `udb auth grant replace` with the scope

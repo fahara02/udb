@@ -1203,7 +1203,30 @@ impl DataBrokerRuntime {
             sort,
             include_deleted: request.include_deleted,
         };
-        let plan = build_select_query_plan(manifest, &plan_request);
+        let mut plan = build_select_query_plan(manifest, &plan_request);
+        // A leading-wildcard LIKE/ILIKE is served only when the live connection
+        // proves a trigram GIN index for that column; otherwise it stays refused.
+        let mut trigram_columns = std::collections::BTreeSet::new();
+        if crate::planning::broker::only_leading_wildcard_refusals(&plan.errors) {
+            let table = resolve_table_for_message(manifest, &request.message_type)
+                .map_err(|_| message_type_lookup_status(manifest, &request.message_type))?;
+            let routed = self
+                .pg_select_pool_for_table_routed(table, &context)
+                .await?;
+            trigram_columns = crate::runtime::core::trigram_admission::admitted_columns(
+                &routed.pool(),
+                manifest,
+                &plan_request,
+            )
+            .await;
+            if !trigram_columns.is_empty() {
+                plan = crate::planning::broker::build_select_query_plan_admitting(
+                    manifest,
+                    &plan_request,
+                    &trigram_columns,
+                );
+            }
+        }
         reject_plan(&plan.errors)?;
         let bypass_read = request
             .cache
@@ -1360,6 +1383,7 @@ impl DataBrokerRuntime {
                     table,
                     &plan_request,
                     &total_filter,
+                    &trigram_columns,
                     conn.connection_mut()?,
                 )
                 .await,
@@ -1622,6 +1646,7 @@ impl DataBrokerRuntime {
         table: &crate::generation::ManifestTable,
         plan_request: &SelectPlanRequest,
         total_filter: &JsonValue,
+        trigram_columns: &std::collections::BTreeSet<String>,
         conn: &mut sqlx::PgConnection,
     ) -> Result<i64, tonic::Status> {
         let count_request = SelectPlanRequest {
@@ -1631,7 +1656,11 @@ impl DataBrokerRuntime {
             sort: Vec::new(),
             ..plan_request.clone()
         };
-        let plan = build_select_query_plan(manifest, &count_request);
+        let plan = crate::planning::broker::build_select_query_plan_admitting(
+            manifest,
+            &count_request,
+            trigram_columns,
+        );
         reject_plan(&plan.errors)?;
         let normalized = crate::planning::broker::normalize_filter_keys(
             &crate::planning::broker::column_resolver(table),

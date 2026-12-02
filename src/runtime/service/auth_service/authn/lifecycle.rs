@@ -1120,7 +1120,7 @@ impl AuthnServiceImpl {
 
     /// `revoke_all_user_families` over any executor — `pool` for a standalone
     /// revoke, or a `&mut PgConnection` so it commits in the caller's transaction.
-    async fn revoke_all_user_families_on<'c, E>(
+    pub(super) async fn revoke_all_user_families_on<'c, E>(
         &self,
         executor: E,
         user_id: &str,

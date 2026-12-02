@@ -669,6 +669,7 @@ pub fn declared_deployment_tier() -> Option<crate::backend::ControlPlaneHaLevel>
 // gRPC handler is wired after codegen (W7/M2); the glob re-export keeps the
 // planner/executor reachable without an unused-import warning until then.
 pub(crate) mod tenant_purge;
+pub(crate) mod trigram_admission;
 pub(crate) use tenant_purge::*;
 mod tx_object;
 

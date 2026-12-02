@@ -7,6 +7,76 @@ use crate::runtime::service::method_security::{scope_claim_context_for_test, tes
 use tonic::Request;
 use uuid::Uuid;
 
+/// Deterministic store race: both contenders hold the SAME resolved snapshot,
+/// so the loser must reach the serialized predecessor fence (not a late 404).
+#[tokio::test]
+#[ignore = "requires isolated live Postgres; run with UDB_LIVE_AUTH_TESTS=1 cargo test --lib live_postgres_apikey_one_successor -- --ignored"]
+async fn live_postgres_apikey_one_successor() {
+    use crate::runtime::authn::{ApiKeyMutationError, ApiKeyStore, PostgresApiKeyStore};
+    let _guard = live_auth_db_lock().lock().await;
+    let pool = live_pg_pool().await;
+    migrate_native_auth_db(&pool).await;
+    let authn = authn_service(pool.clone());
+    let svc = api_key_service(pool.clone());
+    let (owner, _) =
+        create_service_account_with_grant(&authn, "apikey_cas", "CorrectHorse1!", &["data:read"])
+            .await;
+    let owner_id = owner.user_id;
+    let created = scope_claim_context_for_test(
+        test_claim_context(&owner_id, "acme", "billing", &[], &[]),
+        svc.create_api_key(Request::new(apikey_pb::CreateApiKeyRequest {
+            owner_id: owner_id.clone(),
+            name: "rotation-cas".into(),
+            scopes: vec!["data:read".into()],
+            context: Some(common_pb::RequestContext {
+                principal_id: owner_id.clone(),
+                tenant: Some(common_pb::TenantContext {
+                    tenant_id: "acme".into(),
+                    project_id: "billing".into(),
+                    ..Default::default()
+                }),
+                ..Default::default()
+            }),
+            ..Default::default()
+        })),
+    )
+    .await
+    .expect("create disposable predecessor")
+    .into_inner()
+    .key
+    .expect("created key");
+    let store = PostgresApiKeyStore::new(pool.clone(), "udb_authn");
+    let previous = store
+        .get_by_prefix(&created.key_prefix)
+        .await
+        .expect("read predecessor")
+        .expect("stored predecessor");
+    let successor = || {
+        let mut next = previous.clone();
+        next.key_prefix = format!("udbk_{}", &Uuid::new_v4().simple().to_string()[..12]);
+        next.key_hash = crate::runtime::authn::hash_secret(
+            &Uuid::new_v4().to_string(),
+            b"isolated-cas-fixture",
+        );
+        next
+    };
+    let (left, right) = tokio::join!(
+        store.rotate_scoped(&previous, successor(), previous.created_at_unix),
+        store.rotate_scoped(&previous, successor(), previous.created_at_unix),
+    );
+    assert_eq!(usize::from(left.is_ok()) + usize::from(right.is_ok()), 1);
+    let loser = if left.is_err() { left } else { right };
+    assert!(matches!(loser, Err(ApiKeyMutationError::Stale)));
+    let counts: (i64, i64) = sqlx::query_as("SELECT COUNT(*)::bigint, COUNT(*) FILTER (WHERE status = 'ACTIVE' AND deleted_at IS NULL)::bigint FROM udb_authn.api_keys WHERE owner_id = $1 AND tenant_id = 'acme' AND project_id = 'billing'")
+        .bind(&owner_id).fetch_one(&pool).await.expect("read actual persisted key counts");
+    assert_eq!(
+        counts,
+        (2, 1),
+        "one predecessor and exactly one committed successor"
+    );
+    cleanup_native_auth_db(&pool).await;
+}
+
 #[tokio::test]
 #[ignore = "requires live Postgres; run with UDB_LIVE_AUTH_TESTS=1 cargo test --lib live_postgres_apikey_roundtrip -- --ignored --nocapture"]
 async fn live_postgres_apikey_roundtrip() {

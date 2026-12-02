@@ -304,6 +304,10 @@ pub fn describe_rpc_admission(name: &str, credential: &str) -> Vec<RpcAdmission>
 /// Control-plane scopes that authorize any non-public native RPC.
 const ADMIN_SCOPES: [&str; 4] = ["*", "udb:*", "udb:admin", "udb:auth:admin"];
 
+/// The one RPC a signed-in person may call without a method scope: ending their
+/// own session. The Logout handler confines such a caller to their own sessions.
+const SELF_SERVICE_LOGOUT_PATH: &str = "/udb.core.authn.services.v1.AuthnService/Logout";
+
 /// Roles/scopes that explicitly carry platform authority even when the verified
 /// identity is tenant/project-bound. Broad control-plane scopes stay sufficient
 /// for action authorization, but they are not an authority to erase a concrete
@@ -1198,6 +1202,16 @@ impl VerifiedClaimContext {
                 .any(|scope| scope.trim().eq_ignore_ascii_case(required))
     }
 
+    /// Whether this caller carries a broad admin scope (`udb:admin`,
+    /// `udb:auth:admin`, `udb:*`, `*`). Tenant/project binding still applies.
+    pub(crate) fn has_admin_scope(&self) -> bool {
+        self.authenticated
+            && self
+                .scopes
+                .iter()
+                .any(|scope| ADMIN_SCOPES.contains(&scope.trim()))
+    }
+
     /// Whether this caller authenticated as a service account: a verified
     /// service-account credential that carries its grant's service identity.
     /// Humans, raw API keys, sessions and bare certificates are not.
@@ -1856,7 +1870,13 @@ fn enforce(
             .iter()
             .any(|declared| declared.eq_ignore_ascii_case(scope.trim()))
     });
-    if !has_admin && !has_declared_scope {
+    // Ending your own session is not a privilege: a signed-in person may always
+    // call Logout. The handler limits a caller without an admin scope to the
+    // caller's own sessions, so this never reaches another principal.
+    let self_service_logout = path == SELF_SERVICE_LOGOUT_PATH
+        && !bearer_is_service_account(&claims)
+        && !claims.sub.as_deref().unwrap_or_default().trim().is_empty();
+    if !has_admin && !has_declared_scope && !self_service_logout {
         // Name the method's own scope(s) so a least-privilege service knows
         // exactly what to add to its grant (not only the admin scopes).
         let message = if method_scopes.is_empty() {

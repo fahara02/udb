@@ -139,6 +139,67 @@ impl ApiKeyServiceImpl {
         )
     }
 
+    /// Resolve the key a request names. The API's `key_id` is the key prefix
+    /// (`udbk_…`, what every read returns as `key_id`), but the stored row also
+    /// has a UUID primary key that an operator reading the table sees as
+    /// `key_id`. Both name the same key, so both resolve: the prefix first,
+    /// then a UUID by the row's primary key. Anything else is NotFound.
+    async fn load_api_key(
+        &self,
+        key_ref: &str,
+        operation: &'static str,
+        load_operation: &'static str,
+    ) -> Result<authn::ApiKeyRecord, Status> {
+        use crate::runtime::native_catalog::native_model;
+        use sqlx::Row;
+        let key_ref = key_ref.trim();
+        if key_ref.is_empty() {
+            return Err(Self::required_field(
+                "key_id",
+                "must be a non-empty API key id (the key prefix or the key's UUID)",
+                "key_id is required",
+            ));
+        }
+        if let Some(rec) = self
+            .api_keys
+            .get_by_prefix(key_ref)
+            .await
+            .map_err(|err| Self::internal_status(load_operation, err))?
+        {
+            return Ok(rec);
+        }
+        let (Ok(key_uuid), Some(pool)) = (Uuid::parse_str(key_ref), self.pg_pool.as_ref()) else {
+            return Err(Self::api_key_not_found_status(operation));
+        };
+        let ak = native_model(
+            "udb.core.apikey.entity.v1.ApiKey",
+            &["key_id", "key_prefix", "deleted_at"],
+        );
+        let sql = format!(
+            "SELECT {prefix}::text AS key_prefix FROM {rel} WHERE {id} = $1 AND {deleted} IS NULL LIMIT 1",
+            prefix = ak.q("key_prefix"),
+            rel = ak.relation,
+            id = ak.q("key_id"),
+            deleted = ak.q("deleted_at"),
+        );
+        let prefix: Option<String> = sqlx::query(&sql)
+            .bind(key_uuid)
+            .fetch_optional(pool)
+            .await
+            .map_err(|err| Self::internal_status(load_operation, err.to_string()))?
+            .map(|row| row.try_get::<String, _>("key_prefix"))
+            .transpose()
+            .map_err(|err| Self::internal_status(load_operation, err.to_string()))?;
+        let Some(prefix) = prefix else {
+            return Err(Self::api_key_not_found_status(operation));
+        };
+        self.api_keys
+            .get_by_prefix(&prefix)
+            .await
+            .map_err(|err| Self::internal_status(load_operation, err))?
+            .ok_or_else(|| Self::api_key_not_found_status(operation))
+    }
+
     fn policy_status_with_code(
         code: Code,
         operation: &'static str,
@@ -155,6 +216,24 @@ impl ApiKeyServiceImpl {
 
     fn internal_status(operation: impl Into<String>, message: impl Into<String>) -> Status {
         crate::runtime::executor_utils::internal_status("api_key", operation, message)
+    }
+
+    fn mutation_status(operation: &'static str, error: authn::ApiKeyMutationError) -> Status {
+        match error {
+            authn::ApiKeyMutationError::Stale => Self::grant_precondition_status(
+                "API key predecessor is no longer eligible",
+                "key_id",
+                "re-read the selected key before attempting another mutation",
+            ),
+            authn::ApiKeyMutationError::Unsupported => Self::grant_precondition_status(
+                "Scoped atomic API key mutation is unavailable",
+                "key_id",
+                "the configured store must support scoped atomic key mutations",
+            ),
+            authn::ApiKeyMutationError::Storage(message) => {
+                Self::internal_status(operation, message)
+            }
+        }
     }
 
     fn grant_precondition_status(
@@ -1002,22 +1081,11 @@ impl ApiKeyService for ApiKeyServiceImpl {
         let req = request.into_inner();
         let now = now_unix();
         let caller_context = Self::current_claim_request_context();
-        let key = match self
-            .api_keys
-            .get_by_prefix(&req.key_id)
-            .await
-            .map_err(|err| Self::internal_status("get_api_key_load", err))?
-        {
-            Some(rec) => {
-                self.enforce_caller_scope(
-                    caller_context.as_ref(),
-                    &rec.tenant_id,
-                    &rec.project_id,
-                )?;
-                Some(api_key_to_pb(&rec, now)?)
-            }
-            None => return Err(Self::api_key_not_found_status("get_api_key")),
-        };
+        let rec = self
+            .load_api_key(&req.key_id, "get_api_key", "get_api_key_load")
+            .await?;
+        self.enforce_caller_scope(caller_context.as_ref(), &rec.tenant_id, &rec.project_id)?;
+        let key = Some(api_key_to_pb(&rec, now)?);
         Ok(Response::new(apikey_pb::GetApiKeyResponse { key }))
     }
 
@@ -1077,11 +1145,8 @@ impl ApiKeyService for ApiKeyServiceImpl {
         let req = request.into_inner();
         let now = now_unix();
         let mut rec = self
-            .api_keys
-            .get_by_prefix(&req.key_id)
-            .await
-            .map_err(|err| Self::internal_status("update_api_key_load", err))?
-            .ok_or_else(|| Self::api_key_not_found_status("update_api_key"))?;
+            .load_api_key(&req.key_id, "update_api_key", "update_api_key_load")
+            .await?;
         // Resolve-before-mutate (I2.5): enforce caller tenant against the record.
         // The caller tenant comes from the VALIDATED claim (installed by the
         // method-security layer), NOT the client-supplied `req.context` body —
@@ -1117,7 +1182,7 @@ impl ApiKeyService for ApiKeyServiceImpl {
             rec.key_prefix.clone(),
             rec.tenant_id.clone(),
             serde_json::json!({
-                "key_id": req.key_id.clone(),
+                "key_id": rec.key_prefix.clone(),
                 "key_prefix": rec.key_prefix.clone(),
                 "scopes": rec.scopes.clone(),
                 "expires_at_unix": rec.expires_at_unix,
@@ -1138,11 +1203,8 @@ impl ApiKeyService for ApiKeyServiceImpl {
         // Resolve-before-mutate (I2.5): enforce caller tenant against the record
         // BEFORE the revoke (no prefix-only mutation).
         let existing = self
-            .api_keys
-            .get_by_prefix(&req.key_id)
-            .await
-            .map_err(|err| Self::internal_status("revoke_api_key_load", err))?
-            .ok_or_else(|| Self::api_key_not_found_status("revoke_api_key"))?;
+            .load_api_key(&req.key_id, "revoke_api_key", "revoke_api_key_load")
+            .await?;
         // Caller tenant from the VALIDATED claim, not the spoofable body context.
         let caller_context = Self::current_claim_request_context();
         self.enforce_caller_scope(
@@ -1152,26 +1214,26 @@ impl ApiKeyService for ApiKeyServiceImpl {
         )?;
         let ok = self
             .api_keys
-            .revoke(&req.key_id, now)
+            .revoke_scoped(&existing, now)
             .await
-            .map_err(|err| Self::internal_status("revoke_api_key_store", err))?;
+            .map_err(|err| Self::mutation_status("revoke_api_key_store", err))?;
         if !ok {
             return Err(Self::api_key_not_found_status("revoke_api_key"));
         }
         self.emit_event(AuthEvent::new(
             topics::API_KEY_REVOKED,
-            req.key_id.clone(),
+            existing.key_prefix.clone(),
             // udb.* topics are tenant-scoped: an empty envelope tenant is
             // rejected by CDC tenant-scope validation.
             existing.tenant_id.clone(),
             serde_json::json!({
-                "key_id": req.key_id.clone(),
-                "key_prefix": req.key_id.clone(),
+                "key_id": existing.key_prefix.clone(),
+                "key_prefix": existing.key_prefix.clone(),
             }),
         ))
         .await;
         Ok(Response::new(apikey_pb::RevokeApiKeyResponse {
-            key_id: req.key_id,
+            key_id: existing.key_prefix,
             revoked_at: timestamp_from_unix(now),
             operation_id: Uuid::new_v4().to_string(),
         }))
@@ -1202,11 +1264,8 @@ impl ApiKeyService for ApiKeyServiceImpl {
         // prefix-only mutation): rotation keeps the same lineage (owner, scopes,
         // tenant, project) under a fresh secret.
         let existing = self
-            .api_keys
-            .get_by_prefix(key_ref)
-            .await
-            .map_err(|err| Self::internal_status("rotate_api_key_load", err))?
-            .ok_or_else(|| Self::api_key_not_found_status("rotate_api_key"))?;
+            .load_api_key(key_ref, "rotate_api_key", "rotate_api_key_load")
+            .await?;
         // Caller tenant from the VALIDATED claim, not the spoofable body context.
         let caller_context = Self::current_claim_request_context();
         self.enforce_caller_scope(
@@ -1257,9 +1316,9 @@ impl ApiKeyService for ApiKeyServiceImpl {
         };
         // Atomic insert-new + revoke-old (store override is a single tx).
         self.api_keys
-            .rotate(&existing.key_prefix, new_rec.clone(), now)
+            .rotate_scoped(&existing, new_rec.clone(), now)
             .await
-            .map_err(|err| Self::internal_status("rotate_api_key_store", err))?;
+            .map_err(|err| Self::mutation_status("rotate_api_key_store", err))?;
         self.emit_event(AuthEvent::new(
             topics::API_KEY_ROTATED,
             new_rec.key_prefix.clone(),

@@ -3648,10 +3648,14 @@ TOKEN_CHECKS: tuple[TokenCheck, ...] = (
             "crate::runtime::executor_utils::schema_status",
             "Code::NotFound",
             '"api_key_not_found"',
-            'Self::api_key_not_found_status("get_api_key")',
-            'Self::api_key_not_found_status("update_api_key")',
             'Self::api_key_not_found_status("revoke_api_key")',
-            'Self::api_key_not_found_status("rotate_api_key")',
+            # Get/Update/Revoke/Rotate resolve the key (prefix or row UUID)
+            # through one loader, whose misses carry the caller's operation.
+            "Self::api_key_not_found_status(operation)",
+            '.load_api_key(&req.key_id, "get_api_key", "get_api_key_load")',
+            '.load_api_key(&req.key_id, "update_api_key", "update_api_key_load")',
+            '.load_api_key(&req.key_id, "revoke_api_key", "revoke_api_key_load")',
+            '.load_api_key(key_ref, "rotate_api_key", "rotate_api_key_load")',
             "api_key_not_found_statuses_carry_schema_detail",
             'assert_schema_detail(&err, "get_api_key", "api_key_not_found", "api key not found")',
             "ErrorKind::Schema",

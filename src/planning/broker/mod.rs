@@ -629,7 +629,9 @@ pub(crate) fn build_select_logical_read(
         })
         .collect::<Vec<_>>();
 
-    let mut filter = logical_filter_from_planner_json(&filter_json, &allowed, &mut errors);
+    let postgres_escapes = effective_sql_backend(&request.context) == BackendKind::Postgres;
+    let mut filter =
+        logical_filter_from_planner_json(&filter_json, &allowed, &mut errors, postgres_escapes);
     // #4 soft-delete-read-scope-gap: default-exclude tombstoned rows on the
     // neutral-IR read path too (the served SELECT prefers this bridge). Conjoin
     // `<soft_delete_column> IS NULL` with the caller filter (which already carries
@@ -1755,7 +1757,9 @@ pub(crate) fn build_delete_logical_delete(
         errors.push(format!("project isolation requires filter on {}", project));
     }
 
-    let filter = logical_filter_from_planner_json(&filter_json, &allowed, &mut errors);
+    let postgres_escapes = effective_sql_backend(&request.context) == BackendKind::Postgres;
+    let filter =
+        logical_filter_from_planner_json(&filter_json, &allowed, &mut errors, postgres_escapes);
     if filter.is_none() {
         errors.push("delete requires at least one safe filter predicate".to_string());
     }
@@ -2981,33 +2985,20 @@ fn compile_column_predicate(
                 next_param += 1;
                 continue;
             }
-            // GAP 29: Guard against leading-wildcard full-table-scans via $like/$ilike.
-            // A pattern beginning with '%' or '_' forces a sequential scan on every
-            // row; B-tree indexes cannot be used. Reject such patterns at the query
-            // planner layer so DoS via sequential scan is not possible.
-            if matches!(sql_op, "LIKE" | "ILIKE")
-                && let Value::String(pattern) = op_value
+            let like = matches!(sql_op, "LIKE" | "ILIKE");
+            if like
+                && like_filter_pattern(
+                    column,
+                    op_value,
+                    errors,
+                    backend_kind == &BackendKind::Postgres,
+                )
+                .is_none()
             {
-                let guard_pattern = unescape_like_pattern(pattern);
-                if guard_pattern.starts_with('%') || guard_pattern.starts_with('_') {
-                    errors.push(format!(
-                        "$like/$ilike on column '{}' starts with a wildcard — \
-                         this forces a full sequential scan; use a full-text search \
-                         index ($matches) or add a trigram GIN index instead",
-                        column
-                    ));
-                    continue;
-                }
-                if pattern.len() > 256 {
-                    errors.push(format!(
-                        "$like/$ilike pattern on column '{}' exceeds 256 characters",
-                        column
-                    ));
-                    continue;
-                }
+                continue;
             }
             parameter_columns.push(column.to_string());
-            if matches!(sql_op, "LIKE" | "ILIKE") {
+            if like {
                 parts.push(format!(
                     "{} {} ${} ESCAPE '\\'",
                     qi(column),
@@ -3055,19 +3046,87 @@ fn effective_sql_backend(context: &RequestContext) -> BackendKind {
     BackendKind::from_store_kind("sql", &context.target_backend).unwrap_or(BackendKind::Postgres)
 }
 
-fn unescape_like_pattern(pattern: &str) -> String {
-    let mut out = String::with_capacity(pattern.len());
-    let mut chars = pattern.chars();
-    while let Some(ch) = chars.next() {
-        if ch == '\\'
-            && let Some(next) = chars.next()
+fn like_filter_pattern<'value>(
+    column: &str,
+    value: &'value Value,
+    errors: &mut Vec<String>,
+    postgres_escapes: bool,
+) -> Option<&'value str> {
+    let Some(pattern) = value.as_str() else {
+        errors.push(format!(
+            "$like/$ilike on column '{column}' requires a string value"
+        ));
+        return None;
+    };
+    match like_pattern::validate(pattern, postgres_escapes) {
+        Ok(()) => {}
+        // A leading wildcard is served only on a PostgreSQL column whose
+        // trigram GIN index the runtime attested on the live connection, and
+        // only when the pattern holds a literal run the index can use.
+        Err(like_pattern::PatternError::LeadingWildcard)
+            if postgres_escapes && trigram_admitted(column) =>
         {
-            out.push(next);
-            continue;
+            if like_pattern::interior_trigram_candidates(pattern).is_empty() {
+                errors.push(format!(
+                    "$like/$ilike pattern on column '{column}' starts with a wildcard and                      holds no run of 3 letters or digits the trigram index can use"
+                ));
+                return None;
+            }
         }
-        out.push(ch);
+        Err(error) => {
+            errors.push(format!(
+                "$like/$ilike pattern on column '{column}' {}",
+                error.reason()
+            ));
+            return None;
+        }
     }
-    out
+    Some(pattern)
+}
+
+thread_local! {
+    /// Physical columns whose leading-wildcard LIKE/ILIKE the runtime attested a
+    /// live trigram GIN index for, set only for one synchronous planner call by
+    /// [`build_select_query_plan_admitting`]. Empty everywhere else.
+    static TRIGRAM_ADMITTED: std::cell::RefCell<BTreeSet<String>> =
+        const { std::cell::RefCell::new(BTreeSet::new()) };
+}
+
+fn trigram_admitted(column: &str) -> bool {
+    TRIGRAM_ADMITTED.with(|admitted| admitted.borrow().contains(column))
+}
+
+/// Plan a SELECT whose leading-wildcard LIKE/ILIKE on `admitted` columns is
+/// served by an attested trigram index. Every other planner rule still applies.
+/// The caller must have attested each column on the connection it will query
+/// (see `runtime::core::trigram_admission`). Not cached: the admission is a
+/// runtime fact, not part of the manifest.
+pub(crate) fn build_select_query_plan_admitting(
+    manifest: &CatalogManifest,
+    request: &SelectPlanRequest,
+    admitted: &BTreeSet<String>,
+) -> QueryPlan {
+    if admitted.is_empty() {
+        return build_select_query_plan(manifest, request);
+    }
+    struct Reset;
+    impl Drop for Reset {
+        fn drop(&mut self) {
+            TRIGRAM_ADMITTED.with(|cell| cell.borrow_mut().clear());
+        }
+    }
+    TRIGRAM_ADMITTED.with(|cell| *cell.borrow_mut() = admitted.clone());
+    let _reset = Reset;
+    build_select_query_plan_uncached(manifest, request)
+}
+
+/// Whether every planner refusal is a leading-wildcard LIKE/ILIKE, the only
+/// refusal an attested trigram index can lift.
+pub(crate) fn only_leading_wildcard_refusals(errors: &[String]) -> bool {
+    !errors.is_empty()
+        && errors
+            .iter()
+            .all(|error| error.ends_with(&like_pattern::PatternError::LeadingWildcard.reason()))
 }
 
 fn logical_value_from_json(value: &Value) -> LogicalValue {
@@ -3094,6 +3153,7 @@ fn logical_filter_from_planner_json(
     value: &Value,
     allowed: &BTreeSet<String>,
     errors: &mut Vec<String>,
+    postgres_escapes: bool,
 ) -> Option<LogicalFilter> {
     let Value::Object(map) = value else {
         return None;
@@ -3112,7 +3172,9 @@ fn logical_filter_from_planner_json(
             };
             let mut branches = Vec::new();
             for item in items {
-                if let Some(branch) = logical_filter_from_planner_json(item, allowed, errors) {
+                if let Some(branch) =
+                    logical_filter_from_planner_json(item, allowed, errors, postgres_escapes)
+                {
                     branches.push(branch);
                 }
             }
@@ -3134,7 +3196,9 @@ fn logical_filter_from_planner_json(
             });
             continue;
         }
-        if let Some(clause) = logical_column_filter_from_json(&normalized, nested, errors) {
+        if let Some(clause) =
+            logical_column_filter_from_json(&normalized, nested, errors, postgres_escapes)
+        {
             clauses.push(clause);
         }
     }
@@ -3150,6 +3214,7 @@ fn logical_column_filter_from_json(
     column: &str,
     value: &Value,
     errors: &mut Vec<String>,
+    postgres_escapes: bool,
 ) -> Option<LogicalFilter> {
     let Value::Object(map) = value else {
         return Some(LogicalFilter::Comparison {
@@ -3194,30 +3259,10 @@ fn logical_column_filter_from_json(
                 value: logical_value_from_json(op_value),
             }),
             "$like" | "like" | "$ilike" | "ilike" => {
-                let Some(pattern) = op_value.as_str() else {
-                    errors.push(format!(
-                        "{} filter on {} requires a string value",
-                        op, column
-                    ));
+                let Some(pattern) = like_filter_pattern(column, op_value, errors, postgres_escapes)
+                else {
                     continue;
                 };
-                let guard_pattern = unescape_like_pattern(pattern);
-                if guard_pattern.starts_with('%') || guard_pattern.starts_with('_') {
-                    errors.push(format!(
-                        "$like/$ilike on column '{}' starts with a wildcard — \
-                         this forces a full sequential scan; use a full-text search \
-                         index ($matches) or add a trigram GIN index instead",
-                        column
-                    ));
-                    continue;
-                }
-                if pattern.len() > 256 {
-                    errors.push(format!(
-                        "$like/$ilike pattern on column '{}' exceeds 256 characters",
-                        column
-                    ));
-                    continue;
-                }
                 clauses.push(LogicalFilter::Comparison {
                     field: column.to_string(),
                     op: if normalized.contains("ilike") {
@@ -3286,7 +3331,9 @@ fn logical_column_filter_from_json(
                     errors.push(format!("$not filter on {} requires an operator object", column));
                     continue;
                 }
-                if let Some(inner) = logical_column_filter_from_json(column, op_value, errors) {
+                if let Some(inner) =
+                    logical_column_filter_from_json(column, op_value, errors, postgres_escapes)
+                {
                     clauses.push(LogicalFilter::Not(Box::new(inner)));
                 }
             }
@@ -3314,7 +3361,10 @@ fn logical_column_filter_from_json(
 
 // Phase I: broker.rs split into helper modules.
 mod helpers;
+mod like_pattern;
+mod pg_trgm;
 pub(crate) use helpers::*;
+pub(crate) use pg_trgm::{PgTrgmIndexRequirement, select_pg_trgm_requirements};
 
 #[cfg(test)]
 mod tests {
@@ -4984,7 +5034,7 @@ mod tests {
             }],
             ..CatalogManifest::default()
         };
-        let request = SelectPlanRequest {
+        let mut request = SelectPlanRequest {
             context: RequestContext {
                 tenant_id: "tenant-a".to_string(),
                 purpose: "test".to_string(),
@@ -5018,6 +5068,27 @@ mod tests {
             "rendered SQL should not contain two backslashes between quotes: {}",
             plan.sql
         );
+        for pattern in [r"\%name%", r"\_name%", r"\\name%"] {
+            request.filter["name"]["$like"] = json!(pattern);
+            let plan = build_select_query_plan(&manifest, &request);
+            assert!(plan.errors.is_empty(), "{pattern}: {:?}", plan.errors);
+            assert!(
+                build_select_logical_read(&manifest, &request).is_ok(),
+                "{pattern}"
+            );
+        }
+        for value in [
+            json!("%name%"),
+            json!("_name"),
+            json!(12),
+            json!("é".repeat(129)),
+        ] {
+            request.filter["name"]["$like"] = value.clone();
+            let sql = build_select_query_plan(&manifest, &request);
+            let logical = build_select_logical_read(&manifest, &request).unwrap_err();
+            assert!(!sql.errors.is_empty(), "{value}");
+            assert_eq!(sql.errors, logical, "{value}");
+        }
     }
 
     #[test]

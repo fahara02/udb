@@ -361,6 +361,17 @@ impl AuthnServiceImpl {
             })?;
             let principal = principal_from_session(&rec);
             let user = self.load_subject_user(&rec.user_id).await?;
+            // A session outlives nothing its user lost: a suspended, locked or
+            // deactivated account is refused here as on password sign-in.
+            if user.as_ref().is_some_and(|user| {
+                user.status != crate::runtime::authn::AccountStatus::Active
+                    && user.status != crate::runtime::authn::AccountStatus::PendingVerification
+            }) {
+                return Err(crate::runtime::executor_utils::unauthenticated_status(
+                    "invalid_credential",
+                    "invalid credential",
+                ));
+            }
             return Ok(Response::new(authn_pb::AuthnResponse {
                 principal: Some(authn_principal_to_pb_for_user(
                     &principal,

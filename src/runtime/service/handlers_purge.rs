@@ -16,7 +16,7 @@ use crate::proto::{PurgeSubjectRequest, PurgeSubjectResponse, PurgedSubjectTable
 
 /// Stores this purge does not reach, and how to erase the subject there.
 const NOT_COVERED: &[&str] = &[
-    "udb user accounts: delete the account with AuthnService.DeleteUser (sessions, MFA and API keys follow)",
+    "udb user accounts: deactivate the account with AuthnService.ChangeUserStatus DEACTIVATED (`udb auth user deactivate`; sign-in is refused and every session ends), or hard-delete a SCIM-provisioned one with IdentityProviderService.ScimDeleteUser",
     "stored files: delete them with StorageService.DeleteFile mode HARD (bytes are collected)",
     "event history: CDC journal and Kafka retention expire on their configured schedules",
     "backups: expire on the backup retention schedule",

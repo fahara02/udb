@@ -782,6 +782,37 @@ async fn run_auth_command_async(command: AuthCommand) -> Result<serde_json::Valu
                 "operation_id": response.operation_id,
             }))
         }
+        AuthCommand::UserStatus {
+            user_id,
+            action,
+            reason,
+        } => {
+            require("user", &user_id)?;
+            let new_status = match action.as_str() {
+                "disable" => authn_entity_pb::UserStatus::Suspended,
+                "deactivate" => authn_entity_pb::UserStatus::Deactivated,
+                "enable" => authn_entity_pb::UserStatus::Active,
+                other => return Err(format!("unknown user action {other}")),
+            };
+            let mut client = authn_client().await?;
+            let response = client
+                .change_user_status(with_metadata(authn_pb::ChangeUserStatusRequest {
+                    user_id,
+                    new_status: new_status as i32,
+                    reason,
+                    ..Default::default()
+                }))
+                .await
+                .map_err(|err| format!("user {action} failed: {err}"))?
+                .into_inner();
+            let user = response.user.unwrap_or_default();
+            Ok(json!({
+                "user_id": user.user_id,
+                "status": authn_entity_pb::UserStatus::try_from(user.status)
+                    .map(|status| status.as_str_name().to_string())
+                    .unwrap_or_else(|_| user.status.to_string()),
+            }))
+        }
         // UDB-AUTH-009: offline api-key rotation/reconciliation (direct DB, same
         // operator trust model as `auth bootstrap user`).
         AuthCommand::ApiKeyRevoke { key_prefix } => {

@@ -403,13 +403,19 @@ async fn rotate_api_key_issues_new_and_revokes_old() {
     };
     let store = PostgresApiKeyStore::new(pool, "");
     let old = "udbk_old.s1";
+    // Rotation eligibility is checked at serialized database wall time.
+    let expires_at = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_secs()
+        + 9999;
     store
         .put(ApiKeyRecord {
             key_prefix: api_key_prefix(old),
             key_hash: hash_secret(old, KEY),
             principal_id: "svc".into(),
             scopes: vec!["udb:read".into()],
-            expires_at_unix: 9999,
+            expires_at_unix: expires_at,
             ..Default::default()
         })
         .await
@@ -425,7 +431,7 @@ async fn rotate_api_key_issues_new_and_revokes_old() {
     let template = ApiKeyRecord {
         principal_id: "svc".into(),
         scopes: vec!["udb:read".into()],
-        expires_at_unix: 9999,
+        expires_at_unix: expires_at,
         ..Default::default()
     };
     let new_rec = rotate_api_key(&store, &api_key_prefix(old), new, KEY, 500, template)

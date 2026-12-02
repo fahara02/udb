@@ -76,10 +76,57 @@ fn no_flag_value_is_read_as_the_proto_root() {
         .filter_map(|tail| tail.split('"').next())
         .collect();
     assert!(flags.contains("--password"));
-    for flag in flags {
+    // `--proto` is the one flag whose value IS the proto root.
+    for flag in flags.into_iter().filter(|flag| *flag != "--proto") {
         let args = ["verify", flag, "the-value"].map(str::to_string);
         let (_, proto_root, _, _) = parse_args(&args);
         assert_ne!(proto_root, "the-value", "{flag}");
+    }
+}
+
+#[test]
+fn parse_args_reads_auth_user_status_commands() {
+    for action in ["disable", "enable", "deactivate"] {
+        let args = [
+            "auth",
+            "user",
+            action,
+            "--user",
+            "u-1",
+            "--reason",
+            "left the clinic",
+        ]
+        .map(str::to_string);
+        let (command, proto_root, _, _) = parse_args(&args);
+        let Command::Auth(AuthCommand::UserStatus {
+            user_id,
+            action: parsed,
+            reason,
+        }) = command
+        else {
+            panic!("expected udb auth user {action}")
+        };
+        assert_eq!(
+            (user_id.as_str(), parsed.as_str(), reason.as_str()),
+            ("u-1", action, "left the clinic")
+        );
+        assert_ne!(proto_root, "u-1");
+    }
+}
+
+/// `--proto <dir>` names the proto root for every command that reads one, not
+/// only `udb up`, and wins over a positional root.
+#[test]
+fn proto_flag_is_the_proto_root_for_plan_drift_and_manifest_export() {
+    for command in ["plan", "drift", "manifest-export"] {
+        let args = [command, "--proto", "app-proto"].map(str::to_string);
+        let (parsed, proto_root, _, _) = parse_args(&args);
+        assert_eq!(proto_root, "app-proto", "{command}");
+        assert!(!matches!(parsed, Command::InvalidUsage { .. }), "{command}");
+        let both = [command, "other-proto", "--proto", "app-proto"].map(str::to_string);
+        assert_eq!(parse_args(&both).1, "app-proto", "{command}");
+        let positional = [command, "other-proto"].map(str::to_string);
+        assert_eq!(parse_args(&positional).1, "other-proto", "{command}");
     }
 }
 

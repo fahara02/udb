@@ -58,6 +58,18 @@ async fn live_postgres_authn_user_account_lifecycle() {
             .any(|listed| listed.user_id == user.user_id)
     );
 
+    // A session opened before the suspension must not outlive it.
+    let before = svc
+        .login(Request::new(authn_pb::LoginRequest {
+            username: user.email.clone(),
+            password: "CorrectHorse1!".to_string(),
+            ..Default::default()
+        }))
+        .await
+        .expect("login before suspension")
+        .into_inner();
+    assert!(!before.session_id.is_empty());
+
     let suspended = svc
         .change_user_status(Request::new(authn_pb::ChangeUserStatusRequest {
             user_id: user.user_id.clone(),
@@ -77,13 +89,59 @@ async fn live_postgres_authn_user_account_lifecycle() {
 
     let suspended_login = svc
         .login(Request::new(authn_pb::LoginRequest {
-            username: user.email,
+            username: user.email.clone(),
             password: "CorrectHorse1!".to_string(),
             ..Default::default()
         }))
         .await
         .expect_err("suspended user must not login");
     assert_eq!(suspended_login.code(), tonic::Code::PermissionDenied);
+
+    let stale = svc
+        .authenticate(Request::new(authn_pb::AuthnRequest {
+            session_id: before.session_id.clone(),
+            ..Default::default()
+        }))
+        .await
+        .expect_err("a session opened before the suspension is ended by it");
+    assert_eq!(stale.code(), tonic::Code::Unauthenticated);
+    let sessions_left: i64 = sqlx::query_scalar(
+        "SELECT COUNT(*)::bigint FROM udb_authn.sessions WHERE user_id::text = $1 AND is_active",
+    )
+    .bind(&user.user_id)
+    .fetch_one(&pool)
+    .await
+    .expect("count the user's live sessions");
+    assert_eq!(sessions_left, 0, "suspension ends every session");
+
+    // enable = ACTIVE again, and it clears a failed-sign-in lock.
+    sqlx::query(
+        "UPDATE udb_authn.users SET failed_login_count = 4, locked_until = now() + interval '15 minutes' WHERE user_id::text = $1",
+    )
+    .bind(&user.user_id)
+    .execute(&pool)
+    .await
+    .expect("simulate a failed-sign-in lock");
+    let enabled = svc
+        .change_user_status(Request::new(authn_pb::ChangeUserStatusRequest {
+            user_id: user.user_id.clone(),
+            new_status: authn_entity_pb::UserStatus::Active as i32,
+            reason: "live_test".to_string(),
+            ..Default::default()
+        }))
+        .await
+        .expect("enable user")
+        .into_inner()
+        .user
+        .expect("enabled user");
+    assert_eq!(enabled.status, authn_entity_pb::UserStatus::Active as i32);
+    svc.login(Request::new(authn_pb::LoginRequest {
+        username: user.email.clone(),
+        password: "CorrectHorse1!".to_string(),
+        ..Default::default()
+    }))
+    .await
+    .expect("an enabled user signs in at once, the lock cleared");
 
     cleanup_native_auth_db(&pool).await;
 }

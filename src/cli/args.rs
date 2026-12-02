@@ -465,6 +465,15 @@ pub(crate) enum AuthCommand {
         principal_id: String,
         all_for_principal: bool,
     },
+    /// `udb auth user disable|enable|deactivate --user <uuid> [--reason <r>]`:
+    /// ChangeUserStatus. disable = SUSPENDED and deactivate = DEACTIVATED (both
+    /// refuse sign-in and end every session); enable = ACTIVE and clears the
+    /// failed-sign-in lock. The user row and its audit history are kept.
+    UserStatus {
+        user_id: String,
+        action: String,
+        reason: String,
+    },
     ApiKeyCreate {
         owner_id: String,
         name: String,
@@ -477,7 +486,7 @@ pub(crate) enum AuthCommand {
     ApiKeyList {
         owner_id: String,
     },
-    /// `udb auth api-key update --key-id <uuid> --scope <s>...`: review a key's
+    /// `udb auth api-key update --key-id <prefix|uuid> --scope <s>...`: review a key's
     /// scopes against its service account's CURRENT grant without reissuing
     /// the secret (adds a scope the grant now holds; re-pins the key).
     ApiKeyUpdate {
@@ -1040,6 +1049,13 @@ fn parse_auth_subcommand(args: &[String]) -> Option<(AuthCommand, usize)> {
             provider_id: flag_value("--provider").unwrap_or_default(),
             subject: flag_value("--subject").unwrap_or_default(),
         },
+        (Some("user"), Some(action @ ("disable" | "enable" | "deactivate"))) => {
+            AuthCommand::UserStatus {
+                user_id: flag_value("--user").unwrap_or_default(),
+                action: action.to_string(),
+                reason: flag_value("--reason").unwrap_or_default(),
+            }
+        }
         (Some("session"), Some("revoke")) => AuthCommand::SessionRevoke {
             session_id: flag_value("--session").unwrap_or_default(),
             principal_id: flag_value("--principal").unwrap_or_default(),
@@ -2414,9 +2430,12 @@ pub(crate) fn parse_args(args: &[String]) -> (Command, String, String, String) {
         })
         .collect();
 
-    let proto_root = positional_args
-        .first()
-        .cloned()
+    // `--proto <dir>` names the proto root for every command that reads one
+    // (plan, drift, manifest-export, …), not only `udb up`. An explicit flag
+    // wins over a positional root.
+    let proto_flag = flag_value("--proto").filter(|value| !value.trim().is_empty());
+    let proto_root = proto_flag
+        .or_else(|| positional_args.first().cloned())
         .or_else(|| env::var("UDB_PROTO_ROOT").ok())
         .or_else(|| env::var("UDB_PROTO_DIR").ok())
         .unwrap_or_else(|| "proto".to_string());
