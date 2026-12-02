@@ -18,6 +18,10 @@ release line was tagged.
   user's principal or a session ID. A person who names another principal, or a
   session another principal owns, now gets `PermissionDenied` (reason
   `session_owner`).
+- **A refresh after a user is suspended answers `Unauthenticated`, not
+  `PermissionDenied`.** Suspension now ends the user's sessions and refresh
+  families, so the presented credential no longer exists. Refresh stays
+  refused either way.
 
 ### Added
 

@@ -357,8 +357,8 @@ async fn live_postgres_refresh_blocked_after_user_suspended() {
         .into_inner();
     assert!(!refreshed.access_token.is_empty());
 
-    // Suspend the user; the session still lives, but refresh must now be blocked
-    // (a suspended user cannot keep minting access tokens).
+    // Suspend the user: the suspension ends every session and refresh family,
+    // so refresh is blocked (a suspended user cannot keep minting access tokens).
     authn
         .change_user_status(Request::new(authn_pb::ChangeUserStatusRequest {
             user_id: user.user_id.clone(),
@@ -376,7 +376,8 @@ async fn live_postgres_refresh_blocked_after_user_suspended() {
         }))
         .await
         .expect_err("refresh must be blocked after the user is suspended");
-    assert_eq!(err.code(), tonic::Code::PermissionDenied);
+    // The session no longer exists, so the credential itself is refused.
+    assert_eq!(err.code(), tonic::Code::Unauthenticated);
 
     cleanup_native_auth_db(&pool).await;
 }
