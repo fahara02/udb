@@ -718,7 +718,7 @@ async fn run_reviewed_catalog_fixture(single_connection: bool, primary_as_target
             "columns: \"lookup_key\"",
             "columns: \"lookup_key\" columns: \"record_id\"",
         )
-        .replacen("force_rls: true", &format!("force_rls: true\n    indexes: {{ index_name: \"idx_records_partial\" index_type: \"BTREE\" unique: true columns: \"lookup_key\" where_clause: \"round_item_id IS NULL\" }}\n    foreign_keys: {{ columns: \"round_item_id\" references_table: \"rounds\" references_schema: \"{schema}\" references_column: \"round_item_id\" constraint_name: \"fk_records_round_item\" on_delete: REFERENTIAL_ACTION_RESTRICT on_update: REFERENTIAL_ACTION_CASCADE deferrable: true }}"), 1)
+        .replacen("force_rls: true", &format!("force_rls: true\n    indexes: {{ index_name: \"idx_records_partial\" index_type: \"BTREE\" unique: true columns: \"lookup_key\" where_clause: \"round_item_id IS NULL\" }}\n    indexes: {{ index_name: \"idx_records_lookup_trgm\" index_type: \"GIN\" columns: \"lookup_key\" operator_class: \"gin_trgm_ops\" }}\n    extensions: {{ name: \"pg_trgm\" schema: \"public\" }}\n    foreign_keys: {{ columns: \"round_item_id\" references_table: \"rounds\" references_schema: \"{schema}\" references_column: \"round_item_id\" constraint_name: \"fk_records_round_item\" on_delete: REFERENTIAL_ACTION_RESTRICT on_update: REFERENTIAL_ACTION_CASCADE deferrable: true }}"), 1)
         .replace("string round_item_id = 5 [(udb.core.common.v1.pg_column) = {sql_type:\"VARCHAR(80)\" not_null:true}];", "string round_item_id = 5 [(udb.core.common.v1.pg_column) = {sql_type:\"VARCHAR(80)\"}];");
     let (candidate, _) = parsed(&candidate_source);
     let partial_index = candidate.table(&schema, "records").unwrap().indexes.iter()
@@ -1448,6 +1448,21 @@ async fn run_reviewed_catalog_fixture(single_connection: bool, primary_as_target
         .await
         .expect("native review verifies an actually pre-applied target");
     assert_eq!(applied.state, "COMPLETED");
+    // A trigram search index with its extension goes through the reviewed path
+    // and is live with the declared operator class.
+    let trigram_index: bool = sqlx::query_scalar(
+        "SELECT EXISTS(SELECT 1 FROM pg_catalog.pg_index i
+         JOIN pg_catalog.pg_class x ON x.oid=i.indexrelid
+         JOIN pg_catalog.pg_namespace n ON n.oid=x.relnamespace
+         JOIN pg_catalog.pg_opclass o ON o.oid=i.indclass[0]
+         WHERE n.nspname=$1 AND x.relname='idx_records_lookup_trgm'
+           AND o.opcname='gin_trgm_ops' AND i.indisvalid AND i.indisready)",
+    )
+    .bind(&schema)
+    .fetch_one(&target)
+    .await
+    .unwrap();
+    assert!(trigram_index, "the reviewed transition left the gin_trgm_ops index live");
     let applied_evidence = applied.reviewed_catalog_transition.as_ref().unwrap();
     assert_eq!(applied_evidence.application_state, "COMPLETED");
     assert!(!applied.operations.is_empty());

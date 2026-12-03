@@ -2757,20 +2757,48 @@ impl PostgresApiKeyStore {
         } else {
             format!("{status} IN ('ACTIVE', 'EXPIRED')")
         };
-        let result = sqlx::query(&format!(
-            "UPDATE {rel} SET {status} = 'REVOKED', {deleted} = to_timestamp($7::DOUBLE PRECISION), {deleted_by} = {owner}, {revoked_by} = {owner}, {reason} = 'revoked' WHERE {key_id}::text = $1 AND {hash} = $2 AND {prefix} = $3 AND {owner} = $4 AND {tenant} = $5 AND COALESCE({project}, '') = $6 AND COALESCE(EXTRACT(EPOCH FROM {expires})::BIGINT, 0) = $8 AND {eligible_status} AND {deleted} IS NULL{expiry}"
-        ))
-        .bind(selected)
-        .bind(&previous.key_hash)
-        .bind(&previous.key_prefix)
-        .bind(&previous.principal_id)
-        .bind(&previous.tenant_id)
-        .bind(&previous.project_id)
-        .bind(now_unix as i64)
-        .bind(previous.expires_at_unix as i64)
-        .execute(&mut *conn)
-        .await
-        .map_err(|err| ApiKeyMutationError::Storage(format!("transition API key predecessor failed: {err}")))?;
+        // A rotation copies the predecessor's scopes, grant revision and budgets
+        // into the successor. They were read before this transaction, so the
+        // swap succeeds only if they are still what the caller read: a
+        // concurrent UpdateApiKey makes the rotation stale instead of letting
+        // the successor carry superseded scopes or limits.
+        let unchanged = if rotating {
+            let scopes = m.q("scopes_json");
+            let metadata = m.q("metadata_json");
+            let per_minute = m.q("rate_limit_per_minute");
+            let per_day = m.q("rate_limit_per_day");
+            format!(
+                " AND {scopes}::jsonb = $9::jsonb \
+                 AND COALESCE(NULLIF({metadata}::jsonb->>'grant_revision', ''), '0') = $10 \
+                 AND {per_minute}::bigint = $11 AND {per_day}::bigint = $12"
+            )
+        } else {
+            String::new()
+        };
+        let update = format!(
+            "UPDATE {rel} SET {status} = 'REVOKED', {deleted} = to_timestamp($7::DOUBLE PRECISION), {deleted_by} = {owner}, {revoked_by} = {owner}, {reason} = 'revoked' WHERE {key_id}::text = $1 AND {hash} = $2 AND {prefix} = $3 AND {owner} = $4 AND {tenant} = $5 AND COALESCE({project}, '') = $6 AND COALESCE(EXTRACT(EPOCH FROM {expires})::BIGINT, 0) = $8 AND {eligible_status} AND {deleted} IS NULL{expiry}{unchanged}"
+        );
+        let mut query = sqlx::query(&update)
+            .bind(selected)
+            .bind(&previous.key_hash)
+            .bind(&previous.key_prefix)
+            .bind(&previous.principal_id)
+            .bind(&previous.tenant_id)
+            .bind(&previous.project_id)
+            .bind(now_unix as i64)
+            .bind(previous.expires_at_unix as i64);
+        if rotating {
+            query = query
+                .bind(serde_json::to_string(&previous.scopes).map_err(|err| {
+                    ApiKeyMutationError::Storage(format!("encode predecessor scopes: {err}"))
+                })?)
+                .bind(previous.grant_revision.to_string())
+                .bind(previous.rate_limit_per_minute)
+                .bind(previous.rate_limit_per_day);
+        }
+        let result = query.execute(&mut *conn).await.map_err(|err| {
+            ApiKeyMutationError::Storage(format!("transition API key predecessor failed: {err}"))
+        })?;
         if result.rows_affected() != 1 {
             return Err(ApiKeyMutationError::Stale);
         }

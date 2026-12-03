@@ -7,6 +7,33 @@ release line was tagged.
 
 ## [Unreleased]
 
+## [0.6.24] - 2026-12-03
+
+### Breaking for callers
+
+- None.
+
+### Fixed
+
+- **A trigram search index can be added to an existing table through a
+  reviewed catalogue transition.** The reviewed path refused any index with
+  an operator class and any new extension, so the GIN `gin_trgm_ops` index
+  that leading-wildcard `$like` / `$ilike` needs (0.6.23) could not be added
+  the supported way. It now applies `CreateExtension` (proven present in its
+  declared schema after apply) and a `CreateIndex` whose operator class is a
+  plain or schema-qualified identifier (its resolved operator class is
+  compared after apply, as before). Any other operator-class text is still
+  refused. Declare the index explicitly (`indexes: { index_type: "GIN"
+  columns: "<column>" operator_class: "gin_trgm_ops" }`) with `extensions: {
+  name: "pg_trgm" schema: "public" }`; turning on `trigram_index` for an
+  existing column is a derived-index rebuild and still needs the startup
+  migration.
+- **An API-key rotation no longer copies superseded scopes or budgets.**
+  Rotation read the predecessor's scopes, grant revision and rate limits
+  before its transaction; the swap now requires them unchanged, so a
+  concurrent `UpdateApiKey` makes the rotation refuse as stale
+  (`FailedPrecondition`) instead of writing a successor with the old values.
+
 ## [0.6.23] - 2026-12-03
 
 ### Breaking for callers

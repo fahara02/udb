@@ -263,6 +263,25 @@ fn security_change_refusal(
     )
 }
 
+/// A bare SQL identifier: a letter or underscore, then letters, digits or
+/// underscores. Nothing that could close or extend the DDL it is written into.
+fn is_sql_identifier(value: &str) -> bool {
+    let mut chars = value.chars();
+    value.len() <= 63
+        && matches!(chars.next(), Some(first) if first.is_ascii_alphabetic() || first == '_')
+        && chars.all(|ch| ch.is_ascii_alphanumeric() || ch == '_')
+}
+
+/// `name` or `schema.name`, each part a bare SQL identifier.
+fn is_qualified_sql_identifier(value: &str) -> bool {
+    let mut parts = value.split('.');
+    match (parts.next(), parts.next(), parts.next()) {
+        (Some(name), None, None) => is_sql_identifier(name),
+        (Some(schema), Some(name), None) => is_sql_identifier(schema) && is_sql_identifier(name),
+        _ => false,
+    }
+}
+
 fn allowed_changes(
     base: &CatalogManifest,
     target: &CatalogManifest,
@@ -323,14 +342,15 @@ fn allowed_changes(
                 | ChangeKind::DropCheck
                 | ChangeKind::CreateEnum
                 | ChangeKind::AlterTableSecurity
+                | ChangeKind::CreateExtension
         ) {
             return Err(refusal(
                 "reviewed_operation_unsupported",
                 format!(
                     "native reviewed proof is unavailable for {:?} on {}.{}; reviewed transitions \
-                     apply only AddSchema, CreateTable, AddColumn, column type widening, \
-                     DropNotNull, AddForeignKey, CreateIndex, DropIndex, AddCheck, DropCheck and \
-                     retention_class changes",
+                     apply only AddSchema, CreateExtension, CreateTable, AddColumn, column type \
+                     widening, DropNotNull, AddForeignKey, CreateIndex, DropIndex, AddCheck, \
+                     DropCheck and retention_class changes",
                     change.kind, change.schema, change.table
                 ),
             ));
@@ -366,6 +386,22 @@ fn allowed_changes(
                     ),
                 ));
             }
+        }
+        if change.kind == ChangeKind::CreateExtension {
+            // CREATE EXTENSION IF NOT EXISTS is transactional, and the applied
+            // extension is proven present in its declared schema afterwards.
+            let declared = target.tables.iter().any(|table| {
+                table.extensions.iter().any(|extension| {
+                    extension.name == change.object_name && extension.schema == change.schema
+                })
+            });
+            if !declared || !is_sql_identifier(&change.object_name) {
+                return Err(refusal(
+                    "reviewed_target_invalid",
+                    "new extension is absent from the immutable candidate or not a plain name",
+                ));
+            }
+            continue;
         }
         if !matches!(change.kind, ChangeKind::HintWarning | ChangeKind::AddSchema) {
             let table = target.table(&change.schema, &change.table).ok_or_else(|| {
@@ -440,7 +476,11 @@ fn allowed_changes(
                     || index.unique
                         && !index.method.is_empty()
                         && !index.method.eq_ignore_ascii_case("btree")
+                    // An operator class is written into the DDL as given and
+                    // its resolved OID is compared after apply, so it must be
+                    // a plain (optionally schema-qualified) identifier.
                     || !index.operator_class.is_empty()
+                        && !is_qualified_sql_identifier(&index.operator_class)
                     || !index.index_params.is_empty()
                     || index.columns.iter().any(|name| {
                         !table
@@ -1295,6 +1335,27 @@ impl DataBrokerRuntime {
             .await
             .map_err(|err| {
                 catalog_admin_internal_status("reviewed_schema_verification", err.to_string())
+            })?;
+            if !exists {
+                return Ok(false);
+            }
+        }
+        for change in plan
+            .changes
+            .iter()
+            .filter(|change| change.kind == ChangeKind::CreateExtension)
+        {
+            let exists: bool = sqlx::query_scalar(
+                "SELECT EXISTS(SELECT 1 FROM pg_catalog.pg_extension e
+                 JOIN pg_catalog.pg_namespace n ON n.oid=e.extnamespace
+                 WHERE e.extname::TEXT=$1 AND ($2='' OR n.nspname::TEXT=$2))",
+            )
+            .bind(&change.object_name)
+            .bind(&change.schema)
+            .fetch_one(&mut *connection)
+            .await
+            .map_err(|err| {
+                catalog_admin_internal_status("reviewed_extension_verification", err.to_string())
             })?;
             if !exists {
                 return Ok(false);
@@ -2647,6 +2708,64 @@ mod refusal_message_tests {
         allowed_changes(&base, &target, &changes)
             .err()
             .map(|status| status.message().to_string())
+    }
+
+    /// A trigram search index on an existing table: the pg_trgm extension plus
+    /// a plain single-column GIN `gin_trgm_ops` index. Both apply transactionally
+    /// and are proven after apply (extension presence, resolved operator class).
+    #[test]
+    fn reviewed_activation_takes_a_trigram_index_and_its_extension() {
+        use crate::generation::manifest::{ManifestExtension, ManifestIndex};
+        let base = single_column_catalog("TEXT");
+        let with_index = |operator_class: &str| {
+            let mut target = single_column_catalog("TEXT");
+            target.checksum_sha256 = format!("catalog-trgm-{operator_class}");
+            let table = &mut target.tables[0];
+            table.checksum_sha256 = format!("table-trgm-{operator_class}");
+            table.extensions.push(ManifestExtension {
+                name: "pg_trgm".to_string(),
+                schema: "public".to_string(),
+                ..ManifestExtension::default()
+            });
+            table.indexes.push(ManifestIndex {
+                name: "products_form_name_trgm".to_string(),
+                columns: vec!["form_name".to_string()],
+                method: "GIN".to_string(),
+                operator_class: operator_class.to_string(),
+                ..ManifestIndex::default()
+            });
+            target
+        };
+        for operator_class in ["gin_trgm_ops", "public.gin_trgm_ops"] {
+            let target = with_index(operator_class);
+            let changes = crate::migration::plan::canonical_change_set(Some(&base), &target);
+            assert!(
+                changes
+                    .iter()
+                    .any(|change| change.kind == ChangeKind::CreateExtension)
+            );
+            assert!(
+                changes
+                    .iter()
+                    .any(|change| change.kind == ChangeKind::CreateIndex)
+            );
+            assert!(
+                allowed_changes(&base, &target, &changes).is_ok(),
+                "{operator_class}: {:?}",
+                allowed_changes(&base, &target, &changes).err()
+            );
+        }
+        for operator_class in ["gin_trgm_ops) WITH (x", "gin trgm", "a.b.c", "1ops"] {
+            let target = with_index(operator_class);
+            let changes = crate::migration::plan::canonical_change_set(Some(&base), &target);
+            let refused = allowed_changes(&base, &target, &changes)
+                .expect_err("an operator class that is not a plain identifier is refused");
+            assert!(
+                refused.message().contains("operator"),
+                "{operator_class}: {}",
+                refused.message()
+            );
+        }
     }
 
     #[test]

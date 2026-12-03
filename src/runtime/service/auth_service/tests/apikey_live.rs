@@ -74,6 +74,50 @@ async fn live_postgres_apikey_one_successor() {
         (2, 1),
         "one predecessor and exactly one committed successor"
     );
+
+    // A rotation must not copy scopes or budgets that changed after it read
+    // the predecessor: the swap refuses as stale, and no successor is written.
+    let winner = sqlx::query_scalar::<_, String>(
+        "SELECT key_prefix FROM udb_authn.api_keys WHERE owner_id = $1 AND status = 'ACTIVE' AND deleted_at IS NULL",
+    )
+    .bind(&owner_id)
+    .fetch_one(&pool)
+    .await
+    .expect("the committed successor");
+    let read = store
+        .get_by_prefix(&winner)
+        .await
+        .expect("read the successor")
+        .expect("stored successor");
+    for change in [
+        "UPDATE udb_authn.api_keys SET scopes_json = '[\"data:read\",\"data:write\"]'::jsonb WHERE key_prefix = $1",
+        "UPDATE udb_authn.api_keys SET rate_limit_per_minute = rate_limit_per_minute + 7 WHERE key_prefix = $1",
+    ] {
+        sqlx::query(change)
+            .bind(&winner)
+            .execute(&pool)
+            .await
+            .expect("change the key after the rotation read it");
+        let mut next = read.clone();
+        next.key_prefix = format!("udbk_{}", &Uuid::new_v4().simple().to_string()[..12]);
+        next.key_hash =
+            crate::runtime::authn::hash_secret(&Uuid::new_v4().to_string(), b"stale-fixture");
+        assert!(
+            matches!(
+                store.rotate_scoped(&read, next, read.created_at_unix).await,
+                Err(ApiKeyMutationError::Stale)
+            ),
+            "{change}"
+        );
+    }
+    let active: i64 = sqlx::query_scalar(
+        "SELECT COUNT(*)::bigint FROM udb_authn.api_keys WHERE owner_id = $1 AND status = 'ACTIVE' AND deleted_at IS NULL",
+    )
+    .bind(&owner_id)
+    .fetch_one(&pool)
+    .await
+    .expect("count active keys");
+    assert_eq!(active, 1, "a stale rotation writes no successor");
     cleanup_native_auth_db(&pool).await;
 }
 
