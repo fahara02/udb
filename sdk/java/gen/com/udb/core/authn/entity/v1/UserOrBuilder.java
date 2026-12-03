@@ -382,4 +382,43 @@ public interface UserOrBuilder extends
    * <code>.google.protobuf.Timestamp phone_verified_at = 28 [json_name = "phoneVerifiedAt", (.udb.core.common.v1.pg_column) = { ... }</code>
    */
   com.google.protobuf.TimestampOrBuilder getPhoneVerifiedAtOrBuilder();
+
+  /**
+   * <pre>
+   * Set when an admin gave the account a temporary password
+   * (AdminSetTemporaryPassword, or CreateUser with password_change_required).
+   * While set, no sign-in issues a token: Login answers FAILED_PRECONDITION
+   * `password_change_required` and the user calls CompleteRequiredPasswordChange
+   * with the temporary password, which clears it.
+   * </pre>
+   *
+   * <code>.google.protobuf.Timestamp password_change_required_at = 29 [json_name = "passwordChangeRequiredAt", (.udb.core.common.v1.pg_column) = { ... }</code>
+   * @return Whether the passwordChangeRequiredAt field is set.
+   */
+  boolean hasPasswordChangeRequiredAt();
+  /**
+   * <pre>
+   * Set when an admin gave the account a temporary password
+   * (AdminSetTemporaryPassword, or CreateUser with password_change_required).
+   * While set, no sign-in issues a token: Login answers FAILED_PRECONDITION
+   * `password_change_required` and the user calls CompleteRequiredPasswordChange
+   * with the temporary password, which clears it.
+   * </pre>
+   *
+   * <code>.google.protobuf.Timestamp password_change_required_at = 29 [json_name = "passwordChangeRequiredAt", (.udb.core.common.v1.pg_column) = { ... }</code>
+   * @return The passwordChangeRequiredAt.
+   */
+  com.google.protobuf.Timestamp getPasswordChangeRequiredAt();
+  /**
+   * <pre>
+   * Set when an admin gave the account a temporary password
+   * (AdminSetTemporaryPassword, or CreateUser with password_change_required).
+   * While set, no sign-in issues a token: Login answers FAILED_PRECONDITION
+   * `password_change_required` and the user calls CompleteRequiredPasswordChange
+   * with the temporary password, which clears it.
+   * </pre>
+   *
+   * <code>.google.protobuf.Timestamp password_change_required_at = 29 [json_name = "passwordChangeRequiredAt", (.udb.core.common.v1.pg_column) = { ... }</code>
+   */
+  com.google.protobuf.TimestampOrBuilder getPasswordChangeRequiredAtOrBuilder();
 }

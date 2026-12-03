@@ -3,10 +3,10 @@
 //
 // UDB C# SDK — generated robustness/forwarding layer.
 //   Language:         csharp
-//   UDB version:      0.6.24
+//   UDB version:      0.6.25
 //   Protocol version: 1.0.0
 //   Services:         29
-//   RPCs:             428
+//   RPCs:             430
 //
 // This file is RENDERED by `udb sdk generate` from
 //   sdk-templates/csharp/Udb.Client/GeneratedClient.cs.tmpl
@@ -93,10 +93,12 @@ public static class GeneratedRpcIdentities
         map["/udb.core.authn.services.v1.AuthnService/AdminRevokeAllTenantSessions"] = new RpcIdentity("/udb.core.authn.services.v1.AuthnService/AdminRevokeAllTenantSessions", "AuthnService", "AdminRevokeAllTenantSessions", "admin_revoke_all_tenant_sessions", "adminRevokeAllTenantSessions", "destructive", "post", "/v1/auth/admin/tenants/{tenant_id}/sessions:revokeAll");
         map["/udb.core.authn.services.v1.AuthnService/AdminRevokeAllUserSessions"] = new RpcIdentity("/udb.core.authn.services.v1.AuthnService/AdminRevokeAllUserSessions", "AuthnService", "AdminRevokeAllUserSessions", "admin_revoke_all_user_sessions", "adminRevokeAllUserSessions", "destructive", "post", "/v1/auth/admin/users/{user_id}/sessions:revokeAll");
         map["/udb.core.authn.services.v1.AuthnService/AdminRevokeSession"] = new RpcIdentity("/udb.core.authn.services.v1.AuthnService/AdminRevokeSession", "AuthnService", "AdminRevokeSession", "admin_revoke_session", "adminRevokeSession", "destructive", "post", "/v1/auth/admin/users/{user_id}/sessions:revoke");
+        map["/udb.core.authn.services.v1.AuthnService/AdminSetTemporaryPassword"] = new RpcIdentity("/udb.core.authn.services.v1.AuthnService/AdminSetTemporaryPassword", "AuthnService", "AdminSetTemporaryPassword", "admin_set_temporary_password", "adminSetTemporaryPassword", "destructive", "post", "/v1/auth/users/{user_id}/passwords:setTemporary");
         map["/udb.core.authn.services.v1.AuthnService/Authenticate"] = new RpcIdentity("/udb.core.authn.services.v1.AuthnService/Authenticate", "AuthnService", "Authenticate", "authenticate", "authenticate", "read_only", "post", "/v1/auth/credentials:authenticate");
         map["/udb.core.authn.services.v1.AuthnService/ChangePassword"] = new RpcIdentity("/udb.core.authn.services.v1.AuthnService/ChangePassword", "AuthnService", "ChangePassword", "change_password", "changePassword", "mutation", "post", "/v1/auth/passwords:change");
         map["/udb.core.authn.services.v1.AuthnService/ChangeUserStatus"] = new RpcIdentity("/udb.core.authn.services.v1.AuthnService/ChangeUserStatus", "AuthnService", "ChangeUserStatus", "change_user_status", "changeUserStatus", "destructive", "post", "/v1/auth/users/{user_id}:changeStatus");
         map["/udb.core.authn.services.v1.AuthnService/CheckStepUp"] = new RpcIdentity("/udb.core.authn.services.v1.AuthnService/CheckStepUp", "AuthnService", "CheckStepUp", "check_step_up", "checkStepUp", "read_only", "post", "/v1/auth/mfa/step-up:check");
+        map["/udb.core.authn.services.v1.AuthnService/CompleteRequiredPasswordChange"] = new RpcIdentity("/udb.core.authn.services.v1.AuthnService/CompleteRequiredPasswordChange", "AuthnService", "CompleteRequiredPasswordChange", "complete_required_password_change", "completeRequiredPasswordChange", "mutation", "post", "/v1/auth/passwords:completeRequiredChange");
         map["/udb.core.authn.services.v1.AuthnService/ConfirmMFAEnrollment"] = new RpcIdentity("/udb.core.authn.services.v1.AuthnService/ConfirmMFAEnrollment", "AuthnService", "ConfirmMFAEnrollment", "confirm_mfaenrollment", "confirmMfaenrollment", "mutation", "post", "/v1/auth/users/{user_id}/mfa:confirm");
         map["/udb.core.authn.services.v1.AuthnService/CreateCertificateBinding"] = new RpcIdentity("/udb.core.authn.services.v1.AuthnService/CreateCertificateBinding", "AuthnService", "CreateCertificateBinding", "create_certificate_binding", "createCertificateBinding", "mutation", "post", "/v1/auth/certificate-bindings");
         map["/udb.core.authn.services.v1.AuthnService/CreateInvitation"] = new RpcIdentity("/udb.core.authn.services.v1.AuthnService/CreateInvitation", "AuthnService", "CreateInvitation", "create_invitation", "createInvitation", "mutation", "post", "/v1/auth/invitations");
@@ -584,7 +586,7 @@ public sealed partial class GeneratedAssetServiceClient : GeneratedServiceBase
 }
 /// <summary>
 /// Robustness wrapper for the <c>udb.core.authn.services.v1.AuthnService</c> service
-/// (82 RPCs). Forwards to the buf-generated
+/// (84 RPCs). Forwards to the buf-generated
 /// <c>AuthnServiceClient</c> stub.
 /// </summary>
 public sealed partial class GeneratedAuthnServiceClient : GeneratedServiceBase
@@ -1979,6 +1981,29 @@ public sealed partial class GeneratedAuthnServiceClient
 public sealed partial class GeneratedAuthnServiceClient
 {
     /// <summary>
+    /// <c>admin_set_temporary_password</c> (unary) — forwards to <c>AuthnServiceClient.AdminSetTemporaryPasswordAsync</c>.
+    /// gRPC path: <c>/udb.core.authn.services.v1.AuthnService/AdminSetTemporaryPassword</c>. Retries DEADLINE_EXCEEDED only for read-only RPCs.
+    /// </summary>
+    public Task<dynamic> AdminSetTemporaryPasswordAsync(
+        dynamic request,
+        TimeSpan? deadline = null,
+        CancellationToken cancellationToken = default)
+    {
+        // _stub.AdminSetTemporaryPasswordAsync returns a concrete AsyncUnaryCall<TResp>; box it
+        // as object so no dynamic-to-closed-generic cast is ever attempted.
+        return InvokeUnaryAsync(
+            "/udb.core.authn.services.v1.AuthnService/AdminSetTemporaryPassword",
+            co => (object)_stub.AdminSetTemporaryPasswordAsync(request, co),
+            deadline,
+            cancellationToken,
+            "destructive" == "read_only",
+            "false" == "true",
+            (object)request);
+    }
+}
+public sealed partial class GeneratedAuthnServiceClient
+{
+    /// <summary>
     /// <c>authenticate</c> (unary) — forwards to <c>AuthnServiceClient.AuthenticateAsync</c>.
     /// gRPC path: <c>/udb.core.authn.services.v1.AuthnService/Authenticate</c>. Retries DEADLINE_EXCEEDED only for read-only RPCs.
     /// </summary>
@@ -2064,6 +2089,29 @@ public sealed partial class GeneratedAuthnServiceClient
             deadline,
             cancellationToken,
             "read_only" == "read_only",
+            "false" == "true",
+            (object)request);
+    }
+}
+public sealed partial class GeneratedAuthnServiceClient
+{
+    /// <summary>
+    /// <c>complete_required_password_change</c> (unary) — forwards to <c>AuthnServiceClient.CompleteRequiredPasswordChangeAsync</c>.
+    /// gRPC path: <c>/udb.core.authn.services.v1.AuthnService/CompleteRequiredPasswordChange</c>. Retries DEADLINE_EXCEEDED only for read-only RPCs.
+    /// </summary>
+    public Task<dynamic> CompleteRequiredPasswordChangeAsync(
+        dynamic request,
+        TimeSpan? deadline = null,
+        CancellationToken cancellationToken = default)
+    {
+        // _stub.CompleteRequiredPasswordChangeAsync returns a concrete AsyncUnaryCall<TResp>; box it
+        // as object so no dynamic-to-closed-generic cast is ever attempted.
+        return InvokeUnaryAsync(
+            "/udb.core.authn.services.v1.AuthnService/CompleteRequiredPasswordChange",
+            co => (object)_stub.CompleteRequiredPasswordChangeAsync(request, co),
+            deadline,
+            cancellationToken,
+            "mutation" == "read_only",
             "false" == "true",
             (object)request);
     }
@@ -11080,7 +11128,7 @@ public static class UdbIr
             "udb.core.authn.entity.v1.User",
             "users",
             new List<string> { "user_id" },
-            new List<string> { "user_id", "username", "email", "password_hash", "account_kind", "status", "tenant_id", "full_name", "totp_secret_enc", "mfa_enabled", "failed_login_count", "locked_until", "email_verified_at", "last_login_at", "created_by", "created_at", "updated_at", "deleted_at", "deleted_by", "project_id", "external_provider_id", "external_subject", "locale", "timezone", "profile_attributes_json", "external_references_json", "phone", "phone_verified_at" },
+            new List<string> { "user_id", "username", "email", "password_hash", "account_kind", "status", "tenant_id", "full_name", "totp_secret_enc", "mfa_enabled", "failed_login_count", "locked_until", "email_verified_at", "last_login_at", "created_by", "created_at", "updated_at", "deleted_at", "deleted_by", "project_id", "external_provider_id", "external_subject", "locale", "timezone", "profile_attributes_json", "external_references_json", "phone", "phone_verified_at", "password_change_required_at" },
             "[{\"name\":\"certificate_bindings\",\"kind\":\"has_many\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.authn.entity.v1.CertificateBinding\",\"target_table\":\"udb_authn.certificate_bindings\",\"target_fields\":[\"user_id\"],\"on_delete\":\"CASCADE\",\"on_update\":\"NO ACTION\"},{\"name\":\"created_by\",\"kind\":\"belongs_to\",\"local_fields\":[\"created_by\"],\"target_message_type\":\"udb.core.authn.entity.v1.User\",\"target_table\":\"udb_authn.users\",\"target_fields\":[\"user_id\"],\"on_delete\":\"SET NULL\",\"on_update\":\"NO ACTION\"},{\"name\":\"invitations\",\"kind\":\"has_many\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.authn.entity.v1.Invitation\",\"target_table\":\"udb_authn.invitations\",\"target_fields\":[\"accepted_user_id\"],\"on_delete\":\"SET NULL\",\"on_update\":\"NO ACTION\"},{\"name\":\"invitations\",\"kind\":\"has_many\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.authn.entity.v1.Invitation\",\"target_table\":\"udb_authn.invitations\",\"target_fields\":[\"invitee_user_id\"],\"on_delete\":\"SET NULL\",\"on_update\":\"NO ACTION\"},{\"name\":\"notification_logs\",\"kind\":\"has_many\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.notification.entity.v1.NotificationLog\",\"target_table\":\"udb_notification.notification_logs\",\"target_fields\":[\"recipient_id\"],\"on_delete\":\"SET NULL\",\"on_update\":\"NO ACTION\"},{\"name\":\"otps\",\"kind\":\"has_many\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.authn.entity.v1.OTP\",\"target_table\":\"udb_authn.otps\",\"target_fields\":[\"user_id\"],\"on_delete\":\"CASCADE\",\"on_update\":\"NO ACTION\"},{\"name\":\"recovery_codes\",\"kind\":\"has_many\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.authn.entity.v1.RecoveryCode\",\"target_table\":\"udb_authn.recovery_codes\",\"target_fields\":[\"user_id\"],\"on_delete\":\"CASCADE\",\"on_update\":\"NO ACTION\"},{\"name\":\"role_permissions\",\"kind\":\"has_many\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.authz.entity.v1.RolePermission\",\"target_table\":\"udb_authz.role_permissions\",\"target_fields\":[\"granted_by\"],\"on_delete\":\"SET NULL\",\"on_update\":\"NO ACTION\"},{\"name\":\"service_account_grants\",\"kind\":\"has_many\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.authn.entity.v1.ServiceAccountGrant\",\"target_table\":\"udb_authn.service_account_grants\",\"target_fields\":[\"user_id\"],\"on_delete\":\"CASCADE\",\"on_update\":\"NO ACTION\"},{\"name\":\"service_account_tenant_memberships\",\"kind\":\"has_many\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.authn.entity.v1.ServiceAccountTenantMembership\",\"target_table\":\"udb_authn.service_account_tenant_memberships\",\"target_fields\":[\"user_id\"],\"on_delete\":\"CASCADE\",\"on_update\":\"NO ACTION\"},{\"name\":\"sessions\",\"kind\":\"has_many\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.authn.entity.v1.Session\",\"target_table\":\"udb_authn.sessions\",\"target_fields\":[\"revoked_by\"],\"on_delete\":\"SET NULL\",\"on_update\":\"NO ACTION\"},{\"name\":\"sessions\",\"kind\":\"has_many\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.authn.entity.v1.Session\",\"target_table\":\"udb_authn.sessions\",\"target_fields\":[\"user_id\"],\"on_delete\":\"CASCADE\",\"on_update\":\"NO ACTION\"},{\"name\":\"user_roles\",\"kind\":\"has_many\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.authz.entity.v1.UserRole\",\"target_table\":\"udb_authz.user_roles\",\"target_fields\":[\"user_id\"],\"on_delete\":\"CASCADE\",\"on_update\":\"NO ACTION\"},{\"name\":\"users\",\"kind\":\"has_many\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.authn.entity.v1.User\",\"target_table\":\"udb_authn.users\",\"target_fields\":[\"created_by\"],\"on_delete\":\"SET NULL\",\"on_update\":\"NO ACTION\"},{\"name\":\"webauthn_credentials\",\"kind\":\"has_many\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.authn.entity.v1.WebAuthnCredential\",\"target_table\":\"udb_authn.webauthn_credentials\",\"target_fields\":[\"user_id\"],\"on_delete\":\"CASCADE\",\"on_update\":\"NO ACTION\"}]",
             "",
             "tenant_id",

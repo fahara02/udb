@@ -470,7 +470,25 @@ pub(super) fn catalog_incompatible_status(
         ));
     }
     if let Some(from) = input.from_manifest {
-        let changes = non_auto_changes(from, input.to_manifest);
+        let all_changes = non_auto_changes(from, input.to_manifest);
+        let adopted: std::collections::BTreeSet<String> = input
+            .live_manifest
+            .and_then(|live| adopted_native_changes(operation, from, input.to_manifest, live).ok())
+            .unwrap_or_default()
+            .iter()
+            .map(change_identity)
+            .collect();
+        if !adopted.is_empty() {
+            message.push_str(&format!(
+                ". {} op(s) on UDB's built-in tables are already applied by the broker and \
+                 are adopted, not reviewed",
+                adopted.len()
+            ));
+        }
+        let changes: Vec<crate::migration::diff::ChangeOperation> = all_changes
+            .into_iter()
+            .filter(|change| !adopted.contains(&change_identity(change)))
+            .collect();
         if !changes.is_empty() {
             let behind: Vec<&crate::migration::diff::ChangeOperation> = match input.live_manifest {
                 Some(live) => {
@@ -525,6 +543,85 @@ pub(super) fn catalog_incompatible_status(
     catalog_admin_schema_status(operation, "catalog_transition_incompatible", message)
 }
 
+/// The review-required or blocked ops of `from → to` that UDB itself already
+/// applied: each is on a table UDB embeds (its identity is a native-service
+/// table), the live database (the migration ledger) already carries the
+/// identical change, and the live table no longer differs from the candidate
+/// at that object. The broker migrates its own tables at startup from the
+/// ledger, so a project's ACTIVE catalog recorded by an older UDB lags them;
+/// these ops are adopted rather than re-reviewed. Nothing is applied for them.
+///
+/// Refuses loudly when an adopted op would leave a row-level-security table
+/// that had policies with no policy at all: tenant isolation is never relaxed
+/// by adoption.
+pub(super) fn adopted_native_changes(
+    operation: &'static str,
+    from: &CatalogManifest,
+    to: &CatalogManifest,
+    live: &CatalogManifest,
+) -> Result<Vec<crate::migration::diff::ChangeOperation>, tonic::Status> {
+    use crate::migration::diff::ChangeKind;
+    let native = crate::runtime::native_catalog::native_manifest();
+    let is_native = |table: &crate::generation::manifest::ManifestTable| {
+        native.tables.iter().any(|embedded| {
+            embedded.proto_package == table.proto_package
+                && embedded.message_name == table.message_name
+                && embedded.schema == table.schema
+                && embedded.table == table.table
+        })
+    };
+    let in_live: std::collections::BTreeSet<String> = non_auto_changes(from, live)
+        .iter()
+        .map(change_identity)
+        .collect();
+    let live_to_candidate = crate::migration::diff::diff_manifests(Some(live), to);
+    let mut adopted = Vec::new();
+    for change in non_auto_changes(from, to) {
+        let Some(table) = to
+            .table(&change.schema, &change.table)
+            .or_else(|| from.table(&change.schema, &change.table))
+        else {
+            continue;
+        };
+        if !is_native(table) || !in_live.contains(&change_identity(&change)) {
+            continue;
+        }
+        let still_differs = live_to_candidate.iter().any(|other| {
+            other.kind != ChangeKind::HintWarning
+                && other.schema == change.schema
+                && other.table == change.table
+                && other.column == change.column
+                && other.object_name == change.object_name
+        });
+        if still_differs {
+            continue;
+        }
+        let had_isolation = from
+            .table(&change.schema, &change.table)
+            .is_some_and(|old| old.enable_rls && !old.rls_policies.is_empty());
+        let keeps_isolation = to
+            .table(&change.schema, &change.table)
+            .is_some_and(|new| new.enable_rls && !new.rls_policies.is_empty());
+        if had_isolation && !keeps_isolation {
+            return Err(catalog_admin_schema_status(
+                operation,
+                "native_policy_drop_leaves_no_isolation",
+                format!(
+                    "{} would leave {}.{} with row-level security off or no policy; UDB \
+                     refuses to adopt a built-in change that removes tenant isolation. Report \
+                     this to the UDB maintainers with the candidate manifest",
+                    change_identity(&change),
+                    change.schema,
+                    change.table
+                ),
+            ));
+        }
+        adopted.push(change);
+    }
+    Ok(adopted)
+}
+
+#[allow(clippy::too_many_arguments)]
 pub(super) fn catalog_compatibility_evidence(
     operation: &'static str,
     level: &str,
@@ -534,23 +631,54 @@ pub(super) fn catalog_compatibility_evidence(
     to_version: &str,
     to_integrity: &str,
     to_manifest: &CatalogManifest,
+    live_manifest: Option<&CatalogManifest>,
 ) -> Result<String, tonic::Status> {
+    let mut adopted: Vec<String> = Vec::new();
     let allowed = match from_manifest {
         None => true,
-        Some(from_manifest) => {
-            let report = crate::generation::build_drift_report(Some(from_manifest), to_manifest);
-            match level {
-                "none" => true,
-                "exact" => from_integrity == to_integrity,
-                "backward" => {
-                    catalog_transition_is_compatible(level, from_version, to_version)
-                        && report.critical == 0
-                        && report.blocked_count == 0
-                        && report.requires_review_count == 0
+        Some(from_manifest) => match level {
+            "none" => true,
+            "exact" => from_integrity == to_integrity,
+            "backward" => {
+                if let Some(live) = live_manifest {
+                    adopted = adopted_native_changes(operation, from_manifest, to_manifest, live)?
+                        .iter()
+                        .map(change_identity)
+                        .collect();
+                    adopted.sort();
+                    adopted.dedup();
                 }
-                _ => false,
+                let report =
+                    crate::generation::build_drift_report(Some(from_manifest), to_manifest);
+                let critical = report
+                    .items
+                    .iter()
+                    .filter(|item| {
+                        item.severity == crate::generation::drift_report::DriftSeverity::Critical
+                    })
+                    .count();
+                let adopted_critical = non_auto_changes(from_manifest, to_manifest)
+                    .iter()
+                    .filter(|change| adopted.contains(&change_identity(change)))
+                    .filter(|change| {
+                        report.items.iter().any(|item| {
+                            item.severity
+                                == crate::generation::drift_report::DriftSeverity::Critical
+                                && !item.fingerprint.is_empty()
+                                && item.fingerprint == change.fingerprint
+                        })
+                    })
+                    .count();
+                let remaining = non_auto_changes(from_manifest, to_manifest)
+                    .iter()
+                    .filter(|change| !adopted.contains(&change_identity(change)))
+                    .count();
+                catalog_transition_is_compatible(level, from_version, to_version)
+                    && critical == adopted_critical
+                    && remaining == 0
             }
-        }
+            _ => false,
+        },
     };
     if !allowed {
         return Err(catalog_incompatible_status(
@@ -563,17 +691,31 @@ pub(super) fn catalog_compatibility_evidence(
                 from_manifest,
                 to_version,
                 to_manifest,
-                live_manifest: None,
+                live_manifest,
             },
         ));
     }
+    if adopted.is_empty() {
+        return Ok(catalog_request_fingerprint(&[
+            b"CATALOG_COMPATIBILITY_V1",
+            level.as_bytes(),
+            from_version.as_bytes(),
+            from_integrity.as_bytes(),
+            to_version.as_bytes(),
+            to_integrity.as_bytes(),
+        ]));
+    }
+    // Adoption is part of the evidence: a later recheck that adopts a
+    // different set (the ledger moved) no longer matches and must re-stage.
+    let adopted_set = adopted.join("\n");
     Ok(catalog_request_fingerprint(&[
-        b"CATALOG_COMPATIBILITY_V1",
+        b"CATALOG_COMPATIBILITY_V2_ADOPTED_NATIVE",
         level.as_bytes(),
         from_version.as_bytes(),
         from_integrity.as_bytes(),
         to_version.as_bytes(),
         to_integrity.as_bytes(),
+        adopted_set.as_bytes(),
     ]))
 }
 
@@ -1808,6 +1950,14 @@ impl DataBrokerRuntime {
                     .as_ref()
                     .map(|row| row.4.as_str())
                     .unwrap_or_default();
+                // The live schema (the migration ledger) lets UDB's own
+                // already-applied built-in changes be adopted, and explains a
+                // refusal. A ledger read failure adopts nothing.
+                let live = if validated_against_manifest.is_some() {
+                    self.load_last_manifest().await.ok().flatten()
+                } else {
+                    None
+                };
                 match catalog_compatibility_evidence(
                     "stage_catalog",
                     compatibility_level,
@@ -1817,17 +1967,23 @@ impl DataBrokerRuntime {
                     version,
                     &manifest_integrity_sha256,
                     &manifest,
+                    live.as_ref(),
                 ) {
                     Ok(evidence) => evidence,
                     Err(status) => {
-                        // Refused: re-explain it against the live schema (the
-                        // migration ledger) so drift the database already has
-                        // is told apart from the candidate's own changes. A
-                        // ledger read failure keeps the plain refusal.
+                        // Refused: re-explain it against the live schema so
+                        // drift the database already has is told apart from
+                        // the candidate's own changes.
                         let Some(active) = validated_against_manifest.as_ref() else {
                             return Err(status);
                         };
-                        let live = self.load_last_manifest().await.ok().flatten();
+                        // The adoption guard's own refusal is already exact.
+                        if status
+                            .message()
+                            .contains("refuses to adopt a built-in change")
+                        {
+                            return Err(status);
+                        }
                         return Err(catalog_incompatible_status(
                             "stage_catalog",
                             &CatalogIncompatibility {
@@ -2559,6 +2715,11 @@ impl DataBrokerRuntime {
                 .await?;
             target_provenance.6.clone()
         } else {
+            let live = if current_active_manifest.is_some() {
+                self.load_last_manifest().await.ok().flatten()
+            } else {
+                None
+            };
             catalog_compatibility_evidence(
                 operation,
                 &target_provenance.2,
@@ -2574,6 +2735,7 @@ impl DataBrokerRuntime {
                 &target_provenance.5,
                 &target_provenance.1,
                 &target_manifest,
+                live.as_ref(),
             )?
         };
         if !target_already_active
@@ -3418,6 +3580,11 @@ impl DataBrokerRuntime {
                 )
                 .await?
             } else {
+                let live = if baseline.is_some() {
+                    self.load_last_manifest().await.ok().flatten()
+                } else {
+                    None
+                };
                 catalog_compatibility_evidence(
                     "catalog_provenance_upgrade",
                     &compatibility_level,
@@ -3433,6 +3600,7 @@ impl DataBrokerRuntime {
                     &version,
                     &integrity,
                     &manifest,
+                    live.as_ref(),
                 )?
             };
             if !stored_compatibility_evidence.is_empty()
@@ -6104,6 +6272,112 @@ mod catalog_incompatibility_message_tests {
             }],
             ..CatalogManifest::default()
         }
+    }
+
+    /// One UDB built-in table with row-level security and its policies, as the
+    /// running UDB embeds it, plus an ACTIVE catalog recorded by an older UDB
+    /// that still carried one more (since removed) policy on it.
+    fn native_pair() -> (CatalogManifest, CatalogManifest) {
+        let table = crate::runtime::native_catalog::native_manifest()
+            .tables
+            .iter()
+            .find(|table| table.enable_rls && !table.rls_policies.is_empty())
+            .expect("a built-in table with row-level security")
+            .clone();
+        let current = CatalogManifest {
+            checksum_sha256: "current".to_string(),
+            tables: vec![table.clone()],
+            ..CatalogManifest::default()
+        };
+        let mut old_table = table;
+        old_table.checksum_sha256 = format!("{}-old", old_table.checksum_sha256);
+        let mut removed = old_table.rls_policies[0].clone();
+        removed.name = "table_security_isolation_retired".to_string();
+        old_table.rls_policies.push(removed);
+        let old = CatalogManifest {
+            checksum_sha256: "old".to_string(),
+            tables: vec![old_table],
+            ..CatalogManifest::default()
+        };
+        (old, current)
+    }
+
+    fn evidence(
+        active: &CatalogManifest,
+        candidate: &CatalogManifest,
+        live: Option<&CatalogManifest>,
+    ) -> Result<String, tonic::Status> {
+        catalog_compatibility_evidence(
+            "stage_catalog",
+            "backward",
+            "1.2.0",
+            "active-integrity",
+            Some(active),
+            "1.3.0",
+            "candidate-integrity",
+            candidate,
+            live,
+        )
+    }
+
+    #[test]
+    fn a_built_in_change_the_broker_already_applied_is_adopted() {
+        let (active, current) = native_pair();
+        // The live ledger already has the removal and the candidate agrees.
+        let adopted = evidence(&active, &current, Some(&current)).expect("adopted");
+        // Adoption changes the evidence, so a later recheck must adopt the same set.
+        let plain = catalog_request_fingerprint(&[
+            b"CATALOG_COMPATIBILITY_V1",
+            b"backward",
+            b"1.2.0",
+            b"active-integrity",
+            b"1.3.0",
+            b"candidate-integrity",
+        ]);
+        assert_ne!(adopted, plain);
+        // Without the live schema nothing is adopted: refused as before.
+        let refused = evidence(&active, &current, None).expect_err("no live schema");
+        assert_eq!(refused.code(), tonic::Code::FailedPrecondition);
+        // The live database does not have the removal yet: refused.
+        let refused = evidence(&active, &current, Some(&active)).expect_err("not applied");
+        assert!(
+            refused
+                .message()
+                .contains("table_security_isolation_retired"),
+            "{}",
+            refused.message()
+        );
+    }
+
+    #[test]
+    fn the_same_change_on_a_user_table_is_never_adopted() {
+        let (mut active, mut current) = native_pair();
+        for manifest in [&mut active, &mut current] {
+            manifest.tables[0].proto_package = "acme.clinic.v1".to_string();
+        }
+        let refused = evidence(&active, &current, Some(&current)).expect_err("user table");
+        assert!(
+            refused
+                .message()
+                .contains("is behind the live database schema by 1 op(s)"),
+            "{}",
+            refused.message()
+        );
+    }
+
+    #[test]
+    fn adoption_never_leaves_a_built_in_table_without_isolation() {
+        let (active, mut current) = native_pair();
+        current.tables[0].rls_policies.clear();
+        current.tables[0].checksum_sha256 = "no-policies".to_string();
+        let refused = evidence(&active, &current, Some(&current)).expect_err("isolation");
+        assert!(
+            refused
+                .message()
+                .contains("refuses to adopt a built-in change that removes tenant isolation"),
+            "{}",
+            refused.message()
+        );
     }
 
     #[test]

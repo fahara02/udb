@@ -7,6 +7,65 @@ release line was tagged.
 
 ## [Unreleased]
 
+## [0.6.25] - 2026-12-04
+
+### Breaking for callers
+
+- None. The new `password_change_required_at` column on
+  `udb_authn.users` is added at startup; only accounts given a temporary
+  password are refused sign-in.
+
+### Fixed
+
+- **A project whose ACTIVE catalog was recorded by an older UDB can stage a
+  new catalog again.** UDB migrates its own built-in tables (`udb_*`) at
+  startup, so an ACTIVE catalog recorded before such a change (0.6.21 removed
+  the redundant `table_security_isolation` policy on tables that declare their
+  own, and compares `tenant_id` without a text cast) refused every later
+  `udb catalog stage` with "behind the live database schema", and the
+  reviewed path could not drop or replace a policy either. Staging,
+  activation and the provenance re-check now adopt a review-required change
+  only when it is on a UDB built-in table (same proto identity as UDB's
+  embedded definition), the migration ledger already carries the identical
+  change, and the live table no longer differs from the candidate at that
+  object. Nothing is applied for an adopted change; the refusal message names
+  the count and the compatibility evidence records the adopted set. Adoption
+  refuses (`native_policy_drop_leaves_no_isolation`) a change that would
+  leave a row-level-security table with no policy. Changes on your own tables
+  and built-in changes the database does not have yet are refused as before.
+
+### Added
+
+- **An admin can give a person a temporary password, for deployments that
+  hand passwords over in person instead of by email.**
+  `AdminSetTemporaryPassword(user_id, temporary_password, reason)` (scope
+  `udb:authn:admin-set-temporary-password`, or the broad `udb:authn:admin`;
+  the target must be a PERSON in the caller's tenant) stores the password,
+  marks the account `password_change_required_at`, ends every session,
+  refresh family and bearer of the account, and records
+  `udb.authn.user.password.temporary.set.v1` (actor, target, reason,
+  `decision_id`) in one transaction. The password never appears in a log,
+  event, response or error. A service account keeps
+  `SetServiceAccountPassword`; a person signed in through an external
+  identity provider is refused.
+- **No sign-in issues a token while an account holds a temporary password.**
+  `Login` with the right password answers `FAILED_PRECONDITION`
+  (`UDB_PASSWORD_CHANGE_REQUIRED`); a wrong password still answers as a wrong
+  password. Every other sign-in path, session authentication, session and
+  token refresh, and bearer validation refuse the account the same way.
+- **`CompleteRequiredPasswordChange(username, current_password,
+  new_password)`** is public (the temporary password is the proof, with the
+  same failed-attempt lockout as `Login`): it works only while the account
+  holds a temporary password, refuses a new password equal to the temporary
+  one, clears the mark, and issues no token; log in afterwards. A completed
+  `ResetPassword` also clears the mark.
+- **`CreateUser` can create such an account directly.**
+  `password_change_required = true` (with the temporary password in
+  `password`) and/or `email_verified_by_admin = true` need the same authority
+  and an `admin_reason`; the account starts ACTIVE, no verification code is
+  issued or sent, and the attestation is recorded on
+  `udb.authn.user.registered.v1`.
+
 ## [0.6.24] - 2026-12-03
 
 ### Breaking for callers

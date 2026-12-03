@@ -1556,6 +1556,7 @@ impl AuthnServiceImpl {
             phone: String::new(),
             phone_verified_at_unix: 0,
             locale: String::new(),
+            password_change_required_at_unix: 0,
         };
         let pool = self.require_pool()?;
         let mut tx = pool.begin().await.map_err(|err| {

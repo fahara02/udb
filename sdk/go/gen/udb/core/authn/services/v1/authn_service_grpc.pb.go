@@ -26,6 +26,8 @@ const (
 	AuthnService_ChangeUserStatus_FullMethodName                     = "/udb.core.authn.services.v1.AuthnService/ChangeUserStatus"
 	AuthnService_AdminResetPassword_FullMethodName                   = "/udb.core.authn.services.v1.AuthnService/AdminResetPassword"
 	AuthnService_SetServiceAccountPassword_FullMethodName            = "/udb.core.authn.services.v1.AuthnService/SetServiceAccountPassword"
+	AuthnService_AdminSetTemporaryPassword_FullMethodName            = "/udb.core.authn.services.v1.AuthnService/AdminSetTemporaryPassword"
+	AuthnService_CompleteRequiredPasswordChange_FullMethodName       = "/udb.core.authn.services.v1.AuthnService/CompleteRequiredPasswordChange"
 	AuthnService_SendOTP_FullMethodName                              = "/udb.core.authn.services.v1.AuthnService/SendOTP"
 	AuthnService_VerifyOTP_FullMethodName                            = "/udb.core.authn.services.v1.AuthnService/VerifyOTP"
 	AuthnService_ResendOTP_FullMethodName                            = "/udb.core.authn.services.v1.AuthnService/ResendOTP"
@@ -187,6 +189,36 @@ type AuthnServiceClient interface {
 	// Idempotency fields: no declared method replay contract.
 	// End UDB contract.
 	SetServiceAccountPassword(ctx context.Context, in *SetServiceAccountPasswordRequest, opts ...grpc.CallOption) (*SetServiceAccountPasswordResponse, error)
+	// Give a PERSON a temporary password, as an admin of their tenant, for a
+	// deployment that hands passwords over in person instead of by email. In one
+	// transaction the password is stored, the account is marked
+	// password_change_required, every session and refresh family of the account
+	// is revoked, and `udb.authn.user.password.reset_by_admin.v1` is recorded
+	// (never the password). No sign-in issues a token until the person calls
+	// CompleteRequiredPasswordChange. Refused for a service account.
+	// UDB contract: /udb.core.authn.services.v1.AuthnService/AdminSetTemporaryPassword
+	// Listener: control plane.
+	// Scopes: udb:authn:admin-set-temporary-password.
+	// Credential types: BEARER_JWT (1), SESSION (2).
+	// Operation kind: destructive.
+	// Idempotency: no automatic mutation replay; a server-generated key alone does not permit retry.
+	// Idempotency fields: no declared method replay contract.
+	// End UDB contract.
+	AdminSetTemporaryPassword(ctx context.Context, in *AdminSetTemporaryPasswordRequest, opts ...grpc.CallOption) (*AdminSetTemporaryPasswordResponse, error)
+	// Replace an admin-issued temporary password with the user's own. Needs no
+	// token (the account cannot get one yet): the temporary password is the
+	// proof. Works only while the account is password_change_required; the new
+	// password must satisfy the policy and differ from the temporary one. Issues
+	// no token: Login afterwards with the new password.
+	// UDB contract: /udb.core.authn.services.v1.AuthnService/CompleteRequiredPasswordChange
+	// Listener: control plane.
+	// Scopes: no endpoint scopes (PUBLIC); method-specific authorization still applies.
+	// Credential types: PUBLIC endpoint; method-specific request credentials.
+	// Operation kind: mutation.
+	// Idempotency: no automatic mutation replay; a server-generated key alone does not permit retry.
+	// Idempotency fields: no declared method replay contract.
+	// End UDB contract.
+	CompleteRequiredPasswordChange(ctx context.Context, in *CompleteRequiredPasswordChangeRequest, opts ...grpc.CallOption) (*CompleteRequiredPasswordChangeResponse, error)
 	// ── OTP ──────────────────────────────────────────────────────────────────
 	// UDB contract: /udb.core.authn.services.v1.AuthnService/SendOTP
 	// Listener: control plane.
@@ -1106,6 +1138,26 @@ func (c *authnServiceClient) SetServiceAccountPassword(ctx context.Context, in *
 	return out, nil
 }
 
+func (c *authnServiceClient) AdminSetTemporaryPassword(ctx context.Context, in *AdminSetTemporaryPasswordRequest, opts ...grpc.CallOption) (*AdminSetTemporaryPasswordResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(AdminSetTemporaryPasswordResponse)
+	err := c.cc.Invoke(ctx, AuthnService_AdminSetTemporaryPassword_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authnServiceClient) CompleteRequiredPasswordChange(ctx context.Context, in *CompleteRequiredPasswordChangeRequest, opts ...grpc.CallOption) (*CompleteRequiredPasswordChangeResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CompleteRequiredPasswordChangeResponse)
+	err := c.cc.Invoke(ctx, AuthnService_CompleteRequiredPasswordChange_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *authnServiceClient) SendOTP(ctx context.Context, in *SendOTPRequest, opts ...grpc.CallOption) (*SendOTPResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(SendOTPResponse)
@@ -1884,6 +1936,20 @@ type AuthnServiceServer interface {
 	// current password, so an account whose password was lost could never sign in again.
 	// Refused for a person. The account's sessions are revoked, and the change is audited.
 	SetServiceAccountPassword(context.Context, *SetServiceAccountPasswordRequest) (*SetServiceAccountPasswordResponse, error)
+	// Give a PERSON a temporary password, as an admin of their tenant, for a
+	// deployment that hands passwords over in person instead of by email. In one
+	// transaction the password is stored, the account is marked
+	// password_change_required, every session and refresh family of the account
+	// is revoked, and `udb.authn.user.password.reset_by_admin.v1` is recorded
+	// (never the password). No sign-in issues a token until the person calls
+	// CompleteRequiredPasswordChange. Refused for a service account.
+	AdminSetTemporaryPassword(context.Context, *AdminSetTemporaryPasswordRequest) (*AdminSetTemporaryPasswordResponse, error)
+	// Replace an admin-issued temporary password with the user's own. Needs no
+	// token (the account cannot get one yet): the temporary password is the
+	// proof. Works only while the account is password_change_required; the new
+	// password must satisfy the policy and differ from the temporary one. Issues
+	// no token: Login afterwards with the new password.
+	CompleteRequiredPasswordChange(context.Context, *CompleteRequiredPasswordChangeRequest) (*CompleteRequiredPasswordChangeResponse, error)
 	// ── OTP ──────────────────────────────────────────────────────────────────
 	SendOTP(context.Context, *SendOTPRequest) (*SendOTPResponse, error)
 	VerifyOTP(context.Context, *VerifyOTPRequest) (*VerifyOTPResponse, error)
@@ -2152,6 +2218,12 @@ func (UnimplementedAuthnServiceServer) AdminResetPassword(context.Context, *Admi
 }
 func (UnimplementedAuthnServiceServer) SetServiceAccountPassword(context.Context, *SetServiceAccountPasswordRequest) (*SetServiceAccountPasswordResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method SetServiceAccountPassword not implemented")
+}
+func (UnimplementedAuthnServiceServer) AdminSetTemporaryPassword(context.Context, *AdminSetTemporaryPasswordRequest) (*AdminSetTemporaryPasswordResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method AdminSetTemporaryPassword not implemented")
+}
+func (UnimplementedAuthnServiceServer) CompleteRequiredPasswordChange(context.Context, *CompleteRequiredPasswordChangeRequest) (*CompleteRequiredPasswordChangeResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CompleteRequiredPasswordChange not implemented")
 }
 func (UnimplementedAuthnServiceServer) SendOTP(context.Context, *SendOTPRequest) (*SendOTPResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method SendOTP not implemented")
@@ -2520,6 +2592,42 @@ func _AuthnService_SetServiceAccountPassword_Handler(srv interface{}, ctx contex
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(AuthnServiceServer).SetServiceAccountPassword(ctx, req.(*SetServiceAccountPasswordRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _AuthnService_AdminSetTemporaryPassword_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AdminSetTemporaryPasswordRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthnServiceServer).AdminSetTemporaryPassword(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AuthnService_AdminSetTemporaryPassword_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthnServiceServer).AdminSetTemporaryPassword(ctx, req.(*AdminSetTemporaryPasswordRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _AuthnService_CompleteRequiredPasswordChange_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CompleteRequiredPasswordChangeRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthnServiceServer).CompleteRequiredPasswordChange(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AuthnService_CompleteRequiredPasswordChange_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthnServiceServer).CompleteRequiredPasswordChange(ctx, req.(*CompleteRequiredPasswordChangeRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -3908,6 +4016,14 @@ var AuthnService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "SetServiceAccountPassword",
 			Handler:    _AuthnService_SetServiceAccountPassword_Handler,
+		},
+		{
+			MethodName: "AdminSetTemporaryPassword",
+			Handler:    _AuthnService_AdminSetTemporaryPassword_Handler,
+		},
+		{
+			MethodName: "CompleteRequiredPasswordChange",
+			Handler:    _AuthnService_CompleteRequiredPasswordChange_Handler,
 		},
 		{
 			MethodName: "SendOTP",

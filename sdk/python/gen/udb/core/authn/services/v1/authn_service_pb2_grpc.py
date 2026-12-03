@@ -60,6 +60,16 @@ class AuthnServiceStub(object):
                 request_serializer=udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.SetServiceAccountPasswordRequest.SerializeToString,
                 response_deserializer=udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.SetServiceAccountPasswordResponse.FromString,
                 _registered_method=True)
+        self.AdminSetTemporaryPassword = channel.unary_unary(
+                '/udb.core.authn.services.v1.AuthnService/AdminSetTemporaryPassword',
+                request_serializer=udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.AdminSetTemporaryPasswordRequest.SerializeToString,
+                response_deserializer=udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.AdminSetTemporaryPasswordResponse.FromString,
+                _registered_method=True)
+        self.CompleteRequiredPasswordChange = channel.unary_unary(
+                '/udb.core.authn.services.v1.AuthnService/CompleteRequiredPasswordChange',
+                request_serializer=udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.CompleteRequiredPasswordChangeRequest.SerializeToString,
+                response_deserializer=udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.CompleteRequiredPasswordChangeResponse.FromString,
+                _registered_method=True)
         self.SendOTP = channel.unary_unary(
                 '/udb.core.authn.services.v1.AuthnService/SendOTP',
                 request_serializer=udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.SendOTPRequest.SerializeToString,
@@ -493,6 +503,30 @@ class AuthnServiceServicer(object):
         no mailbox for the reset code AdminResetPassword sends, and ChangePassword needs the
         current password, so an account whose password was lost could never sign in again.
         Refused for a person. The account's sessions are revoked, and the change is audited.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def AdminSetTemporaryPassword(self, request, context):
+        """Give a PERSON a temporary password, as an admin of their tenant, for a
+        deployment that hands passwords over in person instead of by email. In one
+        transaction the password is stored, the account is marked
+        password_change_required, every session and refresh family of the account
+        is revoked, and `udb.authn.user.password.reset_by_admin.v1` is recorded
+        (never the password). No sign-in issues a token until the person calls
+        CompleteRequiredPasswordChange. Refused for a service account.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def CompleteRequiredPasswordChange(self, request, context):
+        """Replace an admin-issued temporary password with the user's own. Needs no
+        token (the account cannot get one yet): the temporary password is the
+        proof. Works only while the account is password_change_required; the new
+        password must satisfy the policy and differ from the temporary one. Issues
+        no token: Login afterwards with the new password.
         """
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
         context.set_details('Method not implemented!')
@@ -1157,6 +1191,16 @@ def add_AuthnServiceServicer_to_server(servicer, server):
                     request_deserializer=udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.SetServiceAccountPasswordRequest.FromString,
                     response_serializer=udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.SetServiceAccountPasswordResponse.SerializeToString,
             ),
+            'AdminSetTemporaryPassword': grpc.unary_unary_rpc_method_handler(
+                    servicer.AdminSetTemporaryPassword,
+                    request_deserializer=udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.AdminSetTemporaryPasswordRequest.FromString,
+                    response_serializer=udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.AdminSetTemporaryPasswordResponse.SerializeToString,
+            ),
+            'CompleteRequiredPasswordChange': grpc.unary_unary_rpc_method_handler(
+                    servicer.CompleteRequiredPasswordChange,
+                    request_deserializer=udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.CompleteRequiredPasswordChangeRequest.FromString,
+                    response_serializer=udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.CompleteRequiredPasswordChangeResponse.SerializeToString,
+            ),
             'SendOTP': grpc.unary_unary_rpc_method_handler(
                     servicer.SendOTP,
                     request_deserializer=udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.SendOTPRequest.FromString,
@@ -1732,6 +1776,60 @@ class AuthnService(object):
             '/udb.core.authn.services.v1.AuthnService/SetServiceAccountPassword',
             udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.SetServiceAccountPasswordRequest.SerializeToString,
             udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.SetServiceAccountPasswordResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def AdminSetTemporaryPassword(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/udb.core.authn.services.v1.AuthnService/AdminSetTemporaryPassword',
+            udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.AdminSetTemporaryPasswordRequest.SerializeToString,
+            udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.AdminSetTemporaryPasswordResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def CompleteRequiredPasswordChange(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/udb.core.authn.services.v1.AuthnService/CompleteRequiredPasswordChange',
+            udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.CompleteRequiredPasswordChangeRequest.SerializeToString,
+            udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.CompleteRequiredPasswordChangeResponse.FromString,
             options,
             channel_credentials,
             insecure,

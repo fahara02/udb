@@ -86,6 +86,14 @@ namespace Udb.Core.Authn.Services.V1 {
     [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
     static readonly grpc::Marshaller<global::Udb.Core.Authn.Services.V1.SetServiceAccountPasswordResponse> __Marshaller_udb_core_authn_services_v1_SetServiceAccountPasswordResponse = grpc::Marshallers.Create(__Helper_SerializeMessage, context => __Helper_DeserializeMessage(context, global::Udb.Core.Authn.Services.V1.SetServiceAccountPasswordResponse.Parser));
     [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+    static readonly grpc::Marshaller<global::Udb.Core.Authn.Services.V1.AdminSetTemporaryPasswordRequest> __Marshaller_udb_core_authn_services_v1_AdminSetTemporaryPasswordRequest = grpc::Marshallers.Create(__Helper_SerializeMessage, context => __Helper_DeserializeMessage(context, global::Udb.Core.Authn.Services.V1.AdminSetTemporaryPasswordRequest.Parser));
+    [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+    static readonly grpc::Marshaller<global::Udb.Core.Authn.Services.V1.AdminSetTemporaryPasswordResponse> __Marshaller_udb_core_authn_services_v1_AdminSetTemporaryPasswordResponse = grpc::Marshallers.Create(__Helper_SerializeMessage, context => __Helper_DeserializeMessage(context, global::Udb.Core.Authn.Services.V1.AdminSetTemporaryPasswordResponse.Parser));
+    [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+    static readonly grpc::Marshaller<global::Udb.Core.Authn.Services.V1.CompleteRequiredPasswordChangeRequest> __Marshaller_udb_core_authn_services_v1_CompleteRequiredPasswordChangeRequest = grpc::Marshallers.Create(__Helper_SerializeMessage, context => __Helper_DeserializeMessage(context, global::Udb.Core.Authn.Services.V1.CompleteRequiredPasswordChangeRequest.Parser));
+    [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+    static readonly grpc::Marshaller<global::Udb.Core.Authn.Services.V1.CompleteRequiredPasswordChangeResponse> __Marshaller_udb_core_authn_services_v1_CompleteRequiredPasswordChangeResponse = grpc::Marshallers.Create(__Helper_SerializeMessage, context => __Helper_DeserializeMessage(context, global::Udb.Core.Authn.Services.V1.CompleteRequiredPasswordChangeResponse.Parser));
+    [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
     static readonly grpc::Marshaller<global::Udb.Core.Authn.Services.V1.SendOTPRequest> __Marshaller_udb_core_authn_services_v1_SendOTPRequest = grpc::Marshallers.Create(__Helper_SerializeMessage, context => __Helper_DeserializeMessage(context, global::Udb.Core.Authn.Services.V1.SendOTPRequest.Parser));
     [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
     static readonly grpc::Marshaller<global::Udb.Core.Authn.Services.V1.SendOTPResponse> __Marshaller_udb_core_authn_services_v1_SendOTPResponse = grpc::Marshallers.Create(__Helper_SerializeMessage, context => __Helper_DeserializeMessage(context, global::Udb.Core.Authn.Services.V1.SendOTPResponse.Parser));
@@ -441,6 +449,22 @@ namespace Udb.Core.Authn.Services.V1 {
         "SetServiceAccountPassword",
         __Marshaller_udb_core_authn_services_v1_SetServiceAccountPasswordRequest,
         __Marshaller_udb_core_authn_services_v1_SetServiceAccountPasswordResponse);
+
+    [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+    static readonly grpc::Method<global::Udb.Core.Authn.Services.V1.AdminSetTemporaryPasswordRequest, global::Udb.Core.Authn.Services.V1.AdminSetTemporaryPasswordResponse> __Method_AdminSetTemporaryPassword = new grpc::Method<global::Udb.Core.Authn.Services.V1.AdminSetTemporaryPasswordRequest, global::Udb.Core.Authn.Services.V1.AdminSetTemporaryPasswordResponse>(
+        grpc::MethodType.Unary,
+        __ServiceName,
+        "AdminSetTemporaryPassword",
+        __Marshaller_udb_core_authn_services_v1_AdminSetTemporaryPasswordRequest,
+        __Marshaller_udb_core_authn_services_v1_AdminSetTemporaryPasswordResponse);
+
+    [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+    static readonly grpc::Method<global::Udb.Core.Authn.Services.V1.CompleteRequiredPasswordChangeRequest, global::Udb.Core.Authn.Services.V1.CompleteRequiredPasswordChangeResponse> __Method_CompleteRequiredPasswordChange = new grpc::Method<global::Udb.Core.Authn.Services.V1.CompleteRequiredPasswordChangeRequest, global::Udb.Core.Authn.Services.V1.CompleteRequiredPasswordChangeResponse>(
+        grpc::MethodType.Unary,
+        __ServiceName,
+        "CompleteRequiredPasswordChange",
+        __Marshaller_udb_core_authn_services_v1_CompleteRequiredPasswordChangeRequest,
+        __Marshaller_udb_core_authn_services_v1_CompleteRequiredPasswordChangeResponse);
 
     [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
     static readonly grpc::Method<global::Udb.Core.Authn.Services.V1.SendOTPRequest, global::Udb.Core.Authn.Services.V1.SendOTPResponse> __Method_SendOTP = new grpc::Method<global::Udb.Core.Authn.Services.V1.SendOTPRequest, global::Udb.Core.Authn.Services.V1.SendOTPResponse>(
@@ -1111,6 +1135,40 @@ namespace Udb.Core.Authn.Services.V1 {
       /// <returns>The response to send back to the client (wrapped by a task).</returns>
       [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
       public virtual global::System.Threading.Tasks.Task<global::Udb.Core.Authn.Services.V1.SetServiceAccountPasswordResponse> SetServiceAccountPassword(global::Udb.Core.Authn.Services.V1.SetServiceAccountPasswordRequest request, grpc::ServerCallContext context)
+      {
+        throw new grpc::RpcException(new grpc::Status(grpc::StatusCode.Unimplemented, ""));
+      }
+
+      /// <summary>
+      /// Give a PERSON a temporary password, as an admin of their tenant, for a
+      /// deployment that hands passwords over in person instead of by email. In one
+      /// transaction the password is stored, the account is marked
+      /// password_change_required, every session and refresh family of the account
+      /// is revoked, and `udb.authn.user.password.reset_by_admin.v1` is recorded
+      /// (never the password). No sign-in issues a token until the person calls
+      /// CompleteRequiredPasswordChange. Refused for a service account.
+      /// </summary>
+      /// <param name="request">The request received from the client.</param>
+      /// <param name="context">The context of the server-side call handler being invoked.</param>
+      /// <returns>The response to send back to the client (wrapped by a task).</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual global::System.Threading.Tasks.Task<global::Udb.Core.Authn.Services.V1.AdminSetTemporaryPasswordResponse> AdminSetTemporaryPassword(global::Udb.Core.Authn.Services.V1.AdminSetTemporaryPasswordRequest request, grpc::ServerCallContext context)
+      {
+        throw new grpc::RpcException(new grpc::Status(grpc::StatusCode.Unimplemented, ""));
+      }
+
+      /// <summary>
+      /// Replace an admin-issued temporary password with the user's own. Needs no
+      /// token (the account cannot get one yet): the temporary password is the
+      /// proof. Works only while the account is password_change_required; the new
+      /// password must satisfy the policy and differ from the temporary one. Issues
+      /// no token: Login afterwards with the new password.
+      /// </summary>
+      /// <param name="request">The request received from the client.</param>
+      /// <param name="context">The context of the server-side call handler being invoked.</param>
+      /// <returns>The response to send back to the client (wrapped by a task).</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual global::System.Threading.Tasks.Task<global::Udb.Core.Authn.Services.V1.CompleteRequiredPasswordChangeResponse> CompleteRequiredPasswordChange(global::Udb.Core.Authn.Services.V1.CompleteRequiredPasswordChangeRequest request, grpc::ServerCallContext context)
       {
         throw new grpc::RpcException(new grpc::Status(grpc::StatusCode.Unimplemented, ""));
       }
@@ -2228,6 +2286,142 @@ namespace Udb.Core.Authn.Services.V1 {
       public virtual grpc::AsyncUnaryCall<global::Udb.Core.Authn.Services.V1.SetServiceAccountPasswordResponse> SetServiceAccountPasswordAsync(global::Udb.Core.Authn.Services.V1.SetServiceAccountPasswordRequest request, grpc::CallOptions options)
       {
         return CallInvoker.AsyncUnaryCall(__Method_SetServiceAccountPassword, null, options, request);
+      }
+      /// <summary>
+      /// Give a PERSON a temporary password, as an admin of their tenant, for a
+      /// deployment that hands passwords over in person instead of by email. In one
+      /// transaction the password is stored, the account is marked
+      /// password_change_required, every session and refresh family of the account
+      /// is revoked, and `udb.authn.user.password.reset_by_admin.v1` is recorded
+      /// (never the password). No sign-in issues a token until the person calls
+      /// CompleteRequiredPasswordChange. Refused for a service account.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
+      /// <param name="deadline">An optional deadline for the call. The call will be cancelled if deadline is hit.</param>
+      /// <param name="cancellationToken">An optional token for canceling the call.</param>
+      /// <returns>The response received from the server.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual global::Udb.Core.Authn.Services.V1.AdminSetTemporaryPasswordResponse AdminSetTemporaryPassword(global::Udb.Core.Authn.Services.V1.AdminSetTemporaryPasswordRequest request, grpc::Metadata headers = null, global::System.DateTime? deadline = null, global::System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken))
+      {
+        return AdminSetTemporaryPassword(request, new grpc::CallOptions(headers, deadline, cancellationToken));
+      }
+      /// <summary>
+      /// Give a PERSON a temporary password, as an admin of their tenant, for a
+      /// deployment that hands passwords over in person instead of by email. In one
+      /// transaction the password is stored, the account is marked
+      /// password_change_required, every session and refresh family of the account
+      /// is revoked, and `udb.authn.user.password.reset_by_admin.v1` is recorded
+      /// (never the password). No sign-in issues a token until the person calls
+      /// CompleteRequiredPasswordChange. Refused for a service account.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="options">The options for the call.</param>
+      /// <returns>The response received from the server.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual global::Udb.Core.Authn.Services.V1.AdminSetTemporaryPasswordResponse AdminSetTemporaryPassword(global::Udb.Core.Authn.Services.V1.AdminSetTemporaryPasswordRequest request, grpc::CallOptions options)
+      {
+        return CallInvoker.BlockingUnaryCall(__Method_AdminSetTemporaryPassword, null, options, request);
+      }
+      /// <summary>
+      /// Give a PERSON a temporary password, as an admin of their tenant, for a
+      /// deployment that hands passwords over in person instead of by email. In one
+      /// transaction the password is stored, the account is marked
+      /// password_change_required, every session and refresh family of the account
+      /// is revoked, and `udb.authn.user.password.reset_by_admin.v1` is recorded
+      /// (never the password). No sign-in issues a token until the person calls
+      /// CompleteRequiredPasswordChange. Refused for a service account.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
+      /// <param name="deadline">An optional deadline for the call. The call will be cancelled if deadline is hit.</param>
+      /// <param name="cancellationToken">An optional token for canceling the call.</param>
+      /// <returns>The call object.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual grpc::AsyncUnaryCall<global::Udb.Core.Authn.Services.V1.AdminSetTemporaryPasswordResponse> AdminSetTemporaryPasswordAsync(global::Udb.Core.Authn.Services.V1.AdminSetTemporaryPasswordRequest request, grpc::Metadata headers = null, global::System.DateTime? deadline = null, global::System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken))
+      {
+        return AdminSetTemporaryPasswordAsync(request, new grpc::CallOptions(headers, deadline, cancellationToken));
+      }
+      /// <summary>
+      /// Give a PERSON a temporary password, as an admin of their tenant, for a
+      /// deployment that hands passwords over in person instead of by email. In one
+      /// transaction the password is stored, the account is marked
+      /// password_change_required, every session and refresh family of the account
+      /// is revoked, and `udb.authn.user.password.reset_by_admin.v1` is recorded
+      /// (never the password). No sign-in issues a token until the person calls
+      /// CompleteRequiredPasswordChange. Refused for a service account.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="options">The options for the call.</param>
+      /// <returns>The call object.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual grpc::AsyncUnaryCall<global::Udb.Core.Authn.Services.V1.AdminSetTemporaryPasswordResponse> AdminSetTemporaryPasswordAsync(global::Udb.Core.Authn.Services.V1.AdminSetTemporaryPasswordRequest request, grpc::CallOptions options)
+      {
+        return CallInvoker.AsyncUnaryCall(__Method_AdminSetTemporaryPassword, null, options, request);
+      }
+      /// <summary>
+      /// Replace an admin-issued temporary password with the user's own. Needs no
+      /// token (the account cannot get one yet): the temporary password is the
+      /// proof. Works only while the account is password_change_required; the new
+      /// password must satisfy the policy and differ from the temporary one. Issues
+      /// no token: Login afterwards with the new password.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
+      /// <param name="deadline">An optional deadline for the call. The call will be cancelled if deadline is hit.</param>
+      /// <param name="cancellationToken">An optional token for canceling the call.</param>
+      /// <returns>The response received from the server.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual global::Udb.Core.Authn.Services.V1.CompleteRequiredPasswordChangeResponse CompleteRequiredPasswordChange(global::Udb.Core.Authn.Services.V1.CompleteRequiredPasswordChangeRequest request, grpc::Metadata headers = null, global::System.DateTime? deadline = null, global::System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken))
+      {
+        return CompleteRequiredPasswordChange(request, new grpc::CallOptions(headers, deadline, cancellationToken));
+      }
+      /// <summary>
+      /// Replace an admin-issued temporary password with the user's own. Needs no
+      /// token (the account cannot get one yet): the temporary password is the
+      /// proof. Works only while the account is password_change_required; the new
+      /// password must satisfy the policy and differ from the temporary one. Issues
+      /// no token: Login afterwards with the new password.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="options">The options for the call.</param>
+      /// <returns>The response received from the server.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual global::Udb.Core.Authn.Services.V1.CompleteRequiredPasswordChangeResponse CompleteRequiredPasswordChange(global::Udb.Core.Authn.Services.V1.CompleteRequiredPasswordChangeRequest request, grpc::CallOptions options)
+      {
+        return CallInvoker.BlockingUnaryCall(__Method_CompleteRequiredPasswordChange, null, options, request);
+      }
+      /// <summary>
+      /// Replace an admin-issued temporary password with the user's own. Needs no
+      /// token (the account cannot get one yet): the temporary password is the
+      /// proof. Works only while the account is password_change_required; the new
+      /// password must satisfy the policy and differ from the temporary one. Issues
+      /// no token: Login afterwards with the new password.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
+      /// <param name="deadline">An optional deadline for the call. The call will be cancelled if deadline is hit.</param>
+      /// <param name="cancellationToken">An optional token for canceling the call.</param>
+      /// <returns>The call object.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual grpc::AsyncUnaryCall<global::Udb.Core.Authn.Services.V1.CompleteRequiredPasswordChangeResponse> CompleteRequiredPasswordChangeAsync(global::Udb.Core.Authn.Services.V1.CompleteRequiredPasswordChangeRequest request, grpc::Metadata headers = null, global::System.DateTime? deadline = null, global::System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken))
+      {
+        return CompleteRequiredPasswordChangeAsync(request, new grpc::CallOptions(headers, deadline, cancellationToken));
+      }
+      /// <summary>
+      /// Replace an admin-issued temporary password with the user's own. Needs no
+      /// token (the account cannot get one yet): the temporary password is the
+      /// proof. Works only while the account is password_change_required; the new
+      /// password must satisfy the policy and differ from the temporary one. Issues
+      /// no token: Login afterwards with the new password.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="options">The options for the call.</param>
+      /// <returns>The call object.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual grpc::AsyncUnaryCall<global::Udb.Core.Authn.Services.V1.CompleteRequiredPasswordChangeResponse> CompleteRequiredPasswordChangeAsync(global::Udb.Core.Authn.Services.V1.CompleteRequiredPasswordChangeRequest request, grpc::CallOptions options)
+      {
+        return CallInvoker.AsyncUnaryCall(__Method_CompleteRequiredPasswordChange, null, options, request);
       }
       /// <summary>
       /// ── OTP ──────────────────────────────────────────────────────────────────
@@ -5534,6 +5728,8 @@ namespace Udb.Core.Authn.Services.V1 {
           .AddMethod(__Method_ChangeUserStatus, serviceImpl.ChangeUserStatus)
           .AddMethod(__Method_AdminResetPassword, serviceImpl.AdminResetPassword)
           .AddMethod(__Method_SetServiceAccountPassword, serviceImpl.SetServiceAccountPassword)
+          .AddMethod(__Method_AdminSetTemporaryPassword, serviceImpl.AdminSetTemporaryPassword)
+          .AddMethod(__Method_CompleteRequiredPasswordChange, serviceImpl.CompleteRequiredPasswordChange)
           .AddMethod(__Method_SendOTP, serviceImpl.SendOTP)
           .AddMethod(__Method_VerifyOTP, serviceImpl.VerifyOTP)
           .AddMethod(__Method_ResendOTP, serviceImpl.ResendOTP)
@@ -5625,6 +5821,8 @@ namespace Udb.Core.Authn.Services.V1 {
       serviceBinder.AddMethod(__Method_ChangeUserStatus, serviceImpl == null ? null : new grpc::UnaryServerMethod<global::Udb.Core.Authn.Services.V1.ChangeUserStatusRequest, global::Udb.Core.Authn.Services.V1.ChangeUserStatusResponse>(serviceImpl.ChangeUserStatus));
       serviceBinder.AddMethod(__Method_AdminResetPassword, serviceImpl == null ? null : new grpc::UnaryServerMethod<global::Udb.Core.Authn.Services.V1.AdminResetPasswordRequest, global::Udb.Core.Authn.Services.V1.AdminResetPasswordResponse>(serviceImpl.AdminResetPassword));
       serviceBinder.AddMethod(__Method_SetServiceAccountPassword, serviceImpl == null ? null : new grpc::UnaryServerMethod<global::Udb.Core.Authn.Services.V1.SetServiceAccountPasswordRequest, global::Udb.Core.Authn.Services.V1.SetServiceAccountPasswordResponse>(serviceImpl.SetServiceAccountPassword));
+      serviceBinder.AddMethod(__Method_AdminSetTemporaryPassword, serviceImpl == null ? null : new grpc::UnaryServerMethod<global::Udb.Core.Authn.Services.V1.AdminSetTemporaryPasswordRequest, global::Udb.Core.Authn.Services.V1.AdminSetTemporaryPasswordResponse>(serviceImpl.AdminSetTemporaryPassword));
+      serviceBinder.AddMethod(__Method_CompleteRequiredPasswordChange, serviceImpl == null ? null : new grpc::UnaryServerMethod<global::Udb.Core.Authn.Services.V1.CompleteRequiredPasswordChangeRequest, global::Udb.Core.Authn.Services.V1.CompleteRequiredPasswordChangeResponse>(serviceImpl.CompleteRequiredPasswordChange));
       serviceBinder.AddMethod(__Method_SendOTP, serviceImpl == null ? null : new grpc::UnaryServerMethod<global::Udb.Core.Authn.Services.V1.SendOTPRequest, global::Udb.Core.Authn.Services.V1.SendOTPResponse>(serviceImpl.SendOTP));
       serviceBinder.AddMethod(__Method_VerifyOTP, serviceImpl == null ? null : new grpc::UnaryServerMethod<global::Udb.Core.Authn.Services.V1.VerifyOTPRequest, global::Udb.Core.Authn.Services.V1.VerifyOTPResponse>(serviceImpl.VerifyOTP));
       serviceBinder.AddMethod(__Method_ResendOTP, serviceImpl == null ? null : new grpc::UnaryServerMethod<global::Udb.Core.Authn.Services.V1.ResendOTPRequest, global::Udb.Core.Authn.Services.V1.ResendOTPResponse>(serviceImpl.ResendOTP));

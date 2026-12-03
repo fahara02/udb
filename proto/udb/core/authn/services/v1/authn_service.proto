@@ -474,6 +474,134 @@ service AuthnService {
     };
   }
 
+  // Give a PERSON a temporary password, as an admin of their tenant, for a
+  // deployment that hands passwords over in person instead of by email. In one
+  // transaction the password is stored, the account is marked
+  // password_change_required, every session and refresh family of the account
+  // is revoked, and `udb.authn.user.password.reset_by_admin.v1` is recorded
+  // (never the password). No sign-in issues a token until the person calls
+  // CompleteRequiredPasswordChange. Refused for a service account.
+  rpc AdminSetTemporaryPassword(AdminSetTemporaryPasswordRequest) returns (AdminSetTemporaryPasswordResponse) {
+    option (udb.core.common.v1.operation_kind) = OPERATION_KIND_DESTRUCTIVE;
+    option (udb.core.common.v1.endpoint_security) = {
+      mode: AUTH_MODE_BEARER
+      scopes: "udb:authn:admin-set-temporary-password"
+      allowed_credential_types: CREDENTIAL_TYPE_BEARER_JWT
+      allowed_credential_types: CREDENTIAL_TYPE_SESSION
+      decision_resource: "authn.AdminSetTemporaryPassword"
+      request_context_required: true
+      tenant_required: true
+    };
+    option (udb.core.common.v1.sdk_surface) = {
+      include_in_facade: true
+      method_alias: "admin_set_temporary_password" rest_operation_id: "adminSetTemporaryPassword"
+      required_credential_provider: "udb"
+      default_deadline_ms: 30000
+      default_max_attempts: 1
+      server_only: true
+      boilerplate_recipe_tags: "auth"
+      generate_minimal_example: true
+    };
+    option (udb.core.common.v1.method_cli_scaffold) = {
+      scaffold_package: "auth"
+      import_path: "udb/native/auth"
+      required_env: "UDB_NATIVE_SERVICES_ENABLED"
+      required_env: "UDB_GRPC_TARGET"
+      generated_files: "udb.native.auth.admin_set_temporary_password.boilerplate"
+      route_name: "admin_set_temporary_password"
+      middleware_name: "udb_auth"
+      required_native_services: "authn"
+      secret_placeholders: "UDB_API_KEY"
+      smoke_test_command: "udb native smoke"
+    };
+    option (udb.core.common.v1.method_dependency_contract) = {
+      required_native_services: "authn"
+      required_backends: "postgres"
+      required_env: "UDB_NATIVE_SERVICES_ENABLED"
+      required_env: "UDB_GRPC_TARGET"
+    };
+    option (udb.core.common.v1.method_event_contract) = {
+      event_type: "authn.AdminSetTemporaryPassword"
+      outbox_topic: "authn.events"
+      partition_key_field: "tenant_id"
+      payload_redaction_profile: "standard"
+      delivery_guarantee: "at_least_once"
+      replay_compatibility: "stable"
+    };
+    option (udb.core.common.v1.rest_contract) = {
+      response_envelope: true
+      api_error: true
+      explicit_nulls: true
+    };
+    option (google.api.http) = {
+      post: "/v1/auth/users/{user_id}/passwords:setTemporary"
+      body: "*"
+    };
+  }
+
+  // Replace an admin-issued temporary password with the user's own. Needs no
+  // token (the account cannot get one yet): the temporary password is the
+  // proof. Works only while the account is password_change_required; the new
+  // password must satisfy the policy and differ from the temporary one. Issues
+  // no token: Login afterwards with the new password.
+  rpc CompleteRequiredPasswordChange(CompleteRequiredPasswordChangeRequest) returns (CompleteRequiredPasswordChangeResponse) {
+    option (udb.core.common.v1.operation_kind) = OPERATION_KIND_MUTATION;
+    option (udb.core.common.v1.endpoint_security) = {
+      mode: AUTH_MODE_PUBLIC
+      tenant_required: false
+      rate_limit_policy_ref: "authn.password.change_required.public"
+      abuse_policy_ref: "authn.login.abuse"
+      audit_event_type: "authn.password_change"
+      decision_resource: "authn.CompleteRequiredPasswordChange"
+      request_context_required: true
+    };
+    option (udb.core.common.v1.sdk_surface) = {
+      include_in_facade: true
+      method_alias: "complete_required_password_change" rest_operation_id: "completeRequiredPasswordChange"
+      required_credential_provider: "udb"
+      default_deadline_ms: 30000
+      default_max_attempts: 1
+      server_only: true
+      boilerplate_recipe_tags: "auth"
+      generate_minimal_example: true
+    };
+    option (udb.core.common.v1.method_cli_scaffold) = {
+      scaffold_package: "auth"
+      import_path: "udb/native/auth"
+      required_env: "UDB_NATIVE_SERVICES_ENABLED"
+      required_env: "UDB_GRPC_TARGET"
+      generated_files: "udb.native.auth.complete_required_password_change.boilerplate"
+      route_name: "complete_required_password_change"
+      middleware_name: "udb_auth"
+      required_native_services: "authn"
+      secret_placeholders: "UDB_API_KEY"
+      smoke_test_command: "udb native smoke"
+    };
+    option (udb.core.common.v1.method_dependency_contract) = {
+      required_native_services: "authn"
+      required_backends: "postgres"
+      required_env: "UDB_NATIVE_SERVICES_ENABLED"
+      required_env: "UDB_GRPC_TARGET"
+    };
+    option (udb.core.common.v1.method_event_contract) = {
+      event_type: "authn.CompleteRequiredPasswordChange"
+      outbox_topic: "authn.events"
+      partition_key_field: "tenant_id"
+      payload_redaction_profile: "standard"
+      delivery_guarantee: "at_least_once"
+      replay_compatibility: "stable"
+    };
+    option (udb.core.common.v1.rest_contract) = {
+      response_envelope: true
+      api_error: true
+      explicit_nulls: true
+    };
+    option (google.api.http) = {
+      post: "/v1/auth/passwords:completeRequiredChange"
+      body: "*"
+    };
+  }
+
   // ── OTP ──────────────────────────────────────────────────────────────────
   rpc SendOTP(SendOTPRequest) returns (SendOTPResponse) {
     option (udb.core.common.v1.operation_kind) = OPERATION_KIND_MUTATION;

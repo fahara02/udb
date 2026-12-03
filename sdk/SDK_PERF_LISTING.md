@@ -6,7 +6,7 @@ Inputs:
 - `docs/generated/bench-bodies.json`
 - `docs/site/bench-results.json`
 
-Current generated RPC surface: 428 RPCs across 29 services.
+Current generated RPC surface: 430 RPCs across 29 services.
 
 Published benchmark artifact: present.
 Release tag: v0.4.28.
@@ -52,7 +52,7 @@ Generated at: 2026-07-26T17:46:09+00:00.
 | AnalyticsService | 7 | 5 | 2 | 0 | 0 |
 | ApiKeyService | 9 | 4 | 4 | 1 | 0 |
 | AssetService | 8 | 4 | 4 | 0 | 0 |
-| AuthnService | 82 | 23 | 45 | 14 | 0 |
+| AuthnService | 84 | 23 | 46 | 15 | 0 |
 | AuthzService | 41 | 18 | 17 | 6 | 0 |
 | BackupService | 8 | 4 | 3 | 1 | 0 |
 | CacheService | 8 | 3 | 4 | 1 | 0 |
@@ -117,10 +117,12 @@ identity surface available to benchmark reports.
 | `AuthnService/AdminRevokeAllTenantSessions` | `admin_revoke_all_tenant_sessions` | `adminRevokeAllTenantSessions` | DESTRUCTIVE |
 | `AuthnService/AdminRevokeAllUserSessions` | `admin_revoke_all_user_sessions` | `adminRevokeAllUserSessions` | DESTRUCTIVE |
 | `AuthnService/AdminRevokeSession` | `admin_revoke_session` | `adminRevokeSession` | DESTRUCTIVE |
+| `AuthnService/AdminSetTemporaryPassword` | `admin_set_temporary_password` | `adminSetTemporaryPassword` | DESTRUCTIVE |
 | `AuthnService/Authenticate` | `authenticate` | `authenticate` | READ_ONLY |
 | `AuthnService/ChangePassword` | `change_password` | `changePassword` | MUTATION |
 | `AuthnService/ChangeUserStatus` | `change_user_status` | `changeUserStatus` | DESTRUCTIVE |
 | `AuthnService/CheckStepUp` | `check_step_up` | `checkStepUp` | READ_ONLY |
+| `AuthnService/CompleteRequiredPasswordChange` | `complete_required_password_change` | `completeRequiredPasswordChange` | MUTATION |
 | `AuthnService/ConfirmMFAEnrollment` | `confirm_mfaenrollment` | `confirmMfaenrollment` | MUTATION |
 | `AuthnService/CreateCertificateBinding` | `create_certificate_binding` | `createCertificateBinding` | MUTATION |
 | `AuthnService/CreateInvitation` | `create_invitation` | `createInvitation` | MUTATION |

@@ -131,6 +131,46 @@ class AuthnServiceClient extends \Grpc\BaseStub {
     }
 
     /**
+     * Give a PERSON a temporary password, as an admin of their tenant, for a
+     * deployment that hands passwords over in person instead of by email. In one
+     * transaction the password is stored, the account is marked
+     * password_change_required, every session and refresh family of the account
+     * is revoked, and `udb.authn.user.password.reset_by_admin.v1` is recorded
+     * (never the password). No sign-in issues a token until the person calls
+     * CompleteRequiredPasswordChange. Refused for a service account.
+     * @param \Udb\Core\Authn\Services\V1\AdminSetTemporaryPasswordRequest $argument input argument
+     * @param array $metadata metadata
+     * @param array $options call options
+     * @return \Grpc\UnaryCall<\Udb\Core\Authn\Services\V1\AdminSetTemporaryPasswordResponse>
+     */
+    public function AdminSetTemporaryPassword(\Udb\Core\Authn\Services\V1\AdminSetTemporaryPasswordRequest $argument,
+      $metadata = [], $options = []) {
+        return $this->_simpleRequest('/udb.core.authn.services.v1.AuthnService/AdminSetTemporaryPassword',
+        $argument,
+        ['\Udb\Core\Authn\Services\V1\AdminSetTemporaryPasswordResponse', 'decode'],
+        $metadata, $options);
+    }
+
+    /**
+     * Replace an admin-issued temporary password with the user's own. Needs no
+     * token (the account cannot get one yet): the temporary password is the
+     * proof. Works only while the account is password_change_required; the new
+     * password must satisfy the policy and differ from the temporary one. Issues
+     * no token: Login afterwards with the new password.
+     * @param \Udb\Core\Authn\Services\V1\CompleteRequiredPasswordChangeRequest $argument input argument
+     * @param array $metadata metadata
+     * @param array $options call options
+     * @return \Grpc\UnaryCall<\Udb\Core\Authn\Services\V1\CompleteRequiredPasswordChangeResponse>
+     */
+    public function CompleteRequiredPasswordChange(\Udb\Core\Authn\Services\V1\CompleteRequiredPasswordChangeRequest $argument,
+      $metadata = [], $options = []) {
+        return $this->_simpleRequest('/udb.core.authn.services.v1.AuthnService/CompleteRequiredPasswordChange',
+        $argument,
+        ['\Udb\Core\Authn\Services\V1\CompleteRequiredPasswordChangeResponse', 'decode'],
+        $metadata, $options);
+    }
+
+    /**
      * ── OTP ──────────────────────────────────────────────────────────────────
      * @param \Udb\Core\Authn\Services\V1\SendOTPRequest $argument input argument
      * @param array $metadata metadata

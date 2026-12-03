@@ -63,6 +63,20 @@ message CreateUserRequest {
   // The language of this account's messages (auth codes, magic links), as a
   // BCP 47 tag such as `bn` or `en-US`; empty = English.
   string locale = 14;
+  // An admin hands `password` to a person as a temporary password. The account
+  // is created ACTIVE with no verification code sent, and no sign-in issues a
+  // token until the person replaces it with CompleteRequiredPasswordChange.
+  // Requires `password`, a PERSON account, a non-empty `admin_reason` and the
+  // caller's admin-set-temporary-password authority; refused together with
+  // `password_setup_required`.
+  bool password_change_required = 15;
+  // The admin attests the account's email without a code: `email_verified_at`
+  // is set and the attestation is audited with `admin_reason`. Requires
+  // `email` and the same authority as `password_change_required`.
+  bool email_verified_by_admin = 16;
+  // Why the admin set `password_change_required` or `email_verified_by_admin`;
+  // recorded in the audit event. Required when either is set.
+  string admin_reason = 17;
 }
 
 message CreateUserResponse {
@@ -268,6 +282,80 @@ message SetServiceAccountPasswordResponse {
   google.protobuf.Timestamp changed_at = 2;
   // Sessions of the account that were revoked.
   int64 revoked_sessions = 3;
+}
+
+message AdminSetTemporaryPasswordRequest {
+  option (udb.core.common.v1.message_sdk_surface) = {
+    include_in_facade: true
+    required_credential_provider: "udb"
+    default_deadline_ms: 30000
+    default_max_attempts: 1
+    server_only: true
+    boilerplate_recipe_tags: "authn"
+    generate_minimal_example: true
+  };
+  // A PERSON in the caller's tenant (a service account uses
+  // SetServiceAccountPassword).
+  string user_id = 1;
+  // Must satisfy the configured password policy. Never logged, stored in
+  // clear, echoed or put in an event.
+  string temporary_password = 2;
+  // Why the password is being set; recorded in the audit event.
+  string reason = 3;
+  udb.core.common.v1.RequestContext context = 4;
+}
+
+message AdminSetTemporaryPasswordResponse {
+  option (udb.core.common.v1.message_sdk_surface) = {
+    include_in_facade: true
+    required_credential_provider: "udb"
+    default_deadline_ms: 30000
+    default_max_attempts: 1
+    server_only: true
+    boilerplate_recipe_tags: "authn"
+    generate_minimal_example: true
+  };
+  string user_id = 1;
+  // When the temporary password was set; the account's
+  // `password_change_required_at`.
+  google.protobuf.Timestamp password_change_required_at = 2;
+  // Sessions of the account that were revoked.
+  int64 revoked_sessions = 3;
+}
+
+message CompleteRequiredPasswordChangeRequest {
+  option (udb.core.common.v1.message_sdk_surface) = {
+    include_in_facade: true
+    required_credential_provider: "udb"
+    default_deadline_ms: 30000
+    default_max_attempts: 1
+    server_only: true
+    boilerplate_recipe_tags: "authn"
+    generate_minimal_example: true
+  };
+  // The login identifier, as for Login: username or email.
+  string username = 1;
+  // The temporary password the admin handed over.
+  string current_password = 2;
+  // The user's own password: must satisfy the password policy, differ from
+  // `current_password` and from recently used passwords.
+  string new_password = 3;
+  string ip_address = 4;
+  string user_agent = 5;
+}
+
+message CompleteRequiredPasswordChangeResponse {
+  option (udb.core.common.v1.message_sdk_surface) = {
+    include_in_facade: true
+    required_credential_provider: "udb"
+    default_deadline_ms: 30000
+    default_max_attempts: 1
+    server_only: true
+    boilerplate_recipe_tags: "authn"
+    generate_minimal_example: true
+  };
+  string user_id = 1;
+  google.protobuf.Timestamp changed_at = 2;
 }
 
 // ============================================================

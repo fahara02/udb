@@ -44,8 +44,8 @@ public final class UserProto {
       "db.core.authn.entity.v1\032\037google/protobuf" +
       "/timestamp.proto\032$udb/core/authn/entity/" +
       "v1/enums.proto\032\033udb/core/common/v1/db.pr" +
-      "oto\032!udb/core/common/v1/security.proto\"\245" +
-      "$\n\004User\022C\n\007user_id\030\001 \001(\tB*\202\267\030&\n\007user_id\022" +
+      "oto\032!udb/core/common/v1/security.proto\"\246" +
+      "&\n\004User\022C\n\007user_id\030\001 \001(\tB*\202\267\030&\n\007user_id\022" +
       "\004UUID\030\001(\001:\021gen_random_uuid()R\006userId\022\274\001\n" +
       "\010username\030\002 \001(\tB\237\001\340\265\030\001\202\267\030\226\001\n\010username\022\013V" +
       "ARCHAR(80)\030\001 \001B%username ~ \'^[a-z][a-z0-" +
@@ -140,34 +140,40 @@ public final class UserProto {
       ".protobuf.TimestampBY\202\267\030U\n\021phone_verifie" +
       "d_at\022\013TIMESTAMPTZZ3Timestamp the phone n" +
       "umber was verified via SMS OTPR\017phoneVer" +
-      "ifiedAt:\304\006\242\265\0307\010\001\022\022udb:user:{user_id}\030\254\002 " +
-      "\001(\001:\022REDIS_CLUSTER_ADDRB\004user\372\266\030\350\004\n\005user" +
-      "s\022\tudb_authn\030\001 \001*HAccounts authenticated" +
-      " by UDB or mapped from external identity" +
-      " providers0\0018\001@\001b^\n\020tenant_isolation\032H(t" +
-      "enant_id::text = current_setting(\'app.cu" +
-      "rrent_tenant_id\', true)::text)(\001\212\001.\n\017idx" +
-      "_users_email\022\005BTREE\030\001:\013email <> \'\'Z\005emai" +
-      "l\232\001\022\n\010pgcrypto\022\006public\232\001\021\n\007pg_trgm\022\006publ" +
-      "ic\252\001O\n\032trg_users_touch_updated_at\022\006BEFOR" +
-      "E\032\006UPDATE\"\034udb_authn.touch_updated_at()*" +
-      "\003ROW\302\001\332\001\n\031touch_updated_at_function\022\010pos" +
-      "tgres\032\017before_triggers\"\241\001CREATE OR REPLA" +
-      "CE FUNCTION udb_authn.touch_updated_at()" +
-      "\nRETURNS trigger\nLANGUAGE plpgsql\nAS $$\n" +
-      "BEGIN\n  NEW.updated_at = CURRENT_TIMESTA" +
-      "MP;\n  RETURN NEW;\nEND;\n$$;\352\001\007primary\372\001\013a" +
-      "uthn:admin\212\262\031\227\001\n\006tenant\032\ttenant_id*4tena" +
-      "nt_id = current_setting(\'app.current_ten" +
-      "ant_id\')2\013soft_delete:\021authn.operational" +
-      "@\373\023H\002R\006tenantZ\010standardr\025tenant.data_res" +
-      "idencyB\364\001\n\034com.udb.core.authn.entity.v1B" +
-      "\tUserProtoP\001ZDgithub.com/fahara02/udb/sd" +
-      "k/go/gen/udb/core/authn/entity/v1;entity" +
-      "v1\242\002\004UCAE\252\002\030Udb.Core.Authn.Entity.V1\312\002\030U" +
-      "db\\Core\\Authn\\Entity\\V1\342\002$Udb\\GPBMetadat" +
-      "a\\Core\\Authn\\Entity\\V1\352\002\034Udb::Core::Auth" +
-      "n::Entity::V1b\006proto3"
+      "ifiedAt\022\376\001\n\033password_change_required_at\030" +
+      "\035 \001(\0132\032.google.protobuf.TimestampB\242\001\202\267\030\235" +
+      "\001\n\033password_change_required_at\022\013TIMESTAM" +
+      "PTZZqSet while the account holds an admi" +
+      "n-issued temporary password; sign-in iss" +
+      "ues no token until the user changes itR\030" +
+      "passwordChangeRequiredAt:\304\006\242\265\0307\010\001\022\022udb:u" +
+      "ser:{user_id}\030\254\002 \001(\001:\022REDIS_CLUSTER_ADDR" +
+      "B\004user\372\266\030\350\004\n\005users\022\tudb_authn\030\001 \001*HAccou" +
+      "nts authenticated by UDB or mapped from " +
+      "external identity providers0\0018\001@\001b^\n\020ten" +
+      "ant_isolation\032H(tenant_id::text = curren" +
+      "t_setting(\'app.current_tenant_id\', true)" +
+      "::text)(\001\212\001.\n\017idx_users_email\022\005BTREE\030\001:\013" +
+      "email <> \'\'Z\005email\232\001\022\n\010pgcrypto\022\006public\232" +
+      "\001\021\n\007pg_trgm\022\006public\252\001O\n\032trg_users_touch_" +
+      "updated_at\022\006BEFORE\032\006UPDATE\"\034udb_authn.to" +
+      "uch_updated_at()*\003ROW\302\001\332\001\n\031touch_updated" +
+      "_at_function\022\010postgres\032\017before_triggers\"" +
+      "\241\001CREATE OR REPLACE FUNCTION udb_authn.t" +
+      "ouch_updated_at()\nRETURNS trigger\nLANGUA" +
+      "GE plpgsql\nAS $$\nBEGIN\n  NEW.updated_at " +
+      "= CURRENT_TIMESTAMP;\n  RETURN NEW;\nEND;\n" +
+      "$$;\352\001\007primary\372\001\013authn:admin\212\262\031\227\001\n\006tenant" +
+      "\032\ttenant_id*4tenant_id = current_setting" +
+      "(\'app.current_tenant_id\')2\013soft_delete:\021" +
+      "authn.operational@\373\023H\002R\006tenantZ\010standard" +
+      "r\025tenant.data_residencyB\364\001\n\034com.udb.core" +
+      ".authn.entity.v1B\tUserProtoP\001ZDgithub.co" +
+      "m/fahara02/udb/sdk/go/gen/udb/core/authn" +
+      "/entity/v1;entityv1\242\002\004UCAE\252\002\030Udb.Core.Au" +
+      "thn.Entity.V1\312\002\030Udb\\Core\\Authn\\Entity\\V1" +
+      "\342\002$Udb\\GPBMetadata\\Core\\Authn\\Entity\\V1\352" +
+      "\002\034Udb::Core::Authn::Entity::V1b\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -182,7 +188,7 @@ public final class UserProto {
     internal_static_udb_core_authn_entity_v1_User_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_udb_core_authn_entity_v1_User_descriptor,
-        new java.lang.String[] { "UserId", "Username", "Email", "PasswordHash", "AccountKind", "Status", "TenantId", "FullName", "TotpSecretEnc", "MfaEnabled", "FailedLoginCount", "LockedUntil", "EmailVerifiedAt", "LastLoginAt", "CreatedBy", "CreatedAt", "UpdatedAt", "DeletedAt", "DeletedBy", "ProjectId", "ExternalProviderId", "ExternalSubject", "Locale", "Timezone", "ProfileAttributesJson", "ExternalReferencesJson", "Phone", "PhoneVerifiedAt", });
+        new java.lang.String[] { "UserId", "Username", "Email", "PasswordHash", "AccountKind", "Status", "TenantId", "FullName", "TotpSecretEnc", "MfaEnabled", "FailedLoginCount", "LockedUntil", "EmailVerifiedAt", "LastLoginAt", "CreatedBy", "CreatedAt", "UpdatedAt", "DeletedAt", "DeletedBy", "ProjectId", "ExternalProviderId", "ExternalSubject", "Locale", "Timezone", "ProfileAttributesJson", "ExternalReferencesJson", "Phone", "PhoneVerifiedAt", "PasswordChangeRequiredAt", });
     descriptor.resolveAllFeaturesImmutable();
     com.google.protobuf.TimestampProto.getDescriptor();
     com.udb.core.authn.entity.v1.EnumsProto.getDescriptor();

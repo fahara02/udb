@@ -168,4 +168,11 @@ message User {
   string phone = 27 [(udb.core.common.v1.pg_column) = { column_name: "phone" sql_type: "VARCHAR(32)" comment: "E.164 phone number for SMS OTP delivery and verification" }, (udb.core.common.v1.pii) = true, (udb.core.common.v1.log_masked) = true, (udb.core.common.v1.data_purpose) = "Authentication and communication"];
 
   google.protobuf.Timestamp phone_verified_at = 28 [(udb.core.common.v1.pg_column) = { column_name: "phone_verified_at" sql_type: "TIMESTAMPTZ" comment: "Timestamp the phone number was verified via SMS OTP" }];
+
+  // Set when an admin gave the account a temporary password
+  // (AdminSetTemporaryPassword, or CreateUser with password_change_required).
+  // While set, no sign-in issues a token: Login answers FAILED_PRECONDITION
+  // `password_change_required` and the user calls CompleteRequiredPasswordChange
+  // with the temporary password, which clears it.
+  google.protobuf.Timestamp password_change_required_at = 29 [(udb.core.common.v1.pg_column) = { column_name: "password_change_required_at" sql_type: "TIMESTAMPTZ" comment: "Set while the account holds an admin-issued temporary password; sign-in issues no token until the user changes it" }];
 }

@@ -251,4 +251,53 @@ java.lang.String defaultValue);
    */
   com.google.protobuf.ByteString
       getLocaleBytes();
+
+  /**
+   * <pre>
+   * An admin hands `password` to a person as a temporary password. The account
+   * is created ACTIVE with no verification code sent, and no sign-in issues a
+   * token until the person replaces it with CompleteRequiredPasswordChange.
+   * Requires `password`, a PERSON account, a non-empty `admin_reason` and the
+   * caller's admin-set-temporary-password authority; refused together with
+   * `password_setup_required`.
+   * </pre>
+   *
+   * <code>bool password_change_required = 15 [json_name = "passwordChangeRequired"];</code>
+   * @return The passwordChangeRequired.
+   */
+  boolean getPasswordChangeRequired();
+
+  /**
+   * <pre>
+   * The admin attests the account's email without a code: `email_verified_at`
+   * is set and the attestation is audited with `admin_reason`. Requires
+   * `email` and the same authority as `password_change_required`.
+   * </pre>
+   *
+   * <code>bool email_verified_by_admin = 16 [json_name = "emailVerifiedByAdmin"];</code>
+   * @return The emailVerifiedByAdmin.
+   */
+  boolean getEmailVerifiedByAdmin();
+
+  /**
+   * <pre>
+   * Why the admin set `password_change_required` or `email_verified_by_admin`;
+   * recorded in the audit event. Required when either is set.
+   * </pre>
+   *
+   * <code>string admin_reason = 17 [json_name = "adminReason"];</code>
+   * @return The adminReason.
+   */
+  java.lang.String getAdminReason();
+  /**
+   * <pre>
+   * Why the admin set `password_change_required` or `email_verified_by_admin`;
+   * recorded in the audit event. Required when either is set.
+   * </pre>
+   *
+   * <code>string admin_reason = 17 [json_name = "adminReason"];</code>
+   * @return The bytes for adminReason.
+   */
+  com.google.protobuf.ByteString
+      getAdminReasonBytes();
 }

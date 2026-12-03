@@ -79,10 +79,10 @@ table.
 - **Credential** — bearer/API key in hand, or bootstrap needed?
 
 ## Quick reference
-**Current baseline:** UDB `0.6.24`, wire protocol `1.0.0`. Pin SDKs to the same
-product version: TS `@udb_plus/sdk@0.6.24` · Python `udb-client==0.6.24` · Go
-`github.com/fahara02/udb/sdk/go@v0.6.24` · Java `io.github.fahara02:udb-java-client`
-`0.6.24` · C# `Udb.Client` `0.6.24` · PHP `fahara02/udb-laravel:^0.6.24`.
+**Current baseline:** UDB `0.6.25`, wire protocol `1.0.0`. Pin SDKs to the same
+product version: TS `@udb_plus/sdk@0.6.25` · Python `udb-client==0.6.25` · Go
+`github.com/fahara02/udb/sdk/go@v0.6.25` · Java `io.github.fahara02:udb-java-client`
+`0.6.25` · C# `Udb.Client` `0.6.25` · PHP `fahara02/udb-laravel:^0.6.25`.
 
 **Enterprise session (human):** Go `udbclient.ConnectEnterprise(ctx,
 EnterpriseConfig{Target, AuthTarget, Username, Password, TenantCode})` → an

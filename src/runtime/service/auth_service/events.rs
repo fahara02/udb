@@ -32,6 +32,8 @@ pub(crate) mod topics {
     pub const SESSION_REVOKED: &str = "udb.authn.session.revoked.v1";
     pub const USER_LOCKED: &str = "udb.authn.user.locked.v1";
     pub const PASSWORD_CHANGED: &str = "udb.authn.user.password.changed.v1";
+    /// An admin gave a person a temporary password (never in the payload).
+    pub const TEMPORARY_PASSWORD_SET: &str = "udb.authn.user.password.temporary.set.v1";
     pub const OTP_SENT: &str = "udb.authn.otp.sent.v1";
     pub const USER_STATUS_CHANGED: &str = "udb.authn.user.status.changed.v1";
     pub const EMAIL_VERIFIED: &str = "udb.authn.user.email.verified.v1";

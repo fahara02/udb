@@ -2548,7 +2548,13 @@ impl AuthnServiceImpl {
             let subject = claims.sub.as_deref().unwrap_or_default().trim();
             if !subject.is_empty() && Uuid::parse_str(subject).is_ok() {
                 match self.load_subject_user(subject).await? {
-                    Some(user) if user.status.is_active() => loaded_user = Some(user),
+                    // An admin-issued temporary password also ends every bearer.
+                    Some(user)
+                        if user.status.is_active()
+                            && user.password_change_required_at_unix == 0 =>
+                    {
+                        loaded_user = Some(user)
+                    }
                     _ => return Ok(JwtPersistedState::Rejected),
                 }
             }
@@ -4212,6 +4218,18 @@ impl AuthnService for AuthnServiceImpl {
         request: Request<authn_pb::SetServiceAccountPasswordRequest>,
     ) -> Result<Response<authn_pb::SetServiceAccountPasswordResponse>, Status> {
         self.set_service_account_password_impl(request).await
+    }
+    async fn admin_set_temporary_password(
+        &self,
+        request: Request<authn_pb::AdminSetTemporaryPasswordRequest>,
+    ) -> Result<Response<authn_pb::AdminSetTemporaryPasswordResponse>, Status> {
+        self.admin_set_temporary_password_impl(request).await
+    }
+    async fn complete_required_password_change(
+        &self,
+        request: Request<authn_pb::CompleteRequiredPasswordChangeRequest>,
+    ) -> Result<Response<authn_pb::CompleteRequiredPasswordChangeResponse>, Status> {
+        self.complete_required_password_change_impl(request).await
     }
     // ── Typed service-account grants + mTLS certificate bindings
     //    (fix_plan Phases 2+3) — delegating to the grants module. ──

@@ -601,6 +601,125 @@ func (x *PasswordChangedEvent) GetIpAddress() string {
 	return ""
 }
 
+// Kafka topic: udb.authn.user.password.temporary.set.v1
+// An admin gave a person a temporary password (AdminSetTemporaryPassword). The
+// password itself is never part of the event.
+type TemporaryPasswordSetEvent struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	EventId         string                 `protobuf:"bytes,1,opt,name=event_id,json=eventId,proto3" json:"event_id,omitempty"`
+	UserId          string                 `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	SetBy           string                 `protobuf:"bytes,3,opt,name=set_by,json=setBy,proto3" json:"set_by,omitempty"`
+	Reason          string                 `protobuf:"bytes,4,opt,name=reason,proto3" json:"reason,omitempty"`
+	DecisionId      string                 `protobuf:"bytes,5,opt,name=decision_id,json=decisionId,proto3" json:"decision_id,omitempty"`
+	RevokedSessions int64                  `protobuf:"varint,6,opt,name=revoked_sessions,json=revokedSessions,proto3" json:"revoked_sessions,omitempty"`
+	CorrelationId   string                 `protobuf:"bytes,7,opt,name=correlation_id,json=correlationId,proto3" json:"correlation_id,omitempty"`
+	OccurredAt      *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=occurred_at,json=occurredAt,proto3" json:"occurred_at,omitempty"`
+	TenantId        string                 `protobuf:"bytes,9,opt,name=tenant_id,json=tenantId,proto3" json:"tenant_id,omitempty"`
+	ProjectId       string                 `protobuf:"bytes,10,opt,name=project_id,json=projectId,proto3" json:"project_id,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *TemporaryPasswordSetEvent) Reset() {
+	*x = TemporaryPasswordSetEvent{}
+	mi := &file_udb_core_authn_events_v1_authn_events_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TemporaryPasswordSetEvent) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TemporaryPasswordSetEvent) ProtoMessage() {}
+
+func (x *TemporaryPasswordSetEvent) ProtoReflect() protoreflect.Message {
+	mi := &file_udb_core_authn_events_v1_authn_events_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TemporaryPasswordSetEvent.ProtoReflect.Descriptor instead.
+func (*TemporaryPasswordSetEvent) Descriptor() ([]byte, []int) {
+	return file_udb_core_authn_events_v1_authn_events_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *TemporaryPasswordSetEvent) GetEventId() string {
+	if x != nil {
+		return x.EventId
+	}
+	return ""
+}
+
+func (x *TemporaryPasswordSetEvent) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+func (x *TemporaryPasswordSetEvent) GetSetBy() string {
+	if x != nil {
+		return x.SetBy
+	}
+	return ""
+}
+
+func (x *TemporaryPasswordSetEvent) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
+
+func (x *TemporaryPasswordSetEvent) GetDecisionId() string {
+	if x != nil {
+		return x.DecisionId
+	}
+	return ""
+}
+
+func (x *TemporaryPasswordSetEvent) GetRevokedSessions() int64 {
+	if x != nil {
+		return x.RevokedSessions
+	}
+	return 0
+}
+
+func (x *TemporaryPasswordSetEvent) GetCorrelationId() string {
+	if x != nil {
+		return x.CorrelationId
+	}
+	return ""
+}
+
+func (x *TemporaryPasswordSetEvent) GetOccurredAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.OccurredAt
+	}
+	return nil
+}
+
+func (x *TemporaryPasswordSetEvent) GetTenantId() string {
+	if x != nil {
+		return x.TenantId
+	}
+	return ""
+}
+
+func (x *TemporaryPasswordSetEvent) GetProjectId() string {
+	if x != nil {
+		return x.ProjectId
+	}
+	return ""
+}
+
 // Kafka topic: udb.authn.otp.sent.v1
 type OTPSentEvent struct {
 	state            protoimpl.MessageState `protogen:"open.v1"`
@@ -619,7 +738,7 @@ type OTPSentEvent struct {
 
 func (x *OTPSentEvent) Reset() {
 	*x = OTPSentEvent{}
-	mi := &file_udb_core_authn_events_v1_authn_events_proto_msgTypes[5]
+	mi := &file_udb_core_authn_events_v1_authn_events_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -631,7 +750,7 @@ func (x *OTPSentEvent) String() string {
 func (*OTPSentEvent) ProtoMessage() {}
 
 func (x *OTPSentEvent) ProtoReflect() protoreflect.Message {
-	mi := &file_udb_core_authn_events_v1_authn_events_proto_msgTypes[5]
+	mi := &file_udb_core_authn_events_v1_authn_events_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -644,7 +763,7 @@ func (x *OTPSentEvent) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OTPSentEvent.ProtoReflect.Descriptor instead.
 func (*OTPSentEvent) Descriptor() ([]byte, []int) {
-	return file_udb_core_authn_events_v1_authn_events_proto_rawDescGZIP(), []int{5}
+	return file_udb_core_authn_events_v1_authn_events_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *OTPSentEvent) GetEventId() string {
@@ -728,7 +847,7 @@ type UserStatusChangedEvent struct {
 
 func (x *UserStatusChangedEvent) Reset() {
 	*x = UserStatusChangedEvent{}
-	mi := &file_udb_core_authn_events_v1_authn_events_proto_msgTypes[6]
+	mi := &file_udb_core_authn_events_v1_authn_events_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -740,7 +859,7 @@ func (x *UserStatusChangedEvent) String() string {
 func (*UserStatusChangedEvent) ProtoMessage() {}
 
 func (x *UserStatusChangedEvent) ProtoReflect() protoreflect.Message {
-	mi := &file_udb_core_authn_events_v1_authn_events_proto_msgTypes[6]
+	mi := &file_udb_core_authn_events_v1_authn_events_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -753,7 +872,7 @@ func (x *UserStatusChangedEvent) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UserStatusChangedEvent.ProtoReflect.Descriptor instead.
 func (*UserStatusChangedEvent) Descriptor() ([]byte, []int) {
-	return file_udb_core_authn_events_v1_authn_events_proto_rawDescGZIP(), []int{6}
+	return file_udb_core_authn_events_v1_authn_events_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *UserStatusChangedEvent) GetEventId() string {
@@ -834,7 +953,7 @@ type EmailVerifiedEvent struct {
 
 func (x *EmailVerifiedEvent) Reset() {
 	*x = EmailVerifiedEvent{}
-	mi := &file_udb_core_authn_events_v1_authn_events_proto_msgTypes[7]
+	mi := &file_udb_core_authn_events_v1_authn_events_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -846,7 +965,7 @@ func (x *EmailVerifiedEvent) String() string {
 func (*EmailVerifiedEvent) ProtoMessage() {}
 
 func (x *EmailVerifiedEvent) ProtoReflect() protoreflect.Message {
-	mi := &file_udb_core_authn_events_v1_authn_events_proto_msgTypes[7]
+	mi := &file_udb_core_authn_events_v1_authn_events_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -859,7 +978,7 @@ func (x *EmailVerifiedEvent) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EmailVerifiedEvent.ProtoReflect.Descriptor instead.
 func (*EmailVerifiedEvent) Descriptor() ([]byte, []int) {
-	return file_udb_core_authn_events_v1_authn_events_proto_rawDescGZIP(), []int{7}
+	return file_udb_core_authn_events_v1_authn_events_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *EmailVerifiedEvent) GetEventId() string {
@@ -923,7 +1042,7 @@ type PasswordResetRequestedEvent struct {
 
 func (x *PasswordResetRequestedEvent) Reset() {
 	*x = PasswordResetRequestedEvent{}
-	mi := &file_udb_core_authn_events_v1_authn_events_proto_msgTypes[8]
+	mi := &file_udb_core_authn_events_v1_authn_events_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -935,7 +1054,7 @@ func (x *PasswordResetRequestedEvent) String() string {
 func (*PasswordResetRequestedEvent) ProtoMessage() {}
 
 func (x *PasswordResetRequestedEvent) ProtoReflect() protoreflect.Message {
-	mi := &file_udb_core_authn_events_v1_authn_events_proto_msgTypes[8]
+	mi := &file_udb_core_authn_events_v1_authn_events_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -948,7 +1067,7 @@ func (x *PasswordResetRequestedEvent) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PasswordResetRequestedEvent.ProtoReflect.Descriptor instead.
 func (*PasswordResetRequestedEvent) Descriptor() ([]byte, []int) {
-	return file_udb_core_authn_events_v1_authn_events_proto_rawDescGZIP(), []int{8}
+	return file_udb_core_authn_events_v1_authn_events_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *PasswordResetRequestedEvent) GetEventId() string {
@@ -1038,7 +1157,7 @@ type PasswordResetByEmailRequestedEvent struct {
 
 func (x *PasswordResetByEmailRequestedEvent) Reset() {
 	*x = PasswordResetByEmailRequestedEvent{}
-	mi := &file_udb_core_authn_events_v1_authn_events_proto_msgTypes[9]
+	mi := &file_udb_core_authn_events_v1_authn_events_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1050,7 +1169,7 @@ func (x *PasswordResetByEmailRequestedEvent) String() string {
 func (*PasswordResetByEmailRequestedEvent) ProtoMessage() {}
 
 func (x *PasswordResetByEmailRequestedEvent) ProtoReflect() protoreflect.Message {
-	mi := &file_udb_core_authn_events_v1_authn_events_proto_msgTypes[9]
+	mi := &file_udb_core_authn_events_v1_authn_events_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1063,7 +1182,7 @@ func (x *PasswordResetByEmailRequestedEvent) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use PasswordResetByEmailRequestedEvent.ProtoReflect.Descriptor instead.
 func (*PasswordResetByEmailRequestedEvent) Descriptor() ([]byte, []int) {
-	return file_udb_core_authn_events_v1_authn_events_proto_rawDescGZIP(), []int{9}
+	return file_udb_core_authn_events_v1_authn_events_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *PasswordResetByEmailRequestedEvent) GetEventId() string {
@@ -1141,7 +1260,7 @@ type LoginFailedEvent struct {
 
 func (x *LoginFailedEvent) Reset() {
 	*x = LoginFailedEvent{}
-	mi := &file_udb_core_authn_events_v1_authn_events_proto_msgTypes[10]
+	mi := &file_udb_core_authn_events_v1_authn_events_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1153,7 +1272,7 @@ func (x *LoginFailedEvent) String() string {
 func (*LoginFailedEvent) ProtoMessage() {}
 
 func (x *LoginFailedEvent) ProtoReflect() protoreflect.Message {
-	mi := &file_udb_core_authn_events_v1_authn_events_proto_msgTypes[10]
+	mi := &file_udb_core_authn_events_v1_authn_events_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1166,7 +1285,7 @@ func (x *LoginFailedEvent) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LoginFailedEvent.ProtoReflect.Descriptor instead.
 func (*LoginFailedEvent) Descriptor() ([]byte, []int) {
-	return file_udb_core_authn_events_v1_authn_events_proto_rawDescGZIP(), []int{10}
+	return file_udb_core_authn_events_v1_authn_events_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *LoginFailedEvent) GetEventId() string {
@@ -1255,7 +1374,7 @@ type MfaEnrolledEvent struct {
 
 func (x *MfaEnrolledEvent) Reset() {
 	*x = MfaEnrolledEvent{}
-	mi := &file_udb_core_authn_events_v1_authn_events_proto_msgTypes[11]
+	mi := &file_udb_core_authn_events_v1_authn_events_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1267,7 +1386,7 @@ func (x *MfaEnrolledEvent) String() string {
 func (*MfaEnrolledEvent) ProtoMessage() {}
 
 func (x *MfaEnrolledEvent) ProtoReflect() protoreflect.Message {
-	mi := &file_udb_core_authn_events_v1_authn_events_proto_msgTypes[11]
+	mi := &file_udb_core_authn_events_v1_authn_events_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1280,7 +1399,7 @@ func (x *MfaEnrolledEvent) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MfaEnrolledEvent.ProtoReflect.Descriptor instead.
 func (*MfaEnrolledEvent) Descriptor() ([]byte, []int) {
-	return file_udb_core_authn_events_v1_authn_events_proto_rawDescGZIP(), []int{11}
+	return file_udb_core_authn_events_v1_authn_events_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *MfaEnrolledEvent) GetEventId() string {
@@ -1349,7 +1468,7 @@ type MfaChangedEvent struct {
 
 func (x *MfaChangedEvent) Reset() {
 	*x = MfaChangedEvent{}
-	mi := &file_udb_core_authn_events_v1_authn_events_proto_msgTypes[12]
+	mi := &file_udb_core_authn_events_v1_authn_events_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1361,7 +1480,7 @@ func (x *MfaChangedEvent) String() string {
 func (*MfaChangedEvent) ProtoMessage() {}
 
 func (x *MfaChangedEvent) ProtoReflect() protoreflect.Message {
-	mi := &file_udb_core_authn_events_v1_authn_events_proto_msgTypes[12]
+	mi := &file_udb_core_authn_events_v1_authn_events_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1374,7 +1493,7 @@ func (x *MfaChangedEvent) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MfaChangedEvent.ProtoReflect.Descriptor instead.
 func (*MfaChangedEvent) Descriptor() ([]byte, []int) {
-	return file_udb_core_authn_events_v1_authn_events_proto_rawDescGZIP(), []int{12}
+	return file_udb_core_authn_events_v1_authn_events_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *MfaChangedEvent) GetEventId() string {
@@ -1448,7 +1567,7 @@ type RecoveryCodesGeneratedEvent struct {
 
 func (x *RecoveryCodesGeneratedEvent) Reset() {
 	*x = RecoveryCodesGeneratedEvent{}
-	mi := &file_udb_core_authn_events_v1_authn_events_proto_msgTypes[13]
+	mi := &file_udb_core_authn_events_v1_authn_events_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1460,7 +1579,7 @@ func (x *RecoveryCodesGeneratedEvent) String() string {
 func (*RecoveryCodesGeneratedEvent) ProtoMessage() {}
 
 func (x *RecoveryCodesGeneratedEvent) ProtoReflect() protoreflect.Message {
-	mi := &file_udb_core_authn_events_v1_authn_events_proto_msgTypes[13]
+	mi := &file_udb_core_authn_events_v1_authn_events_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1473,7 +1592,7 @@ func (x *RecoveryCodesGeneratedEvent) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RecoveryCodesGeneratedEvent.ProtoReflect.Descriptor instead.
 func (*RecoveryCodesGeneratedEvent) Descriptor() ([]byte, []int) {
-	return file_udb_core_authn_events_v1_authn_events_proto_rawDescGZIP(), []int{13}
+	return file_udb_core_authn_events_v1_authn_events_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *RecoveryCodesGeneratedEvent) GetEventId() string {
@@ -1533,7 +1652,7 @@ type RecoveryCodeUsedEvent struct {
 
 func (x *RecoveryCodeUsedEvent) Reset() {
 	*x = RecoveryCodeUsedEvent{}
-	mi := &file_udb_core_authn_events_v1_authn_events_proto_msgTypes[14]
+	mi := &file_udb_core_authn_events_v1_authn_events_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1545,7 +1664,7 @@ func (x *RecoveryCodeUsedEvent) String() string {
 func (*RecoveryCodeUsedEvent) ProtoMessage() {}
 
 func (x *RecoveryCodeUsedEvent) ProtoReflect() protoreflect.Message {
-	mi := &file_udb_core_authn_events_v1_authn_events_proto_msgTypes[14]
+	mi := &file_udb_core_authn_events_v1_authn_events_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1558,7 +1677,7 @@ func (x *RecoveryCodeUsedEvent) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RecoveryCodeUsedEvent.ProtoReflect.Descriptor instead.
 func (*RecoveryCodeUsedEvent) Descriptor() ([]byte, []int) {
-	return file_udb_core_authn_events_v1_authn_events_proto_rawDescGZIP(), []int{14}
+	return file_udb_core_authn_events_v1_authn_events_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *RecoveryCodeUsedEvent) GetEventId() string {
@@ -1619,7 +1738,7 @@ type SessionRefreshedEvent struct {
 
 func (x *SessionRefreshedEvent) Reset() {
 	*x = SessionRefreshedEvent{}
-	mi := &file_udb_core_authn_events_v1_authn_events_proto_msgTypes[15]
+	mi := &file_udb_core_authn_events_v1_authn_events_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1631,7 +1750,7 @@ func (x *SessionRefreshedEvent) String() string {
 func (*SessionRefreshedEvent) ProtoMessage() {}
 
 func (x *SessionRefreshedEvent) ProtoReflect() protoreflect.Message {
-	mi := &file_udb_core_authn_events_v1_authn_events_proto_msgTypes[15]
+	mi := &file_udb_core_authn_events_v1_authn_events_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1644,7 +1763,7 @@ func (x *SessionRefreshedEvent) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SessionRefreshedEvent.ProtoReflect.Descriptor instead.
 func (*SessionRefreshedEvent) Descriptor() ([]byte, []int) {
-	return file_udb_core_authn_events_v1_authn_events_proto_rawDescGZIP(), []int{15}
+	return file_udb_core_authn_events_v1_authn_events_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *SessionRefreshedEvent) GetEventId() string {
@@ -1711,7 +1830,7 @@ type PhoneVerifiedEvent struct {
 
 func (x *PhoneVerifiedEvent) Reset() {
 	*x = PhoneVerifiedEvent{}
-	mi := &file_udb_core_authn_events_v1_authn_events_proto_msgTypes[16]
+	mi := &file_udb_core_authn_events_v1_authn_events_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1723,7 +1842,7 @@ func (x *PhoneVerifiedEvent) String() string {
 func (*PhoneVerifiedEvent) ProtoMessage() {}
 
 func (x *PhoneVerifiedEvent) ProtoReflect() protoreflect.Message {
-	mi := &file_udb_core_authn_events_v1_authn_events_proto_msgTypes[16]
+	mi := &file_udb_core_authn_events_v1_authn_events_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1736,7 +1855,7 @@ func (x *PhoneVerifiedEvent) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PhoneVerifiedEvent.ProtoReflect.Descriptor instead.
 func (*PhoneVerifiedEvent) Descriptor() ([]byte, []int) {
-	return file_udb_core_authn_events_v1_authn_events_proto_rawDescGZIP(), []int{16}
+	return file_udb_core_authn_events_v1_authn_events_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *PhoneVerifiedEvent) GetEventId() string {
@@ -1796,7 +1915,7 @@ type WebauthnRegisteredEvent struct {
 
 func (x *WebauthnRegisteredEvent) Reset() {
 	*x = WebauthnRegisteredEvent{}
-	mi := &file_udb_core_authn_events_v1_authn_events_proto_msgTypes[17]
+	mi := &file_udb_core_authn_events_v1_authn_events_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1808,7 +1927,7 @@ func (x *WebauthnRegisteredEvent) String() string {
 func (*WebauthnRegisteredEvent) ProtoMessage() {}
 
 func (x *WebauthnRegisteredEvent) ProtoReflect() protoreflect.Message {
-	mi := &file_udb_core_authn_events_v1_authn_events_proto_msgTypes[17]
+	mi := &file_udb_core_authn_events_v1_authn_events_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1821,7 +1940,7 @@ func (x *WebauthnRegisteredEvent) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WebauthnRegisteredEvent.ProtoReflect.Descriptor instead.
 func (*WebauthnRegisteredEvent) Descriptor() ([]byte, []int) {
-	return file_udb_core_authn_events_v1_authn_events_proto_rawDescGZIP(), []int{17}
+	return file_udb_core_authn_events_v1_authn_events_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *WebauthnRegisteredEvent) GetEventId() string {
@@ -1948,7 +2067,23 @@ const file_udb_core_authn_events_v1_authn_events_proto_rawDesc = "" +
 	"\ttenant_id\x18\a \x01(\tR\btenantId\x12\x1d\n" +
 	"\n" +
 	"ip_address\x18\b \x01(\tR\tipAddress:\x83\x01\x92\xb2\x19\x7f\n" +
-	"-udb.core.authn.events.v1.PasswordChangedEvent\x12\"udb.authn.user.password.changed.v1\x1a\ttenant_id\"\bstandard*\rat_least_once2\x06stable\"\xe1\x03\n" +
+	"-udb.core.authn.events.v1.PasswordChangedEvent\x12\"udb.authn.user.password.changed.v1\x1a\ttenant_id\"\bstandard*\rat_least_once2\x06stable\"\xfc\x03\n" +
+	"\x19TemporaryPasswordSetEvent\x12\x19\n" +
+	"\bevent_id\x18\x01 \x01(\tR\aeventId\x12\x17\n" +
+	"\auser_id\x18\x02 \x01(\tR\x06userId\x12\x15\n" +
+	"\x06set_by\x18\x03 \x01(\tR\x05setBy\x12\x16\n" +
+	"\x06reason\x18\x04 \x01(\tR\x06reason\x12\x1f\n" +
+	"\vdecision_id\x18\x05 \x01(\tR\n" +
+	"decisionId\x12)\n" +
+	"\x10revoked_sessions\x18\x06 \x01(\x03R\x0frevokedSessions\x12%\n" +
+	"\x0ecorrelation_id\x18\a \x01(\tR\rcorrelationId\x12;\n" +
+	"\voccurred_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\n" +
+	"occurredAt\x12\x1b\n" +
+	"\ttenant_id\x18\t \x01(\tR\btenantId\x12\x1d\n" +
+	"\n" +
+	"project_id\x18\n" +
+	" \x01(\tR\tprojectId:\x8f\x01\x92\xb2\x19\x8a\x01\n" +
+	"2udb.core.authn.events.v1.TemporaryPasswordSetEvent\x12(udb.authn.user.password.temporary.set.v1\x1a\ttenant_id\"\bstandard*\rat_least_once2\x06stable\"\xe1\x03\n" +
 	"\fOTPSentEvent\x12\x19\n" +
 	"\bevent_id\x18\x01 \x01(\tR\aeventId\x12\x15\n" +
 	"\x06otp_id\x18\x02 \x01(\tR\x05otpId\x12\x17\n" +
@@ -2119,65 +2254,67 @@ func file_udb_core_authn_events_v1_authn_events_proto_rawDescGZIP() []byte {
 	return file_udb_core_authn_events_v1_authn_events_proto_rawDescData
 }
 
-var file_udb_core_authn_events_v1_authn_events_proto_msgTypes = make([]protoimpl.MessageInfo, 18)
+var file_udb_core_authn_events_v1_authn_events_proto_msgTypes = make([]protoimpl.MessageInfo, 19)
 var file_udb_core_authn_events_v1_authn_events_proto_goTypes = []any{
 	(*UserRegisteredEvent)(nil),                // 0: udb.core.authn.events.v1.UserRegisteredEvent
 	(*UserLoggedInEvent)(nil),                  // 1: udb.core.authn.events.v1.UserLoggedInEvent
 	(*SessionRevokedEvent)(nil),                // 2: udb.core.authn.events.v1.SessionRevokedEvent
 	(*UserLockedEvent)(nil),                    // 3: udb.core.authn.events.v1.UserLockedEvent
 	(*PasswordChangedEvent)(nil),               // 4: udb.core.authn.events.v1.PasswordChangedEvent
-	(*OTPSentEvent)(nil),                       // 5: udb.core.authn.events.v1.OTPSentEvent
-	(*UserStatusChangedEvent)(nil),             // 6: udb.core.authn.events.v1.UserStatusChangedEvent
-	(*EmailVerifiedEvent)(nil),                 // 7: udb.core.authn.events.v1.EmailVerifiedEvent
-	(*PasswordResetRequestedEvent)(nil),        // 8: udb.core.authn.events.v1.PasswordResetRequestedEvent
-	(*PasswordResetByEmailRequestedEvent)(nil), // 9: udb.core.authn.events.v1.PasswordResetByEmailRequestedEvent
-	(*LoginFailedEvent)(nil),                   // 10: udb.core.authn.events.v1.LoginFailedEvent
-	(*MfaEnrolledEvent)(nil),                   // 11: udb.core.authn.events.v1.MfaEnrolledEvent
-	(*MfaChangedEvent)(nil),                    // 12: udb.core.authn.events.v1.MfaChangedEvent
-	(*RecoveryCodesGeneratedEvent)(nil),        // 13: udb.core.authn.events.v1.RecoveryCodesGeneratedEvent
-	(*RecoveryCodeUsedEvent)(nil),              // 14: udb.core.authn.events.v1.RecoveryCodeUsedEvent
-	(*SessionRefreshedEvent)(nil),              // 15: udb.core.authn.events.v1.SessionRefreshedEvent
-	(*PhoneVerifiedEvent)(nil),                 // 16: udb.core.authn.events.v1.PhoneVerifiedEvent
-	(*WebauthnRegisteredEvent)(nil),            // 17: udb.core.authn.events.v1.WebauthnRegisteredEvent
-	(*timestamppb.Timestamp)(nil),              // 18: google.protobuf.Timestamp
-	(v1.AccountKind)(0),                        // 19: udb.core.authn.entity.v1.AccountKind
-	(v1.SessionType)(0),                        // 20: udb.core.authn.entity.v1.SessionType
-	(v1.DeviceType)(0),                         // 21: udb.core.authn.entity.v1.DeviceType
-	(v1.OTPType)(0),                            // 22: udb.core.authn.entity.v1.OTPType
-	(v1.UserStatus)(0),                         // 23: udb.core.authn.entity.v1.UserStatus
+	(*TemporaryPasswordSetEvent)(nil),          // 5: udb.core.authn.events.v1.TemporaryPasswordSetEvent
+	(*OTPSentEvent)(nil),                       // 6: udb.core.authn.events.v1.OTPSentEvent
+	(*UserStatusChangedEvent)(nil),             // 7: udb.core.authn.events.v1.UserStatusChangedEvent
+	(*EmailVerifiedEvent)(nil),                 // 8: udb.core.authn.events.v1.EmailVerifiedEvent
+	(*PasswordResetRequestedEvent)(nil),        // 9: udb.core.authn.events.v1.PasswordResetRequestedEvent
+	(*PasswordResetByEmailRequestedEvent)(nil), // 10: udb.core.authn.events.v1.PasswordResetByEmailRequestedEvent
+	(*LoginFailedEvent)(nil),                   // 11: udb.core.authn.events.v1.LoginFailedEvent
+	(*MfaEnrolledEvent)(nil),                   // 12: udb.core.authn.events.v1.MfaEnrolledEvent
+	(*MfaChangedEvent)(nil),                    // 13: udb.core.authn.events.v1.MfaChangedEvent
+	(*RecoveryCodesGeneratedEvent)(nil),        // 14: udb.core.authn.events.v1.RecoveryCodesGeneratedEvent
+	(*RecoveryCodeUsedEvent)(nil),              // 15: udb.core.authn.events.v1.RecoveryCodeUsedEvent
+	(*SessionRefreshedEvent)(nil),              // 16: udb.core.authn.events.v1.SessionRefreshedEvent
+	(*PhoneVerifiedEvent)(nil),                 // 17: udb.core.authn.events.v1.PhoneVerifiedEvent
+	(*WebauthnRegisteredEvent)(nil),            // 18: udb.core.authn.events.v1.WebauthnRegisteredEvent
+	(*timestamppb.Timestamp)(nil),              // 19: google.protobuf.Timestamp
+	(v1.AccountKind)(0),                        // 20: udb.core.authn.entity.v1.AccountKind
+	(v1.SessionType)(0),                        // 21: udb.core.authn.entity.v1.SessionType
+	(v1.DeviceType)(0),                         // 22: udb.core.authn.entity.v1.DeviceType
+	(v1.OTPType)(0),                            // 23: udb.core.authn.entity.v1.OTPType
+	(v1.UserStatus)(0),                         // 24: udb.core.authn.entity.v1.UserStatus
 }
 var file_udb_core_authn_events_v1_authn_events_proto_depIdxs = []int32{
-	18, // 0: udb.core.authn.events.v1.UserRegisteredEvent.occurred_at:type_name -> google.protobuf.Timestamp
-	19, // 1: udb.core.authn.events.v1.UserRegisteredEvent.account_kind:type_name -> udb.core.authn.entity.v1.AccountKind
-	20, // 2: udb.core.authn.events.v1.UserLoggedInEvent.session_type:type_name -> udb.core.authn.entity.v1.SessionType
-	21, // 3: udb.core.authn.events.v1.UserLoggedInEvent.device_type:type_name -> udb.core.authn.entity.v1.DeviceType
-	18, // 4: udb.core.authn.events.v1.UserLoggedInEvent.occurred_at:type_name -> google.protobuf.Timestamp
-	18, // 5: udb.core.authn.events.v1.SessionRevokedEvent.occurred_at:type_name -> google.protobuf.Timestamp
-	18, // 6: udb.core.authn.events.v1.UserLockedEvent.locked_until:type_name -> google.protobuf.Timestamp
-	18, // 7: udb.core.authn.events.v1.UserLockedEvent.occurred_at:type_name -> google.protobuf.Timestamp
-	18, // 8: udb.core.authn.events.v1.PasswordChangedEvent.occurred_at:type_name -> google.protobuf.Timestamp
-	22, // 9: udb.core.authn.events.v1.OTPSentEvent.otp_type:type_name -> udb.core.authn.entity.v1.OTPType
-	18, // 10: udb.core.authn.events.v1.OTPSentEvent.occurred_at:type_name -> google.protobuf.Timestamp
-	23, // 11: udb.core.authn.events.v1.UserStatusChangedEvent.old_status:type_name -> udb.core.authn.entity.v1.UserStatus
-	23, // 12: udb.core.authn.events.v1.UserStatusChangedEvent.new_status:type_name -> udb.core.authn.entity.v1.UserStatus
-	18, // 13: udb.core.authn.events.v1.UserStatusChangedEvent.occurred_at:type_name -> google.protobuf.Timestamp
-	18, // 14: udb.core.authn.events.v1.EmailVerifiedEvent.occurred_at:type_name -> google.protobuf.Timestamp
-	21, // 15: udb.core.authn.events.v1.PasswordResetRequestedEvent.device_type:type_name -> udb.core.authn.entity.v1.DeviceType
-	18, // 16: udb.core.authn.events.v1.PasswordResetRequestedEvent.occurred_at:type_name -> google.protobuf.Timestamp
-	18, // 17: udb.core.authn.events.v1.PasswordResetByEmailRequestedEvent.occurred_at:type_name -> google.protobuf.Timestamp
-	18, // 18: udb.core.authn.events.v1.LoginFailedEvent.occurred_at:type_name -> google.protobuf.Timestamp
-	18, // 19: udb.core.authn.events.v1.MfaEnrolledEvent.occurred_at:type_name -> google.protobuf.Timestamp
-	18, // 20: udb.core.authn.events.v1.MfaChangedEvent.occurred_at:type_name -> google.protobuf.Timestamp
-	18, // 21: udb.core.authn.events.v1.RecoveryCodesGeneratedEvent.occurred_at:type_name -> google.protobuf.Timestamp
-	18, // 22: udb.core.authn.events.v1.RecoveryCodeUsedEvent.occurred_at:type_name -> google.protobuf.Timestamp
-	18, // 23: udb.core.authn.events.v1.SessionRefreshedEvent.occurred_at:type_name -> google.protobuf.Timestamp
-	18, // 24: udb.core.authn.events.v1.PhoneVerifiedEvent.occurred_at:type_name -> google.protobuf.Timestamp
-	18, // 25: udb.core.authn.events.v1.WebauthnRegisteredEvent.occurred_at:type_name -> google.protobuf.Timestamp
-	26, // [26:26] is the sub-list for method output_type
-	26, // [26:26] is the sub-list for method input_type
-	26, // [26:26] is the sub-list for extension type_name
-	26, // [26:26] is the sub-list for extension extendee
-	0,  // [0:26] is the sub-list for field type_name
+	19, // 0: udb.core.authn.events.v1.UserRegisteredEvent.occurred_at:type_name -> google.protobuf.Timestamp
+	20, // 1: udb.core.authn.events.v1.UserRegisteredEvent.account_kind:type_name -> udb.core.authn.entity.v1.AccountKind
+	21, // 2: udb.core.authn.events.v1.UserLoggedInEvent.session_type:type_name -> udb.core.authn.entity.v1.SessionType
+	22, // 3: udb.core.authn.events.v1.UserLoggedInEvent.device_type:type_name -> udb.core.authn.entity.v1.DeviceType
+	19, // 4: udb.core.authn.events.v1.UserLoggedInEvent.occurred_at:type_name -> google.protobuf.Timestamp
+	19, // 5: udb.core.authn.events.v1.SessionRevokedEvent.occurred_at:type_name -> google.protobuf.Timestamp
+	19, // 6: udb.core.authn.events.v1.UserLockedEvent.locked_until:type_name -> google.protobuf.Timestamp
+	19, // 7: udb.core.authn.events.v1.UserLockedEvent.occurred_at:type_name -> google.protobuf.Timestamp
+	19, // 8: udb.core.authn.events.v1.PasswordChangedEvent.occurred_at:type_name -> google.protobuf.Timestamp
+	19, // 9: udb.core.authn.events.v1.TemporaryPasswordSetEvent.occurred_at:type_name -> google.protobuf.Timestamp
+	23, // 10: udb.core.authn.events.v1.OTPSentEvent.otp_type:type_name -> udb.core.authn.entity.v1.OTPType
+	19, // 11: udb.core.authn.events.v1.OTPSentEvent.occurred_at:type_name -> google.protobuf.Timestamp
+	24, // 12: udb.core.authn.events.v1.UserStatusChangedEvent.old_status:type_name -> udb.core.authn.entity.v1.UserStatus
+	24, // 13: udb.core.authn.events.v1.UserStatusChangedEvent.new_status:type_name -> udb.core.authn.entity.v1.UserStatus
+	19, // 14: udb.core.authn.events.v1.UserStatusChangedEvent.occurred_at:type_name -> google.protobuf.Timestamp
+	19, // 15: udb.core.authn.events.v1.EmailVerifiedEvent.occurred_at:type_name -> google.protobuf.Timestamp
+	22, // 16: udb.core.authn.events.v1.PasswordResetRequestedEvent.device_type:type_name -> udb.core.authn.entity.v1.DeviceType
+	19, // 17: udb.core.authn.events.v1.PasswordResetRequestedEvent.occurred_at:type_name -> google.protobuf.Timestamp
+	19, // 18: udb.core.authn.events.v1.PasswordResetByEmailRequestedEvent.occurred_at:type_name -> google.protobuf.Timestamp
+	19, // 19: udb.core.authn.events.v1.LoginFailedEvent.occurred_at:type_name -> google.protobuf.Timestamp
+	19, // 20: udb.core.authn.events.v1.MfaEnrolledEvent.occurred_at:type_name -> google.protobuf.Timestamp
+	19, // 21: udb.core.authn.events.v1.MfaChangedEvent.occurred_at:type_name -> google.protobuf.Timestamp
+	19, // 22: udb.core.authn.events.v1.RecoveryCodesGeneratedEvent.occurred_at:type_name -> google.protobuf.Timestamp
+	19, // 23: udb.core.authn.events.v1.RecoveryCodeUsedEvent.occurred_at:type_name -> google.protobuf.Timestamp
+	19, // 24: udb.core.authn.events.v1.SessionRefreshedEvent.occurred_at:type_name -> google.protobuf.Timestamp
+	19, // 25: udb.core.authn.events.v1.PhoneVerifiedEvent.occurred_at:type_name -> google.protobuf.Timestamp
+	19, // 26: udb.core.authn.events.v1.WebauthnRegisteredEvent.occurred_at:type_name -> google.protobuf.Timestamp
+	27, // [27:27] is the sub-list for method output_type
+	27, // [27:27] is the sub-list for method input_type
+	27, // [27:27] is the sub-list for extension type_name
+	27, // [27:27] is the sub-list for extension extendee
+	0,  // [0:27] is the sub-list for field type_name
 }
 
 func init() { file_udb_core_authn_events_v1_authn_events_proto_init() }
@@ -2191,7 +2328,7 @@ func file_udb_core_authn_events_v1_authn_events_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_udb_core_authn_events_v1_authn_events_proto_rawDesc), len(file_udb_core_authn_events_v1_authn_events_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   18,
+			NumMessages:   19,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

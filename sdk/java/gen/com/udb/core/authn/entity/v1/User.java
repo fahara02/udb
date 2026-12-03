@@ -1007,6 +1007,56 @@ private static final long serialVersionUID = 0L;
     return phoneVerifiedAt_ == null ? com.google.protobuf.Timestamp.getDefaultInstance() : phoneVerifiedAt_;
   }
 
+  public static final int PASSWORD_CHANGE_REQUIRED_AT_FIELD_NUMBER = 29;
+  private com.google.protobuf.Timestamp passwordChangeRequiredAt_;
+  /**
+   * <pre>
+   * Set when an admin gave the account a temporary password
+   * (AdminSetTemporaryPassword, or CreateUser with password_change_required).
+   * While set, no sign-in issues a token: Login answers FAILED_PRECONDITION
+   * `password_change_required` and the user calls CompleteRequiredPasswordChange
+   * with the temporary password, which clears it.
+   * </pre>
+   *
+   * <code>.google.protobuf.Timestamp password_change_required_at = 29 [json_name = "passwordChangeRequiredAt", (.udb.core.common.v1.pg_column) = { ... }</code>
+   * @return Whether the passwordChangeRequiredAt field is set.
+   */
+  @java.lang.Override
+  public boolean hasPasswordChangeRequiredAt() {
+    return ((bitField0_ & 0x00000080) != 0);
+  }
+  /**
+   * <pre>
+   * Set when an admin gave the account a temporary password
+   * (AdminSetTemporaryPassword, or CreateUser with password_change_required).
+   * While set, no sign-in issues a token: Login answers FAILED_PRECONDITION
+   * `password_change_required` and the user calls CompleteRequiredPasswordChange
+   * with the temporary password, which clears it.
+   * </pre>
+   *
+   * <code>.google.protobuf.Timestamp password_change_required_at = 29 [json_name = "passwordChangeRequiredAt", (.udb.core.common.v1.pg_column) = { ... }</code>
+   * @return The passwordChangeRequiredAt.
+   */
+  @java.lang.Override
+  public com.google.protobuf.Timestamp getPasswordChangeRequiredAt() {
+    return passwordChangeRequiredAt_ == null ? com.google.protobuf.Timestamp.getDefaultInstance() : passwordChangeRequiredAt_;
+  }
+  /**
+   * <pre>
+   * Set when an admin gave the account a temporary password
+   * (AdminSetTemporaryPassword, or CreateUser with password_change_required).
+   * While set, no sign-in issues a token: Login answers FAILED_PRECONDITION
+   * `password_change_required` and the user calls CompleteRequiredPasswordChange
+   * with the temporary password, which clears it.
+   * </pre>
+   *
+   * <code>.google.protobuf.Timestamp password_change_required_at = 29 [json_name = "passwordChangeRequiredAt", (.udb.core.common.v1.pg_column) = { ... }</code>
+   */
+  @java.lang.Override
+  public com.google.protobuf.TimestampOrBuilder getPasswordChangeRequiredAtOrBuilder() {
+    return passwordChangeRequiredAt_ == null ? com.google.protobuf.Timestamp.getDefaultInstance() : passwordChangeRequiredAt_;
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -1104,6 +1154,9 @@ private static final long serialVersionUID = 0L;
     }
     if (((bitField0_ & 0x00000040) != 0)) {
       output.writeMessage(28, getPhoneVerifiedAt());
+    }
+    if (((bitField0_ & 0x00000080) != 0)) {
+      output.writeMessage(29, getPasswordChangeRequiredAt());
     }
     getUnknownFields().writeTo(output);
   }
@@ -1209,6 +1262,10 @@ private static final long serialVersionUID = 0L;
       size += com.google.protobuf.CodedOutputStream
         .computeMessageSize(28, getPhoneVerifiedAt());
     }
+    if (((bitField0_ & 0x00000080) != 0)) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeMessageSize(29, getPasswordChangeRequiredAt());
+    }
     size += getUnknownFields().getSerializedSize();
     memoizedSize = size;
     return size;
@@ -1299,6 +1356,11 @@ private static final long serialVersionUID = 0L;
       if (!getPhoneVerifiedAt()
           .equals(other.getPhoneVerifiedAt())) return false;
     }
+    if (hasPasswordChangeRequiredAt() != other.hasPasswordChangeRequiredAt()) return false;
+    if (hasPasswordChangeRequiredAt()) {
+      if (!getPasswordChangeRequiredAt()
+          .equals(other.getPasswordChangeRequiredAt())) return false;
+    }
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -1380,6 +1442,10 @@ private static final long serialVersionUID = 0L;
     if (hasPhoneVerifiedAt()) {
       hash = (37 * hash) + PHONE_VERIFIED_AT_FIELD_NUMBER;
       hash = (53 * hash) + getPhoneVerifiedAt().hashCode();
+    }
+    if (hasPasswordChangeRequiredAt()) {
+      hash = (37 * hash) + PASSWORD_CHANGE_REQUIRED_AT_FIELD_NUMBER;
+      hash = (53 * hash) + getPasswordChangeRequiredAt().hashCode();
     }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
@@ -1529,6 +1595,7 @@ private static final long serialVersionUID = 0L;
         internalGetUpdatedAtFieldBuilder();
         internalGetDeletedAtFieldBuilder();
         internalGetPhoneVerifiedAtFieldBuilder();
+        internalGetPasswordChangeRequiredAtFieldBuilder();
       }
     }
     @java.lang.Override
@@ -1590,6 +1657,11 @@ private static final long serialVersionUID = 0L;
       if (phoneVerifiedAtBuilder_ != null) {
         phoneVerifiedAtBuilder_.dispose();
         phoneVerifiedAtBuilder_ = null;
+      }
+      passwordChangeRequiredAt_ = null;
+      if (passwordChangeRequiredAtBuilder_ != null) {
+        passwordChangeRequiredAtBuilder_.dispose();
+        passwordChangeRequiredAtBuilder_ = null;
       }
       return this;
     }
@@ -1730,6 +1802,12 @@ private static final long serialVersionUID = 0L;
             : phoneVerifiedAtBuilder_.build();
         to_bitField0_ |= 0x00000040;
       }
+      if (((from_bitField0_ & 0x10000000) != 0)) {
+        result.passwordChangeRequiredAt_ = passwordChangeRequiredAtBuilder_ == null
+            ? passwordChangeRequiredAt_
+            : passwordChangeRequiredAtBuilder_.build();
+        to_bitField0_ |= 0x00000080;
+      }
       result.bitField0_ |= to_bitField0_;
     }
 
@@ -1862,6 +1940,9 @@ private static final long serialVersionUID = 0L;
       }
       if (other.hasPhoneVerifiedAt()) {
         mergePhoneVerifiedAt(other.getPhoneVerifiedAt());
+      }
+      if (other.hasPasswordChangeRequiredAt()) {
+        mergePasswordChangeRequiredAt(other.getPasswordChangeRequiredAt());
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -2043,6 +2124,13 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x08000000;
               break;
             } // case 226
+            case 234: {
+              input.readMessage(
+                  internalGetPasswordChangeRequiredAtFieldBuilder().getBuilder(),
+                  extensionRegistry);
+              bitField0_ |= 0x10000000;
+              break;
+            } // case 234
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -4372,6 +4460,199 @@ private static final long serialVersionUID = 0L;
         phoneVerifiedAt_ = null;
       }
       return phoneVerifiedAtBuilder_;
+    }
+
+    private com.google.protobuf.Timestamp passwordChangeRequiredAt_;
+    private com.google.protobuf.SingleFieldBuilder<
+        com.google.protobuf.Timestamp, com.google.protobuf.Timestamp.Builder, com.google.protobuf.TimestampOrBuilder> passwordChangeRequiredAtBuilder_;
+    /**
+     * <pre>
+     * Set when an admin gave the account a temporary password
+     * (AdminSetTemporaryPassword, or CreateUser with password_change_required).
+     * While set, no sign-in issues a token: Login answers FAILED_PRECONDITION
+     * `password_change_required` and the user calls CompleteRequiredPasswordChange
+     * with the temporary password, which clears it.
+     * </pre>
+     *
+     * <code>.google.protobuf.Timestamp password_change_required_at = 29 [json_name = "passwordChangeRequiredAt", (.udb.core.common.v1.pg_column) = { ... }</code>
+     * @return Whether the passwordChangeRequiredAt field is set.
+     */
+    public boolean hasPasswordChangeRequiredAt() {
+      return ((bitField0_ & 0x10000000) != 0);
+    }
+    /**
+     * <pre>
+     * Set when an admin gave the account a temporary password
+     * (AdminSetTemporaryPassword, or CreateUser with password_change_required).
+     * While set, no sign-in issues a token: Login answers FAILED_PRECONDITION
+     * `password_change_required` and the user calls CompleteRequiredPasswordChange
+     * with the temporary password, which clears it.
+     * </pre>
+     *
+     * <code>.google.protobuf.Timestamp password_change_required_at = 29 [json_name = "passwordChangeRequiredAt", (.udb.core.common.v1.pg_column) = { ... }</code>
+     * @return The passwordChangeRequiredAt.
+     */
+    public com.google.protobuf.Timestamp getPasswordChangeRequiredAt() {
+      if (passwordChangeRequiredAtBuilder_ == null) {
+        return passwordChangeRequiredAt_ == null ? com.google.protobuf.Timestamp.getDefaultInstance() : passwordChangeRequiredAt_;
+      } else {
+        return passwordChangeRequiredAtBuilder_.getMessage();
+      }
+    }
+    /**
+     * <pre>
+     * Set when an admin gave the account a temporary password
+     * (AdminSetTemporaryPassword, or CreateUser with password_change_required).
+     * While set, no sign-in issues a token: Login answers FAILED_PRECONDITION
+     * `password_change_required` and the user calls CompleteRequiredPasswordChange
+     * with the temporary password, which clears it.
+     * </pre>
+     *
+     * <code>.google.protobuf.Timestamp password_change_required_at = 29 [json_name = "passwordChangeRequiredAt", (.udb.core.common.v1.pg_column) = { ... }</code>
+     */
+    public Builder setPasswordChangeRequiredAt(com.google.protobuf.Timestamp value) {
+      if (passwordChangeRequiredAtBuilder_ == null) {
+        if (value == null) {
+          throw new NullPointerException();
+        }
+        passwordChangeRequiredAt_ = value;
+      } else {
+        passwordChangeRequiredAtBuilder_.setMessage(value);
+      }
+      bitField0_ |= 0x10000000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Set when an admin gave the account a temporary password
+     * (AdminSetTemporaryPassword, or CreateUser with password_change_required).
+     * While set, no sign-in issues a token: Login answers FAILED_PRECONDITION
+     * `password_change_required` and the user calls CompleteRequiredPasswordChange
+     * with the temporary password, which clears it.
+     * </pre>
+     *
+     * <code>.google.protobuf.Timestamp password_change_required_at = 29 [json_name = "passwordChangeRequiredAt", (.udb.core.common.v1.pg_column) = { ... }</code>
+     */
+    public Builder setPasswordChangeRequiredAt(
+        com.google.protobuf.Timestamp.Builder builderForValue) {
+      if (passwordChangeRequiredAtBuilder_ == null) {
+        passwordChangeRequiredAt_ = builderForValue.build();
+      } else {
+        passwordChangeRequiredAtBuilder_.setMessage(builderForValue.build());
+      }
+      bitField0_ |= 0x10000000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Set when an admin gave the account a temporary password
+     * (AdminSetTemporaryPassword, or CreateUser with password_change_required).
+     * While set, no sign-in issues a token: Login answers FAILED_PRECONDITION
+     * `password_change_required` and the user calls CompleteRequiredPasswordChange
+     * with the temporary password, which clears it.
+     * </pre>
+     *
+     * <code>.google.protobuf.Timestamp password_change_required_at = 29 [json_name = "passwordChangeRequiredAt", (.udb.core.common.v1.pg_column) = { ... }</code>
+     */
+    public Builder mergePasswordChangeRequiredAt(com.google.protobuf.Timestamp value) {
+      if (passwordChangeRequiredAtBuilder_ == null) {
+        if (((bitField0_ & 0x10000000) != 0) &&
+          passwordChangeRequiredAt_ != null &&
+          passwordChangeRequiredAt_ != com.google.protobuf.Timestamp.getDefaultInstance()) {
+          getPasswordChangeRequiredAtBuilder().mergeFrom(value);
+        } else {
+          passwordChangeRequiredAt_ = value;
+        }
+      } else {
+        passwordChangeRequiredAtBuilder_.mergeFrom(value);
+      }
+      if (passwordChangeRequiredAt_ != null) {
+        bitField0_ |= 0x10000000;
+        onChanged();
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * Set when an admin gave the account a temporary password
+     * (AdminSetTemporaryPassword, or CreateUser with password_change_required).
+     * While set, no sign-in issues a token: Login answers FAILED_PRECONDITION
+     * `password_change_required` and the user calls CompleteRequiredPasswordChange
+     * with the temporary password, which clears it.
+     * </pre>
+     *
+     * <code>.google.protobuf.Timestamp password_change_required_at = 29 [json_name = "passwordChangeRequiredAt", (.udb.core.common.v1.pg_column) = { ... }</code>
+     */
+    public Builder clearPasswordChangeRequiredAt() {
+      bitField0_ = (bitField0_ & ~0x10000000);
+      passwordChangeRequiredAt_ = null;
+      if (passwordChangeRequiredAtBuilder_ != null) {
+        passwordChangeRequiredAtBuilder_.dispose();
+        passwordChangeRequiredAtBuilder_ = null;
+      }
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Set when an admin gave the account a temporary password
+     * (AdminSetTemporaryPassword, or CreateUser with password_change_required).
+     * While set, no sign-in issues a token: Login answers FAILED_PRECONDITION
+     * `password_change_required` and the user calls CompleteRequiredPasswordChange
+     * with the temporary password, which clears it.
+     * </pre>
+     *
+     * <code>.google.protobuf.Timestamp password_change_required_at = 29 [json_name = "passwordChangeRequiredAt", (.udb.core.common.v1.pg_column) = { ... }</code>
+     */
+    public com.google.protobuf.Timestamp.Builder getPasswordChangeRequiredAtBuilder() {
+      bitField0_ |= 0x10000000;
+      onChanged();
+      return internalGetPasswordChangeRequiredAtFieldBuilder().getBuilder();
+    }
+    /**
+     * <pre>
+     * Set when an admin gave the account a temporary password
+     * (AdminSetTemporaryPassword, or CreateUser with password_change_required).
+     * While set, no sign-in issues a token: Login answers FAILED_PRECONDITION
+     * `password_change_required` and the user calls CompleteRequiredPasswordChange
+     * with the temporary password, which clears it.
+     * </pre>
+     *
+     * <code>.google.protobuf.Timestamp password_change_required_at = 29 [json_name = "passwordChangeRequiredAt", (.udb.core.common.v1.pg_column) = { ... }</code>
+     */
+    public com.google.protobuf.TimestampOrBuilder getPasswordChangeRequiredAtOrBuilder() {
+      if (passwordChangeRequiredAtBuilder_ != null) {
+        return passwordChangeRequiredAtBuilder_.getMessageOrBuilder();
+      } else {
+        return passwordChangeRequiredAt_ == null ?
+            com.google.protobuf.Timestamp.getDefaultInstance() : passwordChangeRequiredAt_;
+      }
+    }
+    /**
+     * <pre>
+     * Set when an admin gave the account a temporary password
+     * (AdminSetTemporaryPassword, or CreateUser with password_change_required).
+     * While set, no sign-in issues a token: Login answers FAILED_PRECONDITION
+     * `password_change_required` and the user calls CompleteRequiredPasswordChange
+     * with the temporary password, which clears it.
+     * </pre>
+     *
+     * <code>.google.protobuf.Timestamp password_change_required_at = 29 [json_name = "passwordChangeRequiredAt", (.udb.core.common.v1.pg_column) = { ... }</code>
+     */
+    private com.google.protobuf.SingleFieldBuilder<
+        com.google.protobuf.Timestamp, com.google.protobuf.Timestamp.Builder, com.google.protobuf.TimestampOrBuilder>
+        internalGetPasswordChangeRequiredAtFieldBuilder() {
+      if (passwordChangeRequiredAtBuilder_ == null) {
+        passwordChangeRequiredAtBuilder_ = new com.google.protobuf.SingleFieldBuilder<
+            com.google.protobuf.Timestamp, com.google.protobuf.Timestamp.Builder, com.google.protobuf.TimestampOrBuilder>(
+                getPasswordChangeRequiredAt(),
+                getParentForChildren(),
+                isClean());
+        passwordChangeRequiredAt_ = null;
+      }
+      return passwordChangeRequiredAtBuilder_;
     }
 
     // @@protoc_insertion_point(builder_scope:udb.core.authn.entity.v1.User)

@@ -121,6 +121,30 @@ message PasswordChangedEvent {
   string ip_address = 8; // masked in logs
 }
 
+// Kafka topic: udb.authn.user.password.temporary.set.v1
+// An admin gave a person a temporary password (AdminSetTemporaryPassword). The
+// password itself is never part of the event.
+message TemporaryPasswordSetEvent {
+  option (udb.core.common.v1.message_event_contract) = {
+    event_type: "udb.core.authn.events.v1.TemporaryPasswordSetEvent"
+    outbox_topic: "udb.authn.user.password.temporary.set.v1"
+    partition_key_field: "tenant_id"
+    payload_redaction_profile: "standard"
+    delivery_guarantee: "at_least_once"
+    replay_compatibility: "stable"
+  };
+  string event_id = 1;
+  string user_id = 2;
+  string set_by = 3;
+  string reason = 4;
+  string decision_id = 5;
+  int64 revoked_sessions = 6;
+  string correlation_id = 7;
+  google.protobuf.Timestamp occurred_at = 8;
+  string tenant_id = 9;
+  string project_id = 10;
+}
+
 // Kafka topic: udb.authn.otp.sent.v1
 message OTPSentEvent {
   option (udb.core.common.v1.message_event_contract) = {

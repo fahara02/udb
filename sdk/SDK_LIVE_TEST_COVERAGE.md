@@ -7,7 +7,7 @@ Inputs:
 - `sdk/go/udbclient/generated_client.go`
 - `docs/site/bench-results.json`
 
-Current generated RPC surface: 428 RPCs across 29 services.
+Current generated RPC surface: 430 RPCs across 29 services.
 
 The benchmark body manifest is checked against generated SDK metadata before this
 file is written. A missing row, extra row, alias drift, operationId drift, or
@@ -37,7 +37,7 @@ stack, with request bodies taken from the plan the shared Python seed exports.
 | AnalyticsService | 7 | 5 | 2 | 0 | 0 |
 | ApiKeyService | 9 | 4 | 4 | 1 | 0 |
 | AssetService | 8 | 4 | 4 | 0 | 0 |
-| AuthnService | 82 | 23 | 45 | 14 | 0 |
+| AuthnService | 84 | 23 | 46 | 15 | 0 |
 | AuthzService | 41 | 18 | 17 | 6 | 0 |
 | BackupService | 8 | 4 | 3 | 1 | 0 |
 | CacheService | 8 | 3 | 4 | 1 | 0 |
@@ -101,10 +101,12 @@ benchmark harnesses.
 | AuthnService | `AuthnService/AdminRevokeAllTenantSessions` | `admin_revoke_all_tenant_sessions` | `adminRevokeAllTenantSessions` | DESTRUCTIVE | authn.md |
 | AuthnService | `AuthnService/AdminRevokeAllUserSessions` | `admin_revoke_all_user_sessions` | `adminRevokeAllUserSessions` | DESTRUCTIVE | authn.md |
 | AuthnService | `AuthnService/AdminRevokeSession` | `admin_revoke_session` | `adminRevokeSession` | DESTRUCTIVE | authn.md |
+| AuthnService | `AuthnService/AdminSetTemporaryPassword` | `admin_set_temporary_password` | `adminSetTemporaryPassword` | DESTRUCTIVE | authn.md |
 | AuthnService | `AuthnService/Authenticate` | `authenticate` | `authenticate` | READ_ONLY | authn.md |
 | AuthnService | `AuthnService/ChangePassword` | `change_password` | `changePassword` | MUTATION | authn.md |
 | AuthnService | `AuthnService/ChangeUserStatus` | `change_user_status` | `changeUserStatus` | DESTRUCTIVE | authn.md |
 | AuthnService | `AuthnService/CheckStepUp` | `check_step_up` | `checkStepUp` | READ_ONLY | authn.md |
+| AuthnService | `AuthnService/CompleteRequiredPasswordChange` | `complete_required_password_change` | `completeRequiredPasswordChange` | MUTATION | authn.md |
 | AuthnService | `AuthnService/ConfirmMFAEnrollment` | `confirm_mfaenrollment` | `confirmMfaenrollment` | MUTATION | authn.md |
 | AuthnService | `AuthnService/CreateCertificateBinding` | `create_certificate_binding` | `createCertificateBinding` | MUTATION | authn.md |
 | AuthnService | `AuthnService/CreateInvitation` | `create_invitation` | `createInvitation` | MUTATION | authn.md |

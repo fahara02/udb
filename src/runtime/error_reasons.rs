@@ -128,6 +128,9 @@ reasons! {
     PASSWORD_SETUP_REQUIRED = "UDB_PASSWORD_SETUP_REQUIRED", Validation, FailedPrecondition,
         "The invited account has no user-selected password yet and cannot start a login session.",
         "Complete ResetPassword using the invitation code delivered to the account email, then log in.";
+    PASSWORD_CHANGE_REQUIRED = "UDB_PASSWORD_CHANGE_REQUIRED", Validation, FailedPrecondition,
+        "The account holds a temporary password an admin set; no sign-in issues a token until the user replaces it.",
+        "Call CompleteRequiredPasswordChange with the temporary password and a new password of your own, then log in with the new password.";
     CAPABILITY_UNSUPPORTED = "UDB_CAPABILITY_UNSUPPORTED", Capability, FailedPrecondition,
         "The backend or service cannot perform the requested capability; capability_required names it.",
         "Use a backend or enabled service that supports the named capability.";

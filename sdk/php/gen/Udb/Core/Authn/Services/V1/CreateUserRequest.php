@@ -92,6 +92,32 @@ class CreateUserRequest extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>string locale = 14 [json_name = "locale"];</code>
      */
     protected $locale = '';
+    /**
+     * An admin hands `password` to a person as a temporary password. The account
+     * is created ACTIVE with no verification code sent, and no sign-in issues a
+     * token until the person replaces it with CompleteRequiredPasswordChange.
+     * Requires `password`, a PERSON account, a non-empty `admin_reason` and the
+     * caller's admin-set-temporary-password authority; refused together with
+     * `password_setup_required`.
+     *
+     * Generated from protobuf field <code>bool password_change_required = 15 [json_name = "passwordChangeRequired"];</code>
+     */
+    protected $password_change_required = false;
+    /**
+     * The admin attests the account's email without a code: `email_verified_at`
+     * is set and the attestation is audited with `admin_reason`. Requires
+     * `email` and the same authority as `password_change_required`.
+     *
+     * Generated from protobuf field <code>bool email_verified_by_admin = 16 [json_name = "emailVerifiedByAdmin"];</code>
+     */
+    protected $email_verified_by_admin = false;
+    /**
+     * Why the admin set `password_change_required` or `email_verified_by_admin`;
+     * recorded in the audit event. Required when either is set.
+     *
+     * Generated from protobuf field <code>string admin_reason = 17 [json_name = "adminReason"];</code>
+     */
+    protected $admin_reason = '';
 
     /**
      * Constructor.
@@ -130,6 +156,20 @@ class CreateUserRequest extends \Google\Protobuf\Internal\Message
      *     @type string $locale
      *           The language of this account's messages (auth codes, magic links), as a
      *           BCP 47 tag such as `bn` or `en-US`; empty = English.
+     *     @type bool $password_change_required
+     *           An admin hands `password` to a person as a temporary password. The account
+     *           is created ACTIVE with no verification code sent, and no sign-in issues a
+     *           token until the person replaces it with CompleteRequiredPasswordChange.
+     *           Requires `password`, a PERSON account, a non-empty `admin_reason` and the
+     *           caller's admin-set-temporary-password authority; refused together with
+     *           `password_setup_required`.
+     *     @type bool $email_verified_by_admin
+     *           The admin attests the account's email without a code: `email_verified_at`
+     *           is set and the attestation is audited with `admin_reason`. Requires
+     *           `email` and the same authority as `password_change_required`.
+     *     @type string $admin_reason
+     *           Why the admin set `password_change_required` or `email_verified_by_admin`;
+     *           recorded in the audit event. Required when either is set.
      * }
      */
     public function __construct($data = NULL) {
@@ -495,6 +535,100 @@ class CreateUserRequest extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkString($var, True);
         $this->locale = $var;
+
+        return $this;
+    }
+
+    /**
+     * An admin hands `password` to a person as a temporary password. The account
+     * is created ACTIVE with no verification code sent, and no sign-in issues a
+     * token until the person replaces it with CompleteRequiredPasswordChange.
+     * Requires `password`, a PERSON account, a non-empty `admin_reason` and the
+     * caller's admin-set-temporary-password authority; refused together with
+     * `password_setup_required`.
+     *
+     * Generated from protobuf field <code>bool password_change_required = 15 [json_name = "passwordChangeRequired"];</code>
+     * @return bool
+     */
+    public function getPasswordChangeRequired()
+    {
+        return $this->password_change_required;
+    }
+
+    /**
+     * An admin hands `password` to a person as a temporary password. The account
+     * is created ACTIVE with no verification code sent, and no sign-in issues a
+     * token until the person replaces it with CompleteRequiredPasswordChange.
+     * Requires `password`, a PERSON account, a non-empty `admin_reason` and the
+     * caller's admin-set-temporary-password authority; refused together with
+     * `password_setup_required`.
+     *
+     * Generated from protobuf field <code>bool password_change_required = 15 [json_name = "passwordChangeRequired"];</code>
+     * @param bool $var
+     * @return $this
+     */
+    public function setPasswordChangeRequired($var)
+    {
+        GPBUtil::checkBool($var);
+        $this->password_change_required = $var;
+
+        return $this;
+    }
+
+    /**
+     * The admin attests the account's email without a code: `email_verified_at`
+     * is set and the attestation is audited with `admin_reason`. Requires
+     * `email` and the same authority as `password_change_required`.
+     *
+     * Generated from protobuf field <code>bool email_verified_by_admin = 16 [json_name = "emailVerifiedByAdmin"];</code>
+     * @return bool
+     */
+    public function getEmailVerifiedByAdmin()
+    {
+        return $this->email_verified_by_admin;
+    }
+
+    /**
+     * The admin attests the account's email without a code: `email_verified_at`
+     * is set and the attestation is audited with `admin_reason`. Requires
+     * `email` and the same authority as `password_change_required`.
+     *
+     * Generated from protobuf field <code>bool email_verified_by_admin = 16 [json_name = "emailVerifiedByAdmin"];</code>
+     * @param bool $var
+     * @return $this
+     */
+    public function setEmailVerifiedByAdmin($var)
+    {
+        GPBUtil::checkBool($var);
+        $this->email_verified_by_admin = $var;
+
+        return $this;
+    }
+
+    /**
+     * Why the admin set `password_change_required` or `email_verified_by_admin`;
+     * recorded in the audit event. Required when either is set.
+     *
+     * Generated from protobuf field <code>string admin_reason = 17 [json_name = "adminReason"];</code>
+     * @return string
+     */
+    public function getAdminReason()
+    {
+        return $this->admin_reason;
+    }
+
+    /**
+     * Why the admin set `password_change_required` or `email_verified_by_admin`;
+     * recorded in the audit event. Required when either is set.
+     *
+     * Generated from protobuf field <code>string admin_reason = 17 [json_name = "adminReason"];</code>
+     * @param string $var
+     * @return $this
+     */
+    public function setAdminReason($var)
+    {
+        GPBUtil::checkString($var, True);
+        $this->admin_reason = $var;
 
         return $this;
     }

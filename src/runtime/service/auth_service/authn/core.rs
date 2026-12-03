@@ -16,6 +16,8 @@ const AUTHN_ADMIN_RESET_PASSWORD_PATH: &str =
     "/udb.core.authn.services.v1.AuthnService/AdminResetPassword";
 const AUTHN_SET_SERVICE_ACCOUNT_PASSWORD_PATH: &str =
     "/udb.core.authn.services.v1.AuthnService/SetServiceAccountPassword";
+const AUTHN_ADMIN_SET_TEMPORARY_PASSWORD_PATH: &str =
+    "/udb.core.authn.services.v1.AuthnService/AdminSetTemporaryPassword";
 
 fn authn_core_invalid_fields<I, F, D>(message: impl Into<String>, fields: I) -> Status
 where
@@ -125,6 +127,9 @@ pub(super) fn user_record_to_pb(rec: &UserRecord) -> authn_entity_pb::User {
         // (set_user_phone / mark_phone_verified), never by the user upsert.
         phone: rec.phone.clone(),
         phone_verified_at: timestamp_from_unix(rec.phone_verified_at_unix),
+        // Read with the user; written only by the dedicated UPDATE that sets or
+        // clears a temporary password, never by the user upsert.
+        password_change_required_at: timestamp_from_unix(rec.password_change_required_at_unix),
     };
     // §7: structurally blank every OUTPUT_VIEW_STORAGE_ONLY field (descriptor-driven
     // codegen) — covers new sensitive fields automatically, not just the hand-listed ones.
@@ -206,6 +211,7 @@ mod tests {
             phone: String::new(),
             phone_verified_at_unix: 0,
             locale: String::new(),
+            password_change_required_at_unix: 0,
         }
     }
 
@@ -1176,6 +1182,72 @@ impl AuthnServiceImpl {
                 )],
             ));
         }
+        // An admin hands the password over in person (password_change_required)
+        // and/or vouches for the email (email_verified_by_admin): both need the
+        // temporary-password authority and a recorded reason, and the account
+        // starts ACTIVE with no verification code.
+        let temporary = req.password_change_required;
+        let email_attested = req.email_verified_by_admin;
+        let admin_reason = req.admin_reason.trim().to_string();
+        let mut admin_decision_id = String::new();
+        if temporary || email_attested {
+            crate::runtime::service::method_security::authorize_action(
+                &claim_ctx,
+                "authn.user.password.set_temporary",
+                &["udb:authn:admin-set-temporary-password", "udb:authn:admin"],
+            )?;
+            admin_decision_id = self
+                .decide_action_native(
+                    &claim_ctx,
+                    AUTHN_ADMIN_SET_TEMPORARY_PASSWORD_PATH,
+                    "authn.user.password.set_temporary",
+                )
+                .await?;
+            if admin_reason.is_empty() {
+                return Err(authn_core_invalid_fields(
+                    "admin_reason is required with password_change_required or \
+                     email_verified_by_admin: it is recorded with the account",
+                    [("admin_reason", "must not be empty")],
+                ));
+            }
+            if invite {
+                return Err(authn_core_invalid_fields(
+                    "password_setup_required (an emailed invite) cannot be combined with \
+                     password_change_required or email_verified_by_admin",
+                    [(
+                        "password_setup_required",
+                        "must be false with an admin-set password or attested email",
+                    )],
+                ));
+            }
+        }
+        if temporary {
+            if req.password.is_empty() || !req.external_provider_id.trim().is_empty() {
+                return Err(authn_core_invalid_fields(
+                    "password_change_required needs the temporary password in `password`, and \
+                     an account with a UDB password (no external_provider_id)",
+                    [("password", "must carry the temporary password")],
+                ));
+            }
+            let kind = account_kind_from_proto(req.account_kind);
+            if !matches!(
+                kind,
+                crate::runtime::authn::AccountKind::Unspecified
+                    | crate::runtime::authn::AccountKind::Person
+            ) {
+                return Err(crate::runtime::executor_utils::failed_precondition_fields(
+                    "password_change_required is for a person; a service account's password is \
+                     set with SetServiceAccountPassword",
+                    [("account_kind", "must be PERSON")],
+                ));
+            }
+        }
+        if email_attested && req.email.trim().is_empty() {
+            return Err(authn_core_invalid_fields(
+                "email_verified_by_admin needs an email to attest",
+                [("email", "must not be empty with email_verified_by_admin")],
+            ));
+        }
         // Passwordless: a tenant whose auth policy says password_required=false
         // accepts an empty password; the account then signs in by one-time
         // code (SendLoginOtp / LoginWithOtp). The policy is read only for such
@@ -1238,6 +1310,8 @@ impl AuthnServiceImpl {
             account_kind,
             status: if invite {
                 crate::runtime::authn::AccountStatus::PasswordSetupRequired
+            } else if temporary || email_attested {
+                crate::runtime::authn::AccountStatus::Active
             } else {
                 crate::runtime::authn::AccountStatus::PendingVerification
             },
@@ -1247,7 +1321,7 @@ impl AuthnServiceImpl {
             mfa_enabled: false,
             failed_login_count: 0,
             locked_until_unix: 0,
-            email_verified_at_unix: 0,
+            email_verified_at_unix: if email_attested { now } else { 0 },
             last_login_at_unix: 0,
             created_by,
             created_at_unix: now,
@@ -1262,6 +1336,7 @@ impl AuthnServiceImpl {
             phone: phone.clone(),
             phone_verified_at_unix: 0,
             locale: String::new(),
+            password_change_required_at_unix: if temporary { now } else { 0 },
         };
         // Prepare the verification OTP (record + plaintext code) WITHOUT
         // persisting or sending it yet, so the row can land inside the same
@@ -1284,20 +1359,36 @@ impl AuthnServiceImpl {
         };
         // An account whose only code channel cannot be delivered could never be
         // verified or activated: refuse it before anything is written.
-        if phone_only && !self.sms_code_delivery_available() {
+        // An admin-created account (temporary password or attested email) is
+        // ACTIVE at once: no verification code is issued or sent.
+        let sends_code = !(temporary || email_attested);
+        if sends_code && phone_only && !self.sms_code_delivery_available() {
             return Err(sms_delivery_unavailable_status());
         }
-        let (otp_rec, otp_code) = self.prepare_otp_record(
-            &rec,
-            otp_type,
-            otp_channel,
-            otp_target,
-            format!("create_user:{user_id}"),
-            now,
-        )?;
-        let otp_id = otp_rec.otp_id.clone();
-        let otp_channel = otp_rec.delivery_channel.clone();
-        let otp_address = otp_rec.delivery_address.clone();
+        let prepared_otp = if sends_code {
+            Some(self.prepare_otp_record(
+                &rec,
+                otp_type,
+                otp_channel,
+                otp_target,
+                format!("create_user:{user_id}"),
+                now,
+            )?)
+        } else {
+            None
+        };
+        let otp_id = prepared_otp
+            .as_ref()
+            .map(|(otp_rec, _)| otp_rec.otp_id.clone())
+            .unwrap_or_default();
+        let otp_channel = prepared_otp
+            .as_ref()
+            .map(|(otp_rec, _)| otp_rec.delivery_channel.clone())
+            .unwrap_or_default();
+        let otp_address = prepared_otp
+            .as_ref()
+            .map(|(otp_rec, _)| otp_rec.delivery_address.clone())
+            .unwrap_or_default();
         let event = AuthEvent::new(
             topics::USER_REGISTERED,
             rec.user_id.clone(),
@@ -1310,6 +1401,11 @@ impl AuthnServiceImpl {
                 "project_id": rec.project_id.clone(),
                 "account_kind": account_kind_to_proto(rec.account_kind),
                 "created_by": rec.created_by.clone(),
+                // Admin attestations, audited with the account (never the password).
+                "password_change_required": temporary,
+                "email_verified_by_admin": email_attested,
+                "admin_reason": admin_reason.clone(),
+                "admin_decision_id": admin_decision_id.clone(),
             }),
         )
         .with_correlation(format!("create_user:{user_id}"))
@@ -1323,7 +1419,11 @@ impl AuthnServiceImpl {
             target_project: rec.project_id.clone(),
             operation: "create".to_string(),
             outcome: "success".to_string(),
-            reason_code: "authz_allow".to_string(),
+            reason_code: if temporary || email_attested {
+                "admin_attested".to_string()
+            } else {
+                "authz_allow".to_string()
+            },
             decision_id: decision_id.clone(),
             ..ComplianceEnvelope::default()
         });
@@ -1355,10 +1455,22 @@ impl AuthnServiceImpl {
                 .map_err(|err| authn_core_internal_status("create_user_locale", err.to_string()))?;
             set_user_locale_in_tx(&mut *tx, &user_uuid, &locale).await?;
         }
-        self.users
-            .put_otp_in_tx(&mut *tx, otp_rec)
-            .await
-            .map_err(crate::runtime::executor_utils::status_from_store_string)?;
+        if temporary {
+            self.users
+                .set_password_change_required_in_tx(&mut *tx, &rec.user_id, Some(now))
+                .await
+                .map_err(crate::runtime::executor_utils::status_from_store_string)?;
+        }
+        let otp_code = match prepared_otp {
+            Some((otp_rec, otp_code)) => {
+                self.users
+                    .put_otp_in_tx(&mut *tx, otp_rec)
+                    .await
+                    .map_err(crate::runtime::executor_utils::status_from_store_string)?;
+                Some(otp_code)
+            }
+            None => None,
+        };
         self.emit_event_in_tx(&mut *tx, event).await?;
         tx.commit().await.map_err(|err| {
             authn_core_internal_status(
@@ -1368,15 +1480,17 @@ impl AuthnServiceImpl {
         })?;
         // Post-commit, best-effort OTP delivery (cannot be rolled back; the OTP is
         // already durable and the caller holds the otp_id).
-        self.deliver_otp_code(
-            &rec,
-            &otp_channel,
-            &otp_address,
-            &otp_code,
-            otp_type,
-            &otp_id,
-        )
-        .await;
+        if let Some(otp_code) = otp_code {
+            self.deliver_otp_code(
+                &rec,
+                &otp_channel,
+                &otp_address,
+                &otp_code,
+                otp_type,
+                &otp_id,
+            )
+            .await;
+        }
         Ok(Response::new(authn_pb::CreateUserResponse {
             user: Some(user_record_to_pb(&rec)),
             otp_id,
@@ -1916,6 +2030,163 @@ impl AuthnServiceImpl {
         Ok(Response::new(authn_pb::SetServiceAccountPasswordResponse {
             user_id: req.user_id,
             changed_at: timestamp_from_unix(now),
+            revoked_sessions: revoked as i64,
+        }))
+    }
+
+    /// Give a PERSON a temporary password, as an admin of their tenant. The
+    /// password, the password_change_required mark, the end of every session
+    /// and refresh family, and the audit event commit in one transaction. The
+    /// password never reaches a log, an event, a response or an error.
+    pub(super) async fn admin_set_temporary_password_impl(
+        &self,
+        request: Request<authn_pb::AdminSetTemporaryPasswordRequest>,
+    ) -> Result<Response<authn_pb::AdminSetTemporaryPasswordResponse>, Status> {
+        if self.password_hash_key().is_empty() {
+            return Err(create_user_password_secret_status());
+        }
+        let req = request.into_inner();
+        let claim_ctx = crate::runtime::service::method_security::current_claim_context();
+        // Only the method's own scope or the broad authn admin scope: a reset or
+        // user-write grant does not carry the power to choose a person's password.
+        crate::runtime::service::method_security::authorize_action(
+            &claim_ctx,
+            "authn.user.password.set_temporary",
+            &["udb:authn:admin-set-temporary-password", "udb:authn:admin"],
+        )?;
+        let decision_id = self
+            .decide_action_native(
+                &claim_ctx,
+                AUTHN_ADMIN_SET_TEMPORARY_PASSWORD_PATH,
+                "authn.user.password.set_temporary",
+            )
+            .await?;
+        let reason = req.reason.trim().to_string();
+        if reason.is_empty() {
+            return Err(authn_core_invalid_fields(
+                "reason is required: it is recorded with the temporary password",
+                [("reason", "must not be empty")],
+            ));
+        }
+        authn::PasswordPolicy::from_env()
+            .validate(&req.temporary_password)
+            .map_err(|err| {
+                authn_core_invalid_fields(
+                    err,
+                    [(
+                        "temporary_password",
+                        "must satisfy the configured password policy",
+                    )],
+                )
+            })?;
+        let mut user = self
+            .users
+            .get_user_by_id(&req.user_id)
+            .await
+            .map_err(|err| authn_core_internal_status("admin_set_temporary_password_load", err))?
+            .ok_or_else(super::authn_user_not_found_status)?;
+        // D1: the target must be in the caller's tenant (cross-tenant admins
+        // bypass); a tenant-A admin cannot choose a tenant-B person's password.
+        crate::runtime::service::method_security::enforce_body_tenant_matches_claim(
+            &claim_ctx,
+            &user.tenant_id,
+            &user.project_id,
+        )?;
+        if user.account_kind != authn::AccountKind::Person {
+            return Err(crate::runtime::executor_utils::failed_precondition_fields(
+                "AdminSetTemporaryPassword sets a person's temporary password; a service \
+                 account's password is set with SetServiceAccountPassword, and an account \
+                 of another kind has no password an admin may choose",
+                [("user_id", "must name a person")],
+            ));
+        }
+        if !user.external_provider_id.trim().is_empty() {
+            return Err(crate::runtime::executor_utils::failed_precondition_fields(
+                "this person signs in through an external identity provider; their password \
+                 is managed there, not by UDB",
+                [("user_id", "must name a person with a UDB password")],
+            ));
+        }
+        let now = now_unix();
+        user.password_hash =
+            authn::password_cpu::hash(&req.temporary_password, &self.password_hash_key())
+                .await
+                .map_err(|err| {
+                    authn_core_internal_status("admin_set_temporary_password_hash", err)
+                })?;
+        // The admin's new password also ends a failed-sign-in lock.
+        user.failed_login_count = 0;
+        user.locked_until_unix = 0;
+        user.updated_at_unix = now;
+        let user_id = user.user_id.clone();
+        let tenant_id = user.tenant_id.clone();
+        let project_id = user.project_id.clone();
+        let pool = self.require_pool()?;
+        let mut tx = pool.begin().await.map_err(|err| {
+            authn_core_internal_status(
+                "admin_set_temporary_password_tx_begin",
+                format!("temporary password tx begin failed: {err}"),
+            )
+        })?;
+        self.users
+            .put_user_in_tx(&mut *tx, user)
+            .await
+            .map_err(|err| authn_core_internal_status("admin_set_temporary_password_store", err))?;
+        self.users
+            .set_password_change_required_in_tx(&mut *tx, &user_id, Some(now))
+            .await
+            .map_err(|err| authn_core_internal_status("admin_set_temporary_password_mark", err))?;
+        let revoked = self
+            .sessions
+            .revoke_all_for_principal_in_tx(&mut *tx, &user_id, now)
+            .await
+            .map_err(|err| {
+                authn_core_internal_status("admin_set_temporary_password_revoke", err)
+            })?;
+        self.revoke_all_user_families_on(&mut *tx, &user_id, "temporary_password_set")
+            .await?;
+        let actor = claim_ctx.subject.clone();
+        self.emit_event_in_tx(
+            &mut *tx,
+            AuthEvent::new(
+                topics::TEMPORARY_PASSWORD_SET,
+                user_id.clone(),
+                tenant_id.clone(),
+                serde_json::json!({
+                    "user_id": user_id.clone(),
+                    "set_by": actor.clone(),
+                    "reason": reason,
+                    "decision_id": decision_id.clone(),
+                    "revoked_sessions": revoked,
+                    "tenant_id": tenant_id.clone(),
+                    "project_id": project_id.clone(),
+                }),
+            )
+            .with_correlation(format!("temporary_password:{user_id}"))
+            .with_compliance(ComplianceEnvelope {
+                actor,
+                actor_project: claim_ctx.project_id.clone(),
+                target_resource: user_id.clone(),
+                target_tenant: tenant_id,
+                target_project: project_id,
+                operation: "temporary_password_set".to_string(),
+                outcome: "success".to_string(),
+                reason_code: "admin_set".to_string(),
+                auth_method: "bearer".to_string(),
+                decision_id,
+                ..ComplianceEnvelope::default()
+            }),
+        )
+        .await?;
+        tx.commit().await.map_err(|err| {
+            authn_core_internal_status(
+                "admin_set_temporary_password_tx_commit",
+                format!("temporary password commit failed: {err}"),
+            )
+        })?;
+        Ok(Response::new(authn_pb::AdminSetTemporaryPasswordResponse {
+            user_id,
+            password_change_required_at: timestamp_from_unix(now),
             revoked_sessions: revoked as i64,
         }))
     }

@@ -85,137 +85,149 @@ namespace Udb.Core.Authn.Events.V1 {
             "ZGRyZXNzOoMBkrIZfwotdWRiLmNvcmUuYXV0aG4uZXZlbnRzLnYxLlBhc3N3",
             "b3JkQ2hhbmdlZEV2ZW50EiJ1ZGIuYXV0aG4udXNlci5wYXNzd29yZC5jaGFu",
             "Z2VkLnYxGgl0ZW5hbnRfaWQiCHN0YW5kYXJkKg1hdF9sZWFzdF9vbmNlMgZz",
-            "dGFibGUi4QMKDE9UUFNlbnRFdmVudBIZCghldmVudF9pZBgBIAEoCVIHZXZl",
-            "bnRJZBIVCgZvdHBfaWQYAiABKAlSBW90cElkEhcKB3VzZXJfaWQYAyABKAlS",
-            "BnVzZXJJZBI8CghvdHBfdHlwZRgEIAEoDjIhLnVkYi5jb3JlLmF1dGhuLmVu",
-            "dGl0eS52MS5PVFBUeXBlUgdvdHBUeXBlEikKEGRlbGl2ZXJ5X2NoYW5uZWwY",
-            "BSABKAlSD2RlbGl2ZXJ5Q2hhbm5lbBIsChJleHBpcmVzX2luX3NlY29uZHMY",
-            "BiABKAVSEGV4cGlyZXNJblNlY29uZHMSJQoOY29ycmVsYXRpb25faWQYByAB",
-            "KAlSDWNvcnJlbGF0aW9uSWQSOwoLb2NjdXJyZWRfYXQYCCABKAsyGi5nb29n",
-            "bGUucHJvdG9idWYuVGltZXN0YW1wUgpvY2N1cnJlZEF0EhsKCXRlbmFudF9p",
-            "ZBgJIAEoCVIIdGVuYW50SWQ6bpKyGWoKJXVkYi5jb3JlLmF1dGhuLmV2ZW50",
-            "cy52MS5PVFBTZW50RXZlbnQSFXVkYi5hdXRobi5vdHAuc2VudC52MRoJdGVu",
-            "YW50X2lkIghzdGFuZGFyZCoNYXRfbGVhc3Rfb25jZTIGc3RhYmxlIpQEChZV",
-            "c2VyU3RhdHVzQ2hhbmdlZEV2ZW50EhkKCGV2ZW50X2lkGAEgASgJUgdldmVu",
-            "dElkEhcKB3VzZXJfaWQYAiABKAlSBnVzZXJJZBJDCgpvbGRfc3RhdHVzGAMg",
-            "ASgOMiQudWRiLmNvcmUuYXV0aG4uZW50aXR5LnYxLlVzZXJTdGF0dXNSCW9s",
-            "ZFN0YXR1cxJDCgpuZXdfc3RhdHVzGAQgASgOMiQudWRiLmNvcmUuYXV0aG4u",
-            "ZW50aXR5LnYxLlVzZXJTdGF0dXNSCW5ld1N0YXR1cxIdCgpjaGFuZ2VkX2J5",
-            "GAUgASgJUgljaGFuZ2VkQnkSFgoGcmVhc29uGAYgASgJUgZyZWFzb24SJQoO",
-            "Y29ycmVsYXRpb25faWQYByABKAlSDWNvcnJlbGF0aW9uSWQSOwoLb2NjdXJy",
-            "ZWRfYXQYCCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wUgpvY2N1",
-            "cnJlZEF0EhsKCXRlbmFudF9pZBgJIAEoCVIIdGVuYW50SWQ6gwGSshl/Ci91",
-            "ZGIuY29yZS5hdXRobi5ldmVudHMudjEuVXNlclN0YXR1c0NoYW5nZWRFdmVu",
-            "dBIgdWRiLmF1dGhuLnVzZXIuc3RhdHVzLmNoYW5nZWQudjEaCXRlbmFudF9p",
-            "ZCIIc3RhbmRhcmQqDWF0X2xlYXN0X29uY2UyBnN0YWJsZSLgAgoSRW1haWxW",
-            "ZXJpZmllZEV2ZW50EhkKCGV2ZW50X2lkGAEgASgJUgdldmVudElkEhcKB3Vz",
-            "ZXJfaWQYAiABKAlSBnVzZXJJZBIUCgVlbWFpbBgDIAEoCVIFZW1haWwSJQoO",
-            "Y29ycmVsYXRpb25faWQYBCABKAlSDWNvcnJlbGF0aW9uSWQSGwoJdGVuYW50",
-            "X2lkGAUgASgJUgh0ZW5hbnRJZBI7CgtvY2N1cnJlZF9hdBgGIAEoCzIaLmdv",
-            "b2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBSCm9jY3VycmVkQXQ6f5KyGXsKK3Vk",
-            "Yi5jb3JlLmF1dGhuLmV2ZW50cy52MS5FbWFpbFZlcmlmaWVkRXZlbnQSIHVk",
-            "Yi5hdXRobi51c2VyLmVtYWlsLnZlcmlmaWVkLnYxGgl0ZW5hbnRfaWQiCHN0",
-            "YW5kYXJkKg1hdF9sZWFzdF9vbmNlMgZzdGFibGUirQQKG1Bhc3N3b3JkUmVz",
-            "ZXRSZXF1ZXN0ZWRFdmVudBIZCghldmVudF9pZBgBIAEoCVIHZXZlbnRJZBIX",
-            "Cgd1c2VyX2lkGAIgASgJUgZ1c2VySWQSJwoPY29udGFjdF9hZGRyZXNzGAMg",
-            "ASgJUg5jb250YWN0QWRkcmVzcxIdCgppcF9hZGRyZXNzGAQgASgJUglpcEFk",
-            "ZHJlc3MSRQoLZGV2aWNlX3R5cGUYBSABKA4yJC51ZGIuY29yZS5hdXRobi5l",
-            "bnRpdHkudjEuRGV2aWNlVHlwZVIKZGV2aWNlVHlwZRIVCgZvdHBfaWQYBiAB",
-            "KAlSBW90cElkEiUKDmNvcnJlbGF0aW9uX2lkGAcgASgJUg1jb3JyZWxhdGlv",
-            "bklkEjsKC29jY3VycmVkX2F0GAggASgLMhouZ29vZ2xlLnByb3RvYnVmLlRp",
-            "bWVzdGFtcFIKb2NjdXJyZWRBdBIbCgl0ZW5hbnRfaWQYCSABKAlSCHRlbmFu",
-            "dElkEh0KCnByb2plY3RfaWQYCiABKAlSCXByb2plY3RJZDqTAZKyGY4BCjR1",
-            "ZGIuY29yZS5hdXRobi5ldmVudHMudjEuUGFzc3dvcmRSZXNldFJlcXVlc3Rl",
-            "ZEV2ZW50Eip1ZGIuYXV0aG4udXNlci5wYXNzd29yZC5yZXNldC5yZXF1ZXN0",
-            "ZWQudjEaCXRlbmFudF9pZCIIc3RhbmRhcmQqDWF0X2xlYXN0X29uY2UyBnN0",
-            "YWJsZSLVAwoiUGFzc3dvcmRSZXNldEJ5RW1haWxSZXF1ZXN0ZWRFdmVudBIZ",
-            "CghldmVudF9pZBgBIAEoCVIHZXZlbnRJZBIXCgd1c2VyX2lkGAIgASgJUgZ1",
-            "c2VySWQSIQoMZW1haWxfbWFza2VkGAMgASgJUgtlbWFpbE1hc2tlZBIVCgZv",
-            "dHBfaWQYBCABKAlSBW90cElkEh0KCmlwX2FkZHJlc3MYBSABKAlSCWlwQWRk",
-            "cmVzcxIlCg5jb3JyZWxhdGlvbl9pZBgGIAEoCVINY29ycmVsYXRpb25JZBI7",
-            "CgtvY2N1cnJlZF9hdBgHIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3Rh",
-            "bXBSCm9jY3VycmVkQXQSGwoJdGVuYW50X2lkGAggASgJUgh0ZW5hbnRJZDqg",
-            "AZKyGZsBCjt1ZGIuY29yZS5hdXRobi5ldmVudHMudjEuUGFzc3dvcmRSZXNl",
-            "dEJ5RW1haWxSZXF1ZXN0ZWRFdmVudBIwdWRiLmF1dGhuLnVzZXIuZW1haWwu",
-            "cGFzc3dvcmQucmVzZXQucmVxdWVzdGVkLnYxGgl0ZW5hbnRfaWQiCHN0YW5k",
-            "YXJkKg1hdF9sZWFzdF9vbmNlMgZzdGFibGUi7QMKEExvZ2luRmFpbGVkRXZl",
-            "bnQSGQoIZXZlbnRfaWQYASABKAlSB2V2ZW50SWQSFwoHdXNlcl9pZBgCIAEo",
-            "CVIGdXNlcklkEicKD2NvbnRhY3RfYWRkcmVzcxgDIAEoCVIOY29udGFjdEFk",
-            "ZHJlc3MSGwoJdGVuYW50X2lkGAQgASgJUgh0ZW5hbnRJZBIdCgpwcm9qZWN0",
-            "X2lkGAUgASgJUglwcm9qZWN0SWQSHwoLcmVhc29uX2NvZGUYBiABKAlSCnJl",
-            "YXNvbkNvZGUSHwoLYXV0aF9tZXRob2QYByABKAlSCmF1dGhNZXRob2QSHQoK",
-            "aXBfYWRkcmVzcxgIIAEoCVIJaXBBZGRyZXNzEiUKDmNvcnJlbGF0aW9uX2lk",
-            "GAkgASgJUg1jb3JyZWxhdGlvbklkEjsKC29jY3VycmVkX2F0GAogASgLMhou",
-            "Z29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcFIKb2NjdXJyZWRBdDp7krIZdwop",
-            "dWRiLmNvcmUuYXV0aG4uZXZlbnRzLnYxLkxvZ2luRmFpbGVkRXZlbnQSHnVk",
-            "Yi5hdXRobi51c2VyLmxvZ2luLmZhaWxlZC52MRoJdGVuYW50X2lkIghzdGFu",
-            "ZGFyZCoNYXRfbGVhc3Rfb25jZTIGc3RhYmxlIv8CChBNZmFFbnJvbGxlZEV2",
-            "ZW50EhkKCGV2ZW50X2lkGAEgASgJUgdldmVudElkEhcKB3VzZXJfaWQYAiAB",
-            "KAlSBnVzZXJJZBIbCgl0ZW5hbnRfaWQYAyABKAlSCHRlbmFudElkEh0KCnBy",
-            "b2plY3RfaWQYBCABKAlSCXByb2plY3RJZBIfCgtmYWN0b3JfdHlwZRgFIAEo",
-            "CVIKZmFjdG9yVHlwZRIlCg5jb3JyZWxhdGlvbl9pZBgGIAEoCVINY29ycmVs",
-            "YXRpb25JZBI7CgtvY2N1cnJlZF9hdBgHIAEoCzIaLmdvb2dsZS5wcm90b2J1",
-            "Zi5UaW1lc3RhbXBSCm9jY3VycmVkQXQ6dpKyGXIKKXVkYi5jb3JlLmF1dGhu",
-            "LmV2ZW50cy52MS5NZmFFbnJvbGxlZEV2ZW50Ehl1ZGIuYXV0aG4ubWZhLmVu",
-            "cm9sbGVkLnYxGgl0ZW5hbnRfaWQiCHN0YW5kYXJkKg1hdF9sZWFzdF9vbmNl",
-            "MgZzdGFibGUilAMKD01mYUNoYW5nZWRFdmVudBIZCghldmVudF9pZBgBIAEo",
-            "CVIHZXZlbnRJZBIXCgd1c2VyX2lkGAIgASgJUgZ1c2VySWQSGwoJdGVuYW50",
-            "X2lkGAMgASgJUgh0ZW5hbnRJZBIdCgpwcm9qZWN0X2lkGAQgASgJUglwcm9q",
-            "ZWN0SWQSHwoLZmFjdG9yX3R5cGUYBSABKAlSCmZhY3RvclR5cGUSFgoGY2hh",
-            "bmdlGAYgASgJUgZjaGFuZ2USJQoOY29ycmVsYXRpb25faWQYByABKAlSDWNv",
-            "cnJlbGF0aW9uSWQSOwoLb2NjdXJyZWRfYXQYCCABKAsyGi5nb29nbGUucHJv",
-            "dG9idWYuVGltZXN0YW1wUgpvY2N1cnJlZEF0OnSSshlwCih1ZGIuY29yZS5h",
-            "dXRobi5ldmVudHMudjEuTWZhQ2hhbmdlZEV2ZW50Ehh1ZGIuYXV0aG4ubWZh",
-            "LmNoYW5nZWQudjEaCXRlbmFudF9pZCIIc3RhbmRhcmQqDWF0X2xlYXN0X29u",
-            "Y2UyBnN0YWJsZSKCAwobUmVjb3ZlcnlDb2Rlc0dlbmVyYXRlZEV2ZW50EhkK",
-            "CGV2ZW50X2lkGAEgASgJUgdldmVudElkEhcKB3VzZXJfaWQYAiABKAlSBnVz",
-            "ZXJJZBIbCgl0ZW5hbnRfaWQYAyABKAlSCHRlbmFudElkEh0KCmNvZGVfY291",
-            "bnQYBCABKAVSCWNvZGVDb3VudBIlCg5jb3JyZWxhdGlvbl9pZBgFIAEoCVIN",
-            "Y29ycmVsYXRpb25JZBI7CgtvY2N1cnJlZF9hdBgGIAEoCzIaLmdvb2dsZS5w",
-            "cm90b2J1Zi5UaW1lc3RhbXBSCm9jY3VycmVkQXQ6jgGSshmJAQo0dWRiLmNv",
-            "cmUuYXV0aG4uZXZlbnRzLnYxLlJlY292ZXJ5Q29kZXNHZW5lcmF0ZWRFdmVu",
-            "dBIldWRiLmF1dGhuLnJlY292ZXJ5LmNvZGVzLmdlbmVyYXRlZC52MRoJdGVu",
-            "YW50X2lkIghzdGFuZGFyZCoNYXRfbGVhc3Rfb25jZTIGc3RhYmxlIvkCChVS",
-            "ZWNvdmVyeUNvZGVVc2VkRXZlbnQSGQoIZXZlbnRfaWQYASABKAlSB2V2ZW50",
-            "SWQSFwoHdXNlcl9pZBgCIAEoCVIGdXNlcklkEhsKCXRlbmFudF9pZBgDIAEo",
-            "CVIIdGVuYW50SWQSJwoPcmVtYWluaW5nX2NvZGVzGAQgASgFUg5yZW1haW5p",
-            "bmdDb2RlcxIlCg5jb3JyZWxhdGlvbl9pZBgFIAEoCVINY29ycmVsYXRpb25J",
-            "ZBI7CgtvY2N1cnJlZF9hdBgGIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1l",
-            "c3RhbXBSCm9jY3VycmVkQXQ6gQGSshl9Ci51ZGIuY29yZS5hdXRobi5ldmVu",
-            "dHMudjEuUmVjb3ZlcnlDb2RlVXNlZEV2ZW50Eh91ZGIuYXV0aG4ucmVjb3Zl",
-            "cnkuY29kZS51c2VkLnYxGgl0ZW5hbnRfaWQiCHN0YW5kYXJkKg1hdF9sZWFz",
-            "dF9vbmNlMgZzdGFibGUimgMKFVNlc3Npb25SZWZyZXNoZWRFdmVudBIZCghl",
-            "dmVudF9pZBgBIAEoCVIHZXZlbnRJZBIXCgd1c2VyX2lkGAIgASgJUgZ1c2Vy",
-            "SWQSKgoRc2Vzc2lvbl9wdWJsaWNfaWQYAyABKAlSD3Nlc3Npb25QdWJsaWNJ",
-            "ZBIbCgl0ZW5hbnRfaWQYBCABKAlSCHRlbmFudElkEh0KCnByb2plY3RfaWQY",
-            "BSABKAlSCXByb2plY3RJZBIlCg5jb3JyZWxhdGlvbl9pZBgGIAEoCVINY29y",
-            "cmVsYXRpb25JZBI7CgtvY2N1cnJlZF9hdBgHIAEoCzIaLmdvb2dsZS5wcm90",
-            "b2J1Zi5UaW1lc3RhbXBSCm9jY3VycmVkQXQ6gAGSshl8Ci51ZGIuY29yZS5h",
-            "dXRobi5ldmVudHMudjEuU2Vzc2lvblJlZnJlc2hlZEV2ZW50Eh51ZGIuYXV0",
-            "aG4uc2Vzc2lvbi5yZWZyZXNoZWQudjEaCXRlbmFudF9pZCIIc3RhbmRhcmQq",
-            "DWF0X2xlYXN0X29uY2UyBnN0YWJsZSLtAgoSUGhvbmVWZXJpZmllZEV2ZW50",
-            "EhkKCGV2ZW50X2lkGAEgASgJUgdldmVudElkEhcKB3VzZXJfaWQYAiABKAlS",
-            "BnVzZXJJZBIhCgxwaG9uZV9tYXNrZWQYAyABKAlSC3Bob25lTWFza2VkEhsK",
-            "CXRlbmFudF9pZBgEIAEoCVIIdGVuYW50SWQSJQoOY29ycmVsYXRpb25faWQY",
-            "BSABKAlSDWNvcnJlbGF0aW9uSWQSOwoLb2NjdXJyZWRfYXQYBiABKAsyGi5n",
-            "b29nbGUucHJvdG9idWYuVGltZXN0YW1wUgpvY2N1cnJlZEF0On+Sshl7Cit1",
-            "ZGIuY29yZS5hdXRobi5ldmVudHMudjEuUGhvbmVWZXJpZmllZEV2ZW50EiB1",
-            "ZGIuYXV0aG4udXNlci5waG9uZS52ZXJpZmllZC52MRoJdGVuYW50X2lkIghz",
-            "dGFuZGFyZCoNYXRfbGVhc3Rfb25jZTIGc3RhYmxlIvsCChdXZWJhdXRoblJl",
-            "Z2lzdGVyZWRFdmVudBIZCghldmVudF9pZBgBIAEoCVIHZXZlbnRJZBIXCgd1",
-            "c2VyX2lkGAIgASgJUgZ1c2VySWQSIwoNY3JlZGVudGlhbF9pZBgDIAEoCVIM",
-            "Y3JlZGVudGlhbElkEhsKCXRlbmFudF9pZBgEIAEoCVIIdGVuYW50SWQSJQoO",
-            "Y29ycmVsYXRpb25faWQYBSABKAlSDWNvcnJlbGF0aW9uSWQSOwoLb2NjdXJy",
+            "dGFibGUi/AMKGVRlbXBvcmFyeVBhc3N3b3JkU2V0RXZlbnQSGQoIZXZlbnRf",
+            "aWQYASABKAlSB2V2ZW50SWQSFwoHdXNlcl9pZBgCIAEoCVIGdXNlcklkEhUK",
+            "BnNldF9ieRgDIAEoCVIFc2V0QnkSFgoGcmVhc29uGAQgASgJUgZyZWFzb24S",
+            "HwoLZGVjaXNpb25faWQYBSABKAlSCmRlY2lzaW9uSWQSKQoQcmV2b2tlZF9z",
+            "ZXNzaW9ucxgGIAEoA1IPcmV2b2tlZFNlc3Npb25zEiUKDmNvcnJlbGF0aW9u",
+            "X2lkGAcgASgJUg1jb3JyZWxhdGlvbklkEjsKC29jY3VycmVkX2F0GAggASgL",
+            "MhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcFIKb2NjdXJyZWRBdBIbCgl0",
+            "ZW5hbnRfaWQYCSABKAlSCHRlbmFudElkEh0KCnByb2plY3RfaWQYCiABKAlS",
+            "CXByb2plY3RJZDqPAZKyGYoBCjJ1ZGIuY29yZS5hdXRobi5ldmVudHMudjEu",
+            "VGVtcG9yYXJ5UGFzc3dvcmRTZXRFdmVudBIodWRiLmF1dGhuLnVzZXIucGFz",
+            "c3dvcmQudGVtcG9yYXJ5LnNldC52MRoJdGVuYW50X2lkIghzdGFuZGFyZCoN",
+            "YXRfbGVhc3Rfb25jZTIGc3RhYmxlIuEDCgxPVFBTZW50RXZlbnQSGQoIZXZl",
+            "bnRfaWQYASABKAlSB2V2ZW50SWQSFQoGb3RwX2lkGAIgASgJUgVvdHBJZBIX",
+            "Cgd1c2VyX2lkGAMgASgJUgZ1c2VySWQSPAoIb3RwX3R5cGUYBCABKA4yIS51",
+            "ZGIuY29yZS5hdXRobi5lbnRpdHkudjEuT1RQVHlwZVIHb3RwVHlwZRIpChBk",
+            "ZWxpdmVyeV9jaGFubmVsGAUgASgJUg9kZWxpdmVyeUNoYW5uZWwSLAoSZXhw",
+            "aXJlc19pbl9zZWNvbmRzGAYgASgFUhBleHBpcmVzSW5TZWNvbmRzEiUKDmNv",
+            "cnJlbGF0aW9uX2lkGAcgASgJUg1jb3JyZWxhdGlvbklkEjsKC29jY3VycmVk",
+            "X2F0GAggASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcFIKb2NjdXJy",
+            "ZWRBdBIbCgl0ZW5hbnRfaWQYCSABKAlSCHRlbmFudElkOm6SshlqCiV1ZGIu",
+            "Y29yZS5hdXRobi5ldmVudHMudjEuT1RQU2VudEV2ZW50EhV1ZGIuYXV0aG4u",
+            "b3RwLnNlbnQudjEaCXRlbmFudF9pZCIIc3RhbmRhcmQqDWF0X2xlYXN0X29u",
+            "Y2UyBnN0YWJsZSKUBAoWVXNlclN0YXR1c0NoYW5nZWRFdmVudBIZCghldmVu",
+            "dF9pZBgBIAEoCVIHZXZlbnRJZBIXCgd1c2VyX2lkGAIgASgJUgZ1c2VySWQS",
+            "QwoKb2xkX3N0YXR1cxgDIAEoDjIkLnVkYi5jb3JlLmF1dGhuLmVudGl0eS52",
+            "MS5Vc2VyU3RhdHVzUglvbGRTdGF0dXMSQwoKbmV3X3N0YXR1cxgEIAEoDjIk",
+            "LnVkYi5jb3JlLmF1dGhuLmVudGl0eS52MS5Vc2VyU3RhdHVzUgluZXdTdGF0",
+            "dXMSHQoKY2hhbmdlZF9ieRgFIAEoCVIJY2hhbmdlZEJ5EhYKBnJlYXNvbhgG",
+            "IAEoCVIGcmVhc29uEiUKDmNvcnJlbGF0aW9uX2lkGAcgASgJUg1jb3JyZWxh",
+            "dGlvbklkEjsKC29jY3VycmVkX2F0GAggASgLMhouZ29vZ2xlLnByb3RvYnVm",
+            "LlRpbWVzdGFtcFIKb2NjdXJyZWRBdBIbCgl0ZW5hbnRfaWQYCSABKAlSCHRl",
+            "bmFudElkOoMBkrIZfwovdWRiLmNvcmUuYXV0aG4uZXZlbnRzLnYxLlVzZXJT",
+            "dGF0dXNDaGFuZ2VkRXZlbnQSIHVkYi5hdXRobi51c2VyLnN0YXR1cy5jaGFu",
+            "Z2VkLnYxGgl0ZW5hbnRfaWQiCHN0YW5kYXJkKg1hdF9sZWFzdF9vbmNlMgZz",
+            "dGFibGUi4AIKEkVtYWlsVmVyaWZpZWRFdmVudBIZCghldmVudF9pZBgBIAEo",
+            "CVIHZXZlbnRJZBIXCgd1c2VyX2lkGAIgASgJUgZ1c2VySWQSFAoFZW1haWwY",
+            "AyABKAlSBWVtYWlsEiUKDmNvcnJlbGF0aW9uX2lkGAQgASgJUg1jb3JyZWxh",
+            "dGlvbklkEhsKCXRlbmFudF9pZBgFIAEoCVIIdGVuYW50SWQSOwoLb2NjdXJy",
             "ZWRfYXQYBiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wUgpvY2N1",
-            "cnJlZEF0OoUBkrIZgAEKMHVkYi5jb3JlLmF1dGhuLmV2ZW50cy52MS5XZWJh",
-            "dXRoblJlZ2lzdGVyZWRFdmVudBIgdWRiLmF1dGhuLndlYmF1dGhuLnJlZ2lz",
-            "dGVyZWQudjEaCXRlbmFudF9pZCIIc3RhbmRhcmQqDWF0X2xlYXN0X29uY2Uy",
-            "BnN0YWJsZUL7AQocY29tLnVkYi5jb3JlLmF1dGhuLmV2ZW50cy52MUIQQXV0",
-            "aG5FdmVudHNQcm90b1ABWkRnaXRodWIuY29tL2ZhaGFyYTAyL3VkYi9zZGsv",
-            "Z28vZ2VuL3VkYi9jb3JlL2F1dGhuL2V2ZW50cy92MTtldmVudHN2MaICBFVD",
-            "QUWqAhhVZGIuQ29yZS5BdXRobi5FdmVudHMuVjHKAhhVZGJcQ29yZVxBdXRo",
-            "blxFdmVudHNcVjHiAiRVZGJcR1BCTWV0YWRhdGFcQ29yZVxBdXRoblxFdmVu",
-            "dHNcVjHqAhxVZGI6OkNvcmU6OkF1dGhuOjpFdmVudHM6OlYxYgZwcm90bzM="));
+            "cnJlZEF0On+Sshl7Cit1ZGIuY29yZS5hdXRobi5ldmVudHMudjEuRW1haWxW",
+            "ZXJpZmllZEV2ZW50EiB1ZGIuYXV0aG4udXNlci5lbWFpbC52ZXJpZmllZC52",
+            "MRoJdGVuYW50X2lkIghzdGFuZGFyZCoNYXRfbGVhc3Rfb25jZTIGc3RhYmxl",
+            "Iq0EChtQYXNzd29yZFJlc2V0UmVxdWVzdGVkRXZlbnQSGQoIZXZlbnRfaWQY",
+            "ASABKAlSB2V2ZW50SWQSFwoHdXNlcl9pZBgCIAEoCVIGdXNlcklkEicKD2Nv",
+            "bnRhY3RfYWRkcmVzcxgDIAEoCVIOY29udGFjdEFkZHJlc3MSHQoKaXBfYWRk",
+            "cmVzcxgEIAEoCVIJaXBBZGRyZXNzEkUKC2RldmljZV90eXBlGAUgASgOMiQu",
+            "dWRiLmNvcmUuYXV0aG4uZW50aXR5LnYxLkRldmljZVR5cGVSCmRldmljZVR5",
+            "cGUSFQoGb3RwX2lkGAYgASgJUgVvdHBJZBIlCg5jb3JyZWxhdGlvbl9pZBgH",
+            "IAEoCVINY29ycmVsYXRpb25JZBI7CgtvY2N1cnJlZF9hdBgIIAEoCzIaLmdv",
+            "b2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBSCm9jY3VycmVkQXQSGwoJdGVuYW50",
+            "X2lkGAkgASgJUgh0ZW5hbnRJZBIdCgpwcm9qZWN0X2lkGAogASgJUglwcm9q",
+            "ZWN0SWQ6kwGSshmOAQo0dWRiLmNvcmUuYXV0aG4uZXZlbnRzLnYxLlBhc3N3",
+            "b3JkUmVzZXRSZXF1ZXN0ZWRFdmVudBIqdWRiLmF1dGhuLnVzZXIucGFzc3dv",
+            "cmQucmVzZXQucmVxdWVzdGVkLnYxGgl0ZW5hbnRfaWQiCHN0YW5kYXJkKg1h",
+            "dF9sZWFzdF9vbmNlMgZzdGFibGUi1QMKIlBhc3N3b3JkUmVzZXRCeUVtYWls",
+            "UmVxdWVzdGVkRXZlbnQSGQoIZXZlbnRfaWQYASABKAlSB2V2ZW50SWQSFwoH",
+            "dXNlcl9pZBgCIAEoCVIGdXNlcklkEiEKDGVtYWlsX21hc2tlZBgDIAEoCVIL",
+            "ZW1haWxNYXNrZWQSFQoGb3RwX2lkGAQgASgJUgVvdHBJZBIdCgppcF9hZGRy",
+            "ZXNzGAUgASgJUglpcEFkZHJlc3MSJQoOY29ycmVsYXRpb25faWQYBiABKAlS",
+            "DWNvcnJlbGF0aW9uSWQSOwoLb2NjdXJyZWRfYXQYByABKAsyGi5nb29nbGUu",
+            "cHJvdG9idWYuVGltZXN0YW1wUgpvY2N1cnJlZEF0EhsKCXRlbmFudF9pZBgI",
+            "IAEoCVIIdGVuYW50SWQ6oAGSshmbAQo7dWRiLmNvcmUuYXV0aG4uZXZlbnRz",
+            "LnYxLlBhc3N3b3JkUmVzZXRCeUVtYWlsUmVxdWVzdGVkRXZlbnQSMHVkYi5h",
+            "dXRobi51c2VyLmVtYWlsLnBhc3N3b3JkLnJlc2V0LnJlcXVlc3RlZC52MRoJ",
+            "dGVuYW50X2lkIghzdGFuZGFyZCoNYXRfbGVhc3Rfb25jZTIGc3RhYmxlIu0D",
+            "ChBMb2dpbkZhaWxlZEV2ZW50EhkKCGV2ZW50X2lkGAEgASgJUgdldmVudElk",
+            "EhcKB3VzZXJfaWQYAiABKAlSBnVzZXJJZBInCg9jb250YWN0X2FkZHJlc3MY",
+            "AyABKAlSDmNvbnRhY3RBZGRyZXNzEhsKCXRlbmFudF9pZBgEIAEoCVIIdGVu",
+            "YW50SWQSHQoKcHJvamVjdF9pZBgFIAEoCVIJcHJvamVjdElkEh8KC3JlYXNv",
+            "bl9jb2RlGAYgASgJUgpyZWFzb25Db2RlEh8KC2F1dGhfbWV0aG9kGAcgASgJ",
+            "UgphdXRoTWV0aG9kEh0KCmlwX2FkZHJlc3MYCCABKAlSCWlwQWRkcmVzcxIl",
+            "Cg5jb3JyZWxhdGlvbl9pZBgJIAEoCVINY29ycmVsYXRpb25JZBI7CgtvY2N1",
+            "cnJlZF9hdBgKIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBSCm9j",
+            "Y3VycmVkQXQ6e5KyGXcKKXVkYi5jb3JlLmF1dGhuLmV2ZW50cy52MS5Mb2dp",
+            "bkZhaWxlZEV2ZW50Eh51ZGIuYXV0aG4udXNlci5sb2dpbi5mYWlsZWQudjEa",
+            "CXRlbmFudF9pZCIIc3RhbmRhcmQqDWF0X2xlYXN0X29uY2UyBnN0YWJsZSL/",
+            "AgoQTWZhRW5yb2xsZWRFdmVudBIZCghldmVudF9pZBgBIAEoCVIHZXZlbnRJ",
+            "ZBIXCgd1c2VyX2lkGAIgASgJUgZ1c2VySWQSGwoJdGVuYW50X2lkGAMgASgJ",
+            "Ugh0ZW5hbnRJZBIdCgpwcm9qZWN0X2lkGAQgASgJUglwcm9qZWN0SWQSHwoL",
+            "ZmFjdG9yX3R5cGUYBSABKAlSCmZhY3RvclR5cGUSJQoOY29ycmVsYXRpb25f",
+            "aWQYBiABKAlSDWNvcnJlbGF0aW9uSWQSOwoLb2NjdXJyZWRfYXQYByABKAsy",
+            "Gi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wUgpvY2N1cnJlZEF0OnaSshly",
+            "Cil1ZGIuY29yZS5hdXRobi5ldmVudHMudjEuTWZhRW5yb2xsZWRFdmVudBIZ",
+            "dWRiLmF1dGhuLm1mYS5lbnJvbGxlZC52MRoJdGVuYW50X2lkIghzdGFuZGFy",
+            "ZCoNYXRfbGVhc3Rfb25jZTIGc3RhYmxlIpQDCg9NZmFDaGFuZ2VkRXZlbnQS",
+            "GQoIZXZlbnRfaWQYASABKAlSB2V2ZW50SWQSFwoHdXNlcl9pZBgCIAEoCVIG",
+            "dXNlcklkEhsKCXRlbmFudF9pZBgDIAEoCVIIdGVuYW50SWQSHQoKcHJvamVj",
+            "dF9pZBgEIAEoCVIJcHJvamVjdElkEh8KC2ZhY3Rvcl90eXBlGAUgASgJUgpm",
+            "YWN0b3JUeXBlEhYKBmNoYW5nZRgGIAEoCVIGY2hhbmdlEiUKDmNvcnJlbGF0",
+            "aW9uX2lkGAcgASgJUg1jb3JyZWxhdGlvbklkEjsKC29jY3VycmVkX2F0GAgg",
+            "ASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcFIKb2NjdXJyZWRBdDp0",
+            "krIZcAoodWRiLmNvcmUuYXV0aG4uZXZlbnRzLnYxLk1mYUNoYW5nZWRFdmVu",
+            "dBIYdWRiLmF1dGhuLm1mYS5jaGFuZ2VkLnYxGgl0ZW5hbnRfaWQiCHN0YW5k",
+            "YXJkKg1hdF9sZWFzdF9vbmNlMgZzdGFibGUiggMKG1JlY292ZXJ5Q29kZXNH",
+            "ZW5lcmF0ZWRFdmVudBIZCghldmVudF9pZBgBIAEoCVIHZXZlbnRJZBIXCgd1",
+            "c2VyX2lkGAIgASgJUgZ1c2VySWQSGwoJdGVuYW50X2lkGAMgASgJUgh0ZW5h",
+            "bnRJZBIdCgpjb2RlX2NvdW50GAQgASgFUgljb2RlQ291bnQSJQoOY29ycmVs",
+            "YXRpb25faWQYBSABKAlSDWNvcnJlbGF0aW9uSWQSOwoLb2NjdXJyZWRfYXQY",
+            "BiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wUgpvY2N1cnJlZEF0",
+            "Oo4BkrIZiQEKNHVkYi5jb3JlLmF1dGhuLmV2ZW50cy52MS5SZWNvdmVyeUNv",
+            "ZGVzR2VuZXJhdGVkRXZlbnQSJXVkYi5hdXRobi5yZWNvdmVyeS5jb2Rlcy5n",
+            "ZW5lcmF0ZWQudjEaCXRlbmFudF9pZCIIc3RhbmRhcmQqDWF0X2xlYXN0X29u",
+            "Y2UyBnN0YWJsZSL5AgoVUmVjb3ZlcnlDb2RlVXNlZEV2ZW50EhkKCGV2ZW50",
+            "X2lkGAEgASgJUgdldmVudElkEhcKB3VzZXJfaWQYAiABKAlSBnVzZXJJZBIb",
+            "Cgl0ZW5hbnRfaWQYAyABKAlSCHRlbmFudElkEicKD3JlbWFpbmluZ19jb2Rl",
+            "cxgEIAEoBVIOcmVtYWluaW5nQ29kZXMSJQoOY29ycmVsYXRpb25faWQYBSAB",
+            "KAlSDWNvcnJlbGF0aW9uSWQSOwoLb2NjdXJyZWRfYXQYBiABKAsyGi5nb29n",
+            "bGUucHJvdG9idWYuVGltZXN0YW1wUgpvY2N1cnJlZEF0OoEBkrIZfQoudWRi",
+            "LmNvcmUuYXV0aG4uZXZlbnRzLnYxLlJlY292ZXJ5Q29kZVVzZWRFdmVudBIf",
+            "dWRiLmF1dGhuLnJlY292ZXJ5LmNvZGUudXNlZC52MRoJdGVuYW50X2lkIghz",
+            "dGFuZGFyZCoNYXRfbGVhc3Rfb25jZTIGc3RhYmxlIpoDChVTZXNzaW9uUmVm",
+            "cmVzaGVkRXZlbnQSGQoIZXZlbnRfaWQYASABKAlSB2V2ZW50SWQSFwoHdXNl",
+            "cl9pZBgCIAEoCVIGdXNlcklkEioKEXNlc3Npb25fcHVibGljX2lkGAMgASgJ",
+            "Ug9zZXNzaW9uUHVibGljSWQSGwoJdGVuYW50X2lkGAQgASgJUgh0ZW5hbnRJ",
+            "ZBIdCgpwcm9qZWN0X2lkGAUgASgJUglwcm9qZWN0SWQSJQoOY29ycmVsYXRp",
+            "b25faWQYBiABKAlSDWNvcnJlbGF0aW9uSWQSOwoLb2NjdXJyZWRfYXQYByAB",
+            "KAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wUgpvY2N1cnJlZEF0OoAB",
+            "krIZfAoudWRiLmNvcmUuYXV0aG4uZXZlbnRzLnYxLlNlc3Npb25SZWZyZXNo",
+            "ZWRFdmVudBIedWRiLmF1dGhuLnNlc3Npb24ucmVmcmVzaGVkLnYxGgl0ZW5h",
+            "bnRfaWQiCHN0YW5kYXJkKg1hdF9sZWFzdF9vbmNlMgZzdGFibGUi7QIKElBo",
+            "b25lVmVyaWZpZWRFdmVudBIZCghldmVudF9pZBgBIAEoCVIHZXZlbnRJZBIX",
+            "Cgd1c2VyX2lkGAIgASgJUgZ1c2VySWQSIQoMcGhvbmVfbWFza2VkGAMgASgJ",
+            "UgtwaG9uZU1hc2tlZBIbCgl0ZW5hbnRfaWQYBCABKAlSCHRlbmFudElkEiUK",
+            "DmNvcnJlbGF0aW9uX2lkGAUgASgJUg1jb3JyZWxhdGlvbklkEjsKC29jY3Vy",
+            "cmVkX2F0GAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcFIKb2Nj",
+            "dXJyZWRBdDp/krIZewordWRiLmNvcmUuYXV0aG4uZXZlbnRzLnYxLlBob25l",
+            "VmVyaWZpZWRFdmVudBIgdWRiLmF1dGhuLnVzZXIucGhvbmUudmVyaWZpZWQu",
+            "djEaCXRlbmFudF9pZCIIc3RhbmRhcmQqDWF0X2xlYXN0X29uY2UyBnN0YWJs",
+            "ZSL7AgoXV2ViYXV0aG5SZWdpc3RlcmVkRXZlbnQSGQoIZXZlbnRfaWQYASAB",
+            "KAlSB2V2ZW50SWQSFwoHdXNlcl9pZBgCIAEoCVIGdXNlcklkEiMKDWNyZWRl",
+            "bnRpYWxfaWQYAyABKAlSDGNyZWRlbnRpYWxJZBIbCgl0ZW5hbnRfaWQYBCAB",
+            "KAlSCHRlbmFudElkEiUKDmNvcnJlbGF0aW9uX2lkGAUgASgJUg1jb3JyZWxh",
+            "dGlvbklkEjsKC29jY3VycmVkX2F0GAYgASgLMhouZ29vZ2xlLnByb3RvYnVm",
+            "LlRpbWVzdGFtcFIKb2NjdXJyZWRBdDqFAZKyGYABCjB1ZGIuY29yZS5hdXRo",
+            "bi5ldmVudHMudjEuV2ViYXV0aG5SZWdpc3RlcmVkRXZlbnQSIHVkYi5hdXRo",
+            "bi53ZWJhdXRobi5yZWdpc3RlcmVkLnYxGgl0ZW5hbnRfaWQiCHN0YW5kYXJk",
+            "Kg1hdF9sZWFzdF9vbmNlMgZzdGFibGVC+wEKHGNvbS51ZGIuY29yZS5hdXRo",
+            "bi5ldmVudHMudjFCEEF1dGhuRXZlbnRzUHJvdG9QAVpEZ2l0aHViLmNvbS9m",
+            "YWhhcmEwMi91ZGIvc2RrL2dvL2dlbi91ZGIvY29yZS9hdXRobi9ldmVudHMv",
+            "djE7ZXZlbnRzdjGiAgRVQ0FFqgIYVWRiLkNvcmUuQXV0aG4uRXZlbnRzLlYx",
+            "ygIYVWRiXENvcmVcQXV0aG5cRXZlbnRzXFYx4gIkVWRiXEdQQk1ldGFkYXRh",
+            "XENvcmVcQXV0aG5cRXZlbnRzXFYx6gIcVWRiOjpDb3JlOjpBdXRobjo6RXZl",
+            "bnRzOjpWMWIGcHJvdG8z"));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::Google.Protobuf.WellKnownTypes.TimestampReflection.Descriptor, global::Udb.Core.Authn.Entity.V1.EnumsReflection.Descriptor, global::Udb.Core.Common.V1.SecurityReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
@@ -224,6 +236,7 @@ namespace Udb.Core.Authn.Events.V1 {
             new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Core.Authn.Events.V1.SessionRevokedEvent), global::Udb.Core.Authn.Events.V1.SessionRevokedEvent.Parser, new[]{ "EventId", "SessionId", "UserId", "RevokedBy", "RevokeReason", "CorrelationId", "OccurredAt", "TenantId" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Core.Authn.Events.V1.UserLockedEvent), global::Udb.Core.Authn.Events.V1.UserLockedEvent.Parser, new[]{ "EventId", "UserId", "AttemptCount", "IpAddress", "LockedUntil", "CorrelationId", "OccurredAt", "TenantId" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Core.Authn.Events.V1.PasswordChangedEvent), global::Udb.Core.Authn.Events.V1.PasswordChangedEvent.Parser, new[]{ "EventId", "UserId", "IsReset", "ChangedBy", "CorrelationId", "OccurredAt", "TenantId", "IpAddress" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Core.Authn.Events.V1.TemporaryPasswordSetEvent), global::Udb.Core.Authn.Events.V1.TemporaryPasswordSetEvent.Parser, new[]{ "EventId", "UserId", "SetBy", "Reason", "DecisionId", "RevokedSessions", "CorrelationId", "OccurredAt", "TenantId", "ProjectId" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Core.Authn.Events.V1.OTPSentEvent), global::Udb.Core.Authn.Events.V1.OTPSentEvent.Parser, new[]{ "EventId", "OtpId", "UserId", "OtpType", "DeliveryChannel", "ExpiresInSeconds", "CorrelationId", "OccurredAt", "TenantId" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Core.Authn.Events.V1.UserStatusChangedEvent), global::Udb.Core.Authn.Events.V1.UserStatusChangedEvent.Parser, new[]{ "EventId", "UserId", "OldStatus", "NewStatus", "ChangedBy", "Reason", "CorrelationId", "OccurredAt", "TenantId" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Core.Authn.Events.V1.EmailVerifiedEvent), global::Udb.Core.Authn.Events.V1.EmailVerifiedEvent.Parser, new[]{ "EventId", "UserId", "Email", "CorrelationId", "TenantId", "OccurredAt" }, null, null, null, null),
@@ -2955,6 +2968,551 @@ namespace Udb.Core.Authn.Events.V1 {
   }
 
   /// <summary>
+  /// Kafka topic: udb.authn.user.password.temporary.set.v1
+  /// An admin gave a person a temporary password (AdminSetTemporaryPassword). The
+  /// password itself is never part of the event.
+  /// </summary>
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class TemporaryPasswordSetEvent : pb::IMessage<TemporaryPasswordSetEvent>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<TemporaryPasswordSetEvent> _parser = new pb::MessageParser<TemporaryPasswordSetEvent>(() => new TemporaryPasswordSetEvent());
+    private pb::UnknownFieldSet _unknownFields;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<TemporaryPasswordSetEvent> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::Udb.Core.Authn.Events.V1.AuthnEventsReflection.Descriptor.MessageTypes[5]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public TemporaryPasswordSetEvent() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public TemporaryPasswordSetEvent(TemporaryPasswordSetEvent other) : this() {
+      eventId_ = other.eventId_;
+      userId_ = other.userId_;
+      setBy_ = other.setBy_;
+      reason_ = other.reason_;
+      decisionId_ = other.decisionId_;
+      revokedSessions_ = other.revokedSessions_;
+      correlationId_ = other.correlationId_;
+      occurredAt_ = other.occurredAt_ != null ? other.occurredAt_.Clone() : null;
+      tenantId_ = other.tenantId_;
+      projectId_ = other.projectId_;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public TemporaryPasswordSetEvent Clone() {
+      return new TemporaryPasswordSetEvent(this);
+    }
+
+    /// <summary>Field number for the "event_id" field.</summary>
+    public const int EventIdFieldNumber = 1;
+    private string eventId_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string EventId {
+      get { return eventId_; }
+      set {
+        eventId_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "user_id" field.</summary>
+    public const int UserIdFieldNumber = 2;
+    private string userId_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string UserId {
+      get { return userId_; }
+      set {
+        userId_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "set_by" field.</summary>
+    public const int SetByFieldNumber = 3;
+    private string setBy_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string SetBy {
+      get { return setBy_; }
+      set {
+        setBy_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "reason" field.</summary>
+    public const int ReasonFieldNumber = 4;
+    private string reason_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string Reason {
+      get { return reason_; }
+      set {
+        reason_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "decision_id" field.</summary>
+    public const int DecisionIdFieldNumber = 5;
+    private string decisionId_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string DecisionId {
+      get { return decisionId_; }
+      set {
+        decisionId_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "revoked_sessions" field.</summary>
+    public const int RevokedSessionsFieldNumber = 6;
+    private long revokedSessions_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public long RevokedSessions {
+      get { return revokedSessions_; }
+      set {
+        revokedSessions_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "correlation_id" field.</summary>
+    public const int CorrelationIdFieldNumber = 7;
+    private string correlationId_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string CorrelationId {
+      get { return correlationId_; }
+      set {
+        correlationId_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "occurred_at" field.</summary>
+    public const int OccurredAtFieldNumber = 8;
+    private global::Google.Protobuf.WellKnownTypes.Timestamp occurredAt_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Google.Protobuf.WellKnownTypes.Timestamp OccurredAt {
+      get { return occurredAt_; }
+      set {
+        occurredAt_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "tenant_id" field.</summary>
+    public const int TenantIdFieldNumber = 9;
+    private string tenantId_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string TenantId {
+      get { return tenantId_; }
+      set {
+        tenantId_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "project_id" field.</summary>
+    public const int ProjectIdFieldNumber = 10;
+    private string projectId_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string ProjectId {
+      get { return projectId_; }
+      set {
+        projectId_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as TemporaryPasswordSetEvent);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(TemporaryPasswordSetEvent other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (EventId != other.EventId) return false;
+      if (UserId != other.UserId) return false;
+      if (SetBy != other.SetBy) return false;
+      if (Reason != other.Reason) return false;
+      if (DecisionId != other.DecisionId) return false;
+      if (RevokedSessions != other.RevokedSessions) return false;
+      if (CorrelationId != other.CorrelationId) return false;
+      if (!object.Equals(OccurredAt, other.OccurredAt)) return false;
+      if (TenantId != other.TenantId) return false;
+      if (ProjectId != other.ProjectId) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (EventId.Length != 0) hash ^= EventId.GetHashCode();
+      if (UserId.Length != 0) hash ^= UserId.GetHashCode();
+      if (SetBy.Length != 0) hash ^= SetBy.GetHashCode();
+      if (Reason.Length != 0) hash ^= Reason.GetHashCode();
+      if (DecisionId.Length != 0) hash ^= DecisionId.GetHashCode();
+      if (RevokedSessions != 0L) hash ^= RevokedSessions.GetHashCode();
+      if (CorrelationId.Length != 0) hash ^= CorrelationId.GetHashCode();
+      if (occurredAt_ != null) hash ^= OccurredAt.GetHashCode();
+      if (TenantId.Length != 0) hash ^= TenantId.GetHashCode();
+      if (ProjectId.Length != 0) hash ^= ProjectId.GetHashCode();
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (EventId.Length != 0) {
+        output.WriteRawTag(10);
+        output.WriteString(EventId);
+      }
+      if (UserId.Length != 0) {
+        output.WriteRawTag(18);
+        output.WriteString(UserId);
+      }
+      if (SetBy.Length != 0) {
+        output.WriteRawTag(26);
+        output.WriteString(SetBy);
+      }
+      if (Reason.Length != 0) {
+        output.WriteRawTag(34);
+        output.WriteString(Reason);
+      }
+      if (DecisionId.Length != 0) {
+        output.WriteRawTag(42);
+        output.WriteString(DecisionId);
+      }
+      if (RevokedSessions != 0L) {
+        output.WriteRawTag(48);
+        output.WriteInt64(RevokedSessions);
+      }
+      if (CorrelationId.Length != 0) {
+        output.WriteRawTag(58);
+        output.WriteString(CorrelationId);
+      }
+      if (occurredAt_ != null) {
+        output.WriteRawTag(66);
+        output.WriteMessage(OccurredAt);
+      }
+      if (TenantId.Length != 0) {
+        output.WriteRawTag(74);
+        output.WriteString(TenantId);
+      }
+      if (ProjectId.Length != 0) {
+        output.WriteRawTag(82);
+        output.WriteString(ProjectId);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (EventId.Length != 0) {
+        output.WriteRawTag(10);
+        output.WriteString(EventId);
+      }
+      if (UserId.Length != 0) {
+        output.WriteRawTag(18);
+        output.WriteString(UserId);
+      }
+      if (SetBy.Length != 0) {
+        output.WriteRawTag(26);
+        output.WriteString(SetBy);
+      }
+      if (Reason.Length != 0) {
+        output.WriteRawTag(34);
+        output.WriteString(Reason);
+      }
+      if (DecisionId.Length != 0) {
+        output.WriteRawTag(42);
+        output.WriteString(DecisionId);
+      }
+      if (RevokedSessions != 0L) {
+        output.WriteRawTag(48);
+        output.WriteInt64(RevokedSessions);
+      }
+      if (CorrelationId.Length != 0) {
+        output.WriteRawTag(58);
+        output.WriteString(CorrelationId);
+      }
+      if (occurredAt_ != null) {
+        output.WriteRawTag(66);
+        output.WriteMessage(OccurredAt);
+      }
+      if (TenantId.Length != 0) {
+        output.WriteRawTag(74);
+        output.WriteString(TenantId);
+      }
+      if (ProjectId.Length != 0) {
+        output.WriteRawTag(82);
+        output.WriteString(ProjectId);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (EventId.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(EventId);
+      }
+      if (UserId.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(UserId);
+      }
+      if (SetBy.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(SetBy);
+      }
+      if (Reason.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(Reason);
+      }
+      if (DecisionId.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(DecisionId);
+      }
+      if (RevokedSessions != 0L) {
+        size += 1 + pb::CodedOutputStream.ComputeInt64Size(RevokedSessions);
+      }
+      if (CorrelationId.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(CorrelationId);
+      }
+      if (occurredAt_ != null) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(OccurredAt);
+      }
+      if (TenantId.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(TenantId);
+      }
+      if (ProjectId.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(ProjectId);
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(TemporaryPasswordSetEvent other) {
+      if (other == null) {
+        return;
+      }
+      if (other.EventId.Length != 0) {
+        EventId = other.EventId;
+      }
+      if (other.UserId.Length != 0) {
+        UserId = other.UserId;
+      }
+      if (other.SetBy.Length != 0) {
+        SetBy = other.SetBy;
+      }
+      if (other.Reason.Length != 0) {
+        Reason = other.Reason;
+      }
+      if (other.DecisionId.Length != 0) {
+        DecisionId = other.DecisionId;
+      }
+      if (other.RevokedSessions != 0L) {
+        RevokedSessions = other.RevokedSessions;
+      }
+      if (other.CorrelationId.Length != 0) {
+        CorrelationId = other.CorrelationId;
+      }
+      if (other.occurredAt_ != null) {
+        if (occurredAt_ == null) {
+          OccurredAt = new global::Google.Protobuf.WellKnownTypes.Timestamp();
+        }
+        OccurredAt.MergeFrom(other.OccurredAt);
+      }
+      if (other.TenantId.Length != 0) {
+        TenantId = other.TenantId;
+      }
+      if (other.ProjectId.Length != 0) {
+        ProjectId = other.ProjectId;
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 10: {
+            EventId = input.ReadString();
+            break;
+          }
+          case 18: {
+            UserId = input.ReadString();
+            break;
+          }
+          case 26: {
+            SetBy = input.ReadString();
+            break;
+          }
+          case 34: {
+            Reason = input.ReadString();
+            break;
+          }
+          case 42: {
+            DecisionId = input.ReadString();
+            break;
+          }
+          case 48: {
+            RevokedSessions = input.ReadInt64();
+            break;
+          }
+          case 58: {
+            CorrelationId = input.ReadString();
+            break;
+          }
+          case 66: {
+            if (occurredAt_ == null) {
+              OccurredAt = new global::Google.Protobuf.WellKnownTypes.Timestamp();
+            }
+            input.ReadMessage(OccurredAt);
+            break;
+          }
+          case 74: {
+            TenantId = input.ReadString();
+            break;
+          }
+          case 82: {
+            ProjectId = input.ReadString();
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 10: {
+            EventId = input.ReadString();
+            break;
+          }
+          case 18: {
+            UserId = input.ReadString();
+            break;
+          }
+          case 26: {
+            SetBy = input.ReadString();
+            break;
+          }
+          case 34: {
+            Reason = input.ReadString();
+            break;
+          }
+          case 42: {
+            DecisionId = input.ReadString();
+            break;
+          }
+          case 48: {
+            RevokedSessions = input.ReadInt64();
+            break;
+          }
+          case 58: {
+            CorrelationId = input.ReadString();
+            break;
+          }
+          case 66: {
+            if (occurredAt_ == null) {
+              OccurredAt = new global::Google.Protobuf.WellKnownTypes.Timestamp();
+            }
+            input.ReadMessage(OccurredAt);
+            break;
+          }
+          case 74: {
+            TenantId = input.ReadString();
+            break;
+          }
+          case 82: {
+            ProjectId = input.ReadString();
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
+  /// <summary>
   /// Kafka topic: udb.authn.otp.sent.v1
   /// </summary>
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
@@ -2972,7 +3530,7 @@ namespace Udb.Core.Authn.Events.V1 {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Udb.Core.Authn.Events.V1.AuthnEventsReflection.Descriptor.MessageTypes[5]; }
+      get { return global::Udb.Core.Authn.Events.V1.AuthnEventsReflection.Descriptor.MessageTypes[6]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -3478,7 +4036,7 @@ namespace Udb.Core.Authn.Events.V1 {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Udb.Core.Authn.Events.V1.AuthnEventsReflection.Descriptor.MessageTypes[6]; }
+      get { return global::Udb.Core.Authn.Events.V1.AuthnEventsReflection.Descriptor.MessageTypes[7]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -3984,7 +4542,7 @@ namespace Udb.Core.Authn.Events.V1 {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Udb.Core.Authn.Events.V1.AuthnEventsReflection.Descriptor.MessageTypes[7]; }
+      get { return global::Udb.Core.Authn.Events.V1.AuthnEventsReflection.Descriptor.MessageTypes[8]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -4379,7 +4937,7 @@ namespace Udb.Core.Authn.Events.V1 {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Udb.Core.Authn.Events.V1.AuthnEventsReflection.Descriptor.MessageTypes[8]; }
+      get { return global::Udb.Core.Authn.Events.V1.AuthnEventsReflection.Descriptor.MessageTypes[9]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -4928,7 +5486,7 @@ namespace Udb.Core.Authn.Events.V1 {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Udb.Core.Authn.Events.V1.AuthnEventsReflection.Descriptor.MessageTypes[9]; }
+      get { return global::Udb.Core.Authn.Events.V1.AuthnEventsReflection.Descriptor.MessageTypes[10]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -5400,7 +5958,7 @@ namespace Udb.Core.Authn.Events.V1 {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Udb.Core.Authn.Events.V1.AuthnEventsReflection.Descriptor.MessageTypes[10]; }
+      get { return global::Udb.Core.Authn.Events.V1.AuthnEventsReflection.Descriptor.MessageTypes[11]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -5952,7 +6510,7 @@ namespace Udb.Core.Authn.Events.V1 {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Udb.Core.Authn.Events.V1.AuthnEventsReflection.Descriptor.MessageTypes[11]; }
+      get { return global::Udb.Core.Authn.Events.V1.AuthnEventsReflection.Descriptor.MessageTypes[12]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -6387,7 +6945,7 @@ namespace Udb.Core.Authn.Events.V1 {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Udb.Core.Authn.Events.V1.AuthnEventsReflection.Descriptor.MessageTypes[12]; }
+      get { return global::Udb.Core.Authn.Events.V1.AuthnEventsReflection.Descriptor.MessageTypes[13]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -6859,7 +7417,7 @@ namespace Udb.Core.Authn.Events.V1 {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Udb.Core.Authn.Events.V1.AuthnEventsReflection.Descriptor.MessageTypes[13]; }
+      get { return global::Udb.Core.Authn.Events.V1.AuthnEventsReflection.Descriptor.MessageTypes[14]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -7257,7 +7815,7 @@ namespace Udb.Core.Authn.Events.V1 {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Udb.Core.Authn.Events.V1.AuthnEventsReflection.Descriptor.MessageTypes[14]; }
+      get { return global::Udb.Core.Authn.Events.V1.AuthnEventsReflection.Descriptor.MessageTypes[15]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -7652,7 +8210,7 @@ namespace Udb.Core.Authn.Events.V1 {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Udb.Core.Authn.Events.V1.AuthnEventsReflection.Descriptor.MessageTypes[15]; }
+      get { return global::Udb.Core.Authn.Events.V1.AuthnEventsReflection.Descriptor.MessageTypes[16]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -8087,7 +8645,7 @@ namespace Udb.Core.Authn.Events.V1 {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Udb.Core.Authn.Events.V1.AuthnEventsReflection.Descriptor.MessageTypes[16]; }
+      get { return global::Udb.Core.Authn.Events.V1.AuthnEventsReflection.Descriptor.MessageTypes[17]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -8482,7 +9040,7 @@ namespace Udb.Core.Authn.Events.V1 {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Udb.Core.Authn.Events.V1.AuthnEventsReflection.Descriptor.MessageTypes[17]; }
+      get { return global::Udb.Core.Authn.Events.V1.AuthnEventsReflection.Descriptor.MessageTypes[18]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]

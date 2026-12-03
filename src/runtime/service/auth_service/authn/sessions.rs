@@ -366,6 +366,7 @@ mod tests {
             phone: String::new(),
             phone_verified_at_unix: 0,
             locale: String::new(),
+            password_change_required_at_unix: 0,
         }
     }
 
@@ -730,6 +731,7 @@ impl AuthnServiceImpl {
             .map_err(|error| session_internal_status("refresh_user_load", error))?
             .ok_or_else(refresh_user_active_status)?;
         if !user.status.is_active()
+            || user.password_change_required_at_unix > 0
             || user.tenant_id.trim() != tenant_id.trim()
             || user.project_id.trim() != project_id.trim()
         {
@@ -972,8 +974,9 @@ impl AuthnServiceImpl {
                     .load_subject_user(&rec.user_id)
                     .await?
                     .is_some_and(|user| {
-                        user.status != authn::AccountStatus::Active
-                            && user.status != authn::AccountStatus::PendingVerification
+                        (user.status != authn::AccountStatus::Active
+                            && user.status != authn::AccountStatus::PendingVerification)
+                            || user.password_change_required_at_unix > 0
                     })
                 {
                     // A person's session never outlives a suspension: end it

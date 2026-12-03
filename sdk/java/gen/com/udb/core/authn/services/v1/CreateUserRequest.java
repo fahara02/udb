@@ -39,6 +39,7 @@ private static final long serialVersionUID = 0L;
     externalSubject_ = "";
     phone_ = "";
     locale_ = "";
+    adminReason_ = "";
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -647,6 +648,92 @@ java.lang.String defaultValue) {
     }
   }
 
+  public static final int PASSWORD_CHANGE_REQUIRED_FIELD_NUMBER = 15;
+  private boolean passwordChangeRequired_ = false;
+  /**
+   * <pre>
+   * An admin hands `password` to a person as a temporary password. The account
+   * is created ACTIVE with no verification code sent, and no sign-in issues a
+   * token until the person replaces it with CompleteRequiredPasswordChange.
+   * Requires `password`, a PERSON account, a non-empty `admin_reason` and the
+   * caller's admin-set-temporary-password authority; refused together with
+   * `password_setup_required`.
+   * </pre>
+   *
+   * <code>bool password_change_required = 15 [json_name = "passwordChangeRequired"];</code>
+   * @return The passwordChangeRequired.
+   */
+  @java.lang.Override
+  public boolean getPasswordChangeRequired() {
+    return passwordChangeRequired_;
+  }
+
+  public static final int EMAIL_VERIFIED_BY_ADMIN_FIELD_NUMBER = 16;
+  private boolean emailVerifiedByAdmin_ = false;
+  /**
+   * <pre>
+   * The admin attests the account's email without a code: `email_verified_at`
+   * is set and the attestation is audited with `admin_reason`. Requires
+   * `email` and the same authority as `password_change_required`.
+   * </pre>
+   *
+   * <code>bool email_verified_by_admin = 16 [json_name = "emailVerifiedByAdmin"];</code>
+   * @return The emailVerifiedByAdmin.
+   */
+  @java.lang.Override
+  public boolean getEmailVerifiedByAdmin() {
+    return emailVerifiedByAdmin_;
+  }
+
+  public static final int ADMIN_REASON_FIELD_NUMBER = 17;
+  @SuppressWarnings("serial")
+  private volatile java.lang.Object adminReason_ = "";
+  /**
+   * <pre>
+   * Why the admin set `password_change_required` or `email_verified_by_admin`;
+   * recorded in the audit event. Required when either is set.
+   * </pre>
+   *
+   * <code>string admin_reason = 17 [json_name = "adminReason"];</code>
+   * @return The adminReason.
+   */
+  @java.lang.Override
+  public java.lang.String getAdminReason() {
+    java.lang.Object ref = adminReason_;
+    if (ref instanceof java.lang.String) {
+      return (java.lang.String) ref;
+    } else {
+      com.google.protobuf.ByteString bs =
+          (com.google.protobuf.ByteString) ref;
+      java.lang.String s = bs.toStringUtf8();
+      adminReason_ = s;
+      return s;
+    }
+  }
+  /**
+   * <pre>
+   * Why the admin set `password_change_required` or `email_verified_by_admin`;
+   * recorded in the audit event. Required when either is set.
+   * </pre>
+   *
+   * <code>string admin_reason = 17 [json_name = "adminReason"];</code>
+   * @return The bytes for adminReason.
+   */
+  @java.lang.Override
+  public com.google.protobuf.ByteString
+      getAdminReasonBytes() {
+    java.lang.Object ref = adminReason_;
+    if (ref instanceof java.lang.String) {
+      com.google.protobuf.ByteString b =
+          com.google.protobuf.ByteString.copyFromUtf8(
+              (java.lang.String) ref);
+      adminReason_ = b;
+      return b;
+    } else {
+      return (com.google.protobuf.ByteString) ref;
+    }
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -705,6 +792,15 @@ java.lang.String defaultValue) {
     }
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(locale_)) {
       com.google.protobuf.GeneratedMessage.writeString(output, 14, locale_);
+    }
+    if (passwordChangeRequired_ != false) {
+      output.writeBool(15, passwordChangeRequired_);
+    }
+    if (emailVerifiedByAdmin_ != false) {
+      output.writeBool(16, emailVerifiedByAdmin_);
+    }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(adminReason_)) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 17, adminReason_);
     }
     getUnknownFields().writeTo(output);
   }
@@ -767,6 +863,17 @@ java.lang.String defaultValue) {
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(locale_)) {
       size += com.google.protobuf.GeneratedMessage.computeStringSize(14, locale_);
     }
+    if (passwordChangeRequired_ != false) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeBoolSize(15, passwordChangeRequired_);
+    }
+    if (emailVerifiedByAdmin_ != false) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeBoolSize(16, emailVerifiedByAdmin_);
+    }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(adminReason_)) {
+      size += com.google.protobuf.GeneratedMessage.computeStringSize(17, adminReason_);
+    }
     size += getUnknownFields().getSerializedSize();
     memoizedSize = size;
     return size;
@@ -812,6 +919,12 @@ java.lang.String defaultValue) {
         .equals(other.getPhone())) return false;
     if (!getLocale()
         .equals(other.getLocale())) return false;
+    if (getPasswordChangeRequired()
+        != other.getPasswordChangeRequired()) return false;
+    if (getEmailVerifiedByAdmin()
+        != other.getEmailVerifiedByAdmin()) return false;
+    if (!getAdminReason()
+        .equals(other.getAdminReason())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -856,6 +969,14 @@ java.lang.String defaultValue) {
     hash = (53 * hash) + getPhone().hashCode();
     hash = (37 * hash) + LOCALE_FIELD_NUMBER;
     hash = (53 * hash) + getLocale().hashCode();
+    hash = (37 * hash) + PASSWORD_CHANGE_REQUIRED_FIELD_NUMBER;
+    hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
+        getPasswordChangeRequired());
+    hash = (37 * hash) + EMAIL_VERIFIED_BY_ADMIN_FIELD_NUMBER;
+    hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
+        getEmailVerifiedByAdmin());
+    hash = (37 * hash) + ADMIN_REASON_FIELD_NUMBER;
+    hash = (53 * hash) + getAdminReason().hashCode();
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -1033,6 +1154,9 @@ java.lang.String defaultValue) {
       passwordSetupRequired_ = false;
       phone_ = "";
       locale_ = "";
+      passwordChangeRequired_ = false;
+      emailVerifiedByAdmin_ = false;
+      adminReason_ = "";
       return this;
     }
 
@@ -1113,6 +1237,15 @@ java.lang.String defaultValue) {
       if (((from_bitField0_ & 0x00002000) != 0)) {
         result.locale_ = locale_;
       }
+      if (((from_bitField0_ & 0x00004000) != 0)) {
+        result.passwordChangeRequired_ = passwordChangeRequired_;
+      }
+      if (((from_bitField0_ & 0x00008000) != 0)) {
+        result.emailVerifiedByAdmin_ = emailVerifiedByAdmin_;
+      }
+      if (((from_bitField0_ & 0x00010000) != 0)) {
+        result.adminReason_ = adminReason_;
+      }
       result.bitField0_ |= to_bitField0_;
     }
 
@@ -1188,6 +1321,17 @@ java.lang.String defaultValue) {
       if (!other.getLocale().isEmpty()) {
         locale_ = other.locale_;
         bitField0_ |= 0x00002000;
+        onChanged();
+      }
+      if (other.getPasswordChangeRequired() != false) {
+        setPasswordChangeRequired(other.getPasswordChangeRequired());
+      }
+      if (other.getEmailVerifiedByAdmin() != false) {
+        setEmailVerifiedByAdmin(other.getEmailVerifiedByAdmin());
+      }
+      if (!other.getAdminReason().isEmpty()) {
+        adminReason_ = other.adminReason_;
+        bitField0_ |= 0x00010000;
         onChanged();
       }
       this.mergeUnknownFields(other.getUnknownFields());
@@ -1292,6 +1436,21 @@ java.lang.String defaultValue) {
               bitField0_ |= 0x00002000;
               break;
             } // case 114
+            case 120: {
+              passwordChangeRequired_ = input.readBool();
+              bitField0_ |= 0x00004000;
+              break;
+            } // case 120
+            case 128: {
+              emailVerifiedByAdmin_ = input.readBool();
+              bitField0_ |= 0x00008000;
+              break;
+            } // case 128
+            case 138: {
+              adminReason_ = input.readStringRequireUtf8();
+              bitField0_ |= 0x00010000;
+              break;
+            } // case 138
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -2500,6 +2659,212 @@ java.lang.String defaultValue) {
       checkByteStringIsUtf8(value);
       locale_ = value;
       bitField0_ |= 0x00002000;
+      onChanged();
+      return this;
+    }
+
+    private boolean passwordChangeRequired_ ;
+    /**
+     * <pre>
+     * An admin hands `password` to a person as a temporary password. The account
+     * is created ACTIVE with no verification code sent, and no sign-in issues a
+     * token until the person replaces it with CompleteRequiredPasswordChange.
+     * Requires `password`, a PERSON account, a non-empty `admin_reason` and the
+     * caller's admin-set-temporary-password authority; refused together with
+     * `password_setup_required`.
+     * </pre>
+     *
+     * <code>bool password_change_required = 15 [json_name = "passwordChangeRequired"];</code>
+     * @return The passwordChangeRequired.
+     */
+    @java.lang.Override
+    public boolean getPasswordChangeRequired() {
+      return passwordChangeRequired_;
+    }
+    /**
+     * <pre>
+     * An admin hands `password` to a person as a temporary password. The account
+     * is created ACTIVE with no verification code sent, and no sign-in issues a
+     * token until the person replaces it with CompleteRequiredPasswordChange.
+     * Requires `password`, a PERSON account, a non-empty `admin_reason` and the
+     * caller's admin-set-temporary-password authority; refused together with
+     * `password_setup_required`.
+     * </pre>
+     *
+     * <code>bool password_change_required = 15 [json_name = "passwordChangeRequired"];</code>
+     * @param value The passwordChangeRequired to set.
+     * @return This builder for chaining.
+     */
+    public Builder setPasswordChangeRequired(boolean value) {
+
+      passwordChangeRequired_ = value;
+      bitField0_ |= 0x00004000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * An admin hands `password` to a person as a temporary password. The account
+     * is created ACTIVE with no verification code sent, and no sign-in issues a
+     * token until the person replaces it with CompleteRequiredPasswordChange.
+     * Requires `password`, a PERSON account, a non-empty `admin_reason` and the
+     * caller's admin-set-temporary-password authority; refused together with
+     * `password_setup_required`.
+     * </pre>
+     *
+     * <code>bool password_change_required = 15 [json_name = "passwordChangeRequired"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearPasswordChangeRequired() {
+      bitField0_ = (bitField0_ & ~0x00004000);
+      passwordChangeRequired_ = false;
+      onChanged();
+      return this;
+    }
+
+    private boolean emailVerifiedByAdmin_ ;
+    /**
+     * <pre>
+     * The admin attests the account's email without a code: `email_verified_at`
+     * is set and the attestation is audited with `admin_reason`. Requires
+     * `email` and the same authority as `password_change_required`.
+     * </pre>
+     *
+     * <code>bool email_verified_by_admin = 16 [json_name = "emailVerifiedByAdmin"];</code>
+     * @return The emailVerifiedByAdmin.
+     */
+    @java.lang.Override
+    public boolean getEmailVerifiedByAdmin() {
+      return emailVerifiedByAdmin_;
+    }
+    /**
+     * <pre>
+     * The admin attests the account's email without a code: `email_verified_at`
+     * is set and the attestation is audited with `admin_reason`. Requires
+     * `email` and the same authority as `password_change_required`.
+     * </pre>
+     *
+     * <code>bool email_verified_by_admin = 16 [json_name = "emailVerifiedByAdmin"];</code>
+     * @param value The emailVerifiedByAdmin to set.
+     * @return This builder for chaining.
+     */
+    public Builder setEmailVerifiedByAdmin(boolean value) {
+
+      emailVerifiedByAdmin_ = value;
+      bitField0_ |= 0x00008000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * The admin attests the account's email without a code: `email_verified_at`
+     * is set and the attestation is audited with `admin_reason`. Requires
+     * `email` and the same authority as `password_change_required`.
+     * </pre>
+     *
+     * <code>bool email_verified_by_admin = 16 [json_name = "emailVerifiedByAdmin"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearEmailVerifiedByAdmin() {
+      bitField0_ = (bitField0_ & ~0x00008000);
+      emailVerifiedByAdmin_ = false;
+      onChanged();
+      return this;
+    }
+
+    private java.lang.Object adminReason_ = "";
+    /**
+     * <pre>
+     * Why the admin set `password_change_required` or `email_verified_by_admin`;
+     * recorded in the audit event. Required when either is set.
+     * </pre>
+     *
+     * <code>string admin_reason = 17 [json_name = "adminReason"];</code>
+     * @return The adminReason.
+     */
+    public java.lang.String getAdminReason() {
+      java.lang.Object ref = adminReason_;
+      if (!(ref instanceof java.lang.String)) {
+        com.google.protobuf.ByteString bs =
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        adminReason_ = s;
+        return s;
+      } else {
+        return (java.lang.String) ref;
+      }
+    }
+    /**
+     * <pre>
+     * Why the admin set `password_change_required` or `email_verified_by_admin`;
+     * recorded in the audit event. Required when either is set.
+     * </pre>
+     *
+     * <code>string admin_reason = 17 [json_name = "adminReason"];</code>
+     * @return The bytes for adminReason.
+     */
+    public com.google.protobuf.ByteString
+        getAdminReasonBytes() {
+      java.lang.Object ref = adminReason_;
+      if (ref instanceof String) {
+        com.google.protobuf.ByteString b =
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        adminReason_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+    /**
+     * <pre>
+     * Why the admin set `password_change_required` or `email_verified_by_admin`;
+     * recorded in the audit event. Required when either is set.
+     * </pre>
+     *
+     * <code>string admin_reason = 17 [json_name = "adminReason"];</code>
+     * @param value The adminReason to set.
+     * @return This builder for chaining.
+     */
+    public Builder setAdminReason(
+        java.lang.String value) {
+      if (value == null) { throw new NullPointerException(); }
+      adminReason_ = value;
+      bitField0_ |= 0x00010000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Why the admin set `password_change_required` or `email_verified_by_admin`;
+     * recorded in the audit event. Required when either is set.
+     * </pre>
+     *
+     * <code>string admin_reason = 17 [json_name = "adminReason"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearAdminReason() {
+      adminReason_ = getDefaultInstance().getAdminReason();
+      bitField0_ = (bitField0_ & ~0x00010000);
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Why the admin set `password_change_required` or `email_verified_by_admin`;
+     * recorded in the audit event. Required when either is set.
+     * </pre>
+     *
+     * <code>string admin_reason = 17 [json_name = "adminReason"];</code>
+     * @param value The bytes for adminReason to set.
+     * @return This builder for chaining.
+     */
+    public Builder setAdminReasonBytes(
+        com.google.protobuf.ByteString value) {
+      if (value == null) { throw new NullPointerException(); }
+      checkByteStringIsUtf8(value);
+      adminReason_ = value;
+      bitField0_ |= 0x00010000;
       onChanged();
       return this;
     }

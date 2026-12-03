@@ -387,7 +387,7 @@ public final class AuthnServiceProto {
       "ct_id\030\n \001(\tR\tprojectId\022\030\n\007message\030\013 \001(\tR" +
       "\007message\0222\n\005error\030\014 \001(\0132\034.udb.core.commo" +
       "n.v1.ApiErrorR\005error:\034\232\262\031\030\010\001\032\003udb(\260\352\0010\003@" +
-      "\001J\005authnP\0012\363\220\003\n\014AuthnService\022\305\004\n\nCreateU" +
+      "\001J\005authnP\0012\311\235\003\n\014AuthnService\022\305\004\n\nCreateU" +
       "ser\022-.udb.core.authn.services.v1.CreateU" +
       "serRequest\032..udb.core.authn.services.v1." +
       "CreateUserResponse\"\327\003\312\363\0305\010\002\032\025udb:authn:c" +
@@ -498,1186 +498,1226 @@ public final class AuthnServiceProto {
       "_least_once2\006stable\362\363\030?\n\005authn\032\010postgres" +
       "2\033UDB_NATIVE_SERVICES_ENABLED2\017UDB_GRPC_" +
       "TARGET\370\363\030\003\202\323\344\223\0021\",/v1/auth/service-accou" +
-      "nts/{user_id}/password:\001*\022\253\004\n\007SendOTP\022*." +
-      "udb.core.authn.services.v1.SendOTPReques" +
-      "t\032+.udb.core.authn.services.v1.SendOTPRe" +
-      "sponse\"\306\003\312\363\030/\010\002\032\022udb:authn:send-otp \001J\003\001" +
-      "\002\004j\rauthn.SendOTP\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030*\010\001\022\010se" +
-      "nd_otp\032\003udb(\260\352\0010\003@\001J\004authP\001Z\007sendOtp\342\363\030\245" +
-      "\001\n\004auth\022\017udb/native/auth\032\033UDB_NATIVE_SER" +
-      "VICES_ENABLED\032\017UDB_GRPC_TARGET\"$udb.nati" +
-      "ve.auth.send_otp.boilerplate*\010send_otp2\010" +
-      "udb_auth:\005authnJ\013UDB_API_KEYZ\020udb native" +
-      " smoke\352\363\030I\n\rauthn.SendOTP\022\014authn.events\032" +
-      "\ttenant_id\"\010standard*\rat_least_once2\006sta" +
-      "ble\362\363\030?\n\005authn\032\010postgres2\033UDB_NATIVE_SER" +
-      "VICES_ENABLED2\017UDB_GRPC_TARGET\370\363\030\002\202\323\344\223\002\027" +
-      "\"\022/v1/auth/otps:send:\001*\022\301\004\n\tVerifyOTP\022,." +
-      "udb.core.authn.services.v1.VerifyOTPRequ" +
-      "est\032-.udb.core.authn.services.v1.VerifyO" +
-      "TPResponse\"\326\003\312\363\0303\010\002\032\024udb:authn:verify-ot" +
-      "p \001J\003\001\002\004j\017authn.VerifyOTP\220\001\001\322\363\030\006\010\001\020\001 \001\332\363" +
-      "\030.\010\001\022\nverify_otp\032\003udb(\260\352\0010\003@\001J\004authP\001Z\tv" +
-      "erifyOtp\342\363\030\251\001\n\004auth\022\017udb/native/auth\032\033UD" +
-      "B_NATIVE_SERVICES_ENABLED\032\017UDB_GRPC_TARG" +
-      "ET\"&udb.native.auth.verify_otp.boilerpla" +
-      "te*\nverify_otp2\010udb_auth:\005authnJ\013UDB_API" +
-      "_KEYZ\020udb native smoke\352\363\030K\n\017authn.Verify" +
-      "OTP\022\014authn.events\032\ttenant_id\"\010standard*\r" +
-      "at_least_once2\006stable\362\363\030?\n\005authn\032\010postgr" +
-      "es2\033UDB_NATIVE_SERVICES_ENABLED2\017UDB_GRP" +
-      "C_TARGET\370\363\030\001\202\323\344\223\002\031\"\024/v1/auth/otps:verify" +
-      ":\001*\022\301\004\n\tResendOTP\022,.udb.core.authn.servi" +
-      "ces.v1.ResendOTPRequest\032-.udb.core.authn" +
-      ".services.v1.ResendOTPResponse\"\326\003\312\363\0303\010\002\032" +
-      "\024udb:authn:resend-otp \001J\003\001\002\004j\017authn.Rese" +
-      "ndOTP\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030.\010\001\022\nresend_otp\032\003ud" +
-      "b(\260\352\0010\003@\001J\004authP\001Z\tresendOtp\342\363\030\251\001\n\004auth\022" +
-      "\017udb/native/auth\032\033UDB_NATIVE_SERVICES_EN" +
-      "ABLED\032\017UDB_GRPC_TARGET\"&udb.native.auth." +
-      "resend_otp.boilerplate*\nresend_otp2\010udb_" +
-      "auth:\005authnJ\013UDB_API_KEYZ\020udb native smo" +
-      "ke\352\363\030K\n\017authn.ResendOTP\022\014authn.events\032\tt" +
-      "enant_id\"\010standard*\rat_least_once2\006stabl" +
-      "e\362\363\030?\n\005authn\032\010postgres2\033UDB_NATIVE_SERVI" +
-      "CES_ENABLED2\017UDB_GRPC_TARGET\370\363\030\002\202\323\344\223\002\031\"\024" +
-      "/v1/auth/otps:resend:\001*\022\360\004\n\014Authenticate" +
-      "\022(.udb.core.authn.services.v1.AuthnReque" +
-      "st\032).udb.core.authn.services.v1.AuthnRes" +
-      "ponse\"\212\004\312\363\030N\010\001R\031authn.authenticate.publi" +
-      "cZ\030authn.authenticate.abuseb\022authn.authe" +
-      "nticate\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\0303\010\001\022\014authenticate" +
-      "\032\003udb(\260\352\0010\003@\001J\004authP\001Z\014authenticate\342\363\030\255\001" +
-      "\n\004auth\022\017udb/native/auth\032\033UDB_NATIVE_SERV" +
-      "ICES_ENABLED\032\017UDB_GRPC_TARGET\"(udb.nativ" +
-      "e.auth.authenticate.boilerplate*\014authent" +
-      "icate2\010udb_auth:\005authnJ\013UDB_API_KEYZ\020udb" +
-      " native smoke\352\363\030N\n\022authn.Authenticate\022\014a" +
-      "uthn.events\032\ttenant_id\"\010standard*\rat_lea" +
-      "st_once2\006stable\362\363\030?\n\005authn\032\010postgres2\033UD" +
-      "B_NATIVE_SERVICES_ENABLED2\017UDB_GRPC_TARG" +
-      "ET\370\363\030\001\202\323\344\223\002&\"!/v1/auth/credentials:authe" +
-      "nticate:\001*\022\267\004\n\005Login\022(.udb.core.authn.se" +
-      "rvices.v1.LoginRequest\032).udb.core.authn." +
-      "services.v1.LoginResponse\"\330\003\312\363\030F\010\001R\022auth" +
-      "n.login.publicZ\021authn.login.abuseb\013authn" +
-      ".loginj\013authn.Login\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030%\010\001\022\005" +
-      "login\032\003udb(\260\352\0010\003@\001J\004authP\001Z\005login\342\363\030\237\001\n\004" +
-      "auth\022\017udb/native/auth\032\033UDB_NATIVE_SERVIC" +
-      "ES_ENABLED\032\017UDB_GRPC_TARGET\"!udb.native." +
-      "auth.login.boilerplate*\005login2\010udb_auth:" +
-      "\005authnJ\013UDB_API_KEYZ\020udb native smoke\352\363\030" +
-      "G\n\013authn.Login\022\014authn.events\032\ttenant_id\"" +
-      "\010standard*\rat_least_once2\006stable\362\363\030?\n\005au" +
-      "thn\032\010postgres2\033UDB_NATIVE_SERVICES_ENABL" +
-      "ED2\017UDB_GRPC_TARGET\370\363\030\002\202\323\344\223\002\037\"\032/v1/auth/" +
-      "password-sessions:\001*\022\216\005\n\014RefreshToken\022/." +
-      "udb.core.authn.services.v1.RefreshTokenR" +
-      "equest\0320.udb.core.authn.services.v1.Refr" +
-      "eshTokenResponse\"\232\004\312\363\030e\010\001R\032authn.refresh" +
-      "_token.publicZ\031authn.refresh_token.abuse" +
-      "b\023authn.refresh_tokenj\022authn.RefreshToke" +
-      "n\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\0304\010\001\022\rrefresh_token\032\003udb" +
-      "(\260\352\0010\003@\001J\004authP\001Z\014refreshToken\342\363\030\257\001\n\004aut" +
-      "h\022\017udb/native/auth\032\033UDB_NATIVE_SERVICES_" +
-      "ENABLED\032\017UDB_GRPC_TARGET\")udb.native.aut" +
-      "h.refresh_token.boilerplate*\rrefresh_tok" +
-      "en2\010udb_auth:\005authnJ\013UDB_API_KEYZ\020udb na" +
-      "tive smoke\352\363\030N\n\022authn.RefreshToken\022\014auth" +
-      "n.events\032\ttenant_id\"\010standard*\rat_least_" +
-      "once2\006stable\362\363\030?\n\005authn\032\010postgres2\033UDB_N" +
-      "ATIVE_SERVICES_ENABLED2\017UDB_GRPC_TARGET\370" +
-      "\363\030\002\202\323\344\223\002\034\"\027/v1/auth/tokens:refresh:\001*\022\242\004" +
-      "\n\006Logout\022).udb.core.authn.services.v1.Lo" +
-      "goutRequest\032*.udb.core.authn.services.v1" +
-      ".LogoutResponse\"\300\003\312\363\030+\010\002\032\020udb:authn:logo" +
-      "ut \001J\002\001\002j\014authn.Logout\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030\'\010" +
-      "\001\022\006logout\032\003udb(\260\352\0010\003@\001J\004authP\001Z\006logout\342\363" +
-      "\030\241\001\n\004auth\022\017udb/native/auth\032\033UDB_NATIVE_S" +
-      "ERVICES_ENABLED\032\017UDB_GRPC_TARGET\"\"udb.na",
-      "tive.auth.logout.boilerplate*\006logout2\010ud" +
-      "b_auth:\005authnJ\013UDB_API_KEYZ\020udb native s" +
-      "moke\352\363\030H\n\014authn.Logout\022\014authn.events\032\tte" +
-      "nant_id\"\010standard*\rat_least_once2\006stable" +
-      "\362\363\030?\n\005authn\032\010postgres2\033UDB_NATIVE_SERVIC" +
-      "ES_ENABLED2\017UDB_GRPC_TARGET\370\363\030\002\202\323\344\223\002\035\"\030/" +
-      "v1/auth/sessions:logout:\001*\022\367\004\n\016ChangePas" +
-      "sword\0221.udb.core.authn.services.v1.Chang" +
-      "ePasswordRequest\0322.udb.core.authn.servic" +
-      "es.v1.ChangePasswordResponse\"\375\003\312\363\030<\010\002\032\031u" +
-      "db:authn:change-password \001J\002\001\002j\024authn.Ch" +
-      "angePassword\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\0308\010\001\022\017change_" +
-      "password\032\003udb(\260\352\0010\003@\001J\004authP\001Z\016changePas" +
-      "sword\342\363\030\263\001\n\004auth\022\017udb/native/auth\032\033UDB_N" +
+      "nts/{user_id}/password:\001*\022\203\006\n\031AdminSetTe" +
+      "mporaryPassword\022<.udb.core.authn.service" +
+      "s.v1.AdminSetTemporaryPasswordRequest\032=." +
+      "udb.core.authn.services.v1.AdminSetTempo" +
+      "raryPasswordResponse\"\350\004\312\363\030T\010\002\032&udb:authn" +
+      ":admin-set-temporary-password \001J\002\001\002j\037aut" +
+      "hn.AdminSetTemporaryPassword\220\001\001\322\363\030\006\010\001\020\001 " +
+      "\001\332\363\030P\010\001\022\034admin_set_temporary_password\032\003u" +
+      "db(\260\352\0010\001@\001J\004authP\001Z\031adminSetTemporaryPas" +
+      "sword\342\363\030\315\001\n\004auth\022\017udb/native/auth\032\033UDB_N" +
       "ATIVE_SERVICES_ENABLED\032\017UDB_GRPC_TARGET\"" +
-      "+udb.native.auth.change_password.boilerp" +
-      "late*\017change_password2\010udb_auth:\005authnJ\013" +
-      "UDB_API_KEYZ\020udb native smoke\352\363\030P\n\024authn" +
-      ".ChangePassword\022\014authn.events\032\ttenant_id" +
-      "\"\010standard*\rat_least_once2\006stable\362\363\030?\n\005a" +
-      "uthn\032\010postgres2\033UDB_NATIVE_SERVICES_ENAB" +
-      "LED2\017UDB_GRPC_TARGET\370\363\030\002\202\323\344\223\002\036\"\031/v1/auth" +
-      "/passwords:change:\001*\022\356\004\n\rValidateToken\0220" +
-      ".udb.core.authn.services.v1.ValidateToke" +
-      "nRequest\0321.udb.core.authn.services.v1.Va" +
-      "lidateTokenResponse\"\367\003\312\363\030<\010\002\032\030udb:authn:" +
-      "validate-token \001J\004\001\002\005\004j\023authn.ValidateTo" +
-      "ken\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\0306\010\001\022\016validate_token\032\003" +
-      "udb(\260\352\0010\003@\001J\004authP\001Z\rvalidateToken\342\363\030\261\001\n" +
-      "\004auth\022\017udb/native/auth\032\033UDB_NATIVE_SERVI" +
-      "CES_ENABLED\032\017UDB_GRPC_TARGET\"*udb.native" +
-      ".auth.validate_token.boilerplate*\016valida" +
-      "te_token2\010udb_auth:\005authnJ\013UDB_API_KEYZ\020" +
-      "udb native smoke\352\363\030O\n\023authn.ValidateToke" +
-      "n\022\014authn.events\032\ttenant_id\"\010standard*\rat" +
-      "_least_once2\006stable\362\363\030?\n\005authn\032\010postgres" +
-      "2\033UDB_NATIVE_SERVICES_ENABLED2\017UDB_GRPC_" +
-      "TARGET\370\363\030\001\202\323\344\223\002\035\"\030/v1/auth/tokens:valida" +
-      "te:\001*\022\346\004\n\rCreateSession\0220.udb.core.authn" +
-      ".services.v1.CreateSessionRequest\0321.udb." +
-      "core.authn.services.v1.CreateSessionResp" +
-      "onse\"\357\003\312\363\030;\010\002\032\030udb:authn:create-session " +
-      "\001J\003\001\002\004j\023authn.CreateSession\220\001\001\322\363\030\006\010\001\020\001 \001" +
-      "\332\363\0306\010\001\022\016create_session\032\003udb(\260\352\0010\003@\001J\004aut" +
-      "hP\001Z\rcreateSession\342\363\030\261\001\n\004auth\022\017udb/nativ" +
-      "e/auth\032\033UDB_NATIVE_SERVICES_ENABLED\032\017UDB" +
-      "_GRPC_TARGET\"*udb.native.auth.create_ses" +
-      "sion.boilerplate*\016create_session2\010udb_au" +
-      "th:\005authnJ\013UDB_API_KEYZ\020udb native smoke" +
-      "\352\363\030O\n\023authn.CreateSession\022\014authn.events\032" +
-      "\ttenant_id\"\010standard*\rat_least_once2\006sta" +
-      "ble\362\363\030?\n\005authn\032\010postgres2\033UDB_NATIVE_SER" +
-      "VICES_ENABLED2\017UDB_GRPC_TARGET\370\363\030\002\202\323\344\223\002\026" +
-      "\"\021/v1/auth/sessions:\001*\022\205\005\n\016RefreshSessio" +
-      "n\0221.udb.core.authn.services.v1.RefreshSe" +
-      "ssionRequest\0322.udb.core.authn.services.v" +
-      "1.RefreshSessionResponse\"\213\004\312\363\030=\010\002\032\031udb:a" +
-      "uthn:refresh-session \001J\003\001\002\004j\024authn.Refre" +
-      "shSession\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\0308\010\001\022\017refresh_se" +
-      "ssion\032\003udb(\260\352\0010\003@\001J\004authP\001Z\016refreshSessi" +
-      "on\342\363\030\263\001\n\004auth\022\017udb/native/auth\032\033UDB_NATI" +
-      "VE_SERVICES_ENABLED\032\017UDB_GRPC_TARGET\"+ud" +
-      "b.native.auth.refresh_session.boilerplat" +
-      "e*\017refresh_session2\010udb_auth:\005authnJ\013UDB" +
-      "_API_KEYZ\020udb native smoke\352\363\030P\n\024authn.Re" +
-      "freshSession\022\014authn.events\032\ttenant_id\"\010s" +
+      "8udb.native.auth.admin_set_temporary_pas" +
+      "sword.boilerplate*\034admin_set_temporary_p" +
+      "assword2\010udb_auth:\005authnJ\013UDB_API_KEYZ\020u" +
+      "db native smoke\352\363\030[\n\037authn.AdminSetTempo" +
+      "raryPassword\022\014authn.events\032\ttenant_id\"\010s" +
       "tandard*\rat_least_once2\006stable\362\363\030?\n\005auth" +
       "n\032\010postgres2\033UDB_NATIVE_SERVICES_ENABLED" +
-      "2\017UDB_GRPC_TARGET\370\363\030\002\202\323\344\223\002+\"&/v1/auth/se" +
-      "ssions/{session_id}:refresh:\001*\022\322\004\n\nGetSe" +
-      "ssion\022-.udb.core.authn.services.v1.GetSe" +
-      "ssionRequest\032..udb.core.authn.services.v" +
-      "1.GetSessionResponse\"\344\003\312\363\0305\010\002\032\025udb:authn" +
-      ":get-session \001J\003\001\002\004j\020authn.GetSession\220\001\001" +
-      "\322\363\030\006\010\001\020\001 \001\332\363\0300\010\001\022\013get_session\032\003udb(\260\352\0010\003" +
-      "@\001J\004authP\001Z\ngetSession\342\363\030\253\001\n\004auth\022\017udb/n" +
-      "ative/auth\032\033UDB_NATIVE_SERVICES_ENABLED\032" +
-      "\017UDB_GRPC_TARGET\"\'udb.native.auth.get_se" +
-      "ssion.boilerplate*\013get_session2\010udb_auth" +
-      ":\005authnJ\013UDB_API_KEYZ\020udb native smoke\352\363" +
-      "\030L\n\020authn.GetSession\022\014authn.events\032\ttena" +
-      "nt_id\"\010standard*\rat_least_once2\006stable\362\363" +
-      "\030?\n\005authn\032\010postgres2\033UDB_NATIVE_SERVICES" +
-      "_ENABLED2\017UDB_GRPC_TARGET\370\363\030\001\202\323\344\223\002 \022\036/v1" +
-      "/auth/sessions/{session_id}\022\351\004\n\014ListSess" +
-      "ions\022/.udb.core.authn.services.v1.ListSe" +
-      "ssionsRequest\0320.udb.core.authn.services." +
-      "v1.ListSessionsResponse\"\365\003\312\363\0309\010\002\032\027udb:au" +
-      "thn:list-sessions \001J\003\001\002\004j\022authn.ListSess" +
-      "ions\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\0304\010\001\022\rlist_sessions\032\003" +
-      "udb(\260\352\0010\003@\001J\004authP\001Z\014listSessions\342\363\030\257\001\n\004" +
-      "auth\022\017udb/native/auth\032\033UDB_NATIVE_SERVIC" +
-      "ES_ENABLED\032\017UDB_GRPC_TARGET\")udb.native." +
-      "auth.list_sessions.boilerplate*\rlist_ses" +
-      "sions2\010udb_auth:\005authnJ\013UDB_API_KEYZ\020udb" +
-      " native smoke\352\363\030N\n\022authn.ListSessions\022\014a" +
-      "uthn.events\032\ttenant_id\"\010standard*\rat_lea" +
-      "st_once2\006stable\362\363\030?\n\005authn\032\010postgres2\033UD" +
-      "B_NATIVE_SERVICES_ENABLED2\017UDB_GRPC_TARG" +
-      "ET\370\363\030\001\202\323\344\223\002#\022!/v1/auth/users/{user_id}/s" +
-      "essions\022\360\004\n\rRevokeSession\0220.udb.core.aut" +
-      "hn.services.v1.RevokeSessionRequest\0321.ud" +
-      "b.core.authn.services.v1.RevokeSessionRe" +
-      "sponse\"\371\003\312\363\030;\010\002\032\030udb:authn:revoke-sessio" +
-      "n \001J\003\001\002\004j\023authn.RevokeSession\220\001\001\322\363\030\006\010\001\020\001" +
-      " \001\332\363\0306\010\001\022\016revoke_session\032\003udb(\260\352\0010\003@\001J\004a" +
-      "uthP\001Z\rrevokeSession\342\363\030\261\001\n\004auth\022\017udb/nat" +
-      "ive/auth\032\033UDB_NATIVE_SERVICES_ENABLED\032\017U" +
-      "DB_GRPC_TARGET\"*udb.native.auth.revoke_s" +
-      "ession.boilerplate*\016revoke_session2\010udb_" +
-      "auth:\005authnJ\013UDB_API_KEYZ\020udb native smo" +
-      "ke\352\363\030O\n\023authn.RevokeSession\022\014authn.event" +
-      "s\032\ttenant_id\"\010standard*\rat_least_once2\006s" +
-      "table\362\363\030?\n\005authn\032\010postgres2\033UDB_NATIVE_S" +
-      "ERVICES_ENABLED2\017UDB_GRPC_TARGET\370\363\030\002\202\323\344\223" +
-      "\002 *\036/v1/auth/sessions/{session_id}\022\347\004\n\014V" +
-      "alidateCSRF\022/.udb.core.authn.services.v1" +
-      ".ValidateCSRFRequest\0320.udb.core.authn.se" +
-      "rvices.v1.ValidateCSRFResponse\"\363\003\312\363\0308\010\002\032" +
-      "\027udb:authn:validate-csrf \001J\002\001\002j\022authn.Va" +
-      "lidateCSRF\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\0304\010\001\022\rvalidate_" +
-      "csrf\032\003udb(\260\352\0010\003@\001J\004authP\001Z\014validateCsrf\342" +
-      "\363\030\257\001\n\004auth\022\017udb/native/auth\032\033UDB_NATIVE_" +
-      "SERVICES_ENABLED\032\017UDB_GRPC_TARGET\")udb.n" +
-      "ative.auth.validate_csrf.boilerplate*\rva" +
-      "lidate_csrf2\010udb_auth:\005authnJ\013UDB_API_KE" +
-      "YZ\020udb native smoke\352\363\030N\n\022authn.ValidateC" +
-      "SRF\022\014authn.events\032\ttenant_id\"\010standard*\r" +
-      "at_least_once2\006stable\362\363\030?\n\005authn\032\010postgr" +
-      "es2\033UDB_NATIVE_SERVICES_ENABLED2\017UDB_GRP" +
-      "C_TARGET\370\363\030\001\202\323\344\223\002\"\"\035/v1/auth/csrf-tokens" +
-      ":validate:\001*\022\320\004\n\tEnrollMFA\022,.udb.core.au" +
-      "thn.services.v1.EnrollMFARequest\032-.udb.c" +
-      "ore.authn.services.v1.EnrollMFAResponse\"" +
-      "\345\003\312\363\0303\010\002\032\024udb:authn:enroll-mfa \001J\003\001\002\004j\017a" +
-      "uthn.EnrollMFA\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030.\010\001\022\nenrol" +
-      "l_mfa\032\003udb(\260\352\0010\003@\001J\004authP\001Z\tenrollMfa\342\363\030" +
-      "\251\001\n\004auth\022\017udb/native/auth\032\033UDB_NATIVE_SE" +
-      "RVICES_ENABLED\032\017UDB_GRPC_TARGET\"&udb.nat" +
-      "ive.auth.enroll_mfa.boilerplate*\nenroll_" +
-      "mfa2\010udb_auth:\005authnJ\013UDB_API_KEYZ\020udb n" +
-      "ative smoke\352\363\030K\n\017authn.EnrollMFA\022\014authn." +
-      "events\032\ttenant_id\"\010standard*\rat_least_on" +
-      "ce2\006stable\362\363\030?\n\005authn\032\010postgres2\033UDB_NAT" +
-      "IVE_SERVICES_ENABLED2\017UDB_GRPC_TARGET\370\363\030" +
-      "\002\202\323\344\223\002(\"#/v1/auth/users/{user_id}/mfa:en" +
-      "roll:\001*\022\300\005\n\024ConfirmMFAEnrollment\0227.udb.c" +
-      "ore.authn.services.v1.ConfirmMFAEnrollme" +
-      "ntRequest\0328.udb.core.authn.services.v1.C" +
-      "onfirmMFAEnrollmentResponse\"\264\004\312\363\030J\010\002\032 ud" +
-      "b:authn:confirm-mfa-enrollment \001J\003\001\002\004j\032a" +
-      "uthn.ConfirmMFAEnrollment\220\001\001\322\363\030\006\010\001\020\001 \001\332\363" +
-      "\030D\010\001\022\025confirm_mfaenrollment\032\003udb(\260\352\0010\003@\001" +
-      "J\004authP\001Z\024confirmMfaenrollment\342\363\030\277\001\n\004aut" +
-      "h\022\017udb/native/auth\032\033UDB_NATIVE_SERVICES_" +
-      "ENABLED\032\017UDB_GRPC_TARGET\"1udb.native.aut" +
-      "h.confirm_mfaenrollment.boilerplate*\025con" +
-      "firm_mfaenrollment2\010udb_auth:\005authnJ\013UDB" +
-      "_API_KEYZ\020udb native smoke\352\363\030V\n\032authn.Co" +
-      "nfirmMFAEnrollment\022\014authn.events\032\ttenant" +
-      "_id\"\010standard*\rat_least_once2\006stable\362\363\030?" +
-      "\n\005authn\032\010postgres2\033UDB_NATIVE_SERVICES_E" +
-      "NABLED2\017UDB_GRPC_TARGET\370\363\030\002\202\323\344\223\002)\"$/v1/a" +
-      "uth/users/{user_id}/mfa:confirm:\001*\022\331\005\n\025G" +
-      "enerateRecoveryCodes\0228.udb.core.authn.se" +
-      "rvices.v1.GenerateRecoveryCodesRequest\0329" +
-      ".udb.core.authn.services.v1.GenerateReco" +
-      "veryCodesResponse\"\312\004\312\363\030L\010\002\032!udb:authn:ge" +
-      "nerate-recovery-codes \001J\003\001\002\004j\033authn.Gene" +
-      "rateRecoveryCodes\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030G\010\001\022\027ge" +
-      "nerate_recovery_codes\032\003udb(\260\352\0010\003@\001J\004auth" +
-      "P\001Z\025generateRecoveryCodes\342\363\030\303\001\n\004auth\022\017ud" +
-      "b/native/auth\032\033UDB_NATIVE_SERVICES_ENABL" +
-      "ED\032\017UDB_GRPC_TARGET\"3udb.native.auth.gen" +
-      "erate_recovery_codes.boilerplate*\027genera" +
-      "te_recovery_codes2\010udb_auth:\005authnJ\013UDB_" +
-      "API_KEYZ\020udb native smoke\352\363\030W\n\033authn.Gen" +
-      "erateRecoveryCodes\022\014authn.events\032\ttenant" +
-      "_id\"\010standard*\rat_least_once2\006stable\362\363\030?" +
-      "\n\005authn\032\010postgres2\033UDB_NATIVE_SERVICES_E" +
-      "NABLED2\017UDB_GRPC_TARGET\370\363\030\002\202\323\344\223\0025\"0/v1/a" +
-      "uth/users/{user_id}/recovery-codes:gener" +
-      "ate:\001*\022\365\004\n\014PutMfaPolicy\022/.udb.core.authn" +
-      ".services.v1.PutMfaPolicyRequest\0320.udb.c" +
-      "ore.authn.services.v1.PutMfaPolicyRespon" +
-      "se\"\201\004\312\363\0309\010\002\032\030udb:authn:put-mfa-policy \001J" +
-      "\002\001\002j\022authn.PutMfaPolicy\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\0305" +
-      "\010\001\022\016put_mfa_policy\032\003udb(\260\352\0010\003@\001J\004authP\001Z" +
-      "\014putMfaPolicy\342\363\030\261\001\n\004auth\022\017udb/native/aut" +
-      "h\032\033UDB_NATIVE_SERVICES_ENABLED\032\017UDB_GRPC" +
-      "_TARGET\"*udb.native.auth.put_mfa_policy." +
-      "boilerplate*\016put_mfa_policy2\010udb_auth:\005a" +
-      "uthnJ\013UDB_API_KEYZ\020udb native smoke\352\363\030N\n" +
-      "\022authn.PutMfaPolicy\022\014authn.events\032\ttenan" +
-      "t_id\"\010standard*\rat_least_once2\006stable\362\363\030" +
-      "?\n\005authn\032\010postgres2\033UDB_NATIVE_SERVICES_" +
-      "ENABLED2\017UDB_GRPC_TARGET\370\363\030\002\202\323\344\223\002,\032\'/v1/" +
-      "auth/tenants/{tenant_id}/mfa-policy:\001*\022\362" +
-      "\004\n\014GetMfaPolicy\022/.udb.core.authn.service" +
-      "s.v1.GetMfaPolicyRequest\0320.udb.core.auth" +
-      "n.services.v1.GetMfaPolicyResponse\"\376\003\312\363\030" +
-      "9\010\002\032\030udb:authn:get-mfa-policy \001J\002\001\002j\022aut" +
-      "hn.GetMfaPolicy\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\0305\010\001\022\016get_" +
-      "mfa_policy\032\003udb(\260\352\0010\003@\001J\004authP\001Z\014getMfaP" +
-      "olicy\342\363\030\261\001\n\004auth\022\017udb/native/auth\032\033UDB_N" +
-      "ATIVE_SERVICES_ENABLED\032\017UDB_GRPC_TARGET\"" +
-      "*udb.native.auth.get_mfa_policy.boilerpl" +
-      "ate*\016get_mfa_policy2\010udb_auth:\005authnJ\013UD" +
-      "B_API_KEYZ\020udb native smoke\352\363\030N\n\022authn.G" +
-      "etMfaPolicy\022\014authn.events\032\ttenant_id\"\010st" +
-      "andard*\rat_least_once2\006stable\362\363\030?\n\005authn" +
-      "\032\010postgres2\033UDB_NATIVE_SERVICES_ENABLED2" +
-      "\017UDB_GRPC_TARGET\370\363\030\001\202\323\344\223\002)\022\'/v1/auth/ten" +
-      "ants/{tenant_id}/mfa-policy\022\232\005\n\016ForgotPa" +
-      "ssword\0221.udb.core.authn.services.v1.Forg" +
-      "otPasswordRequest\0322.udb.core.authn.servi" +
-      "ces.v1.ForgotPasswordResponse\"\240\004\312\363\030_\010\001R\034" +
-      "authn.password.forgot.publicZ\032authn.pass" +
-      "word_reset.abuseb\036authn.password_reset_r" +
-      "equested\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\0308\010\001\022\017forgot_pass" +
-      "word\032\003udb(\260\352\0010\003@\001J\004authP\001Z\016forgotPasswor" +
-      "d\342\363\030\263\001\n\004auth\022\017udb/native/auth\032\033UDB_NATIV" +
-      "E_SERVICES_ENABLED\032\017UDB_GRPC_TARGET\"+udb" +
-      ".native.auth.forgot_password.boilerplate" +
-      "*\017forgot_password2\010udb_auth:\005authnJ\013UDB_" +
-      "API_KEYZ\020udb native smoke\352\363\030P\n\024authn.For" +
-      "gotPassword\022\014authn.events\032\ttenant_id\"\010st" +
-      "andard*\rat_least_once2\006stable\362\363\030?\n\005authn" +
-      "\032\010postgres2\033UDB_NATIVE_SERVICES_ENABLED2" +
-      "\017UDB_GRPC_TARGET\370\363\030\002\202\323\344\223\002\036\"\031/v1/auth/pas" +
-      "swords:forgot:\001*\022\220\005\n\rResetPassword\0220.udb" +
-      ".core.authn.services.v1.ResetPasswordReq" +
-      "uest\0321.udb.core.authn.services.v1.ResetP" +
-      "asswordResponse\"\231\004\312\363\030^\010\001R\033authn.password" +
-      ".reset.publicZ\032authn.password_reset.abus" +
-      "eb\036authn.password_reset_completed\220\001\001\322\363\030\006" +
-      "\010\001\020\001 \001\332\363\0306\010\001\022\016reset_password\032\003udb(\260\352\0010\003@" +
-      "\001J\004authP\001Z\rresetPassword\342\363\030\261\001\n\004auth\022\017udb" +
-      "/native/auth\032\033UDB_NATIVE_SERVICES_ENABLE" +
-      "D\032\017UDB_GRPC_TARGET\"*udb.native.auth.rese" +
-      "t_password.boilerplate*\016reset_password2\010" +
-      "udb_auth:\005authnJ\013UDB_API_KEYZ\020udb native" +
-      " smoke\352\363\030O\n\023authn.ResetPassword\022\014authn.e" +
-      "vents\032\ttenant_id\"\010standard*\rat_least_onc" +
-      "e2\006stable\362\363\030?\n\005authn\032\010postgres2\033UDB_NATI" +
-      "VE_SERVICES_ENABLED2\017UDB_GRPC_TARGET\370\363\030\002" +
-      "\202\323\344\223\002\035\"\030/v1/auth/passwords:reset:\001*\022\201\005\n\017" +
-      "IntrospectToken\0222.udb.core.authn.service" +
-      "s.v1.IntrospectTokenRequest\0323.udb.core.a" +
-      "uthn.services.v1.IntrospectTokenResponse" +
-      "\"\204\004\312\363\030=\010\002\032\032udb:authn:introspect-tokenJ\003\001" +
-      "\002\004j\025authn.IntrospectToken\220\001\001\322\363\030\006\010\001\020\001 \001\332\363" +
-      "\030:\010\001\022\020introspect_token\032\003udb(\260\352\0010\003@\001J\004aut" +
-      "hP\001Z\017introspectToken\342\363\030\265\001\n\004auth\022\017udb/nat" +
-      "ive/auth\032\033UDB_NATIVE_SERVICES_ENABLED\032\017U" +
-      "DB_GRPC_TARGET\",udb.native.auth.introspe" +
-      "ct_token.boilerplate*\020introspect_token2\010" +
-      "udb_auth:\005authnJ\013UDB_API_KEYZ\020udb native" +
-      " smoke\352\363\030Q\n\025authn.IntrospectToken\022\014authn" +
-      ".events\032\ttenant_id\"\010standard*\rat_least_o" +
-      "nce2\006stable\362\363\030?\n\005authn\032\010postgres2\033UDB_NA" +
-      "TIVE_SERVICES_ENABLED2\017UDB_GRPC_TARGET\370\363" +
-      "\030\001\202\323\344\223\002\037\"\032/v1/auth/tokens:introspect:\001*\022" +
-      "\317\005\n\025SendPhoneVerification\0228.udb.core.aut" +
-      "hn.services.v1.SendPhoneVerificationRequ" +
-      "est\0329.udb.core.authn.services.v1.SendPho" +
-      "neVerificationResponse\"\300\004\312\363\030L\010\002\032!udb:aut" +
-      "hn:send-phone-verification \001J\003\001\002\004j\033authn" +
-      ".SendPhoneVerification\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030G\010" +
-      "\001\022\027send_phone_verification\032\003udb(\260\352\0010\003@\001J" +
-      "\004authP\001Z\025sendPhoneVerification\342\363\030\303\001\n\004aut" +
-      "h\022\017udb/native/auth\032\033UDB_NATIVE_SERVICES_" +
-      "ENABLED\032\017UDB_GRPC_TARGET\"3udb.native.aut" +
-      "h.send_phone_verification.boilerplate*\027s" +
-      "end_phone_verification2\010udb_auth:\005authnJ" +
-      "\013UDB_API_KEYZ\020udb native smoke\352\363\030W\n\033auth" +
-      "n.SendPhoneVerification\022\014authn.events\032\tt" +
-      "enant_id\"\010standard*\rat_least_once2\006stabl" +
-      "e\362\363\030?\n\005authn\032\010postgres2\033UDB_NATIVE_SERVI" +
-      "CES_ENABLED2\017UDB_GRPC_TARGET\370\363\030\002\202\323\344\223\002+\"&" +
-      "/v1/auth/users/{user_id}/phones:verify:\001" +
-      "*\022\255\004\n\007GetJwks\022*.udb.core.authn.services." +
-      "v1.GetJwksRequest\032+.udb.core.authn.servi" +
-      "ces.v1.GetJwksResponse\"\310\003\312\363\030,\010\001R\021authn.j" +
-      "wks.publicZ\025authn.discovery.abuse\322\363\030\002\020\001\332" +
-      "\363\030*\010\001\022\010get_jwks\032\003udb(\260\352\0010\003@\001J\004authP\001Z\007ge" +
-      "tJwks\342\363\030\245\001\n\004auth\022\017udb/native/auth\032\033UDB_N" +
-      "ATIVE_SERVICES_ENABLED\032\017UDB_GRPC_TARGET\"" +
-      "$udb.native.auth.get_jwks.boilerplate*\010g" +
-      "et_jwks2\010udb_auth:\005authnJ\013UDB_API_KEYZ\020u" +
-      "db native smoke\352\363\030I\n\rauthn.GetJwks\022\014auth" +
-      "n.events\032\ttenant_id\"\010standard*\rat_least_" +
-      "once2\006stable\362\363\030?\n\005authn\032\010postgres2\033UDB_N" +
-      "ATIVE_SERVICES_ENABLED2\017UDB_GRPC_TARGET\370" +
-      "\363\030\001\202\323\344\223\002 \022\036/v1/auth/.well-known/jwks.jso" +
-      "n\022\376\005\n\031StartWebAuthnRegistration\022<.udb.co" +
-      "re.authn.services.v1.StartWebAuthnRegist" +
-      "rationRequest\032=.udb.core.authn.services." +
-      "v1.StartWebAuthnRegistrationResponse\"\343\004\312" +
-      "\363\030T\010\002\032&udb:authn:start-web-authn-registr" +
-      "ation \001J\002\001\002j\037authn.StartWebAuthnRegistra" +
-      "tion\220\001\001\332\363\030P\010\001\022\034start_web_authn_registrat" +
-      "ion\032\003udb(\260\352\0010\003@\001J\004authP\001Z\031startWebAuthnR" +
-      "egistration\342\363\030\315\001\n\004auth\022\017udb/native/auth\032" +
-      "\033UDB_NATIVE_SERVICES_ENABLED\032\017UDB_GRPC_T" +
-      "ARGET\"8udb.native.auth.start_web_authn_r" +
-      "egistration.boilerplate*\034start_web_authn" +
-      "_registration2\010udb_auth:\005authnJ\013UDB_API_" +
-      "KEYZ\020udb native smoke\352\363\030[\n\037authn.StartWe" +
-      "bAuthnRegistration\022\014authn.events\032\ttenant" +
-      "_id\"\010standard*\rat_least_once2\006stable\362\363\030?" +
-      "\n\005authn\032\010postgres2\033UDB_NATIVE_SERVICES_E" +
-      "NABLED2\017UDB_GRPC_TARGET\370\363\030\002\202\323\344\223\0029\"4/v1/a" +
-      "uth/users/{user_id}/webauthn/registratio" +
-      "n:start:\001*\022\371\005\n\032FinishWebAuthnRegistratio" +
-      "n\022=.udb.core.authn.services.v1.FinishWeb" +
-      "AuthnRegistrationRequest\032>.udb.core.auth" +
-      "n.services.v1.FinishWebAuthnRegistration" +
-      "Response\"\333\004\312\363\030V\010\002\032\'udb:authn:finish-web-" +
-      "authn-registration \001J\002\001\002j authn.FinishWe" +
-      "bAuthnRegistration\220\001\001\332\363\030R\010\001\022\035finish_web_" +
-      "authn_registration\032\003udb(\260\352\0010\003@\001J\004authP\001Z" +
-      "\032finishWebAuthnRegistration\342\363\030\317\001\n\004auth\022\017" +
-      "udb/native/auth\032\033UDB_NATIVE_SERVICES_ENA" +
-      "BLED\032\017UDB_GRPC_TARGET\"9udb.native.auth.f" +
-      "inish_web_authn_registration.boilerplate" +
-      "*\035finish_web_authn_registration2\010udb_aut" +
-      "h:\005authnJ\013UDB_API_KEYZ\020udb native smoke\352" +
-      "\363\030\\\n authn.FinishWebAuthnRegistration\022\014a" +
-      "uthn.events\032\ttenant_id\"\010standard*\rat_lea" +
-      "st_once2\006stable\362\363\030?\n\005authn\032\010postgres2\033UD" +
-      "B_NATIVE_SERVICES_ENABLED2\017UDB_GRPC_TARG" +
-      "ET\370\363\030\002\202\323\344\223\002*\"%/v1/auth/webauthn/registra" +
-      "tion:finish:\001*\022\213\006\n\033StartWebAuthnAuthenti" +
-      "cation\022>.udb.core.authn.services.v1.Star" +
-      "tWebAuthnAuthenticationRequest\032?.udb.cor" +
-      "e.authn.services.v1.StartWebAuthnAuthent" +
-      "icationResponse\"\352\004\312\363\030_\010\001R\033authn.webauthn" +
-      ".start.publicZ\024authn.webauthn.abuseb%aut" +
-      "hn.webauthn_authentication_started\220\001\001\332\363\030" +
-      "T\010\001\022\036start_web_authn_authentication\032\003udb" +
-      "(\260\352\0010\003@\001J\004authP\001Z\033startWebAuthnAuthentic" +
-      "ation\342\363\030\321\001\n\004auth\022\017udb/native/auth\032\033UDB_N" +
-      "ATIVE_SERVICES_ENABLED\032\017UDB_GRPC_TARGET\"" +
-      ":udb.native.auth.start_web_authn_authent" +
-      "ication.boilerplate*\036start_web_authn_aut" +
-      "hentication2\010udb_auth:\005authnJ\013UDB_API_KE" +
-      "YZ\020udb native smoke\352\363\030]\n!authn.StartWebA" +
-      "uthnAuthentication\022\014authn.events\032\ttenant" +
-      "_id\"\010standard*\rat_least_once2\006stable\362\363\030?" +
-      "\n\005authn\032\010postgres2\033UDB_NATIVE_SERVICES_E" +
-      "NABLED2\017UDB_GRPC_TARGET\370\363\030\002\202\323\344\223\002+\"&/v1/a" +
-      "uth/webauthn/authentication:start:\001*\022\226\006\n" +
-      "\034FinishWebAuthnAuthentication\022?.udb.core" +
-      ".authn.services.v1.FinishWebAuthnAuthent" +
-      "icationRequest\032@.udb.core.authn.services" +
-      ".v1.FinishWebAuthnAuthenticationResponse" +
-      "\"\362\004\312\363\030a\010\001R\034authn.webauthn.finish.publicZ" +
-      "\024authn.webauthn.abuseb&authn.webauthn_au" +
-      "thentication_finished\220\001\001\332\363\030V\010\001\022\037finish_w" +
-      "eb_authn_authentication\032\003udb(\260\352\0010\003@\001J\004au" +
-      "thP\001Z\034finishWebAuthnAuthentication\342\363\030\323\001\n" +
-      "\004auth\022\017udb/native/auth\032\033UDB_NATIVE_SERVI" +
-      "CES_ENABLED\032\017UDB_GRPC_TARGET\";udb.native" +
-      ".auth.finish_web_authn_authentication.bo" +
-      "ilerplate*\037finish_web_authn_authenticati" +
-      "on2\010udb_auth:\005authnJ\013UDB_API_KEYZ\020udb na" +
-      "tive smoke\352\363\030^\n\"authn.FinishWebAuthnAuth" +
-      "entication\022\014authn.events\032\ttenant_id\"\010sta" +
-      "ndard*\rat_least_once2\006stable\362\363\030?\n\005authn\032" +
-      "\010postgres2\033UDB_NATIVE_SERVICES_ENABLED2\017" +
-      "UDB_GRPC_TARGET\370\363\030\002\202\323\344\223\002,\"\'/v1/auth/weba" +
-      "uthn/authentication:finish:\001*\022\227\002\n\013ListDe" +
-      "vices\022..udb.core.authn.services.v1.ListD" +
-      "evicesRequest\032/.udb.core.authn.services." +
-      "v1.ListDevicesResponse\"\246\001\312\363\0306\010\002\032\026udb:aut" +
-      "hn:list-devices \001J\002\001\002j\021authn.ListDevices" +
-      "\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\0302\010\001\022\014list_devices\032\003udb(\260" +
-      "\352\0010\003@\001J\004authP\001Z\013listDevices\370\363\030\001\202\323\344\223\002\"\022 /" +
-      "v1/auth/users/{user_id}/devices\022\354\002\n\014Revo" +
-      "keDevice\022/.udb.core.authn.services.v1.Re" +
-      "vokeDeviceRequest\0320.udb.core.authn.servi" +
-      "ces.v1.RevokeDeviceResponse\"\370\001\312\363\0308\010\002\032\027ud" +
-      "b:authn:revoke-device \001J\002\001\002j\022authn.Revok" +
-      "eDevice\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\0304\010\001\022\rrevoke_devic" +
-      "e\032\003udb(\260\352\0010\003@\001J\004authP\001Z\014revokeDevice\352\363\030N" +
-      "\n\022authn.RevokeDevice\022\014authn.events\032\ttena" +
-      "nt_id\"\010standard*\rat_least_once2\006stable\370\363" +
-      "\030\002\202\323\344\223\002\036*\034/v1/auth/devices/{device_id}\022\263" +
-      "\003\n\022AdminRevokeSession\0225.udb.core.authn.s" +
-      "ervices.v1.AdminRevokeSessionRequest\0326.u" +
-      "db.core.authn.services.v1.AdminRevokeSes" +
-      "sionResponse\"\255\002\312\363\030E\010\002\032\036udb:authn:admin-r" +
-      "evoke-session \001J\002\001\002j\030authn.AdminRevokeSe" +
-      "ssion\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030A\010\001\022\024admin_revoke_s" +
-      "ession\032\003udb(\260\352\0010\003@\001J\004authP\001Z\022adminRevoke" +
-      "Session\352\363\030T\n\030authn.AdminRevokeSession\022\014a" +
-      "uthn.events\032\ttenant_id\"\010standard*\rat_lea" +
-      "st_once2\006stable\370\363\030\003\202\323\344\223\0023\"./v1/auth/admi" +
-      "n/users/{user_id}/sessions:revoke:\001*\022\373\003\n",
-      "\032AdminRevokeAllUserSessions\022=.udb.core.a" +
-      "uthn.services.v1.AdminRevokeAllUserSessi" +
-      "onsRequest\032>.udb.core.authn.services.v1." +
-      "AdminRevokeAllUserSessionsResponse\"\335\002\312\363\030" +
-      "X\010\002\032(udb:authn:admin-revoke-all-user-ses" +
-      "sions \001J\003\001\002\004j authn.AdminRevokeAllUserSe" +
-      "ssions\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030S\010\001\022\036admin_revoke_" +
-      "all_user_sessions\032\003udb(\260\352\0010\003@\001J\004authP\001Z\032" +
-      "adminRevokeAllUserSessions\352\363\030\\\n authn.Ad" +
-      "minRevokeAllUserSessions\022\014authn.events\032\t" +
-      "tenant_id\"\010standard*\rat_least_once2\006stab" +
-      "le\370\363\030\003\202\323\344\223\0026\"1/v1/auth/admin/users/{user" +
-      "_id}/sessions:revokeAll:\001*\022\216\004\n\034AdminRevo" +
-      "keAllTenantSessions\022?.udb.core.authn.ser" +
-      "vices.v1.AdminRevokeAllTenantSessionsReq" +
-      "uest\032@.udb.core.authn.services.v1.AdminR" +
-      "evokeAllTenantSessionsResponse\"\352\002\312\363\030[\010\002\032" +
-      "*udb:authn:admin-revoke-all-tenant-sessi" +
-      "ons \001J\002\001\002j\"authn.AdminRevokeAllTenantSes" +
-      "sions\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030W\010\001\022 admin_revoke_a" +
-      "ll_tenant_sessions\032\003udb(\260\352\0010\003@\001J\004authP\001Z" +
-      "\034adminRevokeAllTenantSessions\352\363\030^\n\"authn" +
-      ".AdminRevokeAllTenantSessions\022\014authn.eve" +
-      "nts\032\ttenant_id\"\010standard*\rat_least_once2" +
-      "\006stable\370\363\030\003\202\323\344\223\002:\"5/v1/auth/admin/tenant" +
-      "s/{tenant_id}/sessions:revokeAll:\001*\022\211\003\n\017" +
-      "EmergencyRevoke\0222.udb.core.authn.service" +
-      "s.v1.EmergencyRevokeRequest\0323.udb.core.a" +
-      "uthn.services.v1.EmergencyRevokeResponse" +
-      "\"\214\002\312\363\030>\010\002\032\032udb:authn:emergency-revoke \001J" +
-      "\002\001\002j\025authn.EmergencyRevoke\220\001\001\322\363\030\006\010\001\020\001 \001\332" +
-      "\363\030:\010\001\022\020emergency_revoke\032\003udb(\260\352\0010\003@\001J\004au" +
-      "thP\001Z\017emergencyRevoke\352\363\030Q\n\025authn.Emergen" +
-      "cyRevoke\022\014authn.events\032\ttenant_id\"\010stand" +
-      "ard*\rat_least_once2\006stable\370\363\030\003\202\323\344\223\002#\"\036/v" +
-      "1/auth/admin:emergencyRevoke:\001*\022\304\002\n\021Issu" +
-      "eMfaChallenge\0224.udb.core.authn.services." +
-      "v1.IssueMfaChallengeRequest\0325.udb.core.a" +
-      "uthn.services.v1.IssueMfaChallengeRespon" +
-      "se\"\301\001\312\363\030D\010\002\032\035udb:authn:issue-mfa-challen" +
-      "ge \001J\003\001\002\004j\027authn.IssueMfaChallenge\220\001\001\322\363\030" +
-      "\006\010\001\020\001 \001\332\363\030?\010\001\022\023issue_mfa_challenge\032\003udb(" +
-      "\260\352\0010\003@\001J\004authP\001Z\021issueMfaChallenge\370\363\030\002\202\323" +
-      "\344\223\002\"\"\035/v1/auth/mfa/challenges:issue:\001*\022\314" +
-      "\002\n\022VerifyMfaChallenge\0225.udb.core.authn.s" +
-      "ervices.v1.VerifyMfaChallengeRequest\0326.u" +
-      "db.core.authn.services.v1.VerifyMfaChall" +
-      "engeResponse\"\306\001\312\363\030F\010\002\032\036udb:authn:verify-" +
-      "mfa-challenge \001J\003\001\002\004j\030authn.VerifyMfaCha" +
-      "llenge\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030A\010\001\022\024verify_mfa_ch" +
-      "allenge\032\003udb(\260\352\0010\003@\001J\004authP\001Z\022verifyMfaC" +
-      "hallenge\370\363\030\002\202\323\344\223\002#\"\036/v1/auth/mfa/challen" +
-      "ges:verify:\001*\022\263\002\n\016ListMfaFactors\0221.udb.c" +
-      "ore.authn.services.v1.ListMfaFactorsRequ" +
-      "est\0322.udb.core.authn.services.v1.ListMfa" +
-      "FactorsResponse\"\271\001\312\363\030>\010\002\032\032udb:authn:list" +
-      "-mfa-factors \001J\003\001\002\004j\024authn.ListMfaFactor" +
-      "s\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\0309\010\001\022\020list_mfa_factors\032\003" +
-      "udb(\260\352\0010\003@\001J\004authP\001Z\016listMfaFactors\370\363\030\001\202" +
-      "\323\344\223\002&\022$/v1/auth/users/{user_id}/mfa/fact" +
-      "ors\022\242\003\n\020DisableMfaFactor\0223.udb.core.auth" +
-      "n.services.v1.DisableMfaFactorRequest\0324." +
-      "udb.core.authn.services.v1.DisableMfaFac" +
-      "torResponse\"\242\002\312\363\030B\010\002\032\034udb:authn:disable-" +
-      "mfa-factor \001J\003\001\002\004j\026authn.DisableMfaFacto" +
-      "r\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030=\010\001\022\022disable_mfa_factor" +
-      "\032\003udb(\260\352\0010\003@\001J\004authP\001Z\020disableMfaFactor\352" +
-      "\363\030R\n\026authn.DisableMfaFactor\022\014authn.event" +
-      "s\032\ttenant_id\"\010standard*\rat_least_once2\006s" +
-      "table\370\363\030\002\202\323\344\223\0021\",/v1/auth/users/{user_id" +
-      "}/mfa/factors:disable:\001*\022\274\002\n\rRenamePassk" +
-      "ey\0220.udb.core.authn.services.v1.RenamePa" +
-      "sskeyRequest\0321.udb.core.authn.services.v" +
-      "1.RenamePasskeyResponse\"\305\001\312\363\030:\010\002\032\030udb:au" +
-      "thn:rename-passkey \001J\002\001\002j\023authn.RenamePa" +
-      "sskey\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\0306\010\001\022\016rename_passkey" +
-      "\032\003udb(\260\352\0010\003@\001J\004authP\001Z\rrenamePasskey\370\363\030\002" +
-      "\202\323\344\223\0029\"4/v1/auth/users/{user_id}/webauth" +
-      "n/credentials:rename:\001*\022\274\003\n\023RevokeRecove" +
-      "ryCodes\0226.udb.core.authn.services.v1.Rev" +
-      "okeRecoveryCodesRequest\0327.udb.core.authn" +
-      ".services.v1.RevokeRecoveryCodesResponse" +
-      "\"\263\002\312\363\030H\010\002\032\037udb:authn:revoke-recovery-cod" +
-      "es \001J\003\001\002\004j\031authn.RevokeRecoveryCodes\220\001\001\322" +
-      "\363\030\006\010\001\020\001 \001\332\363\030C\010\001\022\025revoke_recovery_codes\032\003" +
-      "udb(\260\352\0010\003@\001J\004authP\001Z\023revokeRecoveryCodes" +
-      "\352\363\030U\n\031authn.RevokeRecoveryCodes\022\014authn.e" +
-      "vents\032\ttenant_id\"\010standard*\rat_least_onc" +
-      "e2\006stable\370\363\030\002\202\323\344\223\0023\"./v1/auth/users/{use" +
-      "r_id}/recovery-codes:revoke:\001*\022\206\003\n\rAdmin" +
-      "ResetMfa\0220.udb.core.authn.services.v1.Ad" +
-      "minResetMfaRequest\0321.udb.core.authn.serv" +
-      "ices.v1.AdminResetMfaResponse\"\217\002\312\363\030<\010\002\032\031" +
-      "udb:authn:admin-reset-mfa \001J\003\001\002\004j\023authn." +
-      "AdminResetMfa\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\0307\010\001\022\017admin_" +
-      "reset_mfa\032\003udb(\260\352\0010\003@\001J\004authP\001Z\radminRes" +
-      "etMfa\352\363\030O\n\023authn.AdminResetMfa\022\014authn.ev" +
-      "ents\032\ttenant_id\"\010standard*\rat_least_once" +
-      "2\006stable\370\363\030\003\202\323\344\223\002-\"(/v1/auth/admin/users" +
-      "/{user_id}/mfa:reset:\001*\022\374\002\n\027ListWebAuthn" +
-      "Credentials\022:.udb.core.authn.services.v1" +
-      ".ListWebAuthnCredentialsRequest\032;.udb.co" +
-      "re.authn.services.v1.ListWebAuthnCredent" +
-      "ialsResponse\"\347\001\312\363\030P\010\002\032$udb:authn:list-we" +
-      "b-authn-credentials \001J\002\001\002j\035authn.ListWeb" +
-      "AuthnCredentials\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030L\010\001\022\032lis" +
-      "t_web_authn_credentials\032\003udb(\260\352\0010\003@\001J\004au" +
-      "thP\001Z\027listWebAuthnCredentials\370\363\030\001\202\323\344\223\002/\022" +
-      "-/v1/auth/users/{user_id}/webauthn/crede" +
-      "ntials\022\361\003\n\030DeleteWebAuthnCredential\022;.ud" +
-      "b.core.authn.services.v1.DeleteWebAuthnC" +
-      "redentialRequest\032<.udb.core.authn.servic" +
-      "es.v1.DeleteWebAuthnCredentialResponse\"\331" +
-      "\002\312\363\030R\010\002\032%udb:authn:delete-web-authn-cred" +
-      "ential \001J\002\001\002j\036authn.DeleteWebAuthnCreden" +
-      "tial\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030N\010\001\022\033delete_web_auth" +
-      "n_credential\032\003udb(\260\352\0010\003@\001J\004authP\001Z\030delet" +
-      "eWebAuthnCredential\352\363\030Z\n\036authn.DeleteWeb" +
-      "AuthnCredential\022\014authn.events\032\ttenant_id" +
-      "\"\010standard*\rat_least_once2\006stable\370\363\030\002\202\323\344" +
-      "\223\002?*=/v1/auth/users/{user_id}/webauthn/c" +
-      "redentials/{credential_id}\022\206\006\n\031CreateSer" +
-      "viceAccountGrant\022<.udb.core.authn.servic" +
-      "es.v1.CreateServiceAccountGrantRequest\032=" +
-      ".udb.core.authn.services.v1.CreateServic" +
-      "eAccountGrantResponse\"\353\004\312\363\030]\010\002\032\027udb:auth" +
-      "n:manage-grants \001J\002\001\002j\037authn.CreateServi" +
-      "ceAccountGrantz\ttenant_id\202\001\nproject_id\220\001" +
-      "\001\322\363\030\006\010\001\020\001 \001\332\363\030P\010\001\022\034create_service_accoun" +
-      "t_grant\032\003udb(\260\352\0010\003@\001J\004authP\001Z\031createServ" +
-      "iceAccountGrant\342\363\030\315\001\n\004auth\022\017udb/native/a" +
-      "uth\032\033UDB_NATIVE_SERVICES_ENABLED\032\017UDB_GR" +
-      "PC_TARGET\"8udb.native.auth.create_servic" +
-      "e_account_grant.boilerplate*\034create_serv" +
-      "ice_account_grant2\010udb_auth:\005authnJ\013UDB_" +
-      "API_KEYZ\020udb native smoke\352\363\030[\n\037authn.Cre" +
-      "ateServiceAccountGrant\022\014authn.events\032\tte" +
-      "nant_id\"\010standard*\rat_least_once2\006stable" +
-      "\362\363\030?\n\005authn\032\010postgres2\033UDB_NATIVE_SERVIC" +
-      "ES_ENABLED2\017UDB_GRPC_TARGET\370\363\030\002\202\323\344\223\002.\")/" +
-      "v1/auth/service-accounts/{user_id}/grant" +
-      ":\001*\022\375\004\n\026GetServiceAccountGrant\0229.udb.cor" +
-      "e.authn.services.v1.GetServiceAccountGra" +
-      "ntRequest\032:.udb.core.authn.services.v1.G" +
-      "etServiceAccountGrantResponse\"\353\003\312\363\030K\010\002\032\025" +
-      "udb:authn:read-grants \001J\002\001\002j\034authn.GetSe" +
-      "rviceAccountGrantz\ttenant_id\220\001\001\322\363\030\006\010\001\020\001 " +
-      "\001\332\363\030J\010\001\022\031get_service_account_grant\032\003udb(" +
-      "\260\352\0010\003@\001J\004authP\001Z\026getServiceAccountGrant\342" +
-      "\363\030\307\001\n\004auth\022\017udb/native/auth\032\033UDB_NATIVE_" +
-      "SERVICES_ENABLED\032\017UDB_GRPC_TARGET\"5udb.n" +
-      "ative.auth.get_service_account_grant.boi" +
-      "lerplate*\031get_service_account_grant2\010udb" +
-      "_auth:\005authnJ\013UDB_API_KEYZ\020udb native sm" +
-      "oke\362\363\030?\n\005authn\032\010postgres2\033UDB_NATIVE_SER" +
-      "VICES_ENABLED2\017UDB_GRPC_TARGET\370\363\030\001\202\323\344\223\002+" +
-      "\022)/v1/auth/service-accounts/{user_id}/gr" +
-      "ant\022\203\005\n\030ListServiceAccountGrants\022;.udb.c" +
-      "ore.authn.services.v1.ListServiceAccount" +
-      "GrantsRequest\032<.udb.core.authn.services." +
-      "v1.ListServiceAccountGrantsResponse\"\353\003\312\363" +
-      "\030M\010\002\032\025udb:authn:read-grants \001J\002\001\002j\036authn" +
-      ".ListServiceAccountGrantsz\ttenant_id\220\001\001\322" +
-      "\363\030\006\010\001\020\001 \001\332\363\030N\010\001\022\033list_service_account_gr" +
-      "ants\032\003udb(\260\352\0010\003@\001J\004authP\001Z\030listServiceAc" +
-      "countGrants\342\363\030\313\001\n\004auth\022\017udb/native/auth\032" +
-      "\033UDB_NATIVE_SERVICES_ENABLED\032\017UDB_GRPC_T" +
-      "ARGET\"7udb.native.auth.list_service_acco" +
-      "unt_grants.boilerplate*\033list_service_acc" +
-      "ount_grants2\010udb_auth:\005authnJ\013UDB_API_KE" +
-      "YZ\020udb native smoke\362\363\030?\n\005authn\032\010postgres" +
-      "2\033UDB_NATIVE_SERVICES_ENABLED2\017UDB_GRPC_" +
-      "TARGET\370\363\030\001\202\323\344\223\002!\022\037/v1/auth/service-accou" +
-      "nt-grants\022\227\006\n\032ReplaceServiceAccountGrant" +
-      "\022=.udb.core.authn.services.v1.ReplaceSer" +
-      "viceAccountGrantRequest\032>.udb.core.authn" +
-      ".services.v1.ReplaceServiceAccountGrantR" +
-      "esponse\"\371\004\312\363\030^\010\002\032\027udb:authn:manage-grant" +
-      "s \001J\002\001\002j authn.ReplaceServiceAccountGran" +
-      "tz\ttenant_id\202\001\nproject_id\220\001\001\322\363\030\006\010\001\020\001 \001\332\363" +
-      "\030R\010\001\022\035replace_service_account_grant\032\003udb" +
-      "(\260\352\0010\003@\001J\004authP\001Z\032replaceServiceAccountG" +
-      "rant\342\363\030\317\001\n\004auth\022\017udb/native/auth\032\033UDB_NA" +
-      "TIVE_SERVICES_ENABLED\032\017UDB_GRPC_TARGET\"9" +
-      "udb.native.auth.replace_service_account_" +
-      "grant.boilerplate*\035replace_service_accou" +
-      "nt_grant2\010udb_auth:\005authnJ\013UDB_API_KEYZ\020" +
-      "udb native smoke\352\363\030\\\n authn.ReplaceServi" +
-      "ceAccountGrant\022\014authn.events\032\ttenant_id\"" +
-      "\010standard*\rat_least_once2\006stable\362\363\030?\n\005au" +
-      "thn\032\010postgres2\033UDB_NATIVE_SERVICES_ENABL" +
-      "ED2\017UDB_GRPC_TARGET\370\363\030\002\202\323\344\223\0026\"1/v1/auth/" +
-      "service-accounts/{user_id}/grant:replace" +
-      ":\001*\022\243\006\n\034RotateServiceAccountIdentity\022?.u" +
-      "db.core.authn.services.v1.RotateServiceA" +
-      "ccountIdentityRequest\032@.udb.core.authn.s" +
-      "ervices.v1.RotateServiceAccountIdentityR" +
-      "esponse\"\377\004\312\363\030S\010\002\032\027udb:authn:manage-grant" +
-      "s \001J\002\001\002j\"authn.RotateServiceAccountIdent" +
-      "ityz\ttenant_id\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030V\010\001\022\037rotat" +
-      "e_service_account_identity\032\003udb(\260\352\0010\003@\001J" +
-      "\004authP\001Z\034rotateServiceAccountIdentity\342\363\030" +
-      "\323\001\n\004auth\022\017udb/native/auth\032\033UDB_NATIVE_SE" +
-      "RVICES_ENABLED\032\017UDB_GRPC_TARGET\";udb.nat" +
-      "ive.auth.rotate_service_account_identity" +
-      ".boilerplate*\037rotate_service_account_ide" +
-      "ntity2\010udb_auth:\005authnJ\013UDB_API_KEYZ\020udb" +
-      " native smoke\352\363\030^\n\"authn.RotateServiceAc" +
-      "countIdentity\022\014authn.events\032\ttenant_id\"\010" +
-      "standard*\rat_least_once2\006stable\362\363\030?\n\005aut" +
-      "hn\032\010postgres2\033UDB_NATIVE_SERVICES_ENABLE" +
-      "D2\017UDB_GRPC_TARGET\370\363\030\003\202\323\344\223\002=\"8/v1/auth/s" +
-      "ervice-accounts/{user_id}/grant:rotateId" +
-      "entity:\001*\022\231\006\n\033TransferServiceAccountGran" +
-      "t\022>.udb.core.authn.services.v1.TransferS" +
-      "erviceAccountGrantRequest\032?.udb.core.aut" +
-      "hn.services.v1.TransferServiceAccountGra" +
-      "ntResponse\"\370\004\312\363\030R\010\002\032\027udb:authn:manage-gr" +
-      "ants \001J\002\001\002j!authn.TransferServiceAccount" +
-      "Grantz\ttenant_id\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030T\010\001\022\036tra" +
-      "nsfer_service_account_grant\032\003udb(\260\352\0010\003@\001" +
-      "J\004authP\001Z\033transferServiceAccountGrant\342\363\030" +
-      "\321\001\n\004auth\022\017udb/native/auth\032\033UDB_NATIVE_SE" +
-      "RVICES_ENABLED\032\017UDB_GRPC_TARGET\":udb.nat" +
-      "ive.auth.transfer_service_account_grant." +
-      "boilerplate*\036transfer_service_account_gr" +
-      "ant2\010udb_auth:\005authnJ\013UDB_API_KEYZ\020udb n" +
-      "ative smoke\352\363\030]\n!authn.TransferServiceAc" +
-      "countGrant\022\014authn.events\032\ttenant_id\"\010sta" +
-      "ndard*\rat_least_once2\006stable\362\363\030?\n\005authn\032" +
-      "\010postgres2\033UDB_NATIVE_SERVICES_ENABLED2\017" +
-      "UDB_GRPC_TARGET\370\363\030\003\202\323\344\223\002<\"7/v1/auth/serv" +
-      "ice-accounts/{from_user_id}/grant:transf" +
-      "er:\001*\022\200\006\n\031RevokeServiceAccountGrant\022<.ud" +
-      "b.core.authn.services.v1.RevokeServiceAc" +
-      "countGrantRequest\032=.udb.core.authn.servi" +
-      "ces.v1.RevokeServiceAccountGrantResponse" +
-      "\"\345\004\312\363\030P\010\002\032\027udb:authn:manage-grants \001J\002\001\002" +
-      "j\037authn.RevokeServiceAccountGrantz\ttenan" +
-      "t_id\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030P\010\001\022\034revoke_service_" +
-      "account_grant\032\003udb(\260\352\0010\003@\001J\004authP\001Z\031revo" +
-      "keServiceAccountGrant\342\363\030\315\001\n\004auth\022\017udb/na" +
-      "tive/auth\032\033UDB_NATIVE_SERVICES_ENABLED\032\017" +
-      "UDB_GRPC_TARGET\"8udb.native.auth.revoke_" +
-      "service_account_grant.boilerplate*\034revok" +
-      "e_service_account_grant2\010udb_auth:\005authn" +
-      "J\013UDB_API_KEYZ\020udb native smoke\352\363\030[\n\037aut" +
-      "hn.RevokeServiceAccountGrant\022\014authn.even" +
-      "ts\032\ttenant_id\"\010standard*\rat_least_once2\006" +
-      "stable\362\363\030?\n\005authn\032\010postgres2\033UDB_NATIVE_" +
-      "SERVICES_ENABLED2\017UDB_GRPC_TARGET\370\363\030\003\202\323\344" +
-      "\223\0025\"0/v1/auth/service-accounts/{user_id}" +
-      "/grant:revoke:\001*\022\341\005\n\030CreateCertificateBi" +
-      "nding\022;.udb.core.authn.services.v1.Creat" +
-      "eCertificateBindingRequest\032<.udb.core.au" +
-      "thn.services.v1.CreateCertificateBinding" +
-      "Response\"\311\004\312\363\030O\010\002\032\027udb:authn:manage-gran" +
-      "ts \001J\002\001\002j\036authn.CreateCertificateBinding" +
-      "z\ttenant_id\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030M\010\001\022\032create_c" +
-      "ertificate_binding\032\003udb(\260\352\0010\003@\001J\004authP\001Z" +
-      "\030createCertificateBinding\342\363\030\311\001\n\004auth\022\017ud" +
-      "b/native/auth\032\033UDB_NATIVE_SERVICES_ENABL" +
-      "ED\032\017UDB_GRPC_TARGET\"6udb.native.auth.cre" +
-      "ate_certificate_binding.boilerplate*\032cre" +
-      "ate_certificate_binding2\010udb_auth:\005authn" +
-      "J\013UDB_API_KEYZ\020udb native smoke\352\363\030Z\n\036aut" +
-      "hn.CreateCertificateBinding\022\014authn.event" +
-      "s\032\ttenant_id\"\010standard*\rat_least_once2\006s" +
-      "table\362\363\030?\n\005authn\032\010postgres2\033UDB_NATIVE_S" +
-      "ERVICES_ENABLED2\017UDB_GRPC_TARGET\370\363\030\002\202\323\344\223" +
-      "\002\"\"\035/v1/auth/certificate-bindings:\001*\022\366\004\n" +
-      "\027ListCertificateBindings\022:.udb.core.auth" +
-      "n.services.v1.ListCertificateBindingsReq" +
-      "uest\032;.udb.core.authn.services.v1.ListCe" +
-      "rtificateBindingsResponse\"\341\003\312\363\030L\010\002\032\025udb:" +
-      "authn:read-grants \001J\002\001\002j\035authn.ListCerti" +
-      "ficateBindingsz\ttenant_id\220\001\001\322\363\030\006\010\001\020\001 \001\332\363" +
-      "\030K\010\001\022\031list_certificate_bindings\032\003udb(\260\352\001" +
-      "0\003@\001J\004authP\001Z\027listCertificateBindings\342\363\030" +
-      "\307\001\n\004auth\022\017udb/native/auth\032\033UDB_NATIVE_SE" +
-      "RVICES_ENABLED\032\017UDB_GRPC_TARGET\"5udb.nat" +
-      "ive.auth.list_certificate_bindings.boile" +
-      "rplate*\031list_certificate_bindings2\010udb_a" +
-      "uth:\005authnJ\013UDB_API_KEYZ\020udb native smok" +
-      "e\362\363\030?\n\005authn\032\010postgres2\033UDB_NATIVE_SERVI" +
-      "CES_ENABLED2\017UDB_GRPC_TARGET\370\363\030\001\202\323\344\223\002\037\022\035" +
-      "/v1/auth/certificate-bindings\022\365\005\n\030Revoke" +
-      "CertificateBinding\022;.udb.core.authn.serv" +
-      "ices.v1.RevokeCertificateBindingRequest\032" +
-      "<.udb.core.authn.services.v1.RevokeCerti" +
-      "ficateBindingResponse\"\335\004\312\363\030O\010\002\032\027udb:auth" +
-      "n:manage-grants \001J\002\001\002j\036authn.RevokeCerti" +
-      "ficateBindingz\ttenant_id\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030" +
-      "M\010\001\022\032revoke_certificate_binding\032\003udb(\260\352\001" +
-      "0\003@\001J\004authP\001Z\030revokeCertificateBinding\342\363" +
-      "\030\311\001\n\004auth\022\017udb/native/auth\032\033UDB_NATIVE_S" +
-      "ERVICES_ENABLED\032\017UDB_GRPC_TARGET\"6udb.na" +
-      "tive.auth.revoke_certificate_binding.boi" +
-      "lerplate*\032revoke_certificate_binding2\010ud" +
-      "b_auth:\005authnJ\013UDB_API_KEYZ\020udb native s" +
-      "moke\352\363\030Z\n\036authn.RevokeCertificateBinding" +
-      "\022\014authn.events\032\ttenant_id\"\010standard*\rat_" +
-      "least_once2\006stable\362\363\030?\n\005authn\032\010postgres2" +
-      "\033UDB_NATIVE_SERVICES_ENABLED2\017UDB_GRPC_T" +
-      "ARGET\370\363\030\003\202\323\344\223\0026\"1/v1/auth/certificate-bi" +
-      "ndings/{binding_id}:revoke:\001*\022\203\007\n$Create" +
-      "ServiceAccountTenantMembership\022G.udb.cor" +
-      "e.authn.services.v1.CreateServiceAccount" +
-      "TenantMembershipRequest\032H.udb.core.authn" +
-      ".services.v1.CreateServiceAccountTenantM" +
-      "embershipResponse\"\307\005\312\363\030b\010\002\032\027udb:authn:ma" +
-      "nage-grants \001J\002\001\002j*authn.CreateServiceAc" +
-      "countTenantMembershipz\020target_tenant_id\220" +
-      "\001\001\322\363\030\006\010\001\020\001 \001\332\363\030g\010\001\022(create_service_accou" +
-      "nt_tenant_membership\032\003udb(\260\352\0010\003@\001J\004authP" +
-      "\001Z$createServiceAccountTenantMembership\342" +
-      "\363\030\345\001\n\004auth\022\017udb/native/auth\032\033UDB_NATIVE_" +
-      "SERVICES_ENABLED\032\017UDB_GRPC_TARGET\"Dudb.n" +
-      "ative.auth.create_service_account_tenant" +
-      "_membership.boilerplate*(create_service_" +
-      "account_tenant_membership2\010udb_auth:\005aut" +
-      "hnJ\013UDB_API_KEYZ\020udb native smoke\352\363\030m\n*a" +
-      "uthn.CreateServiceAccountTenantMembershi" +
-      "p\022\014authn.events\032\020target_tenant_id\"\010stand" +
-      "ard*\rat_least_once2\006stable\362\363\030?\n\005authn\032\010p" +
-      "ostgres2\033UDB_NATIVE_SERVICES_ENABLED2\017UD" +
-      "B_GRPC_TARGET\370\363\030\002\202\323\344\223\002D\"?/v1/auth/tenant" +
-      "s/{target_tenant_id}/service-account-mem" +
-      "berships:\001*\022\205\006\n#ListServiceAccountTenant" +
-      "Memberships\022F.udb.core.authn.services.v1" +
-      ".ListServiceAccountTenantMembershipsRequ" +
-      "est\032G.udb.core.authn.services.v1.ListSer" +
-      "viceAccountTenantMembershipsResponse\"\314\004\312" +
-      "\363\030_\010\002\032\025udb:authn:read-grants \001J\002\001\002j)auth" +
-      "n.ListServiceAccountTenantMembershipsz\020t" +
-      "arget_tenant_id\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030e\010\001\022\'list" +
-      "_service_account_tenant_memberships\032\003udb" +
-      "(\260\352\0010\003@\001J\004authP\001Z#listServiceAccountTena" +
-      "ntMemberships\342\363\030\343\001\n\004auth\022\017udb/native/aut" +
-      "h\032\033UDB_NATIVE_SERVICES_ENABLED\032\017UDB_GRPC" +
-      "_TARGET\"Cudb.native.auth.list_service_ac" +
-      "count_tenant_memberships.boilerplate*\'li" +
-      "st_service_account_tenant_memberships2\010u" +
-      "db_auth:\005authnJ\013UDB_API_KEYZ\020udb native " +
-      "smoke\362\363\030?\n\005authn\032\010postgres2\033UDB_NATIVE_S" +
-      "ERVICES_ENABLED2\017UDB_GRPC_TARGET\370\363\030\001\202\323\344\223" +
-      "\002A\022?/v1/auth/tenants/{target_tenant_id}/" +
-      "service-account-memberships\022\232\007\n$RevokeSe" +
-      "rviceAccountTenantMembership\022G.udb.core." +
-      "authn.services.v1.RevokeServiceAccountTe" +
-      "nantMembershipRequest\032H.udb.core.authn.s" +
-      "ervices.v1.RevokeServiceAccountTenantMem" +
-      "bershipResponse\"\336\005\312\363\030b\010\002\032\027udb:authn:mana" +
-      "ge-grants \001J\002\001\002j*authn.RevokeServiceAcco" +
-      "untTenantMembershipz\020target_tenant_id\220\001\001" +
-      "\322\363\030\006\010\001\020\001 \001\332\363\030g\010\001\022(revoke_service_account" +
-      "_tenant_membership\032\003udb(\260\352\0010\003@\001J\004authP\001Z" +
-      "$revokeServiceAccountTenantMembership\342\363\030" +
-      "\345\001\n\004auth\022\017udb/native/auth\032\033UDB_NATIVE_SE" +
-      "RVICES_ENABLED\032\017UDB_GRPC_TARGET\"Dudb.nat" +
-      "ive.auth.revoke_service_account_tenant_m" +
-      "embership.boilerplate*(revoke_service_ac" +
-      "count_tenant_membership2\010udb_auth:\005authn" +
-      "J\013UDB_API_KEYZ\020udb native smoke\352\363\030m\n*aut" +
-      "hn.RevokeServiceAccountTenantMembership\022" +
-      "\014authn.events\032\020target_tenant_id\"\010standar" +
-      "d*\rat_least_once2\006stable\362\363\030?\n\005authn\032\010pos" +
-      "tgres2\033UDB_NATIVE_SERVICES_ENABLED2\017UDB_" +
-      "GRPC_TARGET\370\363\030\003\202\323\344\223\002[\"V/v1/auth/tenants/" +
-      "{target_tenant_id}/service-account-membe" +
-      "rships/{membership_id}:revoke:\001*\022\201\005\n\030Lis" +
-      "tOwnTenantMemberships\022;.udb.core.authn.s" +
-      "ervices.v1.ListOwnTenantMembershipsReque" +
-      "st\032<.udb.core.authn.services.v1.ListOwnT" +
-      "enantMembershipsResponse\"\351\003\312\363\030K\010\002\032\037udb:a" +
-      "uthn:exchange-tenant-token \001J\001\004j\036authn.L" +
-      "istOwnTenantMemberships\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030N" +
-      "\010\001\022\033list_own_tenant_memberships\032\003udb(\260\352\001" +
-      "0\003@\001J\004authP\001Z\030listOwnTenantMemberships\342\363" +
-      "\030\313\001\n\004auth\022\017udb/native/auth\032\033UDB_NATIVE_S" +
-      "ERVICES_ENABLED\032\017UDB_GRPC_TARGET\"7udb.na" +
-      "tive.auth.list_own_tenant_memberships.bo" +
-      "ilerplate*\033list_own_tenant_memberships2\010" +
-      "udb_auth:\005authnJ\013UDB_API_KEYZ\020udb native" +
-      " smoke\362\363\030?\n\005authn\032\010postgres2\033UDB_NATIVE_" +
-      "SERVICES_ENABLED2\017UDB_GRPC_TARGET\370\363\030\001\202\323\344" +
-      "\223\002!\022\037/v1/auth/own-tenant-memberships\022\243\006\n" +
-      "\035ExchangeServiceTokenForTenant\022@.udb.cor" +
-      "e.authn.services.v1.ExchangeServiceToken" +
-      "ForTenantRequest\032A.udb.core.authn.servic" +
-      "es.v1.ExchangeServiceTokenForTenantRespo" +
-      "nse\"\374\004\312\363\030P\010\002\032\037udb:authn:exchange-tenant-" +
-      "token \001J\001\004j#authn.ExchangeServiceTokenFo" +
-      "rTenant\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030Y\010\001\022!exchange_ser" +
-      "vice_token_for_tenant\032\003udb(\260\352\0010\003@\001J\004auth" +
-      "P\001Z\035exchangeServiceTokenForTenant\342\363\030\327\001\n\004" +
-      "auth\022\017udb/native/auth\032\033UDB_NATIVE_SERVIC" +
-      "ES_ENABLED\032\017UDB_GRPC_TARGET\"=udb.native." +
-      "auth.exchange_service_token_for_tenant.b" +
-      "oilerplate*!exchange_service_token_for_t",
-      "enant2\010udb_auth:\005authnJ\013UDB_API_KEYZ\020udb" +
-      " native smoke\352\363\030f\n#authn.ExchangeService" +
-      "TokenForTenant\022\014authn.events\032\020target_ten" +
-      "ant_id\"\010standard*\rat_least_once2\006stable\362" +
-      "\363\030?\n\005authn\032\010postgres2\033UDB_NATIVE_SERVICE" +
-      "S_ENABLED2\017UDB_GRPC_TARGET\370\363\030\002\202\323\344\223\002.\")/v" +
-      "1/auth/service-tokens:exchangeForTenant:" +
-      "\001*\022\244\005\n\023ExchangeTokenForJob\0226.udb.core.au" +
-      "thn.services.v1.ExchangeTokenForJobReque" +
-      "st\0327.udb.core.authn.services.v1.Exchange" +
-      "TokenForJobResponse\"\233\004\312\363\0309\010\002\032\022udb:token:" +
-      "delegate \001J\001\004j\031authn.ExchangeTokenForJob" +
-      "\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030D\010\001\022\026exchange_token_for_" +
-      "job\032\003udb(\260\352\0010\003@\001J\004authP\001Z\023exchangeTokenF" +
-      "orJob\342\363\030\301\001\n\004auth\022\017udb/native/auth\032\033UDB_N" +
-      "ATIVE_SERVICES_ENABLED\032\017UDB_GRPC_TARGET\"" +
-      "2udb.native.auth.exchange_token_for_job." +
-      "boilerplate*\026exchange_token_for_job2\010udb" +
-      "_auth:\005authnJ\013UDB_API_KEYZ\020udb native sm" +
-      "oke\352\363\030R\n\031authn.ExchangeTokenForJob\022\014auth" +
-      "n.events\032\006job_id\"\010standard*\rat_least_onc" +
-      "e2\006stable\362\363\030?\n\005authn\032\010postgres2\033UDB_NATI" +
-      "VE_SERVICES_ENABLED2\017UDB_GRPC_TARGET\370\363\030\002" +
-      "\202\323\344\223\002#\"\036/v1/auth/tokens:exchangeForJob:\001" +
-      "*\022\274\005\n\023PutTenantAuthPolicy\0226.udb.core.aut" +
-      "hn.services.v1.PutTenantAuthPolicyReques" +
-      "t\0327.udb.core.authn.services.v1.PutTenant" +
-      "AuthPolicyResponse\"\263\004\312\363\030D\010\002\032\034udb:authn:m" +
-      "anage-auth-policy \001J\002\001\002j\031authn.PutTenant" +
-      "AuthPolicy\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030D\010\001\022\026put_tenan" +
-      "t_auth_policy\032\003udb(\260\352\0010\003@\001J\004authP\001Z\023putT" +
-      "enantAuthPolicy\342\363\030\301\001\n\004auth\022\017udb/native/a" +
-      "uth\032\033UDB_NATIVE_SERVICES_ENABLED\032\017UDB_GR" +
-      "PC_TARGET\"2udb.native.auth.put_tenant_au" +
-      "th_policy.boilerplate*\026put_tenant_auth_p" +
-      "olicy2\010udb_auth:\005authnJ\013UDB_API_KEYZ\020udb" +
-      " native smoke\352\363\030U\n\031authn.PutTenantAuthPo" +
-      "licy\022\014authn.events\032\ttenant_id\"\010standard*" +
-      "\rat_least_once2\006stable\362\363\030?\n\005authn\032\010postg" +
-      "res2\033UDB_NATIVE_SERVICES_ENABLED2\017UDB_GR" +
-      "PC_TARGET\370\363\030\002\202\323\344\223\002-\032(/v1/auth/tenants/{t" +
-      "enant_id}/auth-policy:\001*\022\337\004\n\023GetTenantAu" +
-      "thPolicy\0226.udb.core.authn.services.v1.Ge" +
-      "tTenantAuthPolicyRequest\0327.udb.core.auth" +
-      "n.services.v1.GetTenantAuthPolicyRespons" +
-      "e\"\326\003\312\363\030C\010\002\032\032udb:authn:read-auth-policy \001" +
-      "J\003\001\002\004j\031authn.GetTenantAuthPolicy\220\001\001\322\363\030\006\010" +
-      "\001\020\001 \001\332\363\030D\010\001\022\026get_tenant_auth_policy\032\003udb" +
-      "(\260\352\0010\003@\001J\004authP\001Z\023getTenantAuthPolicy\342\363\030" +
-      "\301\001\n\004auth\022\017udb/native/auth\032\033UDB_NATIVE_SE" +
-      "RVICES_ENABLED\032\017UDB_GRPC_TARGET\"2udb.nat" +
-      "ive.auth.get_tenant_auth_policy.boilerpl" +
-      "ate*\026get_tenant_auth_policy2\010udb_auth:\005a" +
-      "uthnJ\013UDB_API_KEYZ\020udb native smoke\362\363\030?\n" +
-      "\005authn\032\010postgres2\033UDB_NATIVE_SERVICES_EN" +
-      "ABLED2\017UDB_GRPC_TARGET\370\363\030\001\202\323\344\223\002*\022(/v1/au" +
-      "th/tenants/{tenant_id}/auth-policy\022\233\005\n\014S" +
-      "endLoginOtp\022/.udb.core.authn.services.v1" +
-      ".SendLoginOtpRequest\0320.udb.core.authn.se" +
-      "rvices.v1.SendLoginOtpResponse\"\247\004\312\363\030h\010\001R" +
-      "\033authn.login_otp.send.publicZ\032authn.logi" +
-      "n_otp.send.abuseb\024authn.login_otp_sentj\022" +
-      "authn.SendLoginOtp\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\0305\010\001\022\016s" +
-      "end_login_otp\032\003udb(\260\352\0010\003@\001J\004authP\001Z\014send" +
-      "LoginOtp\342\363\030\261\001\n\004auth\022\017udb/native/auth\032\033UD" +
-      "B_NATIVE_SERVICES_ENABLED\032\017UDB_GRPC_TARG" +
-      "ET\"*udb.native.auth.send_login_otp.boile" +
-      "rplate*\016send_login_otp2\010udb_auth:\005authnJ" +
-      "\013UDB_API_KEYZ\020udb native smoke\352\363\030N\n\022auth" +
-      "n.SendLoginOtp\022\014authn.events\032\ttenant_id\"" +
-      "\010standard*\rat_least_once2\006stable\362\363\030?\n\005au" +
-      "thn\032\010postgres2\033UDB_NATIVE_SERVICES_ENABL" +
-      "ED2\017UDB_GRPC_TARGET\370\363\030\002\202\323\344\223\002#\"\036/v1/auth/" +
-      "sessions:sendLoginOtp:\001*\022\204\005\n\014LoginWithOt" +
-      "p\022/.udb.core.authn.services.v1.LoginWith" +
-      "OtpRequest\0320.udb.core.authn.services.v1." +
-      "LoginWithOtpResponse\"\220\004\312\363\030Q\010\001R\026authn.log" +
-      "in_otp.publicZ\021authn.login.abuseb\013authn." +
-      "loginj\022authn.LoginWithOtp\220\001\001\322\363\030\006\010\001\020\001 \001\332\363" +
-      "\0305\010\001\022\016login_with_otp\032\003udb(\260\352\0010\003@\001J\004authP" +
-      "\001Z\014loginWithOtp\342\363\030\261\001\n\004auth\022\017udb/native/a" +
-      "uth\032\033UDB_NATIVE_SERVICES_ENABLED\032\017UDB_GR" +
-      "PC_TARGET\"*udb.native.auth.login_with_ot" +
-      "p.boilerplate*\016login_with_otp2\010udb_auth:" +
-      "\005authnJ\013UDB_API_KEYZ\020udb native smoke\352\363\030" +
-      "N\n\022authn.LoginWithOtp\022\014authn.events\032\tten" +
-      "ant_id\"\010standard*\rat_least_once2\006stable\362" +
-      "\363\030?\n\005authn\032\010postgres2\033UDB_NATIVE_SERVICE" +
-      "S_ENABLED2\017UDB_GRPC_TARGET\370\363\030\002\202\323\344\223\002#\"\036/v" +
-      "1/auth/sessions:loginWithOtp:\001*\022\325\004\n\016Star" +
-      "tOidcLogin\0221.udb.core.authn.services.v1." +
-      "StartOidcLoginRequest\0322.udb.core.authn.s" +
-      "ervices.v1.StartOidcLoginResponse\"\333\003\312\363\030e" +
-      "\010\001R\035authn.oidc_login_start.publicZ\021authn" +
-      ".login.abuseb\026authn.oidc_login_startj\024au" +
-      "thn.StartOidcLogin\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\0309\010\001\022\020s" +
-      "tart_oidc_login\032\003udb(\260\352\0010\003@\001J\004authP\001Z\016st" +
-      "artOidcLogin\342\363\030\265\001\n\004auth\022\017udb/native/auth" +
-      "\032\033UDB_NATIVE_SERVICES_ENABLED\032\017UDB_GRPC_" +
-      "TARGET\",udb.native.auth.start_oidc_login" +
-      ".boilerplate*\020start_oidc_login2\010udb_auth" +
-      ":\005authnJ\013UDB_API_KEYZ\020udb native smoke\362\363" +
-      "\030D\n\005authn\n\003idp\032\010postgres2\033UDB_NATIVE_SER" +
-      "VICES_ENABLED2\017UDB_GRPC_TARGET\370\363\030\002\202\323\344\223\002\037" +
-      "\"\032/v1/auth/oidc-logins:start:\001*\022\250\005\n\017Fini" +
-      "shOidcLogin\0222.udb.core.authn.services.v1" +
-      ".FinishOidcLoginRequest\0323.udb.core.authn" +
-      ".services.v1.FinishOidcLoginResponse\"\253\004\312" +
-      "\363\030U\010\001R\027authn.oidc_login.publicZ\021authn.lo" +
-      "gin.abuseb\013authn.loginj\025authn.FinishOidc" +
-      "Login\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030;\010\001\022\021finish_oidc_lo" +
-      "gin\032\003udb(\260\352\0010\003@\001J\004authP\001Z\017finishOidcLogi" +
-      "n\342\363\030\267\001\n\004auth\022\017udb/native/auth\032\033UDB_NATIV" +
-      "E_SERVICES_ENABLED\032\017UDB_GRPC_TARGET\"-udb" +
-      ".native.auth.finish_oidc_login.boilerpla" +
-      "te*\021finish_oidc_login2\010udb_auth:\005authnJ\013" +
-      "UDB_API_KEYZ\020udb native smoke\352\363\030Q\n\025authn" +
-      ".FinishOidcLogin\022\014authn.events\032\ttenant_i" +
-      "d\"\010standard*\rat_least_once2\006stable\362\363\030D\n\005" +
-      "authn\n\003idp\032\010postgres2\033UDB_NATIVE_SERVICE" +
-      "S_ENABLED2\017UDB_GRPC_TARGET\370\363\030\002\202\323\344\223\002&\"!/v" +
-      "1/auth/sessions:finishOidcLogin:\001*\022\351\005\n\024L" +
-      "oginWithOidcIdToken\0227.udb.core.authn.ser" +
-      "vices.v1.LoginWithOidcIdTokenRequest\0328.u" +
-      "db.core.authn.services.v1.LoginWithOidcI" +
-      "dTokenResponse\"\335\004\312\363\030c\010\001R authn.oidc_id_t" +
-      "oken_login.publicZ\021authn.login.abuseb\013au" +
-      "thn.loginj\032authn.LoginWithOidcIdToken\220\001\001" +
-      "\322\363\030\006\010\001\020\001 \001\332\363\030G\010\001\022\030login_with_oidc_id_tok" +
-      "en\032\003udb(\260\352\0010\003@\001J\004authP\001Z\024loginWithOidcId" +
-      "Token\342\363\030\305\001\n\004auth\022\017udb/native/auth\032\033UDB_N" +
-      "ATIVE_SERVICES_ENABLED\032\017UDB_GRPC_TARGET\"" +
-      "4udb.native.auth.login_with_oidc_id_toke" +
-      "n.boilerplate*\030login_with_oidc_id_token2" +
-      "\010udb_auth:\005authnJ\013UDB_API_KEYZ\020udb nativ" +
-      "e smoke\352\363\030V\n\032authn.LoginWithOidcIdToken\022" +
-      "\014authn.events\032\ttenant_id\"\010standard*\rat_l" +
-      "east_once2\006stable\362\363\030D\n\005authn\n\003idp\032\010postg" +
-      "res2\033UDB_NATIVE_SERVICES_ENABLED2\017UDB_GR" +
-      "PC_TARGET\370\363\030\002\202\323\344\223\002+\"&/v1/auth/sessions:l" +
-      "oginWithOidcIdToken:\001*\022\222\005\n\020CreateInvitat" +
-      "ion\0223.udb.core.authn.services.v1.CreateI" +
-      "nvitationRequest\0324.udb.core.authn.servic" +
-      "es.v1.CreateInvitationResponse\"\222\004\312\363\030L\010\002\032" +
-      "\034udb:authn:manage-invitations \001J\002\001\002j\026aut" +
-      "hn.CreateInvitationz\ttenant_id\220\001\001\322\363\030\006\010\001\020" +
-      "\001 \001\332\363\030<\010\001\022\021create_invitation\032\003udb(\260\352\0010\003@" +
-      "\001J\004authP\001Z\020createInvitation\342\363\030\267\001\n\004auth\022\017" +
-      "udb/native/auth\032\033UDB_NATIVE_SERVICES_ENA" +
-      "BLED\032\017UDB_GRPC_TARGET\"-udb.native.auth.c" +
-      "reate_invitation.boilerplate*\021create_inv" +
-      "itation2\010udb_auth:\005authnJ\013UDB_API_KEYZ\020u" +
-      "db native smoke\352\363\030R\n\026authn.CreateInvitat" +
-      "ion\022\014authn.events\032\ttenant_id\"\010standard*\r" +
-      "at_least_once2\006stable\362\363\030?\n\005authn\032\010postgr" +
-      "es2\033UDB_NATIVE_SERVICES_ENABLED2\017UDB_GRP" +
-      "C_TARGET\370\363\030\002\202\323\344\223\002\031\"\024/v1/auth/invitations" +
-      ":\001*\022\261\004\n\017ListInvitations\0222.udb.core.authn" +
-      ".services.v1.ListInvitationsRequest\0323.ud" +
-      "b.core.authn.services.v1.ListInvitations" +
-      "Response\"\264\003\312\363\030K\010\002\032\034udb:authn:manage-invi" +
-      "tations \001J\002\001\002j\025authn.ListInvitationsz\tte" +
-      "nant_id\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030:\010\001\022\020list_invitat" +
-      "ions\032\003udb(\260\352\0010\003@\001J\004authP\001Z\017listInvitatio" +
-      "ns\342\363\030\265\001\n\004auth\022\017udb/native/auth\032\033UDB_NATI" +
-      "VE_SERVICES_ENABLED\032\017UDB_GRPC_TARGET\",ud" +
-      "b.native.auth.list_invitations.boilerpla" +
-      "te*\020list_invitations2\010udb_auth:\005authnJ\013U" +
-      "DB_API_KEYZ\020udb native smoke\362\363\030?\n\005authn\032" +
-      "\010postgres2\033UDB_NATIVE_SERVICES_ENABLED2\017" +
-      "UDB_GRPC_TARGET\370\363\030\001\202\323\344\223\002\026\022\024/v1/auth/invi" +
-      "tations\022\236\005\n\020RevokeInvitation\0223.udb.core." +
-      "authn.services.v1.RevokeInvitationReques" +
-      "t\0324.udb.core.authn.services.v1.RevokeInv" +
-      "itationResponse\"\236\004\312\363\030A\010\002\032\034udb:authn:mana" +
-      "ge-invitations \001J\002\001\002j\026authn.RevokeInvita" +
-      "tion\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030<\010\001\022\021revoke_invitati" +
-      "on\032\003udb(\260\352\0010\003@\001J\004authP\001Z\020revokeInvitatio" +
-      "n\342\363\030\267\001\n\004auth\022\017udb/native/auth\032\033UDB_NATIV" +
-      "E_SERVICES_ENABLED\032\017UDB_GRPC_TARGET\"-udb" +
-      ".native.auth.revoke_invitation.boilerpla" +
-      "te*\021revoke_invitation2\010udb_auth:\005authnJ\013" +
-      "UDB_API_KEYZ\020udb native smoke\352\363\030R\n\026authn" +
-      ".RevokeInvitation\022\014authn.events\032\ttenant_" +
-      "id\"\010standard*\rat_least_once2\006stable\362\363\030?\n" +
-      "\005authn\032\010postgres2\033UDB_NATIVE_SERVICES_EN" +
-      "ABLED2\017UDB_GRPC_TARGET\370\363\030\003\202\323\344\223\0020\"+/v1/au" +
-      "th/invitations/{invitation_id}:revoke:\001*" +
-      "\022\236\005\n\020ResendInvitation\0223.udb.core.authn.s" +
-      "ervices.v1.ResendInvitationRequest\0324.udb" +
-      ".core.authn.services.v1.ResendInvitation" +
-      "Response\"\236\004\312\363\030A\010\002\032\034udb:authn:manage-invi" +
-      "tations \001J\002\001\002j\026authn.ResendInvitation\220\001\001" +
-      "\322\363\030\006\010\001\020\001 \001\332\363\030<\010\001\022\021resend_invitation\032\003udb" +
-      "(\260\352\0010\003@\001J\004authP\001Z\020resendInvitation\342\363\030\267\001\n" +
-      "\004auth\022\017udb/native/auth\032\033UDB_NATIVE_SERVI" +
-      "CES_ENABLED\032\017UDB_GRPC_TARGET\"-udb.native" +
-      ".auth.resend_invitation.boilerplate*\021res" +
-      "end_invitation2\010udb_auth:\005authnJ\013UDB_API" +
-      "_KEYZ\020udb native smoke\352\363\030R\n\026authn.Resend" +
-      "Invitation\022\014authn.events\032\ttenant_id\"\010sta" +
-      "ndard*\rat_least_once2\006stable\362\363\030?\n\005authn\032" +
-      "\010postgres2\033UDB_NATIVE_SERVICES_ENABLED2\017" +
-      "UDB_GRPC_TARGET\370\363\030\002\202\323\344\223\0020\"+/v1/auth/invi" +
-      "tations/{invitation_id}:resend:\001*\022\327\004\n\rGe" +
-      "tInvitation\0220.udb.core.authn.services.v1" +
-      ".GetInvitationRequest\0321.udb.core.authn.s" +
-      "ervices.v1.GetInvitationResponse\"\340\003\312\363\030d\010" +
-      "\001R\027authn.invitation.publicZ\026authn.invita" +
-      "tion.abuseb\027authn.invitation_viewedj\023aut" +
-      "hn.GetInvitation\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\0306\010\001\022\016get" +
-      "_invitation\032\003udb(\260\352\0010\003@\001J\004authP\001Z\rgetInv" +
-      "itation\342\363\030\261\001\n\004auth\022\017udb/native/auth\032\033UDB" +
-      "_NATIVE_SERVICES_ENABLED\032\017UDB_GRPC_TARGE" +
-      "T\"*udb.native.auth.get_invitation.boiler" +
-      "plate*\016get_invitation2\010udb_auth:\005authnJ\013" +
-      "UDB_API_KEYZ\020udb native smoke\362\363\030?\n\005authn" +
-      "\032\010postgres2\033UDB_NATIVE_SERVICES_ENABLED2" +
-      "\017UDB_GRPC_TARGET\370\363\030\001\202\323\344\223\0021\",/v1/auth/inv" +
-      "itations/{invitation_id}:preview:\001*\022\264\006\n\031" +
-      "StartInvitationAcceptance\022<.udb.core.aut" +
-      "hn.services.v1.StartInvitationAcceptance" +
-      "Request\032=.udb.core.authn.services.v1.Sta" +
-      "rtInvitationAcceptanceResponse\"\231\005\312\363\030\202\001\010\001" +
-      "R\035authn.invitation.start.publicZ\026authn.i" +
-      "nvitation.abuseb#authn.invitation_accept" +
-      "ance_startedj\037authn.StartInvitationAccep" +
-      "tance\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030O\010\001\022\033start_invitati" +
-      "on_acceptance\032\003udb(\260\352\0010\003@\001J\004authP\001Z\031star" +
-      "tInvitationAcceptance\342\363\030\313\001\n\004auth\022\017udb/na" +
-      "tive/auth\032\033UDB_NATIVE_SERVICES_ENABLED\032\017" +
-      "UDB_GRPC_TARGET\"7udb.native.auth.start_i" +
-      "nvitation_acceptance.boilerplate*\033start_" +
-      "invitation_acceptance2\010udb_auth:\005authnJ\013" +
-      "UDB_API_KEYZ\020udb native smoke\352\363\030[\n\037authn" +
-      ".StartInvitationAcceptance\022\014authn.events" +
+      "2\017UDB_GRPC_TARGET\370\363\030\003\202\323\344\223\0024\"//v1/auth/us" +
+      "ers/{user_id}/passwords:setTemporary:\001*\022" +
+      "\315\006\n\036CompleteRequiredPasswordChange\022A.udb" +
+      ".core.authn.services.v1.CompleteRequired" +
+      "PasswordChangeRequest\032B.udb.core.authn.s" +
+      "ervices.v1.CompleteRequiredPasswordChang" +
+      "eResponse\"\243\005\312\363\030|\010\001R%authn.password.chang" +
+      "e_required.publicZ\021authn.login.abuseb\025au" +
+      "thn.password_changej$authn.CompleteRequi" +
+      "redPasswordChange\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030Z\010\001\022!co" +
+      "mplete_required_password_change\032\003udb(\260\352\001" +
+      "0\001@\001J\004authP\001Z\036completeRequiredPasswordCh" +
+      "ange\342\363\030\327\001\n\004auth\022\017udb/native/auth\032\033UDB_NA" +
+      "TIVE_SERVICES_ENABLED\032\017UDB_GRPC_TARGET\"=" +
+      "udb.native.auth.complete_required_passwo" +
+      "rd_change.boilerplate*!complete_required" +
+      "_password_change2\010udb_auth:\005authnJ\013UDB_A" +
+      "PI_KEYZ\020udb native smoke\352\363\030`\n$authn.Comp" +
+      "leteRequiredPasswordChange\022\014authn.events" +
       "\032\ttenant_id\"\010standard*\rat_least_once2\006st" +
       "able\362\363\030?\n\005authn\032\010postgres2\033UDB_NATIVE_SE" +
       "RVICES_ENABLED2\017UDB_GRPC_TARGET\370\363\030\002\202\323\344\223\002" +
-      "9\"4/v1/auth/invitations/{invitation_id}:" +
-      "startAcceptance:\001*\022\315\005\n\020AcceptInvitation\022" +
-      "3.udb.core.authn.services.v1.AcceptInvit" +
-      "ationRequest\0324.udb.core.authn.services.v" +
-      "1.AcceptInvitationResponse\"\315\004\312\363\030p\010\001R\036aut" +
-      "hn.invitation.accept.publicZ\026authn.invit" +
-      "ation.abuseb\031authn.invitation_acceptedj\026" +
-      "authn.AcceptInvitation\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030<\010" +
-      "\001\022\021accept_invitation\032\003udb(\260\352\0010\003@\001J\004authP" +
-      "\001Z\020acceptInvitation\342\363\030\267\001\n\004auth\022\017udb/nati" +
+      ".\")/v1/auth/passwords:completeRequiredCh" +
+      "ange:\001*\022\253\004\n\007SendOTP\022*.udb.core.authn.ser" +
+      "vices.v1.SendOTPRequest\032+.udb.core.authn" +
+      ".services.v1.SendOTPResponse\"\306\003\312\363\030/\010\002\032\022u" +
+      "db:authn:send-otp \001J\003\001\002\004j\rauthn.SendOTP\220" +
+      "\001\001\322\363\030\006\010\001\020\001 \001\332\363\030*\010\001\022\010send_otp\032\003udb(\260\352\0010\003@" +
+      "\001J\004authP\001Z\007sendOtp\342\363\030\245\001\n\004auth\022\017udb/nativ" +
+      "e/auth\032\033UDB_NATIVE_SERVICES_ENABLED\032\017UDB" +
+      "_GRPC_TARGET\"$udb.native.auth.send_otp.b" +
+      "oilerplate*\010send_otp2\010udb_auth:\005authnJ\013U" +
+      "DB_API_KEYZ\020udb native smoke\352\363\030I\n\rauthn." +
+      "SendOTP\022\014authn.events\032\ttenant_id\"\010standa" +
+      "rd*\rat_least_once2\006stable\362\363\030?\n\005authn\032\010po" +
+      "stgres2\033UDB_NATIVE_SERVICES_ENABLED2\017UDB" +
+      "_GRPC_TARGET\370\363\030\002\202\323\344\223\002\027\"\022/v1/auth/otps:se" +
+      "nd:\001*\022\301\004\n\tVerifyOTP\022,.udb.core.authn.ser" +
+      "vices.v1.VerifyOTPRequest\032-.udb.core.aut" +
+      "hn.services.v1.VerifyOTPResponse\"\326\003\312\363\0303\010" +
+      "\002\032\024udb:authn:verify-otp \001J\003\001\002\004j\017authn.Ve" +
+      "rifyOTP\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030.\010\001\022\nverify_otp\032\003" +
+      "udb(\260\352\0010\003@\001J\004authP\001Z\tverifyOtp\342\363\030\251\001\n\004aut" +
+      "h\022\017udb/native/auth\032\033UDB_NATIVE_SERVICES_" +
+      "ENABLED\032\017UDB_GRPC_TARGET\"&udb.native.aut" +
+      "h.verify_otp.boilerplate*\nverify_otp2\010ud" +
+      "b_auth:\005authnJ\013UDB_API_KEYZ\020udb native s" +
+      "moke\352\363\030K\n\017authn.VerifyOTP\022\014authn.events\032" +
+      "\ttenant_id\"\010standard*\rat_least_once2\006sta" +
+      "ble\362\363\030?\n\005authn\032\010postgres2\033UDB_NATIVE_SER" +
+      "VICES_ENABLED2\017UDB_GRPC_TARGET\370\363\030\001\202\323\344\223\002\031" +
+      "\"\024/v1/auth/otps:verify:\001*\022\301\004\n\tResendOTP\022" +
+      ",.udb.core.authn.services.v1.ResendOTPRe" +
+      "quest\032-.udb.core.authn.services.v1.Resen" +
+      "dOTPResponse\"\326\003\312\363\0303\010\002\032\024udb:authn:resend-" +
+      "otp \001J\003\001\002\004j\017authn.ResendOTP\220\001\001\322\363\030\006\010\001\020\001 \001" +
+      "\332\363\030.\010\001\022\nresend_otp\032\003udb(\260\352\0010\003@\001J\004authP\001Z" +
+      "\tresendOtp\342\363\030\251\001\n\004auth\022\017udb/native/auth\032\033" +
+      "UDB_NATIVE_SERVICES_ENABLED\032\017UDB_GRPC_TA" +
+      "RGET\"&udb.native.auth.resend_otp.boilerp" +
+      "late*\nresend_otp2\010udb_auth:\005authnJ\013UDB_A" +
+      "PI_KEYZ\020udb native smoke\352\363\030K\n\017authn.Rese" +
+      "ndOTP\022\014authn.events\032\ttenant_id\"\010standard" +
+      "*\rat_least_once2\006stable\362\363\030?\n\005authn\032\010post" +
+      "gres2\033UDB_NATIVE_SERVICES_ENABLED2\017UDB_G" +
+      "RPC_TARGET\370\363\030\002\202\323\344\223\002\031\"\024/v1/auth/otps:rese" +
+      "nd:\001*\022\360\004\n\014Authenticate\022(.udb.core.authn." +
+      "services.v1.AuthnRequest\032).udb.core.auth" +
+      "n.services.v1.AuthnResponse\"\212\004\312\363\030N\010\001R\031au" +
+      "thn.authenticate.publicZ\030authn.authentic" +
+      "ate.abuseb\022authn.authenticate\220\001\001\322\363\030\006\010\001\020\001" +
+      " \001\332\363\0303\010\001\022\014authenticate\032\003udb(\260\352\0010\003@\001J\004aut" +
+      "hP\001Z\014authenticate\342\363\030\255\001\n\004auth\022\017udb/native" +
+      "/auth\032\033UDB_NATIVE_SERVICES_ENABLED\032\017UDB_" +
+      "GRPC_TARGET\"(udb.native.auth.authenticat" +
+      "e.boilerplate*\014authenticate2\010udb_auth:\005a" +
+      "uthnJ\013UDB_API_KEYZ\020udb native smoke\352\363\030N\n" +
+      "\022authn.Authenticate\022\014authn.events\032\ttenan" +
+      "t_id\"\010standard*\rat_least_once2\006stable\362\363\030",
+      "?\n\005authn\032\010postgres2\033UDB_NATIVE_SERVICES_" +
+      "ENABLED2\017UDB_GRPC_TARGET\370\363\030\001\202\323\344\223\002&\"!/v1/" +
+      "auth/credentials:authenticate:\001*\022\267\004\n\005Log" +
+      "in\022(.udb.core.authn.services.v1.LoginReq" +
+      "uest\032).udb.core.authn.services.v1.LoginR" +
+      "esponse\"\330\003\312\363\030F\010\001R\022authn.login.publicZ\021au" +
+      "thn.login.abuseb\013authn.loginj\013authn.Logi" +
+      "n\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030%\010\001\022\005login\032\003udb(\260\352\0010\003@\001" +
+      "J\004authP\001Z\005login\342\363\030\237\001\n\004auth\022\017udb/native/a" +
+      "uth\032\033UDB_NATIVE_SERVICES_ENABLED\032\017UDB_GR" +
+      "PC_TARGET\"!udb.native.auth.login.boilerp" +
+      "late*\005login2\010udb_auth:\005authnJ\013UDB_API_KE" +
+      "YZ\020udb native smoke\352\363\030G\n\013authn.Login\022\014au" +
+      "thn.events\032\ttenant_id\"\010standard*\rat_leas" +
+      "t_once2\006stable\362\363\030?\n\005authn\032\010postgres2\033UDB" +
+      "_NATIVE_SERVICES_ENABLED2\017UDB_GRPC_TARGE" +
+      "T\370\363\030\002\202\323\344\223\002\037\"\032/v1/auth/password-sessions:" +
+      "\001*\022\216\005\n\014RefreshToken\022/.udb.core.authn.ser" +
+      "vices.v1.RefreshTokenRequest\0320.udb.core." +
+      "authn.services.v1.RefreshTokenResponse\"\232" +
+      "\004\312\363\030e\010\001R\032authn.refresh_token.publicZ\031aut" +
+      "hn.refresh_token.abuseb\023authn.refresh_to" +
+      "kenj\022authn.RefreshToken\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\0304" +
+      "\010\001\022\rrefresh_token\032\003udb(\260\352\0010\003@\001J\004authP\001Z\014" +
+      "refreshToken\342\363\030\257\001\n\004auth\022\017udb/native/auth" +
+      "\032\033UDB_NATIVE_SERVICES_ENABLED\032\017UDB_GRPC_" +
+      "TARGET\")udb.native.auth.refresh_token.bo" +
+      "ilerplate*\rrefresh_token2\010udb_auth:\005auth" +
+      "nJ\013UDB_API_KEYZ\020udb native smoke\352\363\030N\n\022au" +
+      "thn.RefreshToken\022\014authn.events\032\ttenant_i" +
+      "d\"\010standard*\rat_least_once2\006stable\362\363\030?\n\005" +
+      "authn\032\010postgres2\033UDB_NATIVE_SERVICES_ENA" +
+      "BLED2\017UDB_GRPC_TARGET\370\363\030\002\202\323\344\223\002\034\"\027/v1/aut" +
+      "h/tokens:refresh:\001*\022\242\004\n\006Logout\022).udb.cor" +
+      "e.authn.services.v1.LogoutRequest\032*.udb." +
+      "core.authn.services.v1.LogoutResponse\"\300\003" +
+      "\312\363\030+\010\002\032\020udb:authn:logout \001J\002\001\002j\014authn.Lo" +
+      "gout\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030\'\010\001\022\006logout\032\003udb(\260\352\001" +
+      "0\003@\001J\004authP\001Z\006logout\342\363\030\241\001\n\004auth\022\017udb/nat" +
+      "ive/auth\032\033UDB_NATIVE_SERVICES_ENABLED\032\017U" +
+      "DB_GRPC_TARGET\"\"udb.native.auth.logout.b" +
+      "oilerplate*\006logout2\010udb_auth:\005authnJ\013UDB" +
+      "_API_KEYZ\020udb native smoke\352\363\030H\n\014authn.Lo" +
+      "gout\022\014authn.events\032\ttenant_id\"\010standard*" +
+      "\rat_least_once2\006stable\362\363\030?\n\005authn\032\010postg" +
+      "res2\033UDB_NATIVE_SERVICES_ENABLED2\017UDB_GR" +
+      "PC_TARGET\370\363\030\002\202\323\344\223\002\035\"\030/v1/auth/sessions:l" +
+      "ogout:\001*\022\367\004\n\016ChangePassword\0221.udb.core.a" +
+      "uthn.services.v1.ChangePasswordRequest\0322" +
+      ".udb.core.authn.services.v1.ChangePasswo" +
+      "rdResponse\"\375\003\312\363\030<\010\002\032\031udb:authn:change-pa" +
+      "ssword \001J\002\001\002j\024authn.ChangePassword\220\001\001\322\363\030" +
+      "\006\010\001\020\001 \001\332\363\0308\010\001\022\017change_password\032\003udb(\260\352\0010" +
+      "\003@\001J\004authP\001Z\016changePassword\342\363\030\263\001\n\004auth\022\017" +
+      "udb/native/auth\032\033UDB_NATIVE_SERVICES_ENA" +
+      "BLED\032\017UDB_GRPC_TARGET\"+udb.native.auth.c" +
+      "hange_password.boilerplate*\017change_passw" +
+      "ord2\010udb_auth:\005authnJ\013UDB_API_KEYZ\020udb n" +
+      "ative smoke\352\363\030P\n\024authn.ChangePassword\022\014a" +
+      "uthn.events\032\ttenant_id\"\010standard*\rat_lea" +
+      "st_once2\006stable\362\363\030?\n\005authn\032\010postgres2\033UD" +
+      "B_NATIVE_SERVICES_ENABLED2\017UDB_GRPC_TARG" +
+      "ET\370\363\030\002\202\323\344\223\002\036\"\031/v1/auth/passwords:change:" +
+      "\001*\022\356\004\n\rValidateToken\0220.udb.core.authn.se" +
+      "rvices.v1.ValidateTokenRequest\0321.udb.cor" +
+      "e.authn.services.v1.ValidateTokenRespons" +
+      "e\"\367\003\312\363\030<\010\002\032\030udb:authn:validate-token \001J\004" +
+      "\001\002\005\004j\023authn.ValidateToken\220\001\001\322\363\030\006\010\001\020\001 \001\332\363" +
+      "\0306\010\001\022\016validate_token\032\003udb(\260\352\0010\003@\001J\004authP" +
+      "\001Z\rvalidateToken\342\363\030\261\001\n\004auth\022\017udb/native/" +
+      "auth\032\033UDB_NATIVE_SERVICES_ENABLED\032\017UDB_G" +
+      "RPC_TARGET\"*udb.native.auth.validate_tok" +
+      "en.boilerplate*\016validate_token2\010udb_auth" +
+      ":\005authnJ\013UDB_API_KEYZ\020udb native smoke\352\363" +
+      "\030O\n\023authn.ValidateToken\022\014authn.events\032\tt" +
+      "enant_id\"\010standard*\rat_least_once2\006stabl" +
+      "e\362\363\030?\n\005authn\032\010postgres2\033UDB_NATIVE_SERVI" +
+      "CES_ENABLED2\017UDB_GRPC_TARGET\370\363\030\001\202\323\344\223\002\035\"\030" +
+      "/v1/auth/tokens:validate:\001*\022\346\004\n\rCreateSe" +
+      "ssion\0220.udb.core.authn.services.v1.Creat" +
+      "eSessionRequest\0321.udb.core.authn.service" +
+      "s.v1.CreateSessionResponse\"\357\003\312\363\030;\010\002\032\030udb" +
+      ":authn:create-session \001J\003\001\002\004j\023authn.Crea" +
+      "teSession\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\0306\010\001\022\016create_ses" +
+      "sion\032\003udb(\260\352\0010\003@\001J\004authP\001Z\rcreateSession" +
+      "\342\363\030\261\001\n\004auth\022\017udb/native/auth\032\033UDB_NATIVE" +
+      "_SERVICES_ENABLED\032\017UDB_GRPC_TARGET\"*udb." +
+      "native.auth.create_session.boilerplate*\016" +
+      "create_session2\010udb_auth:\005authnJ\013UDB_API" +
+      "_KEYZ\020udb native smoke\352\363\030O\n\023authn.Create" +
+      "Session\022\014authn.events\032\ttenant_id\"\010standa" +
+      "rd*\rat_least_once2\006stable\362\363\030?\n\005authn\032\010po" +
+      "stgres2\033UDB_NATIVE_SERVICES_ENABLED2\017UDB" +
+      "_GRPC_TARGET\370\363\030\002\202\323\344\223\002\026\"\021/v1/auth/session" +
+      "s:\001*\022\205\005\n\016RefreshSession\0221.udb.core.authn" +
+      ".services.v1.RefreshSessionRequest\0322.udb" +
+      ".core.authn.services.v1.RefreshSessionRe" +
+      "sponse\"\213\004\312\363\030=\010\002\032\031udb:authn:refresh-sessi" +
+      "on \001J\003\001\002\004j\024authn.RefreshSession\220\001\001\322\363\030\006\010\001" +
+      "\020\001 \001\332\363\0308\010\001\022\017refresh_session\032\003udb(\260\352\0010\003@\001" +
+      "J\004authP\001Z\016refreshSession\342\363\030\263\001\n\004auth\022\017udb" +
+      "/native/auth\032\033UDB_NATIVE_SERVICES_ENABLE" +
+      "D\032\017UDB_GRPC_TARGET\"+udb.native.auth.refr" +
+      "esh_session.boilerplate*\017refresh_session" +
+      "2\010udb_auth:\005authnJ\013UDB_API_KEYZ\020udb nati" +
+      "ve smoke\352\363\030P\n\024authn.RefreshSession\022\014auth" +
+      "n.events\032\ttenant_id\"\010standard*\rat_least_" +
+      "once2\006stable\362\363\030?\n\005authn\032\010postgres2\033UDB_N" +
+      "ATIVE_SERVICES_ENABLED2\017UDB_GRPC_TARGET\370" +
+      "\363\030\002\202\323\344\223\002+\"&/v1/auth/sessions/{session_id" +
+      "}:refresh:\001*\022\322\004\n\nGetSession\022-.udb.core.a" +
+      "uthn.services.v1.GetSessionRequest\032..udb" +
+      ".core.authn.services.v1.GetSessionRespon" +
+      "se\"\344\003\312\363\0305\010\002\032\025udb:authn:get-session \001J\003\001\002" +
+      "\004j\020authn.GetSession\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\0300\010\001\022\013" +
+      "get_session\032\003udb(\260\352\0010\003@\001J\004authP\001Z\ngetSes" +
+      "sion\342\363\030\253\001\n\004auth\022\017udb/native/auth\032\033UDB_NA" +
+      "TIVE_SERVICES_ENABLED\032\017UDB_GRPC_TARGET\"\'" +
+      "udb.native.auth.get_session.boilerplate*" +
+      "\013get_session2\010udb_auth:\005authnJ\013UDB_API_K" +
+      "EYZ\020udb native smoke\352\363\030L\n\020authn.GetSessi" +
+      "on\022\014authn.events\032\ttenant_id\"\010standard*\ra" +
+      "t_least_once2\006stable\362\363\030?\n\005authn\032\010postgre" +
+      "s2\033UDB_NATIVE_SERVICES_ENABLED2\017UDB_GRPC" +
+      "_TARGET\370\363\030\001\202\323\344\223\002 \022\036/v1/auth/sessions/{se" +
+      "ssion_id}\022\351\004\n\014ListSessions\022/.udb.core.au" +
+      "thn.services.v1.ListSessionsRequest\0320.ud" +
+      "b.core.authn.services.v1.ListSessionsRes" +
+      "ponse\"\365\003\312\363\0309\010\002\032\027udb:authn:list-sessions " +
+      "\001J\003\001\002\004j\022authn.ListSessions\220\001\001\322\363\030\006\010\001\020\001 \001\332" +
+      "\363\0304\010\001\022\rlist_sessions\032\003udb(\260\352\0010\003@\001J\004authP" +
+      "\001Z\014listSessions\342\363\030\257\001\n\004auth\022\017udb/native/a" +
+      "uth\032\033UDB_NATIVE_SERVICES_ENABLED\032\017UDB_GR" +
+      "PC_TARGET\")udb.native.auth.list_sessions" +
+      ".boilerplate*\rlist_sessions2\010udb_auth:\005a" +
+      "uthnJ\013UDB_API_KEYZ\020udb native smoke\352\363\030N\n" +
+      "\022authn.ListSessions\022\014authn.events\032\ttenan" +
+      "t_id\"\010standard*\rat_least_once2\006stable\362\363\030" +
+      "?\n\005authn\032\010postgres2\033UDB_NATIVE_SERVICES_" +
+      "ENABLED2\017UDB_GRPC_TARGET\370\363\030\001\202\323\344\223\002#\022!/v1/" +
+      "auth/users/{user_id}/sessions\022\360\004\n\rRevoke" +
+      "Session\0220.udb.core.authn.services.v1.Rev" +
+      "okeSessionRequest\0321.udb.core.authn.servi" +
+      "ces.v1.RevokeSessionResponse\"\371\003\312\363\030;\010\002\032\030u" +
+      "db:authn:revoke-session \001J\003\001\002\004j\023authn.Re" +
+      "vokeSession\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\0306\010\001\022\016revoke_s" +
+      "ession\032\003udb(\260\352\0010\003@\001J\004authP\001Z\rrevokeSessi" +
+      "on\342\363\030\261\001\n\004auth\022\017udb/native/auth\032\033UDB_NATI" +
+      "VE_SERVICES_ENABLED\032\017UDB_GRPC_TARGET\"*ud" +
+      "b.native.auth.revoke_session.boilerplate" +
+      "*\016revoke_session2\010udb_auth:\005authnJ\013UDB_A" +
+      "PI_KEYZ\020udb native smoke\352\363\030O\n\023authn.Revo" +
+      "keSession\022\014authn.events\032\ttenant_id\"\010stan" +
+      "dard*\rat_least_once2\006stable\362\363\030?\n\005authn\032\010" +
+      "postgres2\033UDB_NATIVE_SERVICES_ENABLED2\017U" +
+      "DB_GRPC_TARGET\370\363\030\002\202\323\344\223\002 *\036/v1/auth/sessi" +
+      "ons/{session_id}\022\347\004\n\014ValidateCSRF\022/.udb." +
+      "core.authn.services.v1.ValidateCSRFReque" +
+      "st\0320.udb.core.authn.services.v1.Validate" +
+      "CSRFResponse\"\363\003\312\363\0308\010\002\032\027udb:authn:validat" +
+      "e-csrf \001J\002\001\002j\022authn.ValidateCSRF\220\001\001\322\363\030\006\010" +
+      "\001\020\001 \001\332\363\0304\010\001\022\rvalidate_csrf\032\003udb(\260\352\0010\003@\001J" +
+      "\004authP\001Z\014validateCsrf\342\363\030\257\001\n\004auth\022\017udb/na" +
+      "tive/auth\032\033UDB_NATIVE_SERVICES_ENABLED\032\017" +
+      "UDB_GRPC_TARGET\")udb.native.auth.validat" +
+      "e_csrf.boilerplate*\rvalidate_csrf2\010udb_a" +
+      "uth:\005authnJ\013UDB_API_KEYZ\020udb native smok" +
+      "e\352\363\030N\n\022authn.ValidateCSRF\022\014authn.events\032" +
+      "\ttenant_id\"\010standard*\rat_least_once2\006sta" +
+      "ble\362\363\030?\n\005authn\032\010postgres2\033UDB_NATIVE_SER" +
+      "VICES_ENABLED2\017UDB_GRPC_TARGET\370\363\030\001\202\323\344\223\002\"" +
+      "\"\035/v1/auth/csrf-tokens:validate:\001*\022\320\004\n\tE" +
+      "nrollMFA\022,.udb.core.authn.services.v1.En" +
+      "rollMFARequest\032-.udb.core.authn.services" +
+      ".v1.EnrollMFAResponse\"\345\003\312\363\0303\010\002\032\024udb:auth" +
+      "n:enroll-mfa \001J\003\001\002\004j\017authn.EnrollMFA\220\001\001\322" +
+      "\363\030\006\010\001\020\001 \001\332\363\030.\010\001\022\nenroll_mfa\032\003udb(\260\352\0010\003@\001" +
+      "J\004authP\001Z\tenrollMfa\342\363\030\251\001\n\004auth\022\017udb/nati" +
       "ve/auth\032\033UDB_NATIVE_SERVICES_ENABLED\032\017UD" +
-      "B_GRPC_TARGET\"-udb.native.auth.accept_in" +
-      "vitation.boilerplate*\021accept_invitation2" +
+      "B_GRPC_TARGET\"&udb.native.auth.enroll_mf" +
+      "a.boilerplate*\nenroll_mfa2\010udb_auth:\005aut" +
+      "hnJ\013UDB_API_KEYZ\020udb native smoke\352\363\030K\n\017a" +
+      "uthn.EnrollMFA\022\014authn.events\032\ttenant_id\"" +
+      "\010standard*\rat_least_once2\006stable\362\363\030?\n\005au" +
+      "thn\032\010postgres2\033UDB_NATIVE_SERVICES_ENABL" +
+      "ED2\017UDB_GRPC_TARGET\370\363\030\002\202\323\344\223\002(\"#/v1/auth/" +
+      "users/{user_id}/mfa:enroll:\001*\022\300\005\n\024Confir" +
+      "mMFAEnrollment\0227.udb.core.authn.services" +
+      ".v1.ConfirmMFAEnrollmentRequest\0328.udb.co" +
+      "re.authn.services.v1.ConfirmMFAEnrollmen" +
+      "tResponse\"\264\004\312\363\030J\010\002\032 udb:authn:confirm-mf" +
+      "a-enrollment \001J\003\001\002\004j\032authn.ConfirmMFAEnr" +
+      "ollment\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030D\010\001\022\025confirm_mfae" +
+      "nrollment\032\003udb(\260\352\0010\003@\001J\004authP\001Z\024confirmM" +
+      "faenrollment\342\363\030\277\001\n\004auth\022\017udb/native/auth" +
+      "\032\033UDB_NATIVE_SERVICES_ENABLED\032\017UDB_GRPC_" +
+      "TARGET\"1udb.native.auth.confirm_mfaenrol" +
+      "lment.boilerplate*\025confirm_mfaenrollment" +
+      "2\010udb_auth:\005authnJ\013UDB_API_KEYZ\020udb nati" +
+      "ve smoke\352\363\030V\n\032authn.ConfirmMFAEnrollment" +
+      "\022\014authn.events\032\ttenant_id\"\010standard*\rat_" +
+      "least_once2\006stable\362\363\030?\n\005authn\032\010postgres2" +
+      "\033UDB_NATIVE_SERVICES_ENABLED2\017UDB_GRPC_T" +
+      "ARGET\370\363\030\002\202\323\344\223\002)\"$/v1/auth/users/{user_id" +
+      "}/mfa:confirm:\001*\022\331\005\n\025GenerateRecoveryCod" +
+      "es\0228.udb.core.authn.services.v1.Generate" +
+      "RecoveryCodesRequest\0329.udb.core.authn.se" +
+      "rvices.v1.GenerateRecoveryCodesResponse\"" +
+      "\312\004\312\363\030L\010\002\032!udb:authn:generate-recovery-co" +
+      "des \001J\003\001\002\004j\033authn.GenerateRecoveryCodes\220" +
+      "\001\001\322\363\030\006\010\001\020\001 \001\332\363\030G\010\001\022\027generate_recovery_co" +
+      "des\032\003udb(\260\352\0010\003@\001J\004authP\001Z\025generateRecove" +
+      "ryCodes\342\363\030\303\001\n\004auth\022\017udb/native/auth\032\033UDB" +
+      "_NATIVE_SERVICES_ENABLED\032\017UDB_GRPC_TARGE" +
+      "T\"3udb.native.auth.generate_recovery_cod" +
+      "es.boilerplate*\027generate_recovery_codes2" +
       "\010udb_auth:\005authnJ\013UDB_API_KEYZ\020udb nativ" +
-      "e smoke\352\363\030R\n\026authn.AcceptInvitation\022\014aut" +
+      "e smoke\352\363\030W\n\033authn.GenerateRecoveryCodes" +
+      "\022\014authn.events\032\ttenant_id\"\010standard*\rat_" +
+      "least_once2\006stable\362\363\030?\n\005authn\032\010postgres2" +
+      "\033UDB_NATIVE_SERVICES_ENABLED2\017UDB_GRPC_T" +
+      "ARGET\370\363\030\002\202\323\344\223\0025\"0/v1/auth/users/{user_id" +
+      "}/recovery-codes:generate:\001*\022\365\004\n\014PutMfaP" +
+      "olicy\022/.udb.core.authn.services.v1.PutMf" +
+      "aPolicyRequest\0320.udb.core.authn.services" +
+      ".v1.PutMfaPolicyResponse\"\201\004\312\363\0309\010\002\032\030udb:a" +
+      "uthn:put-mfa-policy \001J\002\001\002j\022authn.PutMfaP" +
+      "olicy\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\0305\010\001\022\016put_mfa_policy" +
+      "\032\003udb(\260\352\0010\003@\001J\004authP\001Z\014putMfaPolicy\342\363\030\261\001" +
+      "\n\004auth\022\017udb/native/auth\032\033UDB_NATIVE_SERV" +
+      "ICES_ENABLED\032\017UDB_GRPC_TARGET\"*udb.nativ" +
+      "e.auth.put_mfa_policy.boilerplate*\016put_m" +
+      "fa_policy2\010udb_auth:\005authnJ\013UDB_API_KEYZ" +
+      "\020udb native smoke\352\363\030N\n\022authn.PutMfaPolic" +
+      "y\022\014authn.events\032\ttenant_id\"\010standard*\rat" +
+      "_least_once2\006stable\362\363\030?\n\005authn\032\010postgres" +
+      "2\033UDB_NATIVE_SERVICES_ENABLED2\017UDB_GRPC_" +
+      "TARGET\370\363\030\002\202\323\344\223\002,\032\'/v1/auth/tenants/{tena" +
+      "nt_id}/mfa-policy:\001*\022\362\004\n\014GetMfaPolicy\022/." +
+      "udb.core.authn.services.v1.GetMfaPolicyR" +
+      "equest\0320.udb.core.authn.services.v1.GetM" +
+      "faPolicyResponse\"\376\003\312\363\0309\010\002\032\030udb:authn:get" +
+      "-mfa-policy \001J\002\001\002j\022authn.GetMfaPolicy\220\001\001" +
+      "\322\363\030\006\010\001\020\001 \001\332\363\0305\010\001\022\016get_mfa_policy\032\003udb(\260\352" +
+      "\0010\003@\001J\004authP\001Z\014getMfaPolicy\342\363\030\261\001\n\004auth\022\017" +
+      "udb/native/auth\032\033UDB_NATIVE_SERVICES_ENA" +
+      "BLED\032\017UDB_GRPC_TARGET\"*udb.native.auth.g" +
+      "et_mfa_policy.boilerplate*\016get_mfa_polic" +
+      "y2\010udb_auth:\005authnJ\013UDB_API_KEYZ\020udb nat" +
+      "ive smoke\352\363\030N\n\022authn.GetMfaPolicy\022\014authn" +
+      ".events\032\ttenant_id\"\010standard*\rat_least_o" +
+      "nce2\006stable\362\363\030?\n\005authn\032\010postgres2\033UDB_NA" +
+      "TIVE_SERVICES_ENABLED2\017UDB_GRPC_TARGET\370\363" +
+      "\030\001\202\323\344\223\002)\022\'/v1/auth/tenants/{tenant_id}/m" +
+      "fa-policy\022\232\005\n\016ForgotPassword\0221.udb.core." +
+      "authn.services.v1.ForgotPasswordRequest\032" +
+      "2.udb.core.authn.services.v1.ForgotPassw" +
+      "ordResponse\"\240\004\312\363\030_\010\001R\034authn.password.for" +
+      "got.publicZ\032authn.password_reset.abuseb\036" +
+      "authn.password_reset_requested\220\001\001\322\363\030\006\010\001\020" +
+      "\001 \001\332\363\0308\010\001\022\017forgot_password\032\003udb(\260\352\0010\003@\001J" +
+      "\004authP\001Z\016forgotPassword\342\363\030\263\001\n\004auth\022\017udb/" +
+      "native/auth\032\033UDB_NATIVE_SERVICES_ENABLED" +
+      "\032\017UDB_GRPC_TARGET\"+udb.native.auth.forgo" +
+      "t_password.boilerplate*\017forgot_password2" +
+      "\010udb_auth:\005authnJ\013UDB_API_KEYZ\020udb nativ" +
+      "e smoke\352\363\030P\n\024authn.ForgotPassword\022\014authn" +
+      ".events\032\ttenant_id\"\010standard*\rat_least_o" +
+      "nce2\006stable\362\363\030?\n\005authn\032\010postgres2\033UDB_NA" +
+      "TIVE_SERVICES_ENABLED2\017UDB_GRPC_TARGET\370\363" +
+      "\030\002\202\323\344\223\002\036\"\031/v1/auth/passwords:forgot:\001*\022\220" +
+      "\005\n\rResetPassword\0220.udb.core.authn.servic" +
+      "es.v1.ResetPasswordRequest\0321.udb.core.au" +
+      "thn.services.v1.ResetPasswordResponse\"\231\004" +
+      "\312\363\030^\010\001R\033authn.password.reset.publicZ\032aut" +
+      "hn.password_reset.abuseb\036authn.password_" +
+      "reset_completed\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\0306\010\001\022\016rese" +
+      "t_password\032\003udb(\260\352\0010\003@\001J\004authP\001Z\rresetPa" +
+      "ssword\342\363\030\261\001\n\004auth\022\017udb/native/auth\032\033UDB_" +
+      "NATIVE_SERVICES_ENABLED\032\017UDB_GRPC_TARGET" +
+      "\"*udb.native.auth.reset_password.boilerp" +
+      "late*\016reset_password2\010udb_auth:\005authnJ\013U" +
+      "DB_API_KEYZ\020udb native smoke\352\363\030O\n\023authn." +
+      "ResetPassword\022\014authn.events\032\ttenant_id\"\010" +
+      "standard*\rat_least_once2\006stable\362\363\030?\n\005aut" +
+      "hn\032\010postgres2\033UDB_NATIVE_SERVICES_ENABLE" +
+      "D2\017UDB_GRPC_TARGET\370\363\030\002\202\323\344\223\002\035\"\030/v1/auth/p" +
+      "asswords:reset:\001*\022\201\005\n\017IntrospectToken\0222." +
+      "udb.core.authn.services.v1.IntrospectTok" +
+      "enRequest\0323.udb.core.authn.services.v1.I" +
+      "ntrospectTokenResponse\"\204\004\312\363\030=\010\002\032\032udb:aut" +
+      "hn:introspect-tokenJ\003\001\002\004j\025authn.Introspe" +
+      "ctToken\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030:\010\001\022\020introspect_t" +
+      "oken\032\003udb(\260\352\0010\003@\001J\004authP\001Z\017introspectTok" +
+      "en\342\363\030\265\001\n\004auth\022\017udb/native/auth\032\033UDB_NATI" +
+      "VE_SERVICES_ENABLED\032\017UDB_GRPC_TARGET\",ud" +
+      "b.native.auth.introspect_token.boilerpla" +
+      "te*\020introspect_token2\010udb_auth:\005authnJ\013U" +
+      "DB_API_KEYZ\020udb native smoke\352\363\030Q\n\025authn." +
+      "IntrospectToken\022\014authn.events\032\ttenant_id" +
+      "\"\010standard*\rat_least_once2\006stable\362\363\030?\n\005a" +
+      "uthn\032\010postgres2\033UDB_NATIVE_SERVICES_ENAB" +
+      "LED2\017UDB_GRPC_TARGET\370\363\030\001\202\323\344\223\002\037\"\032/v1/auth" +
+      "/tokens:introspect:\001*\022\317\005\n\025SendPhoneVerif" +
+      "ication\0228.udb.core.authn.services.v1.Sen" +
+      "dPhoneVerificationRequest\0329.udb.core.aut" +
+      "hn.services.v1.SendPhoneVerificationResp" +
+      "onse\"\300\004\312\363\030L\010\002\032!udb:authn:send-phone-veri" +
+      "fication \001J\003\001\002\004j\033authn.SendPhoneVerifica" +
+      "tion\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030G\010\001\022\027send_phone_veri" +
+      "fication\032\003udb(\260\352\0010\003@\001J\004authP\001Z\025sendPhone" +
+      "Verification\342\363\030\303\001\n\004auth\022\017udb/native/auth" +
+      "\032\033UDB_NATIVE_SERVICES_ENABLED\032\017UDB_GRPC_" +
+      "TARGET\"3udb.native.auth.send_phone_verif" +
+      "ication.boilerplate*\027send_phone_verifica" +
+      "tion2\010udb_auth:\005authnJ\013UDB_API_KEYZ\020udb " +
+      "native smoke\352\363\030W\n\033authn.SendPhoneVerific" +
+      "ation\022\014authn.events\032\ttenant_id\"\010standard" +
+      "*\rat_least_once2\006stable\362\363\030?\n\005authn\032\010post" +
+      "gres2\033UDB_NATIVE_SERVICES_ENABLED2\017UDB_G" +
+      "RPC_TARGET\370\363\030\002\202\323\344\223\002+\"&/v1/auth/users/{us" +
+      "er_id}/phones:verify:\001*\022\255\004\n\007GetJwks\022*.ud" +
+      "b.core.authn.services.v1.GetJwksRequest\032" +
+      "+.udb.core.authn.services.v1.GetJwksResp" +
+      "onse\"\310\003\312\363\030,\010\001R\021authn.jwks.publicZ\025authn." +
+      "discovery.abuse\322\363\030\002\020\001\332\363\030*\010\001\022\010get_jwks\032\003u" +
+      "db(\260\352\0010\003@\001J\004authP\001Z\007getJwks\342\363\030\245\001\n\004auth\022\017" +
+      "udb/native/auth\032\033UDB_NATIVE_SERVICES_ENA" +
+      "BLED\032\017UDB_GRPC_TARGET\"$udb.native.auth.g" +
+      "et_jwks.boilerplate*\010get_jwks2\010udb_auth:" +
+      "\005authnJ\013UDB_API_KEYZ\020udb native smoke\352\363\030" +
+      "I\n\rauthn.GetJwks\022\014authn.events\032\ttenant_i" +
+      "d\"\010standard*\rat_least_once2\006stable\362\363\030?\n\005" +
+      "authn\032\010postgres2\033UDB_NATIVE_SERVICES_ENA" +
+      "BLED2\017UDB_GRPC_TARGET\370\363\030\001\202\323\344\223\002 \022\036/v1/aut" +
+      "h/.well-known/jwks.json\022\376\005\n\031StartWebAuth" +
+      "nRegistration\022<.udb.core.authn.services." +
+      "v1.StartWebAuthnRegistrationRequest\032=.ud" +
+      "b.core.authn.services.v1.StartWebAuthnRe" +
+      "gistrationResponse\"\343\004\312\363\030T\010\002\032&udb:authn:s" +
+      "tart-web-authn-registration \001J\002\001\002j\037authn" +
+      ".StartWebAuthnRegistration\220\001\001\332\363\030P\010\001\022\034sta" +
+      "rt_web_authn_registration\032\003udb(\260\352\0010\003@\001J\004" +
+      "authP\001Z\031startWebAuthnRegistration\342\363\030\315\001\n\004" +
+      "auth\022\017udb/native/auth\032\033UDB_NATIVE_SERVIC" +
+      "ES_ENABLED\032\017UDB_GRPC_TARGET\"8udb.native." +
+      "auth.start_web_authn_registration.boiler" +
+      "plate*\034start_web_authn_registration2\010udb" +
+      "_auth:\005authnJ\013UDB_API_KEYZ\020udb native sm" +
+      "oke\352\363\030[\n\037authn.StartWebAuthnRegistration" +
+      "\022\014authn.events\032\ttenant_id\"\010standard*\rat_" +
+      "least_once2\006stable\362\363\030?\n\005authn\032\010postgres2" +
+      "\033UDB_NATIVE_SERVICES_ENABLED2\017UDB_GRPC_T" +
+      "ARGET\370\363\030\002\202\323\344\223\0029\"4/v1/auth/users/{user_id" +
+      "}/webauthn/registration:start:\001*\022\371\005\n\032Fin" +
+      "ishWebAuthnRegistration\022=.udb.core.authn" +
+      ".services.v1.FinishWebAuthnRegistrationR" +
+      "equest\032>.udb.core.authn.services.v1.Fini" +
+      "shWebAuthnRegistrationResponse\"\333\004\312\363\030V\010\002\032" +
+      "\'udb:authn:finish-web-authn-registration" +
+      " \001J\002\001\002j authn.FinishWebAuthnRegistration" +
+      "\220\001\001\332\363\030R\010\001\022\035finish_web_authn_registration" +
+      "\032\003udb(\260\352\0010\003@\001J\004authP\001Z\032finishWebAuthnReg" +
+      "istration\342\363\030\317\001\n\004auth\022\017udb/native/auth\032\033U" +
+      "DB_NATIVE_SERVICES_ENABLED\032\017UDB_GRPC_TAR" +
+      "GET\"9udb.native.auth.finish_web_authn_re" +
+      "gistration.boilerplate*\035finish_web_authn" +
+      "_registration2\010udb_auth:\005authnJ\013UDB_API_" +
+      "KEYZ\020udb native smoke\352\363\030\\\n authn.FinishW" +
+      "ebAuthnRegistration\022\014authn.events\032\ttenan" +
+      "t_id\"\010standard*\rat_least_once2\006stable\362\363\030" +
+      "?\n\005authn\032\010postgres2\033UDB_NATIVE_SERVICES_" +
+      "ENABLED2\017UDB_GRPC_TARGET\370\363\030\002\202\323\344\223\002*\"%/v1/" +
+      "auth/webauthn/registration:finish:\001*\022\213\006\n" +
+      "\033StartWebAuthnAuthentication\022>.udb.core." +
+      "authn.services.v1.StartWebAuthnAuthentic" +
+      "ationRequest\032?.udb.core.authn.services.v" +
+      "1.StartWebAuthnAuthenticationResponse\"\352\004" +
+      "\312\363\030_\010\001R\033authn.webauthn.start.publicZ\024aut" +
+      "hn.webauthn.abuseb%authn.webauthn_authen" +
+      "tication_started\220\001\001\332\363\030T\010\001\022\036start_web_aut" +
+      "hn_authentication\032\003udb(\260\352\0010\003@\001J\004authP\001Z\033" +
+      "startWebAuthnAuthentication\342\363\030\321\001\n\004auth\022\017" +
+      "udb/native/auth\032\033UDB_NATIVE_SERVICES_ENA" +
+      "BLED\032\017UDB_GRPC_TARGET\":udb.native.auth.s" +
+      "tart_web_authn_authentication.boilerplat" +
+      "e*\036start_web_authn_authentication2\010udb_a" +
+      "uth:\005authnJ\013UDB_API_KEYZ\020udb native smok" +
+      "e\352\363\030]\n!authn.StartWebAuthnAuthentication" +
+      "\022\014authn.events\032\ttenant_id\"\010standard*\rat_" +
+      "least_once2\006stable\362\363\030?\n\005authn\032\010postgres2" +
+      "\033UDB_NATIVE_SERVICES_ENABLED2\017UDB_GRPC_T" +
+      "ARGET\370\363\030\002\202\323\344\223\002+\"&/v1/auth/webauthn/authe" +
+      "ntication:start:\001*\022\226\006\n\034FinishWebAuthnAut" +
+      "hentication\022?.udb.core.authn.services.v1" +
+      ".FinishWebAuthnAuthenticationRequest\032@.u" +
+      "db.core.authn.services.v1.FinishWebAuthn" +
+      "AuthenticationResponse\"\362\004\312\363\030a\010\001R\034authn.w" +
+      "ebauthn.finish.publicZ\024authn.webauthn.ab" +
+      "useb&authn.webauthn_authentication_finis",
+      "hed\220\001\001\332\363\030V\010\001\022\037finish_web_authn_authentic" +
+      "ation\032\003udb(\260\352\0010\003@\001J\004authP\001Z\034finishWebAut" +
+      "hnAuthentication\342\363\030\323\001\n\004auth\022\017udb/native/" +
+      "auth\032\033UDB_NATIVE_SERVICES_ENABLED\032\017UDB_G" +
+      "RPC_TARGET\";udb.native.auth.finish_web_a" +
+      "uthn_authentication.boilerplate*\037finish_" +
+      "web_authn_authentication2\010udb_auth:\005auth" +
+      "nJ\013UDB_API_KEYZ\020udb native smoke\352\363\030^\n\"au" +
+      "thn.FinishWebAuthnAuthentication\022\014authn." +
+      "events\032\ttenant_id\"\010standard*\rat_least_on" +
+      "ce2\006stable\362\363\030?\n\005authn\032\010postgres2\033UDB_NAT" +
+      "IVE_SERVICES_ENABLED2\017UDB_GRPC_TARGET\370\363\030" +
+      "\002\202\323\344\223\002,\"\'/v1/auth/webauthn/authenticatio" +
+      "n:finish:\001*\022\227\002\n\013ListDevices\022..udb.core.a" +
+      "uthn.services.v1.ListDevicesRequest\032/.ud" +
+      "b.core.authn.services.v1.ListDevicesResp" +
+      "onse\"\246\001\312\363\0306\010\002\032\026udb:authn:list-devices \001J" +
+      "\002\001\002j\021authn.ListDevices\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\0302\010" +
+      "\001\022\014list_devices\032\003udb(\260\352\0010\003@\001J\004authP\001Z\013li" +
+      "stDevices\370\363\030\001\202\323\344\223\002\"\022 /v1/auth/users/{use" +
+      "r_id}/devices\022\354\002\n\014RevokeDevice\022/.udb.cor" +
+      "e.authn.services.v1.RevokeDeviceRequest\032" +
+      "0.udb.core.authn.services.v1.RevokeDevic" +
+      "eResponse\"\370\001\312\363\0308\010\002\032\027udb:authn:revoke-dev" +
+      "ice \001J\002\001\002j\022authn.RevokeDevice\220\001\001\322\363\030\006\010\001\020\001" +
+      " \001\332\363\0304\010\001\022\rrevoke_device\032\003udb(\260\352\0010\003@\001J\004au" +
+      "thP\001Z\014revokeDevice\352\363\030N\n\022authn.RevokeDevi" +
+      "ce\022\014authn.events\032\ttenant_id\"\010standard*\ra" +
+      "t_least_once2\006stable\370\363\030\002\202\323\344\223\002\036*\034/v1/auth" +
+      "/devices/{device_id}\022\263\003\n\022AdminRevokeSess" +
+      "ion\0225.udb.core.authn.services.v1.AdminRe" +
+      "vokeSessionRequest\0326.udb.core.authn.serv" +
+      "ices.v1.AdminRevokeSessionResponse\"\255\002\312\363\030" +
+      "E\010\002\032\036udb:authn:admin-revoke-session \001J\002\001" +
+      "\002j\030authn.AdminRevokeSession\220\001\001\322\363\030\006\010\001\020\001 \001" +
+      "\332\363\030A\010\001\022\024admin_revoke_session\032\003udb(\260\352\0010\003@" +
+      "\001J\004authP\001Z\022adminRevokeSession\352\363\030T\n\030authn" +
+      ".AdminRevokeSession\022\014authn.events\032\ttenan" +
+      "t_id\"\010standard*\rat_least_once2\006stable\370\363\030" +
+      "\003\202\323\344\223\0023\"./v1/auth/admin/users/{user_id}/" +
+      "sessions:revoke:\001*\022\373\003\n\032AdminRevokeAllUse" +
+      "rSessions\022=.udb.core.authn.services.v1.A" +
+      "dminRevokeAllUserSessionsRequest\032>.udb.c" +
+      "ore.authn.services.v1.AdminRevokeAllUser" +
+      "SessionsResponse\"\335\002\312\363\030X\010\002\032(udb:authn:adm" +
+      "in-revoke-all-user-sessions \001J\003\001\002\004j auth" +
+      "n.AdminRevokeAllUserSessions\220\001\001\322\363\030\006\010\001\020\001 " +
+      "\001\332\363\030S\010\001\022\036admin_revoke_all_user_sessions\032" +
+      "\003udb(\260\352\0010\003@\001J\004authP\001Z\032adminRevokeAllUser" +
+      "Sessions\352\363\030\\\n authn.AdminRevokeAllUserSe" +
+      "ssions\022\014authn.events\032\ttenant_id\"\010standar" +
+      "d*\rat_least_once2\006stable\370\363\030\003\202\323\344\223\0026\"1/v1/" +
+      "auth/admin/users/{user_id}/sessions:revo" +
+      "keAll:\001*\022\216\004\n\034AdminRevokeAllTenantSession" +
+      "s\022?.udb.core.authn.services.v1.AdminRevo" +
+      "keAllTenantSessionsRequest\032@.udb.core.au" +
+      "thn.services.v1.AdminRevokeAllTenantSess" +
+      "ionsResponse\"\352\002\312\363\030[\010\002\032*udb:authn:admin-r" +
+      "evoke-all-tenant-sessions \001J\002\001\002j\"authn.A" +
+      "dminRevokeAllTenantSessions\220\001\001\322\363\030\006\010\001\020\001 \001" +
+      "\332\363\030W\010\001\022 admin_revoke_all_tenant_sessions" +
+      "\032\003udb(\260\352\0010\003@\001J\004authP\001Z\034adminRevokeAllTen" +
+      "antSessions\352\363\030^\n\"authn.AdminRevokeAllTen" +
+      "antSessions\022\014authn.events\032\ttenant_id\"\010st" +
+      "andard*\rat_least_once2\006stable\370\363\030\003\202\323\344\223\002:\"" +
+      "5/v1/auth/admin/tenants/{tenant_id}/sess" +
+      "ions:revokeAll:\001*\022\211\003\n\017EmergencyRevoke\0222." +
+      "udb.core.authn.services.v1.EmergencyRevo" +
+      "keRequest\0323.udb.core.authn.services.v1.E" +
+      "mergencyRevokeResponse\"\214\002\312\363\030>\010\002\032\032udb:aut" +
+      "hn:emergency-revoke \001J\002\001\002j\025authn.Emergen" +
+      "cyRevoke\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030:\010\001\022\020emergency_r" +
+      "evoke\032\003udb(\260\352\0010\003@\001J\004authP\001Z\017emergencyRev" +
+      "oke\352\363\030Q\n\025authn.EmergencyRevoke\022\014authn.ev" +
+      "ents\032\ttenant_id\"\010standard*\rat_least_once" +
+      "2\006stable\370\363\030\003\202\323\344\223\002#\"\036/v1/auth/admin:emerg" +
+      "encyRevoke:\001*\022\304\002\n\021IssueMfaChallenge\0224.ud" +
+      "b.core.authn.services.v1.IssueMfaChallen" +
+      "geRequest\0325.udb.core.authn.services.v1.I" +
+      "ssueMfaChallengeResponse\"\301\001\312\363\030D\010\002\032\035udb:a" +
+      "uthn:issue-mfa-challenge \001J\003\001\002\004j\027authn.I" +
+      "ssueMfaChallenge\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030?\010\001\022\023iss" +
+      "ue_mfa_challenge\032\003udb(\260\352\0010\003@\001J\004authP\001Z\021i" +
+      "ssueMfaChallenge\370\363\030\002\202\323\344\223\002\"\"\035/v1/auth/mfa" +
+      "/challenges:issue:\001*\022\314\002\n\022VerifyMfaChalle" +
+      "nge\0225.udb.core.authn.services.v1.VerifyM" +
+      "faChallengeRequest\0326.udb.core.authn.serv" +
+      "ices.v1.VerifyMfaChallengeResponse\"\306\001\312\363\030" +
+      "F\010\002\032\036udb:authn:verify-mfa-challenge \001J\003\001" +
+      "\002\004j\030authn.VerifyMfaChallenge\220\001\001\322\363\030\006\010\001\020\001 " +
+      "\001\332\363\030A\010\001\022\024verify_mfa_challenge\032\003udb(\260\352\0010\003" +
+      "@\001J\004authP\001Z\022verifyMfaChallenge\370\363\030\002\202\323\344\223\002#" +
+      "\"\036/v1/auth/mfa/challenges:verify:\001*\022\263\002\n\016" +
+      "ListMfaFactors\0221.udb.core.authn.services" +
+      ".v1.ListMfaFactorsRequest\0322.udb.core.aut" +
+      "hn.services.v1.ListMfaFactorsResponse\"\271\001" +
+      "\312\363\030>\010\002\032\032udb:authn:list-mfa-factors \001J\003\001\002" +
+      "\004j\024authn.ListMfaFactors\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\0309" +
+      "\010\001\022\020list_mfa_factors\032\003udb(\260\352\0010\003@\001J\004authP" +
+      "\001Z\016listMfaFactors\370\363\030\001\202\323\344\223\002&\022$/v1/auth/us" +
+      "ers/{user_id}/mfa/factors\022\242\003\n\020DisableMfa" +
+      "Factor\0223.udb.core.authn.services.v1.Disa" +
+      "bleMfaFactorRequest\0324.udb.core.authn.ser" +
+      "vices.v1.DisableMfaFactorResponse\"\242\002\312\363\030B" +
+      "\010\002\032\034udb:authn:disable-mfa-factor \001J\003\001\002\004j" +
+      "\026authn.DisableMfaFactor\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030=" +
+      "\010\001\022\022disable_mfa_factor\032\003udb(\260\352\0010\003@\001J\004aut" +
+      "hP\001Z\020disableMfaFactor\352\363\030R\n\026authn.Disable" +
+      "MfaFactor\022\014authn.events\032\ttenant_id\"\010stan" +
+      "dard*\rat_least_once2\006stable\370\363\030\002\202\323\344\223\0021\",/" +
+      "v1/auth/users/{user_id}/mfa/factors:disa" +
+      "ble:\001*\022\274\002\n\rRenamePasskey\0220.udb.core.auth" +
+      "n.services.v1.RenamePasskeyRequest\0321.udb" +
+      ".core.authn.services.v1.RenamePasskeyRes" +
+      "ponse\"\305\001\312\363\030:\010\002\032\030udb:authn:rename-passkey" +
+      " \001J\002\001\002j\023authn.RenamePasskey\220\001\001\322\363\030\006\010\001\020\001 \001" +
+      "\332\363\0306\010\001\022\016rename_passkey\032\003udb(\260\352\0010\003@\001J\004aut" +
+      "hP\001Z\rrenamePasskey\370\363\030\002\202\323\344\223\0029\"4/v1/auth/u" +
+      "sers/{user_id}/webauthn/credentials:rena" +
+      "me:\001*\022\274\003\n\023RevokeRecoveryCodes\0226.udb.core" +
+      ".authn.services.v1.RevokeRecoveryCodesRe" +
+      "quest\0327.udb.core.authn.services.v1.Revok" +
+      "eRecoveryCodesResponse\"\263\002\312\363\030H\010\002\032\037udb:aut" +
+      "hn:revoke-recovery-codes \001J\003\001\002\004j\031authn.R" +
+      "evokeRecoveryCodes\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030C\010\001\022\025r" +
+      "evoke_recovery_codes\032\003udb(\260\352\0010\003@\001J\004authP" +
+      "\001Z\023revokeRecoveryCodes\352\363\030U\n\031authn.Revoke" +
+      "RecoveryCodes\022\014authn.events\032\ttenant_id\"\010" +
+      "standard*\rat_least_once2\006stable\370\363\030\002\202\323\344\223\002" +
+      "3\"./v1/auth/users/{user_id}/recovery-cod" +
+      "es:revoke:\001*\022\206\003\n\rAdminResetMfa\0220.udb.cor" +
+      "e.authn.services.v1.AdminResetMfaRequest" +
+      "\0321.udb.core.authn.services.v1.AdminReset" +
+      "MfaResponse\"\217\002\312\363\030<\010\002\032\031udb:authn:admin-re" +
+      "set-mfa \001J\003\001\002\004j\023authn.AdminResetMfa\220\001\001\322\363" +
+      "\030\006\010\001\020\001 \001\332\363\0307\010\001\022\017admin_reset_mfa\032\003udb(\260\352\001" +
+      "0\003@\001J\004authP\001Z\radminResetMfa\352\363\030O\n\023authn.A" +
+      "dminResetMfa\022\014authn.events\032\ttenant_id\"\010s" +
+      "tandard*\rat_least_once2\006stable\370\363\030\003\202\323\344\223\002-" +
+      "\"(/v1/auth/admin/users/{user_id}/mfa:res" +
+      "et:\001*\022\374\002\n\027ListWebAuthnCredentials\022:.udb." +
+      "core.authn.services.v1.ListWebAuthnCrede" +
+      "ntialsRequest\032;.udb.core.authn.services." +
+      "v1.ListWebAuthnCredentialsResponse\"\347\001\312\363\030" +
+      "P\010\002\032$udb:authn:list-web-authn-credential" +
+      "s \001J\002\001\002j\035authn.ListWebAuthnCredentials\220\001" +
+      "\001\322\363\030\006\010\001\020\001 \001\332\363\030L\010\001\022\032list_web_authn_creden" +
+      "tials\032\003udb(\260\352\0010\003@\001J\004authP\001Z\027listWebAuthn" +
+      "Credentials\370\363\030\001\202\323\344\223\002/\022-/v1/auth/users/{u" +
+      "ser_id}/webauthn/credentials\022\361\003\n\030DeleteW" +
+      "ebAuthnCredential\022;.udb.core.authn.servi" +
+      "ces.v1.DeleteWebAuthnCredentialRequest\032<" +
+      ".udb.core.authn.services.v1.DeleteWebAut" +
+      "hnCredentialResponse\"\331\002\312\363\030R\010\002\032%udb:authn" +
+      ":delete-web-authn-credential \001J\002\001\002j\036auth" +
+      "n.DeleteWebAuthnCredential\220\001\001\322\363\030\006\010\001\020\001 \001\332" +
+      "\363\030N\010\001\022\033delete_web_authn_credential\032\003udb(" +
+      "\260\352\0010\003@\001J\004authP\001Z\030deleteWebAuthnCredentia" +
+      "l\352\363\030Z\n\036authn.DeleteWebAuthnCredential\022\014a" +
+      "uthn.events\032\ttenant_id\"\010standard*\rat_lea" +
+      "st_once2\006stable\370\363\030\002\202\323\344\223\002?*=/v1/auth/user" +
+      "s/{user_id}/webauthn/credentials/{creden" +
+      "tial_id}\022\206\006\n\031CreateServiceAccountGrant\022<" +
+      ".udb.core.authn.services.v1.CreateServic" +
+      "eAccountGrantRequest\032=.udb.core.authn.se" +
+      "rvices.v1.CreateServiceAccountGrantRespo" +
+      "nse\"\353\004\312\363\030]\010\002\032\027udb:authn:manage-grants \001J" +
+      "\002\001\002j\037authn.CreateServiceAccountGrantz\tte" +
+      "nant_id\202\001\nproject_id\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030P\010\001\022" +
+      "\034create_service_account_grant\032\003udb(\260\352\0010\003" +
+      "@\001J\004authP\001Z\031createServiceAccountGrant\342\363\030" +
+      "\315\001\n\004auth\022\017udb/native/auth\032\033UDB_NATIVE_SE" +
+      "RVICES_ENABLED\032\017UDB_GRPC_TARGET\"8udb.nat" +
+      "ive.auth.create_service_account_grant.bo" +
+      "ilerplate*\034create_service_account_grant2" +
+      "\010udb_auth:\005authnJ\013UDB_API_KEYZ\020udb nativ" +
+      "e smoke\352\363\030[\n\037authn.CreateServiceAccountG" +
+      "rant\022\014authn.events\032\ttenant_id\"\010standard*" +
+      "\rat_least_once2\006stable\362\363\030?\n\005authn\032\010postg" +
+      "res2\033UDB_NATIVE_SERVICES_ENABLED2\017UDB_GR" +
+      "PC_TARGET\370\363\030\002\202\323\344\223\002.\")/v1/auth/service-ac" +
+      "counts/{user_id}/grant:\001*\022\375\004\n\026GetService" +
+      "AccountGrant\0229.udb.core.authn.services.v" +
+      "1.GetServiceAccountGrantRequest\032:.udb.co" +
+      "re.authn.services.v1.GetServiceAccountGr" +
+      "antResponse\"\353\003\312\363\030K\010\002\032\025udb:authn:read-gra" +
+      "nts \001J\002\001\002j\034authn.GetServiceAccountGrantz" +
+      "\ttenant_id\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030J\010\001\022\031get_servi" +
+      "ce_account_grant\032\003udb(\260\352\0010\003@\001J\004authP\001Z\026g" +
+      "etServiceAccountGrant\342\363\030\307\001\n\004auth\022\017udb/na" +
+      "tive/auth\032\033UDB_NATIVE_SERVICES_ENABLED\032\017" +
+      "UDB_GRPC_TARGET\"5udb.native.auth.get_ser" +
+      "vice_account_grant.boilerplate*\031get_serv" +
+      "ice_account_grant2\010udb_auth:\005authnJ\013UDB_" +
+      "API_KEYZ\020udb native smoke\362\363\030?\n\005authn\032\010po" +
+      "stgres2\033UDB_NATIVE_SERVICES_ENABLED2\017UDB" +
+      "_GRPC_TARGET\370\363\030\001\202\323\344\223\002+\022)/v1/auth/service" +
+      "-accounts/{user_id}/grant\022\203\005\n\030ListServic" +
+      "eAccountGrants\022;.udb.core.authn.services" +
+      ".v1.ListServiceAccountGrantsRequest\032<.ud" +
+      "b.core.authn.services.v1.ListServiceAcco" +
+      "untGrantsResponse\"\353\003\312\363\030M\010\002\032\025udb:authn:re" +
+      "ad-grants \001J\002\001\002j\036authn.ListServiceAccoun" +
+      "tGrantsz\ttenant_id\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030N\010\001\022\033l" +
+      "ist_service_account_grants\032\003udb(\260\352\0010\003@\001J" +
+      "\004authP\001Z\030listServiceAccountGrants\342\363\030\313\001\n\004" +
+      "auth\022\017udb/native/auth\032\033UDB_NATIVE_SERVIC" +
+      "ES_ENABLED\032\017UDB_GRPC_TARGET\"7udb.native." +
+      "auth.list_service_account_grants.boilerp" +
+      "late*\033list_service_account_grants2\010udb_a" +
+      "uth:\005authnJ\013UDB_API_KEYZ\020udb native smok" +
+      "e\362\363\030?\n\005authn\032\010postgres2\033UDB_NATIVE_SERVI" +
+      "CES_ENABLED2\017UDB_GRPC_TARGET\370\363\030\001\202\323\344\223\002!\022\037" +
+      "/v1/auth/service-account-grants\022\227\006\n\032Repl" +
+      "aceServiceAccountGrant\022=.udb.core.authn." +
+      "services.v1.ReplaceServiceAccountGrantRe" +
+      "quest\032>.udb.core.authn.services.v1.Repla" +
+      "ceServiceAccountGrantResponse\"\371\004\312\363\030^\010\002\032\027" +
+      "udb:authn:manage-grants \001J\002\001\002j authn.Rep" +
+      "laceServiceAccountGrantz\ttenant_id\202\001\npro" +
+      "ject_id\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030R\010\001\022\035replace_serv" +
+      "ice_account_grant\032\003udb(\260\352\0010\003@\001J\004authP\001Z\032" +
+      "replaceServiceAccountGrant\342\363\030\317\001\n\004auth\022\017u" +
+      "db/native/auth\032\033UDB_NATIVE_SERVICES_ENAB" +
+      "LED\032\017UDB_GRPC_TARGET\"9udb.native.auth.re" +
+      "place_service_account_grant.boilerplate*" +
+      "\035replace_service_account_grant2\010udb_auth" +
+      ":\005authnJ\013UDB_API_KEYZ\020udb native smoke\352\363" +
+      "\030\\\n authn.ReplaceServiceAccountGrant\022\014au" +
+      "thn.events\032\ttenant_id\"\010standard*\rat_leas" +
+      "t_once2\006stable\362\363\030?\n\005authn\032\010postgres2\033UDB" +
+      "_NATIVE_SERVICES_ENABLED2\017UDB_GRPC_TARGE" +
+      "T\370\363\030\002\202\323\344\223\0026\"1/v1/auth/service-accounts/{" +
+      "user_id}/grant:replace:\001*\022\243\006\n\034RotateServ" +
+      "iceAccountIdentity\022?.udb.core.authn.serv" +
+      "ices.v1.RotateServiceAccountIdentityRequ" +
+      "est\032@.udb.core.authn.services.v1.RotateS" +
+      "erviceAccountIdentityResponse\"\377\004\312\363\030S\010\002\032\027" +
+      "udb:authn:manage-grants \001J\002\001\002j\"authn.Rot" +
+      "ateServiceAccountIdentityz\ttenant_id\220\001\001\322" +
+      "\363\030\006\010\001\020\001 \001\332\363\030V\010\001\022\037rotate_service_account_" +
+      "identity\032\003udb(\260\352\0010\003@\001J\004authP\001Z\034rotateSer" +
+      "viceAccountIdentity\342\363\030\323\001\n\004auth\022\017udb/nati" +
+      "ve/auth\032\033UDB_NATIVE_SERVICES_ENABLED\032\017UD" +
+      "B_GRPC_TARGET\";udb.native.auth.rotate_se" +
+      "rvice_account_identity.boilerplate*\037rota" +
+      "te_service_account_identity2\010udb_auth:\005a" +
+      "uthnJ\013UDB_API_KEYZ\020udb native smoke\352\363\030^\n" +
+      "\"authn.RotateServiceAccountIdentity\022\014aut" +
       "hn.events\032\ttenant_id\"\010standard*\rat_least" +
       "_once2\006stable\362\363\030?\n\005authn\032\010postgres2\033UDB_" +
       "NATIVE_SERVICES_ENABLED2\017UDB_GRPC_TARGET" +
-      "\370\363\030\002\202\323\344\223\0020\"+/v1/auth/invitations/{invita" +
-      "tion_id}:accept:\001*\022\332\002\n\013CheckStepUp\022..udb" +
-      ".core.authn.services.v1.CheckStepUpReque" +
-      "st\032/.udb.core.authn.services.v1.CheckSte" +
-      "pUpResponse\"\351\001\312\363\0308\010\002\032\027udb:authn:check-st" +
-      "ep-up \001J\003\001\002\004j\021authn.CheckStepUp\220\001\001\322\363\030\006\010\001" +
-      "\020\001 \001\332\363\0303\010\001\022\rcheck_step_up\032\003udb(\260\352\0010\003@\001J\004" +
-      "authP\001Z\013checkStepUp\362\363\030?\n\005authn\032\010postgres" +
-      "2\033UDB_NATIVE_SERVICES_ENABLED2\017UDB_GRPC_" +
-      "TARGET\370\363\030\001\202\323\344\223\002\037\"\032/v1/auth/mfa/step-up:c" +
-      "heck:\001*\032\277\002\312\360\031U\n\005authn\022\005authn\032\005authn\"\016Aut" +
-      "hentication*\004auth0\0018\001h\001z\004auth\202\001\004auth\212\001\005a" +
-      "uthn\222\001\014native.authn\322\360\031\027\010\001\032\003udb(\260\352\0010\003@\001J\004" +
-      "authP\001\332\360\031\203\001\n\004auth\022\017udb/native/auth\032\033UDB_" +
-      "NATIVE_SERVICES_ENABLED\032\017UDB_GRPC_TARGET" +
-      "\"\027udb.native.authn.config:\005authnJ\013UDB_AP" +
-      "I_KEYZ\017udb native lint\342\360\031?\n\005authn\032\010postg" +
-      "res2\033UDB_NATIVE_SERVICES_ENABLED2\017UDB_GR" +
-      "PC_TARGETB\212\002\n\036com.udb.core.authn.service" +
-      "s.v1B\021AuthnServiceProtoP\001ZHgithub.com/fa" +
-      "hara02/udb/sdk/go/gen/udb/core/authn/ser" +
-      "vices/v1;servicesv1\242\002\004UCAS\252\002\032Udb.Core.Au" +
-      "thn.Services.V1\312\002\032Udb\\Core\\Authn\\Service" +
-      "s\\V1\342\002&Udb\\GPBMetadata\\Core\\Authn\\Servic" +
-      "es\\V1\352\002\036Udb::Core::Authn::Services::V1b\006" +
-      "proto3"
+      "\370\363\030\003\202\323\344\223\002=\"8/v1/auth/service-accounts/{u" +
+      "ser_id}/grant:rotateIdentity:\001*\022\231\006\n\033Tran" +
+      "sferServiceAccountGrant\022>.udb.core.authn" +
+      ".services.v1.TransferServiceAccountGrant" +
+      "Request\032?.udb.core.authn.services.v1.Tra" +
+      "nsferServiceAccountGrantResponse\"\370\004\312\363\030R\010" +
+      "\002\032\027udb:authn:manage-grants \001J\002\001\002j!authn." +
+      "TransferServiceAccountGrantz\ttenant_id\220\001" +
+      "\001\322\363\030\006\010\001\020\001 \001\332\363\030T\010\001\022\036transfer_service_acco" +
+      "unt_grant\032\003udb(\260\352\0010\003@\001J\004authP\001Z\033transfer" +
+      "ServiceAccountGrant\342\363\030\321\001\n\004auth\022\017udb/nati" +
+      "ve/auth\032\033UDB_NATIVE_SERVICES_ENABLED\032\017UD" +
+      "B_GRPC_TARGET\":udb.native.auth.transfer_" +
+      "service_account_grant.boilerplate*\036trans" +
+      "fer_service_account_grant2\010udb_auth:\005aut" +
+      "hnJ\013UDB_API_KEYZ\020udb native smoke\352\363\030]\n!a" +
+      "uthn.TransferServiceAccountGrant\022\014authn." +
+      "events\032\ttenant_id\"\010standard*\rat_least_on" +
+      "ce2\006stable\362\363\030?\n\005authn\032\010postgres2\033UDB_NAT" +
+      "IVE_SERVICES_ENABLED2\017UDB_GRPC_TARGET\370\363\030" +
+      "\003\202\323\344\223\002<\"7/v1/auth/service-accounts/{from" +
+      "_user_id}/grant:transfer:\001*\022\200\006\n\031RevokeSe" +
+      "rviceAccountGrant\022<.udb.core.authn.servi" +
+      "ces.v1.RevokeServiceAccountGrantRequest\032" +
+      "=.udb.core.authn.services.v1.RevokeServi" +
+      "ceAccountGrantResponse\"\345\004\312\363\030P\010\002\032\027udb:aut" +
+      "hn:manage-grants \001J\002\001\002j\037authn.RevokeServ" +
+      "iceAccountGrantz\ttenant_id\220\001\001\322\363\030\006\010\001\020\001 \001\332" +
+      "\363\030P\010\001\022\034revoke_service_account_grant\032\003udb" +
+      "(\260\352\0010\003@\001J\004authP\001Z\031revokeServiceAccountGr" +
+      "ant\342\363\030\315\001\n\004auth\022\017udb/native/auth\032\033UDB_NAT" +
+      "IVE_SERVICES_ENABLED\032\017UDB_GRPC_TARGET\"8u" +
+      "db.native.auth.revoke_service_account_gr" +
+      "ant.boilerplate*\034revoke_service_account_" +
+      "grant2\010udb_auth:\005authnJ\013UDB_API_KEYZ\020udb" +
+      " native smoke\352\363\030[\n\037authn.RevokeServiceAc" +
+      "countGrant\022\014authn.events\032\ttenant_id\"\010sta" +
+      "ndard*\rat_least_once2\006stable\362\363\030?\n\005authn\032" +
+      "\010postgres2\033UDB_NATIVE_SERVICES_ENABLED2\017" +
+      "UDB_GRPC_TARGET\370\363\030\003\202\323\344\223\0025\"0/v1/auth/serv" +
+      "ice-accounts/{user_id}/grant:revoke:\001*\022\341" +
+      "\005\n\030CreateCertificateBinding\022;.udb.core.a" +
+      "uthn.services.v1.CreateCertificateBindin" +
+      "gRequest\032<.udb.core.authn.services.v1.Cr" +
+      "eateCertificateBindingResponse\"\311\004\312\363\030O\010\002\032" +
+      "\027udb:authn:manage-grants \001J\002\001\002j\036authn.Cr" +
+      "eateCertificateBindingz\ttenant_id\220\001\001\322\363\030\006" +
+      "\010\001\020\001 \001\332\363\030M\010\001\022\032create_certificate_binding" +
+      "\032\003udb(\260\352\0010\003@\001J\004authP\001Z\030createCertificate" +
+      "Binding\342\363\030\311\001\n\004auth\022\017udb/native/auth\032\033UDB" +
+      "_NATIVE_SERVICES_ENABLED\032\017UDB_GRPC_TARGE" +
+      "T\"6udb.native.auth.create_certificate_bi" +
+      "nding.boilerplate*\032create_certificate_bi" +
+      "nding2\010udb_auth:\005authnJ\013UDB_API_KEYZ\020udb" +
+      " native smoke\352\363\030Z\n\036authn.CreateCertifica" +
+      "teBinding\022\014authn.events\032\ttenant_id\"\010stan" +
+      "dard*\rat_least_once2\006stable\362\363\030?\n\005authn\032\010" +
+      "postgres2\033UDB_NATIVE_SERVICES_ENABLED2\017U" +
+      "DB_GRPC_TARGET\370\363\030\002\202\323\344\223\002\"\"\035/v1/auth/certi" +
+      "ficate-bindings:\001*\022\366\004\n\027ListCertificateBi" +
+      "ndings\022:.udb.core.authn.services.v1.List" +
+      "CertificateBindingsRequest\032;.udb.core.au" +
+      "thn.services.v1.ListCertificateBindingsR" +
+      "esponse\"\341\003\312\363\030L\010\002\032\025udb:authn:read-grants " +
+      "\001J\002\001\002j\035authn.ListCertificateBindingsz\tte" +
+      "nant_id\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030K\010\001\022\031list_certifi" +
+      "cate_bindings\032\003udb(\260\352\0010\003@\001J\004authP\001Z\027list" +
+      "CertificateBindings\342\363\030\307\001\n\004auth\022\017udb/nati" +
+      "ve/auth\032\033UDB_NATIVE_SERVICES_ENABLED\032\017UD" +
+      "B_GRPC_TARGET\"5udb.native.auth.list_cert" +
+      "ificate_bindings.boilerplate*\031list_certi" +
+      "ficate_bindings2\010udb_auth:\005authnJ\013UDB_AP" +
+      "I_KEYZ\020udb native smoke\362\363\030?\n\005authn\032\010post" +
+      "gres2\033UDB_NATIVE_SERVICES_ENABLED2\017UDB_G" +
+      "RPC_TARGET\370\363\030\001\202\323\344\223\002\037\022\035/v1/auth/certifica" +
+      "te-bindings\022\365\005\n\030RevokeCertificateBinding" +
+      "\022;.udb.core.authn.services.v1.RevokeCert" +
+      "ificateBindingRequest\032<.udb.core.authn.s" +
+      "ervices.v1.RevokeCertificateBindingRespo" +
+      "nse\"\335\004\312\363\030O\010\002\032\027udb:authn:manage-grants \001J" +
+      "\002\001\002j\036authn.RevokeCertificateBindingz\tten" +
+      "ant_id\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030M\010\001\022\032revoke_certif" +
+      "icate_binding\032\003udb(\260\352\0010\003@\001J\004authP\001Z\030revo" +
+      "keCertificateBinding\342\363\030\311\001\n\004auth\022\017udb/nat" +
+      "ive/auth\032\033UDB_NATIVE_SERVICES_ENABLED\032\017U" +
+      "DB_GRPC_TARGET\"6udb.native.auth.revoke_c" +
+      "ertificate_binding.boilerplate*\032revoke_c" +
+      "ertificate_binding2\010udb_auth:\005authnJ\013UDB" +
+      "_API_KEYZ\020udb native smoke\352\363\030Z\n\036authn.Re" +
+      "vokeCertificateBinding\022\014authn.events\032\tte" +
+      "nant_id\"\010standard*\rat_least_once2\006stable" +
+      "\362\363\030?\n\005authn\032\010postgres2\033UDB_NATIVE_SERVIC" +
+      "ES_ENABLED2\017UDB_GRPC_TARGET\370\363\030\003\202\323\344\223\0026\"1/" +
+      "v1/auth/certificate-bindings/{binding_id" +
+      "}:revoke:\001*\022\203\007\n$CreateServiceAccountTena" +
+      "ntMembership\022G.udb.core.authn.services.v" +
+      "1.CreateServiceAccountTenantMembershipRe" +
+      "quest\032H.udb.core.authn.services.v1.Creat" +
+      "eServiceAccountTenantMembershipResponse\"" +
+      "\307\005\312\363\030b\010\002\032\027udb:authn:manage-grants \001J\002\001\002j" +
+      "*authn.CreateServiceAccountTenantMembers" +
+      "hipz\020target_tenant_id\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030g\010\001" +
+      "\022(create_service_account_tenant_membersh" +
+      "ip\032\003udb(\260\352\0010\003@\001J\004authP\001Z$createServiceAc" +
+      "countTenantMembership\342\363\030\345\001\n\004auth\022\017udb/na" +
+      "tive/auth\032\033UDB_NATIVE_SERVICES_ENABLED\032\017" +
+      "UDB_GRPC_TARGET\"Dudb.native.auth.create_" +
+      "service_account_tenant_membership.boiler" +
+      "plate*(create_service_account_tenant_mem" +
+      "bership2\010udb_auth:\005authnJ\013UDB_API_KEYZ\020u" +
+      "db native smoke\352\363\030m\n*authn.CreateService" +
+      "AccountTenantMembership\022\014authn.events\032\020t" +
+      "arget_tenant_id\"\010standard*\rat_least_once" +
+      "2\006stable\362\363\030?\n\005authn\032\010postgres2\033UDB_NATIV" +
+      "E_SERVICES_ENABLED2\017UDB_GRPC_TARGET\370\363\030\002\202" +
+      "\323\344\223\002D\"?/v1/auth/tenants/{target_tenant_i" +
+      "d}/service-account-memberships:\001*\022\205\006\n#Li" +
+      "stServiceAccountTenantMemberships\022F.udb." +
+      "core.authn.services.v1.ListServiceAccoun" +
+      "tTenantMembershipsRequest\032G.udb.core.aut" +
+      "hn.services.v1.ListServiceAccountTenantM" +
+      "embershipsResponse\"\314\004\312\363\030_\010\002\032\025udb:authn:r" +
+      "ead-grants \001J\002\001\002j)authn.ListServiceAccou" +
+      "ntTenantMembershipsz\020target_tenant_id\220\001\001" +
+      "\322\363\030\006\010\001\020\001 \001\332\363\030e\010\001\022\'list_service_account_t" +
+      "enant_memberships\032\003udb(\260\352\0010\003@\001J\004authP\001Z#" +
+      "listServiceAccountTenantMemberships\342\363\030\343\001" +
+      "\n\004auth\022\017udb/native/auth\032\033UDB_NATIVE_SERV" +
+      "ICES_ENABLED\032\017UDB_GRPC_TARGET\"Cudb.nativ" +
+      "e.auth.list_service_account_tenant_membe" +
+      "rships.boilerplate*\'list_service_account" +
+      "_tenant_memberships2\010udb_auth:\005authnJ\013UD" +
+      "B_API_KEYZ\020udb native smoke\362\363\030?\n\005authn\032\010" +
+      "postgres2\033UDB_NATIVE_SERVICES_ENABLED2\017U" +
+      "DB_GRPC_TARGET\370\363\030\001\202\323\344\223\002A\022?/v1/auth/tenan" +
+      "ts/{target_tenant_id}/service-account-me" +
+      "mberships\022\232\007\n$RevokeServiceAccountTenant" +
+      "Membership\022G.udb.core.authn.services.v1." +
+      "RevokeServiceAccountTenantMembershipRequ" +
+      "est\032H.udb.core.authn.services.v1.RevokeS" +
+      "erviceAccountTenantMembershipResponse\"\336\005" +
+      "\312\363\030b\010\002\032\027udb:authn:manage-grants \001J\002\001\002j*a" +
+      "uthn.RevokeServiceAccountTenantMembershi" +
+      "pz\020target_tenant_id\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030g\010\001\022(" +
+      "revoke_service_account_tenant_membership" +
+      "\032\003udb(\260\352\0010\003@\001J\004authP\001Z$revokeServiceAcco" +
+      "untTenantMembership\342\363\030\345\001\n\004auth\022\017udb/nati" +
+      "ve/auth\032\033UDB_NATIVE_SERVICES_ENABLED\032\017UD",
+      "B_GRPC_TARGET\"Dudb.native.auth.revoke_se" +
+      "rvice_account_tenant_membership.boilerpl" +
+      "ate*(revoke_service_account_tenant_membe" +
+      "rship2\010udb_auth:\005authnJ\013UDB_API_KEYZ\020udb" +
+      " native smoke\352\363\030m\n*authn.RevokeServiceAc" +
+      "countTenantMembership\022\014authn.events\032\020tar" +
+      "get_tenant_id\"\010standard*\rat_least_once2\006" +
+      "stable\362\363\030?\n\005authn\032\010postgres2\033UDB_NATIVE_" +
+      "SERVICES_ENABLED2\017UDB_GRPC_TARGET\370\363\030\003\202\323\344" +
+      "\223\002[\"V/v1/auth/tenants/{target_tenant_id}" +
+      "/service-account-memberships/{membership" +
+      "_id}:revoke:\001*\022\201\005\n\030ListOwnTenantMembersh" +
+      "ips\022;.udb.core.authn.services.v1.ListOwn" +
+      "TenantMembershipsRequest\032<.udb.core.auth" +
+      "n.services.v1.ListOwnTenantMembershipsRe" +
+      "sponse\"\351\003\312\363\030K\010\002\032\037udb:authn:exchange-tena" +
+      "nt-token \001J\001\004j\036authn.ListOwnTenantMember" +
+      "ships\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030N\010\001\022\033list_own_tenan" +
+      "t_memberships\032\003udb(\260\352\0010\003@\001J\004authP\001Z\030list" +
+      "OwnTenantMemberships\342\363\030\313\001\n\004auth\022\017udb/nat" +
+      "ive/auth\032\033UDB_NATIVE_SERVICES_ENABLED\032\017U" +
+      "DB_GRPC_TARGET\"7udb.native.auth.list_own" +
+      "_tenant_memberships.boilerplate*\033list_ow" +
+      "n_tenant_memberships2\010udb_auth:\005authnJ\013U" +
+      "DB_API_KEYZ\020udb native smoke\362\363\030?\n\005authn\032" +
+      "\010postgres2\033UDB_NATIVE_SERVICES_ENABLED2\017" +
+      "UDB_GRPC_TARGET\370\363\030\001\202\323\344\223\002!\022\037/v1/auth/own-" +
+      "tenant-memberships\022\243\006\n\035ExchangeServiceTo" +
+      "kenForTenant\022@.udb.core.authn.services.v" +
+      "1.ExchangeServiceTokenForTenantRequest\032A" +
+      ".udb.core.authn.services.v1.ExchangeServ" +
+      "iceTokenForTenantResponse\"\374\004\312\363\030P\010\002\032\037udb:" +
+      "authn:exchange-tenant-token \001J\001\004j#authn." +
+      "ExchangeServiceTokenForTenant\220\001\001\322\363\030\006\010\001\020\001" +
+      " \001\332\363\030Y\010\001\022!exchange_service_token_for_ten" +
+      "ant\032\003udb(\260\352\0010\003@\001J\004authP\001Z\035exchangeServic" +
+      "eTokenForTenant\342\363\030\327\001\n\004auth\022\017udb/native/a" +
+      "uth\032\033UDB_NATIVE_SERVICES_ENABLED\032\017UDB_GR" +
+      "PC_TARGET\"=udb.native.auth.exchange_serv" +
+      "ice_token_for_tenant.boilerplate*!exchan" +
+      "ge_service_token_for_tenant2\010udb_auth:\005a" +
+      "uthnJ\013UDB_API_KEYZ\020udb native smoke\352\363\030f\n" +
+      "#authn.ExchangeServiceTokenForTenant\022\014au" +
+      "thn.events\032\020target_tenant_id\"\010standard*\r" +
+      "at_least_once2\006stable\362\363\030?\n\005authn\032\010postgr" +
+      "es2\033UDB_NATIVE_SERVICES_ENABLED2\017UDB_GRP" +
+      "C_TARGET\370\363\030\002\202\323\344\223\002.\")/v1/auth/service-tok" +
+      "ens:exchangeForTenant:\001*\022\244\005\n\023ExchangeTok" +
+      "enForJob\0226.udb.core.authn.services.v1.Ex" +
+      "changeTokenForJobRequest\0327.udb.core.auth" +
+      "n.services.v1.ExchangeTokenForJobRespons" +
+      "e\"\233\004\312\363\0309\010\002\032\022udb:token:delegate \001J\001\004j\031aut" +
+      "hn.ExchangeTokenForJob\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030D\010" +
+      "\001\022\026exchange_token_for_job\032\003udb(\260\352\0010\003@\001J\004" +
+      "authP\001Z\023exchangeTokenForJob\342\363\030\301\001\n\004auth\022\017" +
+      "udb/native/auth\032\033UDB_NATIVE_SERVICES_ENA" +
+      "BLED\032\017UDB_GRPC_TARGET\"2udb.native.auth.e" +
+      "xchange_token_for_job.boilerplate*\026excha" +
+      "nge_token_for_job2\010udb_auth:\005authnJ\013UDB_" +
+      "API_KEYZ\020udb native smoke\352\363\030R\n\031authn.Exc" +
+      "hangeTokenForJob\022\014authn.events\032\006job_id\"\010" +
+      "standard*\rat_least_once2\006stable\362\363\030?\n\005aut" +
+      "hn\032\010postgres2\033UDB_NATIVE_SERVICES_ENABLE" +
+      "D2\017UDB_GRPC_TARGET\370\363\030\002\202\323\344\223\002#\"\036/v1/auth/t" +
+      "okens:exchangeForJob:\001*\022\274\005\n\023PutTenantAut" +
+      "hPolicy\0226.udb.core.authn.services.v1.Put" +
+      "TenantAuthPolicyRequest\0327.udb.core.authn" +
+      ".services.v1.PutTenantAuthPolicyResponse" +
+      "\"\263\004\312\363\030D\010\002\032\034udb:authn:manage-auth-policy " +
+      "\001J\002\001\002j\031authn.PutTenantAuthPolicy\220\001\001\322\363\030\006\010" +
+      "\001\020\001 \001\332\363\030D\010\001\022\026put_tenant_auth_policy\032\003udb" +
+      "(\260\352\0010\003@\001J\004authP\001Z\023putTenantAuthPolicy\342\363\030" +
+      "\301\001\n\004auth\022\017udb/native/auth\032\033UDB_NATIVE_SE" +
+      "RVICES_ENABLED\032\017UDB_GRPC_TARGET\"2udb.nat" +
+      "ive.auth.put_tenant_auth_policy.boilerpl" +
+      "ate*\026put_tenant_auth_policy2\010udb_auth:\005a" +
+      "uthnJ\013UDB_API_KEYZ\020udb native smoke\352\363\030U\n" +
+      "\031authn.PutTenantAuthPolicy\022\014authn.events" +
+      "\032\ttenant_id\"\010standard*\rat_least_once2\006st" +
+      "able\362\363\030?\n\005authn\032\010postgres2\033UDB_NATIVE_SE" +
+      "RVICES_ENABLED2\017UDB_GRPC_TARGET\370\363\030\002\202\323\344\223\002" +
+      "-\032(/v1/auth/tenants/{tenant_id}/auth-pol" +
+      "icy:\001*\022\337\004\n\023GetTenantAuthPolicy\0226.udb.cor" +
+      "e.authn.services.v1.GetTenantAuthPolicyR" +
+      "equest\0327.udb.core.authn.services.v1.GetT" +
+      "enantAuthPolicyResponse\"\326\003\312\363\030C\010\002\032\032udb:au" +
+      "thn:read-auth-policy \001J\003\001\002\004j\031authn.GetTe" +
+      "nantAuthPolicy\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030D\010\001\022\026get_t" +
+      "enant_auth_policy\032\003udb(\260\352\0010\003@\001J\004authP\001Z\023" +
+      "getTenantAuthPolicy\342\363\030\301\001\n\004auth\022\017udb/nati" +
+      "ve/auth\032\033UDB_NATIVE_SERVICES_ENABLED\032\017UD" +
+      "B_GRPC_TARGET\"2udb.native.auth.get_tenan" +
+      "t_auth_policy.boilerplate*\026get_tenant_au" +
+      "th_policy2\010udb_auth:\005authnJ\013UDB_API_KEYZ" +
+      "\020udb native smoke\362\363\030?\n\005authn\032\010postgres2\033" +
+      "UDB_NATIVE_SERVICES_ENABLED2\017UDB_GRPC_TA" +
+      "RGET\370\363\030\001\202\323\344\223\002*\022(/v1/auth/tenants/{tenant" +
+      "_id}/auth-policy\022\233\005\n\014SendLoginOtp\022/.udb." +
+      "core.authn.services.v1.SendLoginOtpReque" +
+      "st\0320.udb.core.authn.services.v1.SendLogi" +
+      "nOtpResponse\"\247\004\312\363\030h\010\001R\033authn.login_otp.s" +
+      "end.publicZ\032authn.login_otp.send.abuseb\024" +
+      "authn.login_otp_sentj\022authn.SendLoginOtp" +
+      "\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\0305\010\001\022\016send_login_otp\032\003udb" +
+      "(\260\352\0010\003@\001J\004authP\001Z\014sendLoginOtp\342\363\030\261\001\n\004aut" +
+      "h\022\017udb/native/auth\032\033UDB_NATIVE_SERVICES_" +
+      "ENABLED\032\017UDB_GRPC_TARGET\"*udb.native.aut" +
+      "h.send_login_otp.boilerplate*\016send_login" +
+      "_otp2\010udb_auth:\005authnJ\013UDB_API_KEYZ\020udb " +
+      "native smoke\352\363\030N\n\022authn.SendLoginOtp\022\014au" +
+      "thn.events\032\ttenant_id\"\010standard*\rat_leas" +
+      "t_once2\006stable\362\363\030?\n\005authn\032\010postgres2\033UDB" +
+      "_NATIVE_SERVICES_ENABLED2\017UDB_GRPC_TARGE" +
+      "T\370\363\030\002\202\323\344\223\002#\"\036/v1/auth/sessions:sendLogin" +
+      "Otp:\001*\022\204\005\n\014LoginWithOtp\022/.udb.core.authn" +
+      ".services.v1.LoginWithOtpRequest\0320.udb.c" +
+      "ore.authn.services.v1.LoginWithOtpRespon" +
+      "se\"\220\004\312\363\030Q\010\001R\026authn.login_otp.publicZ\021aut" +
+      "hn.login.abuseb\013authn.loginj\022authn.Login" +
+      "WithOtp\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\0305\010\001\022\016login_with_o" +
+      "tp\032\003udb(\260\352\0010\003@\001J\004authP\001Z\014loginWithOtp\342\363\030" +
+      "\261\001\n\004auth\022\017udb/native/auth\032\033UDB_NATIVE_SE" +
+      "RVICES_ENABLED\032\017UDB_GRPC_TARGET\"*udb.nat" +
+      "ive.auth.login_with_otp.boilerplate*\016log" +
+      "in_with_otp2\010udb_auth:\005authnJ\013UDB_API_KE" +
+      "YZ\020udb native smoke\352\363\030N\n\022authn.LoginWith" +
+      "Otp\022\014authn.events\032\ttenant_id\"\010standard*\r" +
+      "at_least_once2\006stable\362\363\030?\n\005authn\032\010postgr" +
+      "es2\033UDB_NATIVE_SERVICES_ENABLED2\017UDB_GRP" +
+      "C_TARGET\370\363\030\002\202\323\344\223\002#\"\036/v1/auth/sessions:lo" +
+      "ginWithOtp:\001*\022\325\004\n\016StartOidcLogin\0221.udb.c" +
+      "ore.authn.services.v1.StartOidcLoginRequ" +
+      "est\0322.udb.core.authn.services.v1.StartOi" +
+      "dcLoginResponse\"\333\003\312\363\030e\010\001R\035authn.oidc_log" +
+      "in_start.publicZ\021authn.login.abuseb\026auth" +
+      "n.oidc_login_startj\024authn.StartOidcLogin" +
+      "\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\0309\010\001\022\020start_oidc_login\032\003u" +
+      "db(\260\352\0010\003@\001J\004authP\001Z\016startOidcLogin\342\363\030\265\001\n" +
+      "\004auth\022\017udb/native/auth\032\033UDB_NATIVE_SERVI" +
+      "CES_ENABLED\032\017UDB_GRPC_TARGET\",udb.native" +
+      ".auth.start_oidc_login.boilerplate*\020star" +
+      "t_oidc_login2\010udb_auth:\005authnJ\013UDB_API_K" +
+      "EYZ\020udb native smoke\362\363\030D\n\005authn\n\003idp\032\010po" +
+      "stgres2\033UDB_NATIVE_SERVICES_ENABLED2\017UDB" +
+      "_GRPC_TARGET\370\363\030\002\202\323\344\223\002\037\"\032/v1/auth/oidc-lo" +
+      "gins:start:\001*\022\250\005\n\017FinishOidcLogin\0222.udb." +
+      "core.authn.services.v1.FinishOidcLoginRe" +
+      "quest\0323.udb.core.authn.services.v1.Finis" +
+      "hOidcLoginResponse\"\253\004\312\363\030U\010\001R\027authn.oidc_" +
+      "login.publicZ\021authn.login.abuseb\013authn.l" +
+      "oginj\025authn.FinishOidcLogin\220\001\001\322\363\030\006\010\001\020\001 \001" +
+      "\332\363\030;\010\001\022\021finish_oidc_login\032\003udb(\260\352\0010\003@\001J\004" +
+      "authP\001Z\017finishOidcLogin\342\363\030\267\001\n\004auth\022\017udb/" +
+      "native/auth\032\033UDB_NATIVE_SERVICES_ENABLED" +
+      "\032\017UDB_GRPC_TARGET\"-udb.native.auth.finis" +
+      "h_oidc_login.boilerplate*\021finish_oidc_lo" +
+      "gin2\010udb_auth:\005authnJ\013UDB_API_KEYZ\020udb n" +
+      "ative smoke\352\363\030Q\n\025authn.FinishOidcLogin\022\014" +
+      "authn.events\032\ttenant_id\"\010standard*\rat_le" +
+      "ast_once2\006stable\362\363\030D\n\005authn\n\003idp\032\010postgr" +
+      "es2\033UDB_NATIVE_SERVICES_ENABLED2\017UDB_GRP" +
+      "C_TARGET\370\363\030\002\202\323\344\223\002&\"!/v1/auth/sessions:fi" +
+      "nishOidcLogin:\001*\022\351\005\n\024LoginWithOidcIdToke" +
+      "n\0227.udb.core.authn.services.v1.LoginWith" +
+      "OidcIdTokenRequest\0328.udb.core.authn.serv" +
+      "ices.v1.LoginWithOidcIdTokenResponse\"\335\004\312" +
+      "\363\030c\010\001R authn.oidc_id_token_login.publicZ" +
+      "\021authn.login.abuseb\013authn.loginj\032authn.L" +
+      "oginWithOidcIdToken\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030G\010\001\022\030" +
+      "login_with_oidc_id_token\032\003udb(\260\352\0010\003@\001J\004a" +
+      "uthP\001Z\024loginWithOidcIdToken\342\363\030\305\001\n\004auth\022\017" +
+      "udb/native/auth\032\033UDB_NATIVE_SERVICES_ENA" +
+      "BLED\032\017UDB_GRPC_TARGET\"4udb.native.auth.l" +
+      "ogin_with_oidc_id_token.boilerplate*\030log" +
+      "in_with_oidc_id_token2\010udb_auth:\005authnJ\013" +
+      "UDB_API_KEYZ\020udb native smoke\352\363\030V\n\032authn" +
+      ".LoginWithOidcIdToken\022\014authn.events\032\tten" +
+      "ant_id\"\010standard*\rat_least_once2\006stable\362" +
+      "\363\030D\n\005authn\n\003idp\032\010postgres2\033UDB_NATIVE_SE" +
+      "RVICES_ENABLED2\017UDB_GRPC_TARGET\370\363\030\002\202\323\344\223\002" +
+      "+\"&/v1/auth/sessions:loginWithOidcIdToke" +
+      "n:\001*\022\222\005\n\020CreateInvitation\0223.udb.core.aut" +
+      "hn.services.v1.CreateInvitationRequest\0324" +
+      ".udb.core.authn.services.v1.CreateInvita" +
+      "tionResponse\"\222\004\312\363\030L\010\002\032\034udb:authn:manage-" +
+      "invitations \001J\002\001\002j\026authn.CreateInvitatio" +
+      "nz\ttenant_id\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030<\010\001\022\021create_" +
+      "invitation\032\003udb(\260\352\0010\003@\001J\004authP\001Z\020createI" +
+      "nvitation\342\363\030\267\001\n\004auth\022\017udb/native/auth\032\033U" +
+      "DB_NATIVE_SERVICES_ENABLED\032\017UDB_GRPC_TAR" +
+      "GET\"-udb.native.auth.create_invitation.b" +
+      "oilerplate*\021create_invitation2\010udb_auth:" +
+      "\005authnJ\013UDB_API_KEYZ\020udb native smoke\352\363\030" +
+      "R\n\026authn.CreateInvitation\022\014authn.events\032" +
+      "\ttenant_id\"\010standard*\rat_least_once2\006sta" +
+      "ble\362\363\030?\n\005authn\032\010postgres2\033UDB_NATIVE_SER" +
+      "VICES_ENABLED2\017UDB_GRPC_TARGET\370\363\030\002\202\323\344\223\002\031" +
+      "\"\024/v1/auth/invitations:\001*\022\261\004\n\017ListInvita" +
+      "tions\0222.udb.core.authn.services.v1.ListI" +
+      "nvitationsRequest\0323.udb.core.authn.servi" +
+      "ces.v1.ListInvitationsResponse\"\264\003\312\363\030K\010\002\032" +
+      "\034udb:authn:manage-invitations \001J\002\001\002j\025aut" +
+      "hn.ListInvitationsz\ttenant_id\220\001\001\322\363\030\006\010\001\020\001" +
+      " \001\332\363\030:\010\001\022\020list_invitations\032\003udb(\260\352\0010\003@\001J" +
+      "\004authP\001Z\017listInvitations\342\363\030\265\001\n\004auth\022\017udb" +
+      "/native/auth\032\033UDB_NATIVE_SERVICES_ENABLE" +
+      "D\032\017UDB_GRPC_TARGET\",udb.native.auth.list" +
+      "_invitations.boilerplate*\020list_invitatio" +
+      "ns2\010udb_auth:\005authnJ\013UDB_API_KEYZ\020udb na" +
+      "tive smoke\362\363\030?\n\005authn\032\010postgres2\033UDB_NAT" +
+      "IVE_SERVICES_ENABLED2\017UDB_GRPC_TARGET\370\363\030" +
+      "\001\202\323\344\223\002\026\022\024/v1/auth/invitations\022\236\005\n\020Revoke" +
+      "Invitation\0223.udb.core.authn.services.v1." +
+      "RevokeInvitationRequest\0324.udb.core.authn" +
+      ".services.v1.RevokeInvitationResponse\"\236\004" +
+      "\312\363\030A\010\002\032\034udb:authn:manage-invitations \001J\002" +
+      "\001\002j\026authn.RevokeInvitation\220\001\001\322\363\030\006\010\001\020\001 \001\332" +
+      "\363\030<\010\001\022\021revoke_invitation\032\003udb(\260\352\0010\003@\001J\004a" +
+      "uthP\001Z\020revokeInvitation\342\363\030\267\001\n\004auth\022\017udb/" +
+      "native/auth\032\033UDB_NATIVE_SERVICES_ENABLED" +
+      "\032\017UDB_GRPC_TARGET\"-udb.native.auth.revok" +
+      "e_invitation.boilerplate*\021revoke_invitat" +
+      "ion2\010udb_auth:\005authnJ\013UDB_API_KEYZ\020udb n" +
+      "ative smoke\352\363\030R\n\026authn.RevokeInvitation\022" +
+      "\014authn.events\032\ttenant_id\"\010standard*\rat_l" +
+      "east_once2\006stable\362\363\030?\n\005authn\032\010postgres2\033" +
+      "UDB_NATIVE_SERVICES_ENABLED2\017UDB_GRPC_TA" +
+      "RGET\370\363\030\003\202\323\344\223\0020\"+/v1/auth/invitations/{in" +
+      "vitation_id}:revoke:\001*\022\236\005\n\020ResendInvitat" +
+      "ion\0223.udb.core.authn.services.v1.ResendI" +
+      "nvitationRequest\0324.udb.core.authn.servic" +
+      "es.v1.ResendInvitationResponse\"\236\004\312\363\030A\010\002\032" +
+      "\034udb:authn:manage-invitations \001J\002\001\002j\026aut" +
+      "hn.ResendInvitation\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030<\010\001\022\021" +
+      "resend_invitation\032\003udb(\260\352\0010\003@\001J\004authP\001Z\020" +
+      "resendInvitation\342\363\030\267\001\n\004auth\022\017udb/native/" +
+      "auth\032\033UDB_NATIVE_SERVICES_ENABLED\032\017UDB_G" +
+      "RPC_TARGET\"-udb.native.auth.resend_invit" +
+      "ation.boilerplate*\021resend_invitation2\010ud" +
+      "b_auth:\005authnJ\013UDB_API_KEYZ\020udb native s" +
+      "moke\352\363\030R\n\026authn.ResendInvitation\022\014authn." +
+      "events\032\ttenant_id\"\010standard*\rat_least_on" +
+      "ce2\006stable\362\363\030?\n\005authn\032\010postgres2\033UDB_NAT" +
+      "IVE_SERVICES_ENABLED2\017UDB_GRPC_TARGET\370\363\030" +
+      "\002\202\323\344\223\0020\"+/v1/auth/invitations/{invitatio" +
+      "n_id}:resend:\001*\022\327\004\n\rGetInvitation\0220.udb." +
+      "core.authn.services.v1.GetInvitationRequ" +
+      "est\0321.udb.core.authn.services.v1.GetInvi" +
+      "tationResponse\"\340\003\312\363\030d\010\001R\027authn.invitatio" +
+      "n.publicZ\026authn.invitation.abuseb\027authn." +
+      "invitation_viewedj\023authn.GetInvitation\220\001" +
+      "\001\322\363\030\006\010\001\020\001 \001\332\363\0306\010\001\022\016get_invitation\032\003udb(\260" +
+      "\352\0010\003@\001J\004authP\001Z\rgetInvitation\342\363\030\261\001\n\004auth" +
+      "\022\017udb/native/auth\032\033UDB_NATIVE_SERVICES_E" +
+      "NABLED\032\017UDB_GRPC_TARGET\"*udb.native.auth" +
+      ".get_invitation.boilerplate*\016get_invitat" +
+      "ion2\010udb_auth:\005authnJ\013UDB_API_KEYZ\020udb n" +
+      "ative smoke\362\363\030?\n\005authn\032\010postgres2\033UDB_NA" +
+      "TIVE_SERVICES_ENABLED2\017UDB_GRPC_TARGET\370\363" +
+      "\030\001\202\323\344\223\0021\",/v1/auth/invitations/{invitati" +
+      "on_id}:preview:\001*\022\264\006\n\031StartInvitationAcc" +
+      "eptance\022<.udb.core.authn.services.v1.Sta" +
+      "rtInvitationAcceptanceRequest\032=.udb.core" +
+      ".authn.services.v1.StartInvitationAccept" +
+      "anceResponse\"\231\005\312\363\030\202\001\010\001R\035authn.invitation" +
+      ".start.publicZ\026authn.invitation.abuseb#a" +
+      "uthn.invitation_acceptance_startedj\037auth" +
+      "n.StartInvitationAcceptance\220\001\001\322\363\030\006\010\001\020\001 \001" +
+      "\332\363\030O\010\001\022\033start_invitation_acceptance\032\003udb" +
+      "(\260\352\0010\003@\001J\004authP\001Z\031startInvitationAccepta" +
+      "nce\342\363\030\313\001\n\004auth\022\017udb/native/auth\032\033UDB_NAT" +
+      "IVE_SERVICES_ENABLED\032\017UDB_GRPC_TARGET\"7u" +
+      "db.native.auth.start_invitation_acceptan" +
+      "ce.boilerplate*\033start_invitation_accepta" +
+      "nce2\010udb_auth:\005authnJ\013UDB_API_KEYZ\020udb n" +
+      "ative smoke\352\363\030[\n\037authn.StartInvitationAc" +
+      "ceptance\022\014authn.events\032\ttenant_id\"\010stand" +
+      "ard*\rat_least_once2\006stable\362\363\030?\n\005authn\032\010p" +
+      "ostgres2\033UDB_NATIVE_SERVICES_ENABLED2\017UD" +
+      "B_GRPC_TARGET\370\363\030\002\202\323\344\223\0029\"4/v1/auth/invita" +
+      "tions/{invitation_id}:startAcceptance:\001*" +
+      "\022\315\005\n\020AcceptInvitation\0223.udb.core.authn.s" +
+      "ervices.v1.AcceptInvitationRequest\0324.udb" +
+      ".core.authn.services.v1.AcceptInvitation" +
+      "Response\"\315\004\312\363\030p\010\001R\036authn.invitation.acce" +
+      "pt.publicZ\026authn.invitation.abuseb\031authn" +
+      ".invitation_acceptedj\026authn.AcceptInvita" +
+      "tion\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030<\010\001\022\021accept_invitati" +
+      "on\032\003udb(\260\352\0010\003@\001J\004authP\001Z\020acceptInvitatio" +
+      "n\342\363\030\267\001\n\004auth\022\017udb/native/auth\032\033UDB_NATIV" +
+      "E_SERVICES_ENABLED\032\017UDB_GRPC_TARGET\"-udb" +
+      ".native.auth.accept_invitation.boilerpla" +
+      "te*\021accept_invitation2\010udb_auth:\005authnJ\013" +
+      "UDB_API_KEYZ\020udb native smoke\352\363\030R\n\026authn" +
+      ".AcceptInvitation\022\014authn.events\032\ttenant_" +
+      "id\"\010standard*\rat_least_once2\006stable\362\363\030?\n" +
+      "\005authn\032\010postgres2\033UDB_NATIVE_SERVICES_EN" +
+      "ABLED2\017UDB_GRPC_TARGET\370\363\030\002\202\323\344\223\0020\"+/v1/au" +
+      "th/invitations/{invitation_id}:accept:\001*" +
+      "\022\332\002\n\013CheckStepUp\022..udb.core.authn.servic" +
+      "es.v1.CheckStepUpRequest\032/.udb.core.auth" +
+      "n.services.v1.CheckStepUpResponse\"\351\001\312\363\0308" +
+      "\010\002\032\027udb:authn:check-step-up \001J\003\001\002\004j\021auth" +
+      "n.CheckStepUp\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\0303\010\001\022\rcheck_" +
+      "step_up\032\003udb(\260\352\0010\003@\001J\004authP\001Z\013checkStepU" +
+      "p\362\363\030?\n\005authn\032\010postgres2\033UDB_NATIVE_SERVI" +
+      "CES_ENABLED2\017UDB_GRPC_TARGET\370\363\030\001\202\323\344\223\002\037\"\032" +
+      "/v1/auth/mfa/step-up:check:\001*\032\277\002\312\360\031U\n\005au" +
+      "thn\022\005authn\032\005authn\"\016Authentication*\004auth0" +
+      "\0018\001h\001z\004auth\202\001\004auth\212\001\005authn\222\001\014native.auth" +
+      "n\322\360\031\027\010\001\032\003udb(\260\352\0010\003@\001J\004authP\001\332\360\031\203\001\n\004auth\022" +
+      "\017udb/native/auth\032\033UDB_NATIVE_SERVICES_EN" +
+      "ABLED\032\017UDB_GRPC_TARGET\"\027udb.native.authn" +
+      ".config:\005authnJ\013UDB_API_KEYZ\017udb native " +
+      "lint\342\360\031?\n\005authn\032\010postgres2\033UDB_NATIVE_SE" +
+      "RVICES_ENABLED2\017UDB_GRPC_TARGETB\212\002\n\036com." +
+      "udb.core.authn.services.v1B\021AuthnService" +
+      "ProtoP\001ZHgithub.com/fahara02/udb/sdk/go/" +
+      "gen/udb/core/authn/services/v1;servicesv" +
+      "1\242\002\004UCAS\252\002\032Udb.Core.Authn.Services.V1\312\002\032" +
+      "Udb\\Core\\Authn\\Services\\V1\342\002&Udb\\GPBMeta" +
+      "data\\Core\\Authn\\Services\\V1\352\002\036Udb::Core:" +
+      ":Authn::Services::V1b\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,

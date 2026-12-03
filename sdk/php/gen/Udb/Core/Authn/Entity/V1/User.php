@@ -144,6 +144,16 @@ class User extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>.google.protobuf.Timestamp phone_verified_at = 28 [json_name = "phoneVerifiedAt", (.udb.core.common.v1.pg_column) = {</code>
      */
     protected $phone_verified_at = null;
+    /**
+     * Set when an admin gave the account a temporary password
+     * (AdminSetTemporaryPassword, or CreateUser with password_change_required).
+     * While set, no sign-in issues a token: Login answers FAILED_PRECONDITION
+     * `password_change_required` and the user calls CompleteRequiredPasswordChange
+     * with the temporary password, which clears it.
+     *
+     * Generated from protobuf field <code>.google.protobuf.Timestamp password_change_required_at = 29 [json_name = "passwordChangeRequiredAt", (.udb.core.common.v1.pg_column) = {</code>
+     */
+    protected $password_change_required_at = null;
 
     /**
      * Constructor.
@@ -187,6 +197,12 @@ class User extends \Google\Protobuf\Internal\Message
      *     @type string $external_references_json
      *     @type string $phone
      *     @type \Google\Protobuf\Timestamp $phone_verified_at
+     *     @type \Google\Protobuf\Timestamp $password_change_required_at
+     *           Set when an admin gave the account a temporary password
+     *           (AdminSetTemporaryPassword, or CreateUser with password_change_required).
+     *           While set, no sign-in issues a token: Login answers FAILED_PRECONDITION
+     *           `password_change_required` and the user calls CompleteRequiredPasswordChange
+     *           with the temporary password, which clears it.
      * }
      */
     public function __construct($data = NULL) {
@@ -898,6 +914,50 @@ class User extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkMessage($var, \Google\Protobuf\Timestamp::class);
         $this->phone_verified_at = $var;
+
+        return $this;
+    }
+
+    /**
+     * Set when an admin gave the account a temporary password
+     * (AdminSetTemporaryPassword, or CreateUser with password_change_required).
+     * While set, no sign-in issues a token: Login answers FAILED_PRECONDITION
+     * `password_change_required` and the user calls CompleteRequiredPasswordChange
+     * with the temporary password, which clears it.
+     *
+     * Generated from protobuf field <code>.google.protobuf.Timestamp password_change_required_at = 29 [json_name = "passwordChangeRequiredAt", (.udb.core.common.v1.pg_column) = {</code>
+     * @return \Google\Protobuf\Timestamp|null
+     */
+    public function getPasswordChangeRequiredAt()
+    {
+        return $this->password_change_required_at;
+    }
+
+    public function hasPasswordChangeRequiredAt()
+    {
+        return isset($this->password_change_required_at);
+    }
+
+    public function clearPasswordChangeRequiredAt()
+    {
+        unset($this->password_change_required_at);
+    }
+
+    /**
+     * Set when an admin gave the account a temporary password
+     * (AdminSetTemporaryPassword, or CreateUser with password_change_required).
+     * While set, no sign-in issues a token: Login answers FAILED_PRECONDITION
+     * `password_change_required` and the user calls CompleteRequiredPasswordChange
+     * with the temporary password, which clears it.
+     *
+     * Generated from protobuf field <code>.google.protobuf.Timestamp password_change_required_at = 29 [json_name = "passwordChangeRequiredAt", (.udb.core.common.v1.pg_column) = {</code>
+     * @param \Google\Protobuf\Timestamp $var
+     * @return $this
+     */
+    public function setPasswordChangeRequiredAt($var)
+    {
+        GPBUtil::checkMessage($var, \Google\Protobuf\Timestamp::class);
+        $this->password_change_required_at = $var;
 
         return $this;
     }

@@ -239,6 +239,68 @@ public final class AuthnServiceGrpc {
     return getSetServiceAccountPasswordMethod;
   }
 
+  private static volatile io.grpc.MethodDescriptor<com.udb.core.authn.services.v1.AdminSetTemporaryPasswordRequest,
+      com.udb.core.authn.services.v1.AdminSetTemporaryPasswordResponse> getAdminSetTemporaryPasswordMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "AdminSetTemporaryPassword",
+      requestType = com.udb.core.authn.services.v1.AdminSetTemporaryPasswordRequest.class,
+      responseType = com.udb.core.authn.services.v1.AdminSetTemporaryPasswordResponse.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<com.udb.core.authn.services.v1.AdminSetTemporaryPasswordRequest,
+      com.udb.core.authn.services.v1.AdminSetTemporaryPasswordResponse> getAdminSetTemporaryPasswordMethod() {
+    io.grpc.MethodDescriptor<com.udb.core.authn.services.v1.AdminSetTemporaryPasswordRequest, com.udb.core.authn.services.v1.AdminSetTemporaryPasswordResponse> getAdminSetTemporaryPasswordMethod;
+    if ((getAdminSetTemporaryPasswordMethod = AuthnServiceGrpc.getAdminSetTemporaryPasswordMethod) == null) {
+      synchronized (AuthnServiceGrpc.class) {
+        if ((getAdminSetTemporaryPasswordMethod = AuthnServiceGrpc.getAdminSetTemporaryPasswordMethod) == null) {
+          AuthnServiceGrpc.getAdminSetTemporaryPasswordMethod = getAdminSetTemporaryPasswordMethod =
+              io.grpc.MethodDescriptor.<com.udb.core.authn.services.v1.AdminSetTemporaryPasswordRequest, com.udb.core.authn.services.v1.AdminSetTemporaryPasswordResponse>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "AdminSetTemporaryPassword"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  com.udb.core.authn.services.v1.AdminSetTemporaryPasswordRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  com.udb.core.authn.services.v1.AdminSetTemporaryPasswordResponse.getDefaultInstance()))
+              .setSchemaDescriptor(new AuthnServiceMethodDescriptorSupplier("AdminSetTemporaryPassword"))
+              .build();
+        }
+      }
+    }
+    return getAdminSetTemporaryPasswordMethod;
+  }
+
+  private static volatile io.grpc.MethodDescriptor<com.udb.core.authn.services.v1.CompleteRequiredPasswordChangeRequest,
+      com.udb.core.authn.services.v1.CompleteRequiredPasswordChangeResponse> getCompleteRequiredPasswordChangeMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "CompleteRequiredPasswordChange",
+      requestType = com.udb.core.authn.services.v1.CompleteRequiredPasswordChangeRequest.class,
+      responseType = com.udb.core.authn.services.v1.CompleteRequiredPasswordChangeResponse.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<com.udb.core.authn.services.v1.CompleteRequiredPasswordChangeRequest,
+      com.udb.core.authn.services.v1.CompleteRequiredPasswordChangeResponse> getCompleteRequiredPasswordChangeMethod() {
+    io.grpc.MethodDescriptor<com.udb.core.authn.services.v1.CompleteRequiredPasswordChangeRequest, com.udb.core.authn.services.v1.CompleteRequiredPasswordChangeResponse> getCompleteRequiredPasswordChangeMethod;
+    if ((getCompleteRequiredPasswordChangeMethod = AuthnServiceGrpc.getCompleteRequiredPasswordChangeMethod) == null) {
+      synchronized (AuthnServiceGrpc.class) {
+        if ((getCompleteRequiredPasswordChangeMethod = AuthnServiceGrpc.getCompleteRequiredPasswordChangeMethod) == null) {
+          AuthnServiceGrpc.getCompleteRequiredPasswordChangeMethod = getCompleteRequiredPasswordChangeMethod =
+              io.grpc.MethodDescriptor.<com.udb.core.authn.services.v1.CompleteRequiredPasswordChangeRequest, com.udb.core.authn.services.v1.CompleteRequiredPasswordChangeResponse>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "CompleteRequiredPasswordChange"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  com.udb.core.authn.services.v1.CompleteRequiredPasswordChangeRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  com.udb.core.authn.services.v1.CompleteRequiredPasswordChangeResponse.getDefaultInstance()))
+              .setSchemaDescriptor(new AuthnServiceMethodDescriptorSupplier("CompleteRequiredPasswordChange"))
+              .build();
+        }
+      }
+    }
+    return getCompleteRequiredPasswordChangeMethod;
+  }
+
   private static volatile io.grpc.MethodDescriptor<com.udb.core.authn.services.v1.SendOTPRequest,
       com.udb.core.authn.services.v1.SendOTPResponse> getSendOTPMethod;
 
@@ -2700,6 +2762,36 @@ public final class AuthnServiceGrpc {
 
     /**
      * <pre>
+     * Give a PERSON a temporary password, as an admin of their tenant, for a
+     * deployment that hands passwords over in person instead of by email. In one
+     * transaction the password is stored, the account is marked
+     * password_change_required, every session and refresh family of the account
+     * is revoked, and `udb.authn.user.password.reset_by_admin.v1` is recorded
+     * (never the password). No sign-in issues a token until the person calls
+     * CompleteRequiredPasswordChange. Refused for a service account.
+     * </pre>
+     */
+    default void adminSetTemporaryPassword(com.udb.core.authn.services.v1.AdminSetTemporaryPasswordRequest request,
+        io.grpc.stub.StreamObserver<com.udb.core.authn.services.v1.AdminSetTemporaryPasswordResponse> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getAdminSetTemporaryPasswordMethod(), responseObserver);
+    }
+
+    /**
+     * <pre>
+     * Replace an admin-issued temporary password with the user's own. Needs no
+     * token (the account cannot get one yet): the temporary password is the
+     * proof. Works only while the account is password_change_required; the new
+     * password must satisfy the policy and differ from the temporary one. Issues
+     * no token: Login afterwards with the new password.
+     * </pre>
+     */
+    default void completeRequiredPasswordChange(com.udb.core.authn.services.v1.CompleteRequiredPasswordChangeRequest request,
+        io.grpc.stub.StreamObserver<com.udb.core.authn.services.v1.CompleteRequiredPasswordChangeResponse> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getCompleteRequiredPasswordChangeMethod(), responseObserver);
+    }
+
+    /**
+     * <pre>
      * ── OTP ──────────────────────────────────────────────────────────────────
      * </pre>
      */
@@ -3595,6 +3687,38 @@ public final class AuthnServiceGrpc {
         io.grpc.stub.StreamObserver<com.udb.core.authn.services.v1.SetServiceAccountPasswordResponse> responseObserver) {
       io.grpc.stub.ClientCalls.asyncUnaryCall(
           getChannel().newCall(getSetServiceAccountPasswordMethod(), getCallOptions()), request, responseObserver);
+    }
+
+    /**
+     * <pre>
+     * Give a PERSON a temporary password, as an admin of their tenant, for a
+     * deployment that hands passwords over in person instead of by email. In one
+     * transaction the password is stored, the account is marked
+     * password_change_required, every session and refresh family of the account
+     * is revoked, and `udb.authn.user.password.reset_by_admin.v1` is recorded
+     * (never the password). No sign-in issues a token until the person calls
+     * CompleteRequiredPasswordChange. Refused for a service account.
+     * </pre>
+     */
+    public void adminSetTemporaryPassword(com.udb.core.authn.services.v1.AdminSetTemporaryPasswordRequest request,
+        io.grpc.stub.StreamObserver<com.udb.core.authn.services.v1.AdminSetTemporaryPasswordResponse> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getAdminSetTemporaryPasswordMethod(), getCallOptions()), request, responseObserver);
+    }
+
+    /**
+     * <pre>
+     * Replace an admin-issued temporary password with the user's own. Needs no
+     * token (the account cannot get one yet): the temporary password is the
+     * proof. Works only while the account is password_change_required; the new
+     * password must satisfy the policy and differ from the temporary one. Issues
+     * no token: Login afterwards with the new password.
+     * </pre>
+     */
+    public void completeRequiredPasswordChange(com.udb.core.authn.services.v1.CompleteRequiredPasswordChangeRequest request,
+        io.grpc.stub.StreamObserver<com.udb.core.authn.services.v1.CompleteRequiredPasswordChangeResponse> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getCompleteRequiredPasswordChangeMethod(), getCallOptions()), request, responseObserver);
     }
 
     /**
@@ -4545,6 +4669,36 @@ public final class AuthnServiceGrpc {
 
     /**
      * <pre>
+     * Give a PERSON a temporary password, as an admin of their tenant, for a
+     * deployment that hands passwords over in person instead of by email. In one
+     * transaction the password is stored, the account is marked
+     * password_change_required, every session and refresh family of the account
+     * is revoked, and `udb.authn.user.password.reset_by_admin.v1` is recorded
+     * (never the password). No sign-in issues a token until the person calls
+     * CompleteRequiredPasswordChange. Refused for a service account.
+     * </pre>
+     */
+    public com.udb.core.authn.services.v1.AdminSetTemporaryPasswordResponse adminSetTemporaryPassword(com.udb.core.authn.services.v1.AdminSetTemporaryPasswordRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getAdminSetTemporaryPasswordMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * Replace an admin-issued temporary password with the user's own. Needs no
+     * token (the account cannot get one yet): the temporary password is the
+     * proof. Works only while the account is password_change_required; the new
+     * password must satisfy the policy and differ from the temporary one. Issues
+     * no token: Login afterwards with the new password.
+     * </pre>
+     */
+    public com.udb.core.authn.services.v1.CompleteRequiredPasswordChangeResponse completeRequiredPasswordChange(com.udb.core.authn.services.v1.CompleteRequiredPasswordChangeRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getCompleteRequiredPasswordChangeMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
      * ── OTP ──────────────────────────────────────────────────────────────────
      * </pre>
      */
@@ -5412,6 +5566,36 @@ public final class AuthnServiceGrpc {
     public com.udb.core.authn.services.v1.SetServiceAccountPasswordResponse setServiceAccountPassword(com.udb.core.authn.services.v1.SetServiceAccountPasswordRequest request) {
       return io.grpc.stub.ClientCalls.blockingUnaryCall(
           getChannel(), getSetServiceAccountPasswordMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * Give a PERSON a temporary password, as an admin of their tenant, for a
+     * deployment that hands passwords over in person instead of by email. In one
+     * transaction the password is stored, the account is marked
+     * password_change_required, every session and refresh family of the account
+     * is revoked, and `udb.authn.user.password.reset_by_admin.v1` is recorded
+     * (never the password). No sign-in issues a token until the person calls
+     * CompleteRequiredPasswordChange. Refused for a service account.
+     * </pre>
+     */
+    public com.udb.core.authn.services.v1.AdminSetTemporaryPasswordResponse adminSetTemporaryPassword(com.udb.core.authn.services.v1.AdminSetTemporaryPasswordRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getAdminSetTemporaryPasswordMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * Replace an admin-issued temporary password with the user's own. Needs no
+     * token (the account cannot get one yet): the temporary password is the
+     * proof. Works only while the account is password_change_required; the new
+     * password must satisfy the policy and differ from the temporary one. Issues
+     * no token: Login afterwards with the new password.
+     * </pre>
+     */
+    public com.udb.core.authn.services.v1.CompleteRequiredPasswordChangeResponse completeRequiredPasswordChange(com.udb.core.authn.services.v1.CompleteRequiredPasswordChangeRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getCompleteRequiredPasswordChangeMethod(), getCallOptions(), request);
     }
 
     /**
@@ -6294,6 +6478,38 @@ public final class AuthnServiceGrpc {
 
     /**
      * <pre>
+     * Give a PERSON a temporary password, as an admin of their tenant, for a
+     * deployment that hands passwords over in person instead of by email. In one
+     * transaction the password is stored, the account is marked
+     * password_change_required, every session and refresh family of the account
+     * is revoked, and `udb.authn.user.password.reset_by_admin.v1` is recorded
+     * (never the password). No sign-in issues a token until the person calls
+     * CompleteRequiredPasswordChange. Refused for a service account.
+     * </pre>
+     */
+    public com.google.common.util.concurrent.ListenableFuture<com.udb.core.authn.services.v1.AdminSetTemporaryPasswordResponse> adminSetTemporaryPassword(
+        com.udb.core.authn.services.v1.AdminSetTemporaryPasswordRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getAdminSetTemporaryPasswordMethod(), getCallOptions()), request);
+    }
+
+    /**
+     * <pre>
+     * Replace an admin-issued temporary password with the user's own. Needs no
+     * token (the account cannot get one yet): the temporary password is the
+     * proof. Works only while the account is password_change_required; the new
+     * password must satisfy the policy and differ from the temporary one. Issues
+     * no token: Login afterwards with the new password.
+     * </pre>
+     */
+    public com.google.common.util.concurrent.ListenableFuture<com.udb.core.authn.services.v1.CompleteRequiredPasswordChangeResponse> completeRequiredPasswordChange(
+        com.udb.core.authn.services.v1.CompleteRequiredPasswordChangeRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getCompleteRequiredPasswordChangeMethod(), getCallOptions()), request);
+    }
+
+    /**
+     * <pre>
      * ── OTP ──────────────────────────────────────────────────────────────────
      * </pre>
      */
@@ -7158,81 +7374,83 @@ public final class AuthnServiceGrpc {
   private static final int METHODID_CHANGE_USER_STATUS = 4;
   private static final int METHODID_ADMIN_RESET_PASSWORD = 5;
   private static final int METHODID_SET_SERVICE_ACCOUNT_PASSWORD = 6;
-  private static final int METHODID_SEND_OTP = 7;
-  private static final int METHODID_VERIFY_OTP = 8;
-  private static final int METHODID_RESEND_OTP = 9;
-  private static final int METHODID_AUTHENTICATE = 10;
-  private static final int METHODID_LOGIN = 11;
-  private static final int METHODID_REFRESH_TOKEN = 12;
-  private static final int METHODID_LOGOUT = 13;
-  private static final int METHODID_CHANGE_PASSWORD = 14;
-  private static final int METHODID_VALIDATE_TOKEN = 15;
-  private static final int METHODID_CREATE_SESSION = 16;
-  private static final int METHODID_REFRESH_SESSION = 17;
-  private static final int METHODID_GET_SESSION = 18;
-  private static final int METHODID_LIST_SESSIONS = 19;
-  private static final int METHODID_REVOKE_SESSION = 20;
-  private static final int METHODID_VALIDATE_CSRF = 21;
-  private static final int METHODID_ENROLL_MFA = 22;
-  private static final int METHODID_CONFIRM_MFAENROLLMENT = 23;
-  private static final int METHODID_GENERATE_RECOVERY_CODES = 24;
-  private static final int METHODID_PUT_MFA_POLICY = 25;
-  private static final int METHODID_GET_MFA_POLICY = 26;
-  private static final int METHODID_FORGOT_PASSWORD = 27;
-  private static final int METHODID_RESET_PASSWORD = 28;
-  private static final int METHODID_INTROSPECT_TOKEN = 29;
-  private static final int METHODID_SEND_PHONE_VERIFICATION = 30;
-  private static final int METHODID_GET_JWKS = 31;
-  private static final int METHODID_START_WEB_AUTHN_REGISTRATION = 32;
-  private static final int METHODID_FINISH_WEB_AUTHN_REGISTRATION = 33;
-  private static final int METHODID_START_WEB_AUTHN_AUTHENTICATION = 34;
-  private static final int METHODID_FINISH_WEB_AUTHN_AUTHENTICATION = 35;
-  private static final int METHODID_LIST_DEVICES = 36;
-  private static final int METHODID_REVOKE_DEVICE = 37;
-  private static final int METHODID_ADMIN_REVOKE_SESSION = 38;
-  private static final int METHODID_ADMIN_REVOKE_ALL_USER_SESSIONS = 39;
-  private static final int METHODID_ADMIN_REVOKE_ALL_TENANT_SESSIONS = 40;
-  private static final int METHODID_EMERGENCY_REVOKE = 41;
-  private static final int METHODID_ISSUE_MFA_CHALLENGE = 42;
-  private static final int METHODID_VERIFY_MFA_CHALLENGE = 43;
-  private static final int METHODID_LIST_MFA_FACTORS = 44;
-  private static final int METHODID_DISABLE_MFA_FACTOR = 45;
-  private static final int METHODID_RENAME_PASSKEY = 46;
-  private static final int METHODID_REVOKE_RECOVERY_CODES = 47;
-  private static final int METHODID_ADMIN_RESET_MFA = 48;
-  private static final int METHODID_LIST_WEB_AUTHN_CREDENTIALS = 49;
-  private static final int METHODID_DELETE_WEB_AUTHN_CREDENTIAL = 50;
-  private static final int METHODID_CREATE_SERVICE_ACCOUNT_GRANT = 51;
-  private static final int METHODID_GET_SERVICE_ACCOUNT_GRANT = 52;
-  private static final int METHODID_LIST_SERVICE_ACCOUNT_GRANTS = 53;
-  private static final int METHODID_REPLACE_SERVICE_ACCOUNT_GRANT = 54;
-  private static final int METHODID_ROTATE_SERVICE_ACCOUNT_IDENTITY = 55;
-  private static final int METHODID_TRANSFER_SERVICE_ACCOUNT_GRANT = 56;
-  private static final int METHODID_REVOKE_SERVICE_ACCOUNT_GRANT = 57;
-  private static final int METHODID_CREATE_CERTIFICATE_BINDING = 58;
-  private static final int METHODID_LIST_CERTIFICATE_BINDINGS = 59;
-  private static final int METHODID_REVOKE_CERTIFICATE_BINDING = 60;
-  private static final int METHODID_CREATE_SERVICE_ACCOUNT_TENANT_MEMBERSHIP = 61;
-  private static final int METHODID_LIST_SERVICE_ACCOUNT_TENANT_MEMBERSHIPS = 62;
-  private static final int METHODID_REVOKE_SERVICE_ACCOUNT_TENANT_MEMBERSHIP = 63;
-  private static final int METHODID_LIST_OWN_TENANT_MEMBERSHIPS = 64;
-  private static final int METHODID_EXCHANGE_SERVICE_TOKEN_FOR_TENANT = 65;
-  private static final int METHODID_EXCHANGE_TOKEN_FOR_JOB = 66;
-  private static final int METHODID_PUT_TENANT_AUTH_POLICY = 67;
-  private static final int METHODID_GET_TENANT_AUTH_POLICY = 68;
-  private static final int METHODID_SEND_LOGIN_OTP = 69;
-  private static final int METHODID_LOGIN_WITH_OTP = 70;
-  private static final int METHODID_START_OIDC_LOGIN = 71;
-  private static final int METHODID_FINISH_OIDC_LOGIN = 72;
-  private static final int METHODID_LOGIN_WITH_OIDC_ID_TOKEN = 73;
-  private static final int METHODID_CREATE_INVITATION = 74;
-  private static final int METHODID_LIST_INVITATIONS = 75;
-  private static final int METHODID_REVOKE_INVITATION = 76;
-  private static final int METHODID_RESEND_INVITATION = 77;
-  private static final int METHODID_GET_INVITATION = 78;
-  private static final int METHODID_START_INVITATION_ACCEPTANCE = 79;
-  private static final int METHODID_ACCEPT_INVITATION = 80;
-  private static final int METHODID_CHECK_STEP_UP = 81;
+  private static final int METHODID_ADMIN_SET_TEMPORARY_PASSWORD = 7;
+  private static final int METHODID_COMPLETE_REQUIRED_PASSWORD_CHANGE = 8;
+  private static final int METHODID_SEND_OTP = 9;
+  private static final int METHODID_VERIFY_OTP = 10;
+  private static final int METHODID_RESEND_OTP = 11;
+  private static final int METHODID_AUTHENTICATE = 12;
+  private static final int METHODID_LOGIN = 13;
+  private static final int METHODID_REFRESH_TOKEN = 14;
+  private static final int METHODID_LOGOUT = 15;
+  private static final int METHODID_CHANGE_PASSWORD = 16;
+  private static final int METHODID_VALIDATE_TOKEN = 17;
+  private static final int METHODID_CREATE_SESSION = 18;
+  private static final int METHODID_REFRESH_SESSION = 19;
+  private static final int METHODID_GET_SESSION = 20;
+  private static final int METHODID_LIST_SESSIONS = 21;
+  private static final int METHODID_REVOKE_SESSION = 22;
+  private static final int METHODID_VALIDATE_CSRF = 23;
+  private static final int METHODID_ENROLL_MFA = 24;
+  private static final int METHODID_CONFIRM_MFAENROLLMENT = 25;
+  private static final int METHODID_GENERATE_RECOVERY_CODES = 26;
+  private static final int METHODID_PUT_MFA_POLICY = 27;
+  private static final int METHODID_GET_MFA_POLICY = 28;
+  private static final int METHODID_FORGOT_PASSWORD = 29;
+  private static final int METHODID_RESET_PASSWORD = 30;
+  private static final int METHODID_INTROSPECT_TOKEN = 31;
+  private static final int METHODID_SEND_PHONE_VERIFICATION = 32;
+  private static final int METHODID_GET_JWKS = 33;
+  private static final int METHODID_START_WEB_AUTHN_REGISTRATION = 34;
+  private static final int METHODID_FINISH_WEB_AUTHN_REGISTRATION = 35;
+  private static final int METHODID_START_WEB_AUTHN_AUTHENTICATION = 36;
+  private static final int METHODID_FINISH_WEB_AUTHN_AUTHENTICATION = 37;
+  private static final int METHODID_LIST_DEVICES = 38;
+  private static final int METHODID_REVOKE_DEVICE = 39;
+  private static final int METHODID_ADMIN_REVOKE_SESSION = 40;
+  private static final int METHODID_ADMIN_REVOKE_ALL_USER_SESSIONS = 41;
+  private static final int METHODID_ADMIN_REVOKE_ALL_TENANT_SESSIONS = 42;
+  private static final int METHODID_EMERGENCY_REVOKE = 43;
+  private static final int METHODID_ISSUE_MFA_CHALLENGE = 44;
+  private static final int METHODID_VERIFY_MFA_CHALLENGE = 45;
+  private static final int METHODID_LIST_MFA_FACTORS = 46;
+  private static final int METHODID_DISABLE_MFA_FACTOR = 47;
+  private static final int METHODID_RENAME_PASSKEY = 48;
+  private static final int METHODID_REVOKE_RECOVERY_CODES = 49;
+  private static final int METHODID_ADMIN_RESET_MFA = 50;
+  private static final int METHODID_LIST_WEB_AUTHN_CREDENTIALS = 51;
+  private static final int METHODID_DELETE_WEB_AUTHN_CREDENTIAL = 52;
+  private static final int METHODID_CREATE_SERVICE_ACCOUNT_GRANT = 53;
+  private static final int METHODID_GET_SERVICE_ACCOUNT_GRANT = 54;
+  private static final int METHODID_LIST_SERVICE_ACCOUNT_GRANTS = 55;
+  private static final int METHODID_REPLACE_SERVICE_ACCOUNT_GRANT = 56;
+  private static final int METHODID_ROTATE_SERVICE_ACCOUNT_IDENTITY = 57;
+  private static final int METHODID_TRANSFER_SERVICE_ACCOUNT_GRANT = 58;
+  private static final int METHODID_REVOKE_SERVICE_ACCOUNT_GRANT = 59;
+  private static final int METHODID_CREATE_CERTIFICATE_BINDING = 60;
+  private static final int METHODID_LIST_CERTIFICATE_BINDINGS = 61;
+  private static final int METHODID_REVOKE_CERTIFICATE_BINDING = 62;
+  private static final int METHODID_CREATE_SERVICE_ACCOUNT_TENANT_MEMBERSHIP = 63;
+  private static final int METHODID_LIST_SERVICE_ACCOUNT_TENANT_MEMBERSHIPS = 64;
+  private static final int METHODID_REVOKE_SERVICE_ACCOUNT_TENANT_MEMBERSHIP = 65;
+  private static final int METHODID_LIST_OWN_TENANT_MEMBERSHIPS = 66;
+  private static final int METHODID_EXCHANGE_SERVICE_TOKEN_FOR_TENANT = 67;
+  private static final int METHODID_EXCHANGE_TOKEN_FOR_JOB = 68;
+  private static final int METHODID_PUT_TENANT_AUTH_POLICY = 69;
+  private static final int METHODID_GET_TENANT_AUTH_POLICY = 70;
+  private static final int METHODID_SEND_LOGIN_OTP = 71;
+  private static final int METHODID_LOGIN_WITH_OTP = 72;
+  private static final int METHODID_START_OIDC_LOGIN = 73;
+  private static final int METHODID_FINISH_OIDC_LOGIN = 74;
+  private static final int METHODID_LOGIN_WITH_OIDC_ID_TOKEN = 75;
+  private static final int METHODID_CREATE_INVITATION = 76;
+  private static final int METHODID_LIST_INVITATIONS = 77;
+  private static final int METHODID_REVOKE_INVITATION = 78;
+  private static final int METHODID_RESEND_INVITATION = 79;
+  private static final int METHODID_GET_INVITATION = 80;
+  private static final int METHODID_START_INVITATION_ACCEPTANCE = 81;
+  private static final int METHODID_ACCEPT_INVITATION = 82;
+  private static final int METHODID_CHECK_STEP_UP = 83;
 
   private static final class MethodHandlers<Req, Resp> implements
       io.grpc.stub.ServerCalls.UnaryMethod<Req, Resp>,
@@ -7278,6 +7496,14 @@ public final class AuthnServiceGrpc {
         case METHODID_SET_SERVICE_ACCOUNT_PASSWORD:
           serviceImpl.setServiceAccountPassword((com.udb.core.authn.services.v1.SetServiceAccountPasswordRequest) request,
               (io.grpc.stub.StreamObserver<com.udb.core.authn.services.v1.SetServiceAccountPasswordResponse>) responseObserver);
+          break;
+        case METHODID_ADMIN_SET_TEMPORARY_PASSWORD:
+          serviceImpl.adminSetTemporaryPassword((com.udb.core.authn.services.v1.AdminSetTemporaryPasswordRequest) request,
+              (io.grpc.stub.StreamObserver<com.udb.core.authn.services.v1.AdminSetTemporaryPasswordResponse>) responseObserver);
+          break;
+        case METHODID_COMPLETE_REQUIRED_PASSWORD_CHANGE:
+          serviceImpl.completeRequiredPasswordChange((com.udb.core.authn.services.v1.CompleteRequiredPasswordChangeRequest) request,
+              (io.grpc.stub.StreamObserver<com.udb.core.authn.services.v1.CompleteRequiredPasswordChangeResponse>) responseObserver);
           break;
         case METHODID_SEND_OTP:
           serviceImpl.sendOTP((com.udb.core.authn.services.v1.SendOTPRequest) request,
@@ -7646,6 +7872,20 @@ public final class AuthnServiceGrpc {
               com.udb.core.authn.services.v1.SetServiceAccountPasswordRequest,
               com.udb.core.authn.services.v1.SetServiceAccountPasswordResponse>(
                 service, METHODID_SET_SERVICE_ACCOUNT_PASSWORD)))
+        .<com.udb.core.authn.services.v1.AdminSetTemporaryPasswordRequest, com.udb.core.authn.services.v1.AdminSetTemporaryPasswordResponse>addMethod(
+          getAdminSetTemporaryPasswordMethod(),
+          io.grpc.stub.ServerCalls.<com.udb.core.authn.services.v1.AdminSetTemporaryPasswordRequest, com.udb.core.authn.services.v1.AdminSetTemporaryPasswordResponse>asyncUnaryCall(
+            new MethodHandlers<
+              com.udb.core.authn.services.v1.AdminSetTemporaryPasswordRequest,
+              com.udb.core.authn.services.v1.AdminSetTemporaryPasswordResponse>(
+                service, METHODID_ADMIN_SET_TEMPORARY_PASSWORD)))
+        .<com.udb.core.authn.services.v1.CompleteRequiredPasswordChangeRequest, com.udb.core.authn.services.v1.CompleteRequiredPasswordChangeResponse>addMethod(
+          getCompleteRequiredPasswordChangeMethod(),
+          io.grpc.stub.ServerCalls.<com.udb.core.authn.services.v1.CompleteRequiredPasswordChangeRequest, com.udb.core.authn.services.v1.CompleteRequiredPasswordChangeResponse>asyncUnaryCall(
+            new MethodHandlers<
+              com.udb.core.authn.services.v1.CompleteRequiredPasswordChangeRequest,
+              com.udb.core.authn.services.v1.CompleteRequiredPasswordChangeResponse>(
+                service, METHODID_COMPLETE_REQUIRED_PASSWORD_CHANGE)))
         .<com.udb.core.authn.services.v1.SendOTPRequest, com.udb.core.authn.services.v1.SendOTPResponse>addMethod(
           getSendOTPMethod(),
           io.grpc.stub.ServerCalls.<com.udb.core.authn.services.v1.SendOTPRequest, com.udb.core.authn.services.v1.SendOTPResponse>asyncUnaryCall(
@@ -8226,6 +8466,8 @@ public final class AuthnServiceGrpc {
               .addMethod(getChangeUserStatusMethod())
               .addMethod(getAdminResetPasswordMethod())
               .addMethod(getSetServiceAccountPasswordMethod())
+              .addMethod(getAdminSetTemporaryPasswordMethod())
+              .addMethod(getCompleteRequiredPasswordChangeMethod())
               .addMethod(getSendOTPMethod())
               .addMethod(getVerifyOTPMethod())
               .addMethod(getResendOTPMethod())

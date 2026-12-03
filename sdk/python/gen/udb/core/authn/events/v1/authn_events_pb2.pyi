@@ -128,6 +128,30 @@ class PasswordChangedEvent(_message.Message):
     ip_address: str
     def __init__(self, event_id: _Optional[str] = ..., user_id: _Optional[str] = ..., is_reset: bool = ..., changed_by: _Optional[str] = ..., correlation_id: _Optional[str] = ..., occurred_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., tenant_id: _Optional[str] = ..., ip_address: _Optional[str] = ...) -> None: ...
 
+class TemporaryPasswordSetEvent(_message.Message):
+    __slots__ = ("event_id", "user_id", "set_by", "reason", "decision_id", "revoked_sessions", "correlation_id", "occurred_at", "tenant_id", "project_id")
+    EVENT_ID_FIELD_NUMBER: _ClassVar[int]
+    USER_ID_FIELD_NUMBER: _ClassVar[int]
+    SET_BY_FIELD_NUMBER: _ClassVar[int]
+    REASON_FIELD_NUMBER: _ClassVar[int]
+    DECISION_ID_FIELD_NUMBER: _ClassVar[int]
+    REVOKED_SESSIONS_FIELD_NUMBER: _ClassVar[int]
+    CORRELATION_ID_FIELD_NUMBER: _ClassVar[int]
+    OCCURRED_AT_FIELD_NUMBER: _ClassVar[int]
+    TENANT_ID_FIELD_NUMBER: _ClassVar[int]
+    PROJECT_ID_FIELD_NUMBER: _ClassVar[int]
+    event_id: str
+    user_id: str
+    set_by: str
+    reason: str
+    decision_id: str
+    revoked_sessions: int
+    correlation_id: str
+    occurred_at: _timestamp_pb2.Timestamp
+    tenant_id: str
+    project_id: str
+    def __init__(self, event_id: _Optional[str] = ..., user_id: _Optional[str] = ..., set_by: _Optional[str] = ..., reason: _Optional[str] = ..., decision_id: _Optional[str] = ..., revoked_sessions: _Optional[int] = ..., correlation_id: _Optional[str] = ..., occurred_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., tenant_id: _Optional[str] = ..., project_id: _Optional[str] = ...) -> None: ...
+
 class OTPSentEvent(_message.Message):
     __slots__ = ("event_id", "otp_id", "user_id", "otp_type", "delivery_channel", "expires_in_seconds", "correlation_id", "occurred_at", "tenant_id")
     EVENT_ID_FIELD_NUMBER: _ClassVar[int]

@@ -683,6 +683,10 @@ pub struct UserRecord {
     /// BCP 47 language of the account's messages ('' = English). Read with the
     /// user; written only by its dedicated UPDATE, never by the user upsert.
     pub locale: String,
+    /// When an admin gave the account a temporary password (0 = not required).
+    /// While set no sign-in issues a token. Read with the user; written only by
+    /// `set_password_change_required_in_tx`, never by the user upsert.
+    pub password_change_required_at_unix: u64,
 }
 
 // Manual `Debug` redacting the password verifier (`password_hash`) and the
@@ -726,6 +730,10 @@ impl std::fmt::Debug for UserRecord {
             )
             .field("phone_verified_at_unix", &self.phone_verified_at_unix)
             .field("locale", &self.locale)
+            .field(
+                "password_change_required_at_unix",
+                &self.password_change_required_at_unix,
+            )
             .finish()
     }
 }
@@ -1023,6 +1031,9 @@ fn user_from_row(row: &sqlx::postgres::PgRow) -> Result<UserRecord, sqlx::Error>
         phone: row_string(row, "phone")?,
         phone_verified_at_unix: row.try_get::<i64, _>("phone_verified_at_unix")?.max(0) as u64,
         locale: row_string(row, "locale")?,
+        password_change_required_at_unix: row
+            .try_get::<i64, _>("password_change_required_at_unix")?
+            .max(0) as u64,
     })
 }
 
@@ -1409,6 +1420,18 @@ pub trait UserStore: Send + Sync {
     /// Mark the user's phone number verified. Default fails closed.
     async fn mark_phone_verified(&self, _user_id: &str, _now_unix: u64) -> Result<(), String> {
         Err("phone verification requires the Postgres user store".to_string())
+    }
+    /// Set (`Some(now)`) or clear (`None`) the account's
+    /// `password_change_required_at` on the caller's transaction, so it commits
+    /// with the password it belongs to. Updates exactly one live row or fails.
+    /// Default fails closed; overridden by the Postgres store.
+    async fn set_password_change_required_in_tx(
+        &self,
+        _conn: &mut sqlx::PgConnection,
+        _user_id: &str,
+        _required_at_unix: Option<u64>,
+    ) -> Result<(), String> {
+        Err("a temporary password requires the Postgres user store".to_string())
     }
 }
 
@@ -3337,6 +3360,10 @@ impl PostgresUserStore {
             m.timestamp_unix_as("created_at", "created_at_unix"),
             m.timestamp_unix_as("updated_at", "updated_at_unix"),
             m.timestamp_unix_as("deleted_at", "deleted_at_unix"),
+            m.timestamp_unix_as(
+                "password_change_required_at",
+                "password_change_required_at_unix",
+            ),
         ]
         .join(", ")
     }
@@ -4097,6 +4124,44 @@ impl UserStore for PostgresUserStore {
             },
         )
         .await?;
+        Ok(())
+    }
+
+    async fn set_password_change_required_in_tx(
+        &self,
+        conn: &mut sqlx::PgConnection,
+        user_id: &str,
+        required_at_unix: Option<u64>,
+    ) -> Result<(), String> {
+        let mut assignments = std::collections::BTreeMap::new();
+        assignments.insert(
+            "password_change_required_at".to_string(),
+            LogicalAssignment::Set {
+                value: match required_at_unix {
+                    Some(at) => logical_ts(at)?,
+                    None => LogicalValue::Null,
+                },
+            },
+        );
+        assignments.insert("updated_at".to_string(), LogicalAssignment::ServerNow);
+        let affected = execute_typed_update_on(
+            &mut *conn,
+            LogicalUpdate {
+                message_type: USER_MSG.to_string(),
+                filter: eq("user_id", LogicalValue::String(user_id.to_string())),
+                assignments,
+                return_fields: Vec::new(),
+                require_affected: false,
+            },
+        )
+        .await?;
+        // The row was read and written earlier in this same transaction: a
+        // miss is a broken invariant, not a no-op.
+        if affected != 1 {
+            return Err(format!(
+                "set password_change_required updated {affected} rows, expected 1"
+            ));
+        }
         Ok(())
     }
 }

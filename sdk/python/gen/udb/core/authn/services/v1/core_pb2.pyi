@@ -20,7 +20,7 @@ from typing import ClassVar as _ClassVar, Optional as _Optional, Union as _Union
 DESCRIPTOR: _descriptor.FileDescriptor
 
 class CreateUserRequest(_message.Message):
-    __slots__ = ("username", "email", "password", "tenant_id", "full_name", "context", "account_kind", "project_id", "external_provider_id", "external_subject", "profile_attributes", "password_setup_required", "phone", "locale")
+    __slots__ = ("username", "email", "password", "tenant_id", "full_name", "context", "account_kind", "project_id", "external_provider_id", "external_subject", "profile_attributes", "password_setup_required", "phone", "locale", "password_change_required", "email_verified_by_admin", "admin_reason")
     class ProfileAttributesEntry(_message.Message):
         __slots__ = ("key", "value")
         KEY_FIELD_NUMBER: _ClassVar[int]
@@ -42,6 +42,9 @@ class CreateUserRequest(_message.Message):
     PASSWORD_SETUP_REQUIRED_FIELD_NUMBER: _ClassVar[int]
     PHONE_FIELD_NUMBER: _ClassVar[int]
     LOCALE_FIELD_NUMBER: _ClassVar[int]
+    PASSWORD_CHANGE_REQUIRED_FIELD_NUMBER: _ClassVar[int]
+    EMAIL_VERIFIED_BY_ADMIN_FIELD_NUMBER: _ClassVar[int]
+    ADMIN_REASON_FIELD_NUMBER: _ClassVar[int]
     username: str
     email: str
     password: str
@@ -56,7 +59,10 @@ class CreateUserRequest(_message.Message):
     password_setup_required: bool
     phone: str
     locale: str
-    def __init__(self, username: _Optional[str] = ..., email: _Optional[str] = ..., password: _Optional[str] = ..., tenant_id: _Optional[str] = ..., full_name: _Optional[str] = ..., context: _Optional[_Union[_types_pb2.RequestContext, _Mapping]] = ..., account_kind: _Optional[_Union[_enums_pb2.AccountKind, str]] = ..., project_id: _Optional[str] = ..., external_provider_id: _Optional[str] = ..., external_subject: _Optional[str] = ..., profile_attributes: _Optional[_Mapping[str, str]] = ..., password_setup_required: bool = ..., phone: _Optional[str] = ..., locale: _Optional[str] = ...) -> None: ...
+    password_change_required: bool
+    email_verified_by_admin: bool
+    admin_reason: str
+    def __init__(self, username: _Optional[str] = ..., email: _Optional[str] = ..., password: _Optional[str] = ..., tenant_id: _Optional[str] = ..., full_name: _Optional[str] = ..., context: _Optional[_Union[_types_pb2.RequestContext, _Mapping]] = ..., account_kind: _Optional[_Union[_enums_pb2.AccountKind, str]] = ..., project_id: _Optional[str] = ..., external_provider_id: _Optional[str] = ..., external_subject: _Optional[str] = ..., profile_attributes: _Optional[_Mapping[str, str]] = ..., password_setup_required: bool = ..., phone: _Optional[str] = ..., locale: _Optional[str] = ..., password_change_required: bool = ..., email_verified_by_admin: bool = ..., admin_reason: _Optional[str] = ...) -> None: ...
 
 class CreateUserResponse(_message.Message):
     __slots__ = ("user", "otp_id")
@@ -196,6 +202,50 @@ class SetServiceAccountPasswordResponse(_message.Message):
     changed_at: _timestamp_pb2.Timestamp
     revoked_sessions: int
     def __init__(self, user_id: _Optional[str] = ..., changed_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., revoked_sessions: _Optional[int] = ...) -> None: ...
+
+class AdminSetTemporaryPasswordRequest(_message.Message):
+    __slots__ = ("user_id", "temporary_password", "reason", "context")
+    USER_ID_FIELD_NUMBER: _ClassVar[int]
+    TEMPORARY_PASSWORD_FIELD_NUMBER: _ClassVar[int]
+    REASON_FIELD_NUMBER: _ClassVar[int]
+    CONTEXT_FIELD_NUMBER: _ClassVar[int]
+    user_id: str
+    temporary_password: str
+    reason: str
+    context: _types_pb2.RequestContext
+    def __init__(self, user_id: _Optional[str] = ..., temporary_password: _Optional[str] = ..., reason: _Optional[str] = ..., context: _Optional[_Union[_types_pb2.RequestContext, _Mapping]] = ...) -> None: ...
+
+class AdminSetTemporaryPasswordResponse(_message.Message):
+    __slots__ = ("user_id", "password_change_required_at", "revoked_sessions")
+    USER_ID_FIELD_NUMBER: _ClassVar[int]
+    PASSWORD_CHANGE_REQUIRED_AT_FIELD_NUMBER: _ClassVar[int]
+    REVOKED_SESSIONS_FIELD_NUMBER: _ClassVar[int]
+    user_id: str
+    password_change_required_at: _timestamp_pb2.Timestamp
+    revoked_sessions: int
+    def __init__(self, user_id: _Optional[str] = ..., password_change_required_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., revoked_sessions: _Optional[int] = ...) -> None: ...
+
+class CompleteRequiredPasswordChangeRequest(_message.Message):
+    __slots__ = ("username", "current_password", "new_password", "ip_address", "user_agent")
+    USERNAME_FIELD_NUMBER: _ClassVar[int]
+    CURRENT_PASSWORD_FIELD_NUMBER: _ClassVar[int]
+    NEW_PASSWORD_FIELD_NUMBER: _ClassVar[int]
+    IP_ADDRESS_FIELD_NUMBER: _ClassVar[int]
+    USER_AGENT_FIELD_NUMBER: _ClassVar[int]
+    username: str
+    current_password: str
+    new_password: str
+    ip_address: str
+    user_agent: str
+    def __init__(self, username: _Optional[str] = ..., current_password: _Optional[str] = ..., new_password: _Optional[str] = ..., ip_address: _Optional[str] = ..., user_agent: _Optional[str] = ...) -> None: ...
+
+class CompleteRequiredPasswordChangeResponse(_message.Message):
+    __slots__ = ("user_id", "changed_at")
+    USER_ID_FIELD_NUMBER: _ClassVar[int]
+    CHANGED_AT_FIELD_NUMBER: _ClassVar[int]
+    user_id: str
+    changed_at: _timestamp_pb2.Timestamp
+    def __init__(self, user_id: _Optional[str] = ..., changed_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ...) -> None: ...
 
 class SendOTPRequest(_message.Message):
     __slots__ = ("user_id", "otp_type", "correlation_id", "context")

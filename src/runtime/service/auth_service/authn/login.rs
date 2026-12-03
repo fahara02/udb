@@ -96,6 +96,17 @@ fn password_login_user_active_status() -> Status {
     login_policy_status_with_code("password_login", "user_not_active", "user is not active")
 }
 
+/// The account holds an admin-issued temporary password: FAILED_PRECONDITION
+/// `UDB_PASSWORD_CHANGE_REQUIRED`, and no token.
+pub(super) fn password_change_required_status() -> Status {
+    crate::runtime::error_reasons::Refusal::new(
+        crate::runtime::error_reasons::PASSWORD_CHANGE_REQUIRED,
+        "this account has a temporary password set by an admin: replace it with \
+         CompleteRequiredPasswordChange (the temporary password and a new one), then log in",
+    )
+    .into_status()
+}
+
 /// Whether an `Authenticate` call spends the caller's public bootstrap budget.
 /// Exchanging an API key or an external token for a bearer does, and so does a
 /// call that names no credential at all. Validating a bearer or a session id
@@ -363,9 +374,11 @@ impl AuthnServiceImpl {
             let user = self.load_subject_user(&rec.user_id).await?;
             // A session outlives nothing its user lost: a suspended, locked or
             // deactivated account is refused here as on password sign-in.
+            // So is an account an admin gave a temporary password.
             if user.as_ref().is_some_and(|user| {
-                user.status != crate::runtime::authn::AccountStatus::Active
-                    && user.status != crate::runtime::authn::AccountStatus::PendingVerification
+                (user.status != crate::runtime::authn::AccountStatus::Active
+                    && user.status != crate::runtime::authn::AccountStatus::PendingVerification)
+                    || user.password_change_required_at_unix > 0
             }) {
                 return Err(crate::runtime::executor_utils::unauthenticated_status(
                     "invalid_credential",
@@ -736,6 +749,13 @@ impl AuthnServiceImpl {
         {
             return Err(password_login_user_active_status());
         }
+        // Proven password, but it is a temporary one an admin set: no token
+        // until the user replaces it. Checked after the password so the refusal
+        // tells a caller without the password nothing.
+        if user.password_change_required_at_unix > 0 {
+            self.metrics.record_auth_login(false);
+            return Err(password_change_required_status());
+        }
         let prior_failed_login_count = user.failed_login_count;
         let prior_locked_until_unix = user.locked_until_unix;
         let prior_last_login_at_unix = user.last_login_at_unix;
@@ -938,6 +958,12 @@ impl AuthnServiceImpl {
         sign_in: SignIn<'_>,
         now: u64,
     ) -> Result<authn_pb::LoginResponse, Status> {
+        // An admin-issued temporary password opens no session on any path: the
+        // user replaces it first (CompleteRequiredPasswordChange).
+        if user.password_change_required_at_unix > 0 {
+            self.metrics.record_auth_login(false);
+            return Err(password_change_required_status());
+        }
         self.reload_snapshot_if_unbound_and_stale(&user.user_id, &user.tenant_id, &user.project_id)
             .await;
         // Block 1 (auth_fix.md, Decision E): resolve the user's role-derived
@@ -1198,6 +1224,187 @@ impl AuthnServiceImpl {
         }))
     }
 
+    /// Replace an admin-issued temporary password with the user's own. Public:
+    /// the account cannot hold a token yet, so the temporary password is the
+    /// proof. A wrong password, an unknown name and a locked account answer
+    /// alike, and count toward the same lockout as Login.
+    pub(super) async fn complete_required_password_change_impl(
+        &self,
+        request: Request<authn_pb::CompleteRequiredPasswordChangeRequest>,
+    ) -> Result<Response<authn_pb::CompleteRequiredPasswordChangeResponse>, Status> {
+        let req = request.into_inner();
+        authn::PasswordPolicy::from_env()
+            .validate(&req.new_password)
+            .map_err(|err| {
+                login_invalid_fields(
+                    err,
+                    [(
+                        "new_password",
+                        "must satisfy the configured password policy",
+                    )],
+                )
+            })?;
+        if req.new_password == req.current_password {
+            return Err(login_invalid_fields(
+                "the new password must differ from the temporary password",
+                [("new_password", "must differ from current_password")],
+            ));
+        }
+        let invalid = || {
+            crate::runtime::executor_utils::unauthenticated_status(
+                "invalid_login",
+                "invalid username or password",
+            )
+        };
+        let login_name = req.username.trim().to_ascii_lowercase();
+        let mut user = match self
+            .users
+            .get_user_by_username(&login_name)
+            .await
+            .map_err(|err| {
+                login_internal_status("required_password_change_user_lookup", err.to_string())
+            })? {
+            Some(user) => user,
+            None => self
+                .users
+                .get_user_by_email(&login_name)
+                .await
+                .map_err(|err| {
+                    login_internal_status("required_password_change_email_lookup", err.to_string())
+                })?
+                .ok_or_else(invalid)?,
+        };
+        let now = now_unix();
+        const MAX_FAILED_LOGINS: i32 = 5;
+        const LOCKOUT_SECONDS: u64 = 15 * 60;
+        if user.locked_until_unix > now {
+            return Err(invalid());
+        }
+        if !authn::password_cpu::verify(
+            &req.current_password,
+            &self.password_hash_key(),
+            &user.password_hash,
+        )
+        .await
+        .map_err(|err| login_internal_status("required_password_change_verify", err))?
+        {
+            user.failed_login_count += 1;
+            let locked = user.failed_login_count >= MAX_FAILED_LOGINS;
+            if locked {
+                user.locked_until_unix = now + LOCKOUT_SECONDS;
+                user.failed_login_count = 0;
+            }
+            user.updated_at_unix = now;
+            let user_id = user.user_id.clone();
+            let tenant_id = user.tenant_id.clone();
+            self.users.put_user(user).await.map_err(|err| {
+                login_internal_status(
+                    "required_password_change_failed_attempt_update",
+                    err.to_string(),
+                )
+            })?;
+            self.emit_event(
+                AuthEvent::new(
+                    topics::LOGIN_FAILED,
+                    user_id.clone(),
+                    tenant_id,
+                    serde_json::json!({
+                        "user_id": user_id.clone(),
+                        "ip_address": req.ip_address.clone(),
+                        "locked": locked,
+                        "stage": "required_password_change",
+                    }),
+                )
+                .with_correlation(format!("login_failed:{user_id}"))
+                .with_compliance(ComplianceEnvelope {
+                    actor: user_id.clone(),
+                    target_resource: user_id,
+                    operation: "password_change".to_string(),
+                    outcome: "failure".to_string(),
+                    reason_code: "invalid_password".to_string(),
+                    auth_method: "password".to_string(),
+                    source_ip: req.ip_address.clone(),
+                    user_agent: req.user_agent.clone(),
+                    ..ComplianceEnvelope::default()
+                }),
+            )
+            .await;
+            return Err(invalid());
+        }
+        // The password is proven: account state may now be named.
+        if user.status != crate::runtime::authn::AccountStatus::Active
+            && user.status != crate::runtime::authn::AccountStatus::PendingVerification
+        {
+            return Err(password_login_user_active_status());
+        }
+        if user.password_change_required_at_unix == 0 {
+            return Err(crate::runtime::executor_utils::failed_precondition_fields(
+                "this account has no temporary password to replace; change the password with \
+                 ChangePassword while signed in",
+                [("username", "must name an account with a temporary password")],
+            ));
+        }
+        user.password_hash =
+            authn::password_cpu::hash(&req.new_password, &self.password_hash_key())
+                .await
+                .map_err(|err| login_internal_status("required_password_change_hash", err))?;
+        user.failed_login_count = 0;
+        user.locked_until_unix = 0;
+        user.updated_at_unix = now;
+        let user_id = user.user_id.clone();
+        let tenant_id = user.tenant_id.clone();
+        let pool = self.require_pool()?;
+        let mut tx = pool.begin().await.map_err(|err| {
+            login_internal_status("required_password_change_tx_begin", err.to_string())
+        })?;
+        self.users
+            .put_user_in_tx(&mut *tx, user)
+            .await
+            .map_err(|err| login_internal_status("required_password_change_store", err))?;
+        self.users
+            .set_password_change_required_in_tx(&mut *tx, &user_id, None)
+            .await
+            .map_err(|err| login_internal_status("required_password_change_clear", err))?;
+        self.emit_event_in_tx(
+            &mut *tx,
+            AuthEvent::new(
+                topics::PASSWORD_CHANGED,
+                user_id.clone(),
+                tenant_id.clone(),
+                serde_json::json!({
+                    "user_id": user_id.clone(),
+                    "is_reset": false,
+                    "changed_by": user_id.clone(),
+                    "temporary_password_replaced": true,
+                    "ip_address": req.ip_address.clone(),
+                }),
+            )
+            .with_correlation(format!("password_change:{user_id}"))
+            .with_compliance(ComplianceEnvelope {
+                actor: user_id.clone(),
+                target_resource: user_id.clone(),
+                target_tenant: tenant_id,
+                operation: "password_change".to_string(),
+                outcome: "success".to_string(),
+                reason_code: "temporary_password_replaced".to_string(),
+                auth_method: "password".to_string(),
+                source_ip: req.ip_address.clone(),
+                user_agent: req.user_agent.clone(),
+                ..ComplianceEnvelope::default()
+            }),
+        )
+        .await?;
+        tx.commit().await.map_err(|err| {
+            login_internal_status("required_password_change_tx_commit", err.to_string())
+        })?;
+        Ok(Response::new(
+            authn_pb::CompleteRequiredPasswordChangeResponse {
+                user_id,
+                changed_at: timestamp_from_unix(now),
+            },
+        ))
+    }
+
     pub(super) async fn forgot_password_impl(
         &self,
         request: Request<authn_pb::ForgotPasswordRequest>,
@@ -1360,10 +1567,22 @@ impl AuthnServiceImpl {
         }
         let user_id = user.user_id.clone();
         let tenant = user.tenant_id.clone();
+        // A reset code proves control of the account, and the new password is
+        // the user's own: it also replaces an admin-issued temporary password.
+        let had_temporary_password = user.password_change_required_at_unix > 0;
         self.users
             .put_user(user)
             .await
             .map_err(|err| login_internal_status("reset_password_store", err.to_string()))?;
+        if had_temporary_password {
+            let mut conn = self.require_pool()?.acquire().await.map_err(|err| {
+                login_internal_status("reset_password_temporary_clear", err.to_string())
+            })?;
+            self.users
+                .set_password_change_required_in_tx(&mut *conn, &user_id, None)
+                .await
+                .map_err(|err| login_internal_status("reset_password_temporary_clear", err))?;
+        }
         if invite_proved_phone {
             self.users
                 .mark_phone_verified(&user_id, now)

@@ -28,7 +28,7 @@ namespace Udb.Core.Authn.Entity.V1 {
             "cmUuYXV0aG4uZW50aXR5LnYxGh9nb29nbGUvcHJvdG9idWYvdGltZXN0YW1w",
             "LnByb3RvGiR1ZGIvY29yZS9hdXRobi9lbnRpdHkvdjEvZW51bXMucHJvdG8a",
             "G3VkYi9jb3JlL2NvbW1vbi92MS9kYi5wcm90bxohdWRiL2NvcmUvY29tbW9u",
-            "L3YxL3NlY3VyaXR5LnByb3RvIqUkCgRVc2VyEkMKB3VzZXJfaWQYASABKAlC",
+            "L3YxL3NlY3VyaXR5LnByb3RvIqYmCgRVc2VyEkMKB3VzZXJfaWQYASABKAlC",
             "KoK3GCYKB3VzZXJfaWQSBFVVSUQYASgBOhFnZW5fcmFuZG9tX3V1aWQoKVIG",
             "dXNlcklkErwBCgh1c2VybmFtZRgCIAEoCUKfAeC1GAGCtxiWAQoIdXNlcm5h",
             "bWUSC1ZBUkNIQVIoODApGAEgAUIldXNlcm5hbWUgfiAnXlthLXpdW2EtejAt",
@@ -113,35 +113,41 @@ namespace Udb.Core.Authn.Entity.V1 {
             "CzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCWYK3GFUKEXBob25lX3Zl",
             "cmlmaWVkX2F0EgtUSU1FU1RBTVBUWlozVGltZXN0YW1wIHRoZSBwaG9uZSBu",
             "dW1iZXIgd2FzIHZlcmlmaWVkIHZpYSBTTVMgT1RQUg9waG9uZVZlcmlmaWVk",
-            "QXQ6xAaitRg3CAESEnVkYjp1c2VyOnt1c2VyX2lkfRisAiABKAE6ElJFRElT",
-            "X0NMVVNURVJfQUREUkIEdXNlcvq2GOgECgV1c2VycxIJdWRiX2F1dGhuGAEg",
-            "ASpIQWNjb3VudHMgYXV0aGVudGljYXRlZCBieSBVREIgb3IgbWFwcGVkIGZy",
-            "b20gZXh0ZXJuYWwgaWRlbnRpdHkgcHJvdmlkZXJzMAE4AUABYl4KEHRlbmFu",
-            "dF9pc29sYXRpb24aSCh0ZW5hbnRfaWQ6OnRleHQgPSBjdXJyZW50X3NldHRp",
-            "bmcoJ2FwcC5jdXJyZW50X3RlbmFudF9pZCcsIHRydWUpOjp0ZXh0KSgBigEu",
-            "Cg9pZHhfdXNlcnNfZW1haWwSBUJUUkVFGAE6C2VtYWlsIDw+ICcnWgVlbWFp",
-            "bJoBEgoIcGdjcnlwdG8SBnB1YmxpY5oBEQoHcGdfdHJnbRIGcHVibGljqgFP",
-            "Chp0cmdfdXNlcnNfdG91Y2hfdXBkYXRlZF9hdBIGQkVGT1JFGgZVUERBVEUi",
-            "HHVkYl9hdXRobi50b3VjaF91cGRhdGVkX2F0KCkqA1JPV8IB2gEKGXRvdWNo",
-            "X3VwZGF0ZWRfYXRfZnVuY3Rpb24SCHBvc3RncmVzGg9iZWZvcmVfdHJpZ2dl",
-            "cnMioQFDUkVBVEUgT1IgUkVQTEFDRSBGVU5DVElPTiB1ZGJfYXV0aG4udG91",
-            "Y2hfdXBkYXRlZF9hdCgpClJFVFVSTlMgdHJpZ2dlcgpMQU5HVUFHRSBwbHBn",
-            "c3FsCkFTICQkCkJFR0lOCiAgTkVXLnVwZGF0ZWRfYXQgPSBDVVJSRU5UX1RJ",
-            "TUVTVEFNUDsKICBSRVRVUk4gTkVXOwpFTkQ7CiQkO+oBB3ByaW1hcnn6AQth",
-            "dXRobjphZG1pboqyGZcBCgZ0ZW5hbnQaCXRlbmFudF9pZCo0dGVuYW50X2lk",
-            "ID0gY3VycmVudF9zZXR0aW5nKCdhcHAuY3VycmVudF90ZW5hbnRfaWQnKTIL",
-            "c29mdF9kZWxldGU6EWF1dGhuLm9wZXJhdGlvbmFsQPsTSAJSBnRlbmFudFoI",
-            "c3RhbmRhcmRyFXRlbmFudC5kYXRhX3Jlc2lkZW5jeUL0AQocY29tLnVkYi5j",
-            "b3JlLmF1dGhuLmVudGl0eS52MUIJVXNlclByb3RvUAFaRGdpdGh1Yi5jb20v",
-            "ZmFoYXJhMDIvdWRiL3Nkay9nby9nZW4vdWRiL2NvcmUvYXV0aG4vZW50aXR5",
-            "L3YxO2VudGl0eXYxogIEVUNBRaoCGFVkYi5Db3JlLkF1dGhuLkVudGl0eS5W",
-            "McoCGFVkYlxDb3JlXEF1dGhuXEVudGl0eVxWMeICJFVkYlxHUEJNZXRhZGF0",
-            "YVxDb3JlXEF1dGhuXEVudGl0eVxWMeoCHFVkYjo6Q29yZTo6QXV0aG46OkVu",
-            "dGl0eTo6VjFiBnByb3RvMw=="));
+            "QXQS/gEKG3Bhc3N3b3JkX2NoYW5nZV9yZXF1aXJlZF9hdBgdIAEoCzIaLmdv",
+            "b2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCogGCtxidAQobcGFzc3dvcmRfY2hh",
+            "bmdlX3JlcXVpcmVkX2F0EgtUSU1FU1RBTVBUWlpxU2V0IHdoaWxlIHRoZSBh",
+            "Y2NvdW50IGhvbGRzIGFuIGFkbWluLWlzc3VlZCB0ZW1wb3JhcnkgcGFzc3dv",
+            "cmQ7IHNpZ24taW4gaXNzdWVzIG5vIHRva2VuIHVudGlsIHRoZSB1c2VyIGNo",
+            "YW5nZXMgaXRSGHBhc3N3b3JkQ2hhbmdlUmVxdWlyZWRBdDrEBqK1GDcIARIS",
+            "dWRiOnVzZXI6e3VzZXJfaWR9GKwCIAEoAToSUkVESVNfQ0xVU1RFUl9BRERS",
+            "QgR1c2Vy+rYY6AQKBXVzZXJzEgl1ZGJfYXV0aG4YASABKkhBY2NvdW50cyBh",
+            "dXRoZW50aWNhdGVkIGJ5IFVEQiBvciBtYXBwZWQgZnJvbSBleHRlcm5hbCBp",
+            "ZGVudGl0eSBwcm92aWRlcnMwATgBQAFiXgoQdGVuYW50X2lzb2xhdGlvbhpI",
+            "KHRlbmFudF9pZDo6dGV4dCA9IGN1cnJlbnRfc2V0dGluZygnYXBwLmN1cnJl",
+            "bnRfdGVuYW50X2lkJywgdHJ1ZSk6OnRleHQpKAGKAS4KD2lkeF91c2Vyc19l",
+            "bWFpbBIFQlRSRUUYAToLZW1haWwgPD4gJydaBWVtYWlsmgESCghwZ2NyeXB0",
+            "bxIGcHVibGljmgERCgdwZ190cmdtEgZwdWJsaWOqAU8KGnRyZ191c2Vyc190",
+            "b3VjaF91cGRhdGVkX2F0EgZCRUZPUkUaBlVQREFURSIcdWRiX2F1dGhuLnRv",
+            "dWNoX3VwZGF0ZWRfYXQoKSoDUk9XwgHaAQoZdG91Y2hfdXBkYXRlZF9hdF9m",
+            "dW5jdGlvbhIIcG9zdGdyZXMaD2JlZm9yZV90cmlnZ2VycyKhAUNSRUFURSBP",
+            "UiBSRVBMQUNFIEZVTkNUSU9OIHVkYl9hdXRobi50b3VjaF91cGRhdGVkX2F0",
+            "KCkKUkVUVVJOUyB0cmlnZ2VyCkxBTkdVQUdFIHBscGdzcWwKQVMgJCQKQkVH",
+            "SU4KICBORVcudXBkYXRlZF9hdCA9IENVUlJFTlRfVElNRVNUQU1QOwogIFJF",
+            "VFVSTiBORVc7CkVORDsKJCQ76gEHcHJpbWFyefoBC2F1dGhuOmFkbWluirIZ",
+            "lwEKBnRlbmFudBoJdGVuYW50X2lkKjR0ZW5hbnRfaWQgPSBjdXJyZW50X3Nl",
+            "dHRpbmcoJ2FwcC5jdXJyZW50X3RlbmFudF9pZCcpMgtzb2Z0X2RlbGV0ZToR",
+            "YXV0aG4ub3BlcmF0aW9uYWxA+xNIAlIGdGVuYW50WghzdGFuZGFyZHIVdGVu",
+            "YW50LmRhdGFfcmVzaWRlbmN5QvQBChxjb20udWRiLmNvcmUuYXV0aG4uZW50",
+            "aXR5LnYxQglVc2VyUHJvdG9QAVpEZ2l0aHViLmNvbS9mYWhhcmEwMi91ZGIv",
+            "c2RrL2dvL2dlbi91ZGIvY29yZS9hdXRobi9lbnRpdHkvdjE7ZW50aXR5djGi",
+            "AgRVQ0FFqgIYVWRiLkNvcmUuQXV0aG4uRW50aXR5LlYxygIYVWRiXENvcmVc",
+            "QXV0aG5cRW50aXR5XFYx4gIkVWRiXEdQQk1ldGFkYXRhXENvcmVcQXV0aG5c",
+            "RW50aXR5XFYx6gIcVWRiOjpDb3JlOjpBdXRobjo6RW50aXR5OjpWMWIGcHJv",
+            "dG8z"));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::Google.Protobuf.WellKnownTypes.TimestampReflection.Descriptor, global::Udb.Core.Authn.Entity.V1.EnumsReflection.Descriptor, global::Udb.Core.Common.V1.DbReflection.Descriptor, global::Udb.Core.Common.V1.SecurityReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Core.Authn.Entity.V1.User), global::Udb.Core.Authn.Entity.V1.User.Parser, new[]{ "UserId", "Username", "Email", "PasswordHash", "AccountKind", "Status", "TenantId", "FullName", "TotpSecretEnc", "MfaEnabled", "FailedLoginCount", "LockedUntil", "EmailVerifiedAt", "LastLoginAt", "CreatedBy", "CreatedAt", "UpdatedAt", "DeletedAt", "DeletedBy", "ProjectId", "ExternalProviderId", "ExternalSubject", "Locale", "Timezone", "ProfileAttributesJson", "ExternalReferencesJson", "Phone", "PhoneVerifiedAt" }, null, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Core.Authn.Entity.V1.User), global::Udb.Core.Authn.Entity.V1.User.Parser, new[]{ "UserId", "Username", "Email", "PasswordHash", "AccountKind", "Status", "TenantId", "FullName", "TotpSecretEnc", "MfaEnabled", "FailedLoginCount", "LockedUntil", "EmailVerifiedAt", "LastLoginAt", "CreatedBy", "CreatedAt", "UpdatedAt", "DeletedAt", "DeletedBy", "ProjectId", "ExternalProviderId", "ExternalSubject", "Locale", "Timezone", "ProfileAttributesJson", "ExternalReferencesJson", "Phone", "PhoneVerifiedAt", "PasswordChangeRequiredAt" }, null, null, null, null)
           }));
     }
     #endregion
@@ -221,6 +227,7 @@ namespace Udb.Core.Authn.Entity.V1 {
       externalReferencesJson_ = other.externalReferencesJson_;
       phone_ = other.phone_;
       phoneVerifiedAt_ = other.phoneVerifiedAt_ != null ? other.phoneVerifiedAt_.Clone() : null;
+      passwordChangeRequiredAt_ = other.passwordChangeRequiredAt_ != null ? other.passwordChangeRequiredAt_.Clone() : null;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -580,6 +587,25 @@ namespace Udb.Core.Authn.Entity.V1 {
       }
     }
 
+    /// <summary>Field number for the "password_change_required_at" field.</summary>
+    public const int PasswordChangeRequiredAtFieldNumber = 29;
+    private global::Google.Protobuf.WellKnownTypes.Timestamp passwordChangeRequiredAt_;
+    /// <summary>
+    /// Set when an admin gave the account a temporary password
+    /// (AdminSetTemporaryPassword, or CreateUser with password_change_required).
+    /// While set, no sign-in issues a token: Login answers FAILED_PRECONDITION
+    /// `password_change_required` and the user calls CompleteRequiredPasswordChange
+    /// with the temporary password, which clears it.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Google.Protobuf.WellKnownTypes.Timestamp PasswordChangeRequiredAt {
+      get { return passwordChangeRequiredAt_; }
+      set {
+        passwordChangeRequiredAt_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -623,6 +649,7 @@ namespace Udb.Core.Authn.Entity.V1 {
       if (ExternalReferencesJson != other.ExternalReferencesJson) return false;
       if (Phone != other.Phone) return false;
       if (!object.Equals(PhoneVerifiedAt, other.PhoneVerifiedAt)) return false;
+      if (!object.Equals(PasswordChangeRequiredAt, other.PasswordChangeRequiredAt)) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -658,6 +685,7 @@ namespace Udb.Core.Authn.Entity.V1 {
       if (ExternalReferencesJson.Length != 0) hash ^= ExternalReferencesJson.GetHashCode();
       if (Phone.Length != 0) hash ^= Phone.GetHashCode();
       if (phoneVerifiedAt_ != null) hash ^= PhoneVerifiedAt.GetHashCode();
+      if (passwordChangeRequiredAt_ != null) hash ^= PasswordChangeRequiredAt.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -788,6 +816,10 @@ namespace Udb.Core.Authn.Entity.V1 {
         output.WriteRawTag(226, 1);
         output.WriteMessage(PhoneVerifiedAt);
       }
+      if (passwordChangeRequiredAt_ != null) {
+        output.WriteRawTag(234, 1);
+        output.WriteMessage(PasswordChangeRequiredAt);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -910,6 +942,10 @@ namespace Udb.Core.Authn.Entity.V1 {
         output.WriteRawTag(226, 1);
         output.WriteMessage(PhoneVerifiedAt);
       }
+      if (passwordChangeRequiredAt_ != null) {
+        output.WriteRawTag(234, 1);
+        output.WriteMessage(PasswordChangeRequiredAt);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -1003,6 +1039,9 @@ namespace Udb.Core.Authn.Entity.V1 {
       }
       if (phoneVerifiedAt_ != null) {
         size += 2 + pb::CodedOutputStream.ComputeMessageSize(PhoneVerifiedAt);
+      }
+      if (passwordChangeRequiredAt_ != null) {
+        size += 2 + pb::CodedOutputStream.ComputeMessageSize(PasswordChangeRequiredAt);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -1120,6 +1159,12 @@ namespace Udb.Core.Authn.Entity.V1 {
           PhoneVerifiedAt = new global::Google.Protobuf.WellKnownTypes.Timestamp();
         }
         PhoneVerifiedAt.MergeFrom(other.PhoneVerifiedAt);
+      }
+      if (other.passwordChangeRequiredAt_ != null) {
+        if (passwordChangeRequiredAt_ == null) {
+          PasswordChangeRequiredAt = new global::Google.Protobuf.WellKnownTypes.Timestamp();
+        }
+        PasswordChangeRequiredAt.MergeFrom(other.PasswordChangeRequiredAt);
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -1273,6 +1318,13 @@ namespace Udb.Core.Authn.Entity.V1 {
             input.ReadMessage(PhoneVerifiedAt);
             break;
           }
+          case 234: {
+            if (passwordChangeRequiredAt_ == null) {
+              PasswordChangeRequiredAt = new global::Google.Protobuf.WellKnownTypes.Timestamp();
+            }
+            input.ReadMessage(PasswordChangeRequiredAt);
+            break;
+          }
         }
       }
     #endif
@@ -1423,6 +1475,13 @@ namespace Udb.Core.Authn.Entity.V1 {
               PhoneVerifiedAt = new global::Google.Protobuf.WellKnownTypes.Timestamp();
             }
             input.ReadMessage(PhoneVerifiedAt);
+            break;
+          }
+          case 234: {
+            if (passwordChangeRequiredAt_ == null) {
+              PasswordChangeRequiredAt = new global::Google.Protobuf.WellKnownTypes.Timestamp();
+            }
+            input.ReadMessage(PasswordChangeRequiredAt);
             break;
           }
         }

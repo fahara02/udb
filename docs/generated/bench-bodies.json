@@ -361,6 +361,18 @@
   },
   {
     "file": "authn.md",
+    "rpc": "AdminSetTemporaryPassword",
+    "service": "AuthnService",
+    "wire_rpc": "AuthnService/AdminSetTemporaryPassword",
+    "api_alias": "admin_set_temporary_password",
+    "operation_id": "adminSetTemporaryPassword",
+    "op_kind": "DESTRUCTIVE",
+    "request_msg": "AdminSetTemporaryPasswordRequest",
+    "body": "`{ \"user_id\": \"<seed:admin_reset_password_user_id>\", \"temporary_password\": \"Bench-Temp!2026x\", \"reason\": \"bench temporary password\" }`",
+    "notes": "Bench tenant admin with `udb:authn:admin-set-temporary-password` (or `udb:authn:admin`). `user_id` must be a PERSON in the caller's tenant (a service account is refused FAILED_PRECONDITION). Reuses the disposable AdminResetPassword user: the call is repeatable, and only that user's own sign-in is gated afterwards. Optional `context`."
+  },
+  {
+    "file": "authn.md",
     "rpc": "Authenticate",
     "service": "AuthnService",
     "wire_rpc": "AuthnService/Authenticate",
@@ -406,6 +418,18 @@
     "request_msg": "CheckStepUpRequest",
     "body": "`{ \"action\": \"sdk.bench.step-up\", \"step_up_token\": \"<seed:step_up_token>\" }`",
     "notes": "`step_up_token` is VerifyMfaChallenge's step-up token for the BENCHMARK PRINCIPAL itself (a recovery-code challenge for this action, proven on the fixture session), so the caller matches its subject. The tenant rule for the action (written by PutTenantAuthPolicy) allows RECOVERY_CODE for 3600 s, so the answer is `satisfied`. Read-only; a failed check is an answer, not an error."
+  },
+  {
+    "file": "authn.md",
+    "rpc": "CompleteRequiredPasswordChange",
+    "service": "AuthnService",
+    "wire_rpc": "AuthnService/CompleteRequiredPasswordChange",
+    "api_alias": "complete_required_password_change",
+    "operation_id": "completeRequiredPasswordChange",
+    "op_kind": "MUTATION",
+    "request_msg": "CompleteRequiredPasswordChangeRequest",
+    "body": "`{ \"username\": \"<seed:temporary_password_username>\", \"current_password\": \"Bench-Temp!2026x\", \"new_password\": \"Bench-Own!2026y\" }`",
+    "notes": "PUBLIC. Needs a disposable person the harness gave the temporary password `Bench-Temp!2026x` (AdminSetTemporaryPassword) right before the row; single use per temporary password. Harness seed `temporary_password_username` not yet provided."
   },
   {
     "file": "authn.md",

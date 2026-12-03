@@ -69,8 +69,14 @@ type User struct {
 	ExternalReferencesJson string                 `protobuf:"bytes,26,opt,name=external_references_json,json=externalReferencesJson,proto3" json:"external_references_json,omitempty"`
 	Phone                  string                 `protobuf:"bytes,27,opt,name=phone,proto3" json:"phone,omitempty"`
 	PhoneVerifiedAt        *timestamppb.Timestamp `protobuf:"bytes,28,opt,name=phone_verified_at,json=phoneVerifiedAt,proto3" json:"phone_verified_at,omitempty"`
-	unknownFields          protoimpl.UnknownFields
-	sizeCache              protoimpl.SizeCache
+	// Set when an admin gave the account a temporary password
+	// (AdminSetTemporaryPassword, or CreateUser with password_change_required).
+	// While set, no sign-in issues a token: Login answers FAILED_PRECONDITION
+	// `password_change_required` and the user calls CompleteRequiredPasswordChange
+	// with the temporary password, which clears it.
+	PasswordChangeRequiredAt *timestamppb.Timestamp `protobuf:"bytes,29,opt,name=password_change_required_at,json=passwordChangeRequiredAt,proto3" json:"password_change_required_at,omitempty"`
+	unknownFields            protoimpl.UnknownFields
+	sizeCache                protoimpl.SizeCache
 }
 
 func (x *User) Reset() {
@@ -299,11 +305,18 @@ func (x *User) GetPhoneVerifiedAt() *timestamppb.Timestamp {
 	return nil
 }
 
+func (x *User) GetPasswordChangeRequiredAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.PasswordChangeRequiredAt
+	}
+	return nil
+}
+
 var File_udb_core_authn_entity_v1_user_proto protoreflect.FileDescriptor
 
 const file_udb_core_authn_entity_v1_user_proto_rawDesc = "" +
 	"\n" +
-	"#udb/core/authn/entity/v1/user.proto\x12\x18udb.core.authn.entity.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a$udb/core/authn/entity/v1/enums.proto\x1a\x1budb/core/common/v1/db.proto\x1a!udb/core/common/v1/security.proto\"\xa5$\n" +
+	"#udb/core/authn/entity/v1/user.proto\x12\x18udb.core.authn.entity.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a$udb/core/authn/entity/v1/enums.proto\x1a\x1budb/core/common/v1/db.proto\x1a!udb/core/common/v1/security.proto\"\xa6&\n" +
 	"\x04User\x12C\n" +
 	"\auser_id\x18\x01 \x01(\tB*\x82\xb7\x18&\n" +
 	"\auser_id\x12\x04UUID\x18\x01(\x01:\x11gen_random_uuid()R\x06userId\x12\xbc\x01\n" +
@@ -382,7 +395,9 @@ const file_udb_core_authn_entity_v1_user_proto_rawDesc = "" +
 	"\x05phone\x18\x1b \x01(\tB~е\x18\x01\xe0\xb5\x18\x01\x82\xb6\x18 Authentication and communication\x82\xb7\x18N\n" +
 	"\x05phone\x12\vVARCHAR(32)Z8E.164 phone number for SMS OTP delivery and verificationR\x05phone\x12\xa1\x01\n" +
 	"\x11phone_verified_at\x18\x1c \x01(\v2\x1a.google.protobuf.TimestampBY\x82\xb7\x18U\n" +
-	"\x11phone_verified_at\x12\vTIMESTAMPTZZ3Timestamp the phone number was verified via SMS OTPR\x0fphoneVerifiedAt:\xc4\x06\xa2\xb5\x187\b\x01\x12\x12udb:user:{user_id}\x18\xac\x02 \x01(\x01:\x12REDIS_CLUSTER_ADDRB\x04user\xfa\xb6\x18\xe8\x04\n" +
+	"\x11phone_verified_at\x12\vTIMESTAMPTZZ3Timestamp the phone number was verified via SMS OTPR\x0fphoneVerifiedAt\x12\xfe\x01\n" +
+	"\x1bpassword_change_required_at\x18\x1d \x01(\v2\x1a.google.protobuf.TimestampB\xa2\x01\x82\xb7\x18\x9d\x01\n" +
+	"\x1bpassword_change_required_at\x12\vTIMESTAMPTZZqSet while the account holds an admin-issued temporary password; sign-in issues no token until the user changes itR\x18passwordChangeRequiredAt:\xc4\x06\xa2\xb5\x187\b\x01\x12\x12udb:user:{user_id}\x18\xac\x02 \x01(\x01:\x12REDIS_CLUSTER_ADDRB\x04user\xfa\xb6\x18\xe8\x04\n" +
 	"\x05users\x12\tudb_authn\x18\x01 \x01*HAccounts authenticated by UDB or mapped from external identity providers0\x018\x01@\x01b^\n" +
 	"\x10tenant_isolation\x1aH(tenant_id::text = current_setting('app.current_tenant_id', true)::text)(\x01\x8a\x01.\n" +
 	"\x0fidx_users_email\x12\x05BTREE\x18\x01:\vemail <> ''Z\x05email\x9a\x01\x12\n" +
@@ -421,20 +436,21 @@ var file_udb_core_authn_entity_v1_user_proto_goTypes = []any{
 	(*timestamppb.Timestamp)(nil), // 3: google.protobuf.Timestamp
 }
 var file_udb_core_authn_entity_v1_user_proto_depIdxs = []int32{
-	1, // 0: udb.core.authn.entity.v1.User.account_kind:type_name -> udb.core.authn.entity.v1.AccountKind
-	2, // 1: udb.core.authn.entity.v1.User.status:type_name -> udb.core.authn.entity.v1.UserStatus
-	3, // 2: udb.core.authn.entity.v1.User.locked_until:type_name -> google.protobuf.Timestamp
-	3, // 3: udb.core.authn.entity.v1.User.email_verified_at:type_name -> google.protobuf.Timestamp
-	3, // 4: udb.core.authn.entity.v1.User.last_login_at:type_name -> google.protobuf.Timestamp
-	3, // 5: udb.core.authn.entity.v1.User.created_at:type_name -> google.protobuf.Timestamp
-	3, // 6: udb.core.authn.entity.v1.User.updated_at:type_name -> google.protobuf.Timestamp
-	3, // 7: udb.core.authn.entity.v1.User.deleted_at:type_name -> google.protobuf.Timestamp
-	3, // 8: udb.core.authn.entity.v1.User.phone_verified_at:type_name -> google.protobuf.Timestamp
-	9, // [9:9] is the sub-list for method output_type
-	9, // [9:9] is the sub-list for method input_type
-	9, // [9:9] is the sub-list for extension type_name
-	9, // [9:9] is the sub-list for extension extendee
-	0, // [0:9] is the sub-list for field type_name
+	1,  // 0: udb.core.authn.entity.v1.User.account_kind:type_name -> udb.core.authn.entity.v1.AccountKind
+	2,  // 1: udb.core.authn.entity.v1.User.status:type_name -> udb.core.authn.entity.v1.UserStatus
+	3,  // 2: udb.core.authn.entity.v1.User.locked_until:type_name -> google.protobuf.Timestamp
+	3,  // 3: udb.core.authn.entity.v1.User.email_verified_at:type_name -> google.protobuf.Timestamp
+	3,  // 4: udb.core.authn.entity.v1.User.last_login_at:type_name -> google.protobuf.Timestamp
+	3,  // 5: udb.core.authn.entity.v1.User.created_at:type_name -> google.protobuf.Timestamp
+	3,  // 6: udb.core.authn.entity.v1.User.updated_at:type_name -> google.protobuf.Timestamp
+	3,  // 7: udb.core.authn.entity.v1.User.deleted_at:type_name -> google.protobuf.Timestamp
+	3,  // 8: udb.core.authn.entity.v1.User.phone_verified_at:type_name -> google.protobuf.Timestamp
+	3,  // 9: udb.core.authn.entity.v1.User.password_change_required_at:type_name -> google.protobuf.Timestamp
+	10, // [10:10] is the sub-list for method output_type
+	10, // [10:10] is the sub-list for method input_type
+	10, // [10:10] is the sub-list for extension type_name
+	10, // [10:10] is the sub-list for extension extendee
+	0,  // [0:10] is the sub-list for field type_name
 }
 
 func init() { file_udb_core_authn_entity_v1_user_proto_init() }
