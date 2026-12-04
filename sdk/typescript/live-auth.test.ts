@@ -803,6 +803,7 @@ function fullSurfaceManifestFixtures(): PerfFixtures {
     membership_id: "11111111-1111-4111-8111-000000000206",
     // 0.6.6 identity flows (live: scripts/prepare-benchmark-fixtures.py).
     login_otp_send_phone: "+15550000001", login_otp_id: "11111111-1111-4111-8111-000000000301", login_otp_code: "123456",
+    temporary_password_username: "sdk-perf-temporary-password-1",
     invitation_get_id: "11111111-1111-4111-8111-000000000302", invitation_get_token: "inv_get-1",
     invitation_start_id: "11111111-1111-4111-8111-000000000303", invitation_start_token: "inv_start-1",
     invitation_accept_id: "11111111-1111-4111-8111-000000000304", invitation_accept_token: "inv_accept-1",
@@ -2318,6 +2319,7 @@ const IDENTITY_FIXTURE_KEYS = [
   "login_otp_send_phone",
   "login_otp_id",
   "login_otp_code",
+  "temporary_password_username",
   "invitation_get_id",
   "invitation_get_token",
   "invitation_start_id",

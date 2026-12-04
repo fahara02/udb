@@ -429,7 +429,7 @@
     "op_kind": "MUTATION",
     "request_msg": "CompleteRequiredPasswordChangeRequest",
     "body": "`{ \"username\": \"<seed:temporary_password_username>\", \"current_password\": \"Bench-Temp!2026x\", \"new_password\": \"Bench-Own!2026y\" }`",
-    "notes": "PUBLIC. Needs a disposable person the harness gave the temporary password `Bench-Temp!2026x` (AdminSetTemporaryPassword) right before the row; single use per temporary password. Harness seed `temporary_password_username` not yet provided."
+    "notes": "PUBLIC. `temporary_password_username` is a disposable person `scripts/prepare-benchmark-fixtures.py` creates holding the temporary password `Bench-Temp!2026x` (CreateUser `password_change_required`); single use per temporary password."
   },
   {
     "file": "authn.md",

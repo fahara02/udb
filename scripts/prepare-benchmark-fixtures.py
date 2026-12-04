@@ -274,6 +274,8 @@ def seed_delegate_service(channel, bench_headers, bench_tenant: str, bench_proje
 #: CreateUser to demand a password.
 AUTH_POLICY_CHANNELS = ("SMS", "EMAIL")
 AUTH_POLICY_MAGIC_LINK_BASE_URL = "https://app.udb-test.invalid/auth"
+#: The temporary password CompleteRequiredPasswordChange proves (its bench body).
+BENCH_TEMPORARY_PASSWORD = "Bench-Temp!2026x"
 #: The step-up action CheckStepUp measures, with a rule whose max age (the
 #: step-up token's lifetime) outlasts a full benchmark run.
 STEP_UP_ACTION = "sdk.bench.step-up"
@@ -425,7 +427,22 @@ def seed_identity_flows(channel, headers, tenant: str, project: str, subject: st
         fixtures["oidc_provider_id"] = provider_id
         fixtures["oidc_state"] = started.state
 
+    def temporary_password() -> None:
+        # CompleteRequiredPasswordChange needs a person who holds a temporary
+        # password: CreateUser makes one directly (ACTIVE, no verification
+        # code). The temporary password is the bench body's public constant,
+        # a disposable fixture credential, never the benchmark principal's.
+        username = f"sdk-perf-temporary-password-{suffix}"
+        authn.CreateUser(authn_pb.CreateUserRequest(
+            username=username, email=f"{username}@example.invalid",
+            password=BENCH_TEMPORARY_PASSWORD, tenant_id=tenant, project_id=project,
+            full_name="SDK perf temporary password", account_kind=authn_enums.ACCOUNT_KIND_PERSON,
+            password_change_required=True, admin_reason="benchmark temporary-password fixture"),
+            metadata=headers, timeout=20.0)
+        fixtures["temporary_password_username"] = username
+
     prepare("passwordless", passwordless)
+    prepare("temporary-password", temporary_password)
     prepare("invitations", invitations)
     prepare("step-up", step_up)
     prepare("oidc", oidc)

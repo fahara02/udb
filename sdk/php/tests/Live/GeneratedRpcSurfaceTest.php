@@ -4158,7 +4158,7 @@ function perfSeedPhp(array $s): array
         // or (OIDC only) runs without UDB_OIDC_TEST_MODE. Same list in every harness:
         // single-use codes, invitation accept tokens and a step-up token for disposable
         // targets, never a password or an access/refresh token.
-        foreach (['login_otp_send_phone', 'login_otp_id', 'login_otp_code', 'invitation_get_id', 'invitation_get_token', 'invitation_start_id', 'invitation_start_token', 'invitation_accept_id', 'invitation_accept_token', 'invitation_accept_otp_id', 'invitation_accept_otp_code', 'invitation_revoke_id', 'invitation_resend_id', 'step_up_token', 'oidc_provider_id', 'oidc_state'] as $key) {
+        foreach (['login_otp_send_phone', 'login_otp_id', 'login_otp_code', 'temporary_password_username', 'invitation_get_id', 'invitation_get_token', 'invitation_start_id', 'invitation_start_token', 'invitation_accept_id', 'invitation_accept_token', 'invitation_accept_otp_id', 'invitation_accept_otp_code', 'invitation_revoke_id', 'invitation_resend_id', 'step_up_token', 'oidc_provider_id', 'oidc_state'] as $key) {
             $value = $prepared['fixtures'][$key] ?? null;
             if (is_string($value) && $value !== '') $fix->set($key, $value);
         }

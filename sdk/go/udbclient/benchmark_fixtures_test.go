@@ -77,6 +77,7 @@ var identityFixtureKeys = []string{
 	"login_otp_send_phone",
 	"login_otp_id",
 	"login_otp_code",
+	"temporary_password_username",
 	"invitation_get_id",
 	"invitation_get_token",
 	"invitation_start_id",
