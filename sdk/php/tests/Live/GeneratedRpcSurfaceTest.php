@@ -4366,6 +4366,19 @@ function perfSeedPhp(array $s): array
         $sa = $try('SeedWebAuthnAuth', fn () => $authGen->start_web_authn_authentication((new \Udb\Core\Authn\Services\V1\StartWebAuthnAuthenticationRequest())
             ->setUserId($uid)->setTenantId($tenant), $meta));
         if ($sa) { $fix->set('auth_challenge_id', $sa->getChallengeId()); }
+        // AdminResetPassword / AdminSetTemporaryPassword act on their own disposable
+        // person (as the Go seed does): a temporary password set on the shared
+        // sdk-perf user would make the measured ChangePassword's current password wrong.
+        $aru = $try('SeedAdminResetPasswordUser', fn () => $authGen->create_user((new \Udb\Core\Authn\Services\V1\CreateUserRequest())
+            ->setUsername("sdk-perf-admin-reset-password-$suffix")->setEmail("sdk-perf-admin-reset-password-$suffix@example.com")->setPassword('CorrectHorse1!')
+            ->setTenantId($tenant)->setProjectId($project)->setFullName('SDK Perf Admin Reset Password User'), $meta));
+        if ($aru && method_exists($aru, 'getUser') && $aru->getUser()) {
+            $aruId = $aru->getUser()->getUserId();
+            $fix->set('admin_reset_password_user_id', $aruId);
+            $try('ActivateAdminResetPasswordUser', fn () => $authGen->change_user_status((new \Udb\Core\Authn\Services\V1\ChangeUserStatusRequest())
+                ->setUserId($aruId)->setNewStatus(\Udb\Core\Authn\Entity\V1\UserStatus::USER_STATUS_ACTIVE)->setReason('perf seed activate admin-reset-password')
+                ->setContext((new \Udb\Core\Common\V1\RequestContext())->setTenant((new \Udb\Core\Common\V1\TenantContext())->setTenantId($tenant)->setProjectId($project))), $meta));
+        }
         // PASSWORD_RESET OTP (type 3) on a dedicated user; the dev_otp_code IS echoed
         // unconditionally when UDB_OTP_DEV_ECHO=1 (mfa.rs:208) — BENCH_TS_PHP_ADVISORY.md.
         $ru = $try('SeedResetUser', fn () => $authGen->create_user((new \Udb\Core\Authn\Services\V1\CreateUserRequest())
