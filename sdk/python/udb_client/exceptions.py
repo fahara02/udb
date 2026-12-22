@@ -35,6 +35,31 @@ class UdbNotFound(UdbError):
     """Raised when the addressed row does not exist or the caller cannot see it."""
 
 
+class UdbFieldsOmitted(UdbError):
+    """Raised under ``strict_omitted_fields`` when a read that named no ``fields`` left
+    protected columns out. Name them in ``fields``, or pass ``include_pii=True``."""
+
+    def __init__(self, message_type: str, omitted: list[str]):
+        super().__init__(
+            f"udb: a read of {message_type} left out protected columns {', '.join(omitted)}; "
+            "name them in fields or pass include_pii=True"
+        )
+        self.omitted = omitted
+
+
+class UdbRowEventsUnsupported(UdbError):
+    """Raised when the broker is older than 0.6.26 and ignored ``row_events``. The batch
+    IS committed (``response``), with one summary event instead of one event per row, so
+    consumers of the topic did not receive the rows."""
+
+    def __init__(self, response: object):
+        super().__init__(
+            "udb: the broker does not support row_events (needs UDB 0.6.26): the batch is "
+            "committed, but consumers received one batch event without the rows"
+        )
+        self.response = response
+
+
 class UdbConflict(UdbError):
     """Raised when a conditional write lost: the row changed since it was read.
 

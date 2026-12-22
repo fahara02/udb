@@ -236,8 +236,14 @@ type RecordSet struct {
 	// stored value: never write it back (the broker refuses that write with
 	// reason `UDB_REDACTED_VALUE_WRITE`). Empty when nothing was redacted.
 	RedactedFields []string `protobuf:"bytes,8,rep,name=redacted_fields,json=redactedFields,proto3" json:"redacted_fields,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// Columns the broker left out because the request named no `fields`: a
+	// default read never returns a PII or encrypted column. They are absent from
+	// every record in `records_json`, which is not the same as being empty in the
+	// database. To read them, name them in `fields` (with the scope they need).
+	// Empty when the request named its fields or the entity has no such column.
+	OmittedFields []string `protobuf:"bytes,9,rep,name=omitted_fields,json=omittedFields,proto3" json:"omitted_fields,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *RecordSet) Reset() {
@@ -315,6 +321,13 @@ func (x *RecordSet) GetExactTotal() int64 {
 func (x *RecordSet) GetRedactedFields() []string {
 	if x != nil {
 		return x.RedactedFields
+	}
+	return nil
+}
+
+func (x *RecordSet) GetOmittedFields() []string {
+	if x != nil {
+		return x.OmittedFields
 	}
 	return nil
 }
@@ -1347,7 +1360,12 @@ type BulkUpsertRequest struct {
 	// "countries-2026-11/0007"), carried in the change event and the audit
 	// record. Empty = the broker assigns a UUID. At most 128 characters, no
 	// whitespace or control characters.
-	BatchId       string `protobuf:"bytes,6,opt,name=batch_id,json=batchId,proto3" json:"batch_id,omitempty"`
+	BatchId string `protobuf:"bytes,6,opt,name=batch_id,json=batchId,proto3" json:"batch_id,omitempty"`
+	// Emit one `upsert` change event per written row, carrying the whole stored
+	// row and keyed by its primary key, instead of ONE `bulk_upsert` event that
+	// only summarises the batch. Set it when consumers of the entity's topic need
+	// the rows. Costs one outbox row, and one SQL statement, per row.
+	RowEvents     bool `protobuf:"varint,7,opt,name=row_events,json=rowEvents,proto3" json:"row_events,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1424,6 +1442,13 @@ func (x *BulkUpsertRequest) GetBatchId() string {
 	return ""
 }
 
+func (x *BulkUpsertRequest) GetRowEvents() bool {
+	if x != nil {
+		return x.RowEvents
+	}
+	return false
+}
+
 type BulkUpsertResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The batch label: the request's batch_id, or the UUID the broker assigned.
@@ -1444,10 +1469,12 @@ type BulkUpsertResponse struct {
 	WriteReceiptJson string `protobuf:"bytes,7,opt,name=write_receipt_json,json=writeReceiptJson,proto3" json:"write_receipt_json,omitempty"`
 	// SQL statements the broker ran inside the batch's transaction (row
 	// writes plus revision, projection, outbox and idempotency bookkeeping).
-	// Grows with ceil(rows * columns / 65535), not with rows.
+	// Grows with ceil(rows * columns / 65535), not with rows, unless the request
+	// set row_events (one outbox statement per row).
 	StatementCount uint32 `protobuf:"varint,8,opt,name=statement_count,json=statementCount,proto3" json:"statement_count,omitempty"`
 	// Id of the batch's change event; empty when the table emits no change
-	// events (no cdc_topic, or CDC delivery disabled).
+	// events (no cdc_topic, or CDC delivery disabled) or the request set
+	// row_events.
 	EventId string `protobuf:"bytes,9,opt,name=event_id,json=eventId,proto3" json:"event_id,omitempty"`
 	// True when this response replays an earlier batch with the same
 	// idempotency_key; nothing was written by this call.
@@ -1630,7 +1657,7 @@ const file_udb_entity_v1_relational_proto_rawDesc = "" +
 	"\x06fields\x18\x01 \x03(\v2\x1e.udb.entity.v1.Row.FieldsEntryR\x06fields\x1aQ\n" +
 	"\vFieldsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12,\n" +
-	"\x05value\x18\x02 \x01(\v2\x16.google.protobuf.ValueR\x05value:\x028\x01\"\xa1\x02\n" +
+	"\x05value\x18\x02 \x01(\v2\x16.google.protobuf.ValueR\x05value:\x028\x01\"\xc8\x02\n" +
 	"\tRecordSet\x12!\n" +
 	"\frecords_json\x18\x01 \x03(\fR\vrecordsJson\x12&\n" +
 	"\x04rows\x18\x02 \x03(\v2\x12.udb.entity.v1.RowR\x04rows\x12&\n" +
@@ -1639,7 +1666,8 @@ const file_udb_entity_v1_relational_proto_rawDesc = "" +
 	"\bhas_more\x18\x06 \x01(\bR\ahasMore\x12\x1f\n" +
 	"\vexact_total\x18\a \x01(\x03R\n" +
 	"exactTotal\x12'\n" +
-	"\x0fredacted_fields\x18\b \x03(\tR\x0eredactedFieldsJ\x04\b\x04\x10\x05R\vtotal_count\"\xbe\x03\n" +
+	"\x0fredacted_fields\x18\b \x03(\tR\x0eredactedFields\x12%\n" +
+	"\x0eomitted_fields\x18\t \x03(\tR\romittedFieldsJ\x04\b\x04\x10\x05R\vtotal_count\"\xbe\x03\n" +
 	"\rSelectRequest\x127\n" +
 	"\acontext\x18\x01 \x01(\v2\x1d.udb.entity.v1.RequestContextR\acontext\x12!\n" +
 	"\fmessage_type\x18\x02 \x01(\tR\vmessageType\x12/\n" +
@@ -1732,14 +1760,16 @@ const file_udb_entity_v1_relational_proto_rawDesc = "" +
 	"conflicted\x18\x03 \x01(\x05R\n" +
 	"conflicted\x12,\n" +
 	"\x12write_receipt_json\x18\x04 \x01(\tR\x10writeReceiptJson\x12:\n" +
-	"\aresults\x18\x05 \x03(\v2 .udb.entity.v1.BulkCasItemResultR\aresults\"\xff\x01\n" +
+	"\aresults\x18\x05 \x03(\v2 .udb.entity.v1.BulkCasItemResultR\aresults\"\x9e\x02\n" +
 	"\x11BulkUpsertRequest\x127\n" +
 	"\acontext\x18\x01 \x01(\v2\x1d.udb.entity.v1.RequestContextR\acontext\x12!\n" +
 	"\fmessage_type\x18\x02 \x01(\tR\vmessageType\x12!\n" +
 	"\frecords_json\x18\x03 \x03(\fR\vrecordsJson\x12'\n" +
 	"\x0fconflict_fields\x18\x04 \x03(\tR\x0econflictFields\x12'\n" +
 	"\x0fidempotency_key\x18\x05 \x01(\tR\x0eidempotencyKey\x12\x19\n" +
-	"\bbatch_id\x18\x06 \x01(\tR\abatchId\"\xe1\x02\n" +
+	"\bbatch_id\x18\x06 \x01(\tR\abatchId\x12\x1d\n" +
+	"\n" +
+	"row_events\x18\a \x01(\bR\trowEvents\"\xe1\x02\n" +
 	"\x12BulkUpsertResponse\x12\x19\n" +
 	"\bbatch_id\x18\x01 \x01(\tR\abatchId\x12\x1b\n" +
 	"\trow_count\x18\x02 \x01(\rR\browCount\x12#\n" +

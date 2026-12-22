@@ -775,6 +775,34 @@ pub(crate) async fn reissue_upload_url(
     }))
 }
 
+/// The smallest chunk a download is cut into, so a tiny request cannot turn a
+/// large object into millions of messages.
+const MIN_DOWNLOAD_CHUNK_BYTES: usize = 16 * 1024;
+/// Room left in a message for the chunk's other fields.
+const DOWNLOAD_CHUNK_OVERHEAD_BYTES: usize = 64 * 1024;
+
+/// `DownloadFileRequest.chunk_size_bytes`, clamped to what one message can
+/// carry. `None` (absent or 0) keeps the object store's own frames.
+fn download_chunk_size(
+    requested: Option<i32>,
+    max_message_bytes: usize,
+) -> Result<Option<usize>, Status> {
+    let requested = requested.unwrap_or(0);
+    if requested == 0 {
+        return Ok(None);
+    }
+    let requested = usize::try_from(requested).map_err(|_| {
+        crate::runtime::executor_utils::invalid_argument_fields(
+            "chunk_size_bytes must not be negative",
+            [("chunk_size_bytes", "must be 0 (server default) or positive")],
+        )
+    })?;
+    let largest = max_message_bytes
+        .saturating_sub(DOWNLOAD_CHUNK_OVERHEAD_BYTES)
+        .max(MIN_DOWNLOAD_CHUNK_BYTES);
+    Ok(Some(requested.clamp(MIN_DOWNLOAD_CHUNK_BYTES, largest)))
+}
+
 /// Stream a file's bytes directly through the broker — the FALLBACK for
 /// clients that cannot reach the object store via the presigned
 /// `GetDownloadUrl` HTTP GET.
@@ -803,6 +831,10 @@ pub(crate) async fn download_file(
     let file_id = parse_uuid("file_id", &req.file_id)?.to_string();
     let context = tenant_only_native_service_context(&metadata, &tenant_id);
     let runtime = svc.require_runtime()?;
+    let chunk_size = download_chunk_size(
+        req.chunk_size_bytes,
+        runtime.config().service.grpc_max_message_bytes,
+    )?;
     // Resolve the live file row scoped to the verified tenant (cross-tenant
     // file_id → not-found, fail-closed).
     let rows = runtime
@@ -890,21 +922,46 @@ pub(crate) async fn download_file(
         use tokio_stream::StreamExt as _;
         let mut byte_stream = byte_stream;
         let mut first = true;
-        while let Some(chunk) = byte_stream.next().await {
-            let data = chunk?;
-            if first {
-                first = false;
-                yield storage_pb::DownloadFileChunk {
-                    data: data.to_vec(),
-                    content_type: content_type.clone(),
-                    total_size,
-                    etag: etag.clone(),
-                };
-            } else {
-                yield storage_pb::DownloadFileChunk {
-                    data: data.to_vec(),
-                    ..Default::default()
-                };
+        // Bytes waiting for a full requested chunk; unused without a request.
+        let mut pending: Vec<u8> = Vec::new();
+        loop {
+            let next = byte_stream.next().await.transpose()?;
+            let done = next.is_none();
+            let mut frames: Vec<Vec<u8>> = Vec::new();
+            match (next, chunk_size) {
+                // No size requested: the object store's own frames, as they come.
+                (Some(data), None) => frames.push(data.to_vec()),
+                (Some(data), Some(size)) => {
+                    pending.extend_from_slice(&data);
+                    let whole = pending.len() - pending.len() % size;
+                    let rest = pending.split_off(whole);
+                    frames.extend(pending.chunks(size).map(<[u8]>::to_vec));
+                    pending = rest;
+                }
+                (None, _) => {
+                    if !pending.is_empty() {
+                        frames.push(std::mem::take(&mut pending));
+                    }
+                }
+            }
+            for data in frames {
+                if first {
+                    first = false;
+                    yield storage_pb::DownloadFileChunk {
+                        data,
+                        content_type: content_type.clone(),
+                        total_size,
+                        etag: etag.clone(),
+                    };
+                } else {
+                    yield storage_pb::DownloadFileChunk {
+                        data,
+                        ..Default::default()
+                    };
+                }
+            }
+            if done {
+                break;
             }
         }
         // Zero-byte object: still emit a single (empty) first chunk so the
@@ -1656,4 +1713,32 @@ pub(crate) async fn list_files(
             total as i64,
         ),
     }))
+}
+
+#[cfg(test)]
+mod download_chunk_tests {
+    use super::*;
+
+    #[test]
+    fn a_requested_chunk_size_is_clamped_to_what_a_message_carries() {
+        let max = 10 * 1024 * 1024;
+        assert_eq!(download_chunk_size(None, max).unwrap(), None);
+        assert_eq!(download_chunk_size(Some(0), max).unwrap(), None);
+        assert_eq!(
+            download_chunk_size(Some(1 << 20), max).unwrap(),
+            Some(1 << 20)
+        );
+        assert_eq!(
+            download_chunk_size(Some(1), max).unwrap(),
+            Some(MIN_DOWNLOAD_CHUNK_BYTES)
+        );
+        assert_eq!(
+            download_chunk_size(Some(i32::MAX), max).unwrap(),
+            Some(max - DOWNLOAD_CHUNK_OVERHEAD_BYTES)
+        );
+        assert_eq!(
+            download_chunk_size(Some(-1), max).unwrap_err().code(),
+            tonic::Code::InvalidArgument
+        );
+    }
 }

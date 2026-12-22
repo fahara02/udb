@@ -13,7 +13,7 @@
 │    UNIVERSAL DATA BROKER                                                   │
 │    gRPC data plane | native control plane | tenant/project scope guard     │
 │                                                                            │
-│    crate v0.6.25 | protocol v1.0.0                                          │
+│    crate v0.6.26 | protocol v1.0.0                                          │
 └────────────────────────────────────────────────────────────────────────────┘
 ```
 This guide walks you from a freshly installed SDK to your first tenant-scoped
@@ -76,9 +76,11 @@ RPCs.
 
 Authorization is default-deny, and a project with no ACTIVE catalog is refused:
 
+`admin-password.txt` holds the password on one line, `chmod 600`.
+
 ```bash
 udb auth bootstrap user --username admin --email admin@example.com \
-  --password "$ADMIN_PASSWORD" --tenant acme --project billing   # prints the tenant UUID
+  --password-file admin-password.txt --tenant acme --project billing   # prints the tenant UUID
 udb up --project billing --tenant "$TENANT_UUID"                 # catalog + udb.yaml policies
 # or: udb catalog bootstrap --project billing
 #     udb policy apply -f policies.yaml --tenant "$TENANT_UUID"
@@ -161,6 +163,10 @@ What a batch gives you:
   per row. If your consumer reacts to row events, treat a `bulk_upsert` event as
   "these rows of this table changed" and reread what you need. The audit log
   gets one record naming the table, the batch id and the row count.
+  Set `row_events` (Go `RowEvents`, TypeScript `rowEvents`, Python `row_events`)
+  to emit one ordinary `upsert` event per row, with the row, instead; it costs one
+  outbox statement per row. A typed SDK consumer that receives a batch summary
+  stops with an error unless it sets `OnBatch`: it is never handed an empty row.
 - **A size-aware rate charge.** A batch costs `ceil(rows / 1000)` units of your
   tenant's `BulkUpsert` budget (at least one), not one unit per row.
 

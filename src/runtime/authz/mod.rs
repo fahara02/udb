@@ -573,9 +573,28 @@ pub struct AuthzSnapshot {
     /// Fail-open only when no policy exists AND this is true (dev/local). In
     /// production this must be false (deny by default).
     pub default_allow: bool,
+    /// Narrows `default_allow` to tenants no operator rule governs yet
+    /// (`UDB_ABAC_DEFAULT_ALLOW=per-tenant`). Without it the first operator rule
+    /// of any tenant ends default-allow for every tenant.
+    pub default_allow_per_tenant: bool,
 }
 
 impl AuthzSnapshot {
+    /// Whether default-allow still answers for `tenant_id`: it is on, and no
+    /// operator rule has ended it. UDB's own seeded organization_owner rule is
+    /// not an operator rule. A rule for every tenant (`*` or empty) ends it
+    /// everywhere, and a caller without a tenant is never waved through past any
+    /// operator rule.
+    pub(crate) fn default_allow_applies(&self, tenant_id: &str) -> bool {
+        self.default_allow
+            && !self.policies.iter().any(|policy| {
+                policy.id != crate::runtime::service::auth_service::SYSTEM_ORG_OWNER_POLICY_ID
+                    && (!self.default_allow_per_tenant
+                        || tenant_id.trim().is_empty()
+                        || domain_match(&policy.tenant, tenant_id))
+            })
+    }
+
     /// Effective roles = principal-carried roles ∪ role bindings matching the
     /// principal's identities within the request domain.
     fn effective_roles(&self, principal: &Principal) -> Vec<String> {

@@ -42,6 +42,8 @@ private static final long serialVersionUID = 0L;
         com.google.protobuf.LazyStringArrayList.emptyList();
     redactedFields_ =
         com.google.protobuf.LazyStringArrayList.emptyList();
+    omittedFields_ =
+        com.google.protobuf.LazyStringArrayList.emptyList();
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -466,6 +468,75 @@ private static final long serialVersionUID = 0L;
     return redactedFields_.getByteString(index);
   }
 
+  public static final int OMITTED_FIELDS_FIELD_NUMBER = 9;
+  @SuppressWarnings("serial")
+  private com.google.protobuf.LazyStringArrayList omittedFields_ =
+      com.google.protobuf.LazyStringArrayList.emptyList();
+  /**
+   * <pre>
+   * Columns the broker left out because the request named no `fields`: a
+   * default read never returns a PII or encrypted column. They are absent from
+   * every record in `records_json`, which is not the same as being empty in the
+   * database. To read them, name them in `fields` (with the scope they need).
+   * Empty when the request named its fields or the entity has no such column.
+   * </pre>
+   *
+   * <code>repeated string omitted_fields = 9 [json_name = "omittedFields"];</code>
+   * @return A list containing the omittedFields.
+   */
+  public com.google.protobuf.ProtocolStringList
+      getOmittedFieldsList() {
+    return omittedFields_;
+  }
+  /**
+   * <pre>
+   * Columns the broker left out because the request named no `fields`: a
+   * default read never returns a PII or encrypted column. They are absent from
+   * every record in `records_json`, which is not the same as being empty in the
+   * database. To read them, name them in `fields` (with the scope they need).
+   * Empty when the request named its fields or the entity has no such column.
+   * </pre>
+   *
+   * <code>repeated string omitted_fields = 9 [json_name = "omittedFields"];</code>
+   * @return The count of omittedFields.
+   */
+  public int getOmittedFieldsCount() {
+    return omittedFields_.size();
+  }
+  /**
+   * <pre>
+   * Columns the broker left out because the request named no `fields`: a
+   * default read never returns a PII or encrypted column. They are absent from
+   * every record in `records_json`, which is not the same as being empty in the
+   * database. To read them, name them in `fields` (with the scope they need).
+   * Empty when the request named its fields or the entity has no such column.
+   * </pre>
+   *
+   * <code>repeated string omitted_fields = 9 [json_name = "omittedFields"];</code>
+   * @param index The index of the element to return.
+   * @return The omittedFields at the given index.
+   */
+  public java.lang.String getOmittedFields(int index) {
+    return omittedFields_.get(index);
+  }
+  /**
+   * <pre>
+   * Columns the broker left out because the request named no `fields`: a
+   * default read never returns a PII or encrypted column. They are absent from
+   * every record in `records_json`, which is not the same as being empty in the
+   * database. To read them, name them in `fields` (with the scope they need).
+   * Empty when the request named its fields or the entity has no such column.
+   * </pre>
+   *
+   * <code>repeated string omitted_fields = 9 [json_name = "omittedFields"];</code>
+   * @param index The index of the value to return.
+   * @return The bytes of the omittedFields at the given index.
+   */
+  public com.google.protobuf.ByteString
+      getOmittedFieldsBytes(int index) {
+    return omittedFields_.getByteString(index);
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -500,6 +571,9 @@ private static final long serialVersionUID = 0L;
     }
     for (int i = 0; i < redactedFields_.size(); i++) {
       com.google.protobuf.GeneratedMessage.writeString(output, 8, redactedFields_.getRaw(i));
+    }
+    for (int i = 0; i < omittedFields_.size(); i++) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 9, omittedFields_.getRaw(i));
     }
     getUnknownFields().writeTo(output);
   }
@@ -550,6 +624,14 @@ private static final long serialVersionUID = 0L;
       size += dataSize;
       size += 1 * getRedactedFieldsList().size();
     }
+    {
+      int dataSize = 0;
+      for (int i = 0; i < omittedFields_.size(); i++) {
+        dataSize += computeStringSizeNoTag(omittedFields_.getRaw(i));
+      }
+      size += dataSize;
+      size += 1 * getOmittedFieldsList().size();
+    }
     size += getUnknownFields().getSerializedSize();
     memoizedSize = size;
     return size;
@@ -579,6 +661,8 @@ private static final long serialVersionUID = 0L;
         != other.getExactTotal()) return false;
     if (!getRedactedFieldsList()
         .equals(other.getRedactedFieldsList())) return false;
+    if (!getOmittedFieldsList()
+        .equals(other.getOmittedFieldsList())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -613,6 +697,10 @@ private static final long serialVersionUID = 0L;
     if (getRedactedFieldsCount() > 0) {
       hash = (37 * hash) + REDACTED_FIELDS_FIELD_NUMBER;
       hash = (53 * hash) + getRedactedFieldsList().hashCode();
+    }
+    if (getOmittedFieldsCount() > 0) {
+      hash = (37 * hash) + OMITTED_FIELDS_FIELD_NUMBER;
+      hash = (53 * hash) + getOmittedFieldsList().hashCode();
     }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
@@ -767,6 +855,8 @@ private static final long serialVersionUID = 0L;
       exactTotal_ = 0L;
       redactedFields_ =
           com.google.protobuf.LazyStringArrayList.emptyList();
+      omittedFields_ =
+          com.google.protobuf.LazyStringArrayList.emptyList();
       return this;
     }
 
@@ -833,6 +923,10 @@ private static final long serialVersionUID = 0L;
       if (((from_bitField0_ & 0x00000040) != 0)) {
         redactedFields_.makeImmutable();
         result.redactedFields_ = redactedFields_;
+      }
+      if (((from_bitField0_ & 0x00000080) != 0)) {
+        omittedFields_.makeImmutable();
+        result.omittedFields_ = omittedFields_;
       }
     }
 
@@ -916,6 +1010,16 @@ private static final long serialVersionUID = 0L;
         }
         onChanged();
       }
+      if (!other.omittedFields_.isEmpty()) {
+        if (omittedFields_.isEmpty()) {
+          omittedFields_ = other.omittedFields_;
+          bitField0_ |= 0x00000080;
+        } else {
+          ensureOmittedFieldsIsMutable();
+          omittedFields_.addAll(other.omittedFields_);
+        }
+        onChanged();
+      }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
       return this;
@@ -988,6 +1092,12 @@ private static final long serialVersionUID = 0L;
               redactedFields_.add(s);
               break;
             } // case 66
+            case 74: {
+              java.lang.String s = input.readStringRequireUtf8();
+              ensureOmittedFieldsIsMutable();
+              omittedFields_.add(s);
+              break;
+            } // case 74
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -2269,6 +2379,189 @@ private static final long serialVersionUID = 0L;
       ensureRedactedFieldsIsMutable();
       redactedFields_.add(value);
       bitField0_ |= 0x00000040;
+      onChanged();
+      return this;
+    }
+
+    private com.google.protobuf.LazyStringArrayList omittedFields_ =
+        com.google.protobuf.LazyStringArrayList.emptyList();
+    private void ensureOmittedFieldsIsMutable() {
+      if (!omittedFields_.isModifiable()) {
+        omittedFields_ = new com.google.protobuf.LazyStringArrayList(omittedFields_);
+      }
+      bitField0_ |= 0x00000080;
+    }
+    /**
+     * <pre>
+     * Columns the broker left out because the request named no `fields`: a
+     * default read never returns a PII or encrypted column. They are absent from
+     * every record in `records_json`, which is not the same as being empty in the
+     * database. To read them, name them in `fields` (with the scope they need).
+     * Empty when the request named its fields or the entity has no such column.
+     * </pre>
+     *
+     * <code>repeated string omitted_fields = 9 [json_name = "omittedFields"];</code>
+     * @return A list containing the omittedFields.
+     */
+    public com.google.protobuf.ProtocolStringList
+        getOmittedFieldsList() {
+      omittedFields_.makeImmutable();
+      return omittedFields_;
+    }
+    /**
+     * <pre>
+     * Columns the broker left out because the request named no `fields`: a
+     * default read never returns a PII or encrypted column. They are absent from
+     * every record in `records_json`, which is not the same as being empty in the
+     * database. To read them, name them in `fields` (with the scope they need).
+     * Empty when the request named its fields or the entity has no such column.
+     * </pre>
+     *
+     * <code>repeated string omitted_fields = 9 [json_name = "omittedFields"];</code>
+     * @return The count of omittedFields.
+     */
+    public int getOmittedFieldsCount() {
+      return omittedFields_.size();
+    }
+    /**
+     * <pre>
+     * Columns the broker left out because the request named no `fields`: a
+     * default read never returns a PII or encrypted column. They are absent from
+     * every record in `records_json`, which is not the same as being empty in the
+     * database. To read them, name them in `fields` (with the scope they need).
+     * Empty when the request named its fields or the entity has no such column.
+     * </pre>
+     *
+     * <code>repeated string omitted_fields = 9 [json_name = "omittedFields"];</code>
+     * @param index The index of the element to return.
+     * @return The omittedFields at the given index.
+     */
+    public java.lang.String getOmittedFields(int index) {
+      return omittedFields_.get(index);
+    }
+    /**
+     * <pre>
+     * Columns the broker left out because the request named no `fields`: a
+     * default read never returns a PII or encrypted column. They are absent from
+     * every record in `records_json`, which is not the same as being empty in the
+     * database. To read them, name them in `fields` (with the scope they need).
+     * Empty when the request named its fields or the entity has no such column.
+     * </pre>
+     *
+     * <code>repeated string omitted_fields = 9 [json_name = "omittedFields"];</code>
+     * @param index The index of the value to return.
+     * @return The bytes of the omittedFields at the given index.
+     */
+    public com.google.protobuf.ByteString
+        getOmittedFieldsBytes(int index) {
+      return omittedFields_.getByteString(index);
+    }
+    /**
+     * <pre>
+     * Columns the broker left out because the request named no `fields`: a
+     * default read never returns a PII or encrypted column. They are absent from
+     * every record in `records_json`, which is not the same as being empty in the
+     * database. To read them, name them in `fields` (with the scope they need).
+     * Empty when the request named its fields or the entity has no such column.
+     * </pre>
+     *
+     * <code>repeated string omitted_fields = 9 [json_name = "omittedFields"];</code>
+     * @param index The index to set the value at.
+     * @param value The omittedFields to set.
+     * @return This builder for chaining.
+     */
+    public Builder setOmittedFields(
+        int index, java.lang.String value) {
+      if (value == null) { throw new NullPointerException(); }
+      ensureOmittedFieldsIsMutable();
+      omittedFields_.set(index, value);
+      bitField0_ |= 0x00000080;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Columns the broker left out because the request named no `fields`: a
+     * default read never returns a PII or encrypted column. They are absent from
+     * every record in `records_json`, which is not the same as being empty in the
+     * database. To read them, name them in `fields` (with the scope they need).
+     * Empty when the request named its fields or the entity has no such column.
+     * </pre>
+     *
+     * <code>repeated string omitted_fields = 9 [json_name = "omittedFields"];</code>
+     * @param value The omittedFields to add.
+     * @return This builder for chaining.
+     */
+    public Builder addOmittedFields(
+        java.lang.String value) {
+      if (value == null) { throw new NullPointerException(); }
+      ensureOmittedFieldsIsMutable();
+      omittedFields_.add(value);
+      bitField0_ |= 0x00000080;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Columns the broker left out because the request named no `fields`: a
+     * default read never returns a PII or encrypted column. They are absent from
+     * every record in `records_json`, which is not the same as being empty in the
+     * database. To read them, name them in `fields` (with the scope they need).
+     * Empty when the request named its fields or the entity has no such column.
+     * </pre>
+     *
+     * <code>repeated string omitted_fields = 9 [json_name = "omittedFields"];</code>
+     * @param values The omittedFields to add.
+     * @return This builder for chaining.
+     */
+    public Builder addAllOmittedFields(
+        java.lang.Iterable<java.lang.String> values) {
+      ensureOmittedFieldsIsMutable();
+      com.google.protobuf.AbstractMessageLite.Builder.addAll(
+          values, omittedFields_);
+      bitField0_ |= 0x00000080;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Columns the broker left out because the request named no `fields`: a
+     * default read never returns a PII or encrypted column. They are absent from
+     * every record in `records_json`, which is not the same as being empty in the
+     * database. To read them, name them in `fields` (with the scope they need).
+     * Empty when the request named its fields or the entity has no such column.
+     * </pre>
+     *
+     * <code>repeated string omitted_fields = 9 [json_name = "omittedFields"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearOmittedFields() {
+      omittedFields_ =
+        com.google.protobuf.LazyStringArrayList.emptyList();
+      bitField0_ = (bitField0_ & ~0x00000080);;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Columns the broker left out because the request named no `fields`: a
+     * default read never returns a PII or encrypted column. They are absent from
+     * every record in `records_json`, which is not the same as being empty in the
+     * database. To read them, name them in `fields` (with the scope they need).
+     * Empty when the request named its fields or the entity has no such column.
+     * </pre>
+     *
+     * <code>repeated string omitted_fields = 9 [json_name = "omittedFields"];</code>
+     * @param value The bytes of the omittedFields to add.
+     * @return This builder for chaining.
+     */
+    public Builder addOmittedFieldsBytes(
+        com.google.protobuf.ByteString value) {
+      if (value == null) { throw new NullPointerException(); }
+      checkByteStringIsUtf8(value);
+      ensureOmittedFieldsIsMutable();
+      omittedFields_.add(value);
+      bitField0_ |= 0x00000080;
       onChanged();
       return this;
     }

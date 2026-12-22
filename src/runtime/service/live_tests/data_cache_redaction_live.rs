@@ -105,6 +105,7 @@ async fn served_cached_select_preserves_redacted_fields_live() {
         .expect("cold served Select")
         .into_inner();
     assert_eq!(cold.redacted_fields, vec!["note_data"]);
+    assert!(cold.omitted_fields.is_empty(), "the read named its fields");
     let row: serde_json::Value =
         serde_json::from_slice(&cold.records_json[0]).expect("record JSON");
     assert_eq!(row["note_data"], REDACTION_PLACEHOLDER);
@@ -142,6 +143,11 @@ async fn served_cached_select_preserves_redacted_fields_live() {
         .into_inner();
     let row: serde_json::Value = serde_json::from_slice(&implicit.records_json[0]).unwrap();
     assert!(row.get("private_data").is_none());
+    assert_eq!(
+        implicit.omitted_fields,
+        vec!["private_data"],
+        "a read that names no fields says what it left out"
+    );
     let denied = svc
         .select(with_ctx(
             SelectRequest {

@@ -33,106 +33,107 @@ namespace Udb.Entity.V1 {
             "ASgFUgp0dGxTZWNvbmRzIpABCgNSb3cSNgoGZmllbGRzGAEgAygLMh4udWRi",
             "LmVudGl0eS52MS5Sb3cuRmllbGRzRW50cnlSBmZpZWxkcxpRCgtGaWVsZHNF",
             "bnRyeRIQCgNrZXkYASABKAlSA2tleRIsCgV2YWx1ZRgCIAEoCzIWLmdvb2ds",
-            "ZS5wcm90b2J1Zi5WYWx1ZVIFdmFsdWU6AjgBIqECCglSZWNvcmRTZXQSIQoM",
+            "ZS5wcm90b2J1Zi5WYWx1ZVIFdmFsdWU6AjgBIsgCCglSZWNvcmRTZXQSIQoM",
             "cmVjb3Jkc19qc29uGAEgAygMUgtyZWNvcmRzSnNvbhImCgRyb3dzGAIgAygL",
             "MhIudWRiLmVudGl0eS52MS5Sb3dSBHJvd3MSJgoPbmV4dF9wYWdlX3Rva2Vu",
             "GAMgASgJUg1uZXh0UGFnZVRva2VuEikKEHJlY29yZF9yZXZpc2lvbnMYBSAD",
             "KAlSD3JlY29yZFJldmlzaW9ucxIZCghoYXNfbW9yZRgGIAEoCFIHaGFzTW9y",
             "ZRIfCgtleGFjdF90b3RhbBgHIAEoA1IKZXhhY3RUb3RhbBInCg9yZWRhY3Rl",
-            "ZF9maWVsZHMYCCADKAlSDnJlZGFjdGVkRmllbGRzSgQIBBAFUgt0b3RhbF9j",
-            "b3VudCK+AwoNU2VsZWN0UmVxdWVzdBI3Cgdjb250ZXh0GAEgASgLMh0udWRi",
-            "LmVudGl0eS52MS5SZXF1ZXN0Q29udGV4dFIHY29udGV4dBIhCgxtZXNzYWdl",
-            "X3R5cGUYAiABKAlSC21lc3NhZ2VUeXBlEi8KBmZpbHRlchgDIAEoCzIXLmdv",
-            "b2dsZS5wcm90b2J1Zi5TdHJ1Y3RSBmZpbHRlchIWCgZmaWVsZHMYBCADKAlS",
-            "BmZpZWxkcxIUCgVsaW1pdBgFIAEoBVIFbGltaXQSHQoKcGFnZV90b2tlbhgG",
-            "IAEoCVIJcGFnZVRva2VuEicKBHNvcnQYByADKAsyEy51ZGIuZW50aXR5LnYx",
-            "LlNvcnRSBHNvcnQSMQoFY2FjaGUYCCABKAsyGy51ZGIuZW50aXR5LnYxLkNh",
-            "Y2hlT3B0aW9uc1IFY2FjaGUSKQoQaW5jbHVkZV9yZXZpc2lvbhgJIAEoCFIP",
-            "aW5jbHVkZVJldmlzaW9uEiMKDWluY2x1ZGVfdG90YWwYCiABKAhSDGluY2x1",
-            "ZGVUb3RhbBInCg9pbmNsdWRlX2RlbGV0ZWQYCyABKAhSDmluY2x1ZGVEZWxl",
-            "dGVkIuADCg1VcHNlcnRSZXF1ZXN0EjcKB2NvbnRleHQYASABKAsyHS51ZGIu",
-            "ZW50aXR5LnYxLlJlcXVlc3RDb250ZXh0Ugdjb250ZXh0EiEKDG1lc3NhZ2Vf",
-            "dHlwZRgCIAEoCVILbWVzc2FnZVR5cGUSHwoLcmVjb3JkX2pzb24YAyABKAxS",
-            "CnJlY29yZEpzb24SMQoHcGF5bG9hZBgEIAEoCzIXLmdvb2dsZS5wcm90b2J1",
-            "Zi5TdHJ1Y3RSB3BheWxvYWQSJwoPY29uZmxpY3RfZmllbGRzGAUgAygJUg5j",
-            "b25mbGljdEZpZWxkcxIjCg1yZXR1cm5fcmVjb3JkGAYgASgIUgxyZXR1cm5S",
-            "ZWNvcmQSMQoFY2FjaGUYByABKAsyGy51ZGIuZW50aXR5LnYxLkNhY2hlT3B0",
-            "aW9uc1IFY2FjaGUSJwoPaWRlbXBvdGVuY3lfa2V5GAggASgJUg5pZGVtcG90",
-            "ZW5jeUtleRIzCghleHBlY3RlZBgJIAEoCzIXLmdvb2dsZS5wcm90b2J1Zi5T",
-            "dHJ1Y3RSCGV4cGVjdGVkEhsKCWxvY2tfbmFtZRgKIAEoCVIIbG9ja05hbWUS",
-            "IwoNZmVuY2luZ190b2tlbhgLIAEoA1IMZmVuY2luZ1Rva2VuIpQDCg1EZWxl",
-            "dGVSZXF1ZXN0EjcKB2NvbnRleHQYASABKAsyHS51ZGIuZW50aXR5LnYxLlJl",
-            "cXVlc3RDb250ZXh0Ugdjb250ZXh0EiEKDG1lc3NhZ2VfdHlwZRgCIAEoCVIL",
-            "bWVzc2FnZVR5cGUSLwoGZmlsdGVyGAMgASgLMhcuZ29vZ2xlLnByb3RvYnVm",
-            "LlN0cnVjdFIGZmlsdGVyEicKD2lkZW1wb3RlbmN5X2tleRgEIAEoCVIOaWRl",
-            "bXBvdGVuY3lLZXkSMwoIZXhwZWN0ZWQYBSABKAsyFy5nb29nbGUucHJvdG9i",
-            "dWYuU3RydWN0UghleHBlY3RlZBIrChFleHBlY3RlZF9yZXZpc2lvbhgGIAEo",
-            "CVIQZXhwZWN0ZWRSZXZpc2lvbhIbCglsb2NrX25hbWUYByABKAlSCGxvY2tO",
-            "YW1lEiMKDWZlbmNpbmdfdG9rZW4YCCABKANSDGZlbmNpbmdUb2tlbhIpChBy",
-            "ZXF1aXJlX2FmZmVjdGVkGAkgASgNUg9yZXF1aXJlQWZmZWN0ZWQi7wQKDVVw",
-            "ZGF0ZVJlcXVlc3QSNwoHY29udGV4dBgBIAEoCzIdLnVkYi5lbnRpdHkudjEu",
-            "UmVxdWVzdENvbnRleHRSB2NvbnRleHQSIQoMbWVzc2FnZV90eXBlGAIgASgJ",
-            "UgttZXNzYWdlVHlwZRIvCgZmaWx0ZXIYAyABKAsyFy5nb29nbGUucHJvdG9i",
-            "dWYuU3RydWN0UgZmaWx0ZXISMQoHY2hhbmdlcxgEIAEoCzIXLmdvb2dsZS5w",
-            "cm90b2J1Zi5TdHJ1Y3RSB2NoYW5nZXMSMwoIZXhwZWN0ZWQYBSABKAsyFy5n",
-            "b29nbGUucHJvdG9idWYuU3RydWN0UghleHBlY3RlZBJGCgppbmNyZW1lbnRz",
-            "GAYgAygLMiYudWRiLmVudGl0eS52MS5VcGRhdGVSZXF1ZXN0LkluY3JlbWVu",
-            "dFIKaW5jcmVtZW50cxInCg9pZGVtcG90ZW5jeV9rZXkYByABKAlSDmlkZW1w",
-            "b3RlbmN5S2V5EiMKDXJldHVybl9yZWNvcmQYCCABKAhSDHJldHVyblJlY29y",
-            "ZBIrChFleHBlY3RlZF9yZXZpc2lvbhgJIAEoCVIQZXhwZWN0ZWRSZXZpc2lv",
-            "bhIbCglsb2NrX25hbWUYCiABKAlSCGxvY2tOYW1lEiMKDWZlbmNpbmdfdG9r",
-            "ZW4YCyABKANSDGZlbmNpbmdUb2tlbhIpChByZXF1aXJlX2FmZmVjdGVkGAwg",
-            "ASgNUg9yZXF1aXJlQWZmZWN0ZWQaOQoJSW5jcmVtZW50EhYKBmNvbHVtbhgB",
-            "IAEoCVIGY29sdW1uEhQKBWRlbHRhGAIgASgBUgVkZWx0YSLDAQoOVmlld0Rl",
-            "ZmluaXRpb24SNwoHY29udGV4dBgBIAEoCzIdLnVkYi5lbnRpdHkudjEuUmVx",
-            "dWVzdENvbnRleHRSB2NvbnRleHQSFgoGc2NoZW1hGAIgASgJUgZzY2hlbWES",
-            "EgoEbmFtZRgDIAEoCVIEbmFtZRIUCgVxdWVyeRgEIAEoCVIFcXVlcnkSGwoJ",
-            "d2l0aF9kYXRhGAUgASgIUgh3aXRoRGF0YRIZCgh0dGxfZGF5cxgGIAEoBVIH",
-            "dHRsRGF5cyKbAgoLQnVsa0Nhc0l0ZW0SLwoGZmlsdGVyGAEgASgLMhcuZ29v",
-            "Z2xlLnByb3RvYnVmLlN0cnVjdFIGZmlsdGVyEjEKB2NoYW5nZXMYAiABKAsy",
-            "Fy5nb29nbGUucHJvdG9idWYuU3RydWN0UgdjaGFuZ2VzEisKEWV4cGVjdGVk",
-            "X3JldmlzaW9uGAMgASgJUhBleHBlY3RlZFJldmlzaW9uEjMKCGV4cGVjdGVk",
-            "GAQgASgLMhcuZ29vZ2xlLnByb3RvYnVmLlN0cnVjdFIIZXhwZWN0ZWQSRgoK",
-            "aW5jcmVtZW50cxgFIAMoCzImLnVkYi5lbnRpdHkudjEuVXBkYXRlUmVxdWVz",
-            "dC5JbmNyZW1lbnRSCmluY3JlbWVudHMi4gEKDkJ1bGtDYXNSZXF1ZXN0EjcK",
-            "B2NvbnRleHQYASABKAsyHS51ZGIuZW50aXR5LnYxLlJlcXVlc3RDb250ZXh0",
-            "Ugdjb250ZXh0EiEKDG1lc3NhZ2VfdHlwZRgCIAEoCVILbWVzc2FnZVR5cGUS",
-            "MAoFaXRlbXMYAyADKAsyGi51ZGIuZW50aXR5LnYxLkJ1bGtDYXNJdGVtUgVp",
-            "dGVtcxInCg9pZGVtcG90ZW5jeV9rZXkYBCABKAlSDmlkZW1wb3RlbmN5S2V5",
-            "EhkKCG1heF9yb3dzGAUgASgFUgdtYXhSb3dzIoMBChFCdWxrQ2FzSXRlbVJl",
-            "c3VsdBIYCgdtYXRjaGVkGAEgASgIUgdtYXRjaGVkEhgKB2NoYW5nZWQYAiAB",
-            "KAhSB2NoYW5nZWQSHgoKY29uZmxpY3RlZBgDIAEoCFIKY29uZmxpY3RlZBIa",
-            "CghyZXZpc2lvbhgEIAEoCVIIcmV2aXNpb24izwEKD0J1bGtDYXNSZXNwb25z",
-            "ZRIYCgdtYXRjaGVkGAEgASgFUgdtYXRjaGVkEhgKB2NoYW5nZWQYAiABKAVS",
-            "B2NoYW5nZWQSHgoKY29uZmxpY3RlZBgDIAEoBVIKY29uZmxpY3RlZBIsChJ3",
-            "cml0ZV9yZWNlaXB0X2pzb24YBCABKAlSEHdyaXRlUmVjZWlwdEpzb24SOgoH",
-            "cmVzdWx0cxgFIAMoCzIgLnVkYi5lbnRpdHkudjEuQnVsa0Nhc0l0ZW1SZXN1",
-            "bHRSB3Jlc3VsdHMi/wEKEUJ1bGtVcHNlcnRSZXF1ZXN0EjcKB2NvbnRleHQY",
-            "ASABKAsyHS51ZGIuZW50aXR5LnYxLlJlcXVlc3RDb250ZXh0Ugdjb250ZXh0",
-            "EiEKDG1lc3NhZ2VfdHlwZRgCIAEoCVILbWVzc2FnZVR5cGUSIQoMcmVjb3Jk",
-            "c19qc29uGAMgAygMUgtyZWNvcmRzSnNvbhInCg9jb25mbGljdF9maWVsZHMY",
-            "BCADKAlSDmNvbmZsaWN0RmllbGRzEicKD2lkZW1wb3RlbmN5X2tleRgFIAEo",
-            "CVIOaWRlbXBvdGVuY3lLZXkSGQoIYmF0Y2hfaWQYBiABKAlSB2JhdGNoSWQi",
-            "4QIKEkJ1bGtVcHNlcnRSZXNwb25zZRIZCghiYXRjaF9pZBgBIAEoCVIHYmF0",
-            "Y2hJZBIbCglyb3dfY291bnQYAiABKA1SCHJvd0NvdW50EiMKDWFmZmVjdGVk",
-            "X3Jvd3MYAyABKANSDGFmZmVjdGVkUm93cxIfCgtrZXlzX3NoYTI1NhgEIAEo",
-            "CVIKa2V5c1NoYTI1NhIbCglmaXJzdF9rZXkYBSABKAlSCGZpcnN0S2V5EhkK",
-            "CGxhc3Rfa2V5GAYgASgJUgdsYXN0S2V5EiwKEndyaXRlX3JlY2VpcHRfanNv",
-            "bhgHIAEoCVIQd3JpdGVSZWNlaXB0SnNvbhInCg9zdGF0ZW1lbnRfY291bnQY",
-            "CCABKA1SDnN0YXRlbWVudENvdW50EhkKCGV2ZW50X2lkGAkgASgJUgdldmVu",
-            "dElkEiMKDXdhc19kdXBsaWNhdGUYCiABKAhSDHdhc0R1cGxpY2F0ZUK1AQoR",
-            "Y29tLnVkYi5lbnRpdHkudjFCD1JlbGF0aW9uYWxQcm90b1ABWjlnaXRodWIu",
-            "Y29tL2ZhaGFyYTAyL3VkYi9zZGsvZ28vZ2VuL3VkYi9lbnRpdHkvdjE7ZW50",
-            "aXR5djGiAgNVRViqAg1VZGIuRW50aXR5LlYxygINVWRiXEVudGl0eVxWMeIC",
-            "GVVkYlxHUEJNZXRhZGF0YVxFbnRpdHlcVjHqAg9VZGI6OkVudGl0eTo6VjFi",
-            "BnByb3RvMw=="));
+            "ZF9maWVsZHMYCCADKAlSDnJlZGFjdGVkRmllbGRzEiUKDm9taXR0ZWRfZmll",
+            "bGRzGAkgAygJUg1vbWl0dGVkRmllbGRzSgQIBBAFUgt0b3RhbF9jb3VudCK+",
+            "AwoNU2VsZWN0UmVxdWVzdBI3Cgdjb250ZXh0GAEgASgLMh0udWRiLmVudGl0",
+            "eS52MS5SZXF1ZXN0Q29udGV4dFIHY29udGV4dBIhCgxtZXNzYWdlX3R5cGUY",
+            "AiABKAlSC21lc3NhZ2VUeXBlEi8KBmZpbHRlchgDIAEoCzIXLmdvb2dsZS5w",
+            "cm90b2J1Zi5TdHJ1Y3RSBmZpbHRlchIWCgZmaWVsZHMYBCADKAlSBmZpZWxk",
+            "cxIUCgVsaW1pdBgFIAEoBVIFbGltaXQSHQoKcGFnZV90b2tlbhgGIAEoCVIJ",
+            "cGFnZVRva2VuEicKBHNvcnQYByADKAsyEy51ZGIuZW50aXR5LnYxLlNvcnRS",
+            "BHNvcnQSMQoFY2FjaGUYCCABKAsyGy51ZGIuZW50aXR5LnYxLkNhY2hlT3B0",
+            "aW9uc1IFY2FjaGUSKQoQaW5jbHVkZV9yZXZpc2lvbhgJIAEoCFIPaW5jbHVk",
+            "ZVJldmlzaW9uEiMKDWluY2x1ZGVfdG90YWwYCiABKAhSDGluY2x1ZGVUb3Rh",
+            "bBInCg9pbmNsdWRlX2RlbGV0ZWQYCyABKAhSDmluY2x1ZGVEZWxldGVkIuAD",
+            "Cg1VcHNlcnRSZXF1ZXN0EjcKB2NvbnRleHQYASABKAsyHS51ZGIuZW50aXR5",
+            "LnYxLlJlcXVlc3RDb250ZXh0Ugdjb250ZXh0EiEKDG1lc3NhZ2VfdHlwZRgC",
+            "IAEoCVILbWVzc2FnZVR5cGUSHwoLcmVjb3JkX2pzb24YAyABKAxSCnJlY29y",
+            "ZEpzb24SMQoHcGF5bG9hZBgEIAEoCzIXLmdvb2dsZS5wcm90b2J1Zi5TdHJ1",
+            "Y3RSB3BheWxvYWQSJwoPY29uZmxpY3RfZmllbGRzGAUgAygJUg5jb25mbGlj",
+            "dEZpZWxkcxIjCg1yZXR1cm5fcmVjb3JkGAYgASgIUgxyZXR1cm5SZWNvcmQS",
+            "MQoFY2FjaGUYByABKAsyGy51ZGIuZW50aXR5LnYxLkNhY2hlT3B0aW9uc1IF",
+            "Y2FjaGUSJwoPaWRlbXBvdGVuY3lfa2V5GAggASgJUg5pZGVtcG90ZW5jeUtl",
+            "eRIzCghleHBlY3RlZBgJIAEoCzIXLmdvb2dsZS5wcm90b2J1Zi5TdHJ1Y3RS",
+            "CGV4cGVjdGVkEhsKCWxvY2tfbmFtZRgKIAEoCVIIbG9ja05hbWUSIwoNZmVu",
+            "Y2luZ190b2tlbhgLIAEoA1IMZmVuY2luZ1Rva2VuIpQDCg1EZWxldGVSZXF1",
+            "ZXN0EjcKB2NvbnRleHQYASABKAsyHS51ZGIuZW50aXR5LnYxLlJlcXVlc3RD",
+            "b250ZXh0Ugdjb250ZXh0EiEKDG1lc3NhZ2VfdHlwZRgCIAEoCVILbWVzc2Fn",
+            "ZVR5cGUSLwoGZmlsdGVyGAMgASgLMhcuZ29vZ2xlLnByb3RvYnVmLlN0cnVj",
+            "dFIGZmlsdGVyEicKD2lkZW1wb3RlbmN5X2tleRgEIAEoCVIOaWRlbXBvdGVu",
+            "Y3lLZXkSMwoIZXhwZWN0ZWQYBSABKAsyFy5nb29nbGUucHJvdG9idWYuU3Ry",
+            "dWN0UghleHBlY3RlZBIrChFleHBlY3RlZF9yZXZpc2lvbhgGIAEoCVIQZXhw",
+            "ZWN0ZWRSZXZpc2lvbhIbCglsb2NrX25hbWUYByABKAlSCGxvY2tOYW1lEiMK",
+            "DWZlbmNpbmdfdG9rZW4YCCABKANSDGZlbmNpbmdUb2tlbhIpChByZXF1aXJl",
+            "X2FmZmVjdGVkGAkgASgNUg9yZXF1aXJlQWZmZWN0ZWQi7wQKDVVwZGF0ZVJl",
+            "cXVlc3QSNwoHY29udGV4dBgBIAEoCzIdLnVkYi5lbnRpdHkudjEuUmVxdWVz",
+            "dENvbnRleHRSB2NvbnRleHQSIQoMbWVzc2FnZV90eXBlGAIgASgJUgttZXNz",
+            "YWdlVHlwZRIvCgZmaWx0ZXIYAyABKAsyFy5nb29nbGUucHJvdG9idWYuU3Ry",
+            "dWN0UgZmaWx0ZXISMQoHY2hhbmdlcxgEIAEoCzIXLmdvb2dsZS5wcm90b2J1",
+            "Zi5TdHJ1Y3RSB2NoYW5nZXMSMwoIZXhwZWN0ZWQYBSABKAsyFy5nb29nbGUu",
+            "cHJvdG9idWYuU3RydWN0UghleHBlY3RlZBJGCgppbmNyZW1lbnRzGAYgAygL",
+            "MiYudWRiLmVudGl0eS52MS5VcGRhdGVSZXF1ZXN0LkluY3JlbWVudFIKaW5j",
+            "cmVtZW50cxInCg9pZGVtcG90ZW5jeV9rZXkYByABKAlSDmlkZW1wb3RlbmN5",
+            "S2V5EiMKDXJldHVybl9yZWNvcmQYCCABKAhSDHJldHVyblJlY29yZBIrChFl",
+            "eHBlY3RlZF9yZXZpc2lvbhgJIAEoCVIQZXhwZWN0ZWRSZXZpc2lvbhIbCgls",
+            "b2NrX25hbWUYCiABKAlSCGxvY2tOYW1lEiMKDWZlbmNpbmdfdG9rZW4YCyAB",
+            "KANSDGZlbmNpbmdUb2tlbhIpChByZXF1aXJlX2FmZmVjdGVkGAwgASgNUg9y",
+            "ZXF1aXJlQWZmZWN0ZWQaOQoJSW5jcmVtZW50EhYKBmNvbHVtbhgBIAEoCVIG",
+            "Y29sdW1uEhQKBWRlbHRhGAIgASgBUgVkZWx0YSLDAQoOVmlld0RlZmluaXRp",
+            "b24SNwoHY29udGV4dBgBIAEoCzIdLnVkYi5lbnRpdHkudjEuUmVxdWVzdENv",
+            "bnRleHRSB2NvbnRleHQSFgoGc2NoZW1hGAIgASgJUgZzY2hlbWESEgoEbmFt",
+            "ZRgDIAEoCVIEbmFtZRIUCgVxdWVyeRgEIAEoCVIFcXVlcnkSGwoJd2l0aF9k",
+            "YXRhGAUgASgIUgh3aXRoRGF0YRIZCgh0dGxfZGF5cxgGIAEoBVIHdHRsRGF5",
+            "cyKbAgoLQnVsa0Nhc0l0ZW0SLwoGZmlsdGVyGAEgASgLMhcuZ29vZ2xlLnBy",
+            "b3RvYnVmLlN0cnVjdFIGZmlsdGVyEjEKB2NoYW5nZXMYAiABKAsyFy5nb29n",
+            "bGUucHJvdG9idWYuU3RydWN0UgdjaGFuZ2VzEisKEWV4cGVjdGVkX3Jldmlz",
+            "aW9uGAMgASgJUhBleHBlY3RlZFJldmlzaW9uEjMKCGV4cGVjdGVkGAQgASgL",
+            "MhcuZ29vZ2xlLnByb3RvYnVmLlN0cnVjdFIIZXhwZWN0ZWQSRgoKaW5jcmVt",
+            "ZW50cxgFIAMoCzImLnVkYi5lbnRpdHkudjEuVXBkYXRlUmVxdWVzdC5JbmNy",
+            "ZW1lbnRSCmluY3JlbWVudHMi4gEKDkJ1bGtDYXNSZXF1ZXN0EjcKB2NvbnRl",
+            "eHQYASABKAsyHS51ZGIuZW50aXR5LnYxLlJlcXVlc3RDb250ZXh0Ugdjb250",
+            "ZXh0EiEKDG1lc3NhZ2VfdHlwZRgCIAEoCVILbWVzc2FnZVR5cGUSMAoFaXRl",
+            "bXMYAyADKAsyGi51ZGIuZW50aXR5LnYxLkJ1bGtDYXNJdGVtUgVpdGVtcxIn",
+            "Cg9pZGVtcG90ZW5jeV9rZXkYBCABKAlSDmlkZW1wb3RlbmN5S2V5EhkKCG1h",
+            "eF9yb3dzGAUgASgFUgdtYXhSb3dzIoMBChFCdWxrQ2FzSXRlbVJlc3VsdBIY",
+            "CgdtYXRjaGVkGAEgASgIUgdtYXRjaGVkEhgKB2NoYW5nZWQYAiABKAhSB2No",
+            "YW5nZWQSHgoKY29uZmxpY3RlZBgDIAEoCFIKY29uZmxpY3RlZBIaCghyZXZp",
+            "c2lvbhgEIAEoCVIIcmV2aXNpb24izwEKD0J1bGtDYXNSZXNwb25zZRIYCgdt",
+            "YXRjaGVkGAEgASgFUgdtYXRjaGVkEhgKB2NoYW5nZWQYAiABKAVSB2NoYW5n",
+            "ZWQSHgoKY29uZmxpY3RlZBgDIAEoBVIKY29uZmxpY3RlZBIsChJ3cml0ZV9y",
+            "ZWNlaXB0X2pzb24YBCABKAlSEHdyaXRlUmVjZWlwdEpzb24SOgoHcmVzdWx0",
+            "cxgFIAMoCzIgLnVkYi5lbnRpdHkudjEuQnVsa0Nhc0l0ZW1SZXN1bHRSB3Jl",
+            "c3VsdHMingIKEUJ1bGtVcHNlcnRSZXF1ZXN0EjcKB2NvbnRleHQYASABKAsy",
+            "HS51ZGIuZW50aXR5LnYxLlJlcXVlc3RDb250ZXh0Ugdjb250ZXh0EiEKDG1l",
+            "c3NhZ2VfdHlwZRgCIAEoCVILbWVzc2FnZVR5cGUSIQoMcmVjb3Jkc19qc29u",
+            "GAMgAygMUgtyZWNvcmRzSnNvbhInCg9jb25mbGljdF9maWVsZHMYBCADKAlS",
+            "DmNvbmZsaWN0RmllbGRzEicKD2lkZW1wb3RlbmN5X2tleRgFIAEoCVIOaWRl",
+            "bXBvdGVuY3lLZXkSGQoIYmF0Y2hfaWQYBiABKAlSB2JhdGNoSWQSHQoKcm93",
+            "X2V2ZW50cxgHIAEoCFIJcm93RXZlbnRzIuECChJCdWxrVXBzZXJ0UmVzcG9u",
+            "c2USGQoIYmF0Y2hfaWQYASABKAlSB2JhdGNoSWQSGwoJcm93X2NvdW50GAIg",
+            "ASgNUghyb3dDb3VudBIjCg1hZmZlY3RlZF9yb3dzGAMgASgDUgxhZmZlY3Rl",
+            "ZFJvd3MSHwoLa2V5c19zaGEyNTYYBCABKAlSCmtleXNTaGEyNTYSGwoJZmly",
+            "c3Rfa2V5GAUgASgJUghmaXJzdEtleRIZCghsYXN0X2tleRgGIAEoCVIHbGFz",
+            "dEtleRIsChJ3cml0ZV9yZWNlaXB0X2pzb24YByABKAlSEHdyaXRlUmVjZWlw",
+            "dEpzb24SJwoPc3RhdGVtZW50X2NvdW50GAggASgNUg5zdGF0ZW1lbnRDb3Vu",
+            "dBIZCghldmVudF9pZBgJIAEoCVIHZXZlbnRJZBIjCg13YXNfZHVwbGljYXRl",
+            "GAogASgIUgx3YXNEdXBsaWNhdGVCtQEKEWNvbS51ZGIuZW50aXR5LnYxQg9S",
+            "ZWxhdGlvbmFsUHJvdG9QAVo5Z2l0aHViLmNvbS9mYWhhcmEwMi91ZGIvc2Rr",
+            "L2dvL2dlbi91ZGIvZW50aXR5L3YxO2VudGl0eXYxogIDVUVYqgINVWRiLkVu",
+            "dGl0eS5WMcoCDVVkYlxFbnRpdHlcVjHiAhlVZGJcR1BCTWV0YWRhdGFcRW50",
+            "aXR5XFYx6gIPVWRiOjpFbnRpdHk6OlYxYgZwcm90bzM="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::Google.Protobuf.WellKnownTypes.StructReflection.Descriptor, global::Udb.Entity.V1.ContextReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
             new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Entity.V1.Sort), global::Udb.Entity.V1.Sort.Parser, new[]{ "Field", "Descending" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Entity.V1.CacheOptions), global::Udb.Entity.V1.CacheOptions.Parser, new[]{ "BypassRead", "BypassWrite", "TtlSeconds" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Entity.V1.Row), global::Udb.Entity.V1.Row.Parser, new[]{ "Fields" }, null, null, null, new pbr::GeneratedClrTypeInfo[] { null, }),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Entity.V1.RecordSet), global::Udb.Entity.V1.RecordSet.Parser, new[]{ "RecordsJson", "Rows", "NextPageToken", "RecordRevisions", "HasMore", "ExactTotal", "RedactedFields" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Entity.V1.RecordSet), global::Udb.Entity.V1.RecordSet.Parser, new[]{ "RecordsJson", "Rows", "NextPageToken", "RecordRevisions", "HasMore", "ExactTotal", "RedactedFields", "OmittedFields" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Entity.V1.SelectRequest), global::Udb.Entity.V1.SelectRequest.Parser, new[]{ "Context", "MessageType", "Filter", "Fields", "Limit", "PageToken", "Sort", "Cache", "IncludeRevision", "IncludeTotal", "IncludeDeleted" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Entity.V1.UpsertRequest), global::Udb.Entity.V1.UpsertRequest.Parser, new[]{ "Context", "MessageType", "RecordJson", "Payload", "ConflictFields", "ReturnRecord", "Cache", "IdempotencyKey", "Expected", "LockName", "FencingToken" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Entity.V1.DeleteRequest), global::Udb.Entity.V1.DeleteRequest.Parser, new[]{ "Context", "MessageType", "Filter", "IdempotencyKey", "Expected", "ExpectedRevision", "LockName", "FencingToken", "RequireAffected" }, null, null, null, null),
@@ -142,7 +143,7 @@ namespace Udb.Entity.V1 {
             new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Entity.V1.BulkCasRequest), global::Udb.Entity.V1.BulkCasRequest.Parser, new[]{ "Context", "MessageType", "Items", "IdempotencyKey", "MaxRows" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Entity.V1.BulkCasItemResult), global::Udb.Entity.V1.BulkCasItemResult.Parser, new[]{ "Matched", "Changed", "Conflicted", "Revision" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Entity.V1.BulkCasResponse), global::Udb.Entity.V1.BulkCasResponse.Parser, new[]{ "Matched", "Changed", "Conflicted", "WriteReceiptJson", "Results" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Entity.V1.BulkUpsertRequest), global::Udb.Entity.V1.BulkUpsertRequest.Parser, new[]{ "Context", "MessageType", "RecordsJson", "ConflictFields", "IdempotencyKey", "BatchId" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Entity.V1.BulkUpsertRequest), global::Udb.Entity.V1.BulkUpsertRequest.Parser, new[]{ "Context", "MessageType", "RecordsJson", "ConflictFields", "IdempotencyKey", "BatchId", "RowEvents" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Entity.V1.BulkUpsertResponse), global::Udb.Entity.V1.BulkUpsertResponse.Parser, new[]{ "BatchId", "RowCount", "AffectedRows", "KeysSha256", "FirstKey", "LastKey", "WriteReceiptJson", "StatementCount", "EventId", "WasDuplicate" }, null, null, null, null)
           }));
     }
@@ -898,6 +899,7 @@ namespace Udb.Entity.V1 {
       hasMore_ = other.hasMore_;
       exactTotal_ = other.exactTotal_;
       redactedFields_ = other.redactedFields_.Clone();
+      omittedFields_ = other.omittedFields_.Clone();
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -1040,6 +1042,24 @@ namespace Udb.Entity.V1 {
       get { return redactedFields_; }
     }
 
+    /// <summary>Field number for the "omitted_fields" field.</summary>
+    public const int OmittedFieldsFieldNumber = 9;
+    private static readonly pb::FieldCodec<string> _repeated_omittedFields_codec
+        = pb::FieldCodec.ForString(74);
+    private readonly pbc::RepeatedField<string> omittedFields_ = new pbc::RepeatedField<string>();
+    /// <summary>
+    /// Columns the broker left out because the request named no `fields`: a
+    /// default read never returns a PII or encrypted column. They are absent from
+    /// every record in `records_json`, which is not the same as being empty in the
+    /// database. To read them, name them in `fields` (with the scope they need).
+    /// Empty when the request named its fields or the entity has no such column.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public pbc::RepeatedField<string> OmittedFields {
+      get { return omittedFields_; }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -1062,6 +1082,7 @@ namespace Udb.Entity.V1 {
       if (HasMore != other.HasMore) return false;
       if (ExactTotal != other.ExactTotal) return false;
       if(!redactedFields_.Equals(other.redactedFields_)) return false;
+      if(!omittedFields_.Equals(other.omittedFields_)) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -1076,6 +1097,7 @@ namespace Udb.Entity.V1 {
       if (HasMore != false) hash ^= HasMore.GetHashCode();
       if (ExactTotal != 0L) hash ^= ExactTotal.GetHashCode();
       hash ^= redactedFields_.GetHashCode();
+      hash ^= omittedFields_.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -1110,6 +1132,7 @@ namespace Udb.Entity.V1 {
         output.WriteInt64(ExactTotal);
       }
       redactedFields_.WriteTo(output, _repeated_redactedFields_codec);
+      omittedFields_.WriteTo(output, _repeated_omittedFields_codec);
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -1136,6 +1159,7 @@ namespace Udb.Entity.V1 {
         output.WriteInt64(ExactTotal);
       }
       redactedFields_.WriteTo(ref output, _repeated_redactedFields_codec);
+      omittedFields_.WriteTo(ref output, _repeated_omittedFields_codec);
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -1159,6 +1183,7 @@ namespace Udb.Entity.V1 {
         size += 1 + pb::CodedOutputStream.ComputeInt64Size(ExactTotal);
       }
       size += redactedFields_.CalculateSize(_repeated_redactedFields_codec);
+      size += omittedFields_.CalculateSize(_repeated_omittedFields_codec);
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
       }
@@ -1184,6 +1209,7 @@ namespace Udb.Entity.V1 {
         ExactTotal = other.ExactTotal;
       }
       redactedFields_.Add(other.redactedFields_);
+      omittedFields_.Add(other.omittedFields_);
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
 
@@ -1231,6 +1257,10 @@ namespace Udb.Entity.V1 {
             redactedFields_.AddEntriesFrom(input, _repeated_redactedFields_codec);
             break;
           }
+          case 74: {
+            omittedFields_.AddEntriesFrom(input, _repeated_omittedFields_codec);
+            break;
+          }
         }
       }
     #endif
@@ -1276,6 +1306,10 @@ namespace Udb.Entity.V1 {
           }
           case 66: {
             redactedFields_.AddEntriesFrom(ref input, _repeated_redactedFields_codec);
+            break;
+          }
+          case 74: {
+            omittedFields_.AddEntriesFrom(ref input, _repeated_omittedFields_codec);
             break;
           }
         }
@@ -5833,6 +5867,7 @@ namespace Udb.Entity.V1 {
       conflictFields_ = other.conflictFields_.Clone();
       idempotencyKey_ = other.idempotencyKey_;
       batchId_ = other.batchId_;
+      rowEvents_ = other.rowEvents_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -5937,6 +5972,24 @@ namespace Udb.Entity.V1 {
       }
     }
 
+    /// <summary>Field number for the "row_events" field.</summary>
+    public const int RowEventsFieldNumber = 7;
+    private bool rowEvents_;
+    /// <summary>
+    /// Emit one `upsert` change event per written row, carrying the whole stored
+    /// row and keyed by its primary key, instead of ONE `bulk_upsert` event that
+    /// only summarises the batch. Set it when consumers of the entity's topic need
+    /// the rows. Costs one outbox row, and one SQL statement, per row.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool RowEvents {
+      get { return rowEvents_; }
+      set {
+        rowEvents_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -5958,6 +6011,7 @@ namespace Udb.Entity.V1 {
       if(!conflictFields_.Equals(other.conflictFields_)) return false;
       if (IdempotencyKey != other.IdempotencyKey) return false;
       if (BatchId != other.BatchId) return false;
+      if (RowEvents != other.RowEvents) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -5971,6 +6025,7 @@ namespace Udb.Entity.V1 {
       hash ^= conflictFields_.GetHashCode();
       if (IdempotencyKey.Length != 0) hash ^= IdempotencyKey.GetHashCode();
       if (BatchId.Length != 0) hash ^= BatchId.GetHashCode();
+      if (RowEvents != false) hash ^= RowEvents.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -6007,6 +6062,10 @@ namespace Udb.Entity.V1 {
         output.WriteRawTag(50);
         output.WriteString(BatchId);
       }
+      if (RowEvents != false) {
+        output.WriteRawTag(56);
+        output.WriteBool(RowEvents);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -6035,6 +6094,10 @@ namespace Udb.Entity.V1 {
         output.WriteRawTag(50);
         output.WriteString(BatchId);
       }
+      if (RowEvents != false) {
+        output.WriteRawTag(56);
+        output.WriteBool(RowEvents);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -6058,6 +6121,9 @@ namespace Udb.Entity.V1 {
       }
       if (BatchId.Length != 0) {
         size += 1 + pb::CodedOutputStream.ComputeStringSize(BatchId);
+      }
+      if (RowEvents != false) {
+        size += 1 + 1;
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -6087,6 +6153,9 @@ namespace Udb.Entity.V1 {
       }
       if (other.BatchId.Length != 0) {
         BatchId = other.BatchId;
+      }
+      if (other.RowEvents != false) {
+        RowEvents = other.RowEvents;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -6134,6 +6203,10 @@ namespace Udb.Entity.V1 {
             BatchId = input.ReadString();
             break;
           }
+          case 56: {
+            RowEvents = input.ReadBool();
+            break;
+          }
         }
       }
     #endif
@@ -6178,6 +6251,10 @@ namespace Udb.Entity.V1 {
           }
           case 50: {
             BatchId = input.ReadString();
+            break;
+          }
+          case 56: {
+            RowEvents = input.ReadBool();
             break;
           }
         }
@@ -6352,7 +6429,8 @@ namespace Udb.Entity.V1 {
     /// <summary>
     /// SQL statements the broker ran inside the batch's transaction (row
     /// writes plus revision, projection, outbox and idempotency bookkeeping).
-    /// Grows with ceil(rows * columns / 65535), not with rows.
+    /// Grows with ceil(rows * columns / 65535), not with rows, unless the request
+    /// set row_events (one outbox statement per row).
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -6368,7 +6446,8 @@ namespace Udb.Entity.V1 {
     private string eventId_ = "";
     /// <summary>
     /// Id of the batch's change event; empty when the table emits no change
-    /// events (no cdc_topic, or CDC delivery disabled).
+    /// events (no cdc_topic, or CDC delivery disabled) or the request set
+    /// row_events.
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]

@@ -52,7 +52,6 @@ pub(super) struct TokenFamilyRow {
     pub tenant_id: String,
     pub project_id: String,
     pub device_id: String,
-    pub revoked: bool,
 }
 
 fn token_family_model() -> NativeModel {
@@ -350,13 +349,25 @@ impl AuthnServiceImpl {
         tenant_id: &str,
         project_id: &str,
     ) -> Result<u64, Status> {
-        let Some(pool) = self.pg_pool.as_ref() else {
-            return Ok(0);
-        };
         if session_handle.trim().is_empty() {
             return Ok(0);
         }
         let session_hash = authn::hash_secret(session_handle, &self.hash_key());
+        self.revoke_families_for_session_hash(&session_hash, tenant_id, project_id)
+            .await
+    }
+
+    /// [`Self::revoke_families_for_session`] for a caller that has the stored session
+    /// hash and not the handle itself.
+    pub(super) async fn revoke_families_for_session_hash(
+        &self,
+        session_hash: &str,
+        tenant_id: &str,
+        project_id: &str,
+    ) -> Result<u64, Status> {
+        let Some(pool) = self.pg_pool.as_ref() else {
+            return Ok(0);
+        };
         if let Ok(runtime) = self.authn_runtime() {
             let context = self.authn_context(tenant_id, project_id);
             let mut assignments = std::collections::BTreeMap::new();
@@ -369,7 +380,7 @@ impl AuthnServiceImpl {
             let op = LogicalUpdate {
                 message_type: "udb.core.authn.entity.v1.TokenFamily".to_string(),
                 filter: scoped_token_family_filter(
-                    authn_eq("session_id", LogicalValue::String(session_hash.clone())),
+                    authn_eq("session_id", LogicalValue::String(session_hash.to_string())),
                     tenant_id,
                     project_id,
                 ),
@@ -421,7 +432,7 @@ impl AuthnServiceImpl {
                 })?;
         }
         let affected = sqlx::query(&sql)
-            .bind(&session_hash)
+            .bind(session_hash)
             .bind(tenant_id)
             .bind(project_id)
             .execute(&mut *tx)
@@ -607,7 +618,6 @@ impl AuthnServiceImpl {
                 tenant_id: row.try_get("tenant_id").unwrap_or_default(),
                 project_id: row.try_get("project_id").unwrap_or_default(),
                 device_id: row.try_get("device_id").unwrap_or_default(),
-                revoked: false,
             };
             return Ok(RotateOutcome::Rotated {
                 new_refresh_token: authn::token_family::format_refresh_token(family_id, &new_jti),
@@ -657,13 +667,17 @@ impl AuthnServiceImpl {
             tenant_id: row.try_get("tenant_id").unwrap_or_default(),
             project_id: row.try_get("project_id").unwrap_or_default(),
             device_id: row.try_get("device_id").unwrap_or_default(),
-            revoked: is_revoked,
         };
-        if is_previous || is_revoked {
-            // Reuse of a rotated-away token (or a token from an already-revoked
-            // family) — revoke the whole family. A revoked family that is hit
-            // again is idempotent (already revoked), but we still surface Reuse so
-            // the caller fails closed.
+        if is_revoked {
+            // The family already ended (sign-out, admin revoke, or a theft that was
+            // handled when it was detected). A stale tab retrying its old token is
+            // refused and nothing else: treating it as theft would end the
+            // person's sessions on every other device.
+            return Ok(RotateOutcome::Reuse);
+        }
+        if is_previous {
+            // A replaced token presented on a live family: two holders of one
+            // chain. End the family and the principal's sessions.
             self.revoke_family_on_reuse(&family).await?;
             return Ok(RotateOutcome::Reuse);
         }
@@ -741,24 +755,21 @@ impl AuthnServiceImpl {
             family.principal_id.clone()
         };
         if !principal.is_empty() {
-            let _ = self
+            if let Err(err) = self
                 .sessions
                 .revoke_all_for_principal(&principal, now_unix())
-                .await;
+                .await
+            {
+                tracing::error!(
+                    family_id = %family.family_id,
+                    error = %err,
+                    "refresh token reuse: the family is revoked but the principal's sessions were not"
+                );
+            }
         }
-        // First-detection gate: the family-revoke UPDATE above is idempotent, but the
-        // high-severity audit event and the token-theft metric must fire ONCE — on the
-        // first reuse detection, not on every subsequent replay against the now-dead
-        // family (which would spam security dashboards and inflate the theft counter).
-        // `family.revoked` is the family's revocation state as observed at inspect time:
-        // when it was ALREADY revoked, this presentation is a replay against a family
-        // we already alerted on, so we skip the metric + audit (the caller still fails
-        // closed via the returned Reuse outcome).
-        if family.revoked {
-            return Ok(());
-        }
-        // Phase L metric: count every refresh-family reuse detection so security
-        // dashboards can alert on token-theft spikes.
+        // Count every refresh-family reuse detection so security dashboards can alert
+        // on token-theft spikes. Only a live family reaches here, so a replay against
+        // the dead family does not count or alert again.
         self.metrics.record_refresh_reuse_detected();
         // High-severity audit + domain event (no raw token material in the body).
         self.emit_event(

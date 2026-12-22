@@ -2044,6 +2044,8 @@ class Fake:
                 if offset < 0 or offset > len(matched):
                     raise _invalid("invalid page_token offset")
             out = types_pb2.RecordSet()
+            if not request.fields:
+                out.omitted_fields.extend(sorted(name for name, left in entity.omit_implicit.items() if left))
             if request.include_total:
                 out.exact_total = len(matched)
             end = min(offset + limit, len(matched))

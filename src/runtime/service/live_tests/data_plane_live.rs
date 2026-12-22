@@ -2159,6 +2159,35 @@ async fn served_begin_tx_expected_cas_mismatch_aborts_with_nothing_applied_live(
         "a CAS-mismatched BeginTx must apply nothing"
     );
 
+    // A guarded delete honours `expected` the same way.
+    let guarded_delete = |expected: &str| {
+        vec![Mutation {
+            message_type: MSG.to_string(),
+            operation: "delete".to_string(),
+            filter: json_to_struct(&json!({"id": id, "tenant_id": tenant})),
+            expected: json_to_struct(&json!({"status": expected})),
+            require_affected: 1,
+            commit: true,
+            tx_id: Uuid::new_v4().to_string(),
+            ..Mutation::default()
+        }]
+    };
+    let (committed, error) = drive_begin_tx(&mut client, &tenant, guarded_delete("WRONG")).await;
+    assert!(
+        !committed && error.is_some(),
+        "a lost guard refuses the delete"
+    );
+    assert_eq!(
+        served_status_of(&reader, &tenant, MSG, &id)
+            .await
+            .as_deref(),
+        Some("A"),
+        "the row a guarded delete lost must stay"
+    );
+    let (committed, error) = drive_begin_tx(&mut client, &tenant, guarded_delete("A")).await;
+    assert!(committed, "a matching guard deletes: {error:?}");
+    assert_eq!(served_status_of(&reader, &tenant, MSG, &id).await, None);
+
     let _ = shutdown.send(());
     let _ = handle.await;
     teardown(&pool, &schema, &tenant).await;

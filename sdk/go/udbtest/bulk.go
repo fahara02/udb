@@ -116,7 +116,7 @@ func (f *Fake) BulkUpsert(ctx context.Context, req *entityv1.BulkUpsertRequest) 
 	var receiptScope mutationKey
 	var hash [32]byte
 	if key != "" {
-		inputs := map[string]any{"records": records, "conflict_fields": req.GetConflictFields(), "batch_id": batchID}
+		inputs := map[string]any{"records": records, "conflict_fields": req.GetConflictFields(), "batch_id": batchID, "row_events": req.GetRowEvents()}
 		raw, err := json.Marshal(inputs)
 		if err != nil {
 			return nil, refuse(codes.InvalidArgument, "", "idempotent bulk inputs must be JSON values")
@@ -218,7 +218,28 @@ func (f *Fake) BulkUpsert(ctx context.Context, req *entityv1.BulkUpsertRequest) 
 		LastKey:        tuples[len(tuples)-1],
 		StatementCount: 1,
 	}
-	if topic := protoschema.Table(e.descriptor).GetCdcTopic(); topic != "" && affected > 0 {
+	if topic := protoschema.Table(e.descriptor).GetCdcTopic(); topic != "" && affected > 0 && req.GetRowEvents() {
+		correlation := ""
+		if md, ok := metadata.FromIncomingContext(ctx); ok {
+			if values := md.Get("x-correlation-id"); len(values) > 0 {
+				correlation = strings.TrimSpace(values[0])
+			}
+		}
+		for _, object := range objects {
+			f.emitted++
+			id := fmt.Sprintf("0190f1b2-0000-4000-8000-%012x", f.emitted)
+			document := fmt.Sprint(object[e.primaryKey[0]])
+			rowCorrelation := correlation
+			if rowCorrelation == "" {
+				rowCorrelation = document
+			}
+			f.events = append(f.events, Event{Topic: topic, PartitionKey: document, Envelope: map[string]any{
+				"event_id": id, "event_type": topic, "topic": topic, "tenant_id": identity.TenantID, "project_id": identity.ProjectID,
+				"operation": "upsert", "message_type": e.messageType, "document_id": document, "correlation_id": rowCorrelation,
+				"envelope_version": float64(udbclient.EventEnvelopeVersion), "payload": copyRow(object),
+			}})
+		}
+	} else if topic != "" && affected > 0 {
 		f.emitted++
 		id := fmt.Sprintf("0190f1b2-0000-4000-8000-%012x", f.emitted)
 		correlation := id

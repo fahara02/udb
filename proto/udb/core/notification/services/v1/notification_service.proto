@@ -209,6 +209,7 @@ service NotificationService {
       scopes: "udb:notification:list-notifications"
       allowed_credential_types: CREDENTIAL_TYPE_BEARER_JWT
       allowed_credential_types: CREDENTIAL_TYPE_SESSION
+      allowed_credential_types: CREDENTIAL_TYPE_SERVICE_ACCOUNT
       decision_resource: "notification.ListNotifications"
       request_context_required: true
       tenant_required: true
@@ -478,6 +479,7 @@ service NotificationService {
       scopes: "udb:notification:get-template"
       allowed_credential_types: CREDENTIAL_TYPE_BEARER_JWT
       allowed_credential_types: CREDENTIAL_TYPE_SESSION
+      allowed_credential_types: CREDENTIAL_TYPE_SERVICE_ACCOUNT
       decision_resource: "notification.GetTemplate"
       request_context_required: true
       tenant_required: true
@@ -535,6 +537,7 @@ service NotificationService {
       scopes: "udb:notification:list-templates"
       allowed_credential_types: CREDENTIAL_TYPE_BEARER_JWT
       allowed_credential_types: CREDENTIAL_TYPE_SESSION
+      allowed_credential_types: CREDENTIAL_TYPE_SERVICE_ACCOUNT
       decision_resource: "notification.ListTemplates"
       request_context_required: true
       tenant_required: true

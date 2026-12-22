@@ -89,6 +89,12 @@ message RecordSet {
   // stored value: never write it back (the broker refuses that write with
   // reason `UDB_REDACTED_VALUE_WRITE`). Empty when nothing was redacted.
   repeated string redacted_fields = 8;
+  // Columns the broker left out because the request named no `fields`: a
+  // default read never returns a PII or encrypted column. They are absent from
+  // every record in `records_json`, which is not the same as being empty in the
+  // database. To read them, name them in `fields` (with the scope they need).
+  // Empty when the request named its fields or the entity has no such column.
+  repeated string omitted_fields = 9;
 }
 
 message SelectRequest {
@@ -351,6 +357,11 @@ message BulkUpsertRequest {
   // record. Empty = the broker assigns a UUID. At most 128 characters, no
   // whitespace or control characters.
   string batch_id = 6;
+  // Emit one `upsert` change event per written row, carrying the whole stored
+  // row and keyed by its primary key, instead of ONE `bulk_upsert` event that
+  // only summarises the batch. Set it when consumers of the entity's topic need
+  // the rows. Costs one outbox row, and one SQL statement, per row.
+  bool row_events = 7;
 }
 
 message BulkUpsertResponse {
@@ -372,10 +383,12 @@ message BulkUpsertResponse {
   string write_receipt_json = 7;
   // SQL statements the broker ran inside the batch's transaction (row
   // writes plus revision, projection, outbox and idempotency bookkeeping).
-  // Grows with ceil(rows * columns / 65535), not with rows.
+  // Grows with ceil(rows * columns / 65535), not with rows, unless the request
+  // set row_events (one outbox statement per row).
   uint32 statement_count = 8;
   // Id of the batch's change event; empty when the table emits no change
-  // events (no cdc_topic, or CDC delivery disabled).
+  // events (no cdc_topic, or CDC delivery disabled) or the request set
+  // row_events.
   string event_id = 9;
   // True when this response replays an earlier batch with the same
   // idempotency_key; nothing was written by this call.

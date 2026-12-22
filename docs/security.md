@@ -13,7 +13,7 @@
 │    UNIVERSAL DATA BROKER                                                   │
 │    gRPC data plane | native control plane | tenant/project scope guard     │
 │                                                                            │
-│    crate v0.6.25 | protocol v1.0.0                                          │
+│    crate v0.6.26 | protocol v1.0.0                                          │
 └────────────────────────────────────────────────────────────────────────────┘
 ```
 This page explains how UDB keeps data safe: who a request is, what it's allowed
@@ -267,7 +267,8 @@ service accounts alike. Narrow `resource` to a message type (or a package glob) 
 `action` to specific verbs as needed. Equivalent at runtime:
 `AuthzService.PutAuthzPolicy`/`CreatePolicyRule`. (`udb authz seed` and
 `udb policy-seed` were removed in 0.6.0.) Dev bypass:
-`UDB_ABAC_DEFAULT_ALLOW=true` — but only while `policy_rules` is empty (the first
+`UDB_ABAC_DEFAULT_ALLOW=true` — but only while `policy_rules` is empty
+(`per-tenant` applies that rule to each tenant on its own; with `true` the first
 row flips the gate back to deny-by-default, so apply all rows in one transaction,
 as `udb policy apply` does).
 

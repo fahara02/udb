@@ -39,7 +39,7 @@ contract UDB derives DB schema (DDL), runtime security enforcement, the
 descriptor-declared service/RPC surface, seven language SDKs
 (TypeScript, Python, Go, Java, C#, PHP, Rust), CLI
 scaffolds and docs. Three planes:
-Current product/SDK baseline is **0.6.25** with wire protocol **1.0.0**.
+Current product/SDK baseline is **0.6.26** with wire protocol **1.0.0**.
 Version strings must continue to derive from
 manifests/`env!("CARGO_PKG_VERSION")`, not hand-coded literals.
 
@@ -204,9 +204,9 @@ or a scoped service `x-api-key` (`x-udb-api-key` alias); the key is validated by
 the async credential layer against the durable key + live grant stores and
 projected by `security.rs::claims_from_verified_principal` (invalid/revoked ⇒
 `UNAUTHENTICATED`; key store unavailable ⇒ retry). The planner then requires the
-coarse scopes `udb:read` (Select), `udb:write` (writes, `validate_write_context`)
-and `udb:stream` (streams) in `planning/broker/helpers.rs` / `mod.rs`, before
-Casbin. `runtime/encryption.rs::decode_encryption_key` accepts 32-byte base64,
+coarse scopes `udb:read` (Select) and `udb:write` (writes, transactions,
+`validate_write_context`) in `planning/broker/helpers.rs` / `mod.rs`, before
+Casbin; CDC streams require `udb:cdc:read` (`ensure_stream_read_scope`). `runtime/encryption.rs::decode_encryption_key` accepts 32-byte base64,
 64-character hex/`0x` hex, or raw 32-byte keys, and decode errors name the key
 source (`UDB_ENCRYPTION_KEY`, versioned env, or Vault key). Reuse this path.
 

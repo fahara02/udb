@@ -1691,3 +1691,52 @@ async fn live_cdc_committed_prefix_survives_late_journal_transactions() {
     );
 }
 // END CDC_PREFIX_CI_REPRO
+
+/// An open stream is not cut by the CDC request timeout (30 s here): consumers used
+/// to reconnect once per timeout for ever. What ends it is its credential, checked
+/// every 5 s: suspending the account closes the stream within that interval.
+#[tokio::test]
+#[ignore = "requires live Postgres (UDB_INTEGRATION_PG_DSN); runs in the CI --ignored live step"]
+async fn live_cdc_stream_outlives_the_request_timeout_and_ends_on_revocation() {
+    let _guard = super::support::live_native_service_db_lock().lock().await;
+    let mut f = fixture().await;
+    let limit = f
+        .service
+        .runtime_snapshot()
+        .channels()
+        .deadline_secs(crate::runtime::channels::OperationChannel::Cdc, None);
+    let mut stream = f
+        .client
+        .publish_cdc(request(fresh_subscription("", &f.topic), &f.tokens[0]))
+        .await
+        .expect("open the stream")
+        .into_inner();
+    let quiet = tokio::time::timeout(Duration::from_secs(limit + 3), stream.message()).await;
+    assert!(
+        quiet.is_err(),
+        "the stream ended after {limit}s without a reason: {quiet:?}"
+    );
+
+    let users = crate::runtime::native_catalog::native_model(
+        "udb.core.authn.entity.v1.User",
+        &["user_id", "status"],
+    );
+    let changed = sqlx::query(&format!(
+        "UPDATE {} SET {} = 'SUSPENDED' WHERE {}::TEXT = $1",
+        users.relation,
+        users.q("status"),
+        users.q("user_id")
+    ))
+    .bind(&f.users[0])
+    .execute(&f.pool)
+    .await
+    .expect("suspend the account")
+    .rows_affected();
+    assert_eq!(changed, 1);
+    let ended = tokio::time::timeout(Duration::from_secs(9), stream.message())
+        .await
+        .expect("a revoked credential must end the open stream within its recheck interval")
+        .expect_err("the stream ends with the refusal, not cleanly");
+    assert_eq!(ended.code(), tonic::Code::Unauthenticated, "{ended:?}");
+    f.close().await;
+}

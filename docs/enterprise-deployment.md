@@ -46,7 +46,7 @@ the auth/session/encryption/authz/redis subset.
 | `UDB_RATE_LIMIT_PER_KEY=false` | Opt-in **per-key** limiting (default off). When on, each credential gets its own window bucket and a key's `api_keys.rate_limit_per_minute` column **raises** its budget above the tenant default (raise-only — never lowers below it). Off = one shared `(tenant, operation)` bucket. |
 | `UDB_RATE_LIMIT_FAILURE_MODE=closed` | Behaviour when the limiter's Redis is unreachable: `closed` (retryable error, default), `local` (per-process fallback), `open` (allow). |
 | `UDB_QDRANT_URL` | Qdrant endpoint (if using vector features). |
-| `UDB_ABAC_DEFAULT_ALLOW=true` | Coarse dev/bootstrap escape hatch — see §5. Omit (default deny) once you seed real policies. |
+| `UDB_ABAC_DEFAULT_ALLOW=true` | Coarse dev/bootstrap escape hatch — see §5. Omit (default deny) once you seed real policies. `per-tenant` ends it one tenant at a time. |
 
 Aliases: `UDB_PG_DSN` > `DATABASE_URL`; `UDB_REDIS_DSN` > `REDIS_URL`;
 `UDB_QDRANT_URL` > `QDRANT_URL`;
@@ -305,7 +305,10 @@ native `PERMISSION_DENIED` is a missing token scope, not a missing policy row.
 - **Live enforcement** reads a **shared, PG-warmed snapshot** of `policy_rules`
   (revision-fenced — the cache invalidates on any policy mutation and a warmer
   reloads it) and evaluates the **real RPC action** the broker submits —
-  `Select` / `Upsert` / `Delete` / `Update` / `BulkCas` (NOT a `data.*` alias) —
+  `Select` / `Upsert` / `Delete` / `Update` / `BulkCas` (NOT a `data.*` alias; a
+  `BulkUpsert`, `BatchUpsert` or `Insert` is evaluated as `Upsert`, a `BatchSelect`
+  or `SelectV2` as `Select`, and a `BeginTx` as each of its mutations, so a rule
+  named after those RPCs never matches; `udb policy apply` and the lint warn) —
   against the rules for the request's tenant. Three tokens must be exact or a
   policy silently never matches: the **action** (method name), the **object**
   (the `message_type` FQN or a glob/`*`), and the **`tenant_id`** (the caller's
@@ -345,8 +348,12 @@ native `PERMISSION_DENIED` is a missing token scope, not a missing policy row.
   tenant restore) are picked up within `UDB_AUTHZ_SNAPSHOT_FULL_RELOAD_SECS`.
   Set it to `0` to reload in full on every tick.
 
-For dev/bootstrap: `UDB_ABAC_DEFAULT_ALLOW=true` (only while `policy_rules` is
-empty). For production: seed real least-privilege `policy_rules` and leave
+For dev/bootstrap: `UDB_ABAC_DEFAULT_ALLOW=true` (only while no operator rule
+exists: the first rule of any tenant ends it for every tenant). To move a running
+deployment to policies one tenant at a time, set
+`UDB_ABAC_DEFAULT_ALLOW=per-tenant`: a tenant keeps default-allow until the first
+operator rule that governs it (its own, or one for tenant `*`), and other tenants
+are not affected. Both are refused under `UDB_ENV=production`. For production: seed real least-privilege `policy_rules` and leave
 default-deny on.
 
 ---

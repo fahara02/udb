@@ -40,7 +40,7 @@ class Row(_message.Message):
     def __init__(self, fields: _Optional[_Mapping[str, _struct_pb2.Value]] = ...) -> None: ...
 
 class RecordSet(_message.Message):
-    __slots__ = ("records_json", "rows", "next_page_token", "record_revisions", "has_more", "exact_total", "redacted_fields")
+    __slots__ = ("records_json", "rows", "next_page_token", "record_revisions", "has_more", "exact_total", "redacted_fields", "omitted_fields")
     RECORDS_JSON_FIELD_NUMBER: _ClassVar[int]
     ROWS_FIELD_NUMBER: _ClassVar[int]
     NEXT_PAGE_TOKEN_FIELD_NUMBER: _ClassVar[int]
@@ -48,6 +48,7 @@ class RecordSet(_message.Message):
     HAS_MORE_FIELD_NUMBER: _ClassVar[int]
     EXACT_TOTAL_FIELD_NUMBER: _ClassVar[int]
     REDACTED_FIELDS_FIELD_NUMBER: _ClassVar[int]
+    OMITTED_FIELDS_FIELD_NUMBER: _ClassVar[int]
     records_json: _containers.RepeatedScalarFieldContainer[bytes]
     rows: _containers.RepeatedCompositeFieldContainer[Row]
     next_page_token: str
@@ -55,7 +56,8 @@ class RecordSet(_message.Message):
     has_more: bool
     exact_total: int
     redacted_fields: _containers.RepeatedScalarFieldContainer[str]
-    def __init__(self, records_json: _Optional[_Iterable[bytes]] = ..., rows: _Optional[_Iterable[_Union[Row, _Mapping]]] = ..., next_page_token: _Optional[str] = ..., record_revisions: _Optional[_Iterable[str]] = ..., has_more: bool = ..., exact_total: _Optional[int] = ..., redacted_fields: _Optional[_Iterable[str]] = ...) -> None: ...
+    omitted_fields: _containers.RepeatedScalarFieldContainer[str]
+    def __init__(self, records_json: _Optional[_Iterable[bytes]] = ..., rows: _Optional[_Iterable[_Union[Row, _Mapping]]] = ..., next_page_token: _Optional[str] = ..., record_revisions: _Optional[_Iterable[str]] = ..., has_more: bool = ..., exact_total: _Optional[int] = ..., redacted_fields: _Optional[_Iterable[str]] = ..., omitted_fields: _Optional[_Iterable[str]] = ...) -> None: ...
 
 class SelectRequest(_message.Message):
     __slots__ = ("context", "message_type", "filter", "fields", "limit", "page_token", "sort", "cache", "include_revision", "include_total", "include_deleted")
@@ -237,20 +239,22 @@ class BulkCasResponse(_message.Message):
     def __init__(self, matched: _Optional[int] = ..., changed: _Optional[int] = ..., conflicted: _Optional[int] = ..., write_receipt_json: _Optional[str] = ..., results: _Optional[_Iterable[_Union[BulkCasItemResult, _Mapping]]] = ...) -> None: ...
 
 class BulkUpsertRequest(_message.Message):
-    __slots__ = ("context", "message_type", "records_json", "conflict_fields", "idempotency_key", "batch_id")
+    __slots__ = ("context", "message_type", "records_json", "conflict_fields", "idempotency_key", "batch_id", "row_events")
     CONTEXT_FIELD_NUMBER: _ClassVar[int]
     MESSAGE_TYPE_FIELD_NUMBER: _ClassVar[int]
     RECORDS_JSON_FIELD_NUMBER: _ClassVar[int]
     CONFLICT_FIELDS_FIELD_NUMBER: _ClassVar[int]
     IDEMPOTENCY_KEY_FIELD_NUMBER: _ClassVar[int]
     BATCH_ID_FIELD_NUMBER: _ClassVar[int]
+    ROW_EVENTS_FIELD_NUMBER: _ClassVar[int]
     context: _context_pb2.RequestContext
     message_type: str
     records_json: _containers.RepeatedScalarFieldContainer[bytes]
     conflict_fields: _containers.RepeatedScalarFieldContainer[str]
     idempotency_key: str
     batch_id: str
-    def __init__(self, context: _Optional[_Union[_context_pb2.RequestContext, _Mapping]] = ..., message_type: _Optional[str] = ..., records_json: _Optional[_Iterable[bytes]] = ..., conflict_fields: _Optional[_Iterable[str]] = ..., idempotency_key: _Optional[str] = ..., batch_id: _Optional[str] = ...) -> None: ...
+    row_events: bool
+    def __init__(self, context: _Optional[_Union[_context_pb2.RequestContext, _Mapping]] = ..., message_type: _Optional[str] = ..., records_json: _Optional[_Iterable[bytes]] = ..., conflict_fields: _Optional[_Iterable[str]] = ..., idempotency_key: _Optional[str] = ..., batch_id: _Optional[str] = ..., row_events: bool = ...) -> None: ...
 
 class BulkUpsertResponse(_message.Message):
     __slots__ = ("batch_id", "row_count", "affected_rows", "keys_sha256", "first_key", "last_key", "write_receipt_json", "statement_count", "event_id", "was_duplicate")

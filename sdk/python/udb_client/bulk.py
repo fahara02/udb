@@ -16,7 +16,7 @@ from typing import Any, Awaitable, Callable, Iterable, Iterator, Mapping, Sequen
 
 from udb.entity.v1 import types_pb2
 
-from .exceptions import UdbError
+from .exceptions import UdbError, UdbRowEventsUnsupported
 
 #: The most rows the broker takes in one batch.
 MAX_BULK_ROWS = 10000
@@ -68,6 +68,7 @@ def bulk_upsert_request(
     conflict_fields: Sequence[str] = (),
     idempotency_key: str = "",
     batch_id: str = "",
+    row_events: bool = False,
 ) -> types_pb2.BulkUpsertRequest:
     """The request for one batch of already-encoded rows."""
     if idempotency_key and not idempotency_key.strip():
@@ -78,7 +79,17 @@ def bulk_upsert_request(
         conflict_fields=list(conflict_fields),
         idempotency_key=idempotency_key,
         batch_id=batch_id,
+        row_events=row_events,
     )
+
+
+def check_row_events(request: types_pb2.BulkUpsertRequest, response: Any) -> Any:
+    """``response``, unless the broker is older than 0.6.26 and ignored ``row_events``:
+    the batch is committed then, but its consumers received one summary event without
+    the rows, which must not pass silently."""
+    if request.row_events and response.event_id:
+        raise UdbRowEventsUnsupported(response)
+    return response
 
 
 def _check_options(batch_rows: int, max_batch_bytes: int) -> None:

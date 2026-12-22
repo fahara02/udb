@@ -7,6 +7,7 @@ import {
   ConflictError,
   ErrorKind,
   ErrorCode,
+  FieldsOmittedError,
   InMemoryDataPlane,
   NotFoundError,
   Table,
@@ -170,4 +171,109 @@ test("consumer stops on an unsupported envelope version without acknowledging it
     },
   }, "consumer", "topic", async () => assert.fail("unknown envelope cannot be delivered")), /upgrade the SDK/);
   assert.equal(acked, false);
+});
+
+const USER = "udb.core.authn.entity.v1.User";
+
+test("an ephemeral consumer drives a live feed across a reconnect", async () => {
+  const controller = new AbortController();
+  const log: string[] = [];
+  const requests: any[] = [];
+  const bearers: string[] = [];
+  let settled = 0;
+  let tokens = 0;
+  const event = (event_id: string) => ({ event_id, payload_json: JSON.stringify({ envelope_version: 2, payload: {} }) });
+  const marker = (event_id: string) => ({ event_id, progress_only: true, payload_json: JSON.stringify({ kind: "progress", caught_up: true }) });
+  await consume({
+    unary: async () => { settled += 1; return {}; },
+    serverStream: (_service, _method, request, call) => {
+      requests.push(request);
+      bearers.push(String(call?.headers?.authorization));
+      const connection = requests.length;
+      const stream = Object.assign(new EventEmitter(), { cancel: () => stream.emit("error", { code: 1 }) });
+      queueMicrotask(() => {
+        if (connection === 2) return void stream.emit("error", { code: grpc.status.UNAVAILABLE });
+        stream.emit("metadata", new grpc.Metadata());
+        stream.emit("data", marker(`m${connection}`));
+        stream.emit("data", event(connection === 1 ? "a" : "b"));
+        if (connection === 1) stream.emit("error", { code: grpc.status.UNAUTHENTICATED });
+      });
+      return stream;
+    },
+  }, "", "topic", async (consumed) => {
+    log.push(`event ${consumed.id}`);
+    if (consumed.id === "b") controller.abort();
+  }, {
+    signal: controller.signal, ephemeral: true, backoffMs: 1,
+    onConnected: () => log.push("connected"),
+    onCaughtUp: () => log.push("caught up"),
+    onError: () => log.push("down"),
+    token: async () => `token-${(tokens += 1)}`,
+  });
+  assert.deepEqual(log, ["connected", "caught up", "event a", "down", "down", "connected", "caught up", "event b"]);
+  assert.deepEqual(bearers, ["Bearer token-1", "Bearer token-2", "Bearer token-3"]);
+  assert.deepEqual(requests.map((r) => [r.consumer_name, r.since_event_id]), [[undefined, ""], [undefined, "a"], [undefined, "a"]]);
+  assert.equal(settled, 0);
+});
+
+test("a typed read reports left-out columns and keeps the stored row", async () => {
+  const requests: any[] = [];
+  const plane = {
+    unary: async (_service: string, _method: string, request: any) => {
+      requests.push(request);
+      return { records_json: [Buffer.from('{"user_id":"u1","username":null}')], omitted_fields: ["email"] };
+    },
+  };
+  const page = await new Table<any>(plane, USER).select();
+  assert.deepEqual(page.omitted, ["email"]);
+  assert.equal(page.records[0].username, null);
+  await assert.rejects(new Table<any>(plane, USER, { strictOmittedFields: true }).select(), FieldsOmittedError);
+  await new Table<any>(plane, USER).select({}, { allFields: true });
+  assert.ok(requests.at(-1).fields.includes("email"));
+  await assert.rejects(new Table<any>(plane, USER).select({}, { allFields: true, fields: ["email"] }), /not both/);
+});
+
+test("selectAll takes options and refuses a repeated page token", async () => {
+  const requests: any[] = [];
+  const tokens = ["p1", "p2", "p1"];
+  const table = new Table<any>({
+    unary: async (_service, _method, request) => {
+      requests.push(request);
+      return { records_json: [Buffer.from('{"user_id":"u1"}')], has_more: true, next_page_token: tokens[requests.length - 1] };
+    },
+  }, USER);
+  let rows = 0;
+  await assert.rejects(table.selectAll({}, () => { rows += 1; }, { limit: 1, orderBy: ["-username"], fields: ["user_id"] }), /repeated a page token/);
+  assert.equal(rows, 3);
+  for (const request of requests) {
+    assert.equal(request.limit, 1);
+    assert.deepEqual(request.sort, [{ field: "username", descending: true }]);
+    assert.deepEqual(request.fields, ["user_id"]);
+  }
+});
+
+test("deleteIf carries its guard and refuses an empty one", () => {
+  const scope = new TxScope("c");
+  scope.deleteIf(USER, { user_id: "u1" }, { username: "ada" });
+  assert.deepEqual(scope.mutations[0].expected, { username: "ada" });
+  assert.equal(scope.mutations[0].require_affected, 1);
+  assert.throws(() => new TxScope("c").deleteIf(USER, { user_id: "u1" }, {}), /non-empty expected/);
+});
+
+test("a typed consumer never reads a batch summary as an empty row", async () => {
+  const run = (onBatch?: (batch: any) => void) => consume({
+    unary: async () => ({}),
+    serverStream: () => {
+      const stream = Object.assign(new EventEmitter(), { cancel: () => stream.emit("error", { code: 1 }) });
+      queueMicrotask(() => {
+        stream.emit("data", { event_id: "b1", payload_json: JSON.stringify({ envelope_version: 2, operation: "bulk_upsert", payload: { row_count: 3 } }) });
+        stream.emit("error", { code: grpc.status.NOT_FOUND, message: "done" });
+      });
+      return stream;
+    },
+  }, "consumer", "topic", () => assert.fail("a batch summary reached the row handler"), { messageType: USER, onBatch });
+  await assert.rejects(run(), /carries no rows/);
+  let rows = 0;
+  await assert.rejects(run((batch) => { rows = batch.payload.row_count; }), (err: any) => !/carries no rows/.test(String(err.message)));
+  assert.equal(rows, 3);
 });

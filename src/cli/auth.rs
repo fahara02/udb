@@ -131,6 +131,7 @@ async fn run_auth_command_async(command: AuthCommand) -> Result<serde_json::Valu
             username,
             email,
             password,
+            password_file,
             tenant,
             project,
             platform_admin,
@@ -140,8 +141,17 @@ async fn run_auth_command_async(command: AuthCommand) -> Result<serde_json::Valu
             // broker / no pre-existing credential needed). This is the root bootstrap
             // that breaks the otherwise-circular credential dependency on the
             // PEP-fronted listener.
+            let password = match (password.is_empty(), password_file.trim()) {
+                (_, "") => password,
+                (true, file) => read_login_password(Path::new(file))?,
+                (false, _) => {
+                    return Err("give --password-file or --password, not both".to_string());
+                }
+            };
             if password.trim().len() < 8 {
-                return Err("--password is required (>= 8 chars)".to_string());
+                return Err(
+                    "--password-file (or --password) is required, with >= 8 characters".to_string(),
+                );
             }
             let dsn = require_pg_dsn()?;
             // 06.4.1.1 wiring: when the operator opts into the SERVED single-use
@@ -215,6 +225,33 @@ async fn run_auth_command_async(command: AuthCommand) -> Result<serde_json::Valu
                     "user is ACTIVE; clients can now Authenticate with these credentials"
                 },
             }))
+        }
+        AuthCommand::SigningKeyList => {
+            require_pg_dsn()?;
+            udb::runtime::service::signing_key_admin(udb::runtime::service::SigningKeyAction::List)
+                .await
+        }
+        AuthCommand::SigningKeyRotate {
+            grace_seconds,
+            reason,
+        } => {
+            require("reason", &reason)?;
+            let grace_secs =
+                grace_seconds.ok_or("--grace-seconds must be a whole number of seconds above 0")?;
+            require_pg_dsn()?;
+            udb::runtime::service::signing_key_admin(
+                udb::runtime::service::SigningKeyAction::Rotate { grace_secs, reason },
+            )
+            .await
+        }
+        AuthCommand::SigningKeyRetire { key_id, reason } => {
+            require("key-id", &key_id)?;
+            require("reason", &reason)?;
+            require_pg_dsn()?;
+            udb::runtime::service::signing_key_admin(
+                udb::runtime::service::SigningKeyAction::Retire { key_id, reason },
+            )
+            .await
         }
         AuthCommand::MigrateGrants { dry_run } => {
             // fix_plan §2.3: offline against the database, mirroring bootstrap.

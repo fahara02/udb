@@ -57,17 +57,6 @@ pub(crate) fn table_required_scope_error(
     }
 }
 
-pub(crate) fn validate_stream_context(context: &RequestContext) -> Vec<String> {
-    let mut errors = Vec::new();
-    if context.tenant_id.trim().is_empty() {
-        errors.push("tenant_id is required".to_string());
-    }
-    if !has_scope(context, "udb:stream") {
-        errors.push("scope udb:stream is required".to_string());
-    }
-    errors
-}
-
 pub(crate) fn allowed_columns(table: &ManifestTable) -> BTreeSet<String> {
     table
         .columns

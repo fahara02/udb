@@ -78,6 +78,21 @@ type Config struct {
 	StrictServerVersion bool
 	OnVersionWarning    func(error)
 
+	// MaxRecvMsgSize is the largest message, in bytes, this client accepts from
+	// the broker. Zero means DefaultMaxRecvMsgSize (10 MiB, the broker's default).
+	// Raise it together with the broker's UDB_GRPC_MAX_MESSAGE_BYTES.
+	MaxRecvMsgSize int
+
+	// DialOptions are added to every connection after the SDK's own, so they win
+	// where both set the same thing.
+	DialOptions []grpc.DialOption
+
+	// StrictOmittedFields makes a typed read that names no Fields fail with
+	// ErrFieldsOmitted when the broker leaves protected columns out, instead of
+	// logging it once per entity. The left-out fields decode as empty, which is
+	// not what the database holds.
+	StrictOmittedFields bool
+
 	// UserID / ServiceIdentity / CorrelationID seed the caller Metadata.
 	UserID          string
 	ServiceIdentity string
@@ -187,6 +202,9 @@ func NewUdb(ctx context.Context, cfg Config) (*Udb, error) {
 	if cfg.AuthTarget == "" {
 		cfg.AuthTarget = cfg.Target
 	}
+	if cfg.MaxRecvMsgSize < 0 {
+		return nil, fmt.Errorf("udb: Config.MaxRecvMsgSize must not be negative")
+	}
 
 	meta := cfg.metadata()
 	opt := cfg.options()
@@ -199,6 +217,10 @@ func NewUdb(ctx context.Context, cfg Config) (*Udb, error) {
 
 	dial := func(target string) (*grpc.ClientConn, error) {
 		dialOpts := append([]grpc.DialOption{grpc.WithTransportCredentials(transport)}, gen.DialOptions()...)
+		if cfg.MaxRecvMsgSize > 0 {
+			dialOpts = append(dialOpts, grpc.WithDefaultCallOptions(grpc.MaxCallRecvMsgSize(cfg.MaxRecvMsgSize)))
+		}
+		dialOpts = append(dialOpts, cfg.DialOptions...)
 		return newGrpcClient(target, dialOpts...)
 	}
 

@@ -52,7 +52,7 @@ const CREDENTIAL_TYPE_SERVICE_ACCOUNT: i32 = 4;
 /// print(n)
 /// EOF
 /// ```
-const SERVICE_CALLABLE_PATH_FLOOR: usize = 130;
+const SERVICE_CALLABLE_PATH_FLOOR: usize = 172;
 
 /// How long to wait for the first response message once headers arrived. An
 /// open server/bidi stream that yields nothing has already passed every gate.

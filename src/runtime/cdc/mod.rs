@@ -1,7 +1,7 @@
 use arc_swap::ArcSwap;
 use chrono::{DateTime, Utc};
 #[cfg(feature = "kafka")]
-use rdkafka::producer::{FutureProducer, FutureRecord};
+use rdkafka::producer::FutureRecord;
 #[cfg(feature = "redis")]
 use redis::AsyncCommands;
 use serde::{Deserialize, Serialize};
@@ -1152,8 +1152,21 @@ pub fn tenant_scoped_topic(topic: &str) -> bool {
     topic.starts_with("udb.") && !topic.starts_with("udb.ops.")
 }
 
+/// Native events about the whole broker rather than one tenant: a signing key
+/// verifies every tenant's tokens. They may carry no tenant. The delivery rule is
+/// unchanged, so a tenant-less one reaches only a privileged unscoped stream,
+/// never a tenant's own subscription.
+pub fn platform_event_topic(topic: &str) -> bool {
+    topic
+        .trim()
+        .eq_ignore_ascii_case("udb.authn.signing.key.rotated.v1")
+}
+
 pub fn validate_topic_tenant_scope(topic: &str, envelope: &EventEnvelope) -> Result<(), String> {
-    if tenant_scoped_topic(topic) && envelope.tenant_id.trim().is_empty() {
+    if tenant_scoped_topic(topic)
+        && envelope.tenant_id.trim().is_empty()
+        && !platform_event_topic(topic)
+    {
         return Err(format!(
             "tenant-scoped topic '{}' is missing envelope tenant_id",
             topic
@@ -1780,7 +1793,7 @@ pub struct CdcEngine {
     #[cfg(feature = "redis")]
     redis: Option<redis::Client>,
     #[cfg(feature = "kafka")]
-    kafka_producer: Option<FutureProducer>,
+    kafka_producer: Option<crate::runtime::config::KafkaProducer>,
     broadcast_tx: broadcast::Sender<CdcEnvelope>,
     dsn: String,
     metrics: std::sync::Arc<dyn MetricsRecorder>,
@@ -2034,6 +2047,12 @@ mod tests {
         validate_topic_tenant_scope("udb.ops.readiness.failure.v1", &envelope)
             .expect("platform ops topics are not tenant-scoped CDC topics");
         assert!(!tenant_scoped_topic("udb.ops.readiness.failure.v1"));
+        // A signing key belongs to no tenant: its event is publishable without one,
+        // and stays tenant-scoped for delivery, so no tenant's stream receives it.
+        validate_topic_tenant_scope("udb.authn.signing.key.rotated.v1", &envelope)
+            .expect("a platform event may carry no tenant");
+        assert!(tenant_scoped_topic("udb.authn.signing.key.rotated.v1"));
+        assert!(validate_topic_tenant_scope("udb.authn.user.registered.v1", &envelope).is_err());
     }
 
     #[test]

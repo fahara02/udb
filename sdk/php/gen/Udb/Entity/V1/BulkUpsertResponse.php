@@ -60,14 +60,16 @@ class BulkUpsertResponse extends \Google\Protobuf\Internal\Message
     /**
      * SQL statements the broker ran inside the batch's transaction (row
      * writes plus revision, projection, outbox and idempotency bookkeeping).
-     * Grows with ceil(rows * columns / 65535), not with rows.
+     * Grows with ceil(rows * columns / 65535), not with rows, unless the request
+     * set row_events (one outbox statement per row).
      *
      * Generated from protobuf field <code>uint32 statement_count = 8 [json_name = "statementCount"];</code>
      */
     protected $statement_count = 0;
     /**
      * Id of the batch's change event; empty when the table emits no change
-     * events (no cdc_topic, or CDC delivery disabled).
+     * events (no cdc_topic, or CDC delivery disabled) or the request set
+     * row_events.
      *
      * Generated from protobuf field <code>string event_id = 9 [json_name = "eventId"];</code>
      */
@@ -105,10 +107,12 @@ class BulkUpsertResponse extends \Google\Protobuf\Internal\Message
      *     @type int $statement_count
      *           SQL statements the broker ran inside the batch's transaction (row
      *           writes plus revision, projection, outbox and idempotency bookkeeping).
-     *           Grows with ceil(rows * columns / 65535), not with rows.
+     *           Grows with ceil(rows * columns / 65535), not with rows, unless the request
+     *           set row_events (one outbox statement per row).
      *     @type string $event_id
      *           Id of the batch's change event; empty when the table emits no change
-     *           events (no cdc_topic, or CDC delivery disabled).
+     *           events (no cdc_topic, or CDC delivery disabled) or the request set
+     *           row_events.
      *     @type bool $was_duplicate
      *           True when this response replays an earlier batch with the same
      *           idempotency_key; nothing was written by this call.
@@ -306,7 +310,8 @@ class BulkUpsertResponse extends \Google\Protobuf\Internal\Message
     /**
      * SQL statements the broker ran inside the batch's transaction (row
      * writes plus revision, projection, outbox and idempotency bookkeeping).
-     * Grows with ceil(rows * columns / 65535), not with rows.
+     * Grows with ceil(rows * columns / 65535), not with rows, unless the request
+     * set row_events (one outbox statement per row).
      *
      * Generated from protobuf field <code>uint32 statement_count = 8 [json_name = "statementCount"];</code>
      * @return int
@@ -319,7 +324,8 @@ class BulkUpsertResponse extends \Google\Protobuf\Internal\Message
     /**
      * SQL statements the broker ran inside the batch's transaction (row
      * writes plus revision, projection, outbox and idempotency bookkeeping).
-     * Grows with ceil(rows * columns / 65535), not with rows.
+     * Grows with ceil(rows * columns / 65535), not with rows, unless the request
+     * set row_events (one outbox statement per row).
      *
      * Generated from protobuf field <code>uint32 statement_count = 8 [json_name = "statementCount"];</code>
      * @param int $var
@@ -335,7 +341,8 @@ class BulkUpsertResponse extends \Google\Protobuf\Internal\Message
 
     /**
      * Id of the batch's change event; empty when the table emits no change
-     * events (no cdc_topic, or CDC delivery disabled).
+     * events (no cdc_topic, or CDC delivery disabled) or the request set
+     * row_events.
      *
      * Generated from protobuf field <code>string event_id = 9 [json_name = "eventId"];</code>
      * @return string
@@ -347,7 +354,8 @@ class BulkUpsertResponse extends \Google\Protobuf\Internal\Message
 
     /**
      * Id of the batch's change event; empty when the table emits no change
-     * events (no cdc_topic, or CDC delivery disabled).
+     * events (no cdc_topic, or CDC delivery disabled) or the request set
+     * row_events.
      *
      * Generated from protobuf field <code>string event_id = 9 [json_name = "eventId"];</code>
      * @param string $var

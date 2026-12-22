@@ -32,6 +32,18 @@
 
 use std::path::Path;
 
+/// UDB's own SDK conformance tables. They are embedded so UDB can test itself; in
+/// a project they would demand MinIO and Qdrant (`udb requirements` fails).
+const SDK_CONFORMANCE_PROTO_DIR: &str = "udb/sdk/live/";
+
+/// The contract a project vendors: everything embedded except UDB's test tables.
+fn exported_protos() -> Vec<(String, &'static [u8])> {
+    udb::runtime::native_catalog::embedded_broker_protos()
+        .into_iter()
+        .filter(|(path, _)| !path.starts_with(SDK_CONFORMANCE_PROTO_DIR))
+        .collect()
+}
+
 /// States of the proto-export FSM. Canonical uppercase strings are stable for
 /// JSON/log output, matching the `FsmState` convention elsewhere in UDB.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -127,7 +139,7 @@ pub(crate) fn run(
     if fsm.go(ProtoExportState::SyncProtos).is_err() {
         return 1;
     }
-    let files = udb::runtime::native_catalog::embedded_broker_protos();
+    let files = exported_protos();
     if files.is_empty() {
         return fsm.fail("no embedded protos found (build mismatch)".to_string());
     }
@@ -142,6 +154,15 @@ pub(crate) fn run(
             }),
             Err(err) => return fsm.fail(format!("write {}: {err}", dest.display())),
         }
+    }
+    // Older versions exported them. Deleting them is only safe before the first
+    // start: afterwards their tables exist and the start refuses to drop them.
+    if root.join(SDK_CONFORMANCE_PROTO_DIR).exists() {
+        fsm.note(format!(
+            "`{proto_dir}/{SDK_CONFORMANCE_PROTO_DIR}` came from an older export and holds UDB's own \
+             test tables, which require MinIO and Qdrant. Delete it if no broker has started with \
+             it yet; otherwise keep it, because a start refuses to drop existing tables"
+        ));
     }
     let created = outcomes.iter().filter(|o| o.status == "created").count();
     let updated = outcomes.iter().filter(|o| o.status == "updated").count();
@@ -376,4 +397,36 @@ fn merge_buf_yaml(path: &Path, proto_dir: &str, confirmed: bool) -> Result<&'sta
     let out = serde_yaml::to_string(&doc).map_err(|e| e.to_string())?;
     std::fs::write(path, out).map_err(|e| e.to_string())?;
     Ok("merged")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn export_leaves_out_udbs_own_test_tables_and_keeps_every_import() {
+        let files = exported_protos();
+        let paths: std::collections::BTreeSet<&str> =
+            files.iter().map(|(path, _)| path.as_str()).collect();
+        assert!(paths.contains("udb/core/common/v1/db.proto"));
+        assert!(
+            !paths
+                .iter()
+                .any(|path| path.starts_with(SDK_CONFORMANCE_PROTO_DIR))
+        );
+        for (path, contents) in &files {
+            for line in std::str::from_utf8(contents)
+                .expect("proto is UTF-8")
+                .lines()
+            {
+                if let Some(import) = line
+                    .strip_prefix("import \"udb/")
+                    .and_then(|rest| rest.split('"').next())
+                {
+                    let import = format!("udb/{import}");
+                    assert!(paths.contains(import.as_str()), "{path} imports {import}");
+                }
+            }
+        }
+    }
 }

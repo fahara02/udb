@@ -15,7 +15,7 @@ from udb.entity.v1 import types_pb2
 from udb.services.v1 import data_broker_pb2_grpc
 
 from ._channel import merge_channel_options, ssl_credentials
-from .bulk import bulk_upsert_request, run_bulk_load, run_bulk_load_async
+from .bulk import bulk_upsert_request, check_row_events, run_bulk_load, run_bulk_load_async
 from .error_code import map_rpc_error
 from .exceptions import UdbConfigurationError
 from .generated_client import (
@@ -628,19 +628,22 @@ class UdbClient(_ClientBase):
         conflict_fields: Sequence[str] = (),
         idempotency_key: str = "",
         batch_id: str = "",
+        row_events: bool = False,
         metadata: Metadata | None = None,
         timeout: float | None = None,
     ) -> Any:
         """Upsert ``rows`` as ONE batch in ONE broker transaction: every row is
         written or none is. Each row is checked and scoped as :meth:`upsert` checks
         it, every row must carry the same columns, and no two rows may share a
-        conflict key. The broker emits one change event for the batch. An empty
+        conflict key. The broker emits one change event that summarises the batch; with
+        ``row_events`` it emits one ordinary ``upsert`` event per row instead, carrying
+        the row, for topics whose consumers need the rows. An empty
         ``batch_id`` is assigned by the broker; the response carries it and a
         SHA-256 over the rows' keys. Returns the ``BulkUpsertResponse``."""
         request = bulk_upsert_request(
-            message_type, [to_record_json(row) for row in rows], conflict_fields, idempotency_key, batch_id
+            message_type, [to_record_json(row) for row in rows], conflict_fields, idempotency_key, batch_id, row_events
         )
-        return self.call("BulkUpsert", request, metadata=metadata, timeout=timeout)
+        return check_row_events(request, self.call("BulkUpsert", request, metadata=metadata, timeout=timeout))
 
     def bulk_load(
         self,
@@ -652,6 +655,7 @@ class UdbClient(_ClientBase):
         conflict_fields: Sequence[str] = (),
         batch_id_prefix: str = "",
         idempotency_key_prefix: str = "",
+        row_events: bool = False,
         on_batch: Callable[[int, Any], Any] | None = None,
         metadata: Metadata | None = None,
         timeout: float | None = None,
@@ -667,8 +671,8 @@ class UdbClient(_ClientBase):
         :class:`~udb_client.bulk.BulkLoadError`, which says how many batches
         committed before it. Returns a :class:`~udb_client.bulk.BulkLoadResult`."""
         def send(records: list[bytes], batch_id: str, key: str) -> Any:
-            request = bulk_upsert_request(message_type, records, conflict_fields, key, batch_id)
-            return self.call("BulkUpsert", request, metadata=metadata, timeout=timeout)
+            request = bulk_upsert_request(message_type, records, conflict_fields, key, batch_id, row_events)
+            return check_row_events(request, self.call("BulkUpsert", request, metadata=metadata, timeout=timeout))
 
         return run_bulk_load(
             send, rows, to_record_json,
@@ -1463,14 +1467,15 @@ class UdbAsyncClient(_ClientBase):
         conflict_fields: Sequence[str] = (),
         idempotency_key: str = "",
         batch_id: str = "",
+        row_events: bool = False,
         metadata: Metadata | None = None,
         timeout: float | None = None,
     ) -> Any:
         """See :meth:`UdbClient.bulk_upsert`."""
         request = bulk_upsert_request(
-            message_type, [to_record_json(row) for row in rows], conflict_fields, idempotency_key, batch_id
+            message_type, [to_record_json(row) for row in rows], conflict_fields, idempotency_key, batch_id, row_events
         )
-        return await self.call("BulkUpsert", request, metadata=metadata, timeout=timeout)
+        return check_row_events(request, await self.call("BulkUpsert", request, metadata=metadata, timeout=timeout))
 
     async def bulk_load(
         self,
@@ -1482,14 +1487,15 @@ class UdbAsyncClient(_ClientBase):
         conflict_fields: Sequence[str] = (),
         batch_id_prefix: str = "",
         idempotency_key_prefix: str = "",
+        row_events: bool = False,
         on_batch: Callable[[int, Any], Any] | None = None,
         metadata: Metadata | None = None,
         timeout: float | None = None,
     ) -> Any:
         """See :meth:`UdbClient.bulk_load`. ``on_batch`` may be a coroutine function."""
         async def send(records: list[bytes], batch_id: str, key: str) -> Any:
-            request = bulk_upsert_request(message_type, records, conflict_fields, key, batch_id)
-            return await self.call("BulkUpsert", request, metadata=metadata, timeout=timeout)
+            request = bulk_upsert_request(message_type, records, conflict_fields, key, batch_id, row_events)
+            return check_row_events(request, await self.call("BulkUpsert", request, metadata=metadata, timeout=timeout))
 
         return await run_bulk_load_async(
             send, rows, to_record_json,

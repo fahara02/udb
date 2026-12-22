@@ -165,6 +165,23 @@ class TxScope:
             )
         )
 
+    def delete_if(self, entity: Any, key: Mapping[str, Any], expected: Mapping[str, Any]) -> None:
+        """Remove the row with ``key`` if it still holds ``expected``; otherwise the whole
+        transaction fails with ``UdbConflict`` and nothing is written."""
+        try:
+            if not expected:
+                raise ValueError("udb: guarded write requires a non-empty expected precondition")
+            mutation = types_pb2.Mutation(
+                operation="delete",
+                message_type=_entity_name(entity),
+                filter=to_struct(key),
+                expected=to_struct(expected),
+                require_affected=1,
+            )
+        except (ValueError, TypeError) as error:
+            raise self._fail(error) from error
+        self._add(mutation)
+
     def _update(
         self,
         name: str,

@@ -299,8 +299,115 @@ pub fn kafka_client_config(brokers: &str) -> Result<rdkafka::ClientConfig, Strin
     Ok(config)
 }
 
+/// The client context every long-lived UDB Kafka client uses. librdkafka reports
+/// an unreachable broker on every reconnect attempt, several times a minute for
+/// as long as it is down. The first line is logged at once; repeats of the same
+/// kind are logged once a minute with the number left out. Reconnecting itself
+/// is unchanged, so delivery resumes as soon as the broker is back.
+#[cfg(feature = "kafka")]
+#[derive(Clone, Copy, Debug, Default)]
+pub struct QuietKafkaContext;
+
+/// Repeats of one kind of client log line are reported once per this window.
+#[cfg(any(feature = "kafka", test))]
+const KAFKA_LOG_WINDOW: std::time::Duration = std::time::Duration::from_secs(60);
+
+/// Decides whether a line of `kind` seen at `now` is logged. `Some(n)`: log it,
+/// `n` lines of that kind were left out since the last one. `None`: leave it out.
+#[cfg(any(feature = "kafka", test))]
+#[derive(Default)]
+struct LogThrottle {
+    seen: std::collections::HashMap<String, (std::time::Instant, u64)>,
+}
+
+#[cfg(any(feature = "kafka", test))]
+impl LogThrottle {
+    fn admit(&mut self, kind: &str, now: std::time::Instant) -> Option<u64> {
+        match self.seen.get_mut(kind) {
+            Some((last, skipped)) if now.duration_since(*last) < KAFKA_LOG_WINDOW => {
+                *skipped += 1;
+                None
+            }
+            Some((last, skipped)) => {
+                *last = now;
+                Some(std::mem::take(skipped))
+            }
+            None => {
+                self.seen.insert(kind.to_string(), (now, 0));
+                Some(0)
+            }
+        }
+    }
+}
+
+#[cfg(feature = "kafka")]
+fn admit_kafka_log(kind: &str) -> Option<u64> {
+    static THROTTLE: std::sync::OnceLock<std::sync::Mutex<LogThrottle>> =
+        std::sync::OnceLock::new();
+    THROTTLE
+        .get_or_init(Default::default)
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+        .admit(kind, std::time::Instant::now())
+}
+
+#[cfg(feature = "kafka")]
+impl rdkafka::ClientContext for QuietKafkaContext {
+    fn log(&self, level: rdkafka::config::RDKafkaLogLevel, fac: &str, log_message: &str) {
+        use rdkafka::config::RDKafkaLogLevel as Level;
+        match level {
+            Level::Emerg | Level::Alert | Level::Critical | Level::Error | Level::Warning => {
+                if let Some(repeats_left_out) = admit_kafka_log(fac) {
+                    tracing::warn!(
+                        facility = fac,
+                        repeats_left_out,
+                        "kafka client: {log_message}"
+                    );
+                }
+            }
+            Level::Notice | Level::Info => {
+                tracing::info!(facility = fac, "kafka client: {log_message}");
+            }
+            Level::Debug => tracing::debug!(facility = fac, "kafka client: {log_message}"),
+        }
+    }
+
+    fn error(&self, error: rdkafka::error::KafkaError, reason: &str) {
+        let kind = error
+            .rdkafka_error_code()
+            .map_or_else(|| "client".to_string(), |code| format!("{code:?}"));
+        if let Some(repeats_left_out) = admit_kafka_log(&kind) {
+            tracing::error!(error = %error, repeats_left_out, "kafka client error: {reason}");
+        }
+    }
+}
+
+#[cfg(feature = "kafka")]
+impl rdkafka::consumer::ConsumerContext for QuietKafkaContext {}
+
+/// The producer type UDB publishes with.
+#[cfg(feature = "kafka")]
+pub type KafkaProducer = rdkafka::producer::FutureProducer<QuietKafkaContext>;
+
+/// The consumer type of UDB's long-lived consumers.
+#[cfg(feature = "kafka")]
+pub type KafkaConsumer = rdkafka::consumer::StreamConsumer<QuietKafkaContext>;
+
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn a_repeating_client_log_line_is_reported_once_a_minute() {
+        let start = std::time::Instant::now();
+        let at = |secs| start + std::time::Duration::from_secs(secs);
+        let mut throttle = super::LogThrottle::default();
+        assert_eq!(throttle.admit("FAIL", at(0)), Some(0), "first line at once");
+        assert_eq!(throttle.admit("FAIL", at(6)), None);
+        assert_eq!(throttle.admit("ERROR", at(6)), Some(0), "another kind");
+        assert_eq!(throttle.admit("FAIL", at(59)), None);
+        assert_eq!(throttle.admit("FAIL", at(61)), Some(2));
+        assert_eq!(throttle.admit("FAIL", at(62)), None);
+    }
+
     use super::*;
 
     fn ssl() -> KafkaTlsConfig {

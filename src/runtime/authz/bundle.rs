@@ -192,7 +192,11 @@ fn snapshot_to_json(
         "project_id": project_id,
         "policy_version": snapshot.version,
         "relationship_version": snapshot.relationship_version,
-        "default_allow": snapshot.default_allow,
+        "default_allow": if snapshot.default_allow_per_tenant {
+            snapshot.default_allow_applies(tenant_id)
+        } else {
+            snapshot.default_allow
+        },
         "issued_at_unix": issued_at_unix,
         "ttl_seconds": ttl_seconds,
         "policies": policies,
@@ -269,6 +273,7 @@ mod tests {
             tuples: Vec::new(),
             role_token_scopes: Vec::new(),
             default_allow: false,
+            default_allow_per_tenant: false,
         }
     }
 

@@ -132,6 +132,9 @@ pub struct AuthnConfig {
     /// `UDB_OTP_TTL_SECONDS` — OTP lifetime (default 600; long enough for
     /// email/SMS delivery jitter, short enough to limit replay value).
     pub otp_ttl_secs: u64,
+    /// The name an authenticator app shows for an enrolled account
+    /// (`UDB_TOTP_ISSUER`). Display only: codes verify the same whatever it is.
+    pub totp_issuer: String,
     /// `UDB_OTP_COOLDOWN_SECONDS` — resend cooldown hint (default 60).
     pub otp_cooldown_secs: u64,
 }
@@ -152,6 +155,7 @@ impl std::fmt::Debug for AuthnConfig {
             .field("password_hash_secret", &"[redacted]")
             .field("otp_hash_secret", &"[redacted]")
             .field("otp_ttl_secs", &self.otp_ttl_secs)
+            .field("totp_issuer", &self.totp_issuer)
             .field("otp_cooldown_secs", &self.otp_cooldown_secs)
             .finish()
     }
@@ -175,6 +179,7 @@ impl Default for AuthnConfig {
             // OTP defaults: 10m validity and 60s resend cooldown balance
             // delivery latency against brute-force/replay exposure.
             otp_ttl_secs: 600,
+            totp_issuer: "UDB".to_string(),
             otp_cooldown_secs: 60,
         }
     }
@@ -207,6 +212,11 @@ impl AuthnConfig {
             password_hash_secret: std::env::var("UDB_PASSWORD_HASH_SECRET").unwrap_or_default(),
             otp_hash_secret: std::env::var("UDB_OTP_HASH_SECRET").unwrap_or_default(),
             otp_ttl_secs: u64_env("UDB_OTP_TTL_SECONDS", d.otp_ttl_secs),
+            totp_issuer: std::env::var("UDB_TOTP_ISSUER")
+                .ok()
+                .map(|value| value.trim().to_string())
+                .filter(|value| !value.is_empty())
+                .unwrap_or(d.totp_issuer),
             otp_cooldown_secs: u64_env("UDB_OTP_COOLDOWN_SECONDS", d.otp_cooldown_secs),
         }
     }

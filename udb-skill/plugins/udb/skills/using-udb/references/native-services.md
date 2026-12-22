@@ -192,15 +192,15 @@ Each table lists the scope that admits an RPC; `udb:admin` (and, for authn, auth
 | `GetNativeAccess` | read_only | `udb:authz:get-native-access` | bearer JWT, session, service account | required |
 | `GetPolicyBundle` | read_only | `udb:authz:get-policy-bundle` | bearer JWT, session | required |
 | `GetPolicyRule` | read_only | `udb:authz:get-policy-rule` | bearer JWT, session | required |
-| `GetRole` | read_only | `udb:authz:get-role` | bearer JWT, session | required |
+| `GetRole` | read_only | `udb:authz:get-role` | bearer JWT, session, service account | required |
 | `InvalidatePolicyBundles` | destructive | `udb:authz:admin` | bearer JWT, session | required |
 | `LintAuthzPolicies` | read_only | `udb:authz:lint-authz-policies` | bearer JWT, session | required |
 | `ListAccessDecisionAudits` | read_only | `udb:authz:list-access-decision-audits` | bearer JWT, session | required |
 | `ListPolicyRules` | read_only | `udb:authz:list-policy-rules` | bearer JWT, session | required |
 | `ListPolicyVersions` | read_only | `udb:authz:policy:read` | bearer JWT, session | required |
-| `ListRoles` | read_only | `udb:authz:list-roles` | bearer JWT, session | required |
+| `ListRoles` | read_only | `udb:authz:list-roles` | bearer JWT, session, service account | required |
 | `ListUserPermissions` | read_only | `udb:authz:list-user-permissions` | bearer JWT, session, service account | required |
-| `ListUserRoles` | read_only | `udb:authz:list-user-roles` | bearer JWT, session | required |
+| `ListUserRoles` | read_only | `udb:authz:list-user-roles` | bearer JWT, session, service account | required |
 | `MigrateLegacyPolicies` | destructive | `udb:authz:admin` | bearer JWT, session | required |
 | `PromoteCanary` | destructive | `udb:authz:admin` | bearer JWT, session | required |
 | `PutAuthzPolicy` | mutation | `udb:authz:put-authz-policy` | bearer JWT, session | required |
@@ -372,10 +372,10 @@ Each table lists the scope that admits an RPC; `udb:admin` (and, for authn, auth
 | `GetDeliveryStats` | read_only | `udb:notification:get-delivery-stats` | bearer JWT, session | required |
 | `GetNotification` | read_only | `udb:notification:get-notification` | bearer JWT, session, service account | required |
 | `GetPreference` | read_only | `udb:notification:get-preference` | bearer JWT, session, service account | required |
-| `GetTemplate` | read_only | `udb:notification:get-template` | bearer JWT, session | required |
-| `ListNotifications` | read_only | `udb:notification:list-notifications` | bearer JWT, session | required |
+| `GetTemplate` | read_only | `udb:notification:get-template` | bearer JWT, session, service account | required |
+| `ListNotifications` | read_only | `udb:notification:list-notifications` | bearer JWT, session, service account | required |
 | `ListPreferences` | read_only | `udb:notification:list-preferences` | bearer JWT, session | required |
-| `ListTemplates` | read_only | `udb:notification:list-templates` | bearer JWT, session | required |
+| `ListTemplates` | read_only | `udb:notification:list-templates` | bearer JWT, session, service account | required |
 | `ReportDelivery` | mutation | `udb:notification:report-delivery` | bearer JWT, session, service account (internal only) | required |
 | `RetryNotification` | mutation | `udb:notification:retry-notification` | bearer JWT, session, service account | required |
 | `SendNotification` | mutation | `udb:notification:send-notification` | bearer JWT, session, service account | required |

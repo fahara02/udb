@@ -832,11 +832,17 @@ func (s *cancelOnCloseStream) CloseSend() error {
 // to gain retry/metadata/error-mapping transparently. Pass them to
 // grpc.NewClient(target, append(yourSecurityOpts, gc.DialOptions()...)...).
 
+// DefaultMaxRecvMsgSize is the largest message a client accepts unless told
+// otherwise: the broker's own default limit (UDB_GRPC_MAX_MESSAGE_BYTES).
+const DefaultMaxRecvMsgSize = 10 * 1024 * 1024
+
 // DialOptions returns the unary + stream interceptors that apply this client's
 // metadata, deadline, retry for read-only unary calls, and error mapping to
 // calls on the dialed connection (including typed udbclient.Client wrappers).
 func (g *GeneratedClient) DialOptions() []grpc.DialOption {
 	return []grpc.DialOption{
+		// grpc-go accepts 4 MiB by default, less than the broker sends.
+		grpc.WithDefaultCallOptions(grpc.MaxCallRecvMsgSize(DefaultMaxRecvMsgSize)),
 		grpc.WithChainUnaryInterceptor(g.unaryInterceptor()),
 		grpc.WithChainStreamInterceptor(g.streamInterceptor()),
 		grpc.WithKeepaliveParams(keepalive.ClientParameters{
@@ -922,7 +928,8 @@ func (g *GeneratedClient) streamInterceptor() grpc.StreamClientInterceptor {
 		// (PublishCDC, LiveQuery, signalling) is a long-lived subscription that
 		// the timeout would kill after a few seconds, so it gets no implicit
 		// deadline; the caller's own context deadline still applies.
-		// Client-streaming uploads (BeginTx, PutObject) keep the call timeout.
+		// BeginTx is bidirectional too, so a transaction is bounded only by the
+		// caller's context. Client-streaming uploads (PutObject) keep the timeout.
 		callCtx, cancel, err := g.streamContext(ctx, method, desc != nil && desc.ServerStreams)
 		if err != nil {
 			return nil, mapError(method, err, nil)

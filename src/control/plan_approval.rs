@@ -273,6 +273,40 @@ pub fn plan_matches_current_diff(
     PlanMatchResult::Matches
 }
 
+/// The table of the first operation the approved plan and the current change set
+/// disagree on: one the plan lacks, else one the plan has and the current set
+/// does not. `None` when both hold the same operations.
+pub fn first_differing_operation(
+    approved: &ExportedPlan,
+    current_changes: &[ChangeOperation],
+) -> Option<String> {
+    let current = build_exported_plan(&CatalogManifest::default(), current_changes);
+    let all = |plan: &ExportedPlan| {
+        plan.operations
+            .iter()
+            .chain(&plan.blocked)
+            .cloned()
+            .collect::<Vec<_>>()
+    };
+    let (approved, current) = (all(approved), all(&current));
+    let missing = |from: &[PlanOperation], within: &[PlanOperation]| {
+        from.iter()
+            .find(|op| {
+                !within
+                    .iter()
+                    .any(|other| other.fingerprint == op.fingerprint)
+            })
+            .map(|op| (op.schema.clone(), op.table.clone(), op.kind.clone()))
+    };
+    missing(&current, &approved)
+        .map(|(schema, table, kind)| format!("{schema}.{table} ({kind}, not in the approved plan)"))
+        .or_else(|| {
+            missing(&approved, &current).map(|(schema, table, kind)| {
+                format!("{schema}.{table} ({kind}, approved but no longer needed)")
+            })
+        })
+}
+
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
 /// Deterministic fingerprint for a single operation.

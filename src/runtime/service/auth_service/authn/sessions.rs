@@ -1027,6 +1027,41 @@ impl AuthnServiceImpl {
         }
     }
 
+    /// The stored hash of the session a request names: by its secret id, or by the
+    /// public handle (`sesspub_…`) that ListSessions and LoginResponse report. A
+    /// handle is looked up among one principal's active sessions: the caller's own, or
+    /// `requested_principal` for an admin or a service. Returns whether it was a handle.
+    async fn session_target_hash(
+        &self,
+        session_id: &str,
+        authority: &SessionRevokeAuthority,
+        requested_principal: &str,
+    ) -> Result<(String, bool), Status> {
+        let session_id = session_id.trim();
+        if !session_id.starts_with("sesspub_") {
+            return Ok((authn::hash_secret(session_id, &self.hash_key()), false));
+        }
+        let mut principal_id = authority.principal_target(requested_principal)?;
+        if principal_id.is_empty() {
+            principal_id = crate::runtime::service::method_security::current_claim_context()
+                .subject
+                .trim()
+                .to_string();
+        }
+        let sessions = self
+            .sessions
+            .list_for_principal(&principal_id, true, now_unix())
+            .await
+            .map_err(|err| session_internal_status("session_by_public_handle", err))?;
+        // An unknown handle ends nothing, like an unknown session id.
+        let hash = sessions
+            .into_iter()
+            .map(|session| session.session_id_hash)
+            .find(|hash| public_session_handle_from_hash(hash) == session_id)
+            .unwrap_or_else(|| authn::hash_secret(session_id, &self.hash_key()));
+        Ok((hash, true))
+    }
+
     pub(super) async fn revoke_session_impl(
         &self,
         request: Request<authn_pb::RevokeSessionRequest>,
@@ -1055,7 +1090,9 @@ impl AuthnServiceImpl {
                 revoked_count: n as i32,
             }));
         }
-        let hash = authn::hash_secret(&req.session_id, &self.hash_key());
+        let (hash, by_handle) = self
+            .session_target_hash(&req.session_id, &authority, &req.principal_id)
+            .await?;
         let public_session_id = public_session_handle_from_hash(&hash);
         if let SessionRevokeAuthority::OwnOnly(_) = authority {
             let record = self
@@ -1073,7 +1110,7 @@ impl AuthnServiceImpl {
         // A family rotation authenticates its own credential, so invalidating
         // the session alone cannot stop it minting another access token. Replay
         // this idempotent revoke even after a partially completed earlier call.
-        self.revoke_families_for_session(&req.session_id, &tenant_id, &project_id)
+        self.revoke_families_for_session_hash(&hash, &tenant_id, &project_id)
             .await?;
         if ok {
             // I2.3 — push the revoked session handle (which is the JWT `jti` for any
@@ -1090,15 +1127,19 @@ impl AuthnServiceImpl {
             } else {
                 req.revoke_reason.trim()
             };
-            self.revoke_token_jti(
-                &req.session_id,
-                "session",
-                &claim_tenant,
-                0,
-                &req.principal_id,
-                reason,
-            )
-            .await?;
+            // A public handle does not reveal the `jti`; the ended session and its
+            // refresh family already refuse every bearer issued under it.
+            if !by_handle {
+                self.revoke_token_jti(
+                    &req.session_id,
+                    "session",
+                    &claim_tenant,
+                    0,
+                    &req.principal_id,
+                    reason,
+                )
+                .await?;
+            }
             self.emit_event(AuthEvent::new(
                 topics::SESSION_REVOKED,
                 public_session_id.clone(),
@@ -1308,7 +1349,14 @@ impl AuthnServiceImpl {
                     count as i32
                 })?
         } else {
-            let hash = authn::hash_secret(&req.session_id, &self.hash_key());
+            let requested_principal = req
+                .context
+                .as_ref()
+                .map(|ctx| ctx.principal_id.clone())
+                .unwrap_or_default();
+            let (hash, by_handle) = self
+                .session_target_hash(&req.session_id, &authority, &requested_principal)
+                .await?;
             if let SessionRevokeAuthority::OwnOnly(_) = authority {
                 let record = self
                     .sessions
@@ -1329,14 +1377,36 @@ impl AuthnServiceImpl {
                 // session lookup. Tenant comes from the validated claim.
                 let claim_tenant =
                     crate::runtime::service::method_security::current_claim_context().tenant_id;
-                self.revoke_token_jti(&req.session_id, "session", &claim_tenant, 0, "", "logout")
+                if by_handle {
+                    let public_session_id = public_session_handle_from_hash(&hash);
+                    self.emit_event(AuthEvent::new(
+                        topics::SESSION_REVOKED,
+                        public_session_id.clone(),
+                        claim_tenant,
+                        serde_json::json!({
+                            "session_public_id": public_session_id,
+                            "revoke_reason": "logout",
+                            "revoked_by": "",
+                        }),
+                    ))
+                    .await;
+                } else {
+                    self.revoke_token_jti(
+                        &req.session_id,
+                        "session",
+                        &claim_tenant,
+                        0,
+                        "",
+                        "logout",
+                    )
                     .await?;
+                }
             }
             // Always replay the idempotent family revoke, even when the session
             // was already revoked by a prior partial Logout attempt. Otherwise a
             // retry after session-revoke/family-revoke failure would report success
             // while its refresh family remained live.
-            self.revoke_families_for_session(&req.session_id, &tenant_id, &project_id)
+            self.revoke_families_for_session_hash(&hash, &tenant_id, &project_id)
                 .await?;
             i32::from(revoked)
         };

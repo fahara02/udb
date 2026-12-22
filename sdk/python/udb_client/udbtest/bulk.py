@@ -3,7 +3,8 @@
 Mirrors the broker: every row is checked and scoped as ``Upsert`` checks it, every row
 carries the same columns as the first, no two rows share a conflict key, and the batch
 is written whole or not at all. An entity that declares a ``cdc_topic`` gets ONE change
-event for the batch, not one per row, and only when a row was written.
+event for the batch, or with ``row_events`` one ``upsert`` event per row, and only when
+a row was written.
 """
 
 from __future__ import annotations
@@ -172,7 +173,7 @@ def bulk_upsert(fake: "Fake", call: "_Call", request: types_pb2.BulkUpsertReques
         writes, inputs, keys = _prepared_rows(entity, identity, request, columns)
         scope = (identity.tenant_id, identity.project_id, request.message_type, "bulk_upsert", key)
         digest = hashlib.sha256(
-            _json_text({"rows": inputs, "conflict_fields": list(request.conflict_fields), "batch_id": request.batch_id}).encode("utf-8")
+            _json_text({"rows": inputs, "conflict_fields": list(request.conflict_fields), "batch_id": request.batch_id, "row_events": request.row_events}).encode("utf-8")
         ).hexdigest()
         if key:
             receipt = fake._receipts.get(scope)
@@ -236,7 +237,25 @@ def _write_batch(
     )
     table = table_options(entity.message_class.DESCRIPTOR)
     topic = (table.cdc_topic if table is not None else "").strip()
-    if topic and affected > 0:
+    if topic and affected > 0 and request.row_events:
+        for record in writes:
+            fake._emitted += 1
+            row_event_id = f"0190f1b2-0000-4000-8000-{fake._emitted:012x}"
+            document = str(record.get(entity.primary_key[0], ""))
+            fake._events.append(
+                Event(
+                    topic,
+                    document,
+                    {
+                        "event_id": row_event_id, "event_type": topic, "topic": topic,
+                        "tenant_id": identity.tenant_id, "project_id": identity.project_id,
+                        "operation": "upsert", "message_type": request.message_type,
+                        "document_id": document, "correlation_id": document,
+                        "envelope_version": EVENT_ENVELOPE_VERSION, "payload": dict(record),
+                    },
+                )
+            )
+    elif topic and affected > 0:
         fake._emitted += 1
         event_id = f"0190f1b2-0000-4000-8000-{fake._emitted:012x}"
         fake._events.append(

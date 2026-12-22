@@ -1827,6 +1827,30 @@ fn render_go_table_and_key(
     let mut out = format!(
         "// {name}Table is the typed store for {name}.\nfunc {name}Table(u *udbclient.Udb) *udbclient.Table[*{qualified}] {{\n\treturn udbclient.TableOf[*{qualified}](u)\n}}\n\n"
     );
+    // Column names as compile-checked identifiers, for Patch, Fields, OrderBy,
+    // filters and expected values: a renamed or removed column fails the build.
+    let mut column_fields = std::collections::BTreeSet::new();
+    let columns: Vec<(String, &str)> = entity
+        .columns
+        .iter()
+        .filter(|column| column.declared_in_proto)
+        .map(|column| (go_pascal(&column.field_name), column.field_name.as_str()))
+        .filter(|(identifier, _)| column_fields.insert(identifier.clone()))
+        .collect();
+    if !columns.is_empty() {
+        out.push_str(&format!(
+            "// {name}Columns names the columns of {name}, for example in\n// {name}Table(u).Patch(ctx, key, udbclient.Record{{{name}Columns.{}: value}}).\nvar {name}Columns = struct {{\n",
+            columns[0].0
+        ));
+        for (identifier, _) in &columns {
+            out.push_str(&format!("\t{identifier} string\n"));
+        }
+        out.push_str("}{\n");
+        for (identifier, field) in &columns {
+            out.push_str(&format!("\t{identifier}: {field:?},\n"));
+        }
+        out.push_str("}\n\n");
+    }
     let mut emitted = std::collections::BTreeSet::new();
     let keys = std::iter::once((format!("{name}Key"), &entity.primary_keys)).chain(
         entity.unique_keys.iter().map(|key| {

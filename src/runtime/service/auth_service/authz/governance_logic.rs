@@ -74,6 +74,7 @@ impl PolicyDocument {
             // an issuance-time projection a governed document never carries.
             role_token_scopes: Vec::new(),
             default_allow: false,
+            default_allow_per_tenant: false,
         }
     }
 

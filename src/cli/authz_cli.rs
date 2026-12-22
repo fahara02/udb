@@ -153,6 +153,14 @@ async fn run_authz_command_async(command: AuthzCommand) -> Result<serde_json::Va
             // is never chased as a missing grant.
             let credential_rules =
                 explain_credential_rules(object.trim(), action.trim(), &credential);
+            if let Some(evaluated_as) =
+                udb::runtime::authz::policy_engine::data_rpc_evaluated_as(&action)
+            {
+                eprintln!(
+                    "note: no data call is decided under action '{}': it is evaluated as {evaluated_as}; ask about that action instead",
+                    action.trim()
+                );
+            }
             let request = authz_pb::CheckAccessRequest {
                 user_id: user.trim().to_string(),
                 domain: tenant.clone(),

@@ -61,7 +61,7 @@ type NotificationServiceClient interface {
 	// UDB contract: /udb.core.notification.services.v1.NotificationService/ListNotifications
 	// Listener: control plane.
 	// Scopes: udb:notification:list-notifications.
-	// Credential types: BEARER_JWT (1), SESSION (2).
+	// Credential types: BEARER_JWT (1), SESSION (2), SERVICE_ACCOUNT (4).
 	// Operation kind: read_only.
 	// Idempotency: read-only unary calls may retry transient failures.
 	// Idempotency fields: no declared method replay contract.
@@ -104,7 +104,7 @@ type NotificationServiceClient interface {
 	// UDB contract: /udb.core.notification.services.v1.NotificationService/GetTemplate
 	// Listener: control plane.
 	// Scopes: udb:notification:get-template.
-	// Credential types: BEARER_JWT (1), SESSION (2).
+	// Credential types: BEARER_JWT (1), SESSION (2), SERVICE_ACCOUNT (4).
 	// Operation kind: read_only.
 	// Idempotency: read-only unary calls may retry transient failures.
 	// Idempotency fields: no declared method replay contract.
@@ -114,7 +114,7 @@ type NotificationServiceClient interface {
 	// UDB contract: /udb.core.notification.services.v1.NotificationService/ListTemplates
 	// Listener: control plane.
 	// Scopes: udb:notification:list-templates.
-	// Credential types: BEARER_JWT (1), SESSION (2).
+	// Credential types: BEARER_JWT (1), SESSION (2), SERVICE_ACCOUNT (4).
 	// Operation kind: read_only.
 	// Idempotency: read-only unary calls may retry transient failures.
 	// Idempotency fields: no declared method replay contract.

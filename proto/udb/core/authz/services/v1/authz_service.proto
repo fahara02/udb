@@ -526,6 +526,7 @@ service AuthzService {
       scopes: "udb:authz:list-user-roles"
       allowed_credential_types: CREDENTIAL_TYPE_BEARER_JWT
       allowed_credential_types: CREDENTIAL_TYPE_SESSION
+      allowed_credential_types: CREDENTIAL_TYPE_SERVICE_ACCOUNT
       decision_resource: "authz.ListUserRoles"
       request_context_required: true
       tenant_required: true
@@ -582,6 +583,7 @@ service AuthzService {
       scopes: "udb:authz:get-role"
       allowed_credential_types: CREDENTIAL_TYPE_BEARER_JWT
       allowed_credential_types: CREDENTIAL_TYPE_SESSION
+      allowed_credential_types: CREDENTIAL_TYPE_SERVICE_ACCOUNT
       decision_resource: "authz.GetRole"
       request_context_required: true
       tenant_required: true
@@ -638,6 +640,7 @@ service AuthzService {
       scopes: "udb:authz:list-roles"
       allowed_credential_types: CREDENTIAL_TYPE_BEARER_JWT
       allowed_credential_types: CREDENTIAL_TYPE_SESSION
+      allowed_credential_types: CREDENTIAL_TYPE_SERVICE_ACCOUNT
       decision_resource: "authz.ListRoles"
       request_context_required: true
       tenant_required: true

@@ -26,7 +26,7 @@ var File_udb_core_authz_services_v1_authz_service_proto protoreflect.FileDescrip
 
 const file_udb_core_authz_services_v1_authz_service_proto_rawDesc = "" +
 	"\n" +
-	".udb/core/authz/services/v1/authz_service.proto\x12\x1audb.core.authz.services.v1\x1a\x1cgoogle/api/annotations.proto\x1a%udb/core/authz/services/v1/core.proto\x1a+udb/core/authz/services/v1/governance.proto\x1a!udb/core/common/v1/security.proto2ա\x01\n" +
+	".udb/core/authz/services/v1/authz_service.proto\x12\x1audb.core.authz.services.v1\x1a\x1cgoogle/api/annotations.proto\x1a%udb/core/authz/services/v1/core.proto\x1a+udb/core/authz/services/v1/governance.proto\x1a!udb/core/common/v1/security.proto2ء\x01\n" +
 	"\fAuthzService\x12\xb9\x04\n" +
 	"\tAuthorize\x12(.udb.core.authz.services.v1.AuthzRequest\x1a).udb.core.authz.services.v1.AuthzResponse\"\xd6\x03\xca\xf3\x182\b\x02\x1a\x13udb:authz:authorize \x01J\x03\x01\x02\x04j\x0fauthz.Authorize\x90\x01\x01\xd2\xf3\x18\x06\b\x01\x10\x01 \x01\xda\xf3\x18.\b\x01\x12\tauthorize\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x05authzP\x01Z\tauthorize\xe2\xf3\x18\xab\x01\n" +
 	"\x05authz\x12\x10udb/native/authz\x1a\x1bUDB_NATIVE_SERVICES_ENABLED\x1a\x0fUDB_GRPC_TARGET\"&udb.native.authz.authorize.boilerplate*\tauthorize2\tudb_authz:\x05authzJ\vUDB_API_KEYZ\x10udb native smoke\xea\xf3\x18K\n" +
@@ -65,16 +65,16 @@ const file_udb_core_authz_services_v1_authz_service_proto_rawDesc = "" +
 	"revokeRole\xe2\xf3\x18\xaf\x01\n" +
 	"\x05authz\x12\x10udb/native/authz\x1a\x1bUDB_NATIVE_SERVICES_ENABLED\x1a\x0fUDB_GRPC_TARGET\"(udb.native.authz.revoke_role.boilerplate*\vrevoke_role2\tudb_authz:\x05authzJ\vUDB_API_KEYZ\x10udb native smoke\xea\xf3\x18L\n" +
 	"\x10authz.RevokeRole\x12\fauthz.events\x1a\ttenant_id\"\bstandard*\rat_least_once2\x06stable\xf2\xf3\x18?\n" +
-	"\x05authz\x1a\bpostgres2\x1bUDB_NATIVE_SERVICES_ENABLED2\x0fUDB_GRPC_TARGET\xf8\xf3\x18\x02\x82\xd3\xe4\x93\x02::\x01*\"5/v1/authz/users/{user_id}/roles/{user_role_id}:revoke\x12\xf9\x04\n" +
-	"\rListUserRoles\x120.udb.core.authz.services.v1.ListUserRolesRequest\x1a1.udb.core.authz.services.v1.ListUserRolesResponse\"\x82\x04\xca\xf3\x18;\b\x02\x1a\x19udb:authz:list-user-roles \x01J\x02\x01\x02j\x13authz.ListUserRoles\x90\x01\x01\xd2\xf3\x18\x06\b\x01\x10\x01 \x01\xda\xf3\x188\b\x01\x12\x0flist_user_roles\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x05authzP\x01Z\rlistUserRoles\xe2\xf3\x18\xb7\x01\n" +
+	"\x05authz\x1a\bpostgres2\x1bUDB_NATIVE_SERVICES_ENABLED2\x0fUDB_GRPC_TARGET\xf8\xf3\x18\x02\x82\xd3\xe4\x93\x02::\x01*\"5/v1/authz/users/{user_id}/roles/{user_role_id}:revoke\x12\xfa\x04\n" +
+	"\rListUserRoles\x120.udb.core.authz.services.v1.ListUserRolesRequest\x1a1.udb.core.authz.services.v1.ListUserRolesResponse\"\x83\x04\xca\xf3\x18<\b\x02\x1a\x19udb:authz:list-user-roles \x01J\x03\x01\x02\x04j\x13authz.ListUserRoles\x90\x01\x01\xd2\xf3\x18\x06\b\x01\x10\x01 \x01\xda\xf3\x188\b\x01\x12\x0flist_user_roles\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x05authzP\x01Z\rlistUserRoles\xe2\xf3\x18\xb7\x01\n" +
 	"\x05authz\x12\x10udb/native/authz\x1a\x1bUDB_NATIVE_SERVICES_ENABLED\x1a\x0fUDB_GRPC_TARGET\",udb.native.authz.list_user_roles.boilerplate*\x0flist_user_roles2\tudb_authz:\x05authzJ\vUDB_API_KEYZ\x10udb native smoke\xea\xf3\x18O\n" +
 	"\x13authz.ListUserRoles\x12\fauthz.events\x1a\ttenant_id\"\bstandard*\rat_least_once2\x06stable\xf2\xf3\x18?\n" +
-	"\x05authz\x1a\bpostgres2\x1bUDB_NATIVE_SERVICES_ENABLED2\x0fUDB_GRPC_TARGET\xf8\xf3\x18\x01\x82\xd3\xe4\x93\x02!\x12\x1f/v1/authz/users/{user_id}/roles\x12\xb3\x04\n" +
-	"\aGetRole\x12*.udb.core.authz.services.v1.GetRoleRequest\x1a+.udb.core.authz.services.v1.GetRoleResponse\"\xce\x03\xca\xf3\x18.\b\x02\x1a\x12udb:authz:get-role \x01J\x02\x01\x02j\rauthz.GetRole\x90\x01\x01\xd2\xf3\x18\x06\b\x01\x10\x01 \x01\xda\xf3\x18+\b\x01\x12\bget_role\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x05authzP\x01Z\agetRole\xe2\xf3\x18\xa9\x01\n" +
+	"\x05authz\x1a\bpostgres2\x1bUDB_NATIVE_SERVICES_ENABLED2\x0fUDB_GRPC_TARGET\xf8\xf3\x18\x01\x82\xd3\xe4\x93\x02!\x12\x1f/v1/authz/users/{user_id}/roles\x12\xb4\x04\n" +
+	"\aGetRole\x12*.udb.core.authz.services.v1.GetRoleRequest\x1a+.udb.core.authz.services.v1.GetRoleResponse\"\xcf\x03\xca\xf3\x18/\b\x02\x1a\x12udb:authz:get-role \x01J\x03\x01\x02\x04j\rauthz.GetRole\x90\x01\x01\xd2\xf3\x18\x06\b\x01\x10\x01 \x01\xda\xf3\x18+\b\x01\x12\bget_role\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x05authzP\x01Z\agetRole\xe2\xf3\x18\xa9\x01\n" +
 	"\x05authz\x12\x10udb/native/authz\x1a\x1bUDB_NATIVE_SERVICES_ENABLED\x1a\x0fUDB_GRPC_TARGET\"%udb.native.authz.get_role.boilerplate*\bget_role2\tudb_authz:\x05authzJ\vUDB_API_KEYZ\x10udb native smoke\xea\xf3\x18I\n" +
 	"\rauthz.GetRole\x12\fauthz.events\x1a\ttenant_id\"\bstandard*\rat_least_once2\x06stable\xf2\xf3\x18?\n" +
-	"\x05authz\x1a\bpostgres2\x1bUDB_NATIVE_SERVICES_ENABLED2\x0fUDB_GRPC_TARGET\xf8\xf3\x18\x01\x82\xd3\xe4\x93\x02\x1b\x12\x19/v1/authz/roles/{role_id}\x12\xbd\x04\n" +
-	"\tListRoles\x12,.udb.core.authz.services.v1.ListRolesRequest\x1a-.udb.core.authz.services.v1.ListRolesResponse\"\xd2\x03\xca\xf3\x182\b\x02\x1a\x14udb:authz:list-roles \x01J\x02\x01\x02j\x0fauthz.ListRoles\x90\x01\x01\xd2\xf3\x18\x06\b\x01\x10\x01 \x01\xda\xf3\x18/\b\x01\x12\n" +
+	"\x05authz\x1a\bpostgres2\x1bUDB_NATIVE_SERVICES_ENABLED2\x0fUDB_GRPC_TARGET\xf8\xf3\x18\x01\x82\xd3\xe4\x93\x02\x1b\x12\x19/v1/authz/roles/{role_id}\x12\xbe\x04\n" +
+	"\tListRoles\x12,.udb.core.authz.services.v1.ListRolesRequest\x1a-.udb.core.authz.services.v1.ListRolesResponse\"\xd3\x03\xca\xf3\x183\b\x02\x1a\x14udb:authz:list-roles \x01J\x03\x01\x02\x04j\x0fauthz.ListRoles\x90\x01\x01\xd2\xf3\x18\x06\b\x01\x10\x01 \x01\xda\xf3\x18/\b\x01\x12\n" +
 	"list_roles\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x05authzP\x01Z\tlistRoles\xe2\xf3\x18\xad\x01\n" +
 	"\x05authz\x12\x10udb/native/authz\x1a\x1bUDB_NATIVE_SERVICES_ENABLED\x1a\x0fUDB_GRPC_TARGET\"'udb.native.authz.list_roles.boilerplate*\n" +
 	"list_roles2\tudb_authz:\x05authzJ\vUDB_API_KEYZ\x10udb native smoke\xea\xf3\x18K\n" +

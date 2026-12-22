@@ -154,7 +154,7 @@ impl AssetServiceImpl {
     pub(crate) fn spawn_storage_finalized_consumer(self: std::sync::Arc<Self>, brokers: String) {
         tokio::spawn(async move {
             use rdkafka::Message;
-            use rdkafka::consumer::{CommitMode, Consumer, StreamConsumer};
+            use rdkafka::consumer::{CommitMode, Consumer};
             if let Err(err) = ensure_storage_finalized_topic(&brokers).await {
                 tracing::warn!(
                     error = %err,
@@ -172,16 +172,17 @@ impl AssetServiceImpl {
                     return;
                 }
             };
-            let consumer: StreamConsumer = match config.create() {
-                Ok(c) => c,
-                Err(err) => {
-                    tracing::error!(
-                        error = %err,
-                        "asset storage-finalized consumer: create failed"
-                    );
-                    return;
-                }
-            };
+            let consumer: crate::runtime::config::KafkaConsumer =
+                match config.create_with_context(crate::runtime::config::QuietKafkaContext) {
+                    Ok(c) => c,
+                    Err(err) => {
+                        tracing::error!(
+                            error = %err,
+                            "asset storage-finalized consumer: create failed"
+                        );
+                        return;
+                    }
+                };
             if let Err(err) = consumer.subscribe(&[STORAGE_FINALIZED_TOPIC]) {
                 tracing::error!(error = %err, "asset storage-finalized consumer: subscribe failed");
                 return;
@@ -579,7 +580,7 @@ impl AssetServiceImpl {
     /// routed through [`Self::handle_trigger_event`].
     async fn run_trigger_consumer(self: std::sync::Arc<Self>, brokers: String, topic: String) {
         use rdkafka::Message;
-        use rdkafka::consumer::{CommitMode, Consumer, StreamConsumer};
+        use rdkafka::consumer::{CommitMode, Consumer};
         let config = match trigger_consumer_config(&brokers, &topic) {
             Ok(config) => config,
             Err(err) => {
@@ -591,7 +592,9 @@ impl AssetServiceImpl {
                 return;
             }
         };
-        let consumer: StreamConsumer = match config.create() {
+        let consumer: crate::runtime::config::KafkaConsumer = match config
+            .create_with_context(crate::runtime::config::QuietKafkaContext)
+        {
             Ok(c) => c,
             Err(err) => {
                 tracing::error!(error = %err, topic = %topic, "asset trigger consumer: create failed");

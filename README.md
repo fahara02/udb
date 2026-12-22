@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>UDB :: Universal Data Broker</strong><br>
-  <sub>gRPC data plane | native control plane | tenant/project scope guard<br>crate v0.6.25 | protocol v1.0.0</sub>
+  <sub>gRPC data plane | native control plane | tenant/project scope guard<br>crate v0.6.26 | protocol v1.0.0</sub>
 </p>
 
 <p align="center">
@@ -100,7 +100,7 @@ Per-service RPC counts (native control plane):
 | Contract manifest | 733 messages, 49 table-backed models, 192 event contracts |
 | Backends | 18 backend kinds across SQL, cache, vector, object, document, graph, and column stores |
 | SDKs | Go, Python, TypeScript/Node, Java, C#, PHP/Laravel, Rust |
-| Release | crate/SDK version `0.6.25`, wire protocol `1.0.0` |
+| Release | crate/SDK version `0.6.26`, wire protocol `1.0.0` |
 
 ## Why UDB
 
@@ -245,11 +245,12 @@ udb serve proto "" 0.0.0.0:50051
 ```
 
 **7. Mint the first admin** (offline, straight into Postgres). Keep the printed
-`tenant_id` — the canonical tenant UUID — for the next steps:
+`tenant_id` — the canonical tenant UUID — for the next steps. The password is one
+line in a file only you can read (`chmod 600`):
 
 ```bash
 udb auth bootstrap user --username admin --email admin@example.com \
-  --password "$ADMIN_PASSWORD" --tenant acme --project billing
+  --password-file admin-password.txt --tenant acme --project billing
 ```
 
 **8. Give the project its catalog and policies.** Authorization is default-deny,
@@ -387,13 +388,13 @@ read fences, consistency modes) and idempotency `was_duplicate` replay:
 
 | Language | Install |
 |---|---|
-| Go | `go get github.com/fahara02/udb/sdk/go@v0.6.25` |
-| Python | `pip install udb-client==0.6.25` |
-| TypeScript / Node | `npm i @udb_plus/sdk@0.6.25` |
-| PHP / Laravel | `composer require fahara02/udb-laravel:^0.6.25` |
-| C# | `dotnet add package Udb.Client --version 0.6.25` |
+| Go | `go get github.com/fahara02/udb/sdk/go@v0.6.26` |
+| Python | `pip install udb-client==0.6.26` |
+| TypeScript / Node | `npm i @udb_plus/sdk@0.6.26` |
+| PHP / Laravel | `composer require fahara02/udb-laravel:^0.6.26` |
+| C# | `dotnet add package Udb.Client --version 0.6.26` |
 | Rust | `cargo add udb-client@0.6.13` |
-| Java | `io.github.fahara02:udb-java-client` (`0.6.25` target; build from checkout until publishing lands) |
+| Java | `io.github.fahara02:udb-java-client` (`0.6.26` target; build from checkout until publishing lands) |
 
 Start here: [sdk/README.md](sdk/README.md).
 
@@ -404,6 +405,7 @@ Start here: [sdk/README.md](sdk/README.md).
 | [examples/go_arbitary_project](examples/go_arbitary_project/README.md) | Go app with app-owned protos and UDB broker calls |
 | [examples/python_arbitary_project](examples/python_arbitary_project/README.md) | Python app flow with generated models and SDK calls |
 | [examples/php_arbitary_project](examples/php_arbitary_project/README.md) | PHP/Laravel app flow |
+| [examples/csharp_quickstart](examples/csharp_quickstart/README.md) | C#: one proto generates the tables, configuration and classes, step by step |
 | [examples/php_quickstart](examples/php_quickstart/README.md) | CRUD, authz scopes, and relationships |
 | [examples/native-services](examples/native-services/README.md) | Native auth/authz/API-key/native-access examples |
 | [examples/multi_project](examples/multi_project/README.md) | One broker serving separate project catalogs |

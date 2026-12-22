@@ -337,7 +337,9 @@ mod lifecycle;
 mod login;
 mod mfa;
 mod sessions;
+mod signing_key_rotation;
 mod signing_keys;
+pub(crate) use signing_keys::SIGNING_KEY_REFRESH_INTERVAL;
 mod token_family;
 mod tokens;
 /// Remembered per-request token verdicts; every auth event emitter drops them.

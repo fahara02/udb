@@ -1,8 +1,8 @@
 {
   "schema_version": "1",
-  "descriptor_sha256": "0f6454c5097c52c161fc79f322f8a4f441242de62231c93a8a1cab28b575aa8e",
+  "descriptor_sha256": "4e14dc5a37a20bfc55ea59eaf68a6e008425554677535b11d839223ad1d044cb",
   "contract_version": "10.0.0",
-  "udb_version": "0.6.25",
+  "udb_version": "0.6.26",
   "protocol_version": "1.0.0",
   "service_count": 29,
   "services": [
@@ -12086,7 +12086,8 @@
             "required_assurance_level": 0,
             "allowed_credential_types": [
               1,
-              2
+              2,
+              4
             ],
             "rate_limit_policy_ref": "",
             "abuse_policy_ref": "",
@@ -12618,7 +12619,8 @@
             "required_assurance_level": 0,
             "allowed_credential_types": [
               1,
-              2
+              2,
+              4
             ],
             "rate_limit_policy_ref": "",
             "abuse_policy_ref": "",
@@ -12811,7 +12813,8 @@
             "required_assurance_level": 0,
             "allowed_credential_types": [
               1,
-              2
+              2,
+              4
             ],
             "rate_limit_policy_ref": "",
             "abuse_policy_ref": "",
@@ -23589,7 +23592,8 @@
             "required_assurance_level": 0,
             "allowed_credential_types": [
               1,
-              2
+              2,
+              4
             ],
             "rate_limit_policy_ref": "",
             "abuse_policy_ref": "",
@@ -23686,7 +23690,8 @@
             "required_assurance_level": 0,
             "allowed_credential_types": [
               1,
-              2
+              2,
+              4
             ],
             "rate_limit_policy_ref": "",
             "abuse_policy_ref": "",
@@ -23880,7 +23885,8 @@
             "required_assurance_level": 0,
             "allowed_credential_types": [
               1,
-              2
+              2,
+              4
             ],
             "rate_limit_policy_ref": "",
             "abuse_policy_ref": "",
@@ -164626,7 +164632,7 @@
       "event_contract": null,
       "dependency_contract": null,
       "table_security": null,
-      "field_count": 6,
+      "field_count": 7,
       "fields": [
         {
           "name": "context",
@@ -164727,6 +164733,25 @@
           "name": "batch_id",
           "number": 6,
           "type": "9",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "row_events",
+          "number": 7,
+          "type": "8",
           "column_security": null,
           "scalar_security": {
             "pii": false,
@@ -176556,7 +176581,7 @@
       "event_contract": null,
       "dependency_contract": null,
       "table_security": null,
-      "field_count": 7,
+      "field_count": 8,
       "fields": [
         {
           "name": "records_json",
@@ -176675,6 +176700,25 @@
         {
           "name": "redacted_fields",
           "number": 8,
+          "type": "9",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "omitted_fields",
+          "number": 9,
           "type": "9",
           "column_security": null,
           "scalar_security": {

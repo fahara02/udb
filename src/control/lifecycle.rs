@@ -5,7 +5,8 @@ use std::path::{Path, PathBuf};
 use crate::ast::ProtoSchema;
 use crate::control::auto_alter::{LintInput, plan_repairs};
 use crate::control::plan_approval::{
-    ApprovalConfig, ApprovedPlan, ExportedPlan, current_unix_ms, plan_matches_current_diff,
+    ApprovalConfig, ApprovedPlan, ExportedPlan, current_unix_ms, first_differing_operation,
+    plan_matches_current_diff,
 };
 use crate::db_ops_sync::{discover_db_ops_root, resolve_seeders_dir};
 use crate::engine::{Engine, FsmState};
@@ -313,6 +314,12 @@ fn require_approved_plan_for_changes(
             format!("approved plan {approval_plan_path} rejected: {err}"),
         )
     })?;
+    let first_difference = match &approval_plan {
+        ApprovalPlanFile::Legacy(approved) => first_differing_operation(approved, changes),
+        ApprovalPlanFile::Sealed(_) => changes
+            .first()
+            .map(|change| format!("{}.{}", change.schema, change.table)),
+    };
     let verdict = match approval_plan {
         ApprovalPlanFile::Sealed(sealed) => sealed
             .ready_to_apply(&approval_config, manifest, changes, current_unix_ms())
@@ -375,9 +382,13 @@ fn require_approved_plan_for_changes(
             "approval_plan_mismatch",
             format!(
                 "current diff does not match approved plan {approval_plan_path}: {verdict:?}; \
+                 first differing table: {}; \
                  serve computed {} operation(s) [{preview}] — regenerate the plan with \
                  `udb plan --prior <ledger manifest>` (the CLI and serve now share one \
                  canonical change set)",
+                first_difference
+                    .as_deref()
+                    .unwrap_or("none (only the proto checksum differs)"),
                 expected.len(),
             ),
         ));
@@ -619,6 +630,19 @@ fn project_changes_held_on_start(changes: &[ChangeOperation]) -> Vec<String> {
             name
         })
         .collect()
+}
+
+/// Whether a start may skip a configured approval plan: no table of the project
+/// changes and nothing needs review. UDB's own auto-safe table changes (an upgrade)
+/// count as nothing to approve, except under a signed-plan policy, where every
+/// change needs its signature.
+fn plan_has_nothing_to_approve(changes: &[ChangeOperation], signed_plan_required: bool) -> bool {
+    changes.is_empty()
+        || (!signed_plan_required
+            && changes
+                .iter()
+                .all(|change| change.safety == ChangeSafety::SafeAuto)
+            && project_changes_held_on_start(changes).is_empty())
 }
 
 async fn run_startup_lifecycle_core(
@@ -1364,7 +1388,24 @@ async fn run_startup_lifecycle_core(
         // for an otherwise auto-safe migration (preserving the explicit-plan gate).
         // Fails closed on a missing plan for review work, or on any count / checksum
         // / operations-hash mismatch, before a single row is mutated.
-        if review_count > 0 || approval_plan_configured {
+        // A configured plan guards the PROJECT's schema. When the protos changed but
+        // the project's tables did not (a comment, a service, or only UDB's own
+        // tables after an upgrade), a leftover plan has nothing to approve, and
+        // refusing would crash-loop a broker whose database is already right.
+        let signed_plan_required = approval_policy_requires_signed_plan(
+            &ApprovalConfig::from_env(),
+            std::env::var_os("UDB_APPROVAL_SIGNING_KEY").is_some(),
+        );
+        if approval_plan_configured
+            && plan_has_nothing_to_approve(&canonical_changes, signed_plan_required)
+        {
+            tracing::warn!(
+                target: "udb.migration",
+                approval_plan = %runtime.config().migration.require_approval_plan.trim(),
+                udb_table_changes = canonical_changes.len(),
+                "the protos differ from the last applied ones but change no table of the project; starting without the configured approval plan"
+            );
+        } else if review_count > 0 || approval_plan_configured {
             require_approved_plan_for_changes(
                 runtime,
                 &mut report,
@@ -2961,6 +3002,54 @@ mod tests {
                 .content
                 .contains("fk_driver_sessions_profile_blocked")
         );
+    }
+
+    #[test]
+    fn a_leftover_plan_does_not_stop_a_start_that_changes_no_project_table() {
+        let change = |schema: &str, safety: ChangeSafety| ChangeOperation {
+            kind: ChangeKind::AddColumn,
+            safety,
+            schema: schema.to_string(),
+            table: "users".to_string(),
+            column: "note".to_string(),
+            ..Default::default()
+        };
+        assert!(plan_has_nothing_to_approve(&[], true));
+        let upgrade = [change("udb_authn", ChangeSafety::SafeAuto)];
+        assert!(plan_has_nothing_to_approve(&upgrade, false));
+        assert!(
+            !plan_has_nothing_to_approve(&upgrade, true),
+            "a signed-plan policy approves every change"
+        );
+        for held in [
+            change("clinic", ChangeSafety::SafeAuto),
+            change("udb_authn", ChangeSafety::RequiresReview),
+        ] {
+            assert!(!plan_has_nothing_to_approve(&[held], false));
+        }
+    }
+
+    #[test]
+    fn a_plan_mismatch_names_the_first_differing_table() {
+        let add = |table: &str| ChangeOperation {
+            kind: ChangeKind::AddColumn,
+            safety: ChangeSafety::SafeAuto,
+            schema: "clinic".to_string(),
+            table: table.to_string(),
+            column: "note".to_string(),
+            ..Default::default()
+        };
+        let approved = crate::control::plan_approval::build_exported_plan(
+            &CatalogManifest::default(),
+            &[add("visits")],
+        );
+        let differing = |changes: &[ChangeOperation]| first_differing_operation(&approved, changes);
+        assert_eq!(differing(&[add("visits")]), None);
+        assert!(
+            differing(&[add("visits"), add("orders")])
+                .is_some_and(|table| table.starts_with("clinic.orders "))
+        );
+        assert!(differing(&[]).is_some_and(|table| table.starts_with("clinic.visits ")));
     }
 
     // Regression for the dual approval-gate deadlock: the ONE canonical change set

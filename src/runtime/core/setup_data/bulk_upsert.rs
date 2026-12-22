@@ -13,7 +13,9 @@
 //! * row revisions are bumped and projection tasks are enqueued with one
 //!   statement each for the whole batch;
 //! * the batch emits ONE change event (operation `bulk_upsert`) and ONE audit
-//!   record that summarise it (row count, key hash, batch id).
+//!   record that summarise it (row count, key hash, batch id). With
+//!   `row_events` it emits one ordinary `upsert` event per stored row instead,
+//!   for topics whose consumers need the rows.
 //!
 //! Statements per batch therefore grow with `ceil(rows * columns / 65535)`,
 //! not with rows; the response reports the exact count.
@@ -419,7 +421,8 @@ impl DataBrokerRuntime {
         });
         // Rows come back so revisions use the stored key (database-assigned
         // keys included) and projections carry the stored row, as replay does.
-        let returning = if projects_this_message {
+        let row_events = request.row_events && !table.cdc_topic.trim().is_empty();
+        let returning = if projects_this_message || row_events {
             " RETURNING *".to_string()
         } else if !table.primary_key.is_empty() {
             format!(
@@ -468,15 +471,17 @@ impl DataBrokerRuntime {
                     BULK_UPSERT_OPERATION,
                     key,
                 );
-                let request_hash = idempotency_request_hash(
-                    BULK_UPSERT_OPERATION,
-                    &serde_json::json!({
-                        "message_type": request.message_type,
-                        "conflict_fields": request.conflict_fields,
-                        "batch_id": request.batch_id,
-                        "rows": parsed_rows,
-                    }),
-                );
+                let mut hashed = serde_json::json!({
+                    "message_type": request.message_type,
+                    "conflict_fields": request.conflict_fields,
+                    "batch_id": request.batch_id,
+                    "rows": parsed_rows,
+                });
+                if request.row_events {
+                    // Only when set, so receipts of earlier batches keep matching.
+                    hashed["row_events"] = JsonValue::Bool(true);
+                }
+                let request_hash = idempotency_request_hash(BULK_UPSERT_OPERATION, &hashed);
                 let claim = claim_idempotency_key_in_tx(
                     &mut tx,
                     &config,
@@ -626,8 +631,29 @@ impl DataBrokerRuntime {
                 projection_task_ids = task_ids;
                 statement_count += statements;
             }
-            // ONE change event for the batch, through the same gate, envelope,
-            // redaction and outbox INSERT as a single write's event.
+            if row_events {
+                // Each stored row's own event, exactly as a single upsert's.
+                for row in &returned_rows {
+                    if self
+                        .emit_cdc_outbox_event_checked(
+                            &mut tx,
+                            manifest,
+                            &request.message_type,
+                            "upsert",
+                            row,
+                            &context,
+                            false,
+                            None,
+                        )
+                        .await?
+                        .is_some()
+                    {
+                        statement_count += 1;
+                    }
+                }
+            }
+            // Otherwise ONE change event for the batch, through the same gate,
+            // envelope, redaction and outbox INSERT as a single write's event.
             let summary = serde_json::json!({
                 "batch_id": batch_id,
                 "message_type": request.message_type,
@@ -638,18 +664,19 @@ impl DataBrokerRuntime {
                 "last_key": last_key,
                 "conflict_columns": conflict_columns,
             });
-            if let Some(id) = self
-                .emit_cdc_outbox_event_checked(
-                    &mut tx,
-                    manifest,
-                    &request.message_type,
-                    BULK_UPSERT_OPERATION,
-                    &summary,
-                    &context,
-                    false,
-                    Some(&batch_id),
-                )
-                .await?
+            if !row_events
+                && let Some(id) = self
+                    .emit_cdc_outbox_event_checked(
+                        &mut tx,
+                        manifest,
+                        &request.message_type,
+                        BULK_UPSERT_OPERATION,
+                        &summary,
+                        &context,
+                        false,
+                        Some(&batch_id),
+                    )
+                    .await?
             {
                 event_id = id.to_string();
                 statement_count += 1;

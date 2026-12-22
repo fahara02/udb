@@ -328,4 +328,61 @@ public interface RecordSetOrBuilder extends
    */
   com.google.protobuf.ByteString
       getRedactedFieldsBytes(int index);
+
+  /**
+   * <pre>
+   * Columns the broker left out because the request named no `fields`: a
+   * default read never returns a PII or encrypted column. They are absent from
+   * every record in `records_json`, which is not the same as being empty in the
+   * database. To read them, name them in `fields` (with the scope they need).
+   * Empty when the request named its fields or the entity has no such column.
+   * </pre>
+   *
+   * <code>repeated string omitted_fields = 9 [json_name = "omittedFields"];</code>
+   * @return A list containing the omittedFields.
+   */
+  java.util.List<java.lang.String>
+      getOmittedFieldsList();
+  /**
+   * <pre>
+   * Columns the broker left out because the request named no `fields`: a
+   * default read never returns a PII or encrypted column. They are absent from
+   * every record in `records_json`, which is not the same as being empty in the
+   * database. To read them, name them in `fields` (with the scope they need).
+   * Empty when the request named its fields or the entity has no such column.
+   * </pre>
+   *
+   * <code>repeated string omitted_fields = 9 [json_name = "omittedFields"];</code>
+   * @return The count of omittedFields.
+   */
+  int getOmittedFieldsCount();
+  /**
+   * <pre>
+   * Columns the broker left out because the request named no `fields`: a
+   * default read never returns a PII or encrypted column. They are absent from
+   * every record in `records_json`, which is not the same as being empty in the
+   * database. To read them, name them in `fields` (with the scope they need).
+   * Empty when the request named its fields or the entity has no such column.
+   * </pre>
+   *
+   * <code>repeated string omitted_fields = 9 [json_name = "omittedFields"];</code>
+   * @param index The index of the element to return.
+   * @return The omittedFields at the given index.
+   */
+  java.lang.String getOmittedFields(int index);
+  /**
+   * <pre>
+   * Columns the broker left out because the request named no `fields`: a
+   * default read never returns a PII or encrypted column. They are absent from
+   * every record in `records_json`, which is not the same as being empty in the
+   * database. To read them, name them in `fields` (with the scope they need).
+   * Empty when the request named its fields or the entity has no such column.
+   * </pre>
+   *
+   * <code>repeated string omitted_fields = 9 [json_name = "omittedFields"];</code>
+   * @param index The index of the value to return.
+   * @return The bytes of the omittedFields at the given index.
+   */
+  com.google.protobuf.ByteString
+      getOmittedFieldsBytes(int index);
 }

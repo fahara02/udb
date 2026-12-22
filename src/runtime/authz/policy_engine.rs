@@ -174,6 +174,18 @@ fn lint_snapshot(snapshot: &AuthzSnapshot) -> Vec<PolicyLintFinding> {
                 policy_index: Some(idx),
             });
         }
+        if let Some(evaluated_as) = data_rpc_evaluated_as(&p.action) {
+            findings.push(PolicyLintFinding {
+                severity: "warning".to_string(),
+                category: "unmatched_action".to_string(),
+                message: format!(
+                    "Policy {} (#{idx}) names action '{}', which no data decision uses: it is \
+                     evaluated as {evaluated_as}, so this rule never matches.",
+                    p.id, p.action
+                ),
+                policy_index: Some(idx),
+            });
+        }
         if p.effect == Effect::Allow
             && wild_covers(&p.subject, "?")
             && wild_covers(&p.role, "?")
@@ -275,6 +287,17 @@ fn lint_snapshot(snapshot: &AuthzSnapshot) -> Vec<PolicyLintFinding> {
     findings
 }
 
+/// Data RPCs whose policy decision is made under another action: a rule named
+/// after the RPC never matches. `None` for an action that is evaluated as named.
+pub fn data_rpc_evaluated_as(action: &str) -> Option<&'static str> {
+    match action.trim() {
+        "BulkUpsert" | "BatchUpsert" | "Insert" => Some("Upsert"),
+        "BatchSelect" | "SelectV2" => Some("Select"),
+        "BeginTx" => Some("Upsert, Update or Delete, one decision per mutation"),
+        _ => None,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::super::{AuthzPolicy, Effect, RelationshipTuple, RoleBinding};
@@ -289,6 +312,28 @@ mod tests {
         let snap = AuthzSnapshot::default();
         let findings = PolicyEngine::lint(&snap).await;
         assert!(categories(&findings).contains(&"deny_by_default"));
+    }
+
+    #[tokio::test]
+    async fn lint_flags_a_rule_named_after_a_batch_rpc() {
+        let mut snap = AuthzSnapshot::default();
+        for action in ["BulkUpsert", "Upsert"] {
+            snap.policies.push(AuthzPolicy {
+                id: format!("allow-{action}"),
+                effect: Effect::Allow,
+                tenant: "acme".to_string(),
+                action: action.to_string(),
+                resource: "invoice".to_string(),
+                ..Default::default()
+            });
+        }
+        let findings = PolicyEngine::lint(&snap).await;
+        let unmatched: Vec<_> = findings
+            .iter()
+            .filter(|f| f.category == "unmatched_action")
+            .collect();
+        assert_eq!(unmatched.len(), 1);
+        assert!(unmatched[0].message.contains("evaluated as Upsert"));
     }
 
     #[tokio::test]

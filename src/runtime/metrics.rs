@@ -53,6 +53,8 @@ impl Drop for ChannelExecutionMetrics {
 /// in your preferred metrics backend (Prometheus, OTEL, Datadog, etc.).
 pub trait MetricsRecorder: Send + Sync + std::fmt::Debug {
     fn record_grpc(&self, _method: &str, _status: &str, _seconds: f64) {}
+    /// One data operation on a catalog entity (`schema.table`).
+    fn record_entity_operation(&self, _entity: &str, _operation: &str, _decision: &str) {}
     /// W4: a request served under the rate limiter's failure-mode fallback.
     fn record_rate_limit_degraded(&self, _mode: &str) {}
     fn record_rate_limit_denied(&self, _operation: &str) {}
@@ -473,6 +475,7 @@ pub struct PrometheusMetrics {
     pg_duration: prometheus::HistogramVec,
     cache_ops: prometheus::IntCounterVec,
     vector_ops: prometheus::IntCounterVec,
+    entity_ops: prometheus::IntCounterVec,
     embedding_work: prometheus::IntCounterVec,
     embedding_index_lag: prometheus::Histogram,
     embedding_backlog: prometheus::IntGauge,
@@ -607,6 +610,13 @@ impl PrometheusMetrics {
         let cache_ops = prometheus::IntCounterVec::new(
             prometheus::Opts::new("udb_cache_ops_total", "Redis cache operations"),
             &["op", "hit"],
+        )?;
+        let entity_ops = prometheus::IntCounterVec::new(
+            prometheus::Opts::new(
+                "udb_entity_operations_total",
+                "Data operations by catalog entity (schema.table), operation and authorization decision; every operation inside a transaction, batch or bulk call counts",
+            ),
+            &["entity", "operation", "decision"],
         )?;
         let vector_ops = prometheus::IntCounterVec::new(
             prometheus::Opts::new("udb_vector_ops_total", "Vector backend operations"),
@@ -1040,6 +1050,7 @@ impl PrometheusMetrics {
             Box::new(pg_duration.clone()),
             Box::new(cache_ops.clone()),
             Box::new(vector_ops.clone()),
+            Box::new(entity_ops.clone()),
             Box::new(embedding_work.clone()),
             Box::new(embedding_index_lag.clone()),
             Box::new(embedding_backlog.clone()),
@@ -1131,6 +1142,7 @@ impl PrometheusMetrics {
             pg_duration,
             cache_ops,
             vector_ops,
+            entity_ops,
             embedding_work,
             embedding_index_lag,
             embedding_backlog,
@@ -1236,6 +1248,16 @@ impl PrometheusMetrics {
     pub fn inc_cache_op(&self, op: &str, hit: bool) {
         self.cache_ops
             .with_label_values(&[op, if hit { "true" } else { "false" }])
+            .inc();
+    }
+
+    pub fn record_entity_operation(&self, entity: &str, operation: &str, decision: &str) {
+        self.entity_ops
+            .with_label_values(&[
+                bounded_label("entity", entity).as_ref(),
+                operation,
+                decision,
+            ])
             .inc();
     }
 
@@ -1540,6 +1562,9 @@ fn bounded_label(scope: &'static str, raw: &str) -> std::borrow::Cow<'static, st
 impl MetricsRecorder for PrometheusMetrics {
     fn record_grpc(&self, method: &str, status: &str, seconds: f64) {
         PrometheusMetrics::record_grpc(self, method, status, seconds);
+    }
+    fn record_entity_operation(&self, entity: &str, operation: &str, decision: &str) {
+        PrometheusMetrics::record_entity_operation(self, entity, operation, decision);
     }
     fn record_rate_limit_degraded(&self, mode: &str) {
         PrometheusMetrics::record_rate_limit_degraded(self, mode);

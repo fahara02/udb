@@ -355,6 +355,24 @@ private static final long serialVersionUID = 0L;
     }
   }
 
+  public static final int ROW_EVENTS_FIELD_NUMBER = 7;
+  private boolean rowEvents_ = false;
+  /**
+   * <pre>
+   * Emit one `upsert` change event per written row, carrying the whole stored
+   * row and keyed by its primary key, instead of ONE `bulk_upsert` event that
+   * only summarises the batch. Set it when consumers of the entity's topic need
+   * the rows. Costs one outbox row, and one SQL statement, per row.
+   * </pre>
+   *
+   * <code>bool row_events = 7 [json_name = "rowEvents"];</code>
+   * @return The rowEvents.
+   */
+  @java.lang.Override
+  public boolean getRowEvents() {
+    return rowEvents_;
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -386,6 +404,9 @@ private static final long serialVersionUID = 0L;
     }
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(batchId_)) {
       com.google.protobuf.GeneratedMessage.writeString(output, 6, batchId_);
+    }
+    if (rowEvents_ != false) {
+      output.writeBool(7, rowEvents_);
     }
     getUnknownFields().writeTo(output);
   }
@@ -426,6 +447,10 @@ private static final long serialVersionUID = 0L;
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(batchId_)) {
       size += com.google.protobuf.GeneratedMessage.computeStringSize(6, batchId_);
     }
+    if (rowEvents_ != false) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeBoolSize(7, rowEvents_);
+    }
     size += getUnknownFields().getSerializedSize();
     memoizedSize = size;
     return size;
@@ -456,6 +481,8 @@ private static final long serialVersionUID = 0L;
         .equals(other.getIdempotencyKey())) return false;
     if (!getBatchId()
         .equals(other.getBatchId())) return false;
+    if (getRowEvents()
+        != other.getRowEvents()) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -485,6 +512,9 @@ private static final long serialVersionUID = 0L;
     hash = (53 * hash) + getIdempotencyKey().hashCode();
     hash = (37 * hash) + BATCH_ID_FIELD_NUMBER;
     hash = (53 * hash) + getBatchId().hashCode();
+    hash = (37 * hash) + ROW_EVENTS_FIELD_NUMBER;
+    hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
+        getRowEvents());
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -652,6 +682,7 @@ private static final long serialVersionUID = 0L;
           com.google.protobuf.LazyStringArrayList.emptyList();
       idempotencyKey_ = "";
       batchId_ = "";
+      rowEvents_ = false;
       return this;
     }
 
@@ -709,6 +740,9 @@ private static final long serialVersionUID = 0L;
       if (((from_bitField0_ & 0x00000020) != 0)) {
         result.batchId_ = batchId_;
       }
+      if (((from_bitField0_ & 0x00000040) != 0)) {
+        result.rowEvents_ = rowEvents_;
+      }
       result.bitField0_ |= to_bitField0_;
     }
 
@@ -762,6 +796,9 @@ private static final long serialVersionUID = 0L;
         batchId_ = other.batchId_;
         bitField0_ |= 0x00000020;
         onChanged();
+      }
+      if (other.getRowEvents() != false) {
+        setRowEvents(other.getRowEvents());
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -823,6 +860,11 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000020;
               break;
             } // case 50
+            case 56: {
+              rowEvents_ = input.readBool();
+              bitField0_ |= 0x00000040;
+              break;
+            } // case 56
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -1551,6 +1593,59 @@ private static final long serialVersionUID = 0L;
       checkByteStringIsUtf8(value);
       batchId_ = value;
       bitField0_ |= 0x00000020;
+      onChanged();
+      return this;
+    }
+
+    private boolean rowEvents_ ;
+    /**
+     * <pre>
+     * Emit one `upsert` change event per written row, carrying the whole stored
+     * row and keyed by its primary key, instead of ONE `bulk_upsert` event that
+     * only summarises the batch. Set it when consumers of the entity's topic need
+     * the rows. Costs one outbox row, and one SQL statement, per row.
+     * </pre>
+     *
+     * <code>bool row_events = 7 [json_name = "rowEvents"];</code>
+     * @return The rowEvents.
+     */
+    @java.lang.Override
+    public boolean getRowEvents() {
+      return rowEvents_;
+    }
+    /**
+     * <pre>
+     * Emit one `upsert` change event per written row, carrying the whole stored
+     * row and keyed by its primary key, instead of ONE `bulk_upsert` event that
+     * only summarises the batch. Set it when consumers of the entity's topic need
+     * the rows. Costs one outbox row, and one SQL statement, per row.
+     * </pre>
+     *
+     * <code>bool row_events = 7 [json_name = "rowEvents"];</code>
+     * @param value The rowEvents to set.
+     * @return This builder for chaining.
+     */
+    public Builder setRowEvents(boolean value) {
+
+      rowEvents_ = value;
+      bitField0_ |= 0x00000040;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Emit one `upsert` change event per written row, carrying the whole stored
+     * row and keyed by its primary key, instead of ONE `bulk_upsert` event that
+     * only summarises the batch. Set it when consumers of the entity's topic need
+     * the rows. Costs one outbox row, and one SQL statement, per row.
+     * </pre>
+     *
+     * <code>bool row_events = 7 [json_name = "rowEvents"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearRowEvents() {
+      bitField0_ = (bitField0_ & ~0x00000040);
+      rowEvents_ = false;
       onChanged();
       return this;
     }

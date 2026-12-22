@@ -7,6 +7,119 @@ release line was tagged.
 
 ## [Unreleased]
 
+## [0.6.26] - 2026-12-23
+
+### Upgrade order
+
+- **Upgrade the broker before the SDKs.** An older broker ignores the new request
+  options. The 0.6.26 SDKs notice: a bulk write that asked for `RowEvents` fails
+  with a typed error that says the batch is committed but its consumers received
+  no rows, and the omitted columns of a typed read are worked out from the schema.
+- If you pin a migration approval plan, regenerate it before switching versions.
+
+### Breaking for callers
+
+- **A typed SDK consumer stops on a `bulk_upsert` batch event** (Go
+  `Consume[T]`, TypeScript `messageType`, Python `message_type`) unless it sets
+  `OnBatch` / `onBatch` / `on_batch`. The event carries no row, and the consumer
+  used to receive an empty one without an error. Untyped consumers are
+  unchanged.
+- **A signing key marked COMPROMISED is refused at once, also when it is the
+  configured `UDB_JWT_*` key.** `EmergencyRevoke{signing_key_id}` used to leave
+  the running broker signing and verifying with it until a restart. The refusal
+  is by key material, never by `kid`: a deployment that already replaced its key
+  files under the same `kid` keeps working. A broker whose only signing key was
+  revoked or retired now refuses to start, and says how to create a new one.
+- **`UDB_CDC_TIMEOUT_SECS` no longer ends an open CDC stream.** It bounds opening
+  one. A consumer that relied on being cut can set `UDB_CDC_STREAM_MAX_SECS`.
+
+### Security
+
+- **An emergency-revoked signing key stops working on every broker.** The broker
+  that serves the call drops the key before it answers; the others within 5
+  seconds. The key's material is refused for signing, for verification (whatever
+  `kid` a token names) and in JWKS, and remembered token verdicts are dropped.
+- **The signing-key event is delivered.** `udb.authn.signing.key.rotated.v1`
+  belongs to no tenant and was rejected by CDC for having none. It now publishes
+  and reaches privileged unscoped streams only, never a tenant's subscription.
+
+### Added
+
+- **`udb auth signing-key list | rotate | retire`** rotates the JWT signing key
+  without a restart. The new key is made inside UDB, sealed at rest, and signs
+  after 10 seconds, once every broker can verify it. The key it replaces, also a
+  key file, verifies for `--grace-seconds` more (default: the access-token
+  lifetime) and is then refused. `retire` ends that early. Each change is an audit
+  event; key material is never printed. Every broker on the database must run
+  0.6.26.
+- **`RevokeSession` and `Logout` take a session's public handle** (`sesspub_…`),
+  the id `ListSessions` returns, so a person can end one of their other sessions.
+- **C# quickstart** (`examples/csharp_quickstart`): one proto generates the tables,
+  the configuration and the C# classes, with the `udb` command for every step.
+- **`udb auth bootstrap user --password-file`** keeps the first admin's password
+  out of the host's process list.
+- **`RecordSet.omitted_fields`** lists the PII and encrypted columns a read that
+  named no `fields` left out. The Go, TypeScript and Python tables expose it,
+  warn once per entity, and fail the read under `StrictOmittedFields` /
+  `strictOmittedFields` / `strict_omitted_fields`. `AllFields` / `allFields`
+  (Python `include_pii`) reads every column.
+- **`BulkUpsertRequest.row_events`** emits one ordinary `upsert` change event per
+  row, with the row, instead of one event that summarises the batch. Go
+  `RowEvents`, TypeScript `rowEvents`, Python `row_events`, on bulk upserts and
+  bulk loads.
+- **`UDB_ABAC_DEFAULT_ALLOW=per-tenant`** ends default-allow one tenant at a
+  time, at the first operator rule that governs the tenant. `true` keeps its
+  meaning. Refused under `UDB_ENV=production`, like `true`.
+- **Service accounts may call `ListRoles`, `GetRole`, `ListUserRoles`,
+  `GetTemplate`, `ListTemplates` and `ListNotifications`** with the scope each
+  names. All are read-only.
+- **Live-feed consumers** in Go, TypeScript and Python: `OnConnected`,
+  `OnCaughtUp`, a `Token` source asked before every connection, and `Ephemeral`,
+  which stores no position so every replica receives every event.
+- **`TxScope.DeleteIf` / `deleteIf` / `delete_if`**: a transactional delete that
+  requires the row to still hold the expected values.
+- **`TablePage.Records` / `records`**: each row as the broker stored it, to use as
+  the `expected` of a guarded write. `SelectAll` takes the options of `Select`,
+  and fails on a repeated page token instead of looping.
+- **Generated Go entities name their columns** (`NoteColumns.Title`), so a
+  renamed column fails the build.
+- **Go `Config.MaxRecvMsgSize` and `Config.DialOptions`.** The Go, TypeScript and
+  Python SDKs accept messages up to 10 MiB by default, as the broker sends them
+  (gRPC's own default is 4 MiB).
+- **`udb_entity_operations_total{entity, operation, decision}`** counts data
+  operations per catalog table, including each one inside a transaction or batch.
+- **`UDB_TOTP_ISSUER`** sets the name authenticator apps show (default `UDB`).
+- **Policy lint `unmatched_action`**, and a warning from `udb policy apply` and
+  `udb authz check`, for a rule named `BulkUpsert`, `BatchUpsert`, `Insert`,
+  `BatchSelect`, `SelectV2` or `BeginTx`: those calls are evaluated under other
+  actions, so the rule never matches.
+
+### Fixed
+
+- **A signed-out device that retries its refresh token no longer signs the person
+  out everywhere.** A token from a session that had already ended (sign-out, one
+  session ended from the list, an admin revoke, a password change) was treated as
+  stolen, and every session of that person was revoked. It is now only refused. A
+  replaced token presented while its session is live still counts as theft.
+- **`udb proto export` no longer writes UDB's own SDK test tables**
+  (`udb/sdk/live`) into a project. With them, `udb requirements` failed and
+  `udb serve` asked for MinIO and Qdrant. Keep a copy you already have if a broker
+  has started with it: a start refuses to drop existing tables.
+- **An open CDC stream lives as long as its credential.** Every stream was cut by
+  the CDC request timeout and reopened, about once a minute each. Its
+  credential, tenant and policy are still checked every 5 seconds, so a
+  revocation ends it within that time.
+- **A leftover approval plan no longer stops a start that changes no project
+  table.** The broker warns and starts when only comments, services or UDB's own
+  tables differ. A signed-plan policy still requires a plan for every table
+  change. A real mismatch names the first differing table.
+- **`DownloadFileRequest.chunk_size_bytes` is honoured**, between 16 KiB and what
+  one message can carry. It was ignored.
+- **An unreachable Kafka broker is logged at most once a minute** per kind of
+  error, instead of on every reconnect attempt. Reconnecting is unchanged.
+- The planning helper `build_transaction_plan` no longer asks for `udb:stream`,
+  which the served `BeginTx` never required.
+
 ## [0.6.25] - 2026-12-04
 
 ### Breaking for callers

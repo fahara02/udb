@@ -298,6 +298,14 @@ func (f *Fake) Select(ctx context.Context, req *entityv1.SelectRequest) (*entity
 		}
 	}
 	out := &entityv1.RecordSet{}
+	if len(req.GetFields()) == 0 {
+		for name, omitted := range e.omitImplicit {
+			if omitted {
+				out.OmittedFields = append(out.OmittedFields, name)
+			}
+		}
+		sort.Strings(out.OmittedFields)
+	}
 	if req.GetIncludeTotal() {
 		out.ExactTotal = int64(len(matched))
 	}

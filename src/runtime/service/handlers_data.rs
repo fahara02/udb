@@ -370,7 +370,15 @@ impl DataBrokerService {
                         &item.message_type,
                         "Select",
                     )
-                    .await?;
+                    .await;
+                    super::record_entity_operation(
+                        metrics.as_ref(),
+                        &manifest,
+                        &item.message_type,
+                        "Select",
+                        item_decision_id.is_ok(),
+                    );
+                    let item_decision_id = item_decision_id?;
                     let item_context = security.request_context_with_decision(&item_decision_id);
                     // FIX-77: admission + inflight gauge + per-item deadline +
                     // latency + timeout mapping all live in the shared helper.
@@ -537,7 +545,15 @@ impl DataBrokerService {
                     &item.message_type,
                     "Upsert",
                 )
-                .await?;
+                .await;
+                super::record_entity_operation(
+                    metrics.as_ref(),
+                    &manifest,
+                    &item.message_type,
+                    "Upsert",
+                    item_decision_id.is_ok(),
+                );
+                let item_decision_id = item_decision_id?;
                 // A compare-and-swap `expected` value reads the column it names.
                 crate::runtime::security::enforce_expected_export_controls(
                     &manifest,
@@ -875,14 +891,21 @@ impl DataBrokerService {
                 )),
             );
         }
-        let decision_id = match DataBrokerService::authorize_message_item(
+        let decision = DataBrokerService::authorize_message_item(
             &self.current_authz_snapshot(),
             &security,
             &request.message_type,
             "Upsert",
         )
-        .await
-        {
+        .await;
+        super::record_entity_operation(
+            self.metrics.as_ref(),
+            manifest,
+            &request.message_type,
+            "Upsert",
+            decision.is_ok(),
+        );
+        let decision_id = match decision {
             Ok(id) => id,
             Err(err) => return self.record_grpc("BulkUpsert", started, Err(err)),
         };

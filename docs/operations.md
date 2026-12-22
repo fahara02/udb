@@ -13,7 +13,7 @@
 │    UNIVERSAL DATA BROKER                                                   │
 │    gRPC data plane | native control plane | tenant/project scope guard     │
 │                                                                            │
-│    crate v0.6.25 | protocol v1.0.0                                          │
+│    crate v0.6.26 | protocol v1.0.0                                          │
 └────────────────────────────────────────────────────────────────────────────┘
 ```
 This is the guide for running UDB in production. If you operate a UDB
@@ -368,6 +368,8 @@ validation, and the optional media services:
 | `UDB_MTLS_CLIENT_CA_PATH` / `UDB_MTLS_REQUIRED` | Client-certificate CA and the mTLS requirement (forced on under `UDB_ENV=production`) |
 | `UDB_CDC_ENABLED` | `false` stops UDB's own side-effect events (see [Events And CDC](#events-and-cdc)) |
 | `UDB_CDC_JOURNAL_ONLY` | `true` delivers events through the durable PostgreSQL journal and local streams, without Kafka |
+| `UDB_CDC_STREAM_MAX_SECS` | Ceiling on the life of an open CDC stream (default `0`: until its credential expires or is revoked, checked every 5 seconds). `UDB_CDC_TIMEOUT_SECS` bounds opening a stream, not its life |
+| `UDB_TOTP_ISSUER` | The name authenticator apps show for an enrolled account (default `UDB`) |
 | `UDB_MIGRATE_ENABLED` / `UDB_MIGRATION_APPROVAL_PLAN` | Startup migration switch and the approved plan it may apply (see [Reviewed catalog transitions](#reviewed-catalog-transitions)) |
 | `UDB_JWT_ISSUER` / `UDB_JWT_AUDIENCE` | JWT validation expectations |
 | `UDB_JWT_PUBLIC_KEY` / `UDB_JWT_JWKS_URL` | JWT validation key source |
@@ -608,6 +610,11 @@ In practice, track:
 - consumer lag;
 - schema/catalog version attached to emitted events.
 
+Kafka is optional. When your services only use `PublishCDC` (the SDK consumers)
+and LiveQuery, set `UDB_CDC_JOURNAL_ONLY=true` and run no Kafka. While a
+configured Kafka broker is unreachable, its client's connection errors are logged
+at most once a minute per kind.
+
 Two switches decide where events go:
 
 - `UDB_CDC_ENABLED=false` is a full stop for UDB's own events. No side-effect
@@ -823,8 +830,20 @@ stream did not deliver, at most every 5 seconds or every 1,000 positions. A
 durable consumer acknowledges the marker's `event_id` (a token, not an event id)
 with `AckCdcEvents` after every earlier event, so a consumer of a quiet topic
 keeps its stored position close to the head. The Go, TypeScript, Python and PHP
-SDK consumers request markers and keep them away from your handlers. Publishing
+SDK consumers request markers and keep them away from your handlers. The Go,
+TypeScript and Python consumers report the first marker of a connection through
+`OnCaughtUp` / `onCaughtUp` / `on_caught_up`, and an accepted subscription through
+`OnConnected`. For a live feed in every replica, set `Ephemeral`: no position is
+stored, and a reconnect continues after the last event handled. Publishing
 to `udb.cdc.progress.v1` is refused.
+
+### Calls per table
+
+`udb_entity_operations_total{entity, operation, decision}` counts data operations
+by catalog table (`schema.table`). Every mutation of a transaction and every item
+of a batch call counts, so it shows what a table costs where
+`udb_grpc_requests_total` shows one `BeginTx`. Only tables of the active catalog
+become a label.
 
 ### Broker journal readers
 
@@ -854,6 +873,10 @@ worth checking — not an exhaustive fix, but the fastest path to the cause.
 |---|---|
 | Broker not ready | `udb doctor --human`, listener env vars, backend reachability |
 | Backend operation rejected | `udb compat-matrix`, project catalog, operation capability |
+| A signing key leaked | `EmergencyRevoke{signing_key_id}`: every broker stops signing, verifying and publishing it (this one at once, the others within 5 seconds). If it was the only key, no token can be issued until you create one with `udb auth signing-key rotate` |
+| Planned signing-key change | `udb auth signing-key rotate --reason <text>`, run with the broker's own environment. No restart: the new key signs after 10 seconds, the old one verifies for `--grace-seconds` more (default: the access-token lifetime). Replacing the `UDB_JWT_*` files alone rotates nothing while the registry holds an ACTIVE key. `udb auth signing-key list` shows which key signs |
+| An account is locked after failed sign-ins | `udb auth user enable --user <uuid>` (`ChangeUserStatus` to ACTIVE) clears the lock |
+| PostgreSQL refuses to start with `undefined symbol` from PostGIS | The PostGIS package was built for a newer PostgreSQL 16 minor than the image runs. Use matching versions (for example 16.16 with PostGIS 3.7.0): install PostGIS from the same apt source as the server, or start from the `postgis/postgis` image |
 | Auth login failures | JWT/IdP settings, native listener reachability, clock skew, audit events |
 | Unexpected authorization denial | request scopes, tenant/project ids, policy revision, `CheckAccess` result |
 | CDC lag | event sink health, outbox depth, DLQ depth, replay workers |
@@ -977,7 +1000,7 @@ paths:
 python data/gen_bench_data.py --target-mb 512
 cargo bench --features bench-internals --bench hotpath_bench
 UDB_BENCH_LIVE=1 cargo bench --features bench-internals --bench live_backends_bench
-python scripts/bench_snapshot.py --label "release-0.6.25"
+python scripts/bench_snapshot.py --label "release-0.6.26"
 ```
 
 Once you record a snapshot, its history is kept under `bench-history/`, and the

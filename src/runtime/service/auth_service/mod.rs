@@ -82,6 +82,7 @@ pub use control_plane::ControlPlaneServiceServer;
 
 pub use apikey::ApiKeyServiceImpl;
 pub use authn::AuthnServiceImpl;
+pub(crate) use authn::SIGNING_KEY_REFRESH_INTERVAL;
 pub use authz::AuthzServiceImpl;
 
 #[cfg(feature = "redis")]
@@ -371,6 +372,45 @@ pub async fn migrate_service_account_grants(
         "skipped_existing": report.skipped_existing,
         "rejected": report.rejected,
     }))
+}
+
+/// What `udb auth signing-key` does to the registry.
+pub enum SigningKeyAction {
+    List,
+    Rotate { grace_secs: u64, reason: String },
+    Retire { key_id: String, reason: String },
+}
+
+/// `udb auth signing-key …`: offline against the database, with the broker's own
+/// environment (`UDB_PG_DSN` and the encryption key that seals the new key at rest).
+/// Running brokers follow within [`SIGNING_KEY_REFRESH_INTERVAL`], without a restart.
+pub async fn signing_key_admin(action: SigningKeyAction) -> Result<serde_json::Value, String> {
+    let broker = DataBrokerService::with_runtime(
+        crate::runtime::native_catalog::native_manifest().clone(),
+        crate::runtime::DataBrokerRuntime::from_env().await,
+    );
+    let (authn, _, _) = broker.build_auth_services();
+    let operator = std::env::var("USER")
+        .or_else(|_| std::env::var("USERNAME"))
+        .unwrap_or_default();
+    let by = format!(
+        "cli:{}",
+        if operator.is_empty() {
+            "operator"
+        } else {
+            &operator
+        }
+    );
+    match action {
+        SigningKeyAction::List => authn.list_signing_keys().await,
+        SigningKeyAction::Rotate { grace_secs, reason } => {
+            authn.rotate_signing_key(grace_secs, &by, &reason).await
+        }
+        SigningKeyAction::Retire { key_id, reason } => {
+            authn.retire_signing_key(&key_id, &by, &reason).await
+        }
+    }
+    .map_err(|status| status.message().to_string())
 }
 
 pub async fn bootstrap_admin_user(

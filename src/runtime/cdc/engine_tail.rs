@@ -1510,7 +1510,7 @@ impl CdcEngine {
     fn build_kafka_producer(
         kafka_brokers: &str,
         config: &CdcConfig,
-    ) -> Result<Option<FutureProducer>, String> {
+    ) -> Result<Option<crate::runtime::config::KafkaProducer>, String> {
         if config.journal_only {
             return Ok(None);
         }
@@ -1536,7 +1536,7 @@ impl CdcEngine {
                 "batch.num.messages",
                 config.producer_batch_messages.to_string(),
             )
-            .create()
+            .create_with_context(crate::runtime::config::QuietKafkaContext)
             .map(Some)
             .map_err(|e| e.to_string())
     }

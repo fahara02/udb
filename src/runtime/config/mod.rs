@@ -510,7 +510,9 @@ impl ServiceSettings {
         if let Some(value) = env_u32("UDB_ABAC_REFRESH_SECS") {
             self.abac_refresh_secs = value as u64;
         }
-        if let Some(value) = bool_env("UDB_ABAC_DEFAULT_ALLOW") {
+        if crate::runtime::security::abac_default_allow_per_tenant() {
+            self.abac_default_allow = true;
+        } else if let Some(value) = bool_env("UDB_ABAC_DEFAULT_ALLOW") {
             self.abac_default_allow = value;
         }
         if let Some(value) = env_u32("UDB_GRPC_TIMEOUT_SECS") {

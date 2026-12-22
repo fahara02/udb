@@ -256,6 +256,52 @@ async fn served_bulk_upsert_loads_in_audited_batches_live() {
         "refused batches emitted events"
     );
 
+    // ── row_events: one ordinary upsert event per row, carrying the row ──────
+    let loaded = rows(&tenant, "evt", 3);
+    let response = svc
+        .bulk_upsert(with_ctx(
+            BulkUpsertRequest {
+                message_type: MSG.to_string(),
+                records_json: loaded
+                    .iter()
+                    .map(|row| serde_json::to_vec(row).expect("encode row"))
+                    .collect(),
+                row_events: true,
+                ..BulkUpsertRequest::default()
+            },
+            &tenant,
+        ))
+        .await
+        .expect("a batch with row events commits")
+        .into_inner();
+    assert_eq!(response.event_id, "", "there is no batch event");
+    let events = outbox_events(&pool, &topic).await;
+    let mut emitted: Vec<&serde_json::Value> = events
+        .iter()
+        .filter(|event| event["operation"] == "upsert")
+        .collect();
+    emitted.sort_by_key(|event| event["document_id"].as_str().unwrap_or("").to_string());
+    assert_eq!(emitted.len(), 3, "one event per row: {events:?}");
+    for (row, event) in loaded.iter().zip(&emitted) {
+        assert_eq!(event["document_id"], row["id"]);
+        assert_eq!(event["payload"]["id"], row["id"]);
+        assert_eq!(event["payload"]["status"], row["status"]);
+    }
+    sqlx::query(&format!(
+        "DELETE FROM \"{schema}\".widgets WHERE id LIKE 'evt-%'"
+    ))
+    .execute(&pool)
+    .await
+    .expect("remove the row-event rows");
+    sqlx::query(&format!(
+        "DELETE FROM {} WHERE topic = $1 AND payload->>'operation' = 'upsert'",
+        SystemCatalogConfig::current().cdc.outbox_relation()
+    ))
+    .bind(&topic)
+    .execute(&pool)
+    .await
+    .expect("remove the row events");
+
     // ── Keyed retry replays, writes nothing, emits nothing ───────────────────
     let key = format!("bulk-key-{run}");
     let keyed = rows(&tenant, "keyed", 10);

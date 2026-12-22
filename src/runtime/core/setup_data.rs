@@ -1285,6 +1285,13 @@ impl DataBrokerRuntime {
         // `cached_record_set` with no next_page_token, which would break the walk.
         let table = resolve_table_for_message(manifest, &request.message_type)
             .map_err(|_| message_type_lookup_status(manifest, &request.message_type))?;
+        // A default read leaves out protected columns; say which, so a caller
+        // can tell "left out" from "empty".
+        let omitted_fields = if request.fields.is_empty() {
+            crate::planning::broker::default_projection_omits(table)
+        } else {
+            Vec::new()
+        };
         if !bypass_read
             && !paginate
             // #5: an include_revision read skips the record cache — a cached
@@ -1307,6 +1314,7 @@ impl DataBrokerRuntime {
         {
             let mut cached = cached_record_set(cached, table, &context);
             cached.has_more = (cached.records_json.len() as i32) >= request.limit;
+            cached.omitted_fields = omitted_fields;
             return Ok((cached, fence_warning));
         }
 
@@ -1407,6 +1415,7 @@ impl DataBrokerRuntime {
         )?;
         // A full page means more rows may match: the caller sees the truncation
         // instead of mistaking the default 100-row cap for the whole result.
+        record_set.omitted_fields = omitted_fields;
         record_set.has_more = (record_set.records_json.len() as i32) >= request.limit;
         if let Some(total) = exact_total {
             record_set.exact_total = total;

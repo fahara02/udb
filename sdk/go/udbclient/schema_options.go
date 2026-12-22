@@ -71,6 +71,19 @@ func fieldsWhere(m proto.Message, keep func(protoreflect.FieldDescriptor) bool) 
 	return out
 }
 
+// entityColumns lists every column of an entity message, in field order, columns
+// the database fills in included.
+func entityColumns(m proto.Message) []string {
+	return fieldsWhere(m, func(fd protoreflect.FieldDescriptor) bool { return columnOptions(fd) != nil })
+}
+
+// protectedColumns lists the columns a read that names no fields leaves out.
+func protectedColumns(m proto.Message) []string {
+	return fieldsWhere(m, func(fd protoreflect.FieldDescriptor) bool {
+		return columnOptions(fd) != nil && (protoschema.PII(fd) || protoschema.Encrypted(fd))
+	})
+}
+
 // PrimaryKeys lists the primary-key columns declared on an entity message, in field order.
 func PrimaryKeys(m proto.Message) []string {
 	return fieldsWhere(m, func(fd protoreflect.FieldDescriptor) bool { return columnOptions(fd).GetPrimaryKey() })

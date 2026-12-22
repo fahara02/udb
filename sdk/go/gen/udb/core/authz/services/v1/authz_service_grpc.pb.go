@@ -146,7 +146,7 @@ type AuthzServiceClient interface {
 	// UDB contract: /udb.core.authz.services.v1.AuthzService/ListUserRoles
 	// Listener: control plane.
 	// Scopes: udb:authz:list-user-roles.
-	// Credential types: BEARER_JWT (1), SESSION (2).
+	// Credential types: BEARER_JWT (1), SESSION (2), SERVICE_ACCOUNT (4).
 	// Operation kind: read_only.
 	// Idempotency: read-only unary calls may retry transient failures.
 	// Idempotency fields: no declared method replay contract.
@@ -156,7 +156,7 @@ type AuthzServiceClient interface {
 	// UDB contract: /udb.core.authz.services.v1.AuthzService/GetRole
 	// Listener: control plane.
 	// Scopes: udb:authz:get-role.
-	// Credential types: BEARER_JWT (1), SESSION (2).
+	// Credential types: BEARER_JWT (1), SESSION (2), SERVICE_ACCOUNT (4).
 	// Operation kind: read_only.
 	// Idempotency: read-only unary calls may retry transient failures.
 	// Idempotency fields: no declared method replay contract.
@@ -166,7 +166,7 @@ type AuthzServiceClient interface {
 	// UDB contract: /udb.core.authz.services.v1.AuthzService/ListRoles
 	// Listener: control plane.
 	// Scopes: udb:authz:list-roles.
-	// Credential types: BEARER_JWT (1), SESSION (2).
+	// Credential types: BEARER_JWT (1), SESSION (2), SERVICE_ACCOUNT (4).
 	// Operation kind: read_only.
 	// Idempotency: read-only unary calls may retry transient failures.
 	// Idempotency fields: no declared method replay contract.

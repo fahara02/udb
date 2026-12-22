@@ -878,6 +878,9 @@ export class Fake {
       rows: records.map(() => ({})),
       record_revisions: revisions,
       redacted_fields: [...redacted].sort(),
+      omitted_fields: (req.fields ?? []).length
+        ? []
+        : [...entity.columns].filter(([, field]) => field.pii || field.encrypted).map(([name]) => name).sort(),
       has_more: hasMore,
       next_page_token: hasMore && end < found.length ? Buffer.from(String(end)).toString("base64url") : "",
       exact_total: req.include_total ? found.length : 0,
@@ -1078,7 +1081,31 @@ export class Fake {
         affected += Number(response.affected_rows ?? 0);
       }
       const topic = String(entity.schema.table.cdc_topic ?? "").trim();
-      if (topic && affected > 0) {
+      if (topic && affected > 0 && req.row_events) {
+        const correlation = ctx.metadata.get("x-correlation-id");
+        for (const row of rows) {
+          this.emitted += 1;
+          const id = `0190f1b2-0000-4000-8000-${this.emitted.toString(16).padStart(12, "0")}`;
+          const document = String(row[entity.primaryKey[0]] ?? "");
+          this.eventLog.push({
+            topic,
+            partitionKey: document,
+            envelope: {
+              event_id: id,
+              event_type: topic,
+              topic,
+              tenant_id: identity.tenantId,
+              project_id: identity.projectId ?? "",
+              operation: "upsert",
+              message_type: entity.messageType,
+              document_id: document,
+              correlation_id: correlation.length ? String(correlation[0]) : document,
+              envelope_version: 2,
+              payload: { ...row },
+            },
+          });
+        }
+      } else if (topic && affected > 0) {
         this.emitted += 1;
         eventId = `0190f1b2-0000-4000-8000-${this.emitted.toString(16).padStart(12, "0")}`;
         const correlation = ctx.metadata.get("x-correlation-id");

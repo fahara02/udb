@@ -1464,6 +1464,19 @@ impl AuthnServiceImpl {
                 format!("emergency revoke commit failed: {err}"),
             )
         })?;
+        // The durable state is COMPROMISED; make this process stop signing and
+        // verifying with the key before answering. Also when the row was already
+        // COMPROMISED, so repeating the call always converges. Other broker nodes
+        // follow within `SIGNING_KEY_REFRESH_INTERVAL`.
+        if !req.signing_key_id.trim().is_empty() {
+            self.evict_signing_key(req.signing_key_id.trim());
+            if let Err(err) = self
+                .refresh_signing_key_cache(self.runtime.as_deref())
+                .await
+            {
+                tracing::error!(error = %err, "emergency revoke committed and the key is no longer trusted here, but the signing-key registry could not be re-read; retrying in the background");
+            }
+        }
         self.metrics
             .observe_revocation_propagation_seconds(propagation_started.elapsed().as_secs_f64());
 

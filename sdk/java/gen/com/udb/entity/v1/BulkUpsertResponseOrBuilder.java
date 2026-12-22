@@ -131,7 +131,8 @@ public interface BulkUpsertResponseOrBuilder extends
    * <pre>
    * SQL statements the broker ran inside the batch's transaction (row
    * writes plus revision, projection, outbox and idempotency bookkeeping).
-   * Grows with ceil(rows * columns / 65535), not with rows.
+   * Grows with ceil(rows * columns / 65535), not with rows, unless the request
+   * set row_events (one outbox statement per row).
    * </pre>
    *
    * <code>uint32 statement_count = 8 [json_name = "statementCount"];</code>
@@ -142,7 +143,8 @@ public interface BulkUpsertResponseOrBuilder extends
   /**
    * <pre>
    * Id of the batch's change event; empty when the table emits no change
-   * events (no cdc_topic, or CDC delivery disabled).
+   * events (no cdc_topic, or CDC delivery disabled) or the request set
+   * row_events.
    * </pre>
    *
    * <code>string event_id = 9 [json_name = "eventId"];</code>
@@ -152,7 +154,8 @@ public interface BulkUpsertResponseOrBuilder extends
   /**
    * <pre>
    * Id of the batch's change event; empty when the table emits no change
-   * events (no cdc_topic, or CDC delivery disabled).
+   * events (no cdc_topic, or CDC delivery disabled) or the request set
+   * row_events.
    * </pre>
    *
    * <code>string event_id = 9 [json_name = "eventId"];</code>

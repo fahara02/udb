@@ -40,7 +40,7 @@ public final class AuthzServiceProto {
       "ogle/api/annotations.proto\032%udb/core/aut" +
       "hz/services/v1/core.proto\032+udb/core/auth" +
       "z/services/v1/governance.proto\032!udb/core" +
-      "/common/v1/security.proto2\325\241\001\n\014AuthzServ" +
+      "/common/v1/security.proto2\330\241\001\n\014AuthzServ" +
       "ice\022\271\004\n\tAuthorize\022(.udb.core.authz.servi" +
       "ces.v1.AuthzRequest\032).udb.core.authz.ser" +
       "vices.v1.AuthzResponse\"\326\003\312\363\0302\010\002\032\023udb:aut" +
@@ -168,403 +168,404 @@ public final class AuthzServiceProto {
       "\n\005authz\032\010postgres2\033UDB_NATIVE_SERVICES_E" +
       "NABLED2\017UDB_GRPC_TARGET\370\363\030\002\202\323\344\223\002:\"5/v1/a" +
       "uthz/users/{user_id}/roles/{user_role_id" +
-      "}:revoke:\001*\022\371\004\n\rListUserRoles\0220.udb.core" +
+      "}:revoke:\001*\022\372\004\n\rListUserRoles\0220.udb.core" +
       ".authz.services.v1.ListUserRolesRequest\032" +
       "1.udb.core.authz.services.v1.ListUserRol" +
-      "esResponse\"\202\004\312\363\030;\010\002\032\031udb:authz:list-user" +
-      "-roles \001J\002\001\002j\023authz.ListUserRoles\220\001\001\322\363\030\006" +
-      "\010\001\020\001 \001\332\363\0308\010\001\022\017list_user_roles\032\003udb(\260\352\0010\003" +
-      "@\001J\005authzP\001Z\rlistUserRoles\342\363\030\267\001\n\005authz\022\020" +
-      "udb/native/authz\032\033UDB_NATIVE_SERVICES_EN" +
-      "ABLED\032\017UDB_GRPC_TARGET\",udb.native.authz" +
-      ".list_user_roles.boilerplate*\017list_user_" +
-      "roles2\tudb_authz:\005authzJ\013UDB_API_KEYZ\020ud" +
-      "b native smoke\352\363\030O\n\023authz.ListUserRoles\022" +
-      "\014authz.events\032\ttenant_id\"\010standard*\rat_l" +
-      "east_once2\006stable\362\363\030?\n\005authz\032\010postgres2\033" +
-      "UDB_NATIVE_SERVICES_ENABLED2\017UDB_GRPC_TA" +
-      "RGET\370\363\030\001\202\323\344\223\002!\022\037/v1/authz/users/{user_id" +
-      "}/roles\022\263\004\n\007GetRole\022*.udb.core.authz.ser" +
-      "vices.v1.GetRoleRequest\032+.udb.core.authz" +
-      ".services.v1.GetRoleResponse\"\316\003\312\363\030.\010\002\032\022u" +
-      "db:authz:get-role \001J\002\001\002j\rauthz.GetRole\220\001" +
-      "\001\322\363\030\006\010\001\020\001 \001\332\363\030+\010\001\022\010get_role\032\003udb(\260\352\0010\003@\001" +
-      "J\005authzP\001Z\007getRole\342\363\030\251\001\n\005authz\022\020udb/nati" +
-      "ve/authz\032\033UDB_NATIVE_SERVICES_ENABLED\032\017U" +
-      "DB_GRPC_TARGET\"%udb.native.authz.get_rol" +
-      "e.boilerplate*\010get_role2\tudb_authz:\005auth" +
-      "zJ\013UDB_API_KEYZ\020udb native smoke\352\363\030I\n\rau" +
-      "thz.GetRole\022\014authz.events\032\ttenant_id\"\010st" +
-      "andard*\rat_least_once2\006stable\362\363\030?\n\005authz" +
-      "\032\010postgres2\033UDB_NATIVE_SERVICES_ENABLED2" +
-      "\017UDB_GRPC_TARGET\370\363\030\001\202\323\344\223\002\033\022\031/v1/authz/ro" +
-      "les/{role_id}\022\275\004\n\tListRoles\022,.udb.core.a" +
-      "uthz.services.v1.ListRolesRequest\032-.udb." +
-      "core.authz.services.v1.ListRolesResponse" +
-      "\"\322\003\312\363\0302\010\002\032\024udb:authz:list-roles \001J\002\001\002j\017a" +
-      "uthz.ListRoles\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030/\010\001\022\nlist_" +
-      "roles\032\003udb(\260\352\0010\003@\001J\005authzP\001Z\tlistRoles\342\363" +
-      "\030\255\001\n\005authz\022\020udb/native/authz\032\033UDB_NATIVE" +
-      "_SERVICES_ENABLED\032\017UDB_GRPC_TARGET\"\'udb." +
-      "native.authz.list_roles.boilerplate*\nlis" +
-      "t_roles2\tudb_authz:\005authzJ\013UDB_API_KEYZ\020" +
-      "udb native smoke\352\363\030K\n\017authz.ListRoles\022\014a" +
-      "uthz.events\032\ttenant_id\"\010standard*\rat_lea" +
-      "st_once2\006stable\362\363\030?\n\005authz\032\010postgres2\033UD" +
-      "B_NATIVE_SERVICES_ENABLED2\017UDB_GRPC_TARG" +
-      "ET\370\363\030\001\202\323\344\223\002\021\022\017/v1/authz/roles\022\304\005\n\025BatchC" +
-      "heckPermissions\0228.udb.core.authz.service" +
-      "s.v1.BatchCheckPermissionsRequest\0329.udb." +
-      "core.authz.services.v1.BatchCheckPermiss" +
-      "ionsResponse\"\265\004\312\363\030L\010\002\032!udb:authz:batch-c" +
-      "heck-permissions \001J\003\001\002\004j\033authz.BatchChec" +
-      "kPermissions\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030H\010\001\022\027batch_c" +
-      "heck_permissions\032\003udb(\260\352\0010\003@\001J\005authzP\001Z\025" +
-      "batchCheckPermissions\342\363\030\307\001\n\005authz\022\020udb/n" +
-      "ative/authz\032\033UDB_NATIVE_SERVICES_ENABLED" +
-      "\032\017UDB_GRPC_TARGET\"4udb.native.authz.batc" +
-      "h_check_permissions.boilerplate*\027batch_c" +
-      "heck_permissions2\tudb_authz:\005authzJ\013UDB_" +
-      "API_KEYZ\020udb native smoke\352\363\030W\n\033authz.Bat" +
-      "chCheckPermissions\022\014authz.events\032\ttenant" +
-      "_id\"\010standard*\rat_least_once2\006stable\362\363\030?" +
-      "\n\005authz\032\010postgres2\033UDB_NATIVE_SERVICES_E" +
-      "NABLED2\017UDB_GRPC_TARGET\370\363\030\001\202\323\344\223\002\033\"\026/v1/a" +
-      "uthz/checks:batch:\001*\022\324\004\n\nUpdateRole\022-.ud" +
-      "b.core.authz.services.v1.UpdateRoleReque" +
-      "st\032..udb.core.authz.services.v1.UpdateRo" +
-      "leResponse\"\346\003\312\363\0304\010\002\032\025udb:authz:update-ro" +
-      "le \001J\002\001\002j\020authz.UpdateRole\220\001\001\322\363\030\006\010\001\020\001 \001\332" +
-      "\363\0301\010\001\022\013update_role\032\003udb(\260\352\0010\003@\001J\005authzP\001" +
-      "Z\nupdateRole\342\363\030\257\001\n\005authz\022\020udb/native/aut" +
-      "hz\032\033UDB_NATIVE_SERVICES_ENABLED\032\017UDB_GRP" +
-      "C_TARGET\"(udb.native.authz.update_role.b" +
-      "oilerplate*\013update_role2\tudb_authz:\005auth" +
-      "zJ\013UDB_API_KEYZ\020udb native smoke\352\363\030L\n\020au" +
-      "thz.UpdateRole\022\014authz.events\032\ttenant_id\"" +
-      "\010standard*\rat_least_once2\006stable\362\363\030?\n\005au" +
-      "thz\032\010postgres2\033UDB_NATIVE_SERVICES_ENABL" +
-      "ED2\017UDB_GRPC_TARGET\370\363\030\002\202\323\344\223\002\0362\031/v1/authz" +
-      "/roles/{role_id}:\001*\022\321\004\n\nDeleteRole\022-.udb" +
-      ".core.authz.services.v1.DeleteRoleReques" +
-      "t\032..udb.core.authz.services.v1.DeleteRol" +
-      "eResponse\"\343\003\312\363\0304\010\002\032\025udb:authz:delete-rol" +
-      "e \001J\002\001\002j\020authz.DeleteRole\220\001\001\322\363\030\006\010\001\020\001 \001\332\363" +
-      "\0301\010\001\022\013delete_role\032\003udb(\260\352\0010\003@\001J\005authzP\001Z" +
-      "\ndeleteRole\342\363\030\257\001\n\005authz\022\020udb/native/auth" +
-      "z\032\033UDB_NATIVE_SERVICES_ENABLED\032\017UDB_GRPC" +
-      "_TARGET\"(udb.native.authz.delete_role.bo" +
-      "ilerplate*\013delete_role2\tudb_authz:\005authz" +
-      "J\013UDB_API_KEYZ\020udb native smoke\352\363\030L\n\020aut" +
-      "hz.DeleteRole\022\014authz.events\032\ttenant_id\"\010" +
-      "standard*\rat_least_once2\006stable\362\363\030?\n\005aut" +
-      "hz\032\010postgres2\033UDB_NATIVE_SERVICES_ENABLE" +
-      "D2\017UDB_GRPC_TARGET\370\363\030\002\202\323\344\223\002\033*\031/v1/authz/" +
-      "roles/{role_id}\022\370\004\n\rGetPolicyRule\0220.udb." +
-      "core.authz.services.v1.GetPolicyRuleRequ" +
-      "est\0321.udb.core.authz.services.v1.GetPoli" +
-      "cyRuleResponse\"\201\004\312\363\030;\010\002\032\031udb:authz:get-p" +
-      "olicy-rule \001J\002\001\002j\023authz.GetPolicyRule\220\001\001" +
-      "\322\363\030\006\010\001\020\001 \001\332\363\0308\010\001\022\017get_policy_rule\032\003udb(\260" +
-      "\352\0010\003@\001J\005authzP\001Z\rgetPolicyRule\342\363\030\267\001\n\005aut" +
-      "hz\022\020udb/native/authz\032\033UDB_NATIVE_SERVICE" +
-      "S_ENABLED\032\017UDB_GRPC_TARGET\",udb.native.a" +
-      "uthz.get_policy_rule.boilerplate*\017get_po" +
-      "licy_rule2\tudb_authz:\005authzJ\013UDB_API_KEY" +
-      "Z\020udb native smoke\352\363\030O\n\023authz.GetPolicyR" +
-      "ule\022\014authz.events\032\ttenant_id\"\010standard*\r" +
-      "at_least_once2\006stable\362\363\030?\n\005authz\032\010postgr" +
-      "es2\033UDB_NATIVE_SERVICES_ENABLED2\017UDB_GRP" +
-      "C_TARGET\370\363\030\001\202\323\344\223\002 \022\036/v1/authz/policies/{" +
-      "policy_id}\022\200\005\n\017ListPolicyRules\0222.udb.cor" +
-      "e.authz.services.v1.ListPolicyRulesReque" +
-      "st\0323.udb.core.authz.services.v1.ListPoli" +
-      "cyRulesResponse\"\203\004\312\363\030?\010\002\032\033udb:authz:list" +
-      "-policy-rules \001J\002\001\002j\025authz.ListPolicyRul" +
-      "es\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030<\010\001\022\021list_policy_rules" +
-      "\032\003udb(\260\352\0010\003@\001J\005authzP\001Z\017listPolicyRules\342" +
-      "\363\030\273\001\n\005authz\022\020udb/native/authz\032\033UDB_NATIV" +
-      "E_SERVICES_ENABLED\032\017UDB_GRPC_TARGET\".udb" +
-      ".native.authz.list_policy_rules.boilerpl" +
-      "ate*\021list_policy_rules2\tudb_authz:\005authz" +
-      "J\013UDB_API_KEYZ\020udb native smoke\352\363\030Q\n\025aut" +
-      "hz.ListPolicyRules\022\014authz.events\032\ttenant" +
-      "_id\"\010standard*\rat_least_once2\006stable\362\363\030?" +
-      "\n\005authz\032\010postgres2\033UDB_NATIVE_SERVICES_E" +
-      "NABLED2\017UDB_GRPC_TARGET\370\363\030\001\202\323\344\223\002\024\022\022/v1/a" +
-      "uthz/policies\022\226\005\n\020DeletePolicyRule\0223.udb" +
-      ".core.authz.services.v1.DeletePolicyRule" +
-      "Request\0324.udb.core.authz.services.v1.Del" +
-      "etePolicyRuleResponse\"\226\004\312\363\030A\010\002\032\034udb:auth" +
-      "z:delete-policy-rule \001J\002\001\002j\026authz.Delete" +
-      "PolicyRule\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030>\010\001\022\022delete_po" +
-      "licy_rule\032\003udb(\260\352\0010\003@\001J\005authzP\001Z\020deleteP" +
-      "olicyRule\342\363\030\275\001\n\005authz\022\020udb/native/authz\032" +
-      "\033UDB_NATIVE_SERVICES_ENABLED\032\017UDB_GRPC_T" +
-      "ARGET\"/udb.native.authz.delete_policy_ru" +
-      "le.boilerplate*\022delete_policy_rule2\tudb_" +
-      "authz:\005authzJ\013UDB_API_KEYZ\020udb native sm" +
-      "oke\352\363\030R\n\026authz.DeletePolicyRule\022\014authz.e" +
-      "vents\032\ttenant_id\"\010standard*\rat_least_onc" +
-      "e2\006stable\362\363\030?\n\005authz\032\010postgres2\033UDB_NATI" +
-      "VE_SERVICES_ENABLED2\017UDB_GRPC_TARGET\370\363\030\002" +
-      "\202\323\344\223\002 *\036/v1/authz/policies/{policy_id}\022\375" +
-      "\004\n\016PutRoleBinding\0221.udb.core.authz.servi" +
-      "ces.v1.PutRoleBindingRequest\0320.udb.core." +
-      "authz.services.v1.AuthMutationResponse\"\205" +
-      "\004\312\363\030>\010\002\032\032udb:authz:put-role-binding \001J\003\001" +
-      "\002\004j\024authz.PutRoleBinding\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030" +
-      ":\010\001\022\020put_role_binding\032\003udb(\260\352\0010\003@\001J\005auth" +
-      "zP\001Z\016putRoleBinding\342\363\030\271\001\n\005authz\022\020udb/nat" +
-      "ive/authz\032\033UDB_NATIVE_SERVICES_ENABLED\032\017" +
-      "UDB_GRPC_TARGET\"-udb.native.authz.put_ro" +
-      "le_binding.boilerplate*\020put_role_binding" +
-      "2\tudb_authz:\005authzJ\013UDB_API_KEYZ\020udb nat" +
-      "ive smoke\352\363\030P\n\024authz.PutRoleBinding\022\014aut" +
-      "hz.events\032\ttenant_id\"\010standard*\rat_least" +
-      "_once2\006stable\362\363\030?\n\005authz\032\010postgres2\033UDB_" +
-      "NATIVE_SERVICES_ENABLED2\017UDB_GRPC_TARGET" +
-      "\370\363\030\002\202\323\344\223\002\034\032\027/v1/authz/role-bindings:\001*\022\202" +
-      "\005\n\017PutRelationship\0222.udb.core.authz.serv" +
-      "ices.v1.PutRelationshipRequest\0320.udb.cor" +
-      "e.authz.services.v1.AuthMutationResponse" +
-      "\"\210\004\312\363\030?\010\002\032\032udb:authz:put-relationship \001J" +
-      "\003\001\002\004j\025authz.PutRelationship\220\001\001\322\363\030\006\010\001\020\001 \001" +
-      "\332\363\030;\010\001\022\020put_relationship\032\003udb(\260\352\0010\003@\001J\005a" +
-      "uthzP\001Z\017putRelationship\342\363\030\271\001\n\005authz\022\020udb" +
-      "/native/authz\032\033UDB_NATIVE_SERVICES_ENABL" +
-      "ED\032\017UDB_GRPC_TARGET\"-udb.native.authz.pu" +
-      "t_relationship.boilerplate*\020put_relation" +
-      "ship2\tudb_authz:\005authzJ\013UDB_API_KEYZ\020udb" +
-      " native smoke\352\363\030Q\n\025authz.PutRelationship" +
+      "esResponse\"\203\004\312\363\030<\010\002\032\031udb:authz:list-user" +
+      "-roles \001J\003\001\002\004j\023authz.ListUserRoles\220\001\001\322\363\030" +
+      "\006\010\001\020\001 \001\332\363\0308\010\001\022\017list_user_roles\032\003udb(\260\352\0010" +
+      "\003@\001J\005authzP\001Z\rlistUserRoles\342\363\030\267\001\n\005authz\022" +
+      "\020udb/native/authz\032\033UDB_NATIVE_SERVICES_E" +
+      "NABLED\032\017UDB_GRPC_TARGET\",udb.native.auth" +
+      "z.list_user_roles.boilerplate*\017list_user" +
+      "_roles2\tudb_authz:\005authzJ\013UDB_API_KEYZ\020u" +
+      "db native smoke\352\363\030O\n\023authz.ListUserRoles" +
       "\022\014authz.events\032\ttenant_id\"\010standard*\rat_" +
       "least_once2\006stable\362\363\030?\n\005authz\032\010postgres2" +
       "\033UDB_NATIVE_SERVICES_ENABLED2\017UDB_GRPC_T" +
-      "ARGET\370\363\030\002\202\323\344\223\002\034\032\027/v1/authz/relationships" +
-      ":\001*\022\367\004\n\016PutAuthzPolicy\0221.udb.core.authz." +
-      "services.v1.PutAuthzPolicyRequest\0320.udb." +
+      "ARGET\370\363\030\001\202\323\344\223\002!\022\037/v1/authz/users/{user_i" +
+      "d}/roles\022\264\004\n\007GetRole\022*.udb.core.authz.se" +
+      "rvices.v1.GetRoleRequest\032+.udb.core.auth" +
+      "z.services.v1.GetRoleResponse\"\317\003\312\363\030/\010\002\032\022" +
+      "udb:authz:get-role \001J\003\001\002\004j\rauthz.GetRole" +
+      "\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030+\010\001\022\010get_role\032\003udb(\260\352\0010\003" +
+      "@\001J\005authzP\001Z\007getRole\342\363\030\251\001\n\005authz\022\020udb/na" +
+      "tive/authz\032\033UDB_NATIVE_SERVICES_ENABLED\032" +
+      "\017UDB_GRPC_TARGET\"%udb.native.authz.get_r" +
+      "ole.boilerplate*\010get_role2\tudb_authz:\005au" +
+      "thzJ\013UDB_API_KEYZ\020udb native smoke\352\363\030I\n\r" +
+      "authz.GetRole\022\014authz.events\032\ttenant_id\"\010" +
+      "standard*\rat_least_once2\006stable\362\363\030?\n\005aut" +
+      "hz\032\010postgres2\033UDB_NATIVE_SERVICES_ENABLE" +
+      "D2\017UDB_GRPC_TARGET\370\363\030\001\202\323\344\223\002\033\022\031/v1/authz/" +
+      "roles/{role_id}\022\276\004\n\tListRoles\022,.udb.core" +
+      ".authz.services.v1.ListRolesRequest\032-.ud" +
+      "b.core.authz.services.v1.ListRolesRespon" +
+      "se\"\323\003\312\363\0303\010\002\032\024udb:authz:list-roles \001J\003\001\002\004" +
+      "j\017authz.ListRoles\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030/\010\001\022\nli" +
+      "st_roles\032\003udb(\260\352\0010\003@\001J\005authzP\001Z\tlistRole" +
+      "s\342\363\030\255\001\n\005authz\022\020udb/native/authz\032\033UDB_NAT" +
+      "IVE_SERVICES_ENABLED\032\017UDB_GRPC_TARGET\"\'u" +
+      "db.native.authz.list_roles.boilerplate*\n" +
+      "list_roles2\tudb_authz:\005authzJ\013UDB_API_KE" +
+      "YZ\020udb native smoke\352\363\030K\n\017authz.ListRoles" +
+      "\022\014authz.events\032\ttenant_id\"\010standard*\rat_" +
+      "least_once2\006stable\362\363\030?\n\005authz\032\010postgres2" +
+      "\033UDB_NATIVE_SERVICES_ENABLED2\017UDB_GRPC_T" +
+      "ARGET\370\363\030\001\202\323\344\223\002\021\022\017/v1/authz/roles\022\304\005\n\025Bat" +
+      "chCheckPermissions\0228.udb.core.authz.serv" +
+      "ices.v1.BatchCheckPermissionsRequest\0329.u" +
+      "db.core.authz.services.v1.BatchCheckPerm" +
+      "issionsResponse\"\265\004\312\363\030L\010\002\032!udb:authz:batc" +
+      "h-check-permissions \001J\003\001\002\004j\033authz.BatchC" +
+      "heckPermissions\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030H\010\001\022\027batc" +
+      "h_check_permissions\032\003udb(\260\352\0010\003@\001J\005authzP" +
+      "\001Z\025batchCheckPermissions\342\363\030\307\001\n\005authz\022\020ud" +
+      "b/native/authz\032\033UDB_NATIVE_SERVICES_ENAB" +
+      "LED\032\017UDB_GRPC_TARGET\"4udb.native.authz.b" +
+      "atch_check_permissions.boilerplate*\027batc" +
+      "h_check_permissions2\tudb_authz:\005authzJ\013U" +
+      "DB_API_KEYZ\020udb native smoke\352\363\030W\n\033authz." +
+      "BatchCheckPermissions\022\014authz.events\032\tten" +
+      "ant_id\"\010standard*\rat_least_once2\006stable\362" +
+      "\363\030?\n\005authz\032\010postgres2\033UDB_NATIVE_SERVICE" +
+      "S_ENABLED2\017UDB_GRPC_TARGET\370\363\030\001\202\323\344\223\002\033\"\026/v" +
+      "1/authz/checks:batch:\001*\022\324\004\n\nUpdateRole\022-" +
+      ".udb.core.authz.services.v1.UpdateRoleRe" +
+      "quest\032..udb.core.authz.services.v1.Updat" +
+      "eRoleResponse\"\346\003\312\363\0304\010\002\032\025udb:authz:update" +
+      "-role \001J\002\001\002j\020authz.UpdateRole\220\001\001\322\363\030\006\010\001\020\001" +
+      " \001\332\363\0301\010\001\022\013update_role\032\003udb(\260\352\0010\003@\001J\005auth" +
+      "zP\001Z\nupdateRole\342\363\030\257\001\n\005authz\022\020udb/native/" +
+      "authz\032\033UDB_NATIVE_SERVICES_ENABLED\032\017UDB_" +
+      "GRPC_TARGET\"(udb.native.authz.update_rol" +
+      "e.boilerplate*\013update_role2\tudb_authz:\005a" +
+      "uthzJ\013UDB_API_KEYZ\020udb native smoke\352\363\030L\n" +
+      "\020authz.UpdateRole\022\014authz.events\032\ttenant_" +
+      "id\"\010standard*\rat_least_once2\006stable\362\363\030?\n" +
+      "\005authz\032\010postgres2\033UDB_NATIVE_SERVICES_EN" +
+      "ABLED2\017UDB_GRPC_TARGET\370\363\030\002\202\323\344\223\002\0362\031/v1/au" +
+      "thz/roles/{role_id}:\001*\022\321\004\n\nDeleteRole\022-." +
+      "udb.core.authz.services.v1.DeleteRoleReq" +
+      "uest\032..udb.core.authz.services.v1.Delete" +
+      "RoleResponse\"\343\003\312\363\0304\010\002\032\025udb:authz:delete-" +
+      "role \001J\002\001\002j\020authz.DeleteRole\220\001\001\322\363\030\006\010\001\020\001 " +
+      "\001\332\363\0301\010\001\022\013delete_role\032\003udb(\260\352\0010\003@\001J\005authz" +
+      "P\001Z\ndeleteRole\342\363\030\257\001\n\005authz\022\020udb/native/a" +
+      "uthz\032\033UDB_NATIVE_SERVICES_ENABLED\032\017UDB_G" +
+      "RPC_TARGET\"(udb.native.authz.delete_role" +
+      ".boilerplate*\013delete_role2\tudb_authz:\005au" +
+      "thzJ\013UDB_API_KEYZ\020udb native smoke\352\363\030L\n\020" +
+      "authz.DeleteRole\022\014authz.events\032\ttenant_i" +
+      "d\"\010standard*\rat_least_once2\006stable\362\363\030?\n\005" +
+      "authz\032\010postgres2\033UDB_NATIVE_SERVICES_ENA" +
+      "BLED2\017UDB_GRPC_TARGET\370\363\030\002\202\323\344\223\002\033*\031/v1/aut" +
+      "hz/roles/{role_id}\022\370\004\n\rGetPolicyRule\0220.u" +
+      "db.core.authz.services.v1.GetPolicyRuleR" +
+      "equest\0321.udb.core.authz.services.v1.GetP" +
+      "olicyRuleResponse\"\201\004\312\363\030;\010\002\032\031udb:authz:ge" +
+      "t-policy-rule \001J\002\001\002j\023authz.GetPolicyRule" +
+      "\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\0308\010\001\022\017get_policy_rule\032\003ud" +
+      "b(\260\352\0010\003@\001J\005authzP\001Z\rgetPolicyRule\342\363\030\267\001\n\005" +
+      "authz\022\020udb/native/authz\032\033UDB_NATIVE_SERV" +
+      "ICES_ENABLED\032\017UDB_GRPC_TARGET\",udb.nativ" +
+      "e.authz.get_policy_rule.boilerplate*\017get" +
+      "_policy_rule2\tudb_authz:\005authzJ\013UDB_API_" +
+      "KEYZ\020udb native smoke\352\363\030O\n\023authz.GetPoli" +
+      "cyRule\022\014authz.events\032\ttenant_id\"\010standar" +
+      "d*\rat_least_once2\006stable\362\363\030?\n\005authz\032\010pos" +
+      "tgres2\033UDB_NATIVE_SERVICES_ENABLED2\017UDB_" +
+      "GRPC_TARGET\370\363\030\001\202\323\344\223\002 \022\036/v1/authz/policie" +
+      "s/{policy_id}\022\200\005\n\017ListPolicyRules\0222.udb." +
+      "core.authz.services.v1.ListPolicyRulesRe" +
+      "quest\0323.udb.core.authz.services.v1.ListP" +
+      "olicyRulesResponse\"\203\004\312\363\030?\010\002\032\033udb:authz:l" +
+      "ist-policy-rules \001J\002\001\002j\025authz.ListPolicy" +
+      "Rules\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030<\010\001\022\021list_policy_ru" +
+      "les\032\003udb(\260\352\0010\003@\001J\005authzP\001Z\017listPolicyRul" +
+      "es\342\363\030\273\001\n\005authz\022\020udb/native/authz\032\033UDB_NA" +
+      "TIVE_SERVICES_ENABLED\032\017UDB_GRPC_TARGET\"." +
+      "udb.native.authz.list_policy_rules.boile" +
+      "rplate*\021list_policy_rules2\tudb_authz:\005au" +
+      "thzJ\013UDB_API_KEYZ\020udb native smoke\352\363\030Q\n\025" +
+      "authz.ListPolicyRules\022\014authz.events\032\tten" +
+      "ant_id\"\010standard*\rat_least_once2\006stable\362" +
+      "\363\030?\n\005authz\032\010postgres2\033UDB_NATIVE_SERVICE" +
+      "S_ENABLED2\017UDB_GRPC_TARGET\370\363\030\001\202\323\344\223\002\024\022\022/v" +
+      "1/authz/policies\022\226\005\n\020DeletePolicyRule\0223." +
+      "udb.core.authz.services.v1.DeletePolicyR" +
+      "uleRequest\0324.udb.core.authz.services.v1." +
+      "DeletePolicyRuleResponse\"\226\004\312\363\030A\010\002\032\034udb:a" +
+      "uthz:delete-policy-rule \001J\002\001\002j\026authz.Del" +
+      "etePolicyRule\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030>\010\001\022\022delete" +
+      "_policy_rule\032\003udb(\260\352\0010\003@\001J\005authzP\001Z\020dele" +
+      "tePolicyRule\342\363\030\275\001\n\005authz\022\020udb/native/aut" +
+      "hz\032\033UDB_NATIVE_SERVICES_ENABLED\032\017UDB_GRP" +
+      "C_TARGET\"/udb.native.authz.delete_policy" +
+      "_rule.boilerplate*\022delete_policy_rule2\tu" +
+      "db_authz:\005authzJ\013UDB_API_KEYZ\020udb native" +
+      " smoke\352\363\030R\n\026authz.DeletePolicyRule\022\014auth" +
+      "z.events\032\ttenant_id\"\010standard*\rat_least_" +
+      "once2\006stable\362\363\030?\n\005authz\032\010postgres2\033UDB_N" +
+      "ATIVE_SERVICES_ENABLED2\017UDB_GRPC_TARGET\370" +
+      "\363\030\002\202\323\344\223\002 *\036/v1/authz/policies/{policy_id" +
+      "}\022\375\004\n\016PutRoleBinding\0221.udb.core.authz.se" +
+      "rvices.v1.PutRoleBindingRequest\0320.udb.co" +
+      "re.authz.services.v1.AuthMutationRespons" +
+      "e\"\205\004\312\363\030>\010\002\032\032udb:authz:put-role-binding \001" +
+      "J\003\001\002\004j\024authz.PutRoleBinding\220\001\001\322\363\030\006\010\001\020\001 \001" +
+      "\332\363\030:\010\001\022\020put_role_binding\032\003udb(\260\352\0010\003@\001J\005a" +
+      "uthzP\001Z\016putRoleBinding\342\363\030\271\001\n\005authz\022\020udb/" +
+      "native/authz\032\033UDB_NATIVE_SERVICES_ENABLE" +
+      "D\032\017UDB_GRPC_TARGET\"-udb.native.authz.put" +
+      "_role_binding.boilerplate*\020put_role_bind" +
+      "ing2\tudb_authz:\005authzJ\013UDB_API_KEYZ\020udb " +
+      "native smoke\352\363\030P\n\024authz.PutRoleBinding\022\014" +
+      "authz.events\032\ttenant_id\"\010standard*\rat_le" +
+      "ast_once2\006stable\362\363\030?\n\005authz\032\010postgres2\033U" +
+      "DB_NATIVE_SERVICES_ENABLED2\017UDB_GRPC_TAR" +
+      "GET\370\363\030\002\202\323\344\223\002\034\032\027/v1/authz/role-bindings:\001" +
+      "*\022\202\005\n\017PutRelationship\0222.udb.core.authz.s" +
+      "ervices.v1.PutRelationshipRequest\0320.udb." +
       "core.authz.services.v1.AuthMutationRespo" +
-      "nse\"\377\003\312\363\030=\010\002\032\032udb:authz:put-authz-policy" +
-      " \001J\002\001\002j\024authz.PutAuthzPolicy\220\001\001\322\363\030\006\010\001\020\001 " +
-      "\001\332\363\030:\010\001\022\020put_authz_policy\032\003udb(\260\352\0010\003@\001J\005" +
-      "authzP\001Z\016putAuthzPolicy\342\363\030\271\001\n\005authz\022\020udb" +
-      "/native/authz\032\033UDB_NATIVE_SERVICES_ENABL" +
-      "ED\032\017UDB_GRPC_TARGET\"-udb.native.authz.pu" +
-      "t_authz_policy.boilerplate*\020put_authz_po" +
-      "licy2\tudb_authz:\005authzJ\013UDB_API_KEYZ\020udb" +
-      " native smoke\352\363\030P\n\024authz.PutAuthzPolicy\022" +
+      "nse\"\210\004\312\363\030?\010\002\032\032udb:authz:put-relationship" +
+      " \001J\003\001\002\004j\025authz.PutRelationship\220\001\001\322\363\030\006\010\001\020" +
+      "\001 \001\332\363\030;\010\001\022\020put_relationship\032\003udb(\260\352\0010\003@\001" +
+      "J\005authzP\001Z\017putRelationship\342\363\030\271\001\n\005authz\022\020" +
+      "udb/native/authz\032\033UDB_NATIVE_SERVICES_EN" +
+      "ABLED\032\017UDB_GRPC_TARGET\"-udb.native.authz" +
+      ".put_relationship.boilerplate*\020put_relat" +
+      "ionship2\tudb_authz:\005authzJ\013UDB_API_KEYZ\020" +
+      "udb native smoke\352\363\030Q\n\025authz.PutRelations" +
+      "hip\022\014authz.events\032\ttenant_id\"\010standard*\r" +
+      "at_least_once2\006stable\362\363\030?\n\005authz\032\010postgr" +
+      "es2\033UDB_NATIVE_SERVICES_ENABLED2\017UDB_GRP" +
+      "C_TARGET\370\363\030\002\202\323\344\223\002\034\032\027/v1/authz/relationsh" +
+      "ips:\001*\022\367\004\n\016PutAuthzPolicy\0221.udb.core.aut" +
+      "hz.services.v1.PutAuthzPolicyRequest\0320.u" +
+      "db.core.authz.services.v1.AuthMutationRe" +
+      "sponse\"\377\003\312\363\030=\010\002\032\032udb:authz:put-authz-pol" +
+      "icy \001J\002\001\002j\024authz.PutAuthzPolicy\220\001\001\322\363\030\006\010\001" +
+      "\020\001 \001\332\363\030:\010\001\022\020put_authz_policy\032\003udb(\260\352\0010\003@" +
+      "\001J\005authzP\001Z\016putAuthzPolicy\342\363\030\271\001\n\005authz\022\020" +
+      "udb/native/authz\032\033UDB_NATIVE_SERVICES_EN" +
+      "ABLED\032\017UDB_GRPC_TARGET\"-udb.native.authz" +
+      ".put_authz_policy.boilerplate*\020put_authz" +
+      "_policy2\tudb_authz:\005authzJ\013UDB_API_KEYZ\020" +
+      "udb native smoke\352\363\030P\n\024authz.PutAuthzPoli" +
+      "cy\022\014authz.events\032\ttenant_id\"\010standard*\ra" +
+      "t_least_once2\006stable\362\363\030?\n\005authz\032\010postgre" +
+      "s2\033UDB_NATIVE_SERVICES_ENABLED2\017UDB_GRPC" +
+      "_TARGET\370\363\030\002\202\323\344\223\002\027\032\022/v1/authz/policies:\001*" +
+      "\022\234\005\n\021LintAuthzPolicies\0224.udb.core.authz." +
+      "services.v1.LintAuthzPoliciesRequest\0325.u" +
+      "db.core.authz.services.v1.LintAuthzPolic" +
+      "iesResponse\"\231\004\312\363\030C\010\002\032\035udb:authz:lint-aut" +
+      "hz-policies \001J\002\001\002j\027authz.LintAuthzPolici" +
+      "es\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030@\010\001\022\023lint_authz_polici" +
+      "es\032\003udb(\260\352\0010\003@\001J\005authzP\001Z\021lintAuthzPolic" +
+      "ies\342\363\030\277\001\n\005authz\022\020udb/native/authz\032\033UDB_N" +
+      "ATIVE_SERVICES_ENABLED\032\017UDB_GRPC_TARGET\"" +
+      "0udb.native.authz.lint_authz_policies.bo" +
+      "ilerplate*\023lint_authz_policies2\tudb_auth" +
+      "z:\005authzJ\013UDB_API_KEYZ\020udb native smoke\352" +
+      "\363\030S\n\027authz.LintAuthzPolicies\022\014authz.even" +
+      "ts\032\ttenant_id\"\010standard*\rat_least_once2\006" +
+      "stable\362\363\030?\n\005authz\032\010postgres2\033UDB_NATIVE_" +
+      "SERVICES_ENABLED2\017UDB_GRPC_TARGET\370\363\030\001\202\323\344" +
+      "\223\002\034\"\027/v1/authz/policies:lint:\001*\022\203\005\n\017GetN" +
+      "ativeAccess\022/.udb.core.authz.services.v1" +
+      ".NativeAccessRequest\0320.udb.core.authz.se" +
+      "rvices.v1.NativeAccessResponse\"\214\004\312\363\030@\010\002\032" +
+      "\033udb:authz:get-native-access \001J\003\001\002\004j\025aut" +
+      "hz.GetNativeAccess\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030<\010\001\022\021g" +
+      "et_native_access\032\003udb(\260\352\0010\003@\001J\005authzP\001Z\017" +
+      "getNativeAccess\342\363\030\273\001\n\005authz\022\020udb/native/" +
+      "authz\032\033UDB_NATIVE_SERVICES_ENABLED\032\017UDB_" +
+      "GRPC_TARGET\".udb.native.authz.get_native" +
+      "_access.boilerplate*\021get_native_access2\t" +
+      "udb_authz:\005authzJ\013UDB_API_KEYZ\020udb nativ" +
+      "e smoke\352\363\030Q\n\025authz.GetNativeAccess\022\014auth" +
+      "z.events\032\ttenant_id\"\010standard*\rat_least_" +
+      "once2\006stable\362\363\030?\n\005authz\032\010postgres2\033UDB_N" +
+      "ATIVE_SERVICES_ENABLED2\017UDB_GRPC_TARGET\370" +
+      "\363\030\001\202\323\344\223\002\034\"\027/v1/authz/native-access:\001*\022\202\005" +
+      "\n\017GetPolicyBundle\022/.udb.core.authz.servi" +
+      "ces.v1.PolicyBundleRequest\0320.udb.core.au" +
+      "thz.services.v1.PolicyBundleResponse\"\213\004\312" +
+      "\363\030?\010\002\032\033udb:authz:get-policy-bundle \001J\002\001\002" +
+      "j\025authz.GetPolicyBundle\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030<" +
+      "\010\001\022\021get_policy_bundle\032\003udb(\260\352\0010\003@\001J\005auth" +
+      "zP\001Z\017getPolicyBundle\342\363\030\273\001\n\005authz\022\020udb/na" +
+      "tive/authz\032\033UDB_NATIVE_SERVICES_ENABLED\032" +
+      "\017UDB_GRPC_TARGET\".udb.native.authz.get_p" +
+      "olicy_bundle.boilerplate*\021get_policy_bun" +
+      "dle2\tudb_authz:\005authzJ\013UDB_API_KEYZ\020udb " +
+      "native smoke\352\363\030Q\n\025authz.GetPolicyBundle\022" +
       "\014authz.events\032\ttenant_id\"\010standard*\rat_l" +
       "east_once2\006stable\362\363\030?\n\005authz\032\010postgres2\033" +
       "UDB_NATIVE_SERVICES_ENABLED2\017UDB_GRPC_TA" +
-      "RGET\370\363\030\002\202\323\344\223\002\027\032\022/v1/authz/policies:\001*\022\234\005" +
-      "\n\021LintAuthzPolicies\0224.udb.core.authz.ser" +
-      "vices.v1.LintAuthzPoliciesRequest\0325.udb." +
-      "core.authz.services.v1.LintAuthzPolicies" +
-      "Response\"\231\004\312\363\030C\010\002\032\035udb:authz:lint-authz-" +
-      "policies \001J\002\001\002j\027authz.LintAuthzPolicies\220" +
-      "\001\001\322\363\030\006\010\001\020\001 \001\332\363\030@\010\001\022\023lint_authz_policies\032" +
-      "\003udb(\260\352\0010\003@\001J\005authzP\001Z\021lintAuthzPolicies" +
-      "\342\363\030\277\001\n\005authz\022\020udb/native/authz\032\033UDB_NATI" +
-      "VE_SERVICES_ENABLED\032\017UDB_GRPC_TARGET\"0ud" +
-      "b.native.authz.lint_authz_policies.boile" +
-      "rplate*\023lint_authz_policies2\tudb_authz:\005" +
-      "authzJ\013UDB_API_KEYZ\020udb native smoke\352\363\030S" +
-      "\n\027authz.LintAuthzPolicies\022\014authz.events\032" +
-      "\ttenant_id\"\010standard*\rat_least_once2\006sta" +
-      "ble\362\363\030?\n\005authz\032\010postgres2\033UDB_NATIVE_SER" +
-      "VICES_ENABLED2\017UDB_GRPC_TARGET\370\363\030\001\202\323\344\223\002\034" +
-      "\"\027/v1/authz/policies:lint:\001*\022\203\005\n\017GetNati" +
-      "veAccess\022/.udb.core.authz.services.v1.Na" +
-      "tiveAccessRequest\0320.udb.core.authz.servi" +
-      "ces.v1.NativeAccessResponse\"\214\004\312\363\030@\010\002\032\033ud" +
-      "b:authz:get-native-access \001J\003\001\002\004j\025authz." +
-      "GetNativeAccess\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030<\010\001\022\021get_" +
-      "native_access\032\003udb(\260\352\0010\003@\001J\005authzP\001Z\017get" +
-      "NativeAccess\342\363\030\273\001\n\005authz\022\020udb/native/aut" +
-      "hz\032\033UDB_NATIVE_SERVICES_ENABLED\032\017UDB_GRP" +
-      "C_TARGET\".udb.native.authz.get_native_ac" +
-      "cess.boilerplate*\021get_native_access2\tudb" +
-      "_authz:\005authzJ\013UDB_API_KEYZ\020udb native s" +
-      "moke\352\363\030Q\n\025authz.GetNativeAccess\022\014authz.e" +
-      "vents\032\ttenant_id\"\010standard*\rat_least_onc" +
-      "e2\006stable\362\363\030?\n\005authz\032\010postgres2\033UDB_NATI" +
-      "VE_SERVICES_ENABLED2\017UDB_GRPC_TARGET\370\363\030\001" +
-      "\202\323\344\223\002\034\"\027/v1/authz/native-access:\001*\022\202\005\n\017G" +
-      "etPolicyBundle\022/.udb.core.authz.services" +
-      ".v1.PolicyBundleRequest\0320.udb.core.authz" +
-      ".services.v1.PolicyBundleResponse\"\213\004\312\363\030?" +
-      "\010\002\032\033udb:authz:get-policy-bundle \001J\002\001\002j\025a" +
-      "uthz.GetPolicyBundle\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030<\010\001\022" +
-      "\021get_policy_bundle\032\003udb(\260\352\0010\003@\001J\005authzP\001" +
-      "Z\017getPolicyBundle\342\363\030\273\001\n\005authz\022\020udb/nativ" +
-      "e/authz\032\033UDB_NATIVE_SERVICES_ENABLED\032\017UD" +
-      "B_GRPC_TARGET\".udb.native.authz.get_poli" +
-      "cy_bundle.boilerplate*\021get_policy_bundle" +
-      "2\tudb_authz:\005authzJ\013UDB_API_KEYZ\020udb nat" +
-      "ive smoke\352\363\030Q\n\025authz.GetPolicyBundle\022\014au" +
-      "thz.events\032\ttenant_id\"\010standard*\rat_leas" +
-      "t_once2\006stable\362\363\030?\n\005authz\032\010postgres2\033UDB" +
-      "_NATIVE_SERVICES_ENABLED2\017UDB_GRPC_TARGE" +
-      "T\370\363\030\001\202\323\344\223\002\034\"\027/v1/authz/policy-bundle:\001*\022" +
-      "\265\002\n\021CreatePolicyDraft\0224.udb.core.authz.s" +
-      "ervices.v1.CreatePolicyDraftRequest\032/.ud" +
-      "b.core.authz.services.v1.PolicyDraftResp" +
-      "onse\"\270\001\312\363\030N\010\002\032\026udb:authz:policy:write \001J" +
-      "\002\001\002j)native.authz.governance.CreatePolic" +
-      "yDraft\220\001\001\332\363\0308\010\001\022\023create_policy_draft\032\003ud" +
-      "b@\001J\005authzZ\021createPolicyDraft\370\363\030\002\202\323\344\223\002 \"" +
-      "\033/v1/authz/governance/drafts:\001*\022\274\002\n\021Upda" +
-      "tePolicyDraft\0224.udb.core.authz.services." +
-      "v1.UpdatePolicyDraftRequest\032/.udb.core.a" +
-      "uthz.services.v1.PolicyDraftResponse\"\277\001\312" +
-      "\363\030N\010\002\032\026udb:authz:policy:write \001J\002\001\002j)nat" +
-      "ive.authz.governance.UpdatePolicyDraft\220\001" +
-      "\001\332\363\0308\010\001\022\023update_policy_draft\032\003udb@\001J\005aut" +
-      "hzZ\021updatePolicyDraft\370\363\030\002\202\323\344\223\002\'\"\"/v1/aut" +
-      "hz/governance/drafts:update:\001*\022\263\002\n\017DiffP" +
-      "olicyDraft\0222.udb.core.authz.services.v1." +
-      "DiffPolicyDraftRequest\0323.udb.core.authz." +
-      "services.v1.DiffPolicyDraftResponse\"\266\001\312\363" +
-      "\030K\010\002\032\025udb:authz:policy:read \001J\002\001\002j\'nativ" +
-      "e.authz.governance.DiffPolicyDraft\220\001\001\332\363\030" +
-      "4\010\001\022\021diff_policy_draft\032\003udb@\001J\005authzZ\017di" +
-      "ffPolicyDraft\370\363\030\001\202\323\344\223\002%\" /v1/authz/gover" +
-      "nance/drafts:diff:\001*\022\274\002\n\021SubmitPolicyDra" +
-      "ft\0224.udb.core.authz.services.v1.SubmitPo" +
-      "licyDraftRequest\032/.udb.core.authz.servic" +
-      "es.v1.PolicyDraftResponse\"\277\001\312\363\030N\010\002\032\026udb:" +
-      "authz:policy:write \001J\002\001\002j)native.authz.g" +
-      "overnance.SubmitPolicyDraft\220\001\001\332\363\0308\010\001\022\023su",
-      "bmit_policy_draft\032\003udb@\001J\005authzZ\021submitP" +
-      "olicyDraft\370\363\030\002\202\323\344\223\002\'\"\"/v1/authz/governan" +
-      "ce/drafts:submit:\001*\022\307\002\n\022ApprovePolicyDra" +
-      "ft\0225.udb.core.authz.services.v1.ApproveP" +
-      "olicyDraftRequest\0322.udb.core.authz.servi" +
-      "ces.v1.PolicyApprovalResponse\"\305\001\312\363\030Q\010\002\032\030" +
-      "udb:authz:policy:approve \001J\002\001\002j*native.a" +
-      "uthz.governance.ApprovePolicyDraft\220\001\001\332\363\030" +
-      ":\010\001\022\024approve_policy_draft\032\003udb@\001J\005authzZ" +
-      "\022approvePolicyDraft\370\363\030\002\202\323\344\223\002(\"#/v1/authz" +
-      "/governance/drafts:approve:\001*\022\301\002\n\021Reject" +
-      "PolicyDraft\0224.udb.core.authz.services.v1" +
-      ".RejectPolicyDraftRequest\0322.udb.core.aut" +
-      "hz.services.v1.PolicyApprovalResponse\"\301\001" +
-      "\312\363\030P\010\002\032\030udb:authz:policy:approve \001J\002\001\002j)" +
-      "native.authz.governance.RejectPolicyDraf" +
-      "t\220\001\001\332\363\0308\010\001\022\023reject_policy_draft\032\003udb@\001J\005" +
-      "authzZ\021rejectPolicyDraft\370\363\030\002\202\323\344\223\002\'\"\"/v1/" +
-      "authz/governance/drafts:reject:\001*\022\314\002\n\025Ac" +
-      "tivatePolicyVersion\0228.udb.core.authz.ser" +
-      "vices.v1.ActivatePolicyVersionRequest\032.." +
-      "udb.core.authz.services.v1.ActivationRes" +
-      "ponse\"\310\001\312\363\030K\010\002\032\017udb:authz:admin \001J\002\001\002j-n" +
-      "ative.authz.governance.ActivatePolicyVer" +
-      "sion\220\001\001\332\363\030@\010\001\022\027activate_policy_version\032\003" +
-      "udb@\001J\005authzZ\025activatePolicyVersion\370\363\030\003\202" +
-      "\323\344\223\002+\"&/v1/authz/governance/versions:act" +
-      "ivate:\001*\022\314\002\n\025RollbackPolicyVersion\0228.udb" +
-      ".core.authz.services.v1.RollbackPolicyVe" +
-      "rsionRequest\032..udb.core.authz.services.v" +
-      "1.ActivationResponse\"\310\001\312\363\030K\010\002\032\017udb:authz" +
-      ":admin \001J\002\001\002j-native.authz.governance.Ro" +
-      "llbackPolicyVersion\220\001\001\332\363\030@\010\001\022\027rollback_p" +
-      "olicy_version\032\003udb@\001J\005authzZ\025rollbackPol" +
-      "icyVersion\370\363\030\003\202\323\344\223\002+\"&/v1/authz/governan" +
-      "ce/versions:rollback:\001*\022\244\002\n\016ActivateCana" +
-      "ry\0221.udb.core.authz.services.v1.Activate" +
-      "CanaryRequest\032*.udb.core.authz.services." +
-      "v1.CanaryResponse\"\262\001\312\363\030D\010\002\032\017udb:authz:ad" +
-      "min \001J\002\001\002j&native.authz.governance.Activ" +
-      "ateCanary\220\001\001\332\363\0301\010\001\022\017activate_canary\032\003udb" +
-      "@\001J\005authzZ\016activateCanary\370\363\030\003\202\323\344\223\002+\"&/v1" +
-      "/authz/governance/canaries:activate:\001*\022\236" +
-      "\002\n\rPromoteCanary\0220.udb.core.authz.servic" +
-      "es.v1.PromoteCanaryRequest\032*.udb.core.au" +
-      "thz.services.v1.CanaryResponse\"\256\001\312\363\030C\010\002\032" +
-      "\017udb:authz:admin \001J\002\001\002j%native.authz.gov" +
-      "ernance.PromoteCanary\220\001\001\332\363\030/\010\001\022\016promote_" +
-      "canary\032\003udb@\001J\005authzZ\rpromoteCanary\370\363\030\003\202" +
-      "\323\344\223\002*\"%/v1/authz/governance/canaries:pro" +
-      "mote:\001*\022\271\002\n\017GetCanaryStatus\0222.udb.core.a" +
-      "uthz.services.v1.GetCanaryStatusRequest\032" +
-      "3.udb.core.authz.services.v1.GetCanarySt" +
-      "atusResponse\"\274\001\312\363\030K\010\002\032\025udb:authz:policy:" +
-      "read \001J\002\001\002j\'native.authz.governance.GetC" +
-      "anaryStatus\220\001\001\332\363\0304\010\001\022\021get_canary_status\032" +
-      "\003udb@\001J\005authzZ\017getCanaryStatus\370\363\030\001\202\323\344\223\002+" +
-      "\022)/v1/authz/governance/canaries/{canary_" +
-      "id}\022\277\002\n\022ListPolicyVersions\0225.udb.core.au" +
-      "thz.services.v1.ListPolicyVersionsReques" +
-      "t\0326.udb.core.authz.services.v1.ListPolic" +
-      "yVersionsResponse\"\271\001\312\363\030N\010\002\032\025udb:authz:po" +
-      "licy:read \001J\002\001\002j*native.authz.governance" +
-      ".ListPolicyVersions\220\001\001\332\363\030:\010\001\022\024list_polic" +
-      "y_versions\032\003udb@\001J\005authzZ\022listPolicyVers" +
-      "ions\370\363\030\001\202\323\344\223\002\037\022\035/v1/authz/governance/ver" +
-      "sions\022\263\002\n\016SimulatePolicy\0221.udb.core.auth" +
-      "z.services.v1.SimulatePolicyRequest\0322.ud" +
-      "b.core.authz.services.v1.SimulatePolicyR" +
-      "esponse\"\271\001\312\363\030J\010\002\032\025udb:authz:policy:read " +
-      "\001J\002\001\002j&native.authz.governance.SimulateP" +
-      "olicy\220\001\001\332\363\0301\010\001\022\017simulate_policy\032\003udb@\001J\005" +
-      "authzZ\016simulatePolicy\370\363\030\002\202\323\344\223\002,\"\'/v1/aut" +
-      "hz/governance/policy-simulations:\001*\022\256\002\n\r" +
-      "ExplainPolicy\0220.udb.core.authz.services." +
-      "v1.ExplainPolicyRequest\0321.udb.core.authz" +
-      ".services.v1.ExplainPolicyResponse\"\267\001\312\363\030" +
-      "I\010\002\032\025udb:authz:policy:read \001J\002\001\002j%native" +
-      ".authz.governance.ExplainPolicy\220\001\001\332\363\030/\010\001" +
-      "\022\016explain_policy\032\003udb@\001J\005authzZ\rexplainP" +
-      "olicy\370\363\030\001\202\323\344\223\002-\"(/v1/authz/governance/po" +
-      "licy-explanations:\001*\022\274\002\n\020GetAuthzRevisio" +
-      "n\0223.udb.core.authz.services.v1.GetAuthzR" +
-      "evisionRequest\0324.udb.core.authz.services" +
-      ".v1.GetAuthzRevisionResponse\"\274\001\312\363\030L\010\002\032\025u" +
-      "db:authz:policy:read \001J\002\001\002j(native.authz" +
-      ".governance.GetAuthzRevision\220\001\001\332\363\0306\010\001\022\022g" +
-      "et_authz_revision\032\003udb@\001J\005authzZ\020getAuth" +
-      "zRevision\370\363\030\001\202\323\344\223\002(\022&/v1/authz/governanc" +
-      "e/revisions/current\022\344\002\n\027InvalidatePolicy" +
-      "Bundles\022:.udb.core.authz.services.v1.Inv" +
-      "alidatePolicyBundlesRequest\032;.udb.core.a" +
-      "uthz.services.v1.InvalidatePolicyBundles" +
-      "Response\"\317\001\312\363\030M\010\002\032\017udb:authz:admin \001J\002\001\002" +
-      "j/native.authz.governance.InvalidatePoli" +
-      "cyBundles\220\001\001\332\363\030D\010\001\022\031invalidate_policy_bu" +
-      "ndles\032\003udb@\001J\005authzZ\027invalidatePolicyBun" +
-      "dles\370\363\030\003\202\323\344\223\002,\"\'/v1/authz/governance/bun" +
-      "dles:invalidate:\001*\022\262\002\n\020SeedBuiltinRoles\022" +
-      "3.udb.core.authz.services.v1.SeedBuiltin" +
-      "RolesRequest\0324.udb.core.authz.services.v" +
-      "1.SeedBuiltinRolesResponse\"\262\001\312\363\030F\010\002\032\017udb" +
-      ":authz:admin \001J\002\001\002j(native.authz.governa" +
-      "nce.SeedBuiltinRoles\220\001\001\332\363\0306\010\001\022\022seed_buil" +
-      "tin_roles\032\003udb@\001J\005authzZ\020seedBuiltinRole" +
-      "s\370\363\030\002\202\323\344\223\002$\"\037/v1/authz/governance/roles:" +
-      "seed:\001*\022\324\002\n\025MigrateLegacyPolicies\0228.udb." +
-      "core.authz.services.v1.MigrateLegacyPoli" +
-      "ciesRequest\0329.udb.core.authz.services.v1" +
-      ".MigrateLegacyPoliciesResponse\"\305\001\312\363\030K\010\002\032" +
-      "\017udb:authz:admin \001J\002\001\002j-native.authz.gov" +
-      "ernance.MigrateLegacyPolicies\220\001\001\332\363\030@\010\001\022\027" +
-      "migrate_legacy_policies\032\003udb@\001J\005authzZ\025m" +
-      "igrateLegacyPolicies\370\363\030\003\202\323\344\223\002(\"#/v1/auth" +
-      "z/governance/legacy:migrate:\001*\032\311\002\312\360\031\\\n\005a" +
-      "uthz\022\005authz\032\005authz\"\rAuthorization*\ngover" +
-      "nance0\0018\001h\001z\005authz\202\001\005authz\212\001\005authz\222\001\014nat" +
-      "ive.authz\322\360\031\030\010\001\032\003udb(\260\352\0010\003@\001J\005authzP\001\332\360\031" +
-      "\205\001\n\005authz\022\020udb/native/authz\032\033UDB_NATIVE_" +
-      "SERVICES_ENABLED\032\017UDB_GRPC_TARGET\"\027udb.n" +
-      "ative.authz.config:\005authzJ\013UDB_API_KEYZ\017" +
-      "udb native lint\342\360\031?\n\005authz\032\010postgres2\033UD" +
-      "B_NATIVE_SERVICES_ENABLED2\017UDB_GRPC_TARG" +
-      "ETB\212\002\n\036com.udb.core.authz.services.v1B\021A" +
-      "uthzServiceProtoP\001ZHgithub.com/fahara02/" +
-      "udb/sdk/go/gen/udb/core/authz/services/v" +
-      "1;servicesv1\242\002\004UCAS\252\002\032Udb.Core.Authz.Ser" +
-      "vices.V1\312\002\032Udb\\Core\\Authz\\Services\\V1\342\002&" +
-      "Udb\\GPBMetadata\\Core\\Authz\\Services\\V1\352\002" +
-      "\036Udb::Core::Authz::Services::V1b\006proto3"
+      "RGET\370\363\030\001\202\323\344\223\002\034\"\027/v1/authz/policy-bundle:" +
+      "\001*\022\265\002\n\021CreatePolicyDraft\0224.udb.core.auth" +
+      "z.services.v1.CreatePolicyDraftRequest\032/" +
+      ".udb.core.authz.services.v1.PolicyDraftR" +
+      "esponse\"\270\001\312\363\030N\010\002\032\026udb:authz:policy:write" +
+      " \001J\002\001\002j)native.authz.governance.CreatePo" +
+      "licyDraft\220\001\001\332\363\0308\010\001\022\023create_policy_draft\032" +
+      "\003udb@\001J\005authzZ\021createPolicyDraft\370\363\030\002\202\323\344\223" +
+      "\002 \"\033/v1/authz/governance/drafts:\001*\022\274\002\n\021U" +
+      "pdatePolicyDraft\0224.udb.core.authz.servic" +
+      "es.v1.UpdatePolicyDraftRequest\032/.udb.cor" +
+      "e.authz.services.v1.PolicyDraftResponse\"" +
+      "\277\001\312\363\030N\010\002\032\026udb:authz:policy:write \001J\002\001\002j)" +
+      "native.authz.governance.UpdatePolicyDraf" +
+      "t\220\001\001\332\363\0308\010\001\022\023update_policy_draft\032\003udb@\001J\005" +
+      "authzZ\021updatePolicyDraft\370\363\030\002\202\323\344\223\002\'\"\"/v1/" +
+      "authz/governance/drafts:update:\001*\022\263\002\n\017Di" +
+      "ffPolicyDraft\0222.udb.core.authz.services." +
+      "v1.DiffPolicyDraftRequest\0323.udb.core.aut" +
+      "hz.services.v1.DiffPolicyDraftResponse\"\266" +
+      "\001\312\363\030K\010\002\032\025udb:authz:policy:read \001J\002\001\002j\'na" +
+      "tive.authz.governance.DiffPolicyDraft\220\001\001" +
+      "\332\363\0304\010\001\022\021diff_policy_draft\032\003udb@\001J\005authzZ" +
+      "\017diffPolicyDraft\370\363\030\001\202\323\344\223\002%\" /v1/authz/go" +
+      "vernance/drafts:diff:\001*\022\274\002\n\021SubmitPolicy" +
+      "Draft\0224.udb.core.authz.services.v1.Submi" +
+      "tPolicyDraftRequest\032/.udb.core.authz.ser" +
+      "vices.v1.PolicyDraftResponse\"\277\001\312\363\030N\010\002\032\026u" +
+      "db:authz:policy:write \001J\002\001\002j)native.auth" +
+      "z.governance.SubmitPolicyDraft\220\001\001\332\363\0308\010\001\022",
+      "\023submit_policy_draft\032\003udb@\001J\005authzZ\021subm" +
+      "itPolicyDraft\370\363\030\002\202\323\344\223\002\'\"\"/v1/authz/gover" +
+      "nance/drafts:submit:\001*\022\307\002\n\022ApprovePolicy" +
+      "Draft\0225.udb.core.authz.services.v1.Appro" +
+      "vePolicyDraftRequest\0322.udb.core.authz.se" +
+      "rvices.v1.PolicyApprovalResponse\"\305\001\312\363\030Q\010" +
+      "\002\032\030udb:authz:policy:approve \001J\002\001\002j*nativ" +
+      "e.authz.governance.ApprovePolicyDraft\220\001\001" +
+      "\332\363\030:\010\001\022\024approve_policy_draft\032\003udb@\001J\005aut" +
+      "hzZ\022approvePolicyDraft\370\363\030\002\202\323\344\223\002(\"#/v1/au" +
+      "thz/governance/drafts:approve:\001*\022\301\002\n\021Rej" +
+      "ectPolicyDraft\0224.udb.core.authz.services" +
+      ".v1.RejectPolicyDraftRequest\0322.udb.core." +
+      "authz.services.v1.PolicyApprovalResponse" +
+      "\"\301\001\312\363\030P\010\002\032\030udb:authz:policy:approve \001J\002\001" +
+      "\002j)native.authz.governance.RejectPolicyD" +
+      "raft\220\001\001\332\363\0308\010\001\022\023reject_policy_draft\032\003udb@" +
+      "\001J\005authzZ\021rejectPolicyDraft\370\363\030\002\202\323\344\223\002\'\"\"/" +
+      "v1/authz/governance/drafts:reject:\001*\022\314\002\n" +
+      "\025ActivatePolicyVersion\0228.udb.core.authz." +
+      "services.v1.ActivatePolicyVersionRequest" +
+      "\032..udb.core.authz.services.v1.Activation" +
+      "Response\"\310\001\312\363\030K\010\002\032\017udb:authz:admin \001J\002\001\002" +
+      "j-native.authz.governance.ActivatePolicy" +
+      "Version\220\001\001\332\363\030@\010\001\022\027activate_policy_versio" +
+      "n\032\003udb@\001J\005authzZ\025activatePolicyVersion\370\363" +
+      "\030\003\202\323\344\223\002+\"&/v1/authz/governance/versions:" +
+      "activate:\001*\022\314\002\n\025RollbackPolicyVersion\0228." +
+      "udb.core.authz.services.v1.RollbackPolic" +
+      "yVersionRequest\032..udb.core.authz.service" +
+      "s.v1.ActivationResponse\"\310\001\312\363\030K\010\002\032\017udb:au" +
+      "thz:admin \001J\002\001\002j-native.authz.governance" +
+      ".RollbackPolicyVersion\220\001\001\332\363\030@\010\001\022\027rollbac" +
+      "k_policy_version\032\003udb@\001J\005authzZ\025rollback" +
+      "PolicyVersion\370\363\030\003\202\323\344\223\002+\"&/v1/authz/gover" +
+      "nance/versions:rollback:\001*\022\244\002\n\016ActivateC" +
+      "anary\0221.udb.core.authz.services.v1.Activ" +
+      "ateCanaryRequest\032*.udb.core.authz.servic" +
+      "es.v1.CanaryResponse\"\262\001\312\363\030D\010\002\032\017udb:authz" +
+      ":admin \001J\002\001\002j&native.authz.governance.Ac" +
+      "tivateCanary\220\001\001\332\363\0301\010\001\022\017activate_canary\032\003" +
+      "udb@\001J\005authzZ\016activateCanary\370\363\030\003\202\323\344\223\002+\"&" +
+      "/v1/authz/governance/canaries:activate:\001" +
+      "*\022\236\002\n\rPromoteCanary\0220.udb.core.authz.ser" +
+      "vices.v1.PromoteCanaryRequest\032*.udb.core" +
+      ".authz.services.v1.CanaryResponse\"\256\001\312\363\030C" +
+      "\010\002\032\017udb:authz:admin \001J\002\001\002j%native.authz." +
+      "governance.PromoteCanary\220\001\001\332\363\030/\010\001\022\016promo" +
+      "te_canary\032\003udb@\001J\005authzZ\rpromoteCanary\370\363" +
+      "\030\003\202\323\344\223\002*\"%/v1/authz/governance/canaries:" +
+      "promote:\001*\022\271\002\n\017GetCanaryStatus\0222.udb.cor" +
+      "e.authz.services.v1.GetCanaryStatusReque" +
+      "st\0323.udb.core.authz.services.v1.GetCanar" +
+      "yStatusResponse\"\274\001\312\363\030K\010\002\032\025udb:authz:poli" +
+      "cy:read \001J\002\001\002j\'native.authz.governance.G" +
+      "etCanaryStatus\220\001\001\332\363\0304\010\001\022\021get_canary_stat" +
+      "us\032\003udb@\001J\005authzZ\017getCanaryStatus\370\363\030\001\202\323\344" +
+      "\223\002+\022)/v1/authz/governance/canaries/{cana" +
+      "ry_id}\022\277\002\n\022ListPolicyVersions\0225.udb.core" +
+      ".authz.services.v1.ListPolicyVersionsReq" +
+      "uest\0326.udb.core.authz.services.v1.ListPo" +
+      "licyVersionsResponse\"\271\001\312\363\030N\010\002\032\025udb:authz" +
+      ":policy:read \001J\002\001\002j*native.authz.governa" +
+      "nce.ListPolicyVersions\220\001\001\332\363\030:\010\001\022\024list_po" +
+      "licy_versions\032\003udb@\001J\005authzZ\022listPolicyV" +
+      "ersions\370\363\030\001\202\323\344\223\002\037\022\035/v1/authz/governance/" +
+      "versions\022\263\002\n\016SimulatePolicy\0221.udb.core.a" +
+      "uthz.services.v1.SimulatePolicyRequest\0322" +
+      ".udb.core.authz.services.v1.SimulatePoli" +
+      "cyResponse\"\271\001\312\363\030J\010\002\032\025udb:authz:policy:re" +
+      "ad \001J\002\001\002j&native.authz.governance.Simula" +
+      "tePolicy\220\001\001\332\363\0301\010\001\022\017simulate_policy\032\003udb@" +
+      "\001J\005authzZ\016simulatePolicy\370\363\030\002\202\323\344\223\002,\"\'/v1/" +
+      "authz/governance/policy-simulations:\001*\022\256" +
+      "\002\n\rExplainPolicy\0220.udb.core.authz.servic" +
+      "es.v1.ExplainPolicyRequest\0321.udb.core.au" +
+      "thz.services.v1.ExplainPolicyResponse\"\267\001" +
+      "\312\363\030I\010\002\032\025udb:authz:policy:read \001J\002\001\002j%nat" +
+      "ive.authz.governance.ExplainPolicy\220\001\001\332\363\030" +
+      "/\010\001\022\016explain_policy\032\003udb@\001J\005authzZ\rexpla" +
+      "inPolicy\370\363\030\001\202\323\344\223\002-\"(/v1/authz/governance" +
+      "/policy-explanations:\001*\022\274\002\n\020GetAuthzRevi" +
+      "sion\0223.udb.core.authz.services.v1.GetAut" +
+      "hzRevisionRequest\0324.udb.core.authz.servi" +
+      "ces.v1.GetAuthzRevisionResponse\"\274\001\312\363\030L\010\002" +
+      "\032\025udb:authz:policy:read \001J\002\001\002j(native.au" +
+      "thz.governance.GetAuthzRevision\220\001\001\332\363\0306\010\001" +
+      "\022\022get_authz_revision\032\003udb@\001J\005authzZ\020getA" +
+      "uthzRevision\370\363\030\001\202\323\344\223\002(\022&/v1/authz/govern" +
+      "ance/revisions/current\022\344\002\n\027InvalidatePol" +
+      "icyBundles\022:.udb.core.authz.services.v1." +
+      "InvalidatePolicyBundlesRequest\032;.udb.cor" +
+      "e.authz.services.v1.InvalidatePolicyBund" +
+      "lesResponse\"\317\001\312\363\030M\010\002\032\017udb:authz:admin \001J" +
+      "\002\001\002j/native.authz.governance.InvalidateP" +
+      "olicyBundles\220\001\001\332\363\030D\010\001\022\031invalidate_policy" +
+      "_bundles\032\003udb@\001J\005authzZ\027invalidatePolicy" +
+      "Bundles\370\363\030\003\202\323\344\223\002,\"\'/v1/authz/governance/" +
+      "bundles:invalidate:\001*\022\262\002\n\020SeedBuiltinRol" +
+      "es\0223.udb.core.authz.services.v1.SeedBuil" +
+      "tinRolesRequest\0324.udb.core.authz.service" +
+      "s.v1.SeedBuiltinRolesResponse\"\262\001\312\363\030F\010\002\032\017" +
+      "udb:authz:admin \001J\002\001\002j(native.authz.gove" +
+      "rnance.SeedBuiltinRoles\220\001\001\332\363\0306\010\001\022\022seed_b" +
+      "uiltin_roles\032\003udb@\001J\005authzZ\020seedBuiltinR" +
+      "oles\370\363\030\002\202\323\344\223\002$\"\037/v1/authz/governance/rol" +
+      "es:seed:\001*\022\324\002\n\025MigrateLegacyPolicies\0228.u" +
+      "db.core.authz.services.v1.MigrateLegacyP" +
+      "oliciesRequest\0329.udb.core.authz.services" +
+      ".v1.MigrateLegacyPoliciesResponse\"\305\001\312\363\030K" +
+      "\010\002\032\017udb:authz:admin \001J\002\001\002j-native.authz." +
+      "governance.MigrateLegacyPolicies\220\001\001\332\363\030@\010" +
+      "\001\022\027migrate_legacy_policies\032\003udb@\001J\005authz" +
+      "Z\025migrateLegacyPolicies\370\363\030\003\202\323\344\223\002(\"#/v1/a" +
+      "uthz/governance/legacy:migrate:\001*\032\311\002\312\360\031\\" +
+      "\n\005authz\022\005authz\032\005authz\"\rAuthorization*\ngo" +
+      "vernance0\0018\001h\001z\005authz\202\001\005authz\212\001\005authz\222\001\014" +
+      "native.authz\322\360\031\030\010\001\032\003udb(\260\352\0010\003@\001J\005authzP\001" +
+      "\332\360\031\205\001\n\005authz\022\020udb/native/authz\032\033UDB_NATI" +
+      "VE_SERVICES_ENABLED\032\017UDB_GRPC_TARGET\"\027ud" +
+      "b.native.authz.config:\005authzJ\013UDB_API_KE" +
+      "YZ\017udb native lint\342\360\031?\n\005authz\032\010postgres2" +
+      "\033UDB_NATIVE_SERVICES_ENABLED2\017UDB_GRPC_T" +
+      "ARGETB\212\002\n\036com.udb.core.authz.services.v1" +
+      "B\021AuthzServiceProtoP\001ZHgithub.com/fahara" +
+      "02/udb/sdk/go/gen/udb/core/authz/service" +
+      "s/v1;servicesv1\242\002\004UCAS\252\002\032Udb.Core.Authz." +
+      "Services.V1\312\002\032Udb\\Core\\Authz\\Services\\V1" +
+      "\342\002&Udb\\GPBMetadata\\Core\\Authz\\Services\\V" +
+      "1\352\002\036Udb::Core::Authz::Services::V1b\006prot" +
+      "o3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,

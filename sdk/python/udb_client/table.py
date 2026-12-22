@@ -19,6 +19,7 @@ import copy
 from dataclasses import dataclass, field
 from inspect import isawaitable
 import json
+import logging
 from typing import Any, Callable, Generic, Iterable, Mapping, Sequence, TypeVar
 
 from google.protobuf.descriptor import FieldDescriptor
@@ -31,12 +32,13 @@ from .bulk import (
     BulkLoadResult,
     OnBatch,
     bulk_upsert_request,
+    check_row_events,
     run_bulk_load,
     run_bulk_load_async,
 )
 from .client import decode_records, to_record_json, to_struct
 from .error_code import classify
-from .exceptions import UdbConflict, UdbNotFound, UdbRpcError
+from .exceptions import UdbConflict, UdbError, UdbFieldsOmitted, UdbNotFound, UdbRpcError
 from .record_codec import (
     _INT64_TYPES,
     _is_json,
@@ -47,6 +49,8 @@ from .record_codec import (
     json_column_text,
 )
 from .schema import column_options, primary_keys, project_column, tenant_column
+
+_LOG = logging.getLogger("udb_client")
 
 Row = TypeVar("Row", bound=Mapping[str, Any])
 Filter = Mapping[str, Any]
@@ -106,6 +110,27 @@ class TablePage(Generic[Row]):
     #: Columns that came back redacted because the caller lacks the PII read
     #: scope. Never write those values back.
     redacted_fields: list[str] = field(default_factory=list)
+    #: Protected columns the broker left out because the read named no ``fields``. They
+    #: are absent from every row, whatever the database holds.
+    omitted_fields: list[str] = field(default_factory=list)
+    #: Each row as the broker stored it, in the order of ``rows``. Use its values as the
+    #: ``expected`` of :meth:`Table.update_if`.
+    records: list[dict[str, Any]] = field(default_factory=list)
+
+
+#: Entities whose left-out columns were already logged.
+_omitted_warned: set[str] = set()
+
+
+def _next_token(message_type: str, page: TablePage[Any], walked: set[str]) -> str:
+    """The next page's token, or ``""`` when the walk is done. A repeated token raises
+    instead of walking for ever."""
+    if not page.next_page_token or not page.has_more:
+        return ""
+    if page.next_page_token in walked:
+        raise UdbError(f"udb: {message_type}: the broker repeated a page token; stopping the walk")
+    walked.add(page.next_page_token)
+    return page.next_page_token
 
 
 class _TableBase(Generic[Row]):
@@ -173,8 +198,22 @@ class _TableBase(Generic[Row]):
         return request
 
     def _page_from(self, response: types_pb2.RecordSet) -> TablePage[Row]:
+        omitted = list(response.omitted_fields)
+        if omitted:
+            if getattr(self._client, "strict_omitted_fields", False):
+                raise UdbFieldsOmitted(self._spec.message_type, omitted)
+            if self._spec.message_type not in _omitted_warned:
+                _omitted_warned.add(self._spec.message_type)
+                _LOG.warning(
+                    "udb: a read of %s named no fields, so the broker left out %s (logged once per entity)",
+                    self._spec.message_type,
+                    ", ".join(omitted),
+                )
+        records = [dict(row) for row in decode_records(response)]
         return TablePage(
-            rows=[self._spec.from_row(row) for row in decode_records(response)],
+            rows=[self._spec.from_row(row) for row in records],
+            records=records,
+            omitted_fields=omitted,
             has_more=response.has_more,
             next_page_token=response.next_page_token,
             total=response.exact_total,
@@ -205,9 +244,11 @@ class _TableBase(Generic[Row]):
         return to_record_json(self._spec.to_record(row))
 
     def _bulk_request(
-        self, records: Sequence[bytes], idempotency_key: str, batch_id: str
+        self, records: Sequence[bytes], idempotency_key: str, batch_id: str, row_events: bool
     ) -> Any:
-        return bulk_upsert_request(self._spec.message_type, records, (), idempotency_key, batch_id)
+        return bulk_upsert_request(
+            self._spec.message_type, records, (), idempotency_key, batch_id, row_events
+        )
 
     def _after_write(self, response: Any) -> None:
         if response.affected_rows == 0:
@@ -352,17 +393,33 @@ class Table(_TableBase[Row]):
         )
         return self._page_from(self._call("Select", request))
 
-    def select_all(self, where: Filter | None, fn: Callable[[Row], None]) -> None:
+    def select_all(
+        self,
+        where: Filter | None,
+        fn: Callable[[Row], None],
+        *,
+        limit: int = 500,
+        page_token: str = "",
+        order_by: Sequence[str] = (),
+        fields: Sequence[str] = (),
+        include_pii: bool = False,
+        include_deleted: bool = False,
+    ) -> None:
         """Walk every row matching ``where``, page by page, calling ``fn`` for each.
-        An exception from ``fn`` stops the walk and propagates."""
-        page_token = ""
+        An exception from ``fn`` stops the walk and propagates. ``limit`` is the page
+        size; the other options are those of :meth:`select`. A repeated page token
+        raises :class:`UdbError`."""
+        walked = {page_token} if page_token else set()
         while True:
-            page = self.select(where, limit=500, page_token=page_token)
+            page = self.select(
+                where, limit=limit if limit > 0 else 500, page_token=page_token, order_by=order_by,
+                fields=fields, include_pii=include_pii, include_deleted=include_deleted,
+            )
             for row in page.rows:
                 fn(row)
-            if not page.next_page_token or not page.has_more:
+            page_token = _next_token(self.message_type, page, walked)
+            if not page_token:
                 return
-            page_token = page.next_page_token
 
     def count(self, where: Filter | None = None) -> int:
         """The number of rows matching ``where``."""
@@ -377,14 +434,18 @@ class Table(_TableBase[Row]):
         self._after_write(self._call("Insert", self._write_request(row, idempotency_key)))
 
     def bulk_upsert(
-        self, rows: Sequence[Mapping[str, Any]], *, idempotency_key: str = "", batch_id: str = ""
+        self, rows: Sequence[Mapping[str, Any]], *, idempotency_key: str = "", batch_id: str = "",
+        row_events: bool = False,
     ) -> Any:
         """Upsert ``rows`` as one batch in one broker transaction, keyed by the primary
-        key: every row is written or none is. Returns the ``BulkUpsertResponse``."""
-        request = self._bulk_request([self._bulk_record(row) for row in rows], idempotency_key, batch_id)
+        key: every row is written or none is. ``row_events`` emits one change event per row
+        instead of one that summarises the batch. Returns the ``BulkUpsertResponse``."""
+        request = self._bulk_request(
+            [self._bulk_record(row) for row in rows], idempotency_key, batch_id, row_events
+        )
         response = self._call("BulkUpsert", request)
         self._client.remember_write(response)
-        return response
+        return check_row_events(request, response)
 
     def bulk_load(
         self,
@@ -394,6 +455,7 @@ class Table(_TableBase[Row]):
         max_batch_bytes: int = DEFAULT_MAX_BATCH_BYTES,
         batch_id_prefix: str = "",
         idempotency_key_prefix: str = "",
+        row_events: bool = False,
         on_batch: OnBatch | None = None,
     ) -> BulkLoadResult:
         """Upsert any number of ``rows`` batch after batch, as
@@ -401,9 +463,10 @@ class Table(_TableBase[Row]):
         :class:`~udb_client.bulk.BulkLoadError` naming the batches that committed."""
 
         def send(records: list[bytes], batch_id: str, key: str) -> Any:
-            response = self._call("BulkUpsert", self._bulk_request(records, key, batch_id))
+            request = self._bulk_request(records, key, batch_id, row_events)
+            response = self._call("BulkUpsert", request)
             self._client.remember_write(response)
-            return response
+            return check_row_events(request, response)
 
         return run_bulk_load(
             send, rows, self._bulk_record,
@@ -520,18 +583,32 @@ class AsyncTable(_TableBase[Row]):
         )
         return self._page_from(await self._call("Select", request))
 
-    async def select_all(self, where: Filter | None, fn: Callable[[Row], Any]) -> None:
+    async def select_all(
+        self,
+        where: Filter | None,
+        fn: Callable[[Row], Any],
+        *,
+        limit: int = 500,
+        page_token: str = "",
+        order_by: Sequence[str] = (),
+        fields: Sequence[str] = (),
+        include_pii: bool = False,
+        include_deleted: bool = False,
+    ) -> None:
         """See :meth:`Table.select_all`; ``fn`` may be sync or async."""
-        page_token = ""
+        walked = {page_token} if page_token else set()
         while True:
-            page = await self.select(where, limit=500, page_token=page_token)
+            page = await self.select(
+                where, limit=limit if limit > 0 else 500, page_token=page_token, order_by=order_by,
+                fields=fields, include_pii=include_pii, include_deleted=include_deleted,
+            )
             for row in page.rows:
                 outcome = fn(row)
                 if isawaitable(outcome):
                     await outcome
-            if not page.next_page_token or not page.has_more:
+            page_token = _next_token(self.message_type, page, walked)
+            if not page_token:
                 return
-            page_token = page.next_page_token
 
     async def count(self, where: Filter | None = None) -> int:
         """See :meth:`Table.count`."""
@@ -546,13 +623,16 @@ class AsyncTable(_TableBase[Row]):
         self._after_write(await self._call("Insert", self._write_request(row, idempotency_key)))
 
     async def bulk_upsert(
-        self, rows: Sequence[Mapping[str, Any]], *, idempotency_key: str = "", batch_id: str = ""
+        self, rows: Sequence[Mapping[str, Any]], *, idempotency_key: str = "", batch_id: str = "",
+        row_events: bool = False,
     ) -> Any:
         """See :meth:`Table.bulk_upsert`."""
-        request = self._bulk_request([self._bulk_record(row) for row in rows], idempotency_key, batch_id)
+        request = self._bulk_request(
+            [self._bulk_record(row) for row in rows], idempotency_key, batch_id, row_events
+        )
         response = await self._call("BulkUpsert", request)
         self._client.remember_write(response)
-        return response
+        return check_row_events(request, response)
 
     async def bulk_load(
         self,
@@ -562,14 +642,16 @@ class AsyncTable(_TableBase[Row]):
         max_batch_bytes: int = DEFAULT_MAX_BATCH_BYTES,
         batch_id_prefix: str = "",
         idempotency_key_prefix: str = "",
+        row_events: bool = False,
         on_batch: OnBatch | None = None,
     ) -> BulkLoadResult:
         """See :meth:`Table.bulk_load`. ``on_batch`` may be a coroutine function."""
 
         async def send(records: list[bytes], batch_id: str, key: str) -> Any:
-            response = await self._call("BulkUpsert", self._bulk_request(records, key, batch_id))
+            request = self._bulk_request(records, key, batch_id, row_events)
+            response = await self._call("BulkUpsert", request)
             self._client.remember_write(response)
-            return response
+            return check_row_events(request, response)
 
         return await run_bulk_load_async(
             send, rows, self._bulk_record,

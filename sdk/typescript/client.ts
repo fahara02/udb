@@ -54,6 +54,9 @@ export const UDB_DEFAULT_CHANNEL_OPTIONS: grpc.ChannelOptions = {
   "grpc.http2.max_pings_without_data": 0,
   "grpc.initial_reconnect_backoff_ms": 500,
   "grpc.max_reconnect_backoff_ms": 5_000,
+  // grpc-js accepts 4 MiB by default, less than the broker sends (10 MiB,
+  // UDB_GRPC_MAX_MESSAGE_BYTES). Raise both together.
+  "grpc.max_receive_message_length": 10 * 1024 * 1024,
 };
 
 export function dataBrokerClient(target: string, protoRoot = defaultProtoRoot()): any {

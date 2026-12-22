@@ -90,6 +90,16 @@ class RecordSet extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>repeated string redacted_fields = 8 [json_name = "redactedFields"];</code>
      */
     private $redacted_fields;
+    /**
+     * Columns the broker left out because the request named no `fields`: a
+     * default read never returns a PII or encrypted column. They are absent from
+     * every record in `records_json`, which is not the same as being empty in the
+     * database. To read them, name them in `fields` (with the scope they need).
+     * Empty when the request named its fields or the entity has no such column.
+     *
+     * Generated from protobuf field <code>repeated string omitted_fields = 9 [json_name = "omittedFields"];</code>
+     */
+    private $omitted_fields;
 
     /**
      * Constructor.
@@ -142,6 +152,12 @@ class RecordSet extends \Google\Protobuf\Internal\Message
      *           lacks the PII read scope (`udb:pii:read`). A value listed here is not the
      *           stored value: never write it back (the broker refuses that write with
      *           reason `UDB_REDACTED_VALUE_WRITE`). Empty when nothing was redacted.
+     *     @type string[] $omitted_fields
+     *           Columns the broker left out because the request named no `fields`: a
+     *           default read never returns a PII or encrypted column. They are absent from
+     *           every record in `records_json`, which is not the same as being empty in the
+     *           database. To read them, name them in `fields` (with the scope they need).
+     *           Empty when the request named its fields or the entity has no such column.
      * }
      */
     public function __construct($data = NULL) {
@@ -387,6 +403,40 @@ class RecordSet extends \Google\Protobuf\Internal\Message
     {
         $arr = GPBUtil::checkRepeatedField($var, \Google\Protobuf\Internal\GPBType::STRING);
         $this->redacted_fields = $arr;
+
+        return $this;
+    }
+
+    /**
+     * Columns the broker left out because the request named no `fields`: a
+     * default read never returns a PII or encrypted column. They are absent from
+     * every record in `records_json`, which is not the same as being empty in the
+     * database. To read them, name them in `fields` (with the scope they need).
+     * Empty when the request named its fields or the entity has no such column.
+     *
+     * Generated from protobuf field <code>repeated string omitted_fields = 9 [json_name = "omittedFields"];</code>
+     * @return RepeatedField<string>
+     */
+    public function getOmittedFields()
+    {
+        return $this->omitted_fields;
+    }
+
+    /**
+     * Columns the broker left out because the request named no `fields`: a
+     * default read never returns a PII or encrypted column. They are absent from
+     * every record in `records_json`, which is not the same as being empty in the
+     * database. To read them, name them in `fields` (with the scope they need).
+     * Empty when the request named its fields or the entity has no such column.
+     *
+     * Generated from protobuf field <code>repeated string omitted_fields = 9 [json_name = "omittedFields"];</code>
+     * @param string[] $var
+     * @return $this
+     */
+    public function setOmittedFields($var)
+    {
+        $arr = GPBUtil::checkRepeatedField($var, \Google\Protobuf\Internal\GPBType::STRING);
+        $this->omitted_fields = $arr;
 
         return $this;
     }

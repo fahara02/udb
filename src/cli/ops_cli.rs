@@ -194,7 +194,7 @@ pub(super) fn load_policy_file(
         },
     }
     let parsed: PolicyFile = read_structured(path)?;
-    Ok(match parsed {
+    let policies: Vec<udb::runtime::authz::AuthzPolicy> = match parsed {
         PolicyFile::List(policies) => policies,
         PolicyFile::Document { tenant, policies } => policies
             .into_iter()
@@ -205,7 +205,18 @@ pub(super) fn load_policy_file(
                 policy
             })
             .collect(),
-    })
+    };
+    for policy in &policies {
+        if let Some(evaluated_as) =
+            udb::runtime::authz::policy_engine::data_rpc_evaluated_as(&policy.action)
+        {
+            eprintln!(
+                "warning: {path}: a rule for action '{}' never matches: that call is evaluated as {evaluated_as}",
+                policy.action
+            );
+        }
+    }
+    Ok(policies)
 }
 
 /// `--tenant`, else `UDB_TENANT_ID`. `*` names the platform-wide domain.

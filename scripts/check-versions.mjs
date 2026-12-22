@@ -272,6 +272,8 @@ processTriple("example native php sdk", "examples/native-services/php/composer.j
   /("fahara02\/udb-laravel": "\^)([^"]*)(")/);
 processTriple("example native ts sdk", "examples/native-services/typescript/package.json", C["sdk-typescript"].version,
   /("@udb_plus\/sdk": "\^)([^"]*)(")/);
+processTriple("example csharp quickstart sdk", "examples/csharp_quickstart/CsharpQuickstart.csproj", C["sdk-csharp"].version,
+  /(<PackageReference Include="Udb\.Client" Version=")([^"]*)(")/);
 processTriple("example native python sdk", "examples/native-services/python/requirements.txt", C["sdk-python"].version,
   /(^udb-client>=)(\d+\.\d+\.\d+)($)/m);
 // The shipped compose stacks pull the broker image of the release they ship with.

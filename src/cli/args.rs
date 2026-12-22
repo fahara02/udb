@@ -502,6 +502,9 @@ pub(crate) enum AuthCommand {
         username: String,
         email: String,
         password: String,
+        /// Read the password from this owner-only file instead of the command line,
+        /// where every user of the host can see it.
+        password_file: String,
         tenant: String,
         project: String,
         /// Direct-Postgres operator trust only: add the system/global reserved
@@ -513,6 +516,19 @@ pub(crate) enum AuthCommand {
     /// typed durable `service_account_grants` table (offline, deterministic).
     MigrateGrants {
         dry_run: bool,
+    },
+    /// `udb auth signing-key list|rotate|retire`: the JWT signing keys, offline
+    /// against the database; running brokers follow without a restart.
+    SigningKeyList,
+    SigningKeyRotate {
+        /// Seconds the replaced key still verifies; 0 = the access-token lifetime.
+        /// `None` = the flag was not a number.
+        grace_seconds: Option<u64>,
+        reason: String,
+    },
+    SigningKeyRetire {
+        key_id: String,
+        reason: String,
     },
     /// `udb auth service-account create`: CreateUser with the SERVICE_ACCOUNT
     /// kind, then ChangeUserStatus to ACTIVE, over the native Authn API.
@@ -1076,6 +1092,18 @@ fn parse_auth_subcommand(args: &[String]) -> Option<(AuthCommand, usize)> {
             key_id: flag_value("--key-id").unwrap_or_default(),
             scopes: flag_values("--scope"),
         },
+        (Some("signing-key"), Some("list")) => AuthCommand::SigningKeyList,
+        (Some("signing-key"), Some("rotate")) => AuthCommand::SigningKeyRotate {
+            grace_seconds: match flag_value("--grace-seconds") {
+                Some(value) => value.trim().parse::<u64>().ok().filter(|secs| *secs > 0),
+                None => Some(0),
+            },
+            reason: flag_value("--reason").unwrap_or_default(),
+        },
+        (Some("signing-key"), Some("retire")) => AuthCommand::SigningKeyRetire {
+            key_id: flag_value("--key-id").unwrap_or_default(),
+            reason: flag_value("--reason").unwrap_or_default(),
+        },
         (Some("migrate-grants"), _) => AuthCommand::MigrateGrants {
             dry_run: has_flag("--dry-run"),
         },
@@ -1199,6 +1227,7 @@ fn parse_auth_subcommand(args: &[String]) -> Option<(AuthCommand, usize)> {
             username: flag_value("--username").unwrap_or_else(|| "admin".to_string()),
             email: flag_value("--email").unwrap_or_else(|| "admin@example.com".to_string()),
             password: flag_value("--password").unwrap_or_default(),
+            password_file: flag_value("--password-file").unwrap_or_default(),
             tenant: flag_value("--tenant").unwrap_or_else(|| "acme".to_string()),
             project: flag_value("--project").unwrap_or_else(|| "default".to_string()),
             platform_admin: has_flag("--platform-admin"),

@@ -28,6 +28,9 @@ KEEPALIVE_TIMEOUT_MS = 10_000
 # Reconnect backoff (milliseconds): the first wait after a failed dial, and the cap.
 RECONNECT_INITIAL_BACKOFF_MS = 500
 RECONNECT_MAX_BACKOFF_MS = 5_000
+# The largest message a client accepts. gRPC defaults to 4 MiB, less than the broker
+# sends (10 MiB, UDB_GRPC_MAX_MESSAGE_BYTES). Raise both together.
+MAX_RECEIVE_MESSAGE_BYTES = 10 * 1024 * 1024
 
 def default_channel_options() -> list[tuple[str, Any]]:
     """Return UDB's default gRPC channel options (keepalive and reconnect backoff).
@@ -43,6 +46,7 @@ def default_channel_options() -> list[tuple[str, Any]]:
         ("grpc.http2.max_pings_without_data", 0),
         ("grpc.initial_reconnect_backoff_ms", RECONNECT_INITIAL_BACKOFF_MS),
         ("grpc.max_reconnect_backoff_ms", RECONNECT_MAX_BACKOFF_MS),
+        ("grpc.max_receive_message_length", MAX_RECEIVE_MESSAGE_BYTES),
     ]
 
 

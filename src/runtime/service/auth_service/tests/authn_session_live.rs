@@ -1,3 +1,4 @@
+use super::super::AuthnServiceImpl;
 use super::support::*;
 use crate::proto::udb::core::apikey::services::v1 as apikey_pb;
 use crate::proto::udb::core::apikey::services::v1::api_key_service_server::ApiKeyService;
@@ -243,4 +244,90 @@ async fn live_postgres_authn_session_token_lifecycle() {
         .expect("revoke CSRF login session");
 
     cleanup_native_auth_db(&pool).await;
+}
+
+/// Signing out on one device ends that device's session and refresh family only:
+/// the same person's other device keeps its session, bearer and refresh token.
+#[tokio::test]
+#[ignore = "requires live Postgres; run with UDB_LIVE_AUTH_TESTS=1 cargo test --lib live_postgres_logout_ends_only_the_named_device -- --ignored --nocapture"]
+async fn live_postgres_logout_ends_only_the_named_device() {
+    let _guard = live_auth_db_lock().lock().await;
+    let pool = live_pg_pool().await;
+    migrate_native_auth_db(&pool).await;
+    // The served broker writes through its runtime; a bare service through SQL.
+    let plain = authn_service_with_jwt(pool.clone());
+    let served = plain.clone().with_runtime(Some(keyed_live_runtime().await));
+    logout_ends_only_the_named_device(&plain, "twodevices", false).await;
+    logout_ends_only_the_named_device(&served, "twodevicesserved", false).await;
+    logout_ends_only_the_named_device(&served, "twodevicesbyhandle", true).await;
+    cleanup_native_auth_db(&pool).await;
+}
+
+async fn logout_ends_only_the_named_device(svc: &AuthnServiceImpl, name: &str, by_handle: bool) {
+    let user = create_verified_user(svc, name, "CorrectHorse1!").await;
+    let mut devices = Vec::new();
+    for device in ["reading-station", "phone"] {
+        devices.push(
+            svc.login(Request::new(authn_pb::LoginRequest {
+                username: user.email.clone(),
+                password: "CorrectHorse1!".to_string(),
+                tenant_hint: "acme".to_string(),
+                device_id: device.to_string(),
+                device_name: device.to_string(),
+                ..Default::default()
+            }))
+            .await
+            .expect("login")
+            .into_inner(),
+        );
+    }
+    let works = async |token: &str| {
+        svc.authenticate(Request::new(authn_pb::AuthnRequest {
+            bearer_token: token.to_string(),
+            ..Default::default()
+        }))
+        .await
+        .is_ok()
+    };
+    assert!(works(&devices[0].access_token).await && works(&devices[1].access_token).await);
+
+    let revoked = scope_claim_context_for_test(
+        test_claim_context(&user.user_id, "acme", "billing", &[], &[]),
+        svc.logout(Request::new(authn_pb::LogoutRequest {
+            session_id: if by_handle {
+                devices[0].session_public_id.clone()
+            } else {
+                devices[0].session_id.clone()
+            },
+            ..Default::default()
+        })),
+    )
+    .await
+    .expect("sign out on the first device")
+    .into_inner();
+    assert_eq!(revoked.sessions_revoked, 1);
+    assert!(
+        !works(&devices[0].access_token).await,
+        "the signed-out device's bearer ends"
+    );
+    assert!(
+        works(&devices[1].access_token).await,
+        "the other device's bearer must keep working"
+    );
+    svc.refresh_token(Request::new(authn_pb::RefreshTokenRequest {
+        refresh_token: devices[1].refresh_token.clone(),
+        ..Default::default()
+    }))
+    .await
+    .expect("the other device's refresh token must keep working");
+    svc.refresh_token(Request::new(authn_pb::RefreshTokenRequest {
+        refresh_token: devices[0].refresh_token.clone(),
+        ..Default::default()
+    }))
+    .await
+    .expect_err("the signed-out device's refresh token ends");
+    assert!(
+        works(&devices[1].access_token).await,
+        "a signed-out device retrying its refresh token must not end the other device"
+    );
 }

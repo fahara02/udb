@@ -13,7 +13,7 @@
 use super::*;
 use crate::runtime::authn::signing_keys as signing_key_domain;
 use crate::runtime::core::DataBrokerRuntime;
-use crate::runtime::native_catalog::native_model;
+use crate::runtime::native_catalog::{NativeModel, native_model};
 use crate::runtime::security::UDB_RS256_KID;
 use sqlx::Row;
 
@@ -36,7 +36,12 @@ pub(super) struct RegistryKey {
     pub public_material: String,
 }
 
-fn signing_key_model() -> crate::runtime::native_catalog::NativeModel {
+/// How often every broker re-reads the registry, so a key revoked on one node
+/// stops verifying on all of them.
+pub(crate) const SIGNING_KEY_REFRESH_INTERVAL: std::time::Duration =
+    std::time::Duration::from_secs(5);
+
+pub(super) fn signing_key_model() -> NativeModel {
     native_model(
         "udb.core.authn.entity.v1.SigningKey",
         &[
@@ -46,11 +51,54 @@ fn signing_key_model() -> crate::runtime::native_catalog::NativeModel {
             "public_material",
             "encrypted_private_material",
             "state",
+            "not_before",
+            "not_after",
+            "created_at",
             "created_by",
             "retired_at",
             "retired_by",
             "rotation_reason",
         ],
+    )
+}
+
+/// SQL predicate: tokens signed by this key verify. An ACTIVE key, or a replaced one
+/// inside its grace period (`not_after`; none = until it is retired by hand).
+pub(super) fn live_key_predicate(m: &NativeModel) -> String {
+    format!(
+        "({state} = '{active}' OR ({state} = '{verifying}' \
+          AND ({na} IS NULL OR {na} > NOW())))",
+        state = m.q("state"),
+        na = m.q("not_after"),
+        active = signing_key_domain::STATE_ACTIVE,
+        verifying = signing_key_domain::STATE_VERIFYING,
+    )
+}
+
+/// The key to sign with now: the newest ACTIVE key past its `not_before`. While the
+/// only ACTIVE key still waits for it, the key it replaced; that row holds no private
+/// material when the replaced key is the configured one, which then keeps signing.
+pub(super) fn current_signing_key_sql(m: &NativeModel) -> String {
+    format!(
+        "SELECT {kid}::TEXT AS key_id, \
+                COALESCE({privm}, '')::TEXT AS encrypted_private_material \
+         FROM {rel} \
+         WHERE ({state} = '{active}' AND ({nb} IS NULL OR {nb} <= NOW())) \
+            OR ({live} AND {state} = '{verifying}' AND EXISTS ( \
+                  SELECT 1 FROM {rel} pending \
+                  WHERE pending.{state} = '{active}' AND pending.{nb} > NOW())) \
+         ORDER BY ({state} = '{active}') DESC, {nb} DESC NULLS LAST, \
+                  {retired_at} DESC NULLS LAST, {kid} \
+         LIMIT 1",
+        kid = m.q("key_id"),
+        privm = m.q("encrypted_private_material"),
+        rel = m.relation,
+        state = m.q("state"),
+        nb = m.q("not_before"),
+        retired_at = m.q("retired_at"),
+        live = live_key_predicate(m),
+        active = signing_key_domain::STATE_ACTIVE,
+        verifying = signing_key_domain::STATE_VERIFYING,
     )
 }
 
@@ -89,7 +137,9 @@ impl AuthnServiceImpl {
         // process-global signing-key snapshot so the synchronous issuer signs with
         // the ACTIVE key's PEM + `kid` and the validator accepts ACTIVE/VERIFYING
         // keys during the overlap window. No-op (env fallback) when empty.
-        self.refresh_signing_key_cache(runtime).await;
+        if let Err(err) = self.refresh_signing_key_cache(Some(runtime)).await {
+            tracing::warn!(error = %err, "signing-key cache refresh failed at startup; retrying in the background");
+        }
     }
 
     /// Idempotent env-key seed: inserts the env key as the ACTIVE row only when the
@@ -219,19 +269,15 @@ impl AuthnServiceImpl {
         let sql = format!(
             "SELECT {kid}::TEXT AS key_id, {alg}::TEXT AS algorithm, \
                     {pubm}::TEXT AS public_material, {state}::TEXT AS state \
-             FROM {rel} WHERE {state} IN ($1, $2) ORDER BY {state}, {kid}",
+             FROM {rel} WHERE {live} ORDER BY {state}, {kid}",
+            live = live_key_predicate(&m),
             kid = m.q("key_id"),
             alg = m.q("algorithm"),
             pubm = m.q("public_material"),
             state = m.q("state"),
             rel = m.relation,
         );
-        let rows = match sqlx::query(&sql)
-            .bind(signing_key_domain::STATE_ACTIVE)
-            .bind(signing_key_domain::STATE_VERIFYING)
-            .fetch_all(pool)
-            .await
-        {
+        let rows = match sqlx::query(&sql).fetch_all(pool).await {
             Ok(rows) => rows,
             Err(err) => {
                 return Err(signing_key_internal_status(
@@ -277,17 +323,7 @@ impl AuthnServiceImpl {
             return Ok(None);
         };
         let m = signing_key_model();
-        let sql = format!(
-            "SELECT {kid}::TEXT AS key_id, \
-                    {privm}::TEXT AS encrypted_private_material \
-             FROM {rel} WHERE {state} = $1 ORDER BY {kid} LIMIT 1",
-            kid = m.q("key_id"),
-            privm = m.q("encrypted_private_material"),
-            rel = m.relation,
-            state = m.q("state"),
-        );
-        let row = sqlx::query(&sql)
-            .bind(signing_key_domain::STATE_ACTIVE)
+        let row = sqlx::query(&current_signing_key_sql(&m))
             .fetch_optional(pool)
             .await
             .map_err(|err| {
@@ -323,38 +359,148 @@ impl AuthnServiceImpl {
     /// and stamp its `kid`, while the previous key (now VERIFYING) keeps verifying
     /// during the overlap window.
     ///
-    /// Called at startup seed and should be re-run on rotation. Best-effort: on a
-    /// store/decrypt error we leave the previous snapshot in place rather than
-    /// blanking the active key (which would force the env fallback mid-flight).
-    /// When the registry is empty (`active = None`), the env key + `UDB_RS256_KID`
-    /// remain the signing/validation fallback.
-    pub(crate) async fn refresh_signing_key_cache(&self, runtime: &DataBrokerRuntime) {
+    /// Called at startup seed, right after an emergency revoke commits, and every
+    /// [`SIGNING_KEY_REFRESH_INTERVAL`] so a change made on another broker node is
+    /// followed. On a store error the previous snapshot stays (blanking it would
+    /// force the env fallback mid-flight) and the error is returned. When only the
+    /// ACTIVE private key cannot be read, the public side still updates: a revoked
+    /// key must stop verifying even then, and the previous ACTIVE key is kept only
+    /// while the registry still publishes it.
+    /// When the registry has no ACTIVE key, the env key + `UDB_RS256_KID` remain
+    /// the fallback, unless that key itself is COMPROMISED.
+    pub(crate) async fn refresh_signing_key_cache(
+        &self,
+        runtime: Option<&DataBrokerRuntime>,
+    ) -> Result<(), Status> {
         if self.pg_pool.is_none() {
-            return;
+            return Ok(());
         }
-        let active = match self.load_active_signing_private_key(runtime).await {
+        let refused_public = self.refused_public_material().await?;
+        let public_by_kid: std::collections::HashMap<String, String> = self
+            .jwks_registry_keys()
+            .await?
+            .into_iter()
+            .filter(|key| {
+                !refused_public.contains(&crate::runtime::security::public_key_material(
+                    &key.public_material,
+                ))
+            })
+            .map(|key| (key.key_id, key.public_material))
+            .collect();
+        let loaded = match runtime {
+            Some(runtime) => self.load_active_signing_private_key(runtime).await,
+            None => Err(signing_key_internal_status(
+                "active_signing_key_decrypt",
+                "no runtime is attached to decrypt the active signing key",
+            )),
+        };
+        let active = match loaded {
             Ok(active) => active,
             Err(err) => {
-                tracing::warn!(error = %err, "signing-key cache refresh: active key load failed; keeping previous snapshot");
-                return;
+                tracing::warn!(error = %err, "signing-key cache refresh: active key load failed; keeping the previous active key while it is still published");
+                crate::runtime::security::signing_key_registry_snapshot().active
             }
-        };
-        let public_by_kid = match self.jwks_registry_keys().await {
-            Ok(keys) => keys
-                .into_iter()
-                .map(|k| (k.key_id, k.public_material))
-                .collect(),
-            Err(err) => {
-                tracing::warn!(error = %err, "signing-key cache refresh: public-key load failed; keeping previous snapshot");
-                return;
-            }
-        };
-        crate::runtime::security::install_signing_key_registry_snapshot(
+        }
+        .filter(|(kid, _)| public_by_kid.contains_key(kid));
+        let changed = crate::runtime::security::install_signing_key_registry_snapshot(
             crate::runtime::security::SigningKeyRegistrySnapshot {
                 active,
                 public_by_kid,
+                refused_public,
             },
         );
+        if changed {
+            // A remembered bearer verdict was reached under the old key set.
+            super::verdict_cache::invalidate();
+        }
+        Ok(())
+    }
+
+    /// Refuse to start a broker that could sign nobody in: a signing key is
+    /// configured, the registry holds no ACTIVE key, and the configured key itself
+    /// was revoked or retired. Call after [`Self::seed_signing_key_registry`].
+    pub(crate) fn usable_signing_key_gate(&self) -> Result<(), String> {
+        let unusable = self.security.jwt_private_pem().is_some()
+            && crate::runtime::security::active_signing_key().is_none()
+            && self
+                .env_public_pem()
+                .is_some_and(|public| crate::runtime::security::public_key_is_refused(&public));
+        if unusable {
+            return Err(
+                "no usable JWT signing key: the configured UDB_JWT_PRIVATE_KEY / \
+                 UDB_JWT_PUBLIC_KEY pair was revoked or retired and the signing-key registry \
+                 holds no ACTIVE key, so nobody could sign in. Create a key with \
+                 `udb auth signing-key rotate`, or install a new key pair, and start again"
+                    .to_string(),
+            );
+        }
+        Ok(())
+    }
+
+    /// Stop this process from trusting `key_id` at once, from the material it
+    /// already holds. Used when the store cannot be re-read after the revoke
+    /// committed; the periodic refresh then publishes the stored state.
+    pub(super) fn evict_signing_key(&self, key_id: &str) {
+        let mut snapshot = crate::runtime::security::signing_key_registry_snapshot();
+        if let Some(public) = snapshot.public_by_kid.remove(key_id) {
+            snapshot
+                .refused_public
+                .insert(crate::runtime::security::public_key_material(&public));
+        }
+        snapshot.active = snapshot.active.filter(|(kid, _)| kid != key_id);
+        if crate::runtime::security::install_signing_key_registry_snapshot(snapshot) {
+            super::verdict_cache::invalidate();
+        }
+    }
+
+    /// Public material no token may be signed or verified with, normalized for
+    /// comparison: every COMPROMISED key, and every retired key or key past its grace
+    /// period unless a live row holds the same material.
+    pub(super) async fn refused_public_material(
+        &self,
+    ) -> Result<std::collections::BTreeSet<String>, Status> {
+        let Some(pool) = self.pg_pool.as_ref() else {
+            return Ok(Default::default());
+        };
+        let m = signing_key_model();
+        let rows: Vec<(String, String, bool)> = sqlx::query_as(&format!(
+            "SELECT {pubm}::TEXT, {state}::TEXT, {live} FROM {rel} \
+             WHERE {state} IN ('{active}', '{verifying}', '{retired}', '{compromised}')",
+            pubm = m.q("public_material"),
+            state = m.q("state"),
+            live = live_key_predicate(&m),
+            rel = m.relation,
+            active = signing_key_domain::STATE_ACTIVE,
+            verifying = signing_key_domain::STATE_VERIFYING,
+            retired = signing_key_domain::STATE_RETIRED,
+            compromised = signing_key_domain::STATE_COMPROMISED,
+        ))
+        .fetch_all(pool)
+        .await
+        .map_err(|err| {
+            signing_key_internal_status(
+                "refused_signing_key_read",
+                format!("refused signing-key read failed: {err}"),
+            )
+        })?;
+        let mut live = std::collections::BTreeSet::new();
+        let mut ended = std::collections::BTreeSet::new();
+        let mut compromised = std::collections::BTreeSet::new();
+        for (pem, state, is_live) in rows {
+            let material = crate::runtime::security::public_key_material(&pem);
+            if material.is_empty() {
+                continue;
+            }
+            if state == signing_key_domain::STATE_COMPROMISED {
+                compromised.insert(material);
+            } else if is_live {
+                live.insert(material);
+            } else {
+                ended.insert(material);
+            }
+        }
+        compromised.extend(ended.difference(&live).cloned());
+        Ok(compromised)
     }
 
     /// `compromise_signing_key` over any executor — `pool` for a standalone

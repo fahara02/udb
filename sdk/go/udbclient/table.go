@@ -6,8 +6,10 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log"
 	"reflect"
 	"strconv"
+	"sync"
 	"time"
 
 	entityv1 "github.com/fahara02/udb/sdk/go/gen/udb/entity/v1"
@@ -97,8 +99,12 @@ type SelectOptions struct {
 	OrderBy []string
 	// IncludeTotal also counts every matching row into TablePage.Total.
 	IncludeTotal bool
-	// Fields restricts the columns read (empty = every non-PII column).
+	// Fields restricts the columns read. Empty reads every column that is not
+	// PII or encrypted; TablePage.Omitted then lists the ones left out.
 	Fields []string
+	// AllFields reads every column of the entity, protected ones included, and
+	// needs the scope they need (udb:pii:read). Do not combine it with Fields.
+	AllFields bool
 	// IncludeDeleted also returns soft-deleted rows; a deleted row has its
 	// soft-delete column (for example DeletedAt) set. It needs scope
 	// udb:deleted:read (CodeScopeMissing without it), works only on an entity
@@ -118,7 +124,20 @@ type TablePage[T proto.Message] struct {
 	// Redacted lists the columns that came back as the redaction placeholder
 	// because the caller lacks the PII read scope; never write those back.
 	Redacted []string
+	// Omitted lists the protected columns the broker left out because the read
+	// named no Fields. Their fields are empty in Rows, whatever the row holds.
+	Omitted []string
+	// Records holds each row as the broker stored it, in the order of Rows. Use
+	// its values as the expected of UpdateIf: NULL, "" and an old enum name
+	// survive here and do not survive a round trip through the typed row.
+	Records []Record
 }
+
+// ErrFieldsOmitted is returned under Config.StrictOmittedFields when a read
+// that named no Fields left protected columns out.
+var ErrFieldsOmitted = errors.New("udb: the read left out protected columns; name them in Fields or set AllFields")
+
+var omittedWarned sync.Map
 
 // WriteOption shapes one write of a Table.
 type WriteOption func(*writeOptions)
@@ -159,8 +178,20 @@ func (t *Table[T]) Get(ctx context.Context, key RowKey) (T, error) {
 
 // Select reads one page of rows matching where.
 func (t *Table[T]) Select(ctx context.Context, where Filter, opts SelectOptions) (TablePage[T], error) {
-	page, _, err := t.selectRecords(ctx, where, opts)
-	return page, err
+	page, records, err := t.selectRecords(ctx, where, opts)
+	if err != nil {
+		return page, err
+	}
+	page.Records = records
+	if len(page.Omitted) > 0 {
+		if t.u.dialConfig.StrictOmittedFields {
+			return TablePage[T]{}, fmt.Errorf("%w: %s %v", ErrFieldsOmitted, t.messageType, page.Omitted)
+		}
+		if _, seen := omittedWarned.LoadOrStore(t.messageType, true); !seen {
+			log.Printf("udb: a read of %s named no Fields, so the broker left out %v; they decode as empty (logged once per entity)", t.messageType, page.Omitted)
+		}
+	}
+	return page, nil
 }
 
 // selectRecords also returns each row's stored values, as a retry's guard must compare them.
@@ -168,6 +199,12 @@ func (t *Table[T]) selectRecords(ctx context.Context, where Filter, opts SelectO
 	filter, err := structpb.NewStruct(jsonSafe(where))
 	if err != nil {
 		return TablePage[T]{}, nil, fmt.Errorf("udb: %s filter: %w", t.messageType, err)
+	}
+	if opts.AllFields {
+		if len(opts.Fields) > 0 {
+			return TablePage[T]{}, nil, fmt.Errorf("udb: %s: set Fields or AllFields, not both", t.messageType)
+		}
+		opts.Fields = entityColumns(t.newT())
 	}
 	req := &entityv1.SelectRequest{
 		MessageType:    t.messageType,
@@ -195,6 +232,11 @@ func (t *Table[T]) selectRecords(ctx context.Context, where Filter, opts SelectO
 		Next:     res.GetNextPageToken(),
 		Total:    res.GetExactTotal(),
 		Redacted: res.GetRedactedFields(),
+		Omitted:  res.GetOmittedFields(),
+	}
+	if len(opts.Fields) == 0 && len(page.Omitted) == 0 {
+		// A broker before 0.6.26 leaves them out without saying so.
+		page.Omitted = protectedColumns(t.newT())
 	}
 	if len(res.GetRecordsJson()) == 0 && len(res.GetRows()) > 0 {
 		return TablePage[T]{}, nil, fmt.Errorf("udb: decode %s: the broker sent %d row(s) without records_json", t.messageType, len(res.GetRows()))
@@ -218,9 +260,22 @@ func (t *Table[T]) selectRecords(ctx context.Context, where Filter, opts SelectO
 }
 
 // SelectAll walks every row matching where, page by page, calling fn for each.
-// fn returning an error stops the walk and returns it.
-func (t *Table[T]) SelectAll(ctx context.Context, where Filter, fn func(T) error) error {
-	opts := SelectOptions{Limit: 500}
+// fn returning an error stops the walk and returns it. An optional SelectOptions
+// sets the order, the columns, the page size (default 500) and the page to start
+// from. A broker that hands out the same page token twice is an error, not an
+// endless walk.
+func (t *Table[T]) SelectAll(ctx context.Context, where Filter, fn func(T) error, options ...SelectOptions) error {
+	var opts SelectOptions
+	if len(options) > 0 {
+		opts = options[0]
+	}
+	if opts.Limit <= 0 {
+		opts.Limit = 500
+	}
+	walked := map[string]struct{}{}
+	if opts.PageToken != "" {
+		walked[opts.PageToken] = struct{}{}
+	}
 	for {
 		page, err := t.Select(ctx, where, opts)
 		if err != nil {
@@ -234,6 +289,10 @@ func (t *Table[T]) SelectAll(ctx context.Context, where Filter, fn func(T) error
 		if page.Next == "" || !page.HasMore {
 			return nil
 		}
+		if _, repeated := walked[page.Next]; repeated {
+			return fmt.Errorf("udb: %s: the broker repeated a page token; stopping the walk", t.messageType)
+		}
+		walked[page.Next] = struct{}{}
 		opts.PageToken = page.Next
 	}
 }

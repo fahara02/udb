@@ -525,10 +525,27 @@ impl AuthnServiceImpl {
             // Publish each registry key's OWN registered algorithm (not a hardcoded
             // RS256), so a key seeded/rotated under a different RSA alg advertises
             // the correct `alg` in JWKS.
-            let keys: Vec<serde_json::Value> = registry
+            let mut keys: Vec<serde_json::Value> = registry
                 .iter()
                 .filter_map(|k| rsa_jwk_value_from_pem(&k.public_material, &k.key_id, &k.algorithm))
                 .collect();
+            // Tokens signed by the configured key carry the static `kid`, whatever id a
+            // rotation recorded that key under: publish it under both while it verifies.
+            if !registry
+                .iter()
+                .any(|k| k.key_id == crate::runtime::security::UDB_RS256_KID)
+                && let Some(configured) = self.security.jwt_public_pem()
+                && let material = crate::runtime::security::public_key_material(&configured)
+                && let Some(row) = registry.iter().find(|k| {
+                    crate::runtime::security::public_key_material(&k.public_material) == material
+                })
+            {
+                keys.extend(rsa_jwk_value_from_pem(
+                    &row.public_material,
+                    crate::runtime::security::UDB_RS256_KID,
+                    &row.algorithm,
+                ));
+            }
             if !keys.is_empty() {
                 return Ok(serde_json::json!({ "keys": keys }).to_string());
             }
@@ -545,7 +562,12 @@ impl AuthnServiceImpl {
                 .await
                 .unwrap_or_else(|| EMPTY.to_string()));
         }
-        if let Some(pem) = self.security.jwt_public_pem() {
+        // Never publish a key an emergency revoke marked COMPROMISED.
+        if let Some(pem) = self
+            .security
+            .jwt_public_pem()
+            .filter(|pem| !crate::runtime::security::public_key_is_refused(pem))
+        {
             if let Some(jwk) = rsa_jwk_from_pem(&pem) {
                 return Ok(jwk);
             }

@@ -225,6 +225,25 @@ func (tx *TxScope) Delete(entity proto.Message, key RowKey) error {
 	return nil
 }
 
+// DeleteIf removes the row of entity with key if it still holds expected
+// (column → value, compared by type on the broker); otherwise the whole
+// transaction fails with ErrConflict and nothing is written.
+func (tx *TxScope) DeleteIf(entity proto.Message, key RowKey, expected Record) error {
+	if len(expected) == 0 {
+		return tx.fail(errEmptyCAS)
+	}
+	filter, err := structpb.NewStruct(jsonSafe(Filter(key)))
+	if err != nil {
+		return tx.fail(err)
+	}
+	guard, err := structpb.NewStruct(jsonSafe(expected))
+	if err != nil {
+		return tx.fail(err)
+	}
+	tx.add(&entityv1.Mutation{Operation: "delete", MessageType: MessageType(entity), Filter: filter, Expected: guard, RequireAffected: 1})
+	return nil
+}
+
 func (tx *TxScope) update(messageType string, key RowKey, changes, expected Record) error {
 	filter, err := structpb.NewStruct(jsonSafe(Filter(key)))
 	if err != nil {

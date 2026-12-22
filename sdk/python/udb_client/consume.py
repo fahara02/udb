@@ -91,6 +91,27 @@ class ConsumeOptions:
     from_earliest: bool = False
     #: Observes handler failures and reconnects.
     on_error: Callable[[Exception], None] | None = None
+    #: Called each time the broker has accepted the subscription, the first included.
+    #: Between ``on_error`` and the next ``on_connected`` the consumer is not receiving.
+    on_connected: Callable[[], None] | None = None
+    #: Called once per connection, when the stream has read the journal to its head:
+    #: events after it are live.
+    on_caught_up: Callable[[], None] | None = None
+    #: Returns the bearer to subscribe with. Asked before every connection, so an expired
+    #: one is replaced by the reconnect. Without it the client's own credential is used.
+    #: ``consume_async`` also accepts an async function.
+    token: Callable[[], Any] | None = None
+    #: Handles the one event a BulkUpsert batch emits (operation ``bulk_upsert``): it
+    #: summarises the batch and carries no row, so it cannot be decoded as
+    #: ``message_type``. Without it such an event stops a typed consumer with an error
+    #: rather than reaching the handler as an empty row. Writers avoid it with
+    #: ``row_events``.
+    on_batch: Callable[[ConsumedEvent], Any] | None = None
+    #: Consume without a stored position, for replicas that each need every event. It
+    #: starts at the journal head; a reconnect continues after the last event handled, and
+    #: a new call starts at the head again. Nothing is acknowledged, so an event whose
+    #: handler keeps failing stops the consumer. The name only labels errors.
+    ephemeral: bool = False
 
     def normalized(self) -> "ConsumeOptions":
         return ConsumeOptions(
@@ -101,6 +122,11 @@ class ConsumeOptions:
             ack_timeout=min(self.ack_timeout if self.ack_timeout > 0 else _SETTLEMENT_TIMEOUT_S, _MAX_BACKOFF_S),
             from_earliest=self.from_earliest,
             on_error=self.on_error,
+            on_connected=self.on_connected,
+            on_caught_up=self.on_caught_up,
+            token=self.token,
+            on_batch=self.on_batch,
+            ephemeral=self.ephemeral,
         )
 
 
@@ -203,6 +229,17 @@ class _Progress:
         # Counts confirmed settlements, to tell a routine reauthentication from a
         # stream that made no progress.
         self.settlements = 0
+        # An ephemeral consumer's position, kept here instead of on the broker.
+        self.position = ""
+        # The bearer a token source returned for this connection.
+        self.bearer = ""
+
+    def settle_here(self) -> None:
+        for event_id in self.pending:
+            self.add(event_id)
+        self.position = self.pending[-1]
+        self._clear_pending()
+        self.settlements += 1
 
     def add(self, event_id: str) -> None:
         if event_id in self.handled:
@@ -260,7 +297,54 @@ def _nack_request(name: str, pattern: str, poison: tuple[str, int, str]) -> type
     )
 
 
-def _subscribe_request(name: str, pattern: str, options: ConsumeOptions) -> types_pb2.CDCSubscriptionRequest:
+def _accept_token(name: str, token: Any, progress: _Progress) -> None:
+    bearer = str(token or "").strip().removeprefix("Bearer ").strip()
+    if not bearer:
+        raise UdbError(f"udb: consumer {name} token: the token source returned no bearer")
+    progress.bearer = bearer
+
+
+def _metadata(client: Any, progress: _Progress) -> tuple[tuple[str, str], ...]:
+    metadata = client._call_metadata(None)
+    if not progress.bearer:
+        return metadata
+    kept = tuple(
+        (key, value) for key, value in metadata
+        if key.lower() not in ("authorization", "x-api-key", "x-udb-api-key")
+    )
+    return (*kept, ("authorization", f"Bearer {progress.bearer}"))
+
+
+def _caught_up(envelope: Any) -> bool:
+    if not getattr(envelope, "progress_only", False):
+        return False
+    try:
+        return json.loads(envelope.payload_json).get("caught_up") is True
+    except (ValueError, AttributeError):
+        return False
+
+
+def _gave_up(name: str, event_id: str, failure: BaseException) -> _Fatal:
+    return _Fatal(UdbError(f"udb: consumer {name} gave up on event {event_id}: {failure}"))
+
+
+def _check_options(options: ConsumeOptions) -> None:
+    if options.ephemeral and options.from_earliest:
+        raise ValueError(
+            "udb: an ephemeral consumer starts at the journal head; from_earliest needs a named consumer"
+        )
+
+
+_CONNECTED = object()
+
+
+def _subscribe_request(
+    name: str, pattern: str, options: ConsumeOptions, position: str = ""
+) -> types_pb2.CDCSubscriptionRequest:
+    if options.ephemeral:
+        return types_pb2.CDCSubscriptionRequest(
+            topic_pattern=pattern, since_event_id=position, progress_markers=True
+        )
     start = (
         types_pb2.CDC_CONSUMER_START_EARLIEST
         if options.from_earliest
@@ -351,15 +435,34 @@ def _decode_delivered(name: str, envelope: Any, message_type: Any) -> ConsumedEv
     return event
 
 
+def _delivery(
+    name: str, envelope: Any, message_type: Any, handle: Callable[[ConsumedEvent], Any], options: ConsumeOptions
+) -> tuple[ConsumedEvent, Callable[[ConsumedEvent], Any]]:
+    """One delivered event and the handler it goes to."""
+    if message_type is not None:
+        batch = _decode_delivered(name, envelope, None)
+        if batch.envelope.get("operation") == "bulk_upsert":
+            if options.on_batch is None:
+                raise _Fatal(UdbError(
+                    f"udb: consumer {name}: event {batch.id}: a BulkUpsert batch event carries no rows; "
+                    "have the writer set row_events, or set ConsumeOptions.on_batch"
+                ))
+            return batch, options.on_batch
+    return _decode_delivered(name, envelope, message_type), handle
+
+
 def _settle(client: Any, name: str, pattern: str, options: ConsumeOptions, progress: _Progress) -> None:
     if not progress.needs_settling():
+        return
+    if options.ephemeral:
+        progress.settle_here()
         return
     if progress.pending:
         last = progress.pending[-1]
         try:
             client.stub.AckCdcEvents(
                 client._with_context(_ack_request(name, pattern, last), None),
-                metadata=client._call_metadata(None),
+                metadata=_metadata(client, progress),
                 timeout=options.ack_timeout,
             )
         except grpc.RpcError as error:
@@ -369,7 +472,7 @@ def _settle(client: Any, name: str, pattern: str, options: ConsumeOptions, progr
         try:
             client.stub.NackCdcEvents(
                 client._with_context(_nack_request(name, pattern, progress.poison), None),
-                metadata=client._call_metadata(None),
+                metadata=_metadata(client, progress),
                 timeout=options.ack_timeout,
             )
         except grpc.RpcError as error:
@@ -417,16 +520,29 @@ def _consume_once(
     stop: threading.Event,
 ) -> None:
     batched = options.ack_batch_size > 1
+    live = False
+    if options.token is not None:
+        try:
+            token = options.token()
+        except Exception as error:
+            raise UdbError(f"udb: consumer {name} token: {error}") from error
+        _accept_token(name, token, progress)
     # Retries a dead-letter or watermark the broker has not confirmed before reopening.
     _settle(client, name, pattern, options, progress)
     stream = client.stub.PublishCDC(
-        client._with_context(_subscribe_request(name, pattern, options), None),
-        metadata=client._call_metadata(None),
+        client._with_context(_subscribe_request(name, pattern, options, progress.position), None),
+        metadata=_metadata(client, progress),
     )
     received: "queue.Queue[Any]" = queue.Queue()
 
     def read() -> None:
         try:
+            if options.on_connected is not None:
+                # Returns once the broker accepted or refused the subscription; a
+                # refusal is then raised by the iteration below.
+                stream.initial_metadata()
+                if not stream.done():
+                    received.put(_CONNECTED)
             for envelope in stream:
                 received.put(envelope)
             received.put(_STREAM_ENDED)
@@ -447,6 +563,10 @@ def _consume_once(
                 item = received.get(timeout=_STOP_POLL_S)
             except queue.Empty:
                 continue
+            if item is _CONNECTED:
+                assert options.on_connected is not None
+                options.on_connected()
+                continue
             if item is _STREAM_ENDED or isinstance(item, grpc.RpcError):
                 if batched:
                     # Settle the retained watermark before reporting the stream
@@ -459,13 +579,19 @@ def _consume_once(
             # stream had already buffered: it is redelivered to the next run.
             if stop.is_set():
                 raise _Stopped
+            if not live and _caught_up(item):
+                live = True
+                if options.on_caught_up is not None:
+                    options.on_caught_up()
             decision = _Decision.of(item, progress)
             if decision == _Decision.SKIP:
                 continue
             if decision == _Decision.HANDLE:
-                event = _decode_delivered(name, item, message_type)
-                failure = _handle_with_retry(event, handle, options, stop)
+                event, deliver = _delivery(name, item, message_type, handle, options)
+                failure = _handle_with_retry(event, deliver, options, stop)
                 if failure is not None:
+                    if options.ephemeral:
+                        raise _gave_up(name, event.id, failure)
                     progress.poison = (event.id, options.max_attempts, _failure_reason(failure))
                     _settle(client, name, pattern, options, progress)
                     continue
@@ -501,6 +627,7 @@ def consume(
     """
     client = getattr(db, "data", db)
     options = (options or ConsumeOptions()).normalized()
+    _check_options(options)
     stop = stop or threading.Event()
     progress = _Progress()
     delay = options.backoff
@@ -553,12 +680,15 @@ async def _settle_async(
 ) -> None:
     if not progress.needs_settling():
         return
+    if options.ephemeral:
+        progress.settle_here()
+        return
     if progress.pending:
         last = progress.pending[-1]
         try:
             await client.stub.AckCdcEvents(
                 client._with_context(_ack_request(name, pattern, last), None),
-                metadata=client._call_metadata(None),
+                metadata=_metadata(client, progress),
                 timeout=options.ack_timeout,
             )
         except grpc.RpcError as error:
@@ -568,7 +698,7 @@ async def _settle_async(
         try:
             await client.stub.NackCdcEvents(
                 client._with_context(_nack_request(name, pattern, progress.poison), None),
-                metadata=client._call_metadata(None),
+                metadata=_metadata(client, progress),
                 timeout=options.ack_timeout,
             )
         except grpc.RpcError as error:
@@ -618,15 +748,28 @@ async def _consume_once_async(
     stop: asyncio.Event,
 ) -> None:
     batched = options.ack_batch_size > 1
+    live = False
+    if options.token is not None:
+        try:
+            token = options.token()
+            if isawaitable(token):
+                token = await token
+        except Exception as error:
+            raise UdbError(f"udb: consumer {name} token: {error}") from error
+        _accept_token(name, token, progress)
     await _settle_async(client, name, pattern, options, progress)
     stream = client.stub.PublishCDC(
-        client._with_context(_subscribe_request(name, pattern, options), None),
-        metadata=client._call_metadata(None),
+        client._with_context(_subscribe_request(name, pattern, options, progress.position), None),
+        metadata=_metadata(client, progress),
     )
     received: "asyncio.Queue[Any]" = asyncio.Queue()
 
     async def read() -> None:
         try:
+            if options.on_connected is not None:
+                await stream.initial_metadata()
+                if not stream.done():
+                    await received.put(_CONNECTED)
             async for envelope in stream:
                 await received.put(envelope)
             await received.put(_STREAM_ENDED)
@@ -649,6 +792,10 @@ async def _consume_once_async(
                 continue
             item = getter.result()
             getter = asyncio.ensure_future(received.get())
+            if item is _CONNECTED:
+                assert options.on_connected is not None
+                options.on_connected()
+                continue
             if item is _STREAM_ENDED or isinstance(item, grpc.RpcError):
                 if batched:
                     await _settle_async(client, name, pattern, options, progress)
@@ -657,13 +804,19 @@ async def _consume_once_async(
                 raise _attempt_error(map_rpc_error("PublishCDC", item))
             if stop.is_set():
                 raise _Stopped
+            if not live and _caught_up(item):
+                live = True
+                if options.on_caught_up is not None:
+                    options.on_caught_up()
             decision = _Decision.of(item, progress)
             if decision == _Decision.SKIP:
                 continue
             if decision == _Decision.HANDLE:
-                event = _decode_delivered(name, item, message_type)
-                failure = await _handle_with_retry_async(event, handle, options, stop)
+                event, deliver = _delivery(name, item, message_type, handle, options)
+                failure = await _handle_with_retry_async(event, deliver, options, stop)
                 if failure is not None:
+                    if options.ephemeral:
+                        raise _gave_up(name, event.id, failure)
                     progress.poison = (event.id, options.max_attempts, _failure_reason(failure))
                     await _settle_async(client, name, pattern, options, progress)
                     continue
@@ -692,6 +845,7 @@ async def consume_async(
     only ``stop`` flushes an open batch first."""
     client = getattr(db, "data", db)
     options = (options or ConsumeOptions()).normalized()
+    _check_options(options)
     stop = stop or asyncio.Event()
     progress = _Progress()
     delay = options.backoff

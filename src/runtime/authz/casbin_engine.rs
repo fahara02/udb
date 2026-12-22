@@ -380,11 +380,7 @@ impl AuthzSnapshot {
         // "no rows at all" never held on a real broker and the switch did nothing;
         // that rule is not an operator policy. Off, nothing changes: the owner rule
         // still evaluates below like any other.
-        if self.default_allow
-            && self.policies.iter().all(|policy| {
-                policy.id == crate::runtime::service::auth_service::SYSTEM_ORG_OWNER_POLICY_ID
-            })
-        {
+        if self.default_allow_applies(&req.principal.tenant_id) {
             return Decision {
                 decision_id,
                 allowed: true,
@@ -1342,6 +1338,59 @@ mod tests {
                 .await
                 .allowed
         );
+    }
+
+    #[tokio::test]
+    async fn per_tenant_default_allow_ends_only_for_the_tenant_with_a_rule() {
+        let attrs = BTreeMap::new();
+        let resource = ResourceRef::message("acme.billing.v1.Product");
+        let caller = |tenant: &str| Principal {
+            subject: "dev-caller".to_string(),
+            tenant_id: tenant.to_string(),
+            ..Default::default()
+        };
+        let rule = |tenant: &str| AuthzPolicy {
+            id: format!("operator-{tenant}"),
+            enabled: true,
+            effect: Effect::Allow,
+            tenant: tenant.to_string(),
+            subject: "dev-caller".to_string(),
+            action: "Select".to_string(),
+            resource: "*".to_string(),
+            ..Default::default()
+        };
+        let mut snapshot = AuthzSnapshot {
+            default_allow: true,
+            default_allow_per_tenant: true,
+            ..AuthzSnapshot::default()
+        };
+        snapshot.policies.push(system_owner_rule());
+        snapshot.policies.push(rule("acme"));
+        let allowed = async |snapshot: &AuthzSnapshot, tenant: &str| {
+            snapshot
+                .casbin_authorize(&query(&caller(tenant), &resource, "Delete", &attrs))
+                .await
+                .allowed
+        };
+        assert!(
+            !allowed(&snapshot, "acme").await,
+            "acme has a rule, so only its rules answer"
+        );
+        assert!(
+            allowed(&snapshot, "globex").await,
+            "no rule governs globex yet"
+        );
+        assert!(
+            !allowed(&snapshot, "").await,
+            "a caller without a tenant is not waved through"
+        );
+        // `true` keeps its meaning: the first rule of any tenant ends it everywhere.
+        let mut everywhere = snapshot.clone();
+        everywhere.default_allow_per_tenant = false;
+        assert!(!allowed(&everywhere, "globex").await);
+        // A rule for every tenant governs globex too.
+        snapshot.policies.push(rule("*"));
+        assert!(!allowed(&snapshot, "globex").await);
     }
 
     #[tokio::test]

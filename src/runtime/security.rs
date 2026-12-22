@@ -752,12 +752,27 @@ pub fn udb_env_is_production() -> bool {
 pub fn abac_default_allow_requested() -> bool {
     std::env::var("UDB_ABAC_DEFAULT_ALLOW")
         .map(|v| {
-            matches!(
-                v.trim().to_ascii_lowercase().as_str(),
-                "1" | "true" | "yes" | "on"
-            )
+            is_per_tenant_default_allow(&v)
+                || matches!(
+                    v.trim().to_ascii_lowercase().as_str(),
+                    "1" | "true" | "yes" | "on"
+                )
         })
         .unwrap_or(false)
+}
+
+/// `UDB_ABAC_DEFAULT_ALLOW=per-tenant`: default-allow ends tenant by tenant, at
+/// the first operator rule that governs that tenant, instead of everywhere at
+/// the first rule of any tenant. An explicit value, so `true` keeps its meaning.
+pub(crate) fn is_per_tenant_default_allow(value: &str) -> bool {
+    matches!(
+        value.trim().to_ascii_lowercase().as_str(),
+        "per-tenant" | "per_tenant"
+    )
+}
+
+pub(crate) fn abac_default_allow_per_tenant() -> bool {
+    std::env::var("UDB_ABAC_DEFAULT_ALLOW").is_ok_and(|v| is_per_tenant_default_allow(&v))
 }
 
 /// Pure production rule for default-allow: when requested it is a violation
@@ -1221,14 +1236,31 @@ pub const UDB_RS256_KID: &str = "udb-rs256-1";
 ///
 /// Empty by default (no registry / dev-unseeded): callers fall back to the env
 /// `jwt_private_key` + [`UDB_RS256_KID`] for signing and `jwt_public_key` for
-/// validation, so single-key deployments keep working unchanged.
-#[derive(Default, Clone)]
+/// validation, so single-key deployments keep working unchanged. The fallback
+/// never applies to a key the registry marks COMPROMISED or RETIRED: that key material is
+/// refused for signing and for verification, whatever `kid` a token names.
+#[derive(Default, Clone, PartialEq, Eq)]
 pub struct SigningKeyRegistrySnapshot {
     /// ACTIVE key: (kid, decrypted private PEM). `None` when the registry is
     /// empty/unseeded — signing then uses the env key.
     pub active: Option<(String, String)>,
     /// ACTIVE + VERIFYING public PEMs keyed by `kid` for verification.
     pub public_by_kid: HashMap<String, String>,
+    /// Public material no token may be signed or verified with: every COMPROMISED
+    /// key, and every key that was retired or whose rotation grace period ended. As
+    /// [`public_key_material`] normalizes it. Matched by material and not by `kid`, because a
+    /// replacement env key reuses the static [`UDB_RS256_KID`].
+    pub refused_public: std::collections::BTreeSet<String>,
+}
+
+/// A PEM's key material: the base64 body without armor or whitespace, so the
+/// same key compares equal however its lines are wrapped.
+pub fn public_key_material(pem: &str) -> String {
+    pem.lines()
+        .map(str::trim)
+        .filter(|line| !line.starts_with("-----"))
+        .flat_map(|line| line.chars().filter(|c| !c.is_whitespace()))
+        .collect()
 }
 
 static SIGNING_KEY_REGISTRY_CACHE: OnceLock<RwLock<SigningKeyRegistrySnapshot>> = OnceLock::new();
@@ -1238,11 +1270,62 @@ fn signing_key_registry_cache() -> &'static RwLock<SigningKeyRegistrySnapshot> {
 }
 
 /// Publish a fresh registry snapshot (called by the async auth control plane at
-/// startup seed and on key rotation). Overwrites the previous snapshot wholesale.
-pub fn install_signing_key_registry_snapshot(snapshot: SigningKeyRegistrySnapshot) {
-    if let Ok(mut guard) = signing_key_registry_cache().write() {
-        *guard = snapshot;
+/// startup seed, after a key is compromised, and periodically). Overwrites the
+/// previous snapshot wholesale. Returns whether anything changed.
+pub fn install_signing_key_registry_snapshot(snapshot: SigningKeyRegistrySnapshot) -> bool {
+    let mut guard = signing_key_registry_cache()
+        .write()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    if *guard == snapshot {
+        return false;
     }
+    *guard = snapshot;
+    true
+}
+
+/// The currently published registry snapshot.
+pub(crate) fn signing_key_registry_snapshot() -> SigningKeyRegistrySnapshot {
+    signing_key_registry_cache()
+        .read()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+        .clone()
+}
+
+/// Whether the registry says this public key may no longer be used: revoked as
+/// COMPROMISED, retired, or past its rotation grace period.
+pub(crate) fn public_key_is_refused(public_pem: &str) -> bool {
+    let guard = signing_key_registry_cache()
+        .read()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    !guard.refused_public.is_empty()
+        && guard
+            .refused_public
+            .contains(&public_key_material(public_pem))
+}
+
+/// The env signing key (`UDB_JWT_PRIVATE_KEY`), the fallback when the registry
+/// has no ACTIVE key. `Ok(None)` when none is configured. Refused when the
+/// matching env public key was revoked or retired: signing with it would undo
+/// that decision.
+fn env_signing_key(config: &SecurityConfig) -> Result<Option<String>, String> {
+    let Some(key_src) = config.jwt_private_key.as_deref() else {
+        return Ok(None);
+    };
+    let Some(pem) = SecurityConfig::resolve_pem(key_src)? else {
+        return Ok(None);
+    };
+    if config
+        .jwt_public_pem()
+        .is_some_and(|public| public_key_is_refused(&public))
+    {
+        return Err(
+            "the configured JWT signing key was revoked or retired and the registry has no \
+             other; create one with `udb auth signing-key rotate`, or install a new \
+             UDB_JWT_PRIVATE_KEY / UDB_JWT_PUBLIC_KEY pair and restart the broker"
+                .to_string(),
+        );
+    }
+    Ok(Some(pem))
 }
 
 /// The ACTIVE signing key (decrypted private PEM, kid) when the registry has one.
@@ -1280,14 +1363,7 @@ impl ErasureReceiptSigner {
         let (kid, private_pem) = match active_signing_key() {
             Some(active) => active,
             None => {
-                let config = SecurityConfig::current();
-                let pem = config
-                    .jwt_private_key
-                    .as_deref()
-                    .map(SecurityConfig::resolve_pem)
-                    .transpose()?
-                    .flatten()
-                    .ok_or("configure an active signing key or UDB_JWT_PRIVATE_KEY before erasing a subject")?;
+                let pem = env_signing_key(&SecurityConfig::current())?.ok_or("configure an active signing key or UDB_JWT_PRIVATE_KEY before erasing a subject")?;
                 (UDB_RS256_KID.to_string(), pem)
             }
         };
@@ -1351,10 +1427,7 @@ pub fn sign_access_token(
     // the static [`UDB_RS256_KID`]. The registry-key path delegates here only when
     // the registry has no ACTIVE key (dev/unseeded), so single-key deployments are
     // unchanged. `Ok(None)` when no env key is configured (sessions-only).
-    let Some(key_src) = config.jwt_private_key.clone() else {
-        return Ok(None);
-    };
-    let Some(private_pem) = SecurityConfig::resolve_pem(&key_src)? else {
+    let Some(private_pem) = env_signing_key(config)? else {
         return Ok(None);
     };
     sign_access_token_with_key(
@@ -1455,10 +1528,7 @@ pub fn sign_membership_access_token(
     let (kid, private_pem) = match active_signing_key() {
         Some(active) => active,
         None => {
-            let Some(key_src) = config.jwt_private_key.clone() else {
-                return Ok(None);
-            };
-            let Some(pem) = SecurityConfig::resolve_pem(&key_src)? else {
+            let Some(pem) = env_signing_key(config)? else {
                 return Ok(None);
             };
             (UDB_RS256_KID.to_string(), pem)
@@ -1523,10 +1593,7 @@ pub fn sign_delegated_access_token(
     let (kid, private_pem) = match active_signing_key() {
         Some(active) => active,
         None => {
-            let Some(key_src) = config.jwt_private_key.clone() else {
-                return Ok(None);
-            };
-            let Some(pem) = SecurityConfig::resolve_pem(&key_src)? else {
+            let Some(pem) = env_signing_key(config)? else {
                 return Ok(None);
             };
             (UDB_RS256_KID.to_string(), pem)
@@ -1644,10 +1711,7 @@ pub fn sign_step_up_token(
     let (kid, private_pem) = match active_signing_key() {
         Some(active) => active,
         None => {
-            let Some(key_src) = config.jwt_private_key.clone() else {
-                return Ok(None);
-            };
-            let Some(pem) = SecurityConfig::resolve_pem(&key_src)? else {
+            let Some(pem) = env_signing_key(config)? else {
                 return Ok(None);
             };
             (UDB_RS256_KID.to_string(), pem)
@@ -1937,12 +2001,17 @@ fn decode_verified_jwt_payload(
                     .to_string(),
             );
         };
-        let key_bytes = SecurityConfig::resolve_pem(&jwt_key_env)?
-            .ok_or_else(|| {
-                "JWT validation is not configured (set UDB_JWT_PUBLIC_KEY or UDB_JWT_JWKS_URL)"
-                    .to_string()
-            })?
-            .into_bytes();
+        let public_pem = SecurityConfig::resolve_pem(&jwt_key_env)?.ok_or_else(|| {
+            "JWT validation is not configured (set UDB_JWT_PUBLIC_KEY or UDB_JWT_JWKS_URL)"
+                .to_string()
+        })?;
+        if public_key_is_refused(&public_pem) {
+            return Err(
+                "invalid JWT token: its signing key was revoked or retired; authenticate again"
+                    .to_string(),
+            );
+        }
+        let key_bytes = public_pem.into_bytes();
         match header.alg {
             Algorithm::RS256
             | Algorithm::RS384

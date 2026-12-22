@@ -592,7 +592,7 @@ pub(crate) fn build_select_logical_read(
         table
             .columns
             .iter()
-            .filter(|column| !column.security.is_pii && !column.security.is_encrypted)
+            .filter(|column| !omitted_from_default_projection(column))
             .map(|column| column.column_name.clone())
             .collect::<Vec<_>>()
     } else {
@@ -708,7 +708,7 @@ fn build_select_query_plan_uncached(
             // Exclude PII and encrypted columns from the implicit SELECT *.
             // Callers must explicitly request PII fields; mask_in_logs controls
             // log redaction only, not access control.
-            .filter(|column| !column.security.is_pii && !column.security.is_encrypted)
+            .filter(|column| !omitted_from_default_projection(column))
             .map(|column| column.column_name.clone())
             .collect::<Vec<_>>()
     } else {
@@ -1774,11 +1774,34 @@ pub(crate) fn build_delete_logical_delete(
     })
 }
 
+/// A read that names no fields never returns this column: the caller must ask
+/// for a PII or encrypted column by name.
+fn omitted_from_default_projection(column: &crate::generation::ManifestColumn) -> bool {
+    column.security.is_pii || column.security.is_encrypted
+}
+
+/// The columns of `table` a read that names no fields leaves out, sorted.
+pub(crate) fn default_projection_omits(table: &ManifestTable) -> Vec<String> {
+    let mut omitted: Vec<String> = table
+        .columns
+        .iter()
+        .filter(|column| omitted_from_default_projection(column))
+        .map(|column| column.column_name.clone())
+        .collect();
+    omitted.sort();
+    omitted
+}
+
 pub fn build_transaction_plan(
     manifest: &CatalogManifest,
     request: &TransactionPlanRequest,
 ) -> TransactionPlan {
-    let mut errors = validate_stream_context(&request.context);
+    // No stream scope: the broker authorizes a transaction as its mutations, and
+    // each mutation plan below requires the write scope.
+    let mut errors = Vec::new();
+    if request.context.tenant_id.trim().is_empty() {
+        errors.push("tenant_id is required".to_string());
+    }
     if request.tx_id.trim().is_empty() {
         errors.push("tx_id is required".to_string());
     }

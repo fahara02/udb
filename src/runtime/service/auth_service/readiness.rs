@@ -386,7 +386,10 @@ async fn check_policy_snapshot() -> AuthReadinessCheck {
     // Same rule as the startup refusal: default-allow is a failure only under an
     // explicit `UDB_ENV=production`; elsewhere it is reported, not failed.
     let production = crate::runtime::security::udb_env_is_production();
-    policy_snapshot_posture(env_on("UDB_ABAC_DEFAULT_ALLOW"), production)
+    policy_snapshot_posture(
+        crate::runtime::security::abac_default_allow_requested(),
+        production,
+    )
 }
 
 /// Pure default-allow posture for [`check_policy_snapshot`].

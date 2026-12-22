@@ -1094,6 +1094,36 @@ fn parse_args_recognizes_offline_platform_admin_bootstrap() {
     ));
 }
 
+#[test]
+fn parse_args_recognizes_signing_key_commands() {
+    let parse = |line: &str| parse_args(&argv(line)).0;
+    assert!(matches!(
+        parse("auth signing-key list"),
+        Command::Auth(AuthCommand::SigningKeyList)
+    ));
+    assert!(matches!(
+        parse("auth signing-key rotate --reason yearly"),
+        Command::Auth(AuthCommand::SigningKeyRotate { grace_seconds: Some(0), reason })
+            if reason == "yearly"
+    ));
+    // A typo must not silently become the default grace period.
+    for bad in ["1h", "0", "-5"] {
+        assert!(matches!(
+            parse(&format!(
+                "auth signing-key rotate --reason yearly --grace-seconds {bad}"
+            )),
+            Command::Auth(AuthCommand::SigningKeyRotate {
+                grace_seconds: None,
+                ..
+            })
+        ));
+    }
+    assert!(matches!(
+        parse("auth signing-key retire --key-id k1 --reason done"),
+        Command::Auth(AuthCommand::SigningKeyRetire { key_id, .. }) if key_id == "k1"
+    ));
+}
+
 fn argv(line: &str) -> Vec<String> {
     line.split_whitespace().map(ToString::to_string).collect()
 }

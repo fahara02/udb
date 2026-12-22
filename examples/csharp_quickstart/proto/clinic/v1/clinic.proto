@@ -1,0 +1,81 @@
+syntax = "proto3";
+
+package clinic.v1;
+
+import "udb/core/common/v1/db.proto";
+
+option csharp_namespace = "Clinic.V1";
+
+// One message is one table. This file is the only schema you write by hand.
+message Organization {
+  option (udb.core.common.v1.pg_table) = {
+    schema_name: "clinic"
+    table_name: "organizations"
+    migration_order: 10
+    is_table: true
+  };
+
+  string organization_id = 1 [(udb.core.common.v1.pg_column) = {
+    column_name: "organization_id"
+    sql_type: "UUID"
+    primary_key: true
+    not_null: true
+    default_value: "gen_random_uuid()"
+  }];
+
+  string code = 2 [(udb.core.common.v1.pg_column) = {
+    column_name: "code"
+    sql_type: "VARCHAR(30)"
+    not_null: true
+    unique: true
+  }];
+
+  string name = 3 [(udb.core.common.v1.pg_column) = {
+    column_name: "name"
+    sql_type: "TEXT"
+    not_null: true
+  }];
+}
+
+// A bed belongs to an organization, so it carries a foreign key.
+message Bed {
+  option (udb.core.common.v1.pg_table) = {
+    schema_name: "clinic"
+    table_name: "beds"
+    migration_order: 20
+    is_table: true
+  };
+
+  string bed_id = 1 [(udb.core.common.v1.pg_column) = {
+    column_name: "bed_id"
+    sql_type: "UUID"
+    primary_key: true
+    not_null: true
+    default_value: "gen_random_uuid()"
+  }];
+
+  string organization_id = 2 [(udb.core.common.v1.pg_column) = {
+    column_name: "organization_id"
+    sql_type: "UUID"
+    not_null: true
+    foreign_key: {
+      references_schema: "clinic"
+      references_table: "organizations"
+      references_column: "organization_id"
+      on_delete: REFERENTIAL_ACTION_CASCADE
+    }
+  }];
+
+  string bed_number = 3 [(udb.core.common.v1.pg_column) = {
+    column_name: "bed_number"
+    sql_type: "VARCHAR(20)"
+    not_null: true
+  }];
+
+  bool occupied = 4 [(udb.core.common.v1.pg_column) = {
+    column_name: "occupied"
+    sql_type: "BOOLEAN"
+    not_null: true
+    default_value: "false"
+  }];
+}

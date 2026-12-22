@@ -409,6 +409,20 @@ const COMMANDS: &[CmdHelp] = &[
   writable by the runtime user).",
     },
     CmdHelp {
+        name: "auth signing-key",
+        group: "Auth & policy",
+        summary: "List, rotate or retire the JWT signing key; running brokers follow within seconds, no restart.",
+        usage: "udb auth signing-key list  |  rotate --reason <text> [--grace-seconds <n>]  |  retire --key-id <id> --reason <text>",
+        details: "\
+  Offline against the database: run it with the broker's own environment
+  (UDB_PG_DSN and the UDB_ENCRYPTION_KEYS that seal the new key).
+  rotate creates a key inside UDB. It signs after 10 seconds, once every broker can
+  verify it. The key it replaces (also a UDB_JWT_PRIVATE_KEY file) still verifies for
+  --grace-seconds (default: the access-token lifetime), then is refused.
+  retire refuses a replaced key's tokens at once. For a LEAKED key use
+  EmergencyRevoke. Every broker on the database must run 0.6.26 or later.",
+    },
+    CmdHelp {
         name: "auth migrate-grants",
         group: "Auth & policy",
         summary: "Migrate legacy profile-attribute service grants into the typed service_account_grants table.",
@@ -424,8 +438,10 @@ const COMMANDS: &[CmdHelp] = &[
         name: "auth bootstrap user",
         group: "Auth & policy",
         summary: "Mint the FIRST admin OFFLINE (no running broker needed); prints the canonical tenant UUID.",
-        usage: "udb auth bootstrap user --username <u> --email <e> --password <p> --tenant <code> --project <p> [--platform-admin]",
+        usage: "udb auth bootstrap user --username <u> --email <e> --password-file <file> | --password <p> --tenant <code> --project <p> [--platform-admin]",
         details: "\
+  Prefer --password-file (one line, chmod 600): a --password value is visible to
+  every user of the host in the process list while the command runs.
   Needs UDB_PG_DSN + UDB_PASSWORD_HASH_SECRET. Defaults: --username admin,
   --tenant acme, --project default. CAPTURE the printed tenant_id (UUID) —
   it, not the human code, goes in the login JWT and tenant-scoped filters.

@@ -16,6 +16,7 @@ import (
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/types/known/structpb"
 )
 
 // Durable consumers.
@@ -77,6 +78,32 @@ type ConsumeOptions struct {
 	FromEarliest bool
 	// OnError observes handler failures and reconnects (optional).
 	OnError func(err error)
+	// OnConnected is called each time the broker has accepted the subscription,
+	// first connection included (optional). Between OnError and the next
+	// OnConnected the consumer is not receiving.
+	OnConnected func()
+	// OnCaughtUp is called once per connection, when the stream has read the
+	// journal to its head: events after it are live (optional).
+	OnCaughtUp func()
+	// Token returns the bearer to subscribe with. It is asked before every
+	// connection, so an expired credential is replaced by the reconnect. Without
+	// it the client's own credential is used, which the client keeps fresh when
+	// it was created from an API key or a login.
+	Token func(ctx context.Context) (string, error)
+	// OnBatch handles the one event a BulkUpsert batch emits (operation
+	// "bulk_upsert"): it summarises the batch and carries no row, so it cannot
+	// be decoded as T. It is retried and dead-lettered as handle's events are.
+	// Without it such an event stops the consumer with an error rather than
+	// reaching handle as an empty row. A consumer of *structpb.Struct receives
+	// the summary through handle. Writers avoid it with RowEvents.
+	OnBatch func(ctx context.Context, batch ConsumedEvent[*structpb.Struct]) error
+	// Ephemeral consumes without a stored position, for replicas that each need
+	// every event. It starts at the journal head; a reconnect continues after the
+	// last event handled, and a new Consume call starts at the head again.
+	// Nothing is acknowledged, so there is no dead letter either: an event whose
+	// handler keeps failing stops the consumer with the error. The consumer name
+	// only labels errors and may be empty.
+	Ephemeral bool
 }
 
 // maxConsumerAttempts bounds how often one event is retried in memory.
@@ -116,13 +143,35 @@ func normalizeConsumeOptions(o ConsumeOptions) ConsumeOptions {
 // but redelivered events are still acknowledged. A failed acknowledgement stops
 // the stream before later events can advance the cursor. Envelopes newer than
 // this SDK understands stop the consumer rather than being misread.
+//
+// ConsumeOptions.Ephemeral reads without a stored position instead, for a live
+// feed in every replica; OnConnected and OnCaughtUp report when it is current.
 func Consume[T proto.Message](ctx context.Context, u *Udb, name, topicPattern string, handle func(context.Context, ConsumedEvent[T]) error, opts ...ConsumeOptions) error {
 	var o ConsumeOptions
 	if len(opts) > 0 {
 		o = opts[0]
 	}
 	o = normalizeConsumeOptions(o)
+	if o.Ephemeral && o.FromEarliest {
+		return errors.New("udb: an ephemeral consumer starts at the journal head; FromEarliest needs a named consumer")
+	}
 	progress := newRecentIDs(4096)
+	progress.ephemeral = o.Ephemeral
+	caller := ctx
+	authorize := func() error {
+		if o.Token == nil {
+			return nil
+		}
+		token, err := o.Token(caller)
+		if err != nil {
+			return fmt.Errorf("udb: consumer %s token: %w", name, err)
+		}
+		if strings.TrimSpace(token) == "" {
+			return fmt.Errorf("udb: consumer %s token: the token source returned no bearer", name)
+		}
+		ctx = u.AsUser(caller, token)
+		return nil
+	}
 	// finish flushes a retained batch before returning, so an event whose
 	// handler completed just before shutdown is still acknowledged and the next
 	// run does not hand the caller the same event again. A settlement the broker
@@ -141,7 +190,10 @@ func Consume[T proto.Message](ctx context.Context, u *Udb, name, topicPattern st
 			return finish(err)
 		}
 		before := progress.settlements
-		err := consumeOnce(ctx, u, name, topicPattern, handle, o, progress)
+		err := authorize()
+		if err == nil {
+			err = consumeOnce(ctx, u, name, topicPattern, handle, o, progress)
+		}
 		if ctx.Err() != nil {
 			// Join the attempt error with the cancellation so a settlement that
 			// failed during shutdown is still reported: the caller can see both
@@ -199,8 +251,17 @@ func consumeAttemptError(err error) error {
 // consumerReceive hands one stream read to the event loop so the loop can also
 // flush a partial batch on its ticker while Recv is blocked.
 type consumerReceive struct {
-	envelope *eventsv1.CDCEnvelope
-	err      error
+	envelope  *eventsv1.CDCEnvelope
+	err       error
+	connected bool
+}
+
+// caughtUp reads a progress marker's "the stream reached the journal head".
+func caughtUp(envelope *eventsv1.CDCEnvelope) bool {
+	var marker struct {
+		CaughtUp bool `json:"caught_up"`
+	}
+	return json.Unmarshal([]byte(envelope.GetPayloadJson()), &marker) == nil && marker.CaughtUp
 }
 
 func consumeOnce[T proto.Message](ctx context.Context, u *Udb, name, topicPattern string, handle func(context.Context, ConsumedEvent[T]) error, o ConsumeOptions, progress *recentIDs) error {
@@ -222,19 +283,35 @@ func consumeOnce[T proto.Message](ctx context.Context, u *Udb, name, topicPatter
 	if o.FromEarliest {
 		start = entityv1.CdcConsumerStart_CDC_CONSUMER_START_EARLIEST
 	}
-	stream, err := u.Data.Broker.PublishCDC(attemptCtx, &entityv1.CDCSubscriptionRequest{
+	request := &entityv1.CDCSubscriptionRequest{
 		TopicPattern: topicPattern,
 		ConsumerName: name,
 		// Progress markers let a consumer of a quiet topic move its stored
 		// position past the rest of the journal; they never reach handle.
 		ProgressMarkers: true,
 		Start:           start,
-	})
+	}
+	if o.Ephemeral {
+		request.ConsumerName, request.Start = "", entityv1.CdcConsumerStart_CDC_CONSUMER_START_UNSPECIFIED
+		request.SinceEventId = progress.position
+	}
+	stream, err := u.Data.Broker.PublishCDC(attemptCtx, request)
 	if err != nil {
 		return consumeAttemptError(fmt.Errorf("udb: consumer %s: %w", name, err))
 	}
 	received := make(chan consumerReceive)
 	go func() {
+		if o.OnConnected != nil {
+			// The broker answers with headers once it accepted the subscription. A
+			// refusal has none; Recv below then returns its status.
+			if header, err := stream.Header(); err == nil && header != nil {
+				select {
+				case received <- consumerReceive{connected: true}:
+				case <-attemptCtx.Done():
+					return
+				}
+			}
+		}
 		for {
 			envelope, err := stream.Recv()
 			select {
@@ -249,6 +326,7 @@ func consumeOnce[T proto.Message](ctx context.Context, u *Udb, name, topicPatter
 	}()
 	ticker := time.NewTicker(o.AckInterval)
 	defer ticker.Stop()
+	live := false
 	for {
 		select {
 		case <-ctx.Done():
@@ -266,6 +344,10 @@ func consumeOnce[T proto.Message](ctx context.Context, u *Udb, name, topicPatter
 				return err
 			}
 		case next := <-received:
+			if next.connected {
+				o.OnConnected()
+				continue
+			}
 			if next.err != nil {
 				if batched {
 					// Settle the retained watermark before reporting the stream
@@ -287,6 +369,12 @@ func consumeOnce[T proto.Message](ctx context.Context, u *Udb, name, topicPatter
 			}
 			envelope := next.envelope
 			id := envelope.GetEventId()
+			if envelope.GetProgressOnly() && !live && caughtUp(envelope) {
+				live = true
+				if o.OnCaughtUp != nil {
+					o.OnCaughtUp()
+				}
+			}
 			if progress.pendingHas(id) {
 				continue
 			}
@@ -311,18 +399,18 @@ func consumeOnce[T proto.Message](ctx context.Context, u *Udb, name, topicPatter
 			// acknowledged again below, which is what advances a cursor the broker
 			// never saw confirmed.
 			if !progress.has(id) && !progress.durableHas(id) {
-				event, err := decodeConsumedEvent[T](id, envelope.GetTopic(), envelope.GetPartitionKey(), envelope.GetPayloadJson())
+				deliver, err := delivery(envelope, handle, o)
 				if err != nil {
 					return &consumeFatal{err: fmt.Errorf("udb: consumer %s: event %s: %w", name, id, err)}
 				}
-				if ts := envelope.GetPublishedAt(); ts != nil {
-					event.PublishedAt = ts.AsTime()
-				}
-				if err := handleWithRetry(attemptCtx, event, handle, o); err != nil {
+				if err := deliver(attemptCtx); err != nil {
 					if ctx.Err() != nil {
 						return ctx.Err()
 					}
 					if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
+						return &consumeFatal{err: fmt.Errorf("udb: consumer %s gave up on event %s: %w", name, id, err)}
+					}
+					if o.Ephemeral {
 						return &consumeFatal{err: fmt.Errorf("udb: consumer %s gave up on event %s: %w", name, id, err)}
 					}
 					// A poison event is dead-lettered: the broker stores it in its
@@ -354,6 +442,35 @@ func consumeOnce[T proto.Message](ctx context.Context, u *Udb, name, topicPatter
 	}
 }
 
+// errBulkBatch refuses to hand a typed handler a batch summary as an empty row.
+var errBulkBatch = errors.New("a BulkUpsert batch event carries no rows; have the writer set RowEvents, or set ConsumeOptions.OnBatch")
+
+// delivery decodes one event and returns the call that hands it to its handler.
+func delivery[T proto.Message](envelope *eventsv1.CDCEnvelope, handle func(context.Context, ConsumedEvent[T]) error, o ConsumeOptions) (func(context.Context) error, error) {
+	id, topic, key, payload := envelope.GetEventId(), envelope.GetTopic(), envelope.GetPartitionKey(), envelope.GetPayloadJson()
+	var published time.Time
+	if ts := envelope.GetPublishedAt(); ts != nil {
+		published = ts.AsTime()
+	}
+	var zero T
+	if _, untyped := any(zero).(*structpb.Struct); !untyped {
+		batch, err := decodeConsumedEvent[*structpb.Struct](id, topic, key, payload)
+		if err == nil && batch.Envelope["operation"] == "bulk_upsert" {
+			if o.OnBatch == nil {
+				return nil, errBulkBatch
+			}
+			batch.PublishedAt = published
+			return func(ctx context.Context) error { return handleWithRetry(ctx, batch, o.OnBatch, o) }, nil
+		}
+	}
+	event, err := decodeConsumedEvent[T](id, topic, key, payload)
+	if err != nil {
+		return nil, err
+	}
+	event.PublishedAt = published
+	return func(ctx context.Context) error { return handleWithRetry(ctx, event, handle, o) }, nil
+}
+
 // settlementTimeout bounds one acknowledgement or dead-letter call.
 const settlementTimeout = 5 * time.Second
 
@@ -383,6 +500,17 @@ func (s *settlementRefused) Unwrap() error { return s.err }
 // the batch retained and a retry is safe.
 func (r *recentIDs) settle(ctx context.Context, u *Udb, name, pattern string, o ConsumeOptions) error {
 	if len(r.pending) == 0 && r.poison == nil {
+		return nil
+	}
+	if r.ephemeral {
+		// No stored position: remember it here, for this call's next connection.
+		for _, id := range r.pending {
+			r.add(id)
+			delete(r.pendingSet, id)
+		}
+		r.position = r.pending[len(r.pending)-1]
+		r.pending = r.pending[:0]
+		r.settlements++
 		return nil
 	}
 	settleCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), o.AckTimeout)
@@ -539,6 +667,9 @@ type recentIDs struct {
 	// settlements counts successful acknowledgements, which lets Consume tell a
 	// routine reauthentication from a stream that made no progress.
 	settlements uint64
+	// ephemeral keeps the position here instead of on the broker.
+	ephemeral bool
+	position  string
 }
 
 func newRecentIDs(limit int) *recentIDs {

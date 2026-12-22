@@ -179,8 +179,8 @@ Plus the request itself must carry a **non-empty `purpose`** (else
 `PERMISSION_DENIED: purpose is required` *before* Casbin runs) and a tenant (else
 `UNAUTHENTICATED`), and the token must hold the **coarse data-plane scope**:
 `udb:read` for `Select`/`SelectV2`, `udb:write` for `Upsert`/`Update`/`Delete`/
-`BulkCas`, `udb:stream` for CDC streams (an admin wildcard `udb:*`/`*`
-satisfies them). A missing coarse scope is refused by the planner as
+`BulkCas`/`BeginTx`, `udb:cdc:read` for CDC streams (an admin wildcard
+`udb:*`/`*` satisfies them). A missing coarse scope is refused by the planner as
 `INVALID_ARGUMENT` "… scope udb:read is required" (or `udb:write`) — no policy
 row fixes it; add the scope to the token (for a service, to its grant). A table
 whose annotation declares `required_scope` demands that scope as well.
@@ -259,7 +259,8 @@ returns `FAILED_PRECONDITION`.
 
 **The dev escape hatch and its trap:** `UDB_ABAC_DEFAULT_ALLOW=true` fails *open*
 — but **only while `policy_rules` is empty**. The instant one row lands, the gate
-is back to deny-by-default and your default-allow is ignored. So if you seed,
+is back to deny-by-default, for every tenant, and your default-allow is ignored
+(`UDB_ABAC_DEFAULT_ALLOW=per-tenant` ends it tenant by tenant instead). So if you seed,
 seed **all** rows atomically; a half-seeded table is worse than an empty one.
 Production posture flags this env (preflight WARN, `udb doctor` WARN).
 
@@ -330,7 +331,7 @@ there but I'm still denied." Migrate those to `policy_rules` (Surface 1).
 
 Pick the developer's language. Default data target `localhost:50051` (plaintext
 in dev). **Set `authTarget` too whenever the app uses auth/native services.**
-Current published baseline is **UDB 0.6.25** with wire protocol **1.0.0**; keep
+Current published baseline is **UDB 0.6.26** with wire protocol **1.0.0**; keep
 the broker and SDK package on the same product version unless deliberately
 testing compatibility. The platform-service wave (Vault, Metering, Scheduler,
 Search, Webhook, Workflow, Lock, LiveQuery, Config, Backup, Embedding) and the
@@ -354,7 +355,7 @@ Inserting a new row*).
 
 ### TypeScript / Node — `@udb_plus/sdk`
 ```bash
-npm i @udb_plus/sdk@0.6.25
+npm i @udb_plus/sdk@0.6.26
 ```
 ```ts
 import { dataBrokerClient, metadata, UdbMetadata } from "@udb_plus/sdk/client";
@@ -376,7 +377,7 @@ Adapters for Express / Fastify / Next.js under `adapters/`.
 
 ### Python — `udb-client`
 ```bash
-pip install udb-client==0.6.25        # or: pip install "udb-client[pydantic]==0.6.25"
+pip install udb-client==0.6.26        # or: pip install "udb-client[pydantic]==0.6.26"
 ```
 ```python
 from udb_client import Metadata, UdbClient, decode_records
@@ -397,7 +398,7 @@ has `set_credentials()` hot-swap, and `login_and_adopt_tenant(user, pass)`.
 
 ### Go — `github.com/fahara02/udb/sdk/go`
 ```bash
-go get github.com/fahara02/udb/sdk/go@v0.6.25
+go get github.com/fahara02/udb/sdk/go@v0.6.26
 ```
 ```go
 cfg := udbclient.Config{Target: "localhost:50051", AuthTarget: "localhost:50061",
@@ -427,7 +428,7 @@ hot-swap.
 
 ### C# — `Udb.Client`
 ```bash
-dotnet add package Udb.Client --version 0.6.25
+dotnet add package Udb.Client --version 0.6.26
 ```
 ```csharp
 var meta = new UdbMetadata(TenantId:"acme", Purpose:"web.request",
@@ -439,7 +440,7 @@ var rows = await udb.SelectAsync(new SelectRequest { MessageType="shop.v1.Custom
 
 ### PHP / Laravel — `fahara02/udb-laravel`
 ```bash
-composer require fahara02/udb-laravel:^0.6.25   # needs PHP 8.1+, grpc PECL ext
+composer require fahara02/udb-laravel:^0.6.26   # needs PHP 8.1+, grpc PECL ext
 ```
 ```php
 $client = new UdbClient(['endpoint' => '127.0.0.1:50051', 'tls' => ['enabled' => false]]);
@@ -1593,7 +1594,7 @@ strings. General map:
 | `UNAUTHENTICATED` | Missing/invalid bearer, or empty tenant. An API key is exchanged for a JWT (`Authenticate{api_key}`, which the SDKs do for you) and sent as `authorization: Bearer <jwt>`. |
 | `PERMISSION_DENIED` | See the decision tree below. |
 | `INVALID_ARGUMENT "tenant isolation requires filter on tenant_id"` | A tenant-scoped read/delete MUST include `tenant_id` (the UUID) in the filter. |
-| `INVALID_ARGUMENT "… scope udb:read is required"` (or `udb:write` / `udb:stream`) | The token lacks the coarse data-plane scope. Add it to the token (a service: to its grant, then re-mint). No policy row fixes this. |
+| `INVALID_ARGUMENT "… scope udb:read is required"` (or `udb:write`) | The token lacks the coarse data-plane scope. Add it to the token (a service: to its grant, then re-mint). No policy row fixes this. |
 | `INVALID_ARGUMENT` on `Authenticate{api_key}` naming `tenant_hint` | (0.6.14+) The hint names another tenant; an API key always authenticates as its own tenant. Send no hint, or use a tenant membership + `ExchangeServiceTokenForTenant`. |
 | `FAILED_PRECONDITION` | Native service disabled/not mounted (backend missing — Vault sealed, no Redis/Kafka/ledger), wrong lifecycle (apply before approve), governed-mode direct policy write, feature needs config (TURN secret). |
 | `RESOURCE_EXHAUSTED` | Rate limit / quota / fairness backpressure. Read `retry_after_ms` and back off. |
@@ -1847,7 +1848,7 @@ binding (data) — run the decision tree.
 ## Scopes & purpose conventions
 
 **Scopes** gate operations. Data plane: `udb:read` (reads) and `udb:write`
-(writes) are REQUIRED on the token in addition to a Casbin allow (`udb:stream`
+(writes) are REQUIRED on the token in addition to a Casbin allow (`udb:cdc:read`
 for CDC streams, `udb:pii:read` to see PII values); your policy's
 `required_scopes` and a table's `required_scope` refine further. Native-plane: one scope per RPC,
 `udb:<service>:<kebab-method>` (e.g. `udb:vault:put-secret`,

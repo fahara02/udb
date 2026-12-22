@@ -632,7 +632,7 @@ impl AuthnServiceImpl {
         let enc = authn::totp::encrypt_secret(&secret, &self.otp_hash_key()?).ok_or_else(|| {
             mfa_internal_status("enroll_mfa_secret_encrypt", "failed to secure TOTP secret")
         })?;
-        let uri = authn::totp::provisioning_uri("UDB", &user.username, &secret);
+        let uri = authn::totp::provisioning_uri(&self.config.totp_issuer, &user.username, &secret);
         user.totp_secret_hash = enc;
         user.updated_at_unix = now;
         let event_user_id = user.user_id.clone();

@@ -2,6 +2,7 @@ package udbclient
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"strings"
 
@@ -13,7 +14,7 @@ import (
 //
 // DataBroker.BulkUpsert writes one batch of rows of one entity in ONE broker
 // transaction: every row is written or none is, and the broker emits one change
-// event for the batch (not one per row). The broker never splits a batch;
+// event for the batch (one per row with RowEvents). The broker never splits a batch;
 // BulkLoad is the client-side helper that splits a large load into batches and
 // sends them one after another. Neither retries on its own: a re-run with the
 // same IdempotencyKeyPrefix replays the batches that already committed instead
@@ -40,6 +41,10 @@ type BulkUpsertBatchOptions struct {
 	// characters, no whitespace or control characters). Empty = the broker
 	// assigns a UUID.
 	BatchID string
+	// RowEvents emits one ordinary "upsert" change event per written row, with
+	// the whole row, instead of one event that only summarises the batch. Set it
+	// when consumers of the entity's topic need the rows.
+	RowEvents bool
 }
 
 // BulkUpsert sends rows as ONE BulkUpsert batch: one transaction, all rows or
@@ -63,15 +68,25 @@ func (c *Client) bulkUpsertRaw(ctx context.Context, messageType string, raws [][
 	if opts.IdempotencyKey != "" && strings.TrimSpace(opts.IdempotencyKey) == "" {
 		return nil, fmt.Errorf("udb: idempotency key must not be whitespace-only")
 	}
-	return c.Broker.BulkUpsert(c.Context(ctx), &entityv1.BulkUpsertRequest{
+	res, err := c.Broker.BulkUpsert(c.Context(ctx), &entityv1.BulkUpsertRequest{
 		Context:        &entityv1.RequestContext{TenantId: c.Meta.TenantID, ProjectId: c.Meta.ProjectID},
 		MessageType:    messageType,
 		RecordsJson:    raws,
 		ConflictFields: opts.ConflictFields,
 		IdempotencyKey: opts.IdempotencyKey,
 		BatchId:        opts.BatchID,
+		RowEvents:      opts.RowEvents,
 	})
+	if err == nil && opts.RowEvents && res.GetEventId() != "" {
+		return res, ErrRowEventsUnsupported
+	}
+	return res, err
 }
+
+// ErrRowEventsUnsupported means the broker is older than 0.6.26 and ignored
+// RowEvents: the batch IS committed, with one summary event instead of one event
+// per row, so consumers of the topic did not receive the rows.
+var ErrRowEventsUnsupported = errors.New("udb: the broker does not support RowEvents (needs UDB 0.6.26): the batch is committed, but consumers received one batch event without the rows")
 
 // BulkUpsert sends rows as ONE batch through the data plane and keeps the
 // batch's write receipt so the following reads see it.
@@ -109,6 +124,8 @@ type BulkLoadOptions struct {
 	// re-running the same load with the same prefix replays the committed
 	// batches instead of writing them again and continues with the rest.
 	IdempotencyKeyPrefix string
+	// RowEvents is BulkUpsertBatchOptions.RowEvents for every batch.
+	RowEvents bool
 	// OnBatch runs after batch index committed; an error stops the load.
 	OnBatch func(index int, resp *entityv1.BulkUpsertResponse) error
 }
@@ -270,7 +287,7 @@ func bulkLoad(ctx context.Context, messageType string, next func() ([]byte, bool
 	pendingBytes := 0
 	flush := func() error {
 		index := result.Batches
-		batch := BulkUpsertBatchOptions{ConflictFields: opts.ConflictFields}
+		batch := BulkUpsertBatchOptions{ConflictFields: opts.ConflictFields, RowEvents: opts.RowEvents}
 		if opts.BatchIDPrefix != "" {
 			batch.BatchID = fmt.Sprintf("%s/%06d", opts.BatchIDPrefix, index)
 		}

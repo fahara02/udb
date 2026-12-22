@@ -78,7 +78,7 @@ impl CdcConsumerFailure {
 
 /// Maximum interval during which an already-open CDC stream may continue using
 /// a credential/policy decision before the canonical authorities are consulted
-/// again. The existing channel timeout remains a bounded reconnect backstop.
+/// again.
 const CDC_AUTHORIZATION_RECHECK_INTERVAL: Duration = Duration::from_secs(5);
 
 fn cdc_consumer_owner(
@@ -125,15 +125,24 @@ fn unix_now_i64() -> i64 {
         .unwrap_or_default()
 }
 
+/// How long an open CDC stream may live. It is not a request, so the CDC channel
+/// timeout does not cut it: it ends when its credential expires, and every
+/// [`CDC_AUTHORIZATION_RECHECK_INTERVAL`] the credential, tenant and policy are
+/// checked again, so a revoked one ends within that interval. `max_age_secs`
+/// (`UDB_CDC_STREAM_MAX_SECS`, 0 = none) adds an operator's own ceiling.
 fn cdc_stream_budget(
-    channel_timeout_secs: u64,
+    max_age_secs: u64,
     credential_expires_at_unix: i64,
     now_unix: i64,
 ) -> Result<(Duration, CdcStreamDeadlineReason), Status> {
-    let channel_timeout_secs = channel_timeout_secs.max(1);
+    let max_age = if max_age_secs == 0 {
+        CDC_STREAM_UNBOUNDED_SECS
+    } else {
+        max_age_secs.min(CDC_STREAM_UNBOUNDED_SECS)
+    };
     if credential_expires_at_unix <= 0 {
         return Ok((
-            Duration::from_secs(channel_timeout_secs),
+            Duration::from_secs(max_age),
             CdcStreamDeadlineReason::ReauthenticationRequired,
         ));
     }
@@ -145,18 +154,21 @@ fn cdc_stream_budget(
         ));
     }
     let remaining = u64::try_from(remaining).unwrap_or(u64::MAX);
-    if remaining <= channel_timeout_secs {
+    if remaining <= max_age {
         Ok((
-            Duration::from_secs(remaining.max(1)),
+            Duration::from_secs(remaining),
             CdcStreamDeadlineReason::CredentialExpired,
         ))
     } else {
         Ok((
-            Duration::from_secs(channel_timeout_secs),
+            Duration::from_secs(max_age),
             CdcStreamDeadlineReason::ReauthenticationRequired,
         ))
     }
 }
+
+/// The timer value for "no ceiling": one year.
+const CDC_STREAM_UNBOUNDED_SECS: u64 = 365 * 24 * 60 * 60;
 
 struct CdcStreamLifetimeGuard {
     _permit: Option<crate::runtime::channels::ChannelPermit>,
@@ -350,6 +362,21 @@ async fn authorize_tx_mutations(
     Ok(())
 }
 
+/// Count every row mutation of an authorized transaction against its entity.
+fn record_tx_entity_operations(
+    metrics: &dyn MetricsRecorder,
+    manifest: &crate::generation::CatalogManifest,
+    mutations: &[Mutation],
+) {
+    for mutation in mutations {
+        if let Ok((object, action @ ("Upsert" | "Update" | "Delete"))) =
+            tx_mutation_authz_target(mutation)
+        {
+            super::record_entity_operation(metrics, manifest, object, action, true);
+        }
+    }
+}
+
 /// A transactional update/delete selects rows by `filter`, and an upsert,
 /// update or delete may assert `expected` values (compare-and-swap). Both read
 /// the columns they name, so a PII or encrypted column there needs the same
@@ -411,6 +438,7 @@ impl DataBrokerService {
         let authz_snapshot = self.current_authz_snapshot();
         let authz_security = security.clone();
         let own_write_runtime = runtime.clone();
+        let metrics = self.metrics.clone();
         let result = self
             .execute_with_channel(
                 crate::runtime::channels::OperationChannel::Transaction,
@@ -422,6 +450,7 @@ impl DataBrokerService {
                         &authz_security,
                     )
                     .await?;
+                    record_tx_entity_operations(metrics.as_ref(), manifest, &mutations);
                     Ok(runtime
                         .begin_tx_buffered(manifest, mutations, metadata_context)
                         .await)
@@ -549,7 +578,7 @@ impl DataBrokerService {
         let channels = runtime.channels().clone();
         let op = crate::runtime::channels::OperationChannel::Cdc;
         let (stream_budget, deadline_reason) = match cdc_stream_budget(
-            channels.deadline_secs(op, None),
+            runtime.config().channels.cdc_stream_max_secs,
             security.expires_at_unix,
             unix_now_i64(),
         ) {
@@ -577,8 +606,13 @@ impl DataBrokerService {
         let deadline = tokio::time::Instant::now() + stream_budget;
         let authz_snapshot = self.authz_snapshot();
         let recheck_topic_pattern = topic_pattern.clone();
+        // Opening the stream is a request and keeps the CDC channel timeout.
+        let setup_deadline = deadline.min(
+            tokio::time::Instant::now()
+                + Duration::from_secs(channels.deadline_secs(op, None).max(1)),
+        );
         let result = tokio::time::timeout_at(
-            deadline,
+            setup_deadline,
             cdc_engine.stream_cdc_with_cursor(
                 security.scopes.clone(),
                 topic_pattern,
@@ -1135,17 +1169,22 @@ mod tests {
     }
 
     #[test]
-    fn cdc_stream_budget_clamps_to_verified_credential_expiry() {
+    fn cdc_stream_lives_until_its_credential_expires() {
         let (budget, reason) =
-            cdc_stream_budget(30, 1_010, 1_000).expect("live credential has a stream budget");
-        assert_eq!(budget, Duration::from_secs(10));
+            cdc_stream_budget(0, 4_600, 1_000).expect("live credential has a stream budget");
+        assert_eq!(budget, Duration::from_secs(3_600));
         assert_eq!(reason, CdcStreamDeadlineReason::CredentialExpired);
+        // An operator's ceiling still applies when it is the shorter one.
+        let (budget, reason) = cdc_stream_budget(900, 4_600, 1_000).expect("bounded");
+        assert_eq!(budget, Duration::from_secs(900));
+        assert_eq!(reason, CdcStreamDeadlineReason::ReauthenticationRequired);
     }
 
     #[test]
-    fn cdc_stream_budget_forces_periodic_reauthentication() {
-        let (budget, reason) = cdc_stream_budget(30, 0, 1_000)
-            .expect("non-expiring credential still has a bounded authorization age");
+    fn cdc_stream_without_a_credential_expiry_has_no_short_cut() {
+        let (budget, _) = cdc_stream_budget(0, 0, 1_000).expect("non-expiring credential");
+        assert_eq!(budget, Duration::from_secs(CDC_STREAM_UNBOUNDED_SECS));
+        let (budget, reason) = cdc_stream_budget(30, 0, 1_000).expect("operator ceiling");
         assert_eq!(budget, Duration::from_secs(30));
         assert_eq!(reason, CdcStreamDeadlineReason::ReauthenticationRequired);
     }

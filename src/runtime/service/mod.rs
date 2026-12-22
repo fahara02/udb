@@ -99,8 +99,9 @@ pub use auth_service::auth_readiness_triples;
 /// `service` module, so this `pub(crate)` re-export is the reachable handle.)
 pub(crate) use auth_service::events::topics::AUTH_TOPIC_PATTERNS;
 pub use auth_service::{
-    BootstrapAdmin, bootstrap_admin_user, bootstrap_platform_admin_user, cli_api_key_list,
-    cli_api_key_revoke, migrate_service_account_grants, served_bootstrap_admin,
+    BootstrapAdmin, SigningKeyAction, bootstrap_admin_user, bootstrap_platform_admin_user,
+    cli_api_key_list, cli_api_key_revoke, migrate_service_account_grants, served_bootstrap_admin,
+    signing_key_admin,
 };
 pub use auth_service::{
     PLATFORM_POLICY_DOMAIN, PolicyReconcileOptions, PolicyReconcileReport,
@@ -263,6 +264,7 @@ fn grpc_server_builder() -> tonic::transport::Server {
 fn initial_authz_snapshot(default_allow: bool) -> AuthzSnapshot {
     AuthzSnapshot {
         default_allow,
+        default_allow_per_tenant: crate::runtime::security::abac_default_allow_per_tenant(),
         ..AuthzSnapshot::default()
     }
 }
@@ -332,6 +334,26 @@ pub(crate) fn reject_wildcard_data_message_type(
         ));
     }
     Ok(())
+}
+
+/// Count one data operation on a catalog entity, for calls per table. Requests
+/// that carry many operations (BeginTx, the batch and bulk RPCs) count each one.
+/// Only an entity the active catalog declares becomes a label; a topic, bucket,
+/// collection or unknown name is not counted, so callers cannot grow the series.
+pub(crate) fn record_entity_operation(
+    metrics: &dyn MetricsRecorder,
+    manifest: &crate::generation::CatalogManifest,
+    message_type: &str,
+    operation: &str,
+    allowed: bool,
+) {
+    if let Ok(table) = crate::broker::resolve_table_for_message(manifest, message_type) {
+        metrics.record_entity_operation(
+            &format!("{}.{}", table.schema, table.table),
+            operation,
+            if allowed { "allowed" } else { "refused" },
+        );
+    }
 }
 
 /// Data-plane staleness bound: a last-good policy snapshot older than
@@ -714,8 +736,17 @@ impl DataBrokerService {
         operation: &str,
     ) -> Result<String, Status> {
         reject_wildcard_data_message_type(message_type, operation)?;
-        self.authorize_gate(security, Some(message_type), operation)
-            .await
+        let decision = self
+            .authorize_gate(security, Some(message_type), operation)
+            .await;
+        record_entity_operation(
+            self.metrics.as_ref(),
+            &self.catalog.active_for(&security.project_id).manifest,
+            message_type,
+            operation,
+            decision.is_ok(),
+        );
+        decision
     }
 
     /// Control/meta RPC gate (`authorized_call!`). Runs readiness, catalog
@@ -3067,6 +3098,35 @@ pub async fn serve(
     authn_service
         .seed_signing_key_registry(runtime_snapshot.as_ref())
         .await;
+    if let Err(err) = authn_service.usable_signing_key_gate() {
+        return Err(std::io::Error::other(err).into());
+    }
+    if runtime_snapshot.pg_pool_clone().is_some() {
+        // Follow key changes made on other broker nodes (an emergency revoke, a
+        // rotated ACTIVE key). Two small indexed reads per tick, off the request path.
+        let refresher = authn_service.clone();
+        let refresh_runtime = runtime_snapshot.clone();
+        tokio::spawn(async move {
+            let mut interval = tokio::time::interval(auth_service::SIGNING_KEY_REFRESH_INTERVAL);
+            interval.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
+            interval.tick().await; // the seed above already refreshed once
+            let mut failing = false;
+            loop {
+                interval.tick().await;
+                match refresher
+                    .refresh_signing_key_cache(Some(refresh_runtime.as_ref()))
+                    .await
+                {
+                    Ok(()) => failing = false,
+                    Err(err) if !failing => {
+                        failing = true;
+                        tracing::warn!(error = %err, "signing-key cache refresh failed; keeping the previous keys and retrying");
+                    }
+                    Err(_) => {}
+                }
+            }
+        });
+    }
 
     // Phase 6: auth-plane readiness — surface JWT key / Casbin model
     // misconfiguration loudly at boot instead of failing the first request.

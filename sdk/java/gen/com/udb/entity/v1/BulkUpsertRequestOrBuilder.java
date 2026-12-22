@@ -179,4 +179,17 @@ public interface BulkUpsertRequestOrBuilder extends
    */
   com.google.protobuf.ByteString
       getBatchIdBytes();
+
+  /**
+   * <pre>
+   * Emit one `upsert` change event per written row, carrying the whole stored
+   * row and keyed by its primary key, instead of ONE `bulk_upsert` event that
+   * only summarises the batch. Set it when consumers of the entity's topic need
+   * the rows. Costs one outbox row, and one SQL statement, per row.
+   * </pre>
+   *
+   * <code>bool row_events = 7 [json_name = "rowEvents"];</code>
+   * @return The rowEvents.
+   */
+  boolean getRowEvents();
 }

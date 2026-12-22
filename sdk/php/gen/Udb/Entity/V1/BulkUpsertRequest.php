@@ -76,6 +76,15 @@ class BulkUpsertRequest extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>string batch_id = 6 [json_name = "batchId"];</code>
      */
     protected $batch_id = '';
+    /**
+     * Emit one `upsert` change event per written row, carrying the whole stored
+     * row and keyed by its primary key, instead of ONE `bulk_upsert` event that
+     * only summarises the batch. Set it when consumers of the entity's topic need
+     * the rows. Costs one outbox row, and one SQL statement, per row.
+     *
+     * Generated from protobuf field <code>bool row_events = 7 [json_name = "rowEvents"];</code>
+     */
+    protected $row_events = false;
 
     /**
      * Constructor.
@@ -106,6 +115,11 @@ class BulkUpsertRequest extends \Google\Protobuf\Internal\Message
      *           "countries-2026-11/0007"), carried in the change event and the audit
      *           record. Empty = the broker assigns a UUID. At most 128 characters, no
      *           whitespace or control characters.
+     *     @type bool $row_events
+     *           Emit one `upsert` change event per written row, carrying the whole stored
+     *           row and keyed by its primary key, instead of ONE `bulk_upsert` event that
+     *           only summarises the batch. Set it when consumers of the entity's topic need
+     *           the rows. Costs one outbox row, and one SQL statement, per row.
      * }
      */
     public function __construct($data = NULL) {
@@ -293,6 +307,38 @@ class BulkUpsertRequest extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkString($var, True);
         $this->batch_id = $var;
+
+        return $this;
+    }
+
+    /**
+     * Emit one `upsert` change event per written row, carrying the whole stored
+     * row and keyed by its primary key, instead of ONE `bulk_upsert` event that
+     * only summarises the batch. Set it when consumers of the entity's topic need
+     * the rows. Costs one outbox row, and one SQL statement, per row.
+     *
+     * Generated from protobuf field <code>bool row_events = 7 [json_name = "rowEvents"];</code>
+     * @return bool
+     */
+    public function getRowEvents()
+    {
+        return $this->row_events;
+    }
+
+    /**
+     * Emit one `upsert` change event per written row, carrying the whole stored
+     * row and keyed by its primary key, instead of ONE `bulk_upsert` event that
+     * only summarises the batch. Set it when consumers of the entity's topic need
+     * the rows. Costs one outbox row, and one SQL statement, per row.
+     *
+     * Generated from protobuf field <code>bool row_events = 7 [json_name = "rowEvents"];</code>
+     * @param bool $var
+     * @return $this
+     */
+    public function setRowEvents($var)
+    {
+        GPBUtil::checkBool($var);
+        $this->row_events = $var;
 
         return $this;
     }

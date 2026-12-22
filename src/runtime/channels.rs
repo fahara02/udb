@@ -361,7 +361,12 @@ pub struct ChannelSettings {
     pub write_timeout_secs: u64,
     pub tx_timeout_secs: u64,
     pub migration_timeout_secs: u64,
+    /// Bounds a CDC request (opening a stream, enqueueing an event), never the
+    /// life of an open stream.
     pub cdc_timeout_secs: u64,
+    /// Ceiling on the life of an open CDC stream; 0 = until its credential
+    /// expires or is revoked.
+    pub cdc_stream_max_secs: u64,
     pub admin_timeout_secs: u64,
     pub vector_timeout_secs: u64,
     pub object_timeout_secs: u64,
@@ -394,6 +399,7 @@ impl Default for ChannelSettings {
             tx_timeout_secs: 30,
             migration_timeout_secs: 300,
             cdc_timeout_secs: 30,
+            cdc_stream_max_secs: 0,
             admin_timeout_secs: 15,
             vector_timeout_secs: 20,
             object_timeout_secs: 60,
@@ -461,6 +467,12 @@ impl ChannelSettings {
         }
         if let Some(v) = get_timeout("UDB_CDC_TIMEOUT_SECS") {
             self.cdc_timeout_secs = v;
+        }
+        if let Some(v) = std::env::var("UDB_CDC_STREAM_MAX_SECS")
+            .ok()
+            .and_then(|v| v.trim().parse::<u64>().ok())
+        {
+            self.cdc_stream_max_secs = v;
         }
         if let Some(v) = get_timeout("UDB_ADMIN_TIMEOUT_SECS") {
             self.admin_timeout_secs = v;
