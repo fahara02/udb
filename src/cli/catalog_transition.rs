@@ -11,7 +11,7 @@ use std::time::Duration;
 
 use serde_json::{Value, json};
 use tonic::Request;
-use tonic::transport::{Certificate, Channel, ClientTlsConfig, Endpoint};
+use tonic::transport::Channel;
 use udb::proto::data_broker_client::DataBrokerClient;
 use udb::proto::{
     CatalogManifestRequest, CatalogVersionRequest, CatalogVersionResponse, MigrationApplyRequest,
@@ -270,27 +270,11 @@ async fn connect(command: &TransitionCommand) -> Result<DataBrokerClient<Channel
             "broker target must be a nonempty address without credentials or whitespace".into(),
         );
     }
-    let target = if raw.starts_with("http://") || raw.starts_with("https://") {
-        raw.to_string()
-    } else {
-        format!("http://{raw}")
-    };
-    let mut endpoint = Endpoint::from_shared(target.clone())
-        .map_err(|_| "broker target is not a valid endpoint")?
-        .connect_timeout(Duration::from_secs(10))
-        .timeout(Duration::from_secs(command.timeout_seconds));
-    if target.starts_with("https://") {
-        let ca_path = std::env::var("UDB_TLS_CA_FILE")
-            .map_err(|_| "HTTPS catalog transitions require UDB_TLS_CA_FILE")?;
-        let ca = read_bounded(&ca_path)?;
-        endpoint = endpoint
-            .tls_config(ClientTlsConfig::new().ca_certificate(Certificate::from_pem(ca)))
-            .map_err(|_| "catalog transition TLS configuration is invalid")?;
-    }
-    let channel = endpoint
-        .connect()
-        .await
-        .map_err(|_| "could not connect to the catalog broker")?;
+    let channel = super::broker_connect::connect_with_timeout(
+        raw,
+        Duration::from_secs(command.timeout_seconds),
+    )
+    .await?;
     Ok(DataBrokerClient::new(channel).max_encoding_message_size(MAX_INPUT_BYTES as usize))
 }
 

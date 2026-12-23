@@ -157,7 +157,7 @@ const COMMANDS: &[CmdHelp] = &[
         usage: "udb catalog transition <plan|approve|apply|stage|activate|status> --project <id> [--tenant <id>] [--target <broker>]",
         details: "  Set UDB_AUTH_TOKEN (or UDB_BEARER_TOKEN) to an authorized operator bearer.\n\
   --tenant / UDB_TENANT_ID and --target / UDB_GRPC_TARGET identify the serving\n\
-  broker. HTTPS requires UDB_TLS_CA_FILE; identity and scopes are verified there.\n\
+  broker. HTTPS requires --tls-ca / UDB_TLS_CA_FILE; identity and scopes are verified there.\n\
   Every mutation requires --idempotency-key. Each RPC has a bounded deadline\n\
   (--timeout-secs 1..3600, default 300). Ordinary backward checks stay enabled.\n\n\
   plan: --manifest <exact-manifest.json> --expected-active-catalog-id <id>\n\
@@ -1115,6 +1115,12 @@ fn print_top_level() {
             println!("    {:<22} {}", cmd.name, cmd.summary);
         }
     }
+    println!(
+        "\nTLS (every command that calls a broker):\n\
+         \x20 --tls-ca <ca.pem>            CA that signed the broker's certificate (UDB_TLS_CA_FILE)\n\
+         \x20 --tls-cert / --tls-key <pem> client certificate for mTLS (UDB_TLS_CERT_FILE, UDB_TLS_KEY_FILE)\n\
+         \x20 --tls-server-name <name>     name in the certificate when it differs (UDB_TLS_SERVER_NAME)"
+    );
     println!(
         "\nNew project? The bootstrap runbook (proto → bootstrap admin → seed ABAC →\n\
          login → CRUD) is in docs/enterprise-deployment.md and examples/ts_enterprise.\n\

@@ -4,6 +4,7 @@
 //! a control-plane convenience layer only; CRUD still flows through the native
 //! service protos and their server implementations.
 
+use super::broker_connect::{auth_target, connect};
 use super::*;
 use serde_json::json;
 use std::path::{Path, PathBuf};
@@ -425,10 +426,13 @@ async fn run_auth_command_async(command: AuthCommand) -> Result<serde_json::Valu
                 .await
                 .map_err(|error| format!("grant replace failed: {error}"))?
                 .into_inner();
-            response
+            let mut grant = response
                 .grant
                 .map(grant_json)
-                .ok_or_else(|| "grant replace returned no grant".to_string())
+                .ok_or_else(|| "grant replace returned no grant".to_string())?;
+            // Names the credentials that stopped working, if any did.
+            grant["message"] = json!(response.message);
+            Ok(grant)
         }
         AuthCommand::GrantTransfer {
             tenant_id,
@@ -1199,16 +1203,12 @@ async fn run_login(args: &LoginArgs) -> Result<LoginOutcome, String> {
     let target = if args.addr.trim().is_empty() {
         auth_target()
     } else {
-        let addr = client_target_addr(&args.addr);
-        if addr.starts_with("http://") || addr.starts_with("https://") {
-            addr
-        } else {
-            format!("http://{addr}")
-        }
+        client_target_addr(&args.addr)
     };
-    let mut client = AuthnServiceClient::connect(target.clone())
+    let mut client = connect(&target)
         .await
-        .map_err(|err| format!("failed to connect to authn service at {target}: {err}"))?;
+        .map(AuthnServiceClient::new)
+        .map_err(|err| format!("authn service: {err}"))?;
     let tenant = args.tenant.trim();
     let mut request = Request::new(authn_pb::LoginRequest {
         username: args.username.trim().to_string(),
@@ -1323,15 +1323,17 @@ fn write_owner_only(path: &Path, bytes: &[u8]) -> Result<(), String> {
 }
 
 async fn authn_client() -> Result<AuthnServiceClient<Channel>, String> {
-    AuthnServiceClient::connect(auth_target())
+    connect(&auth_target())
         .await
-        .map_err(|err| format!("failed to connect to authn service: {err}"))
+        .map(AuthnServiceClient::new)
+        .map_err(|err| format!("authn service: {err}"))
 }
 
 async fn tenant_client() -> Result<TenantServiceClient<Channel>, String> {
-    TenantServiceClient::connect(auth_target())
+    connect(&auth_target())
         .await
-        .map_err(|err| format!("failed to connect to tenant service: {err}"))
+        .map(TenantServiceClient::new)
+        .map_err(|err| format!("tenant service: {err}"))
 }
 
 /// The tenants a `membership create` approves into: the one named by
@@ -1408,28 +1410,17 @@ fn membership_expiry(days: u64) -> Result<prost_types::Timestamp, String> {
 }
 
 async fn authz_client() -> Result<AuthzServiceClient<Channel>, String> {
-    AuthzServiceClient::connect(auth_target())
+    connect(&auth_target())
         .await
-        .map_err(|err| format!("failed to connect to authz service: {err}"))
+        .map(AuthzServiceClient::new)
+        .map_err(|err| format!("authz service: {err}"))
 }
 
 async fn apikey_client() -> Result<ApiKeyServiceClient<Channel>, String> {
-    ApiKeyServiceClient::connect(auth_target())
+    connect(&auth_target())
         .await
-        .map_err(|err| format!("failed to connect to apikey service: {err}"))
-}
-
-fn auth_target() -> String {
-    let raw = env::var("UDB_AUTH_TARGET")
-        .or_else(|_| env::var("UDB_GRPC_TARGET"))
-        .or_else(|_| env::var("UDB_GRPC_ADDR"))
-        .map(|addr| client_target_addr(&addr))
-        .unwrap_or_else(|_| DEFAULT_GRPC_TARGET_ADDR.to_string());
-    if raw.starts_with("http://") || raw.starts_with("https://") {
-        raw
-    } else {
-        format!("http://{raw}")
-    }
+        .map(ApiKeyServiceClient::new)
+        .map_err(|err| format!("apikey service: {err}"))
 }
 
 fn request_context() -> common_pb::RequestContext {

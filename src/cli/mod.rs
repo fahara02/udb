@@ -25,6 +25,7 @@ use udb::{
 mod args;
 mod auth;
 mod authz_cli;
+mod broker_connect;
 mod catalog_transition;
 mod code_scan;
 mod dev_embedded;
@@ -541,7 +542,22 @@ pub fn run() {
     //   2. .env.local
     //   3. .env.prod
     //   4. .env             (dotenvy default — fallback)
-    let args: Vec<String> = env::args().skip(1).collect();
+    let mut args: Vec<String> = env::args().skip(1).collect();
+    match broker_connect::take_tls_flags(&mut args) {
+        // Before any thread starts, so a flag wins over `.env` and the shell.
+        Ok(variables) => {
+            for (key, value) in variables {
+                #[allow(unused_unsafe)]
+                unsafe {
+                    env::set_var(key, value);
+                }
+            }
+        }
+        Err(message) => {
+            eprintln!("{message}");
+            process::exit(2);
+        }
+    }
     // Discoverability layer (stopgap before the full clap migration): answer
     // --help / -h / help [cmd] / no-args and --version BEFORE any heavy startup
     // side effects, so `udb` is explorable without reading source.

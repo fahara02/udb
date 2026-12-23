@@ -13,7 +13,7 @@
 │    UNIVERSAL DATA BROKER                                                   │
 │    gRPC data plane | native control plane | tenant/project scope guard     │
 │                                                                            │
-│    crate v0.6.26 | protocol v1.0.0                                          │
+│    crate v0.6.27 | protocol v1.0.0                                          │
 └────────────────────────────────────────────────────────────────────────────┘
 ```
 This is the guide for running UDB in production. If you operate a UDB
@@ -366,6 +366,7 @@ validation, and the optional media services:
 | `UDB_NATIVE_SERVICES_ENABLED` | Global switch for the native services; `UDB_NATIVE_SERVICES=authn,authz,…` serves only the listed ones |
 | `UDB_TLS_CERT_PATH` / `UDB_TLS_KEY_PATH` | Server certificate and key (`UDB_TLS_CERT_PEM` / `UDB_TLS_KEY_PEM` for inline PEM) |
 | `UDB_MTLS_CLIENT_CA_PATH` / `UDB_MTLS_REQUIRED` | Client-certificate CA and the mTLS requirement (forced on under `UDB_ENV=production`) |
+| `UDB_MTLS_CLIENT_CERT` / `UDB_TLS_ACCEPT_PLAINTEXT` | Staged move to TLS: `optional` accepts a TLS client without a certificate, `true` also serves plaintext on the same ports. Refused next to a setting that requires what they relax. See [Moving clients to TLS](enterprise-deployment.md#23-moving-clients-to-tls-and-certificates) |
 | `UDB_CDC_ENABLED` | `false` stops UDB's own side-effect events (see [Events And CDC](#events-and-cdc)) |
 | `UDB_CDC_JOURNAL_ONLY` | `true` delivers events through the durable PostgreSQL journal and local streams, without Kafka |
 | `UDB_CDC_STREAM_MAX_SECS` | Ceiling on the life of an open CDC stream (default `0`: until its credential expires or is revoked, checked every 5 seconds). `UDB_CDC_TIMEOUT_SECS` bounds opening a stream, not its life |
@@ -1000,7 +1001,7 @@ paths:
 python data/gen_bench_data.py --target-mb 512
 cargo bench --features bench-internals --bench hotpath_bench
 UDB_BENCH_LIVE=1 cargo bench --features bench-internals --bench live_backends_bench
-python scripts/bench_snapshot.py --label "release-0.6.26"
+python scripts/bench_snapshot.py --label "release-0.6.27"
 ```
 
 Once you record a snapshot, its history is kept under `bench-history/`, and the
@@ -1087,7 +1088,8 @@ The manual steps below are what it runs.
 
 Set `UDB_AUTH_TOKEN` (or `UDB_BEARER_TOKEN`) to an authorized operator bearer,
 `UDB_TENANT_ID` to its tenant and `UDB_GRPC_TARGET` to its project broker. For an
-HTTPS endpoint, set `UDB_TLS_CA_FILE` to the trusted CA file. The broker verifies
+HTTPS endpoint, pass `--tls-ca` (or set `UDB_TLS_CA_FILE`) with the trusted CA file, and
+`--tls-cert` / `--tls-key` when the broker requires a client certificate. The broker verifies
 the actual actor, tenant, project and permissions. Every mutation needs its own
 stable `--idempotency-key`; retries of that same request reuse the same key.
 

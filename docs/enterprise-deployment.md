@@ -206,9 +206,12 @@ or `UDB_ENV=production`), in any `UDB_ENV`:
 | Default-allow refused | `UDB_ABAC_DEFAULT_ALLOW` aborts startup and fails auth readiness. Under fail-closed alone it is reported, not refused, because CI smoke and staging rely on it. |
 | Private OAuth token URL refused | `UDB_VAULT_OAUTH_ALLOW_PRIVATE_TOKEN_URL` is ignored. |
 
-**Applies under the production posture** (`UDB_ENV=production`, **or** both
-`UDB_TLS_REQUIRED=true` and `UDB_SERVICE_IDENTITY_REQUIRED=true`), not under
-fail-closed alone:
+**Applies under the production posture**, not under fail-closed alone. That is
+`UDB_ENV=production`, or `UDB_ENV` unset while TLS and service identity are both
+required (their default, so a broker that was told nothing starts hardened). Any
+other `UDB_ENV`, such as `staging`, never has this posture: `UDB_TLS_REQUIRED=true`
+there requires TLS and nothing else. Before 0.6.27 it did; the broker warns at
+startup when that changed something for you.
 
 | Gate | Effect |
 |---|---|
@@ -216,6 +219,67 @@ fail-closed alone:
 | Dev identity providers | `UDB_SAML_TEST_MODE` and `UDB_OIDC_TEST_MODE` are refused. |
 | OTP dev echo | `UDB_OTP_DEV_ECHO` is refused. |
 | WebAuthn | The relying-party origin must be non-loopback `https://`, and an attestation/resident-key/user-verification policy this build cannot enforce is refused. |
+
+### 2.3 Moving clients to TLS and certificates
+
+A broker with a client CA refuses every client without a certificate, and a broker
+with a server certificate refuses every plaintext client. Two settings relax that
+while clients move, so no step needs all of them at once:
+
+| Step | Broker settings | Who can connect |
+|---|---|---|
+| 1. Offer TLS | `UDB_TLS_CERT_PATH`, `UDB_TLS_KEY_PATH`, `UDB_MTLS_CLIENT_CA_PATH`, `UDB_MTLS_CLIENT_CERT=optional`, `UDB_TLS_ACCEPT_PLAINTEXT=true` | Plaintext, TLS, and TLS with a certificate, all on the same ports |
+| 2. Move each client | none | As above. Each plaintext peer is logged once per broker start |
+| 3. Require TLS | remove `UDB_TLS_ACCEPT_PLAINTEXT`, set `UDB_TLS_REQUIRED=true` | TLS, with or without a certificate |
+| 4. Require certificates | remove `UDB_MTLS_CLIENT_CERT`, set `UDB_MTLS_REQUIRED=true` | TLS with a certificate |
+
+- `optional` does not mean unverified. A certificate that is presented must be
+  signed by the client CA.
+- Register a service's certificate **before** the service presents it
+  (`udb auth cert-binding create`). A certificate without an active binding is
+  refused, also when the request carries a valid bearer or API key.
+- `UDB_ENV=production` requires mTLS, so it belongs to step 4. The broker refuses to
+  start when a relaxing setting meets one that requires what it relaxes.
+- `UDB_TLS_ACCEPT_PLAINTEXT` sends credentials unencrypted for the clients that
+  have not moved. Use it on a private network only.
+
+**A certificate and a bearer in one request must be the same service.** The bearer's
+service identity, tenant and project have to match the certificate's binding;
+otherwise the call is `PERMISSION_DENIED`
+(`certificate_credential_identity_mismatch`). This is on purpose: a stolen bearer
+cannot be used from another service's connection. It means:
+
+- An operator's bearer, or a person's, cannot be sent over a connection that
+  presents a service's certificate. For admin work, use a process or a client that
+  does not present it. While certificates are optional, pass only `--tls-ca`.
+- Once `UDB_MTLS_REQUIRED=true`, every connection needs a certificate. Give the
+  operator process its own service account, with a grant for the admin scopes it
+  needs, and bind its certificate to that account. Broad admin scopes can never be
+  granted to a service account.
+- A service that forwards people's bearers cannot do so over its own certificate.
+  Keep that connection in step 3 (TLS without a client certificate).
+
+**The tenant is the UUID on the certificate path.** A certificate resolves to its
+grant's tenant UUID. Set `UDB_TENANT_ID` (and `x-tenant-id`) to that UUID, not to the
+tenant's code.
+
+**The `udb` command line** takes the same material on every command that calls a
+broker:
+
+```bash
+udb auth grant list --tenant "$TENANT_UUID" \
+  --tls-ca ca.pem --tls-cert client.pem --tls-key client.key
+```
+
+or `UDB_TLS_CA_FILE`, `UDB_TLS_CERT_FILE`, `UDB_TLS_KEY_FILE` and
+`UDB_TLS_SERVER_NAME`, the variables the SDKs read. An address without a scheme is
+then TLS.
+
+**A binding is reviewed against its account's grant.** Changing the grant keeps every
+binding and API key whose own scopes are all still approved. One that held a removed
+scope stops, and so does every one when the project or service identity changes. The
+response of the change names them, and `udb identity diff -f <file>` lists the
+bindings of the declared accounts that need to be issued again.
 
 ---
 

@@ -2,6 +2,7 @@
 //! `udb data seed`. Each reads a declared state, shows how the live state
 //! differs, and (with `apply`) reconciles it; applying twice is a no-op.
 
+use super::broker_connect::{auth_target, connect, data_target};
 use super::identity_ops::{DeclaredAccount, IdentityFile, identity_command};
 use super::*;
 
@@ -284,18 +285,6 @@ struct SeedFile {
     entities: Vec<SeedEntity>,
 }
 
-fn data_target() -> String {
-    let raw = env::var("UDB_GRPC_TARGET")
-        .or_else(|_| env::var("UDB_GRPC_ADDR"))
-        .map(|addr| super::authz_cli::client_target_addr(&addr))
-        .unwrap_or_else(|_| DEFAULT_GRPC_TARGET_ADDR.to_string());
-    if raw.starts_with("http://") || raw.starts_with("https://") {
-        raw
-    } else {
-        format!("http://{raw}")
-    }
-}
-
 /// A setting's value: the flag, else the declaration file, else `env_name`.
 pub(super) fn pick(flag: &str, from_file: &str, env_name: &str) -> String {
     [flag, from_file]
@@ -344,9 +333,7 @@ async fn data_seed_command(
             })).collect::<Vec<_>>(),
         }));
     }
-    let mut client = DataBrokerClient::connect(data_target())
-        .await
-        .map_err(|err| format!("failed to connect to the broker: {err}"))?;
+    let mut client = connect(&data_target()).await.map(DataBrokerClient::new)?;
     let purpose = env::var("UDB_PURPOSE")
         .ok()
         .filter(|value| !value.trim().is_empty())
@@ -420,9 +407,7 @@ async fn projection_command(
     } else {
         project.trim().to_string()
     };
-    let mut client = DataBrokerClient::connect(data_target())
-        .await
-        .map_err(|err| format!("failed to connect to the broker: {err}"))?;
+    let mut client = connect(&data_target()).await.map(DataBrokerClient::new)?;
     let request = entity_pb::ProjectionDriftScanRequest {
         project_id: project.clone(),
         message_type: message_type.trim().to_string(),
@@ -712,9 +697,10 @@ pub(super) async fn embedding_up(
     use udb::proto::udb::core::embedding::services::v1 as embedding_pb;
     use udb::proto::udb::core::embedding::services::v1::embedding_service_client::EmbeddingServiceClient;
 
-    let mut client = EmbeddingServiceClient::connect(super::authz_cli::auth_target())
+    let mut client = connect(&auth_target())
         .await
-        .map_err(|err| format!("failed to connect to the embedding service: {err}"))?;
+        .map(EmbeddingServiceClient::new)
+        .map_err(|err| format!("embedding service: {err}"))?;
 
     let mut existing_models = Vec::new();
     let mut token = String::new();
@@ -905,9 +891,7 @@ async fn subject_purge_command(
     if subject.trim().is_empty() {
         return Err("name the subject: udb subject purge <subject id>".to_string());
     }
-    let mut client = DataBrokerClient::connect(data_target())
-        .await
-        .map_err(|err| format!("failed to connect to the broker: {err}"))?;
+    let mut client = connect(&data_target()).await.map(DataBrokerClient::new)?;
     let response = client
         .purge_subject(super::authz_cli::with_metadata(
             entity_pb::PurgeSubjectRequest {
@@ -1005,9 +989,7 @@ async fn events_tail_command(
             "name a topic: udb events tail <topic or pattern, e.g. acme.notes.*>".to_string(),
         );
     }
-    let mut client = DataBrokerClient::connect(data_target())
-        .await
-        .map_err(|err| format!("failed to connect to the broker: {err}"))?;
+    let mut client = connect(&data_target()).await.map(DataBrokerClient::new)?;
     let mut stream = client
         .publish_cdc(super::authz_cli::with_metadata(
             entity_pb::CdcSubscriptionRequest {
@@ -1057,9 +1039,7 @@ async fn resources_list_command(backend: &str) -> Result<serde_json::Value, Stri
     if backend.trim().is_empty() {
         return Err("pass --backend <qdrant|neo4j|elasticsearch|s3|…>".to_string());
     }
-    let mut client = DataBrokerClient::connect(data_target())
-        .await
-        .map_err(|err| format!("failed to connect to the broker: {err}"))?;
+    let mut client = connect(&data_target()).await.map(DataBrokerClient::new)?;
     let response = client
         .list_resources(super::authz_cli::with_metadata(
             entity_pb::ResourceAdminRequest {

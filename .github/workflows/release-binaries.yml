@@ -106,7 +106,7 @@ jobs:
     name: build (${{ matrix.asset }})
     needs: vendored-ffmpeg
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 120
+    timeout-minutes: 180
     permissions:
       contents: write
       # Build-provenance attestation (`gh attestation verify`) for each binary.

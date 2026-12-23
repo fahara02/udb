@@ -1265,7 +1265,8 @@ async fn live_postgres_mtls_native_listener_is_binding_backed_and_revocable() {
 /// Adding a scope to a running service account: the grant gains the scope and
 /// the key is reviewed to hold it. A grant replacement that only ADDS scopes
 /// carries the account's keys to the new revision (no outage between the two
-/// steps); a narrowing still invalidates them until each is reviewed.
+/// steps); one that removes a scope a key holds stops that key until it is
+/// reviewed.
 #[tokio::test]
 #[ignore = "requires live Postgres; run with UDB_LIVE_AUTH_TESTS=1 cargo test --lib live_postgres_grant_widening_keeps_keys_and_key_update_adds_the_scope -- --ignored --nocapture"]
 async fn live_postgres_grant_widening_keeps_keys_and_key_update_adds_the_scope() {
@@ -1456,13 +1457,22 @@ async fn live_postgres_grant_widening_keeps_keys_and_key_update_adds_the_scope()
     assert_ne!(refused.code(), tonic::Code::Ok);
     assert!(validate("udb:authn:get-user").await);
 
-    // 3. Narrow the grant: the key fails closed until it is reviewed again.
-    replace(&["udb:read"], widened.revision)
+    // 3. Remove a scope the key holds: the key fails closed until it is
+    // reviewed again, and the response names it.
+    let narrowed = replace(&["udb:read"], widened.revision)
         .await
-        .expect("narrow the grant");
+        .expect("narrow the grant")
+        .into_inner();
+    assert!(
+        narrowed.message.contains("API key 'widening-key'")
+            && narrowed.message.contains("udb:write")
+            && narrowed.message.contains("udb:authn:get-user"),
+        "{}",
+        narrowed.message
+    );
     assert!(
         !validate("udb:read").await,
-        "a narrowing invalidates keys reviewed against the wider grant"
+        "a key that held a removed scope stops until it is reviewed"
     );
 
     cleanup_native_auth_db(&pool).await;
@@ -1495,7 +1505,7 @@ async fn live_postgres_service_credentials_follow_grant_and_account_state() {
         apikey.create_api_key(Request::new(apikey_pb::CreateApiKeyRequest {
             name: "grant-revision-key".to_string(),
             owner_id: user.user_id.clone(),
-            scopes: vec!["udb:read".to_string()],
+            scopes: vec!["udb:read".to_string(), "udb:write".to_string()],
             context: Some(common_pb::RequestContext {
                 principal_id: user.user_id.clone(),
                 tenant: Some(common_pb::TenantContext {
@@ -1549,6 +1559,22 @@ async fn live_postgres_service_credentials_follow_grant_and_account_state() {
     assert_eq!(resolved.subject, user.user_id);
     assert_eq!(resolved.service_identity, grant.service_identity);
     assert_eq!(resolved.scopes, vec!["udb:read"]);
+    // A second binding that uses a scope the next grant drops.
+    let writer_spiffe = "spiffe://test.udb/credential-state-writer";
+    let writer_der = certificate_der(writer_spiffe, "credential-state-writer.test.udb");
+    authn
+        .create_certificate_binding(Request::new(authn_pb::CreateCertificateBindingRequest {
+            tenant_id: "acme".to_string(),
+            user_id: user.user_id.clone(),
+            selector_kind: "SPIFFE_URI".to_string(),
+            selector_value: writer_spiffe.to_string(),
+            scope_subset: vec!["udb:write".to_string()],
+            reason: "live writer binding".to_string(),
+            not_before: None,
+            not_after: None,
+        }))
+        .await
+        .expect("create the writer binding");
 
     let replaced = authn
         .replace_service_account_grant(Request::new(authn_pb::ReplaceServiceAccountGrantRequest {
@@ -1561,9 +1587,17 @@ async fn live_postgres_service_credentials_follow_grant_and_account_state() {
         }))
         .await
         .expect("replace typed grant")
-        .into_inner()
-        .grant
-        .expect("replaced grant");
+        .into_inner();
+    for named in [
+        "1 API key(s) and certificate binding(s) carried",
+        "WARNING: 2 credential(s) stopped working",
+        "API key 'grant-revision-key'",
+        "certificate binding SPIFFE_URI 'spiffe://test.udb/credential-state-writer' \
+         (lost udb:write)",
+    ] {
+        assert!(replaced.message.contains(named), "{}", replaced.message);
+    }
+    let replaced = replaced.grant.expect("replaced grant");
     assert_eq!(replaced.revision, grant.revision + 1);
     assert!(
         !validate_access_token(&authn, login.access_token)
@@ -1582,14 +1616,22 @@ async fn live_postgres_service_credentials_follow_grant_and_account_state() {
             .expect("validate stale-revision API key")
             .into_inner()
             .valid,
-        "API key reviewed against an old grant revision must fail closed"
+        "an API key that held a removed scope must fail closed"
     );
     assert!(
-        super::super::grants::resolve_certificate_grant(&pool, &cert_der)
+        super::super::grants::resolve_certificate_grant(&pool, &writer_der)
             .await
             .expect("resolve stale certificate binding")
             .is_none(),
-        "certificate binding reviewed against an old grant revision must fail closed"
+        "a certificate binding that held a removed scope must fail closed"
+    );
+    assert_eq!(
+        super::super::grants::resolve_certificate_grant(&pool, &cert_der)
+            .await
+            .expect("resolve carried certificate binding")
+            .expect("a binding within the narrowed grant keeps working")
+            .scopes,
+        vec!["udb:read"]
     );
 
     authn
@@ -1743,6 +1785,12 @@ async fn live_postgres_service_credentials_follow_grant_and_account_state() {
         .await
         .expect("rotate immutable service identity")
         .into_inner();
+    assert!(
+        rotated.message.contains("API key 'identity-rotation-key'")
+            && rotated.message.contains(spiffe_uri),
+        "{}",
+        rotated.message
+    );
     let rotated_grant = rotated.grant.expect("rotated grant");
     assert_eq!(rotated.previous_service_identity, grant.service_identity);
     assert_eq!(rotated_grant.revision, replaced.revision + 1);

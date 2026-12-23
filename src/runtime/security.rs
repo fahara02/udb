@@ -442,11 +442,31 @@ impl SecurityConfig {
     /// otherwise `fail_closed_mode()` and `validate_production()` silently
     /// disengage in a JWT-only / TLS-terminated-upstream production deployment,
     /// failing OPEN on token-revocation, per-key rate-limit, JWKS-publication and
-    /// signing-key-custody errors. The `tls_required && service_identity_required`
-    /// derivation is retained as a secondary trigger (a deployment that hardened
-    /// both controls without setting `UDB_ENV`).
+    /// signing-key-custody errors.
+    ///
+    /// A `UDB_ENV` that names another environment (`staging`, `development`, …)
+    /// is believed too: requiring TLS there secures the transport and nothing
+    /// else. Only when `UDB_ENV` is unset does `tls_required &&
+    /// service_identity_required` (both on by default) mean production, so a
+    /// broker that was told nothing still starts hardened.
     pub fn is_production(&self) -> bool {
-        udb_env_is_production() || (self.tls_required && self.service_identity_required)
+        self.is_production_for(&std::env::var("UDB_ENV").unwrap_or_default())
+    }
+
+    /// [`Self::is_production`] for a given `UDB_ENV` value.
+    pub(crate) fn is_production_for(&self, udb_env: &str) -> bool {
+        match udb_env.trim().to_ascii_lowercase().as_str() {
+            "production" | "prod" => true,
+            "" => self.hardened_transport(),
+            _ => false,
+        }
+    }
+
+    /// TLS and service identity are both required. In a named non-production
+    /// `UDB_ENV` this was the production posture before 0.6.27; startup warns
+    /// there, because the production-only gates are now off.
+    pub(crate) fn hardened_transport(&self) -> bool {
+        self.tls_required && self.service_identity_required
     }
 
     /// Validate security configuration for production readiness. Resolves the two
@@ -5242,7 +5262,7 @@ mod tests {
             hardened.validate_production()
         );
         assert!(
-            hardened.is_production(),
+            hardened.is_production_for(""),
             "hardened posture must report is_production() so the startup gate is fatal"
         );
 
@@ -5265,9 +5285,34 @@ mod tests {
             "dev posture must be rejected for missing TLS, got: {errors:?}"
         );
         assert!(
-            !dev.is_production(),
+            !dev.is_production_for(""),
             "dev posture must NOT report is_production() so plaintext stays allowed"
         );
+    }
+
+    /// Requiring TLS secures the transport; the environment name decides the
+    /// production posture. A broker with no `UDB_ENV` still starts hardened.
+    #[test]
+    fn a_named_environment_decides_the_production_posture_not_the_tls_flag() {
+        let tls_and_identity = SecurityConfig {
+            tls_required: true,
+            service_identity_required: true,
+            ..SecurityConfig::default()
+        };
+        for env in ["staging", "development", "Test"] {
+            assert!(!tls_and_identity.is_production_for(env), "{env}");
+        }
+        for env in ["production", " PROD ", ""] {
+            assert!(tls_and_identity.is_production_for(env), "{env:?}");
+        }
+        assert!(SecurityConfig::default().is_production_for(""));
+
+        let plaintext = SecurityConfig {
+            tls_required: false,
+            ..SecurityConfig::default()
+        };
+        assert!(!plaintext.is_production_for(""));
+        assert!(plaintext.is_production_for("production"));
     }
 
     /// The `UDB_TRUSTED_TRANSPORT` escape hatch: a fail-closed AUDIT deployment

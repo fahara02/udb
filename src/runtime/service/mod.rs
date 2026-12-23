@@ -125,6 +125,7 @@ pub fn validate_declared_service_scopes(
 // in `serve()`, mirroring `tenant_service`/`lock_service` (`LiveQueryServiceServer`
 // is pub-used inside the module). No leader-elected worker is needed — the delta
 // forwarder task is spawned per subscription inside the `Subscribe` handler.
+mod listener;
 mod livequery_service;
 // W12: native LockService (master-plan 9.2). The leader wires `build_lock_service`
 // + `add_service(lock_service::LockServiceServer::new(...))` in `serve()`,
@@ -2164,6 +2165,30 @@ pub async fn serve(
     // enabled UDB_REQUIRE_SECURE_TRANSPORT / UDB_MTLS_REQUIRED but left certs
     // unconfigured).
     let transport_violation = validate_secure_transport(&runtime_config.service).err();
+    // A staged-rollout setting that contradicts the required transport is an
+    // operator error in any posture: neither side is silently picked.
+    runtime_config
+        .service
+        .tls
+        .validate_rollout(
+            runtime_config.service.require_secure_transport,
+            any_mtls_required(&runtime_config.service),
+        )
+        .map_err(|err| {
+            std::io::Error::other(format!("secure transport startup gate failed: {err}"))
+        })?;
+    {
+        let security = crate::runtime::security::SecurityConfig::current();
+        if security.hardened_transport() && !security.is_production() {
+            tracing::warn!(
+                "TLS and service identity are required, and UDB_ENV names a non-production \
+                 environment: the production-only gates (raw dispatch, test identity providers, \
+                 OTP dev echo, WebAuthn origin) are off. Before 0.6.27 these two settings turned \
+                 them on; set UDB_ENV=production to keep them, and UDB_FAIL_CLOSED=true for \
+                 fail-closed lookups"
+            );
+        }
+    }
     if let Some(err) = &transport_violation {
         // Explicit secure-transport request without certs is a hard error
         // regardless of posture (matches prior behavior).
@@ -2987,7 +3012,11 @@ pub async fn serve(
             // extensions; the sync security layer only consumes it.
             .layer(crate::runtime::credential_layer::CredentialResolveLayer::new())
             .timeout(grpc_timeout)
-            .concurrency_limit(grpc_max_concurrent)
+            // Global: a listener that serves TLS and plaintext clones this layer
+            // into two servers, which share the one limit.
+            .layer(tower::limit::GlobalConcurrencyLimitLayer::new(
+                grpc_max_concurrent,
+            ))
             .into_inner()
     };
 
@@ -3002,12 +3031,13 @@ pub async fn serve(
                 configured.to_string()
             }
         });
-    let mut server = grpc_server_builder()
-        .layer(make_layer())
-        .layer(wrong_listener::WrongListenerLayer::new(control_plane_hint));
-    if let Some(tls) = tls_config_from_settings(&runtime_config.service.tls)? {
-        server = server.tls_config(tls)?;
-    }
+    let server = listener::ListenerServer::new(
+        "data-plane",
+        grpc_server_builder()
+            .layer(make_layer())
+            .layer(wrong_listener::WrongListenerLayer::new(control_plane_hint)),
+        &runtime_config.service.tls,
+    )?;
     let reflection_service = tonic_reflection::server::Builder::configure()
         .register_encoded_file_descriptor_set(UDB_FILE_DESCRIPTOR_SET)
         .build_v1()?;
@@ -3039,16 +3069,17 @@ pub async fn serve(
             grpc_max_concurrent,
             grpc_max_message_bytes,
         );
-        server
-            .add_service(reflection_service)
+        let routes = tonic::service::Routes::new(reflection_service)
             .add_service(health_service)
             .add_service(
                 DataBrokerServer::new(service)
                     .max_decoding_message_size(grpc_max_message_bytes)
                     .max_encoding_message_size(grpc_max_message_bytes),
-            )
-            .serve_with_shutdown(addr, shutdown_signal())
-            .await?;
+            );
+        server
+            .serve(routes, addr, shutdown_signal())
+            .await
+            .map_err(|err| -> Box<dyn std::error::Error> { err })?;
         return Ok(());
     }
 
@@ -4080,10 +4111,11 @@ pub async fn serve(
          UDB_WEBRTC_GRPC_ADDR to expose it on a trusted interface"
     );
 
-    let mut auth_server = grpc_server_builder().layer(make_layer());
-    if let Some(tls) = tls_config_from_settings(&runtime_config.service.tls)? {
-        auth_server = auth_server.tls_config(tls)?;
-    }
+    let auth_server = listener::ListenerServer::new(
+        "native-control-plane",
+        grpc_server_builder().layer(make_layer()),
+        &runtime_config.service.tls,
+    )?;
     // Phase 1: per-RPC auth is driven by the proto `endpoint_security`
     // annotations (see `method_security`). A tower layer is used instead of a
     // tonic interceptor because only the layer sees the request URI/path needed
@@ -4132,18 +4164,17 @@ pub async fn serve(
         webrtc: webrtc_service.clone(),
     }
     .into_routes(&msec);
-    let auth_fut = auth_server
-        .add_routes(native_routes)
-        .add_service(native_health)
-        .serve_with_shutdown(
-            auth_addr,
-            listener_shutdown_signal(listener_shutdown_rx.clone()),
-        );
+    let auth_fut = auth_server.serve(
+        native_routes.add_service(native_health),
+        auth_addr,
+        listener_shutdown_signal(listener_shutdown_rx.clone()),
+    );
 
-    let mut webrtc_peer_server = grpc_server_builder().layer(make_layer());
-    if let Some(tls) = tls_config_from_settings(&runtime_config.service.tls)? {
-        webrtc_peer_server = webrtc_peer_server.tls_config(tls)?;
-    }
+    let webrtc_peer_server = listener::ListenerServer::new(
+        "webrtc-peer",
+        grpc_server_builder().layer(make_layer()),
+        &runtime_config.service.tls,
+    )?;
     let peer_auth = WebrtcPeerTokenAuth::new();
     let webrtc_health_runtime = service.runtime_snapshot();
     let webrtc_peer_health = handlers_meta::build_listener_health_service(
@@ -4152,8 +4183,7 @@ pub async fn serve(
         Some(webrtc_health_runtime.as_ref()),
     )
     .await;
-    let webrtc_peer_fut = webrtc_peer_server
-        .add_service(webrtc_peer_health)
+    let webrtc_peer_routes = tonic::service::Routes::new(webrtc_peer_health)
         .add_service(
             msec.wrap(webrtc_service::PeerServiceServer::with_interceptor(
                 webrtc_service.clone(),
@@ -4177,11 +4207,12 @@ pub async fn serve(
                 webrtc_service,
                 peer_auth,
             )),
-        )
-        .serve_with_shutdown(
-            webrtc_addr,
-            listener_shutdown_signal(listener_shutdown_rx.clone()),
         );
+    let webrtc_peer_fut = webrtc_peer_server.serve(
+        webrtc_peer_routes,
+        webrtc_addr,
+        listener_shutdown_signal(listener_shutdown_rx.clone()),
+    );
 
     // Optional co-located UDS data-plane (PERF_TODO §3) — clone before the
     // service is moved into the TCP builder. No-op unless UDB_DATA_UDS_PATH is set.
@@ -4192,15 +4223,18 @@ pub async fn serve(
         grpc_max_concurrent,
         grpc_max_message_bytes,
     );
-    let main_fut = server
-        .add_service(reflection_service)
+    let data_routes = tonic::service::Routes::new(reflection_service)
         .add_service(health_service)
         .add_service(
             DataBrokerServer::new(service)
                 .max_decoding_message_size(grpc_max_message_bytes)
                 .max_encoding_message_size(grpc_max_message_bytes),
-        )
-        .serve_with_shutdown(addr, listener_shutdown_signal(listener_shutdown_rx.clone()));
+        );
+    let main_fut = server.serve(
+        data_routes,
+        addr,
+        listener_shutdown_signal(listener_shutdown_rx.clone()),
+    );
 
     // Optional ws:// signalling bridge (feature `ws-signalling`, activated by
     // UDB_WS_SIGNALLING_ADDR). Runs as a detached task bound to the same shutdown
@@ -4266,7 +4300,7 @@ async fn listener_shutdown_signal(mut shutdown: tokio::sync::watch::Receiver<boo
 
 fn listener_finished(
     listener: &'static str,
-    result: Result<(), tonic::transport::Error>,
+    result: Result<(), Box<dyn std::error::Error + Send + Sync>>,
     shutdown_requested: bool,
 ) -> Result<(), Box<dyn std::error::Error>> {
     match result {
@@ -4290,7 +4324,7 @@ fn listener_finished(
                 error = %err,
                 "gRPC listener failed; shutting down sibling listeners"
             );
-            Err(Box::new(err))
+            Err(err)
         }
     }
 }
@@ -4714,6 +4748,12 @@ async fn cdc_metrics_poller(runtime: DataBrokerRuntime, metrics: Arc<dyn Metrics
     }
 }
 
+fn any_mtls_required(service: &crate::runtime::config::ServiceSettings) -> bool {
+    service.mtls_required
+        || service.broker_to_broker_mtls_required
+        || service.internal_control_mtls_required
+}
+
 fn validate_secure_transport(
     service: &crate::runtime::config::ServiceSettings,
 ) -> Result<(), String> {
@@ -4723,10 +4763,7 @@ fn validate_secure_transport(
                 .to_string(),
         );
     }
-    let any_mtls_required = service.mtls_required
-        || service.broker_to_broker_mtls_required
-        || service.internal_control_mtls_required;
-    if any_mtls_required {
+    if any_mtls_required(service) {
         if !service.tls.has_server_identity() {
             return Err("mTLS is enabled but TLS cert/key is not configured".to_string());
         }
@@ -4754,7 +4791,9 @@ fn tls_config_from_settings(
         settings.client_ca_pem.as_deref(),
         settings.client_ca_path.as_deref(),
     )? {
-        tls = tls.client_ca_root(Certificate::from_pem(ca));
+        tls = tls
+            .client_ca_root(Certificate::from_pem(ca))
+            .client_auth_optional(settings.client_cert_optional());
     }
     Ok(Some(tls))
 }

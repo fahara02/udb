@@ -9,6 +9,7 @@
 //! mode, so any rejection is rendered VERBATIM from the server's gRPC status
 //! (a second client-side check over the Base64 signature would only diverge).
 
+use super::broker_connect::{auth_target, connect};
 use super::*;
 use serde::Deserialize;
 use std::collections::HashMap;
@@ -736,25 +737,10 @@ fn governance_actor(tenant: &str, project: &str) -> authz_pb::GovernanceActor {
 }
 
 async fn authz_client() -> Result<AuthzServiceClient<Channel>, String> {
-    AuthzServiceClient::connect(auth_target())
+    connect(&auth_target())
         .await
-        .map_err(|err| format!("failed to connect to authz service: {err}"))
-}
-
-/// Resolve the control-plane gRPC target exactly like the `auth` CLI: honor
-/// `UDB_AUTH_TARGET` / `UDB_GRPC_TARGET` / `UDB_GRPC_ADDR`, rewrite a bind host
-/// to the loopback target host, and default to the standard target address.
-pub(super) fn auth_target() -> String {
-    let raw = env::var("UDB_AUTH_TARGET")
-        .or_else(|_| env::var("UDB_GRPC_TARGET"))
-        .or_else(|_| env::var("UDB_GRPC_ADDR"))
-        .map(|addr| client_target_addr(&addr))
-        .unwrap_or_else(|_| DEFAULT_GRPC_TARGET_ADDR.to_string());
-    if raw.starts_with("http://") || raw.starts_with("https://") {
-        raw
-    } else {
-        format!("http://{raw}")
-    }
+        .map(AuthzServiceClient::new)
+        .map_err(|err| format!("authz service: {err}"))
 }
 
 pub(super) fn client_target_addr(addr: &str) -> String {

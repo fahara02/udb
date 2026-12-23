@@ -452,7 +452,7 @@ fn compliance_hardened_yaml_matches_secure_runtime_posture() {
         config.security.validate_production()
     );
     assert!(
-        config.security.is_production(),
+        config.security.is_production_for(""),
         "hardened compliance YAML must put SecurityConfig in production posture"
     );
     assert!(
@@ -1124,4 +1124,59 @@ fn pg_dsn_from_libpq_env_assembles_neon_style_dsn() {
     for (key, value) in saved {
         restore_env(key, value);
     }
+}
+
+#[test]
+fn tls_rollout_settings_never_contradict_the_required_transport() {
+    let tls = super::TlsSettings {
+        cert_pem: Some("cert".to_string()),
+        key_pem: Some("key".to_string()),
+        client_ca_pem: Some("ca".to_string()),
+        ..super::TlsSettings::default()
+    };
+    assert!(tls.validate_rollout(true, true).is_ok(), "no rollout");
+    assert!(!tls.client_cert_optional());
+
+    let optional = super::TlsSettings {
+        client_cert: Some("Optional".to_string()),
+        ..tls.clone()
+    };
+    assert!(optional.client_cert_optional());
+    // TLS may be required while certificates are still being handed out.
+    assert!(optional.validate_rollout(true, false).is_ok());
+    let err = optional.validate_rollout(true, true).expect_err("mTLS");
+    assert!(err.contains("UDB_MTLS_REQUIRED"), "{err}");
+    let without_ca = super::TlsSettings {
+        client_ca_pem: None,
+        ..optional
+    };
+    let err = without_ca.validate_rollout(false, false).expect_err("CA");
+    assert!(err.contains("UDB_MTLS_CLIENT_CA_PATH"), "{err}");
+
+    let plaintext = super::TlsSettings {
+        accept_plaintext: true,
+        ..tls.clone()
+    };
+    assert!(plaintext.validate_rollout(false, false).is_ok());
+    for (tls_required, mtls_required) in [(true, false), (false, true)] {
+        let err = plaintext
+            .validate_rollout(tls_required, mtls_required)
+            .expect_err("required transport");
+        assert!(err.contains("UDB_TLS_ACCEPT_PLAINTEXT"), "{err}");
+    }
+    let err = super::TlsSettings {
+        accept_plaintext: true,
+        ..super::TlsSettings::default()
+    }
+    .validate_rollout(false, false)
+    .expect_err("no server certificate");
+    assert!(err.contains("UDB_TLS_CERT_PATH"), "{err}");
+
+    let err = super::TlsSettings {
+        client_cert: Some("maybe".to_string()),
+        ..tls
+    }
+    .validate_rollout(false, false)
+    .expect_err("unknown value");
+    assert!(err.contains("'maybe'"), "{err}");
 }

@@ -280,6 +280,14 @@ pub struct TlsSettings {
     pub key_path: Option<String>,
     pub client_ca_pem: Option<String>,
     pub client_ca_path: Option<String>,
+    /// `required` (the default when a client CA is set) or `optional`: whether
+    /// a TLS client without a certificate is still accepted
+    /// (`UDB_MTLS_CLIENT_CERT`). A certificate that is presented is always
+    /// verified. See [`TlsSettings::validate_rollout`].
+    pub client_cert: Option<String>,
+    /// Also accept plaintext connections on the TLS listeners
+    /// (`UDB_TLS_ACCEPT_PLAINTEXT`), so clients can move to TLS one at a time.
+    pub accept_plaintext: bool,
 }
 
 // Manual `Debug` redacting the inline TLS private key (`key_pem`). Certificates
@@ -294,6 +302,8 @@ impl std::fmt::Debug for TlsSettings {
             .field("key_path", &self.key_path)
             .field("client_ca_pem", &self.client_ca_pem)
             .field("client_ca_path", &self.client_ca_path)
+            .field("client_cert", &self.client_cert)
+            .field("accept_plaintext", &self.accept_plaintext)
             .finish()
     }
 }
@@ -307,6 +317,8 @@ impl Default for TlsSettings {
             key_path: None,
             client_ca_pem: None,
             client_ca_path: None,
+            client_cert: None,
+            accept_plaintext: false,
         }
     }
 }
@@ -340,6 +352,80 @@ impl TlsSettings {
         if let Ok(value) = std::env::var("UDB_MTLS_CLIENT_CA_PATH") {
             self.client_ca_path = Some(value);
         }
+        if let Ok(value) = std::env::var("UDB_MTLS_CLIENT_CERT") {
+            self.client_cert = Some(value);
+        }
+        if let Ok(value) = std::env::var("UDB_TLS_ACCEPT_PLAINTEXT") {
+            // Only an explicit yes: an empty variable must not open plaintext.
+            self.accept_plaintext = matches!(
+                value.trim().to_ascii_lowercase().as_str(),
+                "1" | "true" | "yes" | "on"
+            );
+        }
+    }
+
+    /// Whether a TLS client may connect without a certificate.
+    pub fn client_cert_optional(&self) -> bool {
+        self.client_cert
+            .as_deref()
+            .is_some_and(|value| value.trim().eq_ignore_ascii_case("optional"))
+    }
+
+    /// Refuse staged-rollout settings that contradict the rest of the
+    /// transport configuration. `mtls_required` is any of the mTLS
+    /// requirements; `tls_required` is the secure-transport requirement.
+    pub fn validate_rollout(&self, tls_required: bool, mtls_required: bool) -> Result<(), String> {
+        if let Some(value) = self
+            .client_cert
+            .as_deref()
+            .map(str::trim)
+            .filter(|value| !value.is_empty())
+            && !value.eq_ignore_ascii_case("optional")
+            && !value.eq_ignore_ascii_case("required")
+        {
+            return Err(format!(
+                "UDB_MTLS_CLIENT_CERT must be `required` or `optional`, got '{value}'"
+            ));
+        }
+        if self.client_cert_optional() {
+            if mtls_required {
+                return Err(
+                    "UDB_MTLS_CLIENT_CERT=optional contradicts a mandatory mTLS setting \
+                     (UDB_MTLS_REQUIRED, UDB_BROKER_MTLS_REQUIRED, \
+                     UDB_INTERNAL_CONTROL_MTLS_REQUIRED or UDB_ENV=production): finish the \
+                     rollout by removing it, or turn the requirement off until every client \
+                     presents a certificate"
+                        .to_string(),
+                );
+            }
+            if !self.has_server_identity() || !self.has_client_ca() {
+                return Err(
+                    "UDB_MTLS_CLIENT_CERT=optional needs the server certificate and key \
+                     (UDB_TLS_CERT_PATH, UDB_TLS_KEY_PATH) and the client CA \
+                     (UDB_MTLS_CLIENT_CA_PATH) that presented certificates are verified against"
+                        .to_string(),
+                );
+            }
+        }
+        if self.accept_plaintext {
+            if tls_required || mtls_required {
+                return Err(
+                    "UDB_TLS_ACCEPT_PLAINTEXT=true contradicts a mandatory transport setting \
+                     (UDB_TLS_REQUIRED, UDB_REQUIRE_SECURE_TRANSPORT, an mTLS requirement or \
+                     UDB_ENV=production): it is only for the time clients move to TLS"
+                        .to_string(),
+                );
+            }
+            if !self.has_server_identity() {
+                return Err(
+                    "UDB_TLS_ACCEPT_PLAINTEXT=true needs a server certificate and key \
+                     (UDB_TLS_CERT_PATH, UDB_TLS_KEY_PATH); without them every listener is \
+                     plaintext already"
+                        .to_string(),
+                );
+            }
+        }
+        Ok(())
     }
 }
 

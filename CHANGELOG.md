@@ -7,6 +7,50 @@ release line was tagged.
 
 ## [Unreleased]
 
+## [0.6.27] - 2026-12-23
+
+### Breaking for callers
+
+- **In a named non-production environment, requiring TLS no longer switches on the
+  production posture.** With `UDB_ENV=staging` (or any value other than
+  `production`/`prod`), `UDB_TLS_REQUIRED=true` together with service identity used
+  to turn on fail-closed lookups, the audit-sink requirement and the
+  production-only gates. It now requires TLS and nothing else. The broker warns at
+  startup when this applies. Set `UDB_ENV=production` or `UDB_FAIL_CLOSED=true` to
+  keep what you had. With `UDB_ENV` unset nothing changes: the broker still starts
+  hardened.
+- **A CLI command refuses an `http://` address when TLS files are configured**
+  (`UDB_TLS_CA_FILE`, `UDB_TLS_CERT_FILE`, `UDB_TLS_KEY_FILE`), and an address
+  without a scheme is then TLS. Those variables used to be ignored by every
+  command except `udb catalog transition`.
+
+### Added
+
+- **Move clients to certificates one at a time.** `UDB_MTLS_CLIENT_CERT=optional`
+  verifies a client certificate when one is presented and still accepts a TLS
+  client without one. `UDB_TLS_ACCEPT_PLAINTEXT=true` also serves plaintext
+  clients on the same ports and logs each plaintext peer once. Both are refused at
+  startup next to a setting that requires what they relax, so a finished rollout
+  cannot stay open by accident. See "Moving clients to TLS and certificates" in
+  `docs/enterprise-deployment.md`.
+- **TLS options for every `udb` command that calls a broker**: `--tls-ca`,
+  `--tls-cert`, `--tls-key` and `--tls-server-name`, or the variables the SDKs
+  already read. A failed connection now names the address and the cause.
+- **A grant change names the credentials it stops.** The response of
+  `ReplaceServiceAccountGrant` and `RotateServiceAccountIdentity`, their audit
+  events and `udb auth grant replace` list each API key and certificate binding that no
+  longer works, with the scopes it lost. `udb identity diff` and `apply` list the
+  certificate bindings that do not match their account's grant revision.
+
+### Changed
+
+- **API keys and certificate bindings survive a grant change that still approves
+  their scopes.** Removing a scope used to stop every key and binding of the
+  account, also those that never held it. Now only the ones that held a removed
+  scope stop. A new project or service identity still stops all of them, and
+  service JWTs behave as before. To cut off an account, revoke its grant or its
+  credentials; do not rely on a narrowed grant for it.
+
 ## [0.6.26] - 2026-12-23
 
 ### Upgrade order

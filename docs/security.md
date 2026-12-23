@@ -13,7 +13,7 @@
 │    UNIVERSAL DATA BROKER                                                   │
 │    gRPC data plane | native control plane | tenant/project scope guard     │
 │                                                                            │
-│    crate v0.6.26 | protocol v1.0.0                                          │
+│    crate v0.6.27 | protocol v1.0.0                                          │
 └────────────────────────────────────────────────────────────────────────────┘
 ```
 This page explains how UDB keeps data safe: who a request is, what it's allowed
@@ -306,6 +306,10 @@ control-plane listener on an internal interface rather than a public one. mTLS
 `UDB_TLS_KEY_PATH`, `UDB_MTLS_CLIENT_CA_PATH`) and is not on by default;
 `UDB_ENV=production` forces secure transport and mTLS on and refuses to start
 without the certificates.
+
+Clients can move to certificates one at a time, and a request that carries both a
+client certificate and a bearer must name the same service identity in both. See
+[Moving clients to TLS and certificates](enterprise-deployment.md#23-moving-clients-to-tls-and-certificates).
 
 ## Sensitive Data
 

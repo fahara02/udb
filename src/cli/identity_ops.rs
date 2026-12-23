@@ -917,14 +917,12 @@ fn operator_bearer() -> Result<String, String> {
 }
 
 async fn connect_native_auth() -> Result<Channel, String> {
-    let target = super::authz_cli::auth_target();
-    Ok(tonic::transport::Endpoint::from_shared(target)
-        .map_err(|_| "invalid auth target")?
-        .connect_timeout(Duration::from_secs(10))
-        .timeout(Duration::from_secs(30))
-        .connect()
-        .await
-        .map_err(|_| "cannot connect to the native auth service")?)
+    super::broker_connect::connect_with_timeout(
+        &super::broker_connect::auth_target(),
+        Duration::from_secs(30),
+    )
+    .await
+    .map_err(|err| format!("native auth service: {err}"))
 }
 
 /// `udb auth service-account create`: CreateUser as a SERVICE_ACCOUNT, then
@@ -1140,6 +1138,48 @@ fn service_account_json(user: &user_pb::User, created: bool, activated: bool) ->
     })
 }
 
+/// The live certificate bindings of the accounts in `revisions` that were
+/// reviewed at another grant revision, and so do not resolve.
+async fn stopped_bindings(
+    client: &mut AuthnServiceClient<Channel>,
+    tenant: &str,
+    revisions: &BTreeMap<String, i64>,
+) -> Result<Vec<udb::proto::udb::core::authn::entity::v1::CertificateBinding>, String> {
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |now| now.as_secs() as i64);
+    let mut stopped = Vec::new();
+    let mut page_token = String::new();
+    loop {
+        let page = client
+            .list_certificate_bindings(req(
+                authn_pb::ListCertificateBindingsRequest {
+                    tenant_id: tenant.to_string(),
+                    page_size: 200,
+                    page_token,
+                },
+                tenant,
+            )?)
+            .await
+            .map_err(|s| rpc_error("list certificate bindings", s))?
+            .into_inner();
+        stopped.extend(page.bindings.into_iter().filter(|binding| {
+            binding.status == "ACTIVE"
+                && binding
+                    .not_after
+                    .as_ref()
+                    .is_none_or(|until| until.seconds > now)
+                && revisions
+                    .get(&binding.user_id)
+                    .is_some_and(|revision| *revision != binding.grant_revision)
+        }));
+        if page.next_page_token.is_empty() {
+            return Ok(stopped);
+        }
+        page_token = page.next_page_token;
+    }
+}
+
 pub(super) async fn identity_command(
     apply: bool,
     file: &str,
@@ -1267,6 +1307,16 @@ pub(super) async fn identity_command(
         return Err("UDB_GRANT_OWNED_BY_OTHER or revoked grant: reconciliation refused before any mutation; run identity diff".into());
     }
     let mut results = vec![];
+    // The grant revision every binding must have been reviewed at.
+    let mut revisions: BTreeMap<String, i64> = plans
+        .iter()
+        .filter_map(|p| {
+            let grant = live
+                .iter()
+                .find(|g| g.active && g.account == p.declared.account)?;
+            Some((grant.account.clone(), grant.revision))
+        })
+        .collect();
     if apply {
         for p in &mut plans {
             let d = &mut p.declared;
@@ -1330,6 +1380,7 @@ pub(super) async fn identity_command(
             }
             let mut revision = 0;
             let mut grant_changed = false;
+            let mut messages = Vec::new();
             for s in &p.steps {
                 let grant = match s {
                     IdentityStep::Unchanged | IdentityStep::Refused { .. } => continue,
@@ -1370,37 +1421,41 @@ pub(super) async fn identity_command(
                         .grant
                     }
                     IdentityStep::RotateIdentity { expected_revision } => {
-                        auth.rotate_service_account_identity(req(
-                            authn_pb::RotateServiceAccountIdentityRequest {
-                                tenant_id: tenant.clone(),
-                                user_id: d.account.clone(),
-                                new_service_identity: d.identity.clone(),
-                                expected_revision: revision.max(*expected_revision),
-                                reason: reason.into(),
-                            },
-                            &tenant,
-                        )?)
-                        .await
-                        .map_err(|s| rpc_error("rotate grant identity", s))?
-                        .into_inner()
-                        .grant
+                        let response = auth
+                            .rotate_service_account_identity(req(
+                                authn_pb::RotateServiceAccountIdentityRequest {
+                                    tenant_id: tenant.clone(),
+                                    user_id: d.account.clone(),
+                                    new_service_identity: d.identity.clone(),
+                                    expected_revision: revision.max(*expected_revision),
+                                    reason: reason.into(),
+                                },
+                                &tenant,
+                            )?)
+                            .await
+                            .map_err(|s| rpc_error("rotate grant identity", s))?
+                            .into_inner();
+                        messages.push(response.message);
+                        response.grant
                     }
                     IdentityStep::ReplaceScopes { expected_revision } => {
-                        auth.replace_service_account_grant(req(
-                            authn_pb::ReplaceServiceAccountGrantRequest {
-                                tenant_id: tenant.clone(),
-                                user_id: d.account.clone(),
-                                approved_scopes: checked_scopes(&[], &d.scopes)?,
-                                project_id: d.project.clone(),
-                                expected_revision: revision.max(*expected_revision),
-                                reason: reason.into(),
-                            },
-                            &tenant,
-                        )?)
-                        .await
-                        .map_err(|s| rpc_error("review grant scopes", s))?
-                        .into_inner()
-                        .grant
+                        let response = auth
+                            .replace_service_account_grant(req(
+                                authn_pb::ReplaceServiceAccountGrantRequest {
+                                    tenant_id: tenant.clone(),
+                                    user_id: d.account.clone(),
+                                    approved_scopes: checked_scopes(&[], &d.scopes)?,
+                                    project_id: d.project.clone(),
+                                    expected_revision: revision.max(*expected_revision),
+                                    reason: reason.into(),
+                                },
+                                &tenant,
+                            )?)
+                            .await
+                            .map_err(|s| rpc_error("review grant scopes", s))?
+                            .into_inner();
+                        messages.push(response.message);
+                        response.grant
                     }
                 }
                 .ok_or("grant mutation returned no durable grant")?;
@@ -1571,12 +1626,29 @@ pub(super) async fn identity_command(
                     }
                 }
             }
-            results.push(json!({"account":d.account,"identity":d.identity,"revision":revision}));
+            revisions.insert(d.account.clone(), revision);
+            // The server names every credential a grant change stopped. The API
+            // keys declared here were reviewed again just above.
+            results.push(json!({"account":d.account,"identity":d.identity,"revision":revision,"messages":messages}));
         }
+    }
+    let stopped = stopped_bindings(&mut auth, &tenant, &revisions).await?;
+    for binding in &stopped {
+        eprintln!(
+            "WARNING: certificate binding {} '{}' of account {} no longer works: it was reviewed \
+             at grant revision {} and the grant is at {}. Re-issue it: udb auth cert-binding \
+             revoke, then create.",
+            binding.selector_kind,
+            binding.selector_value,
+            binding.user_id,
+            binding.grant_revision,
+            revisions[&binding.user_id],
+        );
     }
     let declared: BTreeSet<_> = plans.iter().map(|p| p.declared.account.as_str()).collect();
     Ok(
         json!({"tenant_id":tenant,"applied":apply,"plan":report,"refused":refused,"results":results,
+        "stopped_certificate_bindings":stopped.iter().map(|b|json!({"binding_id":b.binding_id,"account":b.user_id,"selector_kind":b.selector_kind,"selector_value":b.selector_value,"reviewed_revision":b.grant_revision})).collect::<Vec<_>>(),
         "undeclared_active_grants":live.iter().filter(|g|g.active && !declared.contains(g.account.as_str())).map(|g|json!({"account":g.account,"identity":g.identity})).collect::<Vec<_>>() }),
     )
 }

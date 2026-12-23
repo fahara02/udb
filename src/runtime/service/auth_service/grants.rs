@@ -2572,24 +2572,13 @@ pub(crate) async fn replace_service_account_grant(
         req.expected_revision,
     )
     .await?;
-    // A replacement that only ADDS scopes (same project) cannot widen what any
-    // key reviewed against the previous revision can do: a key's effective
-    // scopes are its own scopes within the grant. Those keys are carried to the
-    // new revision in this transaction instead of failing until re-reviewed.
-    // Any other change (a scope removed, another project) still requires an
-    // explicit review of every key (UpdateApiKey with its scopes).
-    let carried_keys = match previous.as_ref() {
-        Some(previous) if grant_change_only_widens(previous, &record) => {
-            carry_api_keys_to_revision(
-                &mut *tx,
-                &record.tenant_id,
-                &record.user_id,
-                previous.revision,
-                record.revision,
-            )
-            .await?
-        }
-        _ => 0,
+    // The review a key or binding had still holds when the grant keeps its
+    // project and identity and still approves every scope the credential has:
+    // it can do exactly what it could before. Those move to the new revision in
+    // this transaction; the others stop resolving and are named to the caller.
+    let credentials = match previous.as_ref() {
+        Some(previous) => carry_credentials(&mut *tx, previous, &record).await?,
+        None => CredentialCarry::default(),
     };
     let mut event = build_grant_event(
         &record.grant_id,
@@ -2604,107 +2593,268 @@ pub(crate) async fn replace_service_account_grant(
     if let Some(body) = event.body.as_object_mut() {
         body.insert(
             "carried_forward_credentials".to_string(),
-            serde_json::Value::from(carried_keys),
+            serde_json::Value::from(credentials.carried),
+        );
+        body.insert(
+            "stopped_credentials".to_string(),
+            serde_json::Value::from(credentials.stopped.clone()),
         );
     }
     svc.emit_event_in_tx(&mut *tx, event).await?;
     commit_grants_tx(tx, "grant_replace_tx").await?;
     Ok(Response::new(
         authn_pb::ReplaceServiceAccountGrantResponse {
-            message: if carried_keys > 0 {
-                format!(
-                    "service-account grant replaced; {carried_keys} API key(s) and certificate binding(s) carried to the new revision"
-                )
-            } else {
-                "service-account grant replaced".to_string()
-            },
+            message: format!(
+                "service-account grant replaced{}",
+                credentials.describe("the new grant does not approve all of their scopes")
+            ),
             error: None,
             grant: Some(record.to_pb()),
         },
     ))
 }
 
-/// Whether replacing `previous` with `next` only added scopes: the same
-/// ACTIVE grant, the same project, and every previous scope still held.
-fn grant_change_only_widens(previous: &GrantRecord, next: &GrantRecord) -> bool {
+/// What a grant change did to the credentials reviewed against the grant.
+#[derive(Debug, Default)]
+struct CredentialCarry {
+    /// API keys and certificate bindings moved to the new revision.
+    carried: u64,
+    /// The live ones that no longer resolve, each named with its reason.
+    stopped: Vec<String>,
+}
+
+impl CredentialCarry {
+    /// How many stopped credentials a message names before it only counts them.
+    const NAMED_MAX: usize = 20;
+
+    /// The part of the response message that follows the change itself.
+    /// `why` says what the change took away.
+    fn describe(&self, why: &str) -> String {
+        let mut text = String::new();
+        if self.carried > 0 {
+            text.push_str(&format!(
+                "; {} API key(s) and certificate binding(s) carried to the new revision",
+                self.carried
+            ));
+        }
+        if !self.stopped.is_empty() {
+            text.push_str(&format!(
+                "; WARNING: {} credential(s) stopped working because {why}: {}",
+                self.stopped.len(),
+                self.stopped
+                    .iter()
+                    .take(Self::NAMED_MAX)
+                    .cloned()
+                    .collect::<Vec<_>>()
+                    .join(", ")
+            ));
+            if self.stopped.len() > Self::NAMED_MAX {
+                text.push_str(&format!(
+                    " and {} more",
+                    self.stopped.len() - Self::NAMED_MAX
+                ));
+            }
+            text.push_str(
+                ". Review an API key with UpdateApiKey (its scopes) and re-issue a certificate \
+                 binding (revoke, then create) to bring it back",
+            );
+        }
+        text
+    }
+}
+
+/// Whether credentials reviewed against `previous` can keep working under
+/// `next` at all: the same ACTIVE grant for the same project and identity.
+fn grant_keeps_its_subject(previous: &GrantRecord, next: &GrantRecord) -> bool {
     previous.status == STATUS_ACTIVE
         && next.status == STATUS_ACTIVE
         && previous.project_id.trim() == next.project_id.trim()
         && previous.service_identity.trim() == next.service_identity.trim()
-        && previous.scopes.iter().all(|scope| {
-            next.scopes
-                .iter()
-                .any(|held| held.trim().eq_ignore_ascii_case(scope.trim()))
-        })
 }
 
-/// Move the live API keys and active certificate bindings of `owner_user_id`
-/// reviewed at `from_revision` to
-/// `to_revision`. Returns how many moved.
-async fn carry_api_keys_to_revision(
+/// The scopes a credential loses under `approved`. A credential with no scopes
+/// of its own uses the whole grant, so it loses nothing.
+fn scopes_outside(credential: &[String], approved: &[String]) -> Vec<String> {
+    credential
+        .iter()
+        .map(|scope| scope.trim())
+        .filter(|scope| {
+            !scope.is_empty()
+                && !approved
+                    .iter()
+                    .any(|held| held.trim().eq_ignore_ascii_case(scope))
+        })
+        .map(str::to_string)
+        .collect()
+}
+
+/// Move the API keys and ACTIVE certificate bindings reviewed at `previous`'s
+/// revision to `next`'s when their scopes are still approved, and name the
+/// live ones that stay behind.
+async fn carry_credentials(
     conn: &mut sqlx::PgConnection,
-    tenant_id: &str,
-    owner_user_id: &str,
-    from_revision: i64,
-    to_revision: i64,
-) -> Result<u64, Status> {
-    let keys = crate::runtime::native_catalog::native_model(
+    previous: &GrantRecord,
+    next: &GrantRecord,
+) -> Result<CredentialCarry, Status> {
+    let same_subject = grant_keeps_its_subject(previous, next);
+    let mut outcome = CredentialCarry::default();
+    // `scopes` is the stored JSON list. An unreadable one is never taken for an
+    // empty list (the whole grant): that credential stays behind.
+    let mut keep = |id: String, scopes: &str, live: bool, label: String| {
+        let stopped = match serde_json::from_str::<Vec<String>>(scopes) {
+            _ if !same_subject => label,
+            Err(_) => format!("{label} (its stored scopes are unreadable)"),
+            Ok(scopes) => {
+                let lost = scopes_outside(&scopes, &next.scopes);
+                if lost.is_empty() {
+                    return Some(id);
+                }
+                format!("{label} (lost {})", lost.join(", "))
+            }
+        };
+        if live {
+            outcome.stopped.push(stopped);
+        }
+        None
+    };
+
+    let keys = native_model(
         "udb.core.apikey.entity.v1.ApiKey",
-        &["tenant_id", "owner_id", "metadata_json", "deleted_at"],
+        &[
+            "key_id",
+            "key_prefix",
+            "name",
+            "tenant_id",
+            "owner_id",
+            "scopes_json",
+            "status",
+            "expires_at",
+            "metadata_json",
+            "deleted_at",
+        ],
     );
     let metadata = keys.q("metadata_json");
-    let sql = format!(
-        "UPDATE {rel} SET {metadata} = jsonb_set({metadata}, '{{grant_revision}}', to_jsonb($4::BIGINT)) \
-         WHERE {tenant} = $1 AND {owner} = $2 AND {deleted} IS NULL \
-           AND ({metadata}->>'grant_revision') = $3::BIGINT::TEXT",
+    let key_rows = sqlx::query(&format!(
+        "SELECT {id}::text AS id, {prefix} AS prefix, {name} AS name, {scopes}::text AS scopes, \
+                ({status} = $4 AND ({expires} IS NULL OR {expires} > NOW())) AS live \
+         FROM {rel} WHERE {tenant} = $1 AND {owner} = $2 AND {deleted} IS NULL \
+           AND ({metadata}->>'grant_revision') = $3::BIGINT::TEXT \
+         ORDER BY {name}, {id} FOR UPDATE",
+        id = keys.q("key_id"),
+        prefix = keys.q("key_prefix"),
+        name = keys.q("name"),
+        scopes = keys.q("scopes_json"),
+        status = keys.q("status"),
+        expires = keys.q("expires_at"),
         rel = keys.relation,
         tenant = keys.q("tenant_id"),
         owner = keys.q("owner_id"),
         deleted = keys.q("deleted_at"),
-    );
-    let result = sqlx::query(&sql)
-        .bind(tenant_id)
-        .bind(owner_user_id)
-        .bind(from_revision)
-        .bind(to_revision)
-        .execute(&mut *conn)
-        .await
-        .map_err(map_err("carry API keys to the new grant revision failed"))?;
-    // Certificate bindings are reviewed against the grant the same way (their
-    // scope subset is within the grant), so they move with the keys.
-    let user = parse_uuid(owner_user_id, "user_id")?;
-    let bindings = native_model(
-        BINDING_MSG,
-        &[
-            "tenant_id",
-            "user_id",
-            "grant_revision",
-            "status",
-            "updated_at",
-        ],
-    );
-    let binding_sql = format!(
-        "UPDATE {rel} SET {grev} = $4, {updated} = NOW() \
-         WHERE {tenant} = $1 AND {uid} = $2 AND {grev} = $3 AND {status} = $5",
+    ))
+    .bind(&previous.tenant_id)
+    .bind(&previous.user_id)
+    .bind(previous.revision)
+    .bind(STATUS_ACTIVE)
+    .fetch_all(&mut *conn)
+    .await
+    .map_err(map_err(
+        "read the API keys reviewed against the grant failed",
+    ))?;
+    let mut kept_keys = Vec::new();
+    for row in &key_rows {
+        let column = |name: &str| row.try_get::<String, _>(name);
+        let read = map_err("read an API key reviewed against the grant failed");
+        let label = format!(
+            "API key '{}' ({})",
+            column("name").map_err(&read)?,
+            column("prefix").map_err(&read)?
+        );
+        kept_keys.extend(keep(
+            column("id").map_err(&read)?,
+            &column("scopes").map_err(&read)?,
+            row.try_get("live").map_err(&read)?,
+            label,
+        ));
+    }
+
+    let user = parse_uuid(&previous.user_id, "user_id")?;
+    let bindings = native_model(BINDING_MSG, &binding_select_columns());
+    let binding_rows = sqlx::query(&format!(
+        "SELECT {id}::text AS id, {kind} AS kind, {value} AS value, {scopes}::text AS scopes, \
+                ({until} IS NULL OR {until} > NOW()) AS live \
+         FROM {rel} WHERE {tenant} = $1 AND {uid} = $2 AND {grev} = $3 AND {status} = $4 \
+         ORDER BY {kind}, {value} FOR UPDATE",
+        id = bindings.q("binding_id"),
+        kind = bindings.q("selector_kind"),
+        value = bindings.q("selector_value"),
+        scopes = bindings.q("scope_subset_json"),
+        until = bindings.q("not_after"),
         rel = bindings.relation,
-        grev = bindings.q("grant_revision"),
-        updated = bindings.q("updated_at"),
         tenant = bindings.q("tenant_id"),
         uid = bindings.q("user_id"),
+        grev = bindings.q("grant_revision"),
         status = bindings.q("status"),
-    );
-    let moved_bindings = sqlx::query(&binding_sql)
-        .bind(tenant_id)
-        .bind(user)
-        .bind(from_revision)
-        .bind(to_revision)
-        .bind(STATUS_ACTIVE)
+    ))
+    .bind(&previous.tenant_id)
+    .bind(user)
+    .bind(previous.revision)
+    .bind(STATUS_ACTIVE)
+    .fetch_all(&mut *conn)
+    .await
+    .map_err(map_err(
+        "read the certificate bindings reviewed against the grant failed",
+    ))?;
+    let mut kept_bindings = Vec::new();
+    for row in &binding_rows {
+        let column = |name: &str| row.try_get::<String, _>(name);
+        let read = map_err("read a certificate binding reviewed against the grant failed");
+        let label = format!(
+            "certificate binding {} '{}'",
+            column("kind").map_err(&read)?,
+            column("value").map_err(&read)?
+        );
+        kept_bindings.extend(keep(
+            column("id").map_err(&read)?,
+            &column("scopes").map_err(&read)?,
+            row.try_get("live").map_err(&read)?,
+            label,
+        ));
+    }
+
+    if !kept_keys.is_empty() {
+        outcome.carried += sqlx::query(&format!(
+            "UPDATE {rel} SET {metadata} = \
+                 jsonb_set({metadata}, '{{grant_revision}}', to_jsonb($2::BIGINT)) \
+             WHERE {id} = ANY($1::TEXT[]::UUID[])",
+            rel = keys.relation,
+            id = keys.q("key_id"),
+        ))
+        .bind(&kept_keys)
+        .bind(next.revision)
+        .execute(&mut *conn)
+        .await
+        .map_err(map_err("carry API keys to the new grant revision failed"))?
+        .rows_affected();
+    }
+    if !kept_bindings.is_empty() {
+        outcome.carried += sqlx::query(&format!(
+            "UPDATE {rel} SET {grev} = $2, {updated} = NOW() \
+             WHERE {id} = ANY($1::TEXT[]::UUID[])",
+            rel = bindings.relation,
+            grev = bindings.q("grant_revision"),
+            updated = bindings.q("updated_at"),
+            id = bindings.q("binding_id"),
+        ))
+        .bind(&kept_bindings)
+        .bind(next.revision)
         .execute(&mut *conn)
         .await
         .map_err(map_err(
             "carry certificate bindings to the new grant revision failed",
-        ))?;
-    Ok(result.rows_affected() + moved_bindings.rows_affected())
+        ))?
+        .rows_affected();
+    }
+    Ok(outcome)
 }
 
 pub(crate) async fn rotate_service_account_identity(
@@ -2716,6 +2866,7 @@ pub(crate) async fn rotate_service_account_identity(
     require_tenant(&req.tenant_id)?;
     let updated_by = caller_updated_by();
     let mut tx = begin_grants_tx(pool, "grant_identity_rotate_tx").await?;
+    let previous = get_grant_by_user(&mut *tx, &req.tenant_id, &req.user_id).await?;
     let (record, previous_service_identity) = rotate_grant_identity(
         &mut *tx,
         &req.tenant_id,
@@ -2726,6 +2877,11 @@ pub(crate) async fn rotate_service_account_identity(
         req.expected_revision,
     )
     .await?;
+    // Another identity needs a new review of every credential: name them.
+    let credentials = match previous.as_ref() {
+        Some(previous) => carry_credentials(&mut *tx, previous, &record).await?,
+        None => CredentialCarry::default(),
+    };
     let mut event = build_grant_event(
         &record.grant_id,
         &record.tenant_id,
@@ -2741,6 +2897,10 @@ pub(crate) async fn rotate_service_account_identity(
             "previous_service_identity".to_string(),
             serde_json::Value::String(previous_service_identity.clone()),
         );
+        body.insert(
+            "stopped_credentials".to_string(),
+            serde_json::Value::from(credentials.stopped.clone()),
+        );
     }
     svc.emit_event_in_tx(&mut *tx, event).await?;
     commit_grants_tx(tx, "grant_identity_rotate_tx").await?;
@@ -2748,8 +2908,10 @@ pub(crate) async fn rotate_service_account_identity(
         authn_pb::RotateServiceAccountIdentityResponse {
             grant: Some(record.to_pb()),
             previous_service_identity,
-            message: "service-account identity rotated; dependent credentials invalidated"
-                .to_string(),
+            message: format!(
+                "service-account identity rotated; dependent credentials invalidated{}",
+                credentials.describe("they were reviewed for the previous identity")
+            ),
             error: None,
         },
     ))
@@ -2989,40 +3151,54 @@ mod tests {
     }
 
     #[test]
-    fn only_a_scope_addition_carries_keys_to_the_new_revision() {
-        let grant = |scopes: &[&str], project: &str, status: &str| GrantRecord {
+    fn a_credential_survives_a_grant_that_still_approves_its_scopes() {
+        let approved = strings(&["UDB:Read", "udb:authn:get-user"]);
+        assert!(scopes_outside(&strings(&["udb:read"]), &approved).is_empty());
+        // No scopes of its own: the credential uses whatever the grant holds.
+        assert!(scopes_outside(&[], &approved).is_empty());
+        assert_eq!(
+            scopes_outside(&strings(&["udb:read", " udb:write "]), &approved),
+            strings(&["udb:write"])
+        );
+    }
+
+    #[test]
+    fn another_project_identity_or_state_needs_a_new_review() {
+        let before = GrantRecord {
             service_identity: "svc.billing".to_string(),
-            project_id: project.to_string(),
-            scopes: scopes.iter().map(|s| (*s).to_string()).collect(),
-            status: status.to_string(),
+            project_id: "billing".to_string(),
+            status: STATUS_ACTIVE.to_string(),
             ..GrantRecord::default()
         };
-        let before = grant(&["udb:read", "udb:write"], "billing", STATUS_ACTIVE);
-        assert!(grant_change_only_widens(
-            &before,
-            &grant(
-                &["UDB:READ", "udb:write", "udb:authn:get-user"],
-                "billing",
-                STATUS_ACTIVE
-            )
-        ));
-        assert!(grant_change_only_widens(&before, &before.clone()));
-        // A removed scope, another project or an inactive grant forces review.
-        assert!(!grant_change_only_widens(
-            &before,
-            &grant(&["udb:read"], "billing", STATUS_ACTIVE)
-        ));
-        assert!(!grant_change_only_widens(
-            &before,
-            &grant(&["udb:read", "udb:write"], "other", STATUS_ACTIVE)
-        ));
-        assert!(!grant_change_only_widens(
-            &before,
-            &grant(&["udb:read", "udb:write"], "billing", "SUSPENDED")
-        ));
-        let mut renamed = before.clone();
-        renamed.service_identity = "svc.other".to_string();
-        assert!(!grant_change_only_widens(&before, &renamed));
+        let mut narrowed = before.clone();
+        narrowed.scopes = strings(&["udb:read"]);
+        assert!(grant_keeps_its_subject(&before, &narrowed));
+        for change in [
+            |grant: &mut GrantRecord| grant.service_identity = "svc.other".to_string(),
+            |grant: &mut GrantRecord| grant.project_id = "other".to_string(),
+            |grant: &mut GrantRecord| grant.status = "SUSPENDED".to_string(),
+        ] {
+            let mut after = before.clone();
+            change(&mut after);
+            assert!(!grant_keeps_its_subject(&before, &after), "{after:?}");
+        }
+    }
+
+    #[test]
+    fn the_message_names_stopped_credentials_and_counts_the_rest() {
+        assert_eq!(CredentialCarry::default().describe("x"), "");
+        let outcome = CredentialCarry {
+            carried: 2,
+            stopped: (0..CredentialCarry::NAMED_MAX + 3)
+                .map(|index| format!("key{index}"))
+                .collect(),
+        };
+        let message = outcome.describe("the reason");
+        assert!(message.contains("2 API key(s)"), "{message}");
+        assert!(message.contains("carried to the new revision"), "{message}");
+        assert!(message.contains("WARNING: 23 credential(s)"), "{message}");
+        assert!(message.contains("because the reason: key0, "), "{message}");
+        assert!(message.contains("key19 and 3 more."), "{message}");
     }
 
     fn strings(items: &[&str]) -> Vec<String> {

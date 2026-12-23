@@ -1278,16 +1278,12 @@ pub(crate) async fn run_consumer_doctor(key: &str, entity: &str, action: &str, j
     use udb::proto::udb::entity::v1 as entity_pb;
 
     let mut stages: Vec<(String, String, bool)> = Vec::new(); // (stage, detail, ok)
-    let raw = std::env::var("UDB_GRPC_TARGET")
-        .or_else(|_| std::env::var("UDB_GRPC_ADDR"))
-        .unwrap_or_else(|_| "127.0.0.1:50051".to_string());
-    let target = if raw.starts_with("http://") || raw.starts_with("https://") {
-        raw.clone()
-    } else {
-        format!("http://{raw}")
-    };
+    let target = super::broker_connect::data_target();
 
-    let mut client = match DataBrokerClient::connect(target.clone()).await {
+    let mut client = match super::broker_connect::connect(&target)
+        .await
+        .map(DataBrokerClient::new)
+    {
         Ok(client) => {
             stages.push((
                 "reachability".into(),
@@ -1297,11 +1293,7 @@ pub(crate) async fn run_consumer_doctor(key: &str, entity: &str, action: &str, j
             client
         }
         Err(err) => {
-            stages.push((
-                "reachability".into(),
-                format!("cannot reach broker at {target}: {err}"),
-                false,
-            ));
+            stages.push(("reachability".into(), err, false));
             return finish_consumer_doctor(&stages, json);
         }
     };

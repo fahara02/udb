@@ -3,7 +3,7 @@
 //
 // UDB C# SDK — generated robustness/forwarding layer.
 //   Language:         csharp
-//   UDB version:      0.6.26
+//   UDB version:      0.6.27
 //   Protocol version: 1.0.0
 //   Services:         29
 //   RPCs:             430
