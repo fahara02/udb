@@ -1839,7 +1839,7 @@ fn render_go_table_and_key(
         .collect();
     if !columns.is_empty() {
         out.push_str(&format!(
-            "// {name}Columns names the columns of {name}, for example in\n// {name}Table(u).Patch(ctx, key, udbclient.Record{{{name}Columns.{}: value}}).\nvar {name}Columns = struct {{\n",
+            "// {name}Column names the columns of {name}, for example in\n// {name}Table(u).Patch(ctx, key, udbclient.Record{{{name}Column.{}: value}}).\nvar {name}Column = struct {{\n",
             columns[0].0
         ));
         for (identifier, _) in &columns {
@@ -6529,6 +6529,25 @@ message Stored {
             raw.contains("var WidgetColumns = map[string]UDBColumn{"),
             "got:\n{raw}"
         );
+        assert!(
+            raw.contains("var WidgetColumn = struct {") && raw.contains("\tStatus: \"status\",\n"),
+            "got:\n{raw}"
+        );
+        // gofmt accepts a file that declares a name twice; the compiler does not.
+        let mut declared = std::collections::BTreeSet::new();
+        for line in raw.lines() {
+            if let Some(name) = ["var ", "type ", "func ", "const "]
+                .iter()
+                .find_map(|keyword| line.strip_prefix(keyword))
+                .and_then(|rest| {
+                    rest.split(|c: char| !c.is_alphanumeric() && c != '_')
+                        .next()
+                })
+                .filter(|name| !name.is_empty())
+            {
+                assert!(declared.insert(name), "{name} is declared twice:\n{raw}");
+            }
+        }
         // Skip only when the toolchain is absent; when gofmt IS present a failure to
         // format is a REAL generator bug (invalid Go) and must fail the test, not be
         // swallowed as "unavailable".

@@ -220,6 +220,15 @@ A person's token gets extra scopes from a role only when that role sets
 and project that own the role. A role without `token_scopes` adds none, and
 service-account bearers never take scopes from roles: their ceiling is the grant.
 
+Whoever approves a scope must hold it. On service-account grants, tenant
+memberships approved by the target tenant, and role `token_scopes`, a newly added
+scope that the caller does not hold is refused with `PERMISSION_DENIED`
+(`scope_not_held_by_caller`), unless the caller is a broad admin (`udb:admin`,
+`udb:*` or a platform admin). Scopes approved earlier can be kept. For roles only,
+`udb:authz:delegate-role-scopes` lifts this: give it to people who appoint others
+without holding their permissions. Its holder can put any non-admin scope in a
+role, so give it deliberately.
+
 Casbin policy rows do nothing for native RPCs, and token scopes do not authorize
 data CRUD — do not confuse them. (A legacy ABAC table, `udb_abac_policies`, still
 exists but is no longer consulted for decisions; seed `policy_rules`, not it.)

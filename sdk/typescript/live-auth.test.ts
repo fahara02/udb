@@ -3625,7 +3625,17 @@ async function runLiveAuthLifecycle(authn: any, tenantId: string, projectId: str
         if (grpcCode(err) !== grpc.status.UNAUTHENTICATED) failures.push(`${label} returned ${grpcCode(err)}, expected UNAUTHENTICATED`);
       }
     }
-    await requireInactive("post-replay owned sibling", async () => (await validate(sibling.access_token)).valid);
+    assert.ok((await validate(sibling.access_token)).valid, "a signed-out device retrying its refresh token must not end the sibling");
+    // Theft: a live session's token is refreshed, then the replaced value is used again.
+    const stolen = (await loginOwned("ts-sdk-lifecycle-stolen")).refresh_token;
+    await authn.refresh_token({ refresh_token: stolen }, opts);
+    try {
+      await authn.refresh_token({ refresh_token: stolen }, opts);
+      failures.push("replaced refresh token was accepted");
+    } catch (err) {
+      if (grpcCode(err) !== grpc.status.UNAUTHENTICATED) failures.push(`replaced refresh token returned ${grpcCode(err)}, expected UNAUTHENTICATED`);
+    }
+    await requireInactive("post-theft owned sibling", async () => (await validate(sibling.access_token)).valid);
     const operatorAfter = await validate(operatorToken);
     assert.ok(operatorAfter.valid, "operator must survive owned refresh replay");
     assert.equal(operatorAfter.principal.user_id, actorId);

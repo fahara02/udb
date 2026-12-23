@@ -869,6 +869,16 @@ pub(crate) fn sqlx_error_to_status(context: &str, err: &sqlx::Error) -> tonic::S
                         format!("{context}: the transaction conflicted with another; retry it"),
                     );
                 }
+                "55P03" => {
+                    // lock_not_available: the statement gave up waiting for a lock
+                    // and its transaction rolled back, so nothing was stored.
+                    return retryable_aborted_status(
+                        "database",
+                        context,
+                        HTTP_RETRYABLE_BACKOFF_MS,
+                        format!("{context}: another transaction holds the lock; retry it"),
+                    );
+                }
                 "57014" => {
                     return deadline_exceeded_status(
                         "database",

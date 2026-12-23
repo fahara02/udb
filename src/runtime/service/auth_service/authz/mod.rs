@@ -959,6 +959,44 @@ fn authz_native_text(row: &serde_json::Value, field: &str) -> Result<String, Sta
     }
 }
 
+/// Lets its holder write role token scopes they do not hold themselves:
+/// appointing is not holding, so an administrator who manages the roles of a
+/// profession need not hold that profession's permissions. An admin gives it on
+/// purpose; no other scope implies it, and it does not reach service-account
+/// grants or tenant memberships.
+const DELEGATE_ROLE_SCOPES_SCOPE: &str = "udb:authz:delegate-role-scopes";
+
+/// Newly added role token scopes must be held by the caller (or the caller is a
+/// broad admin), unless the caller holds [`DELEGATE_ROLE_SCOPES_SCOPE`]. The
+/// forbidden scopes of [`validated_role_token_scopes`] stay forbidden for all.
+fn require_role_scopes_approvable(
+    approving: &[String],
+    already_approved: &[String],
+) -> Result<(), Status> {
+    if crate::runtime::service::method_security::claim_context_present()
+        && crate::runtime::service::method_security::current_claim_context()
+            .has_exact_scope(DELEGATE_ROLE_SCOPES_SCOPE)
+    {
+        return Ok(());
+    }
+    super::grants::require_caller_holds_scopes(approving, already_approved).map_err(|err| {
+        crate::runtime::executor_utils::prefix_status(
+            "role token_scopes (udb:authz:delegate-role-scopes allows approving scopes you do not hold)",
+            err,
+        )
+    })
+}
+
+/// The token scopes a role already confers. A value that is not a list of text
+/// counts as none, so it never excuses a scope the caller lacks.
+fn stored_role_token_scopes(row: &serde_json::Value) -> Vec<String> {
+    match row.get("token_scopes_json") {
+        Some(serde_json::Value::String(raw)) => serde_json::from_str(raw).unwrap_or_default(),
+        Some(value) => serde_json::from_value(value.clone()).unwrap_or_default(),
+        None => Vec::new(),
+    }
+}
+
 /// Keep the mutation in the scope observed before choosing its revision lock.
 /// A concurrent rehome must become a typed miss, not append to the old scope.
 fn authz_native_scope_filter(
@@ -3197,6 +3235,7 @@ impl AuthzService for AuthzServiceImpl {
             ));
         }
         let token_scopes = validated_role_token_scopes(&req.token_scopes)?;
+        require_role_scopes_approvable(&token_scopes, &[])?;
         // Bind `created_by` to the authenticated caller on the served path: derive
         // it from the claim subject when the body omits it, and forge-guard a
         // supplied value that disagrees with the caller's claim-derived UUID unless
@@ -4561,7 +4600,7 @@ impl AuthzService for AuthzServiceImpl {
                 &authz_record_tenant_scope().unwrap_or_default(),
                 "udb.core.authz.entity.v1.Role",
                 id_filter.clone(),
-                &["tenant_id", "project_id"],
+                &["tenant_id", "project_id", "token_scopes_json"],
             )
             .await?
         else {
@@ -4574,6 +4613,7 @@ impl AuthzService for AuthzServiceImpl {
         let tenant = authz_native_text(&scope_row, "tenant_id")?;
         let project = authz_native_text(&scope_row, "project_id")?;
         enforce_authz_body_scope(&tenant, &project)?;
+        require_role_scopes_approvable(&token_scopes, &stored_role_token_scopes(&scope_row))?;
         let mut assignments = BTreeMap::new();
         for (field, enabled, value) in [
             ("name", update_name, LogicalValue::String(req.name.clone())),
@@ -6168,6 +6208,53 @@ mod validation_tests {
             ]
         );
         assert!(validated_role_token_scopes(&[]).unwrap().is_empty());
+    }
+
+    #[tokio::test]
+    async fn role_scopes_beyond_the_callers_own_need_the_delegation_scope() {
+        use crate::runtime::service::method_security::{
+            scope_claim_context_for_test, test_claim_context,
+        };
+        let check = |held: &'static [&'static str]| {
+            scope_claim_context_for_test(
+                test_claim_context("hospital-it", "tenant-a", "", held, &[]),
+                async {
+                    require_role_scopes_approvable(
+                        &["app:report.sign".to_string(), "app:kept".to_string()],
+                        &["app:kept".to_string()],
+                    )
+                },
+            )
+        };
+        let refused = check(&["udb:authz:update-role"])
+            .await
+            .expect_err("a role manager without the scope or the delegation");
+        assert_eq!(refused.code(), tonic::Code::PermissionDenied);
+        assert!(refused.message().contains("app:report.sign"));
+        assert!(!refused.message().contains("app:kept"));
+        assert!(refused.message().contains(DELEGATE_ROLE_SCOPES_SCOPE));
+        for held in [
+            &["udb:authz:update-role", "udb:authz:delegate-role-scopes"][..],
+            &["udb:authz:update-role", "app:report.sign"][..],
+            &["udb:admin"][..],
+        ] {
+            check(held).await.expect("holder, delegate or admin");
+        }
+        // The delegation is about roles only.
+        scope_claim_context_for_test(
+            test_claim_context(
+                "it",
+                "tenant-a",
+                "",
+                &["udb:authz:delegate-role-scopes"],
+                &[],
+            ),
+            async {
+                super::super::grants::require_caller_holds_scopes(&["udb:read".to_string()], &[])
+            },
+        )
+        .await
+        .expect_err("a grant still needs the scope itself");
     }
 
     #[test]

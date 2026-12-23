@@ -421,6 +421,7 @@ impl DataBrokerRuntime {
             .map_err(|err| {
                 catalog_sql_internal_status("reviewed_apply_transaction_begin", err.to_string())
             })?;
+        let folded = with_session_limits_restored(&folded);
         if let Err(err) = sqlx::Executor::execute(&mut *transaction, sqlx::raw_sql(&folded)).await {
             transaction.rollback().await.map_err(|rollback| {
                 catalog_sql_internal_status(
@@ -468,7 +469,7 @@ impl DataBrokerRuntime {
                 ledger = applied_ledger_upsert_sql(&schema_migrations, artifact, &checksum)
             );
             return pool
-                .execute(folded.as_str())
+                .execute(with_session_limits_restored(&folded).as_ref())
                 .await
                 .map(|_| ())
                 .map_err(|err| {
@@ -578,14 +579,30 @@ impl DataBrokerRuntime {
                     start_row_idx,
                 );
             }
+            // `SET lock_timeout` / `SET statement_timeout` lines are collected here and
+            // travel with each later statement: on its own such a line would only
+            // change whichever pooled connection happened to run it.
+            let mut limits = String::new();
             for (idx, stmt) in stmts.iter().enumerate() {
+                if is_session_limit_statement(stmt) {
+                    limits.push_str(stmt);
+                    limits.push('\n');
+                    continue;
+                }
                 // Skip statements already applied in a previous interrupted run.
                 if idx < start_stmt_idx {
                     continue;
                 }
                 let mut transient_attempts = 0u32;
                 'stmt: loop {
-                    match pool.execute(stmt.as_str()).await {
+                    let batch = if limits.is_empty() || !can_run_in_a_batch(stmt) {
+                        std::borrow::Cow::Borrowed(stmt.as_str())
+                    } else {
+                        std::borrow::Cow::Owned(
+                            with_session_limits_restored(&format!("{limits}{stmt}")).into_owned(),
+                        )
+                    };
+                    match pool.execute(batch.as_ref()).await {
                         Ok(_) => {
                             if is_seed {
                                 Self::save_seed_checkpoint(
@@ -799,7 +816,7 @@ impl DataBrokerRuntime {
                 Self::clear_seed_checkpoint(pool, ledger_schema, &artifact.rel_path).await;
             }
         } else {
-            pool.execute(artifact.content.as_str())
+            pool.execute(with_session_limits_restored(&artifact.content).as_ref())
                 .await
                 .map_err(|err| {
                     tracing::error!(
@@ -1267,12 +1284,15 @@ impl DataBrokerRuntime {
     }
 
     pub async fn execute_raw_sql(&self, sql: &str, label: &str) -> Result<(), tonic::Status> {
-        self.pg_pool()?.execute(sql).await.map_err(|err| {
-            catalog_sql_internal_status(
-                "execute_raw_sql",
-                format!("failed to execute {label}: {err}"),
-            )
-        })?;
+        self.pg_pool()?
+            .execute(with_session_limits_restored(sql).as_ref())
+            .await
+            .map_err(|err| {
+                catalog_sql_internal_status(
+                    "execute_raw_sql",
+                    format!("failed to execute {label}: {err}"),
+                )
+            })?;
         Ok(())
     }
 
@@ -2504,8 +2524,207 @@ async fn settled_check_rendering(
     Ok(Ok(current))
 }
 
+/// Whether `line` is a session-wide `SET lock_timeout` / `SET statement_timeout`.
+/// `SET LOCAL` ends with its transaction and is not one.
+fn sets_session_limit(line: &str) -> bool {
+    let line = line.trim_start().to_ascii_lowercase();
+    let Some(rest) = line.strip_prefix("set ") else {
+        return false;
+    };
+    let rest = rest.trim_start();
+    let rest = rest.strip_prefix("session ").unwrap_or(rest).trim_start();
+    ["lock_timeout", "statement_timeout"].iter().any(|name| {
+        rest.strip_prefix(name)
+            .is_some_and(|after| after.trim_start().starts_with(['=', 't']))
+    })
+}
+
+/// A split statement that only sets a session limit (comment lines aside).
+fn is_session_limit_statement(statement: &str) -> bool {
+    let mut lines = statement
+        .lines()
+        .filter(|line| !line.trim().is_empty() && !line.trim_start().starts_with("--"));
+    lines.next().is_some_and(sets_session_limit) && lines.next().is_none()
+}
+
+/// PostgreSQL refuses these inside a multi-statement batch, and a transaction
+/// command must stay a statement of its own.
+fn can_run_in_a_batch(statement: &str) -> bool {
+    let first = statement
+        .lines()
+        .map(str::trim)
+        .find(|line| !line.is_empty() && !line.starts_with("--"))
+        .unwrap_or_default()
+        .to_ascii_uppercase();
+    let keyword = first
+        .split(|c: char| !c.is_ascii_alphabetic())
+        .next()
+        .unwrap_or_default();
+    !matches!(
+        keyword,
+        "BEGIN" | "START" | "COMMIT" | "ROLLBACK" | "END" | "VACUUM"
+    ) && !statement.to_ascii_uppercase().contains("CONCURRENTLY")
+}
+
+/// SQL that sets `lock_timeout` or `statement_timeout`, with the connection's own
+/// values put back at the end of the same batch.
+///
+/// Generated migrations start with those `SET`s, and they run on the pool that
+/// serves requests. Without this the connection kept them, so ordinary writes on
+/// it failed after waiting 5 seconds for a row. The files themselves cannot say
+/// `SET LOCAL`: their checksum is the migration ledger's key, so a changed file
+/// would run again everywhere. A failed batch needs nothing: PostgreSQL undoes
+/// the `SET`s with it.
+pub(super) fn with_session_limits_restored(sql: &str) -> std::borrow::Cow<'_, str> {
+    if !sql.lines().any(sets_session_limit) {
+        return std::borrow::Cow::Borrowed(sql);
+    }
+    std::borrow::Cow::Owned(format!(
+        "SELECT set_config('udb.previous_lock_timeout', current_setting('lock_timeout'), false), \
+         set_config('udb.previous_statement_timeout', current_setting('statement_timeout'), false);\n\
+         {sql}\n;\n\
+         SELECT set_config('lock_timeout', current_setting('udb.previous_lock_timeout'), false), \
+         set_config('statement_timeout', current_setting('udb.previous_statement_timeout'), false);\n"
+    ))
+}
+
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn session_limits_are_restored_only_where_a_batch_sets_them() {
+        use super::{can_run_in_a_batch, is_session_limit_statement, with_session_limits_restored};
+        let plain = "CREATE INDEX CONCURRENTLY i ON t (c);";
+        assert_eq!(with_session_limits_restored(plain), plain);
+        let local = "SET LOCAL lock_timeout = '5s';\nSELECT 1;";
+        assert_eq!(with_session_limits_restored(local), local);
+        for sql in [
+            "SET lock_timeout = '5s';",
+            "set session statement_timeout to 0;",
+        ] {
+            let restored = with_session_limits_restored(sql);
+            assert!(
+                restored.contains(sql) && restored.ends_with("false);\n"),
+                "{restored}"
+            );
+            assert!(is_session_limit_statement(&format!("-- a comment\n{sql}")));
+        }
+        assert!(!is_session_limit_statement("SET search_path = app;"));
+        assert!(can_run_in_a_batch("-- c\nCREATE TABLE t (id int);"));
+        for alone in [plain, "BEGIN;", "COMMIT;", "vacuum t;"] {
+            assert!(!can_run_in_a_batch(alone), "{alone}");
+        }
+    }
+
+    /// The pool that applies migrations also serves requests, so a migration must
+    /// leave the connection's limits as it found them, for every apply path.
+    #[tokio::test]
+    #[ignore = "requires live Postgres (UDB_LIVE_NATIVE_PG_DSN)"]
+    async fn applying_sql_leaves_the_connection_limits_unchanged_live() {
+        use crate::generation::GeneratedArtifact;
+        let dsn = crate::runtime::service::live_tests::support::live_pg_dsn();
+        let pool = sqlx::postgres::PgPoolOptions::new()
+            .max_connections(1)
+            .after_connect(|conn, _| {
+                Box::pin(async move {
+                    sqlx::Executor::execute(conn, "SET statement_timeout = 30000").await?;
+                    Ok(())
+                })
+            })
+            .connect(&dsn)
+            .await
+            .expect("connect");
+        let suffix = uuid::Uuid::new_v4().simple().to_string();
+        let ledger = format!("limits_ledger_{suffix}");
+        sqlx::Executor::execute(
+            &pool,
+            sqlx::raw_sql(&format!(
+                "CREATE SCHEMA {ledger}; CREATE TABLE {ledger}.schema_migrations (\
+                 filename TEXT PRIMARY KEY, checksum TEXT, state TEXT, migration_kind TEXT, \
+                 proto_manifest_checksum TEXT, source_schema TEXT, source_table TEXT, \
+                 operation_kind TEXT, applied_at TIMESTAMPTZ)"
+            )),
+        )
+        .await
+        .expect("ledger");
+        let head = "SET lock_timeout = '5s';\nSET statement_timeout = '120s';\n";
+        let padding = "-- padding\n".repeat(100_000);
+        for (name, content) in [
+            (
+                "plain",
+                format!("{head}CREATE TABLE {ledger}.a (id INT);\n"),
+            ),
+            (
+                "transaction",
+                format!("{head}BEGIN;\n\nCREATE TABLE {ledger}.b (id INT);\nCOMMIT;\n"),
+            ),
+            (
+                "chunked",
+                format!(
+                    "{head}CREATE TABLE {ledger}.c (id INT);\n{padding}CREATE TABLE {ledger}.d (id INT);\n"
+                ),
+            ),
+        ] {
+            let artifact = GeneratedArtifact {
+                rel_path: format!("{name}.sql"),
+                kind: "bootstrap".to_string(),
+                schema: ledger.clone(),
+                table: name.to_string(),
+                content,
+            };
+            crate::runtime::DataBrokerRuntime::apply_sql_artifact(&pool, &artifact, false, &ledger)
+                .await
+                .unwrap_or_else(|err| panic!("{name}: {err}"));
+            let limits: (String, String) = sqlx::query_as(
+                "SELECT current_setting('lock_timeout'), current_setting('statement_timeout')",
+            )
+            .fetch_one(&pool)
+            .await
+            .expect("limits");
+            assert_eq!(limits, ("0".to_string(), "30s".to_string()), "after {name}");
+        }
+        let tables: i64 = sqlx::query_scalar(
+            "SELECT count(*) FROM information_schema.tables WHERE table_schema = $1",
+        )
+        .bind(&ledger)
+        .fetch_one(&pool)
+        .await
+        .expect("tables");
+        assert_eq!(tables, 5, "every batch really ran");
+
+        // A held row lock past the limit is a conflict the caller can retry.
+        sqlx::Executor::execute(
+            &pool,
+            sqlx::raw_sql(&format!("INSERT INTO {ledger}.a VALUES (1)")),
+        )
+        .await
+        .expect("row");
+        let other = sqlx::PgPool::connect(&dsn)
+            .await
+            .expect("second connection");
+        let mut holder = other.begin().await.expect("holder");
+        sqlx::Executor::execute(
+            &mut *holder,
+            sqlx::raw_sql(&format!("SELECT 1 FROM {ledger}.a FOR UPDATE")),
+        )
+        .await
+        .expect("hold the row");
+        let err = sqlx::Executor::execute(
+            &pool,
+            sqlx::raw_sql(&format!("SELECT 1 FROM {ledger}.a FOR UPDATE NOWAIT")),
+        )
+        .await
+        .expect_err("the row is locked");
+        let status = crate::runtime::executor_utils::sqlx_error_to_status("write", &err);
+        assert_eq!(status.code(), tonic::Code::Aborted, "{status}");
+        holder.rollback().await.expect("release");
+        sqlx::Executor::execute(
+            &pool,
+            sqlx::raw_sql(&format!("DROP SCHEMA {ledger} CASCADE")),
+        )
+        .await
+        .expect("cleanup");
+    }
+
     use super::*;
     use crate::proto::{ErrorDetail, ErrorKind};
     use crate::runtime::executor_utils::ERROR_DETAIL_METADATA_KEY;

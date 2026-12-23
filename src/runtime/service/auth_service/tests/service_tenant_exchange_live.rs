@@ -166,7 +166,7 @@ async fn live_postgres_a_service_account_reads_a_tenant_auth_policy() {
         "target-admin",
         &target,
         "",
-        &["udb:authn:manage-grants"],
+        &["udb:authn:manage-grants", SCOPE],
         &[],
     );
     let mut membership = membership_request(&target, &account.user_id);
@@ -305,7 +305,11 @@ async fn live_postgres_service_tenant_token_exchange() {
         "target-admin",
         &target,
         "",
-        &["udb:authn:manage-grants", "udb:authn:read-grants"],
+        &[
+            "udb:authn:manage-grants",
+            "udb:authn:read-grants",
+            "udb:read",
+        ],
         &[],
     );
     let membership = scope_claim_context_for_test(
@@ -674,14 +678,14 @@ async fn live_postgres_parent_tenant_admin_approves_child_memberships() {
     assert_eq!(platform_inflated.code(), tonic::Code::InvalidArgument);
 
     // A standing membership is not silently replaced...
-    let standing = create(admin_of(&child, &[]), child.clone(), read())
+    let standing = create(admin_of(&child, &["udb:read"]), child.clone(), read())
         .await
         .expect_err("a second approval without replace_active is refused");
     assert_eq!(standing.code(), tonic::Code::FailedPrecondition);
 
     // ...but replace_active supersedes it in one transaction. The target
-    // tenant's own admin is unchanged: it may approve any non-admin service
-    // scope, as before.
+    // tenant's own admin is not held to the home grant, only to the scopes it
+    // holds itself.
     let replace = |ctx: VerifiedClaimContext, target: String, scopes: Vec<String>| {
         let authn = &authn;
         let user_id = account.user_id.clone();
@@ -696,8 +700,16 @@ async fn live_postgres_parent_tenant_admin_approves_child_memberships() {
             .await
         }
     };
+    let beyond_own = replace(
+        admin_of(&child, &["udb:read"]),
+        child.clone(),
+        vec!["udb:read".to_string(), "udb:write".to_string()],
+    )
+    .await
+    .expect_err("a target-tenant admin approves only scopes it holds");
+    assert_eq!(beyond_own.code(), tonic::Code::PermissionDenied);
     let replaced = replace(
-        admin_of(&child, &[]),
+        admin_of(&child, &["udb:read", "udb:write"]),
         child.clone(),
         vec!["udb:read".to_string(), "udb:write".to_string()],
     )

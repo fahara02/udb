@@ -30,11 +30,27 @@ release line was tagged.
   is by key material, never by `kid`: a deployment that already replaced its key
   files under the same `kid` keeps working. A broker whose only signing key was
   revoked or retired now refuses to start, and says how to create a new one.
+- **A caller can only approve scopes they hold.** See Security below. A person who
+  manages grants or roles without being an admin now needs the scopes they give
+  out. For roles, an admin can instead give them `udb:authz:delegate-role-scopes`.
 - **`UDB_CDC_TIMEOUT_SECS` no longer ends an open CDC stream.** It bounds opening
   one. A consumer that relied on being cut can set `UDB_CDC_STREAM_MAX_SECS`.
 
 ### Security
 
+- **Managing grants or roles no longer gives a caller scopes they lack.** Whoever
+  held only `udb:authn:manage-grants` could approve any ordinary scope for a
+  service account and then use that account; `udb:authz:create-role` and
+  `udb:authz:update-role` allowed the same through a role's `token_scopes`. A
+  newly approved scope must now be one the caller holds, on
+  `CreateServiceAccountGrant`, `ReplaceServiceAccountGrant`, a membership approved
+  by the target tenant, `CreateRole` and `UpdateRole`; otherwise the call is
+  `PERMISSION_DENIED` (`scope_not_held_by_caller`). Admins are unchanged, and
+  scopes approved earlier can be kept.
+- **`udb:authz:delegate-role-scopes`** lets a person write role `token_scopes` they
+  do not hold: whoever appoints doctors need not hold a doctor's permissions. Give
+  it on purpose; its holder can put any non-admin scope in a role. It does not
+  apply to service-account grants or memberships.
 - **An emergency-revoked signing key stops working on every broker.** The broker
   that serves the call drops the key before it answers; the others within 5
   seconds. The key's material is refused for signing, for verification (whatever
@@ -81,7 +97,7 @@ release line was tagged.
 - **`TablePage.Records` / `records`**: each row as the broker stored it, to use as
   the `expected` of a guarded write. `SelectAll` takes the options of `Select`,
   and fails on a repeated page token instead of looping.
-- **Generated Go entities name their columns** (`NoteColumns.Title`), so a
+- **Generated Go entities name their columns** (`NoteColumn.Title`), so a
   renamed column fails the build.
 - **Go `Config.MaxRecvMsgSize` and `Config.DialOptions`.** The Go, TypeScript and
   Python SDKs accept messages up to 10 MiB by default, as the broker sends them
@@ -101,6 +117,14 @@ release line was tagged.
   session ended from the list, an admin revoke, a password change) was treated as
   stolen, and every session of that person was revoked. It is now only refused. A
   replaced token presented while its session is live still counts as theft.
+- **A lock wait that times out is answered `ABORTED` and marked retryable**, like
+  the other write conflicts. Nothing was stored, so the call can be sent again. It
+  was answered `INTERNAL`.
+- **A migration no longer changes the time limits of the connection that ran it.**
+  That connection went back to serving requests with a 5-second lock limit and a
+  120-second statement limit, so a write waiting for a busy row could fail early.
+- **CLI commands no longer overflow the stack on Windows.** The main thread has
+  1 MiB there; every command now runs with more.
 - **`udb proto export` no longer writes UDB's own SDK test tables**
   (`udb/sdk/live`) into a project. With them, `udb requirements` failed and
   `udb serve` asked for MinIO and Qdrant. Keep a copy you already have if a broker

@@ -963,7 +963,19 @@ function run_auth_lifecycle_php(GeneratedClient $client, UdbMetadata $meta): voi
                 }
             }
         }
-        $requireInactive('post-replay owned sibling', fn () => $validate($sibling->getAccessToken())->getValid());
+        expect($validate($sibling->getAccessToken())->getValid())->toBeTrue('a signed-out device retrying its refresh token must not end the sibling');
+        // Theft: a live session's token is refreshed, then the replaced value is used again.
+        $stolen = $loginOwned('php-sdk-lifecycle-stolen')->getRefreshToken();
+        $client->refresh_token((new RefreshTokenRequest())->setRefreshToken($stolen), $publicMeta);
+        try {
+            $client->refresh_token((new RefreshTokenRequest())->setRefreshToken($stolen), $publicMeta);
+            $failures[] = 'replaced refresh token was accepted';
+        } catch (\Fahara02\UdbLaravel\Exceptions\UdbRpcException $e) {
+            if ($e->status !== 16) {
+                $failures[] = "replaced refresh token returned {$e->status}, expected UNAUTHENTICATED";
+            }
+        }
+        $requireInactive('post-theft owned sibling', fn () => $validate($sibling->getAccessToken())->getValid());
         $operatorAfter = $validate($meta->bearerToken);
         expect($operatorAfter->getValid())->toBeTrue('operator must survive owned refresh replay');
         expect($operatorAfter->getPrincipal()->getUserId())->toBe($actorId);

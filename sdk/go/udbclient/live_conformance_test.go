@@ -133,7 +133,7 @@ func TestLiveGeneratedRPCSurface(t *testing.T) {
 	// directions (claimed ops admitted, unclaimed ops refused with the declared code).
 	runLiveBackendCapabilityChallenge(t, servicesv1.NewDataBrokerClient(brokerConn), brokerGen.outgoingContext(ctx), liveRequestContext(tenant, project, "go.live.backend.capability"), caps)
 
-	// The negative refresh replay intentionally revokes every session belonging
+	// The stolen-token replay intentionally revokes every session belonging
 	// to its principal. Use a separately owned person rather than the operator.
 	runLiveAuthLifecycle(t, ctx, authConn, authGen.outgoingContext(ctx), tenant, project)
 
@@ -439,8 +439,8 @@ func runLiveAuthLifecycle(t *testing.T, ctx context.Context, authConn grpc.Clien
 	if !preIntro.GetActive() {
 		t.Fatalf("fresh access token must introspect Active before logout")
 	}
-	// A sibling login proves that the revoked refresh probe still invokes the
-	// production all-principal replay response rather than a session-only check.
+	// A sibling login proves both halves of the replay rule: a signed-out device's
+	// refresh token leaves the other device alone, a stolen one ends them all.
 	sibling, err := authn.Login(ctx, &authnv1.LoginRequest{
 		Username: username, Password: password, TenantHint: tenant, ProjectHint: project, DeviceName: "go-sdk-lifecycle-sibling",
 	})
@@ -484,7 +484,7 @@ func runLiveAuthLifecycle(t *testing.T, ctx context.Context, authConn grpc.Clien
 		Token: sibling.GetAccessToken(), TokenType: authnentpb.TokenType_TOKEN_TYPE_JWT_ACCESS,
 	})
 	if err != nil || !siblingAfterLogout.GetValid() {
-		t.Fatalf("single-session logout must preserve the owned sibling until refresh replay: code=%s", status.Code(err))
+		t.Fatalf("single-session logout must preserve the owned sibling: code=%s", status.Code(err))
 	}
 	if _, err := authn.RefreshToken(adminCtx, &authnv1.RefreshTokenRequest{RefreshToken: refresh, SessionId: sessionID}); status.Code(err) != codes.Unauthenticated {
 		t.Errorf("revoked refresh replay must fail Unauthenticated: code=%s", status.Code(err))
@@ -494,13 +494,32 @@ func runLiveAuthLifecycle(t *testing.T, ctx context.Context, authConn grpc.Clien
 	if _, err := authn.RefreshSession(adminCtx, &authnv1.RefreshSessionRequest{SessionId: sessionID}); status.Code(err) != codes.Unauthenticated {
 		t.Errorf("revoked RefreshSession must fail Unauthenticated: code=%s", status.Code(err))
 	}
+	siblingAfterReplay, err := authn.ValidateToken(adminCtx, &authnv1.ValidateTokenRequest{
+		Token: sibling.GetAccessToken(), TokenType: authnentpb.TokenType_TOKEN_TYPE_JWT_ACCESS,
+	})
+	if err != nil || !siblingAfterReplay.GetValid() {
+		t.Errorf("a signed-out device retrying its refresh token must not end the sibling: code=%s", status.Code(err))
+	}
+	// Theft: a live session's token is refreshed, then the replaced value is used again.
+	stolen, err := authn.Login(ctx, &authnv1.LoginRequest{
+		Username: username, Password: password, TenantHint: tenant, ProjectHint: project, DeviceName: "go-sdk-lifecycle-stolen",
+	})
+	if err != nil || stolen.GetRefreshToken() == "" {
+		t.Fatalf("lifecycle theft-probe Login failed: code=%s", status.Code(err))
+	}
+	if _, err := authn.RefreshToken(ctx, &authnv1.RefreshTokenRequest{RefreshToken: stolen.GetRefreshToken()}); err != nil {
+		t.Fatalf("theft probe: the first refresh must succeed: code=%s", status.Code(err))
+	}
+	if _, err := authn.RefreshToken(ctx, &authnv1.RefreshTokenRequest{RefreshToken: stolen.GetRefreshToken()}); status.Code(err) != codes.Unauthenticated {
+		t.Errorf("a replaced refresh token must fail Unauthenticated: code=%s", status.Code(err))
+	}
 	siblingAfter, err := authn.ValidateToken(adminCtx, &authnv1.ValidateTokenRequest{
 		Token: sibling.GetAccessToken(), TokenType: authnentpb.TokenType_TOKEN_TYPE_JWT_ACCESS,
 	})
 	if err != nil && status.Code(err) != codes.Unauthenticated {
 		t.Errorf("post-replay sibling ValidateToken must return invalid or Unauthenticated: code=%s", status.Code(err))
 	} else if err == nil && siblingAfter.GetValid() {
-		t.Error("SECURITY: sibling bearer still validates after refresh replay — all-principal invalidation failed")
+		t.Error("SECURITY: sibling bearer still validates after a stolen refresh token was replayed")
 	}
 	adminAfter, err := authn.ValidateToken(adminCtx, &authnv1.ValidateTokenRequest{
 		Token: adminToken, TokenType: authnentpb.TokenType_TOKEN_TYPE_JWT_ACCESS,

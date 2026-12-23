@@ -1009,6 +1009,8 @@ pub(crate) async fn create_service_account_tenant_membership(
     let grant_scopes = verify_membership_account(&mut *tx, &user, &home).await?;
     if authority.caps_scopes_to_home_grant() {
         require_scopes_within_home_grant(&scopes, &grant_scopes)?;
+    } else {
+        super::grants::require_caller_holds_scopes(&scopes, &[])?;
     }
     expire_lapsed_membership(&mut *tx, &user, &target, &target_project).await?;
     // `replace_active`: the new approval supersedes a standing one in this

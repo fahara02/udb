@@ -252,6 +252,46 @@ pub(crate) fn validate_service_scopes(
     Ok(out)
 }
 
+/// Nobody hands out authority they do not have. Every scope a caller newly
+/// approves for someone else (a service account's grant, a tenant membership, a
+/// role's token scopes) must be one the caller holds, or the caller must be a
+/// broad admin. Managing grants or roles is otherwise a way to gain any scope:
+/// approve it for an account you control, then sign in as that account.
+///
+/// `already_approved` is what the record holds now; keeping a scope that
+/// somebody else approved is not granting it.
+pub(crate) fn require_caller_holds_scopes(
+    approving: &[String],
+    already_approved: &[String],
+) -> Result<(), Status> {
+    if !crate::runtime::service::method_security::claim_context_present() {
+        return Ok(());
+    }
+    let claim = crate::runtime::service::method_security::current_claim_context();
+    if claim.is_cross_tenant_admin() {
+        return Ok(());
+    }
+    let missing: Vec<String> = normalized_scope_list(approving)
+        .into_iter()
+        .filter(|scope| {
+            !already_approved
+                .iter()
+                .any(|held| held.trim().eq_ignore_ascii_case(scope))
+                && !claim.has_any_scope(&[scope.as_str()])
+        })
+        .collect();
+    if missing.is_empty() {
+        return Ok(());
+    }
+    Err(grant_policy_denied(
+        "scope_not_held_by_caller",
+        format!(
+            "you can only approve scopes you hold yourself; you do not hold: {}",
+            missing.join(", ")
+        ),
+    ))
+}
+
 // ── Typed-IR plumbing (copied idiom from idp/store.rs) ───────────────────────
 
 fn native_compile_context() -> CompileContext<'static> {
@@ -2417,6 +2457,7 @@ pub(crate) async fn create_service_account_grant(
     // HIGH-6: grant INSERT + audit-event outbox row commit in ONE transaction —
     // an event-write failure rolls the mutation back.
     let mut tx = begin_grants_tx(pool, "grant_create_tx").await?;
+    require_caller_holds_scopes(&req.approved_scopes, &[])?;
     let record = create_grant(
         &mut *tx,
         &req.user_id,
@@ -2511,6 +2552,15 @@ pub(crate) async fn replace_service_account_grant(
     // HIGH-6: CAS UPDATE + audit-event outbox row commit in ONE transaction.
     let mut tx = begin_grants_tx(pool, "grant_replace_tx").await?;
     let previous = get_grant_by_user(&mut *tx, &tenant_id, &req.user_id).await?;
+    // The revision check in `replace_grant` ties this to the row just read.
+    require_caller_holds_scopes(
+        &req.approved_scopes,
+        previous
+            .as_ref()
+            .filter(|grant| grant.status == STATUS_ACTIVE)
+            .map(|grant| grant.scopes.as_slice())
+            .unwrap_or_default(),
+    )?;
     let record = replace_grant(
         &mut *tx,
         &tenant_id,
@@ -3027,6 +3077,43 @@ mod tests {
                 .expect_err("forbidden requested scope must be rejected");
             assert_eq!(err.code(), Code::PermissionDenied);
         }
+    }
+
+    #[tokio::test]
+    async fn a_caller_only_approves_scopes_they_hold_or_that_were_approved_before() {
+        use crate::runtime::service::method_security::{
+            scope_claim_context_for_test, test_claim_context,
+        };
+        let strings = |raw: &[&str]| raw.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+        let check = |held: &'static [&'static str],
+                     new: &'static [&'static str],
+                     old: &'static [&'static str]| {
+            scope_claim_context_for_test(
+                test_claim_context("manager", "acme", "billing", held, &[]),
+                async move { require_caller_holds_scopes(&strings(new), &strings(old)) },
+            )
+        };
+        let manager: &[&str] = &["udb:authn:manage-grants", "udb:read"];
+        check(manager, &["UDB:Read"], &[]).await.expect("held");
+        check(manager, &["udb:read", "udb:write"], &["udb:write"])
+            .await
+            .expect("keeping an approved scope is not granting it");
+        let refused = check(manager, &["udb:read", "udb:write"], &["udb:read"])
+            .await
+            .expect_err("a scope the caller lacks");
+        assert_eq!(refused.code(), Code::PermissionDenied);
+        assert!(refused.message().contains("udb:write"));
+        assert!(!refused.message().contains("udb:read"));
+        for admin in [
+            &["udb:admin"][..],
+            &["udb:*"][..],
+            &["udb:platform_admin"][..],
+        ] {
+            check(admin, &["udb:write", "app:anything"], &[])
+                .await
+                .expect("a broad admin");
+        }
+        require_caller_holds_scopes(&strings(&["udb:write"]), &[]).expect("in-process caller");
     }
 
     #[test]

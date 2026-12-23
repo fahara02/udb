@@ -458,6 +458,39 @@ async fn live_postgres_typed_grant_login_and_boundaries() {
         },))
     );
 
+    // Managing grants is not a way to gain a scope: a manager cannot approve one
+    // they do not hold, and the refused change leaves the grant as it was.
+    let manager = || {
+        test_claim_context(
+            "grant-manager",
+            "acme",
+            "billing",
+            &["udb:authn:manage-grants"],
+            &[],
+        )
+    };
+    let widen = |scope: &str| {
+        let mut approved_scopes: Vec<String> =
+            serde_json::from_str(&grant.approved_scopes_json).expect("stored scopes");
+        approved_scopes.push(scope.to_string());
+        Request::new(authn_pb::ReplaceServiceAccountGrantRequest {
+            tenant_id: "acme".to_string(),
+            user_id: user.user_id.clone(),
+            approved_scopes,
+            project_id: "billing".to_string(),
+            reason: "must not outgrow the manager".to_string(),
+            expected_revision: grant.revision,
+        })
+    };
+    let escalated = scope_claim_context_for_test(
+        manager(),
+        svc.replace_service_account_grant(widen("app:payroll.export")),
+    )
+    .await
+    .expect_err("a manager cannot approve a scope they do not hold");
+    assert_eq!(escalated.code(), tonic::Code::PermissionDenied);
+    assert!(escalated.message().contains("app:payroll.export"));
+
     let cross_project = scope_claim_context_for_test(
         test_claim_context(
             "project-b-admin",

@@ -1179,7 +1179,7 @@ impl VerifiedClaimContext {
     /// Whether this caller carries one of `required` action scopes (or any broad
     /// admin scope). Used by the per-action authz guard (D2) so an admin-mutation
     /// handler can require a *concrete* scope beyond the coarse `udb:admin` gate.
-    fn has_any_scope(&self, required: &[&str]) -> bool {
+    pub(crate) fn has_any_scope(&self, required: &[&str]) -> bool {
         self.scopes.iter().any(|scope| {
             let scope = scope.trim();
             ADMIN_SCOPES.contains(&scope)

@@ -1470,7 +1470,8 @@ impl DataBrokerRuntime {
                     .get("content")
                     .and_then(|value| value.as_str())
                     .unwrap_or_default();
-                match sqlx::Executor::execute(&mut *connection, sqlx::raw_sql(content)).await {
+                let batch = super::catalog_sql::with_session_limits_restored(content);
+                match sqlx::Executor::execute(&mut *connection, sqlx::raw_sql(&batch)).await {
                     Ok(_) => Ok(MigrationApplyOutcome::Applied),
                     Err(error) => {
                         // Legacy artifacts can embed BEGIN. Their failed native

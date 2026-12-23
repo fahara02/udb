@@ -1181,7 +1181,17 @@ def run_auth_lifecycle(auth_target: str, meta: Metadata) -> list[str]:
             except grpc.RpcError as exc:
                 if exc.code() != grpc.StatusCode.UNAUTHENTICATED:
                     failures.append(f"{label} returned {exc.code().name}, expected UNAUTHENTICATED")
-        require_inactive("post-replay owned sibling", lambda: validate(sibling.access_token).valid)
+        assert validate(sibling.access_token).valid, "a signed-out device retrying its refresh token must not end the sibling"
+        # Theft: a live session's token is refreshed, then the replaced value is used again.
+        stolen = authn_pb2.RefreshTokenRequest(refresh_token=login_owned("python-sdk-lifecycle-stolen").refresh_token)
+        authn.RefreshToken(stolen, metadata=public_md, timeout=8.0)
+        try:
+            authn.RefreshToken(stolen, metadata=public_md, timeout=8.0)
+            failures.append("replaced refresh token was accepted")
+        except grpc.RpcError as exc:
+            if exc.code() != grpc.StatusCode.UNAUTHENTICATED:
+                failures.append(f"replaced refresh token returned {exc.code().name}, expected UNAUTHENTICATED")
+        require_inactive("post-theft owned sibling", lambda: validate(sibling.access_token).valid)
         operator_after = validate(meta.bearer_token)
         assert operator_after.valid and operator_after.principal.user_id == actor_id, "operator must survive owned refresh replay"
         return failures

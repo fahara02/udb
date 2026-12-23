@@ -859,7 +859,9 @@ jobs:
     name: Auth binary (${{ matrix.asset }})
     if: github.event_name == 'push'
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 60
+    # The Intel macOS runner needs more than an hour without a cache, and a job
+    # that is cut off never saves one.
+    timeout-minutes: 150
     strategy:
       fail-fast: false
       matrix:
