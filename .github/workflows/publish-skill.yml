@@ -196,6 +196,12 @@ jobs:
             # The production secret may contain that private key even though its
             # legacy name is OLLAMA_API_KEY.
             curl -fsSL https://ollama.com/install.sh | sh
+            # On a runner with systemd the installer also starts a server, as
+            # another user with a key of its own. It would hold the port, and
+            # every push would be signed with that unknown key.
+            if systemctl is-active --quiet ollama 2>/dev/null; then
+              sudo systemctl disable --now ollama
+            fi
             mkdir -p "$HOME/.ollama"
             printf '%s\n' "$OLLAMA_API_KEY" | tr -d '\r' > "$HOME/.ollama/id_ed25519"
             chmod 600 "$HOME/.ollama/id_ed25519"
