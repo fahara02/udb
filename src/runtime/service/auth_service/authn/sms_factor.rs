@@ -28,6 +28,15 @@ pub(super) fn phone_changed_status(operation: &'static str) -> Status {
     )
 }
 
+/// SendOTP(PHONE_VERIFICATION) for an account that has no number to prove.
+pub(super) fn phone_missing_status(operation: &'static str) -> Status {
+    crate::runtime::executor_utils::policy_status(
+        operation,
+        "phone_missing",
+        "the account has no phone number to verify; use SendPhoneVerification with the number",
+    )
+}
+
 fn sms_factor_not_allowed_status(operation: &'static str) -> Status {
     crate::runtime::executor_utils::policy_status(
         operation,
@@ -261,6 +270,29 @@ impl AuthnServiceImpl {
         }
     }
 
+    /// A code that proves `phone`: it always goes to that phone. With the dev
+    /// echo on, the second value is the code and no gateway is needed;
+    /// otherwise it is empty and the call fails unless the SMS was accepted.
+    pub(super) async fn issue_phone_verification_code(
+        &self,
+        user: &UserRecord,
+        phone: &str,
+        correlation_id: String,
+        operation: &'static str,
+        now: u64,
+    ) -> Result<(String, String), Status> {
+        let otp_type = authn_entity_pb::OtpType::PhoneVerification as i32;
+        if super::mfa::otp_dev_echo_enabled() {
+            return self
+                .issue_otp_to(user, otp_type, "sms", phone, correlation_id, now)
+                .await;
+        }
+        let (otp_id, _code) = self
+            .issue_sms_code(user, phone, otp_type, correlation_id, operation, now)
+            .await?;
+        Ok((otp_id, String::new()))
+    }
+
     /// ResendOTP for a code that went out by SMS: a fresh code to the same
     /// number, under the rules the original was issued with.
     pub(super) async fn resend_sms_code(
@@ -279,6 +311,17 @@ impl AuthnServiceImpl {
             return Err(phone_changed_status(OPERATION));
         }
         match otp_type {
+            OtpType::PhoneVerification => {
+                return self
+                    .issue_phone_verification_code(
+                        user,
+                        &original.delivery_address,
+                        original.correlation_id.clone(),
+                        OPERATION,
+                        now,
+                    )
+                    .await;
+            }
             OtpType::Login2fa => self.require_sms_sign_in_factor(user, OPERATION).await?,
             OtpType::SensitiveOperation => {
                 self.require_sms_step_up(user, OPERATION).await?;

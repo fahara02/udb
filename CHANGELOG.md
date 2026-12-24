@@ -17,6 +17,11 @@ release line was tagged.
   - detect: code: SendPhoneVerification|send_phone_verification|AUTH_FACTOR_KIND_SMS_OTP
   - fix: configure an SMS delivery provider or `UDB_OTP_DELIVERY_WEBHOOK_URL`, and handle
     both errors.
+- **`SendOTP` with `OTP_TYPE_PHONE_VERIFICATION` sends an SMS to the account's phone.** It sent
+  an email. It answers `FAILED_PRECONDITION` when the account has no phone number
+  (`phone_missing`) or no SMS gateway is configured (`sms_delivery_unavailable`).
+  - detect: code: OTP_TYPE_PHONE_VERIFICATION
+  - fix: configure an SMS delivery provider or `UDB_OTP_DELIVERY_WEBHOOK_URL`.
 - **`EnrollMFA` with `AUTH_FACTOR_KIND_SMS_OTP` enrols SMS.** It used to start an
   authenticator-app enrolment and replace the user's stored secret.
   - detect: code: EnrollMFA|enroll_mfa
@@ -34,6 +39,10 @@ restoring that backup.
 
 ### Security
 
+- A phone is verified only by a code that went to that phone. `SendOTP` with
+  `OTP_TYPE_PHONE_VERIFICATION` sent the code by email, and entering it marked the phone as
+  verified. Phones verified that way before this release stay marked as verified; before you
+  allow SMS as a second factor, ask users who verified through `SendOTP` to do it again.
 - A phone code verifies only the number it was sent to. A code sent to one number could
   verify a number set afterwards.
 - Parallel guesses can no longer exceed the five attempts of a one-time code, and a wrong

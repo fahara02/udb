@@ -182,6 +182,8 @@ keep the non-enumerating response shape and do not issue another code.
 Cooldown checks and OTP persistence serialize on the durable user row, so
 concurrent requests across broker replicas issue one code per user/type window.
 SendOTP, ResendOTP and phone verification use the same issuance boundary.
+A `PHONE_VERIFICATION` code always goes by SMS to the phone number on the account,
+whichever call asks for it.
 
 #### Delivery providers
 

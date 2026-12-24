@@ -370,6 +370,29 @@ impl AuthnServiceImpl {
         };
         self.enforce_otp_cooldown(&user.user_id, otp_type, now_unix())
             .await?;
+        if otp_type == authn_entity_pb::OtpType::PhoneVerification as i32 {
+            // Only a code that went to the phone proves the phone. The issuing
+            // code emits its own event when the SMS was sent.
+            const OPERATION: &str = "send_otp";
+            if user.phone.trim().is_empty() {
+                return Err(super::sms_factor::phone_missing_status(OPERATION));
+            }
+            let (otp_id, dev_otp_code) = self
+                .issue_phone_verification_code(
+                    &user,
+                    &user.phone,
+                    req.correlation_id,
+                    OPERATION,
+                    now_unix(),
+                )
+                .await?;
+            return Ok(Response::new(authn_pb::SendOtpResponse {
+                otp_id,
+                expires_in_seconds: self.config.otp_ttl_secs as i32,
+                cooldown_seconds: self.config.otp_cooldown_secs as i32,
+                dev_otp_code,
+            }));
+        }
         let (otp_id, code) = self
             .issue_otp(&user, otp_type, req.correlation_id, now_unix())
             .await?;
@@ -614,7 +637,9 @@ impl AuthnServiceImpl {
         let now = now_unix();
         self.enforce_otp_cooldown(&user.user_id, original.otp_type, now)
             .await?;
-        let (otp_id, _code) = if original.delivery_channel.eq_ignore_ascii_case("sms") {
+        let by_sms = original.delivery_channel.eq_ignore_ascii_case("sms")
+            || original.otp_type == authn_entity_pb::OtpType::PhoneVerification as i32;
+        let (otp_id, _code) = if by_sms {
             // An SMS code goes out again by SMS, to the same number only.
             self.resend_sms_code(&user, &original, now).await?
         } else {
@@ -949,8 +974,7 @@ impl AuthnServiceImpl {
         // new number removes the old one's verification and SMS second factor.
         // The dev echo hands the code back in the response, so it needs no
         // delivery (non-production only).
-        let echo = otp_dev_echo_enabled();
-        if !echo {
+        if !otp_dev_echo_enabled() {
             self.require_sms_delivery("send_phone_verification")?;
         }
         let now = now_unix();
@@ -960,24 +984,15 @@ impl AuthnServiceImpl {
             now,
         )
         .await?;
-        let otp_type = authn_entity_pb::OtpType::PhoneVerification as i32;
-        let correlation_id = format!("phone_verification:{}", user.user_id);
-        let (otp_id, dev_otp_code) = if echo {
-            self.issue_otp_to(&user, otp_type, "sms", &phone, correlation_id, now)
-                .await?
-        } else {
-            let (otp_id, _code) = self
-                .issue_sms_code(
-                    &user,
-                    &phone,
-                    otp_type,
-                    correlation_id,
-                    "send_phone_verification",
-                    now,
-                )
-                .await?;
-            (otp_id, String::new())
-        };
+        let (otp_id, dev_otp_code) = self
+            .issue_phone_verification_code(
+                &user,
+                &phone,
+                format!("phone_verification:{}", user.user_id),
+                "send_phone_verification",
+                now,
+            )
+            .await?;
         // The code is on its way, so the number is replaced now, unverified.
         // Asking again for the number already on the account changes nothing
         // about it.

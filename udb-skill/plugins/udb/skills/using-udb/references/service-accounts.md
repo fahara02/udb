@@ -235,7 +235,7 @@ or both.
 A phone-only `CreateUser` is refused with `FAILED_PRECONDITION`
 (`sms_delivery_unavailable`) before anything is written when the broker cannot
 send SMS: `UDB_OTP_DELIVERY_WEBHOOK_URL` is not set and no `SMS`
-[delivery provider](operations.md#delivery-providers) is configured. Signing in with a phone number is
+delivery provider is configured ("Delivery providers" in `docs/operations.md`). Signing in with a phone number is
 not supported yet; the user signs in with the username.
 
 A request with neither contact fails `INVALID_ARGUMENT` with field violations

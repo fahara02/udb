@@ -219,6 +219,50 @@ async fn sms_second_factor_end_to_end_live() {
     broker.runtime.store(Arc::new(
         runtime_with_providers(vec![sms_gateway(addr, &sealed)]).await,
     ));
+    // Only a code that went to the phone proves the phone: SendOTP refuses an
+    // account without a number, and sends to the number, never to the email.
+    let send_phone_otp = || {
+        svc.send_otp(Request::new(authn_pb::SendOtpRequest {
+            user_id: user_id.to_string(),
+            otp_type: authn_entity_pb::OtpType::PhoneVerification as i32,
+            ..Default::default()
+        }))
+    };
+    let no_number = send_phone_otp().await.expect_err("no number to verify");
+    assert_eq!(no_number.code(), Code::FailedPrecondition);
+    assert!(no_number.message().contains("no phone number"));
+    svc.send_phone_verification(Request::new(authn_pb::SendPhoneVerificationRequest {
+        user_id: user_id.to_string(),
+        phone: PHONE.to_string(),
+        ..Default::default()
+    }))
+    .await
+    .expect("store the number, unverified");
+    let sent_before = received.lock().await.len();
+    let sent = send_phone_otp()
+        .await
+        .expect("SendOTP(PHONE_VERIFICATION)")
+        .into_inner();
+    let otps = crate::runtime::native_catalog::native_model(
+        "udb.core.authn.entity.v1.OTP",
+        &["otp_id", "delivery_channel", "delivery_address"],
+    );
+    let route: (String, String) = sqlx::query_as(&format!(
+        "SELECT {channel}::TEXT, {address}::TEXT FROM {rel} WHERE {id} = $1::UUID",
+        channel = otps.q("delivery_channel"),
+        address = otps.q("delivery_address"),
+        rel = otps.relation,
+        id = otps.q("otp_id"),
+    ))
+    .bind(&sent.otp_id)
+    .fetch_one(&pool)
+    .await
+    .expect("read the code's route");
+    assert_eq!(route, ("sms".to_string(), PHONE.to_string()));
+    if !crate::runtime::service::auth_service::authn::otp_dev_echo_enabled() {
+        assert_eq!(received.lock().await.len(), sent_before + 1);
+    }
+    assert!(verify_issued_otp(&svc, &sent.otp_id).await.verified);
     verify_phone(&svc, user_id, PHONE).await;
     let before = received.lock().await.len();
 
