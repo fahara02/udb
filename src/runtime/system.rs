@@ -923,6 +923,42 @@ pub fn system_catalog_statements_public() -> Vec<String> {
     system_catalog_statements(&SystemCatalogConfig::default())
 }
 
+/// Share of the outbox that may be dead rows before autovacuum starts on it.
+const OUTBOX_AUTOVACUUM_SCALE_FACTOR: &str = "0.01";
+
+/// Lower the outbox's autovacuum scale factor from the server default (0.2).
+///
+/// Every delivered event leaves dead rows (its delivery-state updates and its
+/// delete), and a backlog makes the default threshold a fifth of a large table.
+/// The TOAST table follows the same value. The setting is catalog-only: no
+/// rewrite, and a SHARE UPDATE EXCLUSIVE lock, which reads and writes do not
+/// wait for. It is skipped when the table already has a vacuum scale factor or
+/// threshold (an operator's or an earlier bootstrap's), when the server-wide
+/// value is as low already, and for a partitioned table, which cannot hold it.
+///
+/// No `fillfactor`: `delivery_state` is in the `(delivery_state, created_at)`
+/// index, so a state change is never a heap-only update and reserved page space
+/// would only make the table larger.
+pub(crate) fn outbox_autovacuum_statement(outbox_relation: &str) -> String {
+    use crate::generation::sql::ql;
+    format!(
+        "DO {}",
+        ql(&format!(
+            r#"
+        DECLARE outbox regclass := to_regclass({relation});
+        BEGIN
+          IF current_setting('autovacuum_vacuum_scale_factor')::float8 > {OUTBOX_AUTOVACUUM_SCALE_FACTOR}
+             AND EXISTS (SELECT 1 FROM pg_catalog.pg_class c WHERE c.oid = outbox AND c.relkind = 'r'
+               AND NOT EXISTS (SELECT 1 FROM unnest(c.reloptions) AS o(entry)
+                 WHERE split_part(o.entry, '=', 1) IN ('autovacuum_vacuum_scale_factor', 'autovacuum_vacuum_threshold'))) THEN
+            EXECUTE format('ALTER TABLE %s SET (autovacuum_vacuum_scale_factor = {OUTBOX_AUTOVACUUM_SCALE_FACTOR})', outbox);
+          END IF;
+        END;"#,
+            relation = ql(outbox_relation),
+        ))
+    )
+}
+
 fn system_catalog_statements(config: &SystemCatalogConfig) -> Vec<String> {
     let system_schema = qi(&config.cdc.system_schema);
     let abac_schema = qi(&config.abac_schema);
@@ -1027,6 +1063,7 @@ fn system_catalog_statements(config: &SystemCatalogConfig) -> Vec<String> {
             qi(&format!("idx_{}_state_created_at", config.cdc.outbox_table)),
             config.cdc.outbox_relation()
         ),
+        outbox_autovacuum_statement(&config.cdc.outbox_relation()),
         format!(
             "CREATE TABLE IF NOT EXISTS {} (
                 slot_name TEXT PRIMARY KEY,
@@ -2193,6 +2230,46 @@ mod tests {
         assert!(sql.ends_with(";\n"));
         assert!(!sql.contains("example"));
         assert!(!sql.contains("ocr"));
+    }
+
+    /// The bootstrap lowers the outbox's vacuum threshold once, after the table
+    /// exists, and never replaces a value that is already set. No fillfactor:
+    /// the state index rules out heap-only updates.
+    #[test]
+    fn outbox_autovacuum_is_set_once_and_keeps_operator_values() {
+        let mut config = SystemCatalogConfig::with_schema("it's");
+        config.cdc.outbox_table = "events_outbox".to_string();
+        let relation = config.cdc.outbox_relation();
+        let statement = outbox_autovacuum_statement(&relation);
+        let statements = system_catalog_statements(&config);
+        let position = |wanted: &dyn Fn(&str) -> bool| {
+            let found: Vec<usize> = statements
+                .iter()
+                .enumerate()
+                .filter(|(_, sql)| wanted(sql.as_str()))
+                .map(|(index, _)| index)
+                .collect();
+            assert_eq!(found.len(), 1, "{found:?}");
+            found[0]
+        };
+        let create = format!("CREATE TABLE IF NOT EXISTS {relation} ");
+        assert!(
+            position(&|sql: &str| sql.starts_with(&create))
+                < position(&|sql: &str| sql == statement.as_str())
+        );
+
+        // The body is one quoted literal and the relation a literal inside it,
+        // so a quote in the schema name is doubled twice.
+        assert!(statement.starts_with("DO '"));
+        assert!(statement.contains("it''''s"));
+        assert!(statement.contains("autovacuum_vacuum_threshold"));
+        assert!(!statement.contains("fillfactor"));
+        assert!(
+            statements
+                .iter()
+                .any(|sql| sql.contains("events_outbox") && sql.contains("(delivery_state, ")),
+            "without this index a state update could be heap-only: revisit fillfactor"
+        );
     }
 
     #[test]

@@ -251,16 +251,8 @@ impl AuthzServiceImpl {
         } else {
             req.title.clone()
         };
-        let policies_json = serde_json::to_string(
-            &document
-                .policies
-                .iter()
-                .map(glogic::policy_to_json)
-                .collect::<Vec<_>>(),
-        )
-        .unwrap_or_else(|_| "[]".to_string());
-        let tuples_json = serde_json::to_string(&document.to_json()["relationship_tuples"])
-            .unwrap_or_else(|_| "[]".to_string());
+        let (policies_json, tuples_json) =
+            super::governance_store::draft_document_columns(&document);
 
         sqlx::query(&format!(
             "INSERT INTO {rel} \
@@ -292,12 +284,6 @@ impl AuthzServiceImpl {
         .map_err(|err| {
             crate::runtime::executor_utils::sqlx_error_to_status("create_policy_draft", &err)
         })?;
-
-        // Store the full document (incl. role bindings) on the draft payload via a
-        // dedicated frozen version slot is deferred to promotion; the draft itself
-        // carries policies + tuples. Persist the whole document as the draft's
-        // proposed_policies payload extension if role bindings are present.
-        self.persist_draft_document(&draft_id, &document).await?;
 
         self.emit_event(AuthEvent::new(
             topics::POLICY_DRAFT_CREATED,
@@ -368,16 +354,8 @@ impl AuthzServiceImpl {
         let pool = self.require_pool()?;
         let m = self.policy_drafts_model();
         let rel = m.relation.clone();
-        let policies_json = serde_json::to_string(
-            &document
-                .policies
-                .iter()
-                .map(glogic::policy_to_json)
-                .collect::<Vec<_>>(),
-        )
-        .unwrap_or_else(|_| "[]".to_string());
-        let tuples_json = serde_json::to_string(&document.to_json()["relationship_tuples"])
-            .unwrap_or_else(|_| "[]".to_string());
+        let (policies_json, tuples_json) =
+            super::governance_store::draft_document_columns(&document);
         let result = sqlx::query(&format!(
             "UPDATE {rel} SET \
                {proposed_policies_json} = $2, {proposed_tuples_json} = $3, \
@@ -408,8 +386,6 @@ impl AuthzServiceImpl {
         if result.rows_affected() == 0 {
             return Err(draft_not_editable_static_status());
         }
-        self.persist_draft_document(&req.draft_id, &document)
-            .await?;
         self.emit_event(AuthEvent::new(
             topics::POLICY_DRAFT_UPDATED,
             req.draft_id.clone(),

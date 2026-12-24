@@ -3081,13 +3081,12 @@ TOKEN_CHECKS: tuple[TokenCheck, ...] = (
         ),
     ),
     TokenCheck(
-        "Authz governance runtime-backed persistence capability uses typed capability detail",
-        "src/runtime/service/auth_service/authz/governance_store.rs",
+        "Policy drafts are written whole and their store errors stay typed",
+        "src/runtime/service/auth_service/authz/governance_drafts.rs",
         (
-            "authz_capability_status",
-            '"draft_persistence"',
-            '"runtime_native_entity_dispatch"',
-            "native authz requires runtime-backed draft persistence",
+            "super::governance_store::draft_document_columns(&document)",
+            'crate::runtime::executor_utils::sqlx_error_to_status("create_policy_draft", &err)',
+            'crate::runtime::executor_utils::sqlx_error_to_status("update_policy_draft", &err)',
         ),
     ),
     TokenCheck(
@@ -3096,7 +3095,6 @@ TOKEN_CHECKS: tuple[TokenCheck, ...] = (
         (
             "fn governance_store_internal_status(",
             'crate::runtime::executor_utils::internal_status("authz", operation, message)',
-            'crate::runtime::executor_utils::prefix_status("persist draft document failed", err)',
             '"load_draft"',
             '"load_policy_set"',
             '"load_version"',

@@ -757,3 +757,38 @@ message Invoice {
     let ast = super::parse_ast_source(source, windows_path).expect("parse test ast");
     assert_eq!(ast.file, "proto/myapp/billing/v1/invoice.proto");
 }
+
+/// The proto root's spelling and location never reach a manifest: the same
+/// protos give the same source paths, checksums and serialized catalog.
+#[test]
+fn the_proto_root_spelling_does_not_change_the_manifest() {
+    let base = std::env::temp_dir().join(format!("udb_proto_root_{}", uuid::Uuid::new_v4()));
+    let source = br#"package myapp.v1;
+message Invoice {
+  option (myapp.v1.table) = { table_name: "invoices" schema_name: "billing" is_table: true };
+  string email = 1;
+}
+"#;
+    for root in ["proto", "elsewhere/schemas"] {
+        let dir = base.join(root).join("myapp").join("billing");
+        std::fs::create_dir_all(&dir).expect("create proto tree");
+        std::fs::write(dir.join("invoice.proto"), source).expect("write proto");
+    }
+    let build = |root: std::path::PathBuf| {
+        let schemas = super::parse_directory(root, &ParserConfig::default()).expect("parse tree");
+        let manifest =
+            crate::generation::CatalogManifest::from_schemas(&schemas).expect("build manifest");
+        (
+            crate::schema_checksum(&schemas).expect("schema checksum"),
+            manifest,
+        )
+    };
+    let plain = build(base.join("proto"));
+    let dotted = build(base.join("elsewhere").join("..").join("proto"));
+    let moved = build(base.join("elsewhere").join("schemas"));
+    let _ = std::fs::remove_dir_all(&base);
+
+    assert_eq!(plain.1.tables[0].source_file, "myapp/billing/invoice.proto");
+    assert_eq!(plain, dotted);
+    assert_eq!(plain, moved);
+}

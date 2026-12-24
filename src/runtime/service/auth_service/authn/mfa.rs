@@ -813,6 +813,12 @@ impl AuthnServiceImpl {
                 "tenant_id is required",
             ));
         }
+        // A tenant's administrator decides for that tenant only.
+        crate::runtime::service::method_security::enforce_body_tenant_matches_claim(
+            &crate::runtime::service::method_security::current_claim_context(),
+            &req.tenant_id,
+            "",
+        )?;
         self.users
             .put_mfa_policy(&req.tenant_id, req.require_mfa)
             .await
@@ -835,6 +841,11 @@ impl AuthnServiceImpl {
                 "tenant_id is required",
             ));
         }
+        crate::runtime::service::method_security::enforce_body_tenant_matches_claim(
+            &crate::runtime::service::method_security::current_claim_context(),
+            &req.tenant_id,
+            "",
+        )?;
         let require_mfa = self
             .users
             .tenant_requires_mfa(&req.tenant_id)
@@ -1004,6 +1015,42 @@ mod tests {
 
         assert_eq!(err.message(), "tenant_id is required");
         assert_validation_field(&err, "tenant_id", "must be a non-empty tenant id");
+    }
+
+    #[tokio::test]
+    async fn mfa_policy_of_another_tenant_is_refused() {
+        use crate::runtime::service::method_security::{
+            scope_claim_context_for_test, test_claim_context,
+        };
+        let caller = || {
+            test_claim_context(
+                "admin-a",
+                "tenant-a",
+                "",
+                &["udb:authn:put-mfa-policy", "udb:authn:get-mfa-policy"],
+                &[],
+            )
+        };
+        let put = scope_claim_context_for_test(
+            caller(),
+            svc().put_mfa_policy(Request::new(authn_pb::PutMfaPolicyRequest {
+                tenant_id: "tenant-b".to_string(),
+                ..Default::default()
+            })),
+        )
+        .await
+        .expect_err("another tenant's policy is not the caller's to change");
+        assert_eq!(put.code(), tonic::Code::PermissionDenied);
+        let get = scope_claim_context_for_test(
+            caller(),
+            svc().get_mfa_policy(Request::new(authn_pb::GetMfaPolicyRequest {
+                tenant_id: "tenant-b".to_string(),
+                ..Default::default()
+            })),
+        )
+        .await
+        .expect_err("another tenant's policy is not the caller's to read");
+        assert_eq!(get.code(), tonic::Code::PermissionDenied);
     }
 
     #[tokio::test]

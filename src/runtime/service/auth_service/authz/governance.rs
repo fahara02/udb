@@ -27,14 +27,19 @@ use crate::runtime::core::native_store::{
 
 // ── Governance scopes / SoD constants ──────────────────────────────────────
 
+// The names are the ones `endpoint_security` declares for the governance RPCs
+// in `authz_service.proto`, so the scope that passes the method gate also
+// passes the governance gate. `satisfies_governance_scope` accepts the older
+// names without the `udb:` prefix too.
+
 /// Scope granting full authz governance authority (activate/rollback/seed).
-pub(super) const SCOPE_AUTHZ_ADMIN: &str = "authz:admin";
+pub(super) const SCOPE_AUTHZ_ADMIN: &str = "udb:authz:admin";
 /// Scope to author/edit/submit policy drafts and write policy rows.
-pub(super) const SCOPE_POLICY_WRITE: &str = "authz:policy:write";
+pub(super) const SCOPE_POLICY_WRITE: &str = "udb:authz:policy:write";
 /// Scope to approve/reject submitted drafts (distinct from authoring).
-pub(super) const SCOPE_POLICY_APPROVE: &str = "authz:policy:approve";
+pub(super) const SCOPE_POLICY_APPROVE: &str = "udb:authz:policy:approve";
 /// Scope to read governance state (drafts, versions, diffs, simulations).
-pub(super) const SCOPE_POLICY_READ: &str = "authz:policy:read";
+pub(super) const SCOPE_POLICY_READ: &str = "udb:authz:policy:read";
 /// Scope to write/assign roles.
 pub(super) const SCOPE_ROLE_WRITE: &str = "authz:role:write";
 /// Scope explicitly permitting a verified caller to act AS a different governance
@@ -173,6 +178,22 @@ fn evaluate_break_glass(
     } else {
         BreakGlassEval::RoleDenied
     }
+}
+
+/// Whether the `held` scope satisfies a governance gate that needs one of
+/// `required`. The admin scope satisfies every gate. A declared name matches in
+/// any casing, as it does at the method gate; the older name without the `udb:`
+/// prefix (`authz:policy:write`) keeps working. Broad scopes such as
+/// `udb:admin` pass the method gate but are no governance grant.
+fn satisfies_governance_scope(held: &str, required: &[&str]) -> bool {
+    let held = held.trim();
+    required
+        .iter()
+        .copied()
+        .chain([SCOPE_AUTHZ_ADMIN])
+        .any(|declared| {
+            held.eq_ignore_ascii_case(declared) || declared.strip_prefix("udb:") == Some(held)
+        })
 }
 
 fn governance_scope_required_status(rpc: &str, required_scopes: &[&str]) -> Status {
@@ -541,7 +562,7 @@ impl AuthzServiceImpl {
         }
 
         // Standing authority: the caller must carry at least one of the required
-        // governance scopes. `authz:admin` is a superset that satisfies any gate.
+        // governance scopes. `udb:authz:admin` is a superset that satisfies any gate.
         // When a verified claim is present the gate is evaluated against the CLAIM
         // scopes (never request-supplied `actor.scopes`); the actor body scopes are
         // the in-process/test fallback only.
@@ -550,10 +571,9 @@ impl AuthzServiceImpl {
         } else {
             actor.scopes.clone()
         };
-        let has_scope = gate_scopes.iter().any(|s| {
-            let s = s.trim();
-            s == SCOPE_AUTHZ_ADMIN || required_scopes.iter().any(|req| *req == s)
-        });
+        let has_scope = gate_scopes
+            .iter()
+            .any(|scope| satisfies_governance_scope(scope, required_scopes));
         if !has_scope {
             self.audit_governance(&subject, &tenant, rpc, resource_action, false, now)
                 .await;
@@ -1144,7 +1164,7 @@ mod tests {
             &scope_required,
             "ApprovePolicyDraft",
             "governance_scope_required",
-            "ApprovePolicyDraft requires one of the authz governance scopes [\"authz:policy:approve\"] (or break-glass); a bearer token alone is insufficient",
+            "ApprovePolicyDraft requires one of the authz governance scopes [\"udb:authz:policy:approve\"] (or break-glass); a bearer token alone is insufficient",
         );
 
         let policy_denied = governance_policy_denied_status("SimulatePolicy", "deny-by-rule");
@@ -1154,6 +1174,106 @@ mod tests {
             "governance_policy_denied",
             "SimulatePolicy denied by native.authz.governance policy: deny-by-rule",
         );
+    }
+
+    #[test]
+    fn governance_scope_accepts_declared_and_older_names_only() {
+        for held in [
+            "udb:authz:policy:write",
+            " UDB:Authz:policy:write ",
+            "authz:policy:write",
+            "udb:authz:admin",
+            "authz:admin",
+        ] {
+            assert!(
+                satisfies_governance_scope(held, &[SCOPE_POLICY_WRITE]),
+                "{held}"
+            );
+        }
+        for held in [
+            "",
+            "udb:",
+            "*",
+            "udb:*",
+            "udb:admin",
+            "udb:auth:admin",
+            "udb:authz:policy:read",
+            "authz:policy:approve",
+            "udb:udb:authz:policy:write",
+            "policy:write",
+        ] {
+            assert!(
+                !satisfies_governance_scope(held, &[SCOPE_POLICY_WRITE]),
+                "{held}"
+            );
+        }
+        assert!(!satisfies_governance_scope(
+            SCOPE_POLICY_WRITE,
+            &[SCOPE_AUTHZ_ADMIN]
+        ));
+    }
+
+    /// Every governance RPC, called with exactly the scopes its proto declares
+    /// and nothing else, passes `authorize_governance`. The service has no
+    /// database, so a call past the gate ends in some other refusal.
+    #[tokio::test]
+    async fn the_declared_scope_alone_passes_every_governance_gate() {
+        use crate::proto::udb::core::authz::services::v1::authz_service_server::AuthzService;
+        use crate::runtime::service::method_security::{
+            method_security, scope_claim_context_for_test, test_claim_context,
+        };
+
+        let svc = AuthzServiceImpl::new(crate::runtime::authz::AuthzSnapshot::default());
+        let mut refused = Vec::new();
+        macro_rules! check {
+            ($($rpc:literal => $method:ident($request:ident)),+ $(,)?) => {$(
+                let path = format!("/udb.core.authz.services.v1.AuthzService/{}", $rpc);
+                let declared: Vec<&str> = method_security(&path)
+                    .expect("governance RPC is declared")
+                    .scopes
+                    .iter()
+                    .map(String::as_str)
+                    .collect();
+                assert!(!declared.is_empty(), "{path} declares no scope");
+                for (scopes, may_pass) in [(declared, true), (vec!["udb:admin"], false)] {
+                    let status = scope_claim_context_for_test(
+                        test_claim_context("operator", "tenant-a", "", &scopes, &[]),
+                        svc.$method(tonic::Request::new(authz_pb::$request {
+                            actor: Some(authz_pb::GovernanceActor::default()),
+                            ..Default::default()
+                        })),
+                    )
+                    .await
+                    .err();
+                    let denied = status.as_ref().is_some_and(|status| {
+                        status.message().contains("requires one of the authz governance scopes")
+                    });
+                    if denied == may_pass {
+                        refused.push(format!("{path} with {scopes:?}: {status:?}"));
+                    }
+                }
+            )+};
+        }
+        check! {
+            "CreatePolicyDraft" => create_policy_draft(CreatePolicyDraftRequest),
+            "UpdatePolicyDraft" => update_policy_draft(UpdatePolicyDraftRequest),
+            "DiffPolicyDraft" => diff_policy_draft(DiffPolicyDraftRequest),
+            "SubmitPolicyDraft" => submit_policy_draft(SubmitPolicyDraftRequest),
+            "ApprovePolicyDraft" => approve_policy_draft(ApprovePolicyDraftRequest),
+            "RejectPolicyDraft" => reject_policy_draft(RejectPolicyDraftRequest),
+            "ActivatePolicyVersion" => activate_policy_version(ActivatePolicyVersionRequest),
+            "RollbackPolicyVersion" => rollback_policy_version(RollbackPolicyVersionRequest),
+            "ActivateCanary" => activate_canary(ActivateCanaryRequest),
+            "PromoteCanary" => promote_canary(PromoteCanaryRequest),
+            "GetCanaryStatus" => get_canary_status(GetCanaryStatusRequest),
+            "ListPolicyVersions" => list_policy_versions(ListPolicyVersionsRequest),
+            "SimulatePolicy" => simulate_policy(SimulatePolicyRequest),
+            "ExplainPolicy" => explain_policy(ExplainPolicyRequest),
+            "InvalidatePolicyBundles" => invalidate_policy_bundles(InvalidatePolicyBundlesRequest),
+            "SeedBuiltinRoles" => seed_builtin_roles(SeedBuiltinRolesRequest),
+            "MigrateLegacyPolicies" => migrate_legacy_policies(MigrateLegacyPoliciesRequest),
+        }
+        assert!(refused.is_empty(), "{refused:#?}");
     }
 
     #[test]

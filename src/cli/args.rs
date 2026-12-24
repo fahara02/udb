@@ -101,6 +101,15 @@ pub(crate) enum Command {
         reason: String,
         dsn: Option<String>,
     },
+    /// `udb catalog diff --project <id> --catalog-id <id> [--against <id>]`: what a
+    /// stored catalog changes, read-only.
+    CatalogDiff {
+        project: String,
+        catalog_id: String,
+        against: Option<String>,
+        json: bool,
+        dsn: Option<String>,
+    },
     /// `udb catalog status --project <id>`: the project's ACTIVE catalog.
     CatalogStatus {
         project: String,
@@ -1796,6 +1805,16 @@ pub(crate) fn parse_args(args: &[String]) -> (Command, String, String, String) {
                 run: flag_value("--run").unwrap_or_default(),
                 actor: flag_value("--actor").unwrap_or_default(),
                 reason: flag_value("--reason").unwrap_or_default(),
+                dsn: flag_value("--dsn"),
+            }
+        }
+        Some("catalog") if matches!(args.get(1).map(String::as_str), Some("diff")) => {
+            offset = 2;
+            Command::CatalogDiff {
+                project: flag_value("--project").unwrap_or_default(),
+                catalog_id: flag_value("--catalog-id").unwrap_or_default(),
+                against: flag_value("--against"),
+                json: has_flag("--json"),
                 dsn: flag_value("--dsn"),
             }
         }

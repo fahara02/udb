@@ -1995,3 +1995,78 @@ fn broken_pipe_panic_messages_map_to_clean_exit() {
         "called `Option::unwrap()` on a `None` value"
     ));
 }
+
+#[test]
+fn parse_args_reads_catalog_diff() {
+    let args = [
+        "catalog",
+        "diff",
+        "--project",
+        "owned",
+        "--catalog-id",
+        "cat-2",
+        "--against",
+        "cat-1",
+        "--json",
+    ]
+    .map(str::to_string);
+    let (command, proto_root, _, _) = parse_args(&args);
+    assert!(matches!(
+        command,
+        Command::CatalogDiff { project, catalog_id, against: Some(against), json: true, dsn: None }
+            if project == "owned" && catalog_id == "cat-2" && against == "cat-1"
+    ));
+    assert!(!["cat-1", "cat-2", "--json"].contains(&proto_root.as_str()));
+    let args = ["catalog", "diff", "--project", "owned"].map(str::to_string);
+    assert!(matches!(
+        parse_args(&args).0,
+        Command::CatalogDiff {
+            against: None,
+            json: false,
+            ..
+        }
+    ));
+}
+
+#[test]
+fn catalog_diff_text_names_operations_counts_and_the_activation_answer() {
+    let diff = serde_json::json!({
+        "project": "shop",
+        "catalog": {"catalog_id": "cat-2", "version": "1.1.0", "status": "STAGED"},
+        "against": {"catalog_id": "cat-1", "version": "1.0.0", "status": "ACTIVE"},
+        "operation_counts": {
+            "total": 1, "add": 0, "drop": 1, "alter": 0, "safe_auto": 0,
+            "requires_review": 0, "blocked": 1, "data_destructive": 1
+        },
+        "operations": [{
+            "action": "drop", "kind": "DropColumn", "schema": "shop", "table": "orders",
+            "column": "status", "object_name": "", "safety": "Blocked",
+            "reason": "column left the protos", "blocked_reason": "needs allow_drop"
+        }],
+        "activation": {
+            "compatibility_level": "backward", "accepted": false, "reason": "1 op is blocked"
+        }
+    });
+    let text = render_catalog_diff(&diff);
+    for line in [
+        "cat-2 (1.1.0, STAGED) compared with cat-1 (1.0.0, ACTIVE)",
+        "  drop    DropColumn shop.orders.status [Blocked] needs allow_drop",
+        "1 operation(s): 0 add, 1 drop, 0 alter; 0 safe, 0 need review, 1 blocked, 1 can lose data",
+        "activation: refused at compatibility level 'backward': 1 op is blocked",
+    ] {
+        assert!(text.lines().any(|found| found == line), "{line}\n{text}");
+    }
+
+    let mut first = diff;
+    first["against"] = serde_json::Value::Null;
+    first["activation"]["accepted"] = true.into();
+    let text = render_catalog_diff(&first);
+    assert!(
+        text.contains("project 'shop' has no ACTIVE catalog"),
+        "{text}"
+    );
+    assert!(
+        text.ends_with("activation: accepted at compatibility level 'backward'"),
+        "{text}"
+    );
+}

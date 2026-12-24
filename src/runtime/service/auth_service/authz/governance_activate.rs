@@ -970,7 +970,7 @@ impl AuthzServiceImpl {
             .await?;
 
         self.set_canary_state(
-            &canary.canary_id,
+            &canary,
             authz_entity_pb::CanaryState::Promoted,
             "promoted fleet-wide after healthy bake",
         )
@@ -1151,7 +1151,7 @@ impl AuthzServiceImpl {
     /// an evaluator + a promote) cannot double-transition.
     pub(super) async fn set_canary_state(
         &self,
-        canary_id: &str,
+        canary: &authz_entity_pb::PolicyCanary,
         new_state: authz_entity_pb::CanaryState,
         reason: &str,
     ) -> Result<bool, Status> {
@@ -1186,14 +1186,18 @@ impl AuthzServiceImpl {
         let (affected, _) = runtime
             .native_entity_update_for_service(
                 "authz",
-                &crate::RequestContext::default(),
+                &crate::RequestContext {
+                    tenant_id: canary.tenant_id.clone(),
+                    project_id: canary.project_id.clone(),
+                    ..crate::RequestContext::default()
+                },
                 LogicalUpdate {
                     message_type: "udb.core.authz.entity.v1.PolicyCanary".to_string(),
                     filter: LogicalFilter::And(vec![
                         LogicalFilter::Comparison {
                             field: "canary_id".to_string(),
                             op: ComparisonOp::Eq,
-                            value: LogicalValue::String(canary_id.to_string()),
+                            value: LogicalValue::String(canary.canary_id.clone()),
                         },
                         LogicalFilter::Comparison {
                             field: "state".to_string(),
@@ -1261,11 +1265,7 @@ impl AuthzServiceImpl {
     ) -> Result<(), Status> {
         // Claim the transition first so a second evaluator cycle can't double-roll.
         if !self
-            .set_canary_state(
-                &canary.canary_id,
-                authz_entity_pb::CanaryState::RolledBack,
-                reason,
-            )
+            .set_canary_state(canary, authz_entity_pb::CanaryState::RolledBack, reason)
             .await?
         {
             return Ok(());
@@ -1323,11 +1323,7 @@ impl AuthzServiceImpl {
         reason: &str,
     ) -> Result<(), Status> {
         if !self
-            .set_canary_state(
-                &canary.canary_id,
-                authz_entity_pb::CanaryState::Paused,
-                reason,
-            )
+            .set_canary_state(canary, authz_entity_pb::CanaryState::Paused, reason)
             .await?
         {
             return Ok(());

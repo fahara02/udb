@@ -136,11 +136,24 @@ const COMMANDS: &[CmdHelp] = &[
         summary: "Stage the catalog built from your protos for a project, without activating it.",
         usage: "udb catalog stage --project <id> [--idempotency-key <key>] [--dsn <dsn>]",
         details: "  Adds an entity without rebuilding the broker: build the manifest from the
-  protos, stage it, check it, then `udb catalog activate`. Prints the staged
-  catalog id as JSON on stdout. Staging the same request again replays the
+  protos, stage it, check it (`udb catalog diff`), then `udb catalog activate`.
+  Prints the staged catalog id and the counts of what it changes compared with
+  the ACTIVE catalog as JSON on stdout. Staging the same request again replays the
   earlier stage instead of adding a row. Without --idempotency-key the key is
   derived from the whole request (manifest bytes, compatibility level, reason,
   actor), so a changed request is staged as new rather than refused.",
+    },
+    CmdHelp {
+        name: "catalog diff",
+        group: "Core",
+        summary: "Show what a staged catalog changes and whether it can be activated.",
+        usage: "udb catalog diff --project <id> --catalog-id <id> [--against <id>] [--json] [--dsn <dsn>]",
+        details: "  Compares the stored catalog with the project's ACTIVE one, or with --against,
+  and prints each operation (add, drop or alter; schema.table and column; safety
+  class) and the counts. Also says whether `udb catalog activate` would accept it
+  now, at its stored compatibility level, and why not; that answer is always about
+  the ACTIVE catalog, also with --against. Reads only: no table, catalog or
+  migration changes. Exits 0 when the comparison was made, 1 when it could not be.",
     },
     CmdHelp {
         name: "catalog activate",

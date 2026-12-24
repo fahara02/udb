@@ -1612,3 +1612,181 @@ async fn live_postgres_authz_records_stay_in_the_callers_tenant() {
 
     cleanup_native_auth_db(&pool).await;
 }
+
+/// A caller that holds only the scope an RPC declares can take a draft through
+/// the whole review, each person with their own scope. The older names without
+/// `udb:` keep working, and a scope opens no step it was not declared for.
+#[tokio::test]
+#[ignore = "requires live Postgres; run with UDB_LIVE_AUTH_TESTS=1 cargo test --lib live_postgres_declared_scopes_are_enough_for_policy_governance -- --ignored --nocapture"]
+async fn live_postgres_declared_scopes_are_enough_for_policy_governance() {
+    use crate::runtime::service::method_security::{
+        scope_claim_context_for_test, test_claim_context,
+    };
+    let _guard = live_auth_db_lock().lock().await;
+    let pool = live_pg_pool().await;
+    migrate_native_auth_db(&pool).await;
+    let authz = authz_service(pool.clone()).await;
+    let suffix = Uuid::new_v4().simple().to_string();
+
+    let caller =
+        |subject: &str, scope: &str| test_claim_context(subject, "acme", "billing", &[scope], &[]);
+    let actor = |subject: &str| {
+        Some(authz_pb::GovernanceActor {
+            subject: subject.to_string(),
+            ..Default::default()
+        })
+    };
+
+    let document = authz_pb::PolicyDocument {
+        role_bindings: vec![authz_pb::RoleBinding {
+            subject: "user:reader-1".to_string(),
+            role: "reader".to_string(),
+            tenant: "acme".to_string(),
+            project: "billing".to_string(),
+            ..Default::default()
+        }],
+        ..Default::default()
+    };
+
+    for (prefix, round) in [("udb:", "declared"), ("", "older")] {
+        let write = format!("{prefix}authz:policy:write");
+        let read = format!("{prefix}authz:policy:read");
+        let approve = format!("{prefix}authz:policy:approve");
+        let admin = format!("{prefix}authz:admin");
+
+        let draft_id = scope_claim_context_for_test(
+            caller("author-1", &write),
+            authz.create_policy_draft(Request::new(authz_pb::CreatePolicyDraftRequest {
+                actor: actor("author-1"),
+                tenant_id: "acme".to_string(),
+                project_id: "billing".to_string(),
+                policy_set_name: format!("scopes-{round}-{suffix}"),
+                title: "Scope check".to_string(),
+                document: Some(document.clone()),
+                ..Default::default()
+            })),
+        )
+        .await
+        .unwrap_or_else(|err| panic!("{round}: the write scope creates a draft: {err}"))
+        .into_inner()
+        .draft
+        .expect("draft")
+        .draft_id;
+        // A signed-in caller's edit is stored whole, role bindings included.
+        let stored = scope_claim_context_for_test(
+            caller("author-1", &write),
+            authz.update_policy_draft(Request::new(authz_pb::UpdatePolicyDraftRequest {
+                actor: actor("author-1"),
+                draft_id: draft_id.clone(),
+                title: "Scope check, edited".to_string(),
+                document: Some(document.clone()),
+                ..Default::default()
+            })),
+        )
+        .await
+        .unwrap_or_else(|err| panic!("{round}: the write scope edits a draft: {err}"))
+        .into_inner()
+        .draft
+        .expect("edited draft");
+        assert!(
+            stored.proposed_tuples_json.contains("user:reader-1"),
+            "{round}: {}",
+            stored.proposed_tuples_json
+        );
+        scope_claim_context_for_test(
+            caller("reader-1", &read),
+            authz.diff_policy_draft(Request::new(authz_pb::DiffPolicyDraftRequest {
+                actor: actor("reader-1"),
+                draft_id: draft_id.clone(),
+                ..Default::default()
+            })),
+        )
+        .await
+        .unwrap_or_else(|err| panic!("{round}: the read scope reads a draft: {err}"));
+        scope_claim_context_for_test(
+            caller("author-1", &write),
+            authz.submit_policy_draft(Request::new(authz_pb::SubmitPolicyDraftRequest {
+                actor: actor("author-1"),
+                draft_id: draft_id.clone(),
+                ..Default::default()
+            })),
+        )
+        .await
+        .unwrap_or_else(|err| panic!("{round}: the write scope submits a draft: {err}"));
+
+        let decide = |scope: &str| {
+            scope_claim_context_for_test(
+                caller("reviewer-1", scope),
+                authz.approve_policy_draft(Request::new(authz_pb::ApprovePolicyDraftRequest {
+                    actor: actor("reviewer-1"),
+                    draft_id: draft_id.clone(),
+                    reason: "looks right".to_string(),
+                    ..Default::default()
+                })),
+            )
+        };
+        for scope in [write.as_str(), read.as_str(), "udb:admin"] {
+            let refused = decide(scope).await.expect_err("not an approval scope");
+            assert_eq!(
+                refused.code(),
+                tonic::Code::PermissionDenied,
+                "{round}: {scope}"
+            );
+        }
+        let version_id = decide(&approve)
+            .await
+            .unwrap_or_else(|err| panic!("{round}: the approve scope approves: {err}"))
+            .into_inner()
+            .version
+            .expect("approved version")
+            .policy_version_id;
+
+        let start_canary = |scope: &str| {
+            scope_claim_context_for_test(
+                caller("admin-1", scope),
+                authz.activate_canary(Request::new(authz_pb::ActivateCanaryRequest {
+                    actor: actor("admin-1"),
+                    policy_version_id: version_id.clone(),
+                    scope_kind: authz_entity_pb::CanaryScopeKind::Tenant as i32,
+                    scope_values: vec!["acme".to_string()],
+                    success_window_secs: 1,
+                    metric_threshold: 0.1,
+                    min_samples: 1,
+                    ..Default::default()
+                })),
+            )
+        };
+        let refused = start_canary(&approve)
+            .await
+            .expect_err("the approve scope activates nothing");
+        assert_eq!(refused.code(), tonic::Code::PermissionDenied, "{round}");
+        let canary_id = start_canary(&admin)
+            .await
+            .unwrap_or_else(|err| panic!("{round}: the admin scope activates: {err}"))
+            .into_inner()
+            .canary
+            .expect("canary")
+            .canary_id;
+        tokio::time::sleep(std::time::Duration::from_millis(2100)).await;
+        let promoted = scope_claim_context_for_test(
+            caller("admin-1", &admin),
+            authz.promote_canary(Request::new(authz_pb::PromoteCanaryRequest {
+                actor: actor("admin-1"),
+                canary_id,
+                ..Default::default()
+            })),
+        )
+        .await
+        .unwrap_or_else(|err| panic!("{round}: the admin scope promotes: {err}"))
+        .into_inner()
+        .canary
+        .expect("promoted canary");
+        assert_eq!(
+            promoted.state,
+            authz_entity_pb::CanaryState::Promoted as i32,
+            "{round}"
+        );
+    }
+
+    cleanup_native_auth_db(&pool).await;
+}

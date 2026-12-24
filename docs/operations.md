@@ -638,6 +638,29 @@ topic policy or failing to load a complete replacement generation makes CDC
 unavailable. Do not "recover" a missing/pruned cursor by starting at epoch: ask
 the caller to choose an explicit retained position or a new subscription.
 
+### Outbox vacuuming
+
+Delivery deletes each outbox row, and tracked Kafka delivery updates it on the
+way, so `udb_system.outbox_events` produces dead rows as fast as events. On
+PostgreSQL the broker sets `autovacuum_vacuum_scale_factor = 0.01` on this table
+at startup (the server default is `0.2`), so autovacuum starts at about 1% dead
+rows also while a backlog makes the table large. This rewrites nothing.
+
+A value you set yourself wins: when the table already has
+`autovacuum_vacuum_scale_factor` or `autovacuum_vacuum_threshold`, or the
+server-wide scale factor is `0.01` or lower, the broker changes nothing. To go
+back to the server default, set that value explicitly (a `RESET` is filled in
+again at the next start):
+
+```sql
+ALTER TABLE udb_system.outbox_events SET (autovacuum_vacuum_scale_factor = 0.2);
+```
+
+Updates per delivered event, before the delete: none with
+`UDB_CDC_JOURNAL_ONLY=true` or in the default at-least-once mode; two
+(`publishing`, `published`) in the `state_machine` and `kafka_transactional`
+modes, which need them to recover an interrupted publish.
+
 ### Journal retention
 
 The CDC journal (`udb_system.udb_cdc_event_journal`) keeps every published
@@ -1076,11 +1099,28 @@ and enum columns, and `CHECK` changes. It refuses triggers, materialized views,
 partitioning, generated, identity and serial columns, collations, and a new value on an
 enum type. Use a startup migration for those.
 
+To see what a staged catalog changes before you activate it, run
+`udb catalog diff --project <id> --catalog-id <id>`. It compares the stored catalog with
+the ACTIVE one (or with `--against <id>`) and lists each operation: add, drop or alter,
+the table and column, and its safety class. It then says whether `udb catalog activate`
+would accept the catalog now, and why not. `--json` prints the same as JSON. The command
+only reads; it exits 0 when it could compare, whatever the answer is. `udb catalog stage`
+prints the same counts as `operation_counts`.
+
+The source path of each entity is stored relative to the proto root, so it does not matter
+whether the root is given as `proto`, `./proto` or `/srv/app/proto`. Catalogs stored by an
+earlier release may still have the root in the path. They stay valid, and the path is never an
+operation in a diff.
+
 To go back to a catalog that was ACTIVE before, run
 `udb catalog rollback --project <id> --catalog-id <id> --reason <text>`, or call
 `RollbackCatalog` with a new `idempotency_key`. `udb catalog activate` takes only a staged
 catalog. A rollback changes which catalog the brokers serve; it does not undo table
-changes. Check the result with `udb catalog status --project <id>`.
+changes. A later catalog that only added tables or columns can be left. A rollback past an
+incompatible change, such as a new column type, is refused. Keep the newer protos mounted on
+the broker after a rollback: at startup it compares the mounted protos with the last
+migration, and refuses to start when they lack a table that migration created. Check the result
+with `udb catalog status --project <id>`.
 
 `udb up --project PROJECT --tenant TENANT` drives this whole sequence. When the
 ACTIVE catalog differs from the protos it runs `status` and `plan` (with an

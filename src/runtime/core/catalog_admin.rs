@@ -395,6 +395,92 @@ fn non_auto_changes(
         .collect()
 }
 
+/// True when two manifests differ at most in where their protos were read from.
+/// Catalogs stored by earlier releases recorded the path with the proto root in
+/// it, and their integrity digest covers that path.
+fn same_catalog_apart_from_source_paths(a: &CatalogManifest, b: &CatalogManifest) -> bool {
+    let without_paths = |manifest: &CatalogManifest| {
+        let mut manifest = manifest.clone();
+        for table in &mut manifest.tables {
+            table.source_file.clear();
+        }
+        manifest
+    };
+    without_paths(a) == without_paths(b)
+}
+
+/// Whether an operation adds, drops or alters something (`warning` for a
+/// migration hint, `error` for a catalog that does not validate).
+fn change_action(kind: &crate::migration::diff::ChangeKind) -> &'static str {
+    use crate::migration::diff::ChangeKind;
+    match kind {
+        ChangeKind::HintWarning => "warning",
+        ChangeKind::ValidationError => "error",
+        // These change a column that stays.
+        ChangeKind::DropDefault | ChangeKind::DropNotNull => "alter",
+        other => {
+            let name = format!("{other:?}");
+            if name.starts_with("Add") || name.starts_with("Create") {
+                "add"
+            } else if name.starts_with("Drop") {
+                "drop"
+            } else {
+                "alter"
+            }
+        }
+    }
+}
+
+/// The operation counts `udb catalog diff` and `udb catalog stage` print. Hint
+/// warnings are counted apart: they change nothing.
+fn catalog_operation_counts(
+    changes: &[crate::migration::diff::ChangeOperation],
+) -> serde_json::Value {
+    use crate::migration::diff::{ChangeKind, ChangeSafety};
+    let operations: Vec<_> = changes
+        .iter()
+        .filter(|change| change.kind != ChangeKind::HintWarning)
+        .collect();
+    let action = |wanted: &str| {
+        operations
+            .iter()
+            .filter(|change| change_action(&change.kind) == wanted)
+            .count()
+    };
+    let safety = |wanted: ChangeSafety| {
+        operations
+            .iter()
+            .filter(|change| change.safety == wanted)
+            .count()
+    };
+    serde_json::json!({
+        "total": operations.len(),
+        "add": action("add"),
+        "drop": action("drop"),
+        "alter": action("alter"),
+        "safe_auto": safety(ChangeSafety::SafeAuto),
+        "requires_review": safety(ChangeSafety::RequiresReview),
+        "blocked": safety(ChangeSafety::Blocked),
+        "data_destructive": operations.iter().filter(|change| change.data_destructive).count(),
+        "hint_warnings": changes.len() - operations.len(),
+    })
+}
+
+fn catalog_operation_json(change: &crate::migration::diff::ChangeOperation) -> serde_json::Value {
+    serde_json::json!({
+        "action": change_action(&change.kind),
+        "kind": format!("{:?}", change.kind),
+        "schema": change.schema,
+        "table": change.table,
+        "column": change.column,
+        "object_name": change.object_name,
+        "safety": format!("{:?}", change.safety),
+        "data_destructive": change.data_destructive,
+        "reason": change.reason,
+        "blocked_reason": change.blocked_reason,
+    })
+}
+
 fn change_identity(change: &crate::migration::diff::ChangeOperation) -> String {
     format!(
         "{:?} {}.{}{}{}",
@@ -638,7 +724,10 @@ pub(super) fn catalog_compatibility_evidence(
         None => true,
         Some(from_manifest) => match level {
             "none" => true,
-            "exact" => from_integrity == to_integrity,
+            "exact" => {
+                from_integrity == to_integrity
+                    || same_catalog_apart_from_source_paths(from_manifest, to_manifest)
+            }
             "backward" => {
                 if let Some(live) = live_manifest {
                     adopted = adopted_native_changes(operation, from_manifest, to_manifest, live)?
@@ -717,6 +806,57 @@ pub(super) fn catalog_compatibility_evidence(
         to_integrity.as_bytes(),
         adopted_set.as_bytes(),
     ]))
+}
+
+/// Whether the project can return from the ACTIVE catalog to one that was ACTIVE
+/// before. A rollback runs no DDL, so the tables stay as the ACTIVE catalog
+/// left them. What matters is that the ACTIVE catalog kept everything the
+/// earlier one serves: the step from the earlier catalog to the ACTIVE one must
+/// be backward compatible, the check its activation passed. Judged the other
+/// way round, every added table would read as a drop. The other direction is
+/// accepted too, so an operator can leave a catalog that was activated with
+/// tables missing by mistake.
+#[allow(clippy::too_many_arguments)]
+fn require_rollback_compatible(
+    operation: &'static str,
+    level: &str,
+    active_version: &str,
+    active_integrity: &str,
+    active_manifest: Option<&CatalogManifest>,
+    target_version: &str,
+    target_integrity: &str,
+    target_manifest: &CatalogManifest,
+    live_manifest: Option<&CatalogManifest>,
+) -> Result<(), tonic::Status> {
+    if level == "backward"
+        && let Some(active) = active_manifest
+        && catalog_compatibility_evidence(
+            operation,
+            level,
+            target_version,
+            target_integrity,
+            Some(target_manifest),
+            active_version,
+            active_integrity,
+            active,
+            None,
+        )
+        .is_ok()
+    {
+        return Ok(());
+    }
+    catalog_compatibility_evidence(
+        operation,
+        level,
+        active_version,
+        active_integrity,
+        active_manifest,
+        target_version,
+        target_integrity,
+        target_manifest,
+        live_manifest,
+    )
+    .map(|_| ())
 }
 
 fn migration_approval_token_required_status() -> tonic::Status {
@@ -821,6 +961,16 @@ pub(super) fn validate_approval_token_for_plan(approval_token: &str) -> Result<(
         ));
     }
     Ok(())
+}
+
+fn parse_catalog_id(field: &'static str, catalog_id: &str) -> Result<Uuid, tonic::Status> {
+    catalog_id.trim().parse().map_err(|_| {
+        catalog_admin_invalid_field(
+            field,
+            "must be a catalog UUID",
+            format!("{field} must be a catalog UUID"),
+        )
+    })
 }
 
 pub(super) fn parse_migration_run_id(run_id: &str) -> Result<Uuid, tonic::Status> {
@@ -2281,6 +2431,208 @@ impl DataBrokerRuntime {
         Ok(())
     }
 
+    /// `udb catalog diff`: what catalog `catalog_id` changes compared with the
+    /// project's ACTIVE catalog, or with `against`, and whether activating it now
+    /// would be accepted. Reads stored catalogs only, in one read-only transaction.
+    pub async fn diff_project_catalog(
+        &self,
+        project_id: &str,
+        catalog_id: &str,
+        against: Option<&str>,
+    ) -> Result<serde_json::Value, tonic::Status> {
+        let project_id = canonical_catalog_project_id(project_id)?;
+        let id = parse_catalog_id("catalog_id", catalog_id)?;
+        let against_id = against
+            .map(|value| parse_catalog_id("against", value))
+            .transpose()?;
+        let mut tx = self.pg_pool()?.begin().await.map_err(|err| {
+            catalog_admin_internal_status(
+                "diff_catalog_begin",
+                format!("diff_catalog begin failed: {err}"),
+            )
+        })?;
+        sqlx::query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
+            .execute(&mut *tx)
+            .await
+            .map_err(|err| {
+                catalog_admin_internal_status(
+                    "diff_catalog_read_only",
+                    format!("diff_catalog could not start a read-only transaction: {err}"),
+                )
+            })?;
+        let target = self
+            .load_catalog_record_for_project_on_connection(&project_id, id, &mut *tx)
+            .await?;
+        let active = self
+            .load_active_catalog_for_project_on_connection(&project_id, &mut *tx)
+            .await?;
+        let other = match against_id {
+            Some(against_id) => Some(
+                self.load_catalog_record_for_project_on_connection(
+                    &project_id,
+                    against_id,
+                    &mut *tx,
+                )
+                .await?,
+            ),
+            None => None,
+        };
+        let refusal = match self
+            .check_catalog_activation(&mut tx, &project_id, id, &target, active.as_ref())
+            .await
+        {
+            Ok(()) => None,
+            Err(status) if status.code() == tonic::Code::FailedPrecondition => {
+                Some(status.message().replace("<project>", &project_id))
+            }
+            Err(status) => return Err(status),
+        };
+        tx.rollback().await.map_err(|err| {
+            catalog_admin_internal_status(
+                "diff_catalog_end",
+                format!("diff_catalog read-only transaction did not close: {err}"),
+            )
+        })?;
+
+        let base = other.as_ref().or(active.as_ref());
+        let changes = crate::migration::diff::diff_manifests(
+            base.map(|record| &record.manifest),
+            &target.manifest,
+        );
+        let describe = |record: &ProjectCatalogRecord| {
+            serde_json::json!({
+                "catalog_id": record.catalog_id,
+                "version": record.version,
+                "status": record.status,
+                "schema_checksum_sha256": record.manifest.checksum_sha256,
+            })
+        };
+        Ok(serde_json::json!({
+            "project": project_id,
+            "catalog": describe(&target),
+            "against": base.map(describe),
+            "operation_counts": catalog_operation_counts(&changes),
+            "operations": changes.iter().map(catalog_operation_json).collect::<Vec<_>>(),
+            "activation": {
+                "against_catalog_id": active.as_ref().map(|record| record.catalog_id.as_str()),
+                "compatibility_level": target.compatibility_level,
+                "accepted": refusal.is_none(),
+                "reason": refusal.unwrap_or_default(),
+            },
+        }))
+    }
+
+    /// The checks `ActivateCatalog` runs on `target`, in its order, without
+    /// changing anything. A refusal is the `FAILED_PRECONDITION` it would answer.
+    async fn check_catalog_activation(
+        &self,
+        tx: &mut sqlx::Transaction<'_, sqlx::Postgres>,
+        project_id: &str,
+        id: Uuid,
+        target: &ProjectCatalogRecord,
+        active: Option<&ProjectCatalogRecord>,
+    ) -> Result<(), tonic::Status> {
+        const OPERATION: &str = "diff_catalog";
+        if target.status == "ACTIVE" {
+            return Ok(());
+        }
+        if target.status != "STAGED" {
+            return Err(catalog_admin_schema_status(
+                OPERATION,
+                "catalog_transition_state_invalid",
+                format!(
+                    "catalog {id} is {} and activation takes only a STAGED catalog{}",
+                    target.status,
+                    if target.status == "ROLLED_BACK" {
+                        "; to return to an earlier catalog use `udb catalog rollback`"
+                    } else {
+                        ""
+                    }
+                ),
+            ));
+        }
+        self.refuse_cross_project_relation_claims(
+            &mut **tx,
+            OPERATION,
+            project_id,
+            &target.manifest,
+        )
+        .await?;
+        self.require_ordinary_catalog_transition(tx, id).await?;
+        let cat_rel =
+            crate::runtime::system::SystemCatalogConfig::default().catalog_versions_relation();
+        let (validated_against, validated_checksum, stored_evidence, active_rows): (
+            Option<Uuid>,
+            String,
+            String,
+            i64,
+        ) = sqlx::query_as(&format!(
+            "SELECT validated_against_catalog_id, validated_against_checksum_sha256,
+                    compatibility_evidence_sha256,
+                    (SELECT COUNT(*)::BIGINT FROM {cat_rel}
+                      WHERE project_id = $2 AND status = 'ACTIVE')
+             FROM {cat_rel} WHERE catalog_id = $1 AND project_id = $2"
+        ))
+        .bind(id)
+        .bind(project_id)
+        .fetch_one(&mut **tx)
+        .await
+        .map_err(|err| {
+            catalog_admin_internal_status(
+                "diff_catalog_validation_lookup",
+                format!("catalog validation provenance lookup failed: {err}"),
+            )
+        })?;
+        if active_rows != i64::from(active.is_some()) {
+            return Err(catalog_admin_schema_status(
+                OPERATION,
+                "catalog_active_binding_mismatch",
+                "the project ACTIVE catalog lacks one exact binding and transition-evidence authority",
+            ));
+        }
+        if active.map(|record| record.catalog_id.clone())
+            != validated_against.map(|base| base.to_string())
+            || active
+                .map(|record| record.checksum_sha256.as_str())
+                .unwrap_or_default()
+                != validated_checksum
+        {
+            return Err(catalog_admin_schema_status(
+                OPERATION,
+                "catalog_validation_base_changed",
+                "the project ACTIVE catalog changed after this staged catalog was validated; re-stage against the current catalog",
+            ));
+        }
+        let live = if active.is_some() {
+            self.load_last_manifest().await.ok().flatten()
+        } else {
+            None
+        };
+        let evidence = catalog_compatibility_evidence(
+            OPERATION,
+            &target.compatibility_level,
+            active
+                .map(|record| record.version.as_str())
+                .unwrap_or_default(),
+            active
+                .map(|record| record.manifest_integrity_sha256.as_str())
+                .unwrap_or_default(),
+            active.map(|record| &record.manifest),
+            &target.version,
+            &target.manifest_integrity_sha256,
+            &target.manifest,
+            live.as_ref(),
+        )?;
+        if evidence != stored_evidence {
+            return Err(catalog_admin_schema_status(
+                OPERATION,
+                "catalog_compatibility_evidence_mismatch",
+                "staged compatibility evidence does not match the exact current ACTIVE catalog; re-stage it",
+            ));
+        }
+        Ok(())
+    }
+
     /// `udb catalog status`: the project's ACTIVE catalog as
     /// `(catalog_id, version, checksum_sha256, entity_count)`, if any.
     pub async fn active_project_catalog_summary(
@@ -2781,23 +3133,47 @@ impl DataBrokerRuntime {
             } else {
                 None
             };
-            catalog_compatibility_evidence(
-                operation,
-                &target_provenance.2,
-                current_active
-                    .as_ref()
-                    .map(|row| row.1.as_str())
-                    .unwrap_or_default(),
-                current_active
-                    .as_ref()
-                    .map(|row| row.4.as_str())
-                    .unwrap_or_default(),
-                current_active_manifest.as_ref(),
-                &target_provenance.5,
-                &target_provenance.1,
-                &target_manifest,
-                live.as_ref(),
-            )?
+            if reload_action == "ROLLBACK" {
+                require_rollback_compatible(
+                    operation,
+                    &target_provenance.2,
+                    current_active
+                        .as_ref()
+                        .map(|row| row.1.as_str())
+                        .unwrap_or_default(),
+                    current_active
+                        .as_ref()
+                        .map(|row| row.4.as_str())
+                        .unwrap_or_default(),
+                    current_active_manifest.as_ref(),
+                    &target_provenance.5,
+                    &target_provenance.1,
+                    &target_manifest,
+                    live.as_ref(),
+                )?;
+                // The catalog keeps the evidence and baseline it was activated
+                // with. Every broker start proves each stored catalog against
+                // its baseline, and the later catalog is not one it was built on.
+                target_provenance.6.clone()
+            } else {
+                catalog_compatibility_evidence(
+                    operation,
+                    &target_provenance.2,
+                    current_active
+                        .as_ref()
+                        .map(|row| row.1.as_str())
+                        .unwrap_or_default(),
+                    current_active
+                        .as_ref()
+                        .map(|row| row.4.as_str())
+                        .unwrap_or_default(),
+                    current_active_manifest.as_ref(),
+                    &target_provenance.5,
+                    &target_provenance.1,
+                    &target_manifest,
+                    live.as_ref(),
+                )?
+            }
         };
         if !target_already_active
             && reload_action == "ACTIVATE"
@@ -2838,13 +3214,19 @@ impl DataBrokerRuntime {
             .bind(&project_id)
             .bind(required_status)
             .bind(&transition_compatibility_evidence)
-            .bind(current_active.as_ref().map(|row| row.0))
-            .bind(
+            .bind(if reload_action == "ROLLBACK" {
+                target_provenance.3
+            } else {
+                current_active.as_ref().map(|row| row.0)
+            })
+            .bind(if reload_action == "ROLLBACK" {
+                target_provenance.4.as_str()
+            } else {
                 current_active
                     .as_ref()
                     .map(|row| row.2.as_str())
-                    .unwrap_or_default(),
-            )
+                    .unwrap_or_default()
+            })
             .execute(&mut *tx)
             .await
             .map_err(|err| {
@@ -6379,6 +6761,100 @@ mod catalog_incompatibility_message_tests {
             candidate,
             live,
         )
+    }
+
+    /// Catalogs stored by earlier releases carry the proto root in their source
+    /// paths: no operation, and still the same catalog at `exact`.
+    #[test]
+    fn a_source_path_alone_is_neither_a_change_nor_an_exact_mismatch() {
+        let mut stored = crate::runtime::native_catalog::native_manifest().clone();
+        for table in &mut stored.tables {
+            table.source_file = format!("proto/{}", table.source_file);
+        }
+        let fresh = crate::runtime::native_catalog::native_manifest();
+        assert_eq!(
+            crate::generation::manifest::catalog_checksum_sha256(&stored).expect("checksum"),
+            fresh.checksum_sha256
+        );
+        assert!(crate::migration::diff::diff_manifests(Some(&stored), fresh).is_empty());
+        let exact = |to: &CatalogManifest| {
+            catalog_compatibility_evidence(
+                "stage_catalog",
+                "exact",
+                "1.0.0",
+                "stored-integrity",
+                Some(&stored),
+                "1.0.0",
+                "fresh-integrity",
+                to,
+                None,
+            )
+        };
+        exact(fresh).expect("only the source paths differ");
+        let mut changed = fresh.clone();
+        changed.tables[0].comment.push_str(" changed");
+        exact(&changed).expect_err("a real difference is not exact");
+    }
+
+    #[test]
+    fn operation_counts_and_actions_describe_the_diff() {
+        let changes = crate::migration::diff::diff_manifests(
+            Some(&manifest(&["idx_a"])),
+            &manifest(&["idx_b"]),
+        );
+        let actions: Vec<_> = changes
+            .iter()
+            .map(|change| change_action(&change.kind))
+            .collect();
+        assert!(actions.contains(&"add"), "{changes:?}");
+        assert!(actions.contains(&"drop"), "{changes:?}");
+        let counts = catalog_operation_counts(&changes);
+        let count = |key: &str| counts[key].as_u64().expect("a count") as usize;
+        assert_eq!(count("total") + count("hint_warnings"), changes.len());
+        assert_eq!(
+            count("add") + count("drop") + count("alter"),
+            count("total")
+        );
+        assert_eq!(
+            count("safe_auto") + count("requires_review") + count("blocked"),
+            count("total")
+        );
+        use crate::migration::diff::ChangeKind;
+        assert_eq!(change_action(&ChangeKind::DropNotNull), "alter");
+        assert_eq!(change_action(&ChangeKind::ChangeColumnType), "alter");
+        assert_eq!(change_action(&ChangeKind::HintWarning), "warning");
+        let line = catalog_operation_json(&changes[0]);
+        assert_eq!(line["schema"], "edu");
+        assert_eq!(line["table"], "lessons");
+    }
+
+    #[test]
+    fn a_rollback_is_allowed_when_the_active_catalog_only_added_to_the_target() {
+        let (_, earlier) = native_pair();
+        let mut added = earlier.tables[0].clone();
+        added.table = "added_later".to_string();
+        added.message_name = "AddedLater".to_string();
+        let mut later = earlier.clone();
+        later.checksum_sha256 = "later".to_string();
+        later.tables.push(added);
+        let rollback = |level: &str, active: &CatalogManifest, target: &CatalogManifest| {
+            require_rollback_compatible(
+                "rollback_catalog",
+                level,
+                "1.3.0",
+                "active-integrity",
+                Some(active),
+                "1.2.0",
+                "target-integrity",
+                target,
+                None,
+            )
+        };
+        rollback("backward", &later, &earlier).expect("only a table was added since");
+        // `exact` still means the same catalog.
+        rollback("exact", &later, &earlier).expect_err("not the same catalog");
+        // Activation is judged as before: leaving the table out is refused.
+        evidence(&later, &earlier, None).expect_err("an activation may not drop it");
     }
 
     #[test]

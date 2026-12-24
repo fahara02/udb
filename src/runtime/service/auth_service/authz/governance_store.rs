@@ -18,71 +18,26 @@ fn governance_store_internal_status(
     crate::runtime::executor_utils::internal_status("authz", operation, message)
 }
 
-impl AuthzServiceImpl {
-    /// Persist the full candidate document onto a draft row: policies go in
-    /// `proposed_policies_json`, tuples + role bindings in `proposed_tuples_json`.
-    pub(super) async fn persist_draft_document(
-        &self,
-        draft_id: &str,
-        document: &PolicyDocument,
-    ) -> Result<(), Status> {
-        let runtime = self.runtime.as_ref().ok_or_else(|| {
-            authz_capability_status(
-                "draft_persistence",
-                "runtime_native_entity_dispatch",
-                "native authz requires runtime-backed draft persistence",
-            )
-        })?;
-        // P6.10 Wave 4: typed UPDATE of the two JSONB document columns (was raw
-        // UPDATE). Values are built as JSON directly and bound as JSONB.
-        let policies_value = serde_json::Value::Array(
-            document
-                .policies
-                .iter()
-                .map(glogic::policy_to_json)
-                .collect::<Vec<_>>(),
-        );
-        let full = document.to_json();
-        let tuples_value = serde_json::json!({
-            "relationship_tuples": full["relationship_tuples"],
-            "role_bindings": full["role_bindings"],
-        });
-        let mut assignments = std::collections::BTreeMap::new();
-        assignments.insert(
-            "proposed_policies_json".to_string(),
-            LogicalAssignment::Set {
-                value: LogicalValue::Json(policies_value),
-            },
-        );
-        assignments.insert(
-            "proposed_tuples_json".to_string(),
-            LogicalAssignment::Set {
-                value: LogicalValue::Json(tuples_value),
-            },
-        );
-        runtime
-            .native_entity_update_for_service(
-                "authz",
-                &crate::RequestContext::default(),
-                LogicalUpdate {
-                    message_type: "udb.core.authz.entity.v1.PolicyDraft".to_string(),
-                    filter: LogicalFilter::Comparison {
-                        field: "draft_id".to_string(),
-                        op: ComparisonOp::Eq,
-                        value: LogicalValue::String(draft_id.to_string()),
-                    },
-                    assignments,
-                    return_fields: Vec::new(),
-                    require_affected: false,
-                },
-            )
-            .await
-            .map_err(|err| {
-                crate::runtime::executor_utils::prefix_status("persist draft document failed", err)
-            })?;
-        Ok(())
-    }
+/// The two JSON columns that hold a draft's document: the policies, and the
+/// relationship tuples with the role bindings. A draft row is written with both
+/// in one statement, so it can always be read back.
+pub(super) fn draft_document_columns(document: &PolicyDocument) -> (String, String) {
+    let policies = serde_json::Value::Array(
+        document
+            .policies
+            .iter()
+            .map(glogic::policy_to_json)
+            .collect(),
+    );
+    let full = document.to_json();
+    let tuples = serde_json::json!({
+        "relationship_tuples": full["relationship_tuples"],
+        "role_bindings": full["role_bindings"],
+    });
+    (policies.to_string(), tuples.to_string())
+}
 
+impl AuthzServiceImpl {
     /// Load a `PolicyDraft` row as the proto entity.
     pub(super) async fn load_draft(
         &self,

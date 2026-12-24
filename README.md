@@ -314,7 +314,7 @@ All public commands use the short binary name `udb`.
 | `udb verify --live` | Compare protos against a LIVE database, read-only, before applying anything; also checks delivery health and exits 1 on a finding or an undelivered outbox |
 | `udb up` | Take a project from its protos to a served catalog (bootstrap, or the reviewed transition when the ACTIVE catalog differs), then apply its declared policies, identities and seed data; safe to re-run |
 | `udb catalog bootstrap` | Give a project its first ACTIVE catalog; exits 3 when an ACTIVE catalog already differs from the protos |
-| `udb catalog stage`, `udb catalog activate`, `udb catalog status` | Stage a catalog built from the protos, make it ACTIVE (running brokers reload it), show the ACTIVE one |
+| `udb catalog stage`, `udb catalog diff`, `udb catalog activate`, `udb catalog status` | Stage a catalog built from the protos, show what it changes, make it ACTIVE (running brokers reload it), show the ACTIVE one |
 | `udb catalog transition plan\|approve\|apply\|stage\|activate\|status` | Review and apply a catalog change that needs review, through authorized broker RPCs |
 | `udb catalog restore-receipts --run <id>` | Rebuild a reviewed transition's cleared receipts so the broker starts again |
 | `udb catalog rebind-target --run <id> --actor <who> --reason <why>` | Move a reviewed transition to a restored or relocated database |

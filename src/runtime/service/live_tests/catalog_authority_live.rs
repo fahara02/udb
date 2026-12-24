@@ -635,3 +635,254 @@ async fn live_postgres_catalog_authority_end_to_end() {
     cleanup_catalog_project(&pool, &project_id).await;
     cleanup_catalog_project(&pool, &denied_project_id).await;
 }
+
+/// `udb catalog diff` on stored catalogs: it names each operation, answers what
+/// activation would answer, changes nothing, and stays inside its project. A
+/// catalog stored with another proto-root spelling is the same catalog.
+#[tokio::test]
+#[ignore = "requires live Postgres; covered by CI Native service live tests"]
+async fn live_postgres_catalog_diff_reports_changes_without_making_them() {
+    let Some(dsn) = catalog_live_dsn() else {
+        eprintln!("catalog diff live test skipped: no live Postgres DSN");
+        return;
+    };
+    let _guard = super::support::live_native_service_db_lock().lock().await;
+    let pool = super::support::live_pg_pool().await;
+    super::support::migrate_native_service_db(&pool).await;
+    let runtime = DataBrokerRuntime::from_config(catalog_live_config(&dsn)).await;
+    let project = format!("catalog-diff-{}", Uuid::new_v4());
+    let schema = format!("udb_diff_{}", Uuid::new_v4().simple());
+
+    let catalog = |path: &str, columns: &str| {
+        let source = format!(
+            r#"syntax = "proto3";
+package acme.diff.v1;
+message Order {{
+  option (udb.core.common.v1.pg_table) = {{
+    table_name: "orders" schema_name: "{schema}" is_table: true audit_fields: false
+  }};
+  option (udb.core.common.v1.db_table_security) = {{
+    tenant_isolation_mode: "row" tenant_column: "tenant_id"
+    soft_delete_mode: "none" audit_mode: AUDIT_MODE_NONE
+    encryption_profile: "none" pii_profile: "none" export_eligible: false
+  }};
+  string id = 1 [(udb.core.common.v1.pg_column) = {{sql_type:"TEXT" primary_key:true not_null:true}}];
+  string tenant_id = 2 [(udb.core.common.v1.pg_column) = {{sql_type:"TEXT" tenant_column:true not_null:true}}];
+  {columns}
+}}
+"#
+        );
+        let report = crate::parser::parse_proto_source(
+            source.as_bytes(),
+            path,
+            &crate::parser::ParserConfig::default(),
+        )
+        .expect("the fixture parses");
+        let manifest = crate::generation::CatalogManifest::from_schemas(&report.schemas)
+            .expect("the fixture builds a manifest");
+        let (manifest, _) = native_catalog::merge_native(&manifest, &report.schemas);
+        serde_json::to_vec(&manifest).expect("serialize manifest")
+    };
+    let status = r#"string status = 3 [(udb.core.common.v1.pg_column) = {sql_type:"TEXT"}];"#;
+    let note = r#"string note = 4 [(udb.core.common.v1.pg_column) = {sql_type:"TEXT"}];"#;
+    let stage = |bytes: Vec<u8>, level: &'static str, key: &'static str| {
+        let (runtime, project) = (&runtime, &project);
+        async move {
+            runtime
+                .stage_catalog(project, "1.0.0", &bytes, "diff", "live-test", level, key)
+                .await
+                .expect("stage catalog")
+                .catalog
+                .catalog_id
+        }
+    };
+    let activate = |catalog_id: String| {
+        let (runtime, project) = (&runtime, &project);
+        async move {
+            runtime
+                .activate_project_catalog(project, &catalog_id, "diff", "live-test")
+                .await
+                .expect("activate catalog");
+        }
+    };
+
+    // An earlier release stored the proto root in the path.
+    let first = stage(catalog("proto/acme/order.proto", status), "none", "first").await;
+    let diff = runtime
+        .diff_project_catalog(&project, &first, None)
+        .await
+        .expect("diff without an ACTIVE catalog");
+    assert!(diff["against"].is_null(), "{diff}");
+    assert_eq!(diff["activation"]["accepted"], true, "{diff}");
+    activate(first.clone()).await;
+
+    let same = stage(catalog("acme/order.proto", status), "exact", "same").await;
+    let diff = runtime
+        .diff_project_catalog(&project, &same, None)
+        .await
+        .expect("diff of the same protos");
+    assert_eq!(diff["operation_counts"]["total"], 0, "{diff}");
+    assert_eq!(diff["activation"]["accepted"], true, "{diff}");
+    activate(same.clone()).await;
+    runtime
+        .upgrade_and_validate_catalog_provenance()
+        .await
+        .expect("catalogs with either path spelling validate on restart");
+
+    let columns = format!("{status}\n  {note}");
+    let wider = stage(catalog("acme/order.proto", &columns), "backward", "wider").await;
+    let other = stage(catalog("acme/order.proto", note), "none", "other").await;
+    let diff = runtime
+        .diff_project_catalog(&project, &wider, None)
+        .await
+        .expect("diff of an added column");
+    let added = diff["operations"]
+        .as_array()
+        .expect("operations")
+        .iter()
+        .find(|op| op["kind"] == "AddColumn")
+        .unwrap_or_else(|| panic!("the added column is listed: {diff}"));
+    assert_eq!(added["action"], "add");
+    assert_eq!(added["schema"], schema.as_str());
+    assert_eq!(added["column"], "note");
+    assert_eq!(diff["activation"]["accepted"], true, "{diff}");
+    assert_eq!(
+        durable_active(&pool, &project).await.0,
+        same,
+        "a diff activates nothing"
+    );
+
+    // The answer follows the ACTIVE catalog, also with --against.
+    activate(wider.clone()).await;
+    let diff = runtime
+        .diff_project_catalog(&project, &other, Some(&first))
+        .await
+        .expect("diff against a named catalog");
+    assert_eq!(diff["against"]["catalog_id"], first.as_str());
+    assert!(
+        diff["operations"]
+            .as_array()
+            .expect("operations")
+            .iter()
+            .any(|op| op["action"] == "drop" && op["column"] == "status"),
+        "{diff}"
+    );
+    assert_eq!(diff["activation"]["against_catalog_id"], wider.as_str());
+    assert_eq!(diff["activation"]["accepted"], false, "{diff}");
+    let refused = runtime
+        .activate_project_catalog(&project, &other, "diff", "live-test")
+        .await
+        .expect_err("activation refuses what the diff said it would");
+    assert_eq!(refused.code(), Code::FailedPrecondition);
+
+    let foreign = runtime
+        .diff_project_catalog("another-project", &wider, None)
+        .await
+        .expect_err("a catalog of another project is not found");
+    assert_eq!(foreign.code(), Code::NotFound);
+
+    cleanup_catalog_project(&pool, &project).await;
+}
+
+/// At the default compatibility level, a catalog that only added a table and a
+/// column can be left again: the rollback runs no DDL, so nothing is dropped.
+/// One that changed what the earlier catalog serves cannot.
+#[tokio::test]
+#[ignore = "requires live Postgres; covered by CI Native service live tests"]
+async fn live_postgres_catalog_rollback_leaves_an_additive_catalog() {
+    let Some(dsn) = catalog_live_dsn() else {
+        eprintln!("catalog rollback live test skipped: no live Postgres DSN");
+        return;
+    };
+    let _guard = super::support::live_native_service_db_lock().lock().await;
+    let pool = super::support::live_pg_pool().await;
+    super::support::migrate_native_service_db(&pool).await;
+    let runtime = DataBrokerRuntime::from_config(catalog_live_config(&dsn)).await;
+    let project = format!("catalog-rollback-{}", Uuid::new_v4());
+    let schema = format!("udb_rollback_{}", Uuid::new_v4().simple());
+
+    let message = |name: &str, table: &str, columns: &str| {
+        format!(
+            r#"message {name} {{
+  option (udb.core.common.v1.pg_table) = {{
+    table_name: "{table}" schema_name: "{schema}" is_table: true audit_fields: false
+  }};
+  option (udb.core.common.v1.db_table_security) = {{
+    tenant_isolation_mode: "row" tenant_column: "tenant_id"
+    soft_delete_mode: "none" audit_mode: AUDIT_MODE_NONE
+    encryption_profile: "none" pii_profile: "none" export_eligible: false
+  }};
+  string id = 1 [(udb.core.common.v1.pg_column) = {{sql_type:"TEXT" primary_key:true not_null:true}}];
+  string tenant_id = 2 [(udb.core.common.v1.pg_column) = {{sql_type:"TEXT" tenant_column:true not_null:true}}];
+  {columns}
+}}
+"#
+        )
+    };
+    let status = r#"string status = 3 [(udb.core.common.v1.pg_column) = {sql_type:"TEXT"}];"#;
+    let note = r#"string note = 4 [(udb.core.common.v1.pg_column) = {sql_type:"TEXT"}];"#;
+    let first = message("Order", "orders", status);
+    let wider = format!(
+        "{}{}",
+        message("Order", "orders", &format!("{status}\n  {note}")),
+        message("Centre", "centres", "")
+    );
+    let changed = message("Order", "orders", &status.replace("TEXT", "INTEGER"));
+
+    let stage = |body: &str, level: &'static str, key: &'static str| {
+        let source = format!("syntax = \"proto3\";\npackage acme.rollback.v1;\n{body}");
+        let report = crate::parser::parse_proto_source(
+            source.as_bytes(),
+            "acme/order.proto",
+            &crate::parser::ParserConfig::default(),
+        )
+        .expect("the fixture parses");
+        let manifest = crate::generation::CatalogManifest::from_schemas(&report.schemas)
+            .expect("the fixture builds a manifest");
+        let (manifest, _) = native_catalog::merge_native(&manifest, &report.schemas);
+        let bytes = serde_json::to_vec(&manifest).expect("serialize manifest");
+        let (runtime, project) = (&runtime, &project);
+        async move {
+            let staged = runtime
+                .stage_catalog(
+                    project,
+                    "generator-3",
+                    &bytes,
+                    "rollback",
+                    "live-test",
+                    level,
+                    key,
+                )
+                .await
+                .expect("stage catalog")
+                .catalog
+                .catalog_id;
+            runtime
+                .activate_project_catalog(project, &staged, "rollback", "live-test")
+                .await
+                .expect("activate catalog");
+            staged
+        }
+    };
+    let first = stage(&first, "backward", "first").await;
+    let wider = stage(&wider, "backward", "wider").await;
+    for target in [&first, &wider, &first] {
+        runtime
+            .rollback_project_catalog(&project, target, "rollback", "live-test")
+            .await
+            .expect("rollback across an additive change");
+        assert_eq!(&durable_active(&pool, &project).await.0, target);
+        runtime
+            .upgrade_and_validate_catalog_provenance()
+            .await
+            .expect("a restart accepts the catalog a rollback made ACTIVE");
+    }
+
+    let changed = stage(&changed, "none", "changed").await;
+    let refused = runtime
+        .rollback_project_catalog(&project, &wider, "rollback", "live-test")
+        .await
+        .expect_err("the ACTIVE catalog changed a column the earlier one serves");
+    assert_eq!(refused.code(), Code::FailedPrecondition);
+    assert_eq!(durable_active(&pool, &project).await.0, changed);
+}

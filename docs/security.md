@@ -214,6 +214,11 @@ is cured differently depending on which one you hit:
   `endpoint_security` annotation (convention `udb:<service>:<method>`, or an admin
   scope). To grant access you mint a token/API key that carries the scope; a
   service account can only hold scopes present in its `ServiceAccountGrant`.
+  The policy governance RPCs (drafts, versions, canaries) check the scope a
+  second time: the declared `udb:authz:policy:read`, `udb:authz:policy:write`,
+  `udb:authz:policy:approve` or `udb:authz:admin` is enough for its own step. A
+  broad scope such as `udb:admin` alone is not; it needs one of these as well,
+  or an audited break-glass grant.
 
 A person's token gets extra scopes from a role only when that role sets
 `token_scopes` (stored as `Role.token_scopes_json`), and only inside the tenant

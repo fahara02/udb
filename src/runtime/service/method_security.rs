@@ -3309,6 +3309,51 @@ mod tests {
         assert_eq!(reason, deny_reason::CREDENTIAL_STATE);
     }
 
+    /// The method gate admits a governance call on its declared scope alone, and
+    /// the older name without `udb:` never sufficed here. The second gate,
+    /// `authorize_governance`, is pinned against the same registry next to it.
+    #[test]
+    fn a_declared_governance_scope_passes_the_method_gate_alone() {
+        let security = SecurityConfig::current();
+        let peer = peer_from("198.51.100.63");
+        let mut headers = http::HeaderMap::new();
+        for (name, value) in [
+            ("authorization", "Bearer already-verified"),
+            ("x-correlation-id", "request-governance"),
+            ("x-tenant-id", "tenant-a"),
+        ] {
+            headers.insert(name, http::HeaderValue::from_static(value));
+        }
+        for (rpc, declared) in [
+            ("CreatePolicyDraft", "udb:authz:policy:write"),
+            ("ApprovePolicyDraft", "udb:authz:policy:approve"),
+            ("ListPolicyVersions", "udb:authz:policy:read"),
+            ("ActivatePolicyVersion", "udb:authz:admin"),
+        ] {
+            let path = format!("/udb.core.authz.services.v1.AuthzService/{rpc}");
+            let gate = |scope: &str| {
+                let credentials = crate::runtime::credential_layer::PreresolvedCredentials {
+                    bearer: Some(Ok(crate::runtime::credential_layer::VerifiedPrincipal {
+                        credential_type: CredentialType::BearerJwt as i32,
+                        subject: "operator".to_string(),
+                        tenant_id: "tenant-a".to_string(),
+                        scopes: vec![scope.to_string()],
+                        credential_id: "jwt-operator".to_string(),
+                        auth_method: "password".to_string(),
+                        ..Default::default()
+                    })),
+                    ..Default::default()
+                };
+                enforce(&security, &path, &headers, &peer, Some(&credentials))
+                    .map(|(_, claim)| claim.scopes)
+                    .map_err(|(_, reason)| reason)
+            };
+            assert_eq!(gate(declared), Ok(vec![declared.to_string()]), "{rpc}");
+            let older = declared.trim_start_matches("udb:");
+            assert_eq!(gate(older), Err(deny_reason::SCOPE), "{rpc} with {older}");
+        }
+    }
+
     #[test]
     fn registered_mtls_is_denied_when_descriptor_does_not_opt_in() {
         let security = SecurityConfig::current();

@@ -860,9 +860,18 @@ fn extract_proto_checksum_header(content: &str) -> String {
     String::new()
 }
 
+/// The checksum of an artifact without its `-- UDB:source_proto=` line: the line
+/// names where the proto was read from, so a committed file that differs only
+/// there is not stale.
 fn artifact_body_checksum(content: &str) -> String {
-    let digest = Sha256::digest(content.as_bytes());
-    format!("sha256:{digest:x}")
+    let mut hasher = Sha256::new();
+    for line in content
+        .split_inclusive('\n')
+        .filter(|line| !line.starts_with("-- UDB:source_proto="))
+    {
+        hasher.update(line.as_bytes());
+    }
+    format!("sha256:{:x}", hasher.finalize())
 }
 
 // ── db_ops root discovery ─────────────────────────────────────────────────────
@@ -936,6 +945,22 @@ mod tests {
         let schemas = parse_file(&tmp_file, &ParserConfig::default()).expect("parse proto source");
         let _ = fs::remove_file(&tmp_file);
         schemas
+    }
+
+    #[test]
+    fn body_checksum_ignores_only_the_source_path_line() {
+        let file = |source: &str, body: &str| {
+            format!("-- UDB:table=invoices\n-- UDB:source_proto={source}\n\n{body}\n")
+        };
+        let written = artifact_body_checksum(&file("proto/billing/v1/a.proto", "SELECT 1;"));
+        assert_eq!(
+            written,
+            artifact_body_checksum(&file("billing/v1/a.proto", "SELECT 1;"))
+        );
+        assert_ne!(
+            written,
+            artifact_body_checksum(&file("proto/billing/v1/a.proto", "SELECT 2;"))
+        );
     }
 
     // ── Header extraction ──────────────────────────────────────────────────────

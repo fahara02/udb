@@ -998,6 +998,356 @@ async fn ensure_live_kafka_topic(brokers: &str, topic: &str) {
     }
 }
 
+/// Records every UPDATE of one outbox row, so a test can count the row versions
+/// its delivery leaves behind. The relation is dropped by `finish`.
+struct OutboxUpdateLog {
+    name: String,
+}
+
+impl OutboxUpdateLog {
+    async fn start(pool: &PgPool, event_id: Uuid) -> Self {
+        let name = format!("live_outbox_updates_{}", event_id.simple());
+        for sql in [
+            format!("CREATE TABLE udb_system.{name} (seq BIGSERIAL, state TEXT NOT NULL)"),
+            format!(
+                "CREATE FUNCTION udb_system.{name}() RETURNS TRIGGER LANGUAGE plpgsql AS \
+                 'BEGIN INSERT INTO udb_system.{name} (state) VALUES (NEW.delivery_state); RETURN NEW; END;'"
+            ),
+            format!(
+                "CREATE TRIGGER {name} AFTER UPDATE ON udb_system.outbox_events FOR EACH ROW \
+                 WHEN (OLD.event_id = '{event_id}'::UUID) EXECUTE FUNCTION udb_system.{name}()"
+            ),
+        ] {
+            sqlx::query(&sql)
+                .execute(pool)
+                .await
+                .unwrap_or_else(|err| panic!("record outbox updates: {err}"));
+        }
+        Self { name }
+    }
+
+    async fn finish(self, pool: &PgPool) -> Vec<String> {
+        let name = self.name;
+        let states =
+            sqlx::query_scalar(&format!("SELECT state FROM udb_system.{name} ORDER BY seq"))
+                .fetch_all(pool)
+                .await
+                .expect("read recorded outbox updates");
+        for sql in [
+            format!("DROP TRIGGER {name} ON udb_system.outbox_events"),
+            format!("DROP FUNCTION udb_system.{name}()"),
+            format!("DROP TABLE udb_system.{name}"),
+        ] {
+            sqlx::query(&sql)
+                .execute(pool)
+                .await
+                .expect("drop the outbox update log");
+        }
+        states
+    }
+}
+
+/// Each state update of an outbox row leaves a dead row. Journal-only delivery
+/// makes none, also when it finishes a row whose journal entry an interrupted
+/// attempt already wrote; tracked Kafka delivery makes one after the publish.
+/// The row is still deleted and the journal still acknowledged every time.
+#[tokio::test]
+#[ignore = "requires live Postgres: UDB_LIVE_CDC_TESTS=1 cargo test --lib cdc::live_tests -- --ignored --nocapture"]
+async fn live_outbox_delivery_makes_only_the_updates_recovery_needs() {
+    let _guard = live_cdc_db_lock().lock().await;
+    let Some(pool) = live_cdc_pool().await else {
+        if crate::runtime::service::live_tests::support::live_lane_active() {
+            panic!("the outbox update proof requires the CI Postgres DSN");
+        }
+        eprintln!("{LIVE_GATE_HINT}");
+        return;
+    };
+    let dsn = live_pg_dsn().expect("live dsn present when pool connected");
+    let catalog = crate::runtime::system::SystemCatalogConfig::current();
+    let journal = catalog.cdc_journal_relation();
+    let policy = catalog.topic_policy_relation();
+    let topic = format!("udb.cdc.live.updates.{}.v1", Uuid::new_v4().simple());
+    sqlx::query(&format!(
+        "INSERT INTO {policy} (topic, owning_project, owning_service, schema_uri, enabled) \
+         VALUES ($1, 'default', 'outbox-updates-live', '', TRUE)"
+    ))
+    .bind(&topic)
+    .execute(&pool)
+    .await
+    .expect("allow the topic");
+
+    let enqueue = || {
+        let (pool, topic) = (pool.clone(), topic.clone());
+        async move {
+            let event_id = Uuid::new_v4();
+            let payload = serde_json::json!({
+                "event_id": event_id.to_string(), "event_type": topic,
+                "correlation_id": event_id.to_string(), "document_id": "row-1",
+                "tenant_id": "tenant-a", "project_id": "default",
+                "timestamp": Utc::now().to_rfc3339(), "envelope_version": EVENT_ENVELOPE_VERSION,
+                "payload": {"id": "row-1", "tenant_id": "tenant-a"}
+            });
+            let seq: i64 = sqlx::query_scalar(
+                "INSERT INTO udb_system.outbox_events (event_id, topic, partition_key, payload) \
+                 VALUES ($1, $2, 'row-1', $3) RETURNING event_seq",
+            )
+            .bind(event_id)
+            .bind(&topic)
+            .bind(&payload)
+            .fetch_one(&pool)
+            .await
+            .expect("enqueue outbox row");
+            (event_id, payload, seq)
+        }
+    };
+    // (rows left in the outbox, journal state, recorded Kafka offset)
+    let outcome = |event_id: Uuid| {
+        let (pool, journal) = (pool.clone(), journal.clone());
+        async move {
+            let left: i64 = sqlx::query_scalar(
+                "SELECT COUNT(*) FROM udb_system.outbox_events WHERE event_id = $1",
+            )
+            .bind(event_id)
+            .fetch_one(&pool)
+            .await
+            .expect("count outbox rows");
+            let (state, offset): (String, Option<i64>) = sqlx::query_as(&format!(
+                "SELECT delivery_state, kafka_offset FROM {journal} WHERE event_id = $1"
+            ))
+            .bind(event_id)
+            .fetch_one(&pool)
+            .await
+            .expect("read the journal row");
+            (left, state, offset)
+        }
+    };
+
+    let embedded = live_engine(
+        pool.clone(),
+        dsn.clone(),
+        CdcConfig {
+            journal_only: true,
+            ..CdcConfig::default()
+        },
+    );
+    embedded.load_topic_policies().await.expect("load policies");
+    let mut event_ids = Vec::new();
+    for interrupted in [false, true] {
+        let (event_id, payload, seq) = enqueue().await;
+        event_ids.push(event_id);
+        if interrupted {
+            // The process stopped between the journal commit and the ack.
+            embedded
+                .publish_to_journal(event_id, &topic, "row-1", &payload.to_string(), None, None)
+                .await
+                .expect("journal the event");
+        }
+        let updates = OutboxUpdateLog::start(&pool, event_id).await;
+        embedded
+            .process_journal_outbox_event(
+                event_id,
+                topic.clone(),
+                "row-1".into(),
+                payload,
+                Utc::now(),
+                seq,
+            )
+            .await;
+        let updates = updates.finish(&pool).await;
+        assert!(updates.is_empty(), "interrupted={interrupted}: {updates:?}");
+        assert_eq!(
+            outcome(event_id).await,
+            (0, "acked".to_string(), None),
+            "interrupted={interrupted}"
+        );
+    }
+
+    // The part of tracked Kafka delivery after the broker confirmed the
+    // publish. It needs no Kafka connection.
+    #[cfg(feature = "kafka")]
+    {
+        let tracked = live_engine(
+            pool.clone(),
+            dsn,
+            CdcConfig {
+                exactly_once_mode: CdcExactlyOnceMode::StateMachine,
+                ..CdcConfig::default()
+            },
+        );
+        let (event_id, payload, seq) = enqueue().await;
+        event_ids.push(event_id);
+        let updates = OutboxUpdateLog::start(&pool, event_id).await;
+        tracked
+            .finish_published_event(
+                event_id,
+                &topic,
+                "row-1",
+                &payload.to_string(),
+                Utc::now(),
+                seq,
+                0,
+                5,
+            )
+            .await;
+        assert_eq!(updates.finish(&pool).await, ["published"]);
+        assert_eq!(
+            outcome(event_id).await,
+            (0, "acked".to_string(), Some(5)),
+            "the Kafka offset stays in the journal"
+        );
+    }
+
+    sqlx::query(&format!("DELETE FROM {journal} WHERE event_id = ANY($1)"))
+        .bind(&event_ids)
+        .execute(&pool)
+        .await
+        .expect("clean up journal rows");
+    sqlx::query(&format!("DELETE FROM {policy} WHERE topic = $1"))
+        .bind(&topic)
+        .execute(&pool)
+        .await
+        .expect("clean up the topic policy");
+}
+
+/// The bootstrap gives a new and an existing outbox the earlier vacuum without
+/// rewriting the table or waiting for a writer, and leaves a value an operator
+/// set, for either half of the vacuum threshold, as it is.
+#[tokio::test]
+#[ignore = "requires live Postgres: UDB_LIVE_CDC_TESTS=1 cargo test --lib cdc::live_tests -- --ignored --nocapture"]
+async fn live_outbox_autovacuum_is_set_without_rewrite_and_keeps_operator_values() {
+    let _guard = live_cdc_db_lock().lock().await;
+    let Some(pool) = live_cdc_pool().await else {
+        if crate::runtime::service::live_tests::support::live_lane_active() {
+            panic!("the outbox autovacuum proof requires the CI Postgres DSN");
+        }
+        eprintln!("{LIVE_GATE_HINT}");
+        return;
+    };
+    const OURS: &str = "autovacuum_vacuum_scale_factor=0.01";
+    let options = |relation: String| {
+        let pool = pool.clone();
+        async move {
+            let options: Option<Vec<String>> = sqlx::query_scalar(
+                "SELECT reloptions FROM pg_class WHERE oid = to_regclass($1)::OID",
+            )
+            .bind(relation)
+            .fetch_one(&pool)
+            .await
+            .expect("read storage parameters");
+            options.unwrap_or_default()
+        }
+    };
+    assert!(
+        options(CdcConfig::default().outbox_relation())
+            .await
+            .iter()
+            .any(|option| option == OURS),
+        "the real bootstrap sets the parameter"
+    );
+
+    let schema = format!("outbox_vacuum_{}", Uuid::new_v4().simple());
+    let config = crate::runtime::system::SystemCatalogConfig::with_schema(&schema);
+    let relation = config.cdc.outbox_relation();
+    let create = format!("CREATE TABLE IF NOT EXISTS {relation} (");
+    let create = config
+        .system_catalog_ddl()
+        .into_iter()
+        .find(|sql| sql.starts_with(&create))
+        .expect("outbox DDL");
+    for sql in [format!("CREATE SCHEMA {}", qi(&schema)), create] {
+        sqlx::query(&sql)
+            .execute(&pool)
+            .await
+            .expect("create an outbox from before the setting");
+    }
+    let statement = crate::runtime::system::outbox_autovacuum_statement(&relation);
+    let file_node = || {
+        let (pool, relation) = (pool.clone(), relation.clone());
+        async move {
+            sqlx::query_scalar::<_, i64>("SELECT pg_relation_filenode(to_regclass($1))::BIGINT")
+                .bind(relation)
+                .fetch_one(&pool)
+                .await
+                .expect("read the table file")
+        }
+    };
+    let before = file_node().await;
+
+    // An open writer does not hold the setting up.
+    let mut writer = pool.begin().await.expect("begin writer");
+    sqlx::query(&format!(
+        "INSERT INTO {relation} (event_id, topic, payload) VALUES ($1, 'udb.live.v1', '{{}}')"
+    ))
+    .bind(Uuid::new_v4())
+    .execute(&mut *writer)
+    .await
+    .expect("write to the outbox");
+    let mut bootstrap = pool.begin().await.expect("begin bootstrap");
+    sqlx::query("SET LOCAL lock_timeout = '3s'")
+        .execute(&mut *bootstrap)
+        .await
+        .expect("bound the lock wait");
+    sqlx::query(&statement)
+        .execute(&mut *bootstrap)
+        .await
+        .expect("set the parameter beside an open writer");
+    // Nor does the uncommitted setting hold the writer up.
+    sqlx::query("SET LOCAL lock_timeout = '3s'")
+        .execute(&mut *writer)
+        .await
+        .expect("bound the writer's lock wait");
+    sqlx::query(&format!("DELETE FROM {relation}"))
+        .execute(&mut *writer)
+        .await
+        .expect("write beside the uncommitted setting");
+    writer.commit().await.expect("commit writer");
+    bootstrap.commit().await.expect("commit bootstrap");
+    assert_eq!(options(relation.clone()).await, [OURS]);
+
+    // (what an operator does, what the next two starts leave)
+    for (change, expected) in [
+        (
+            "SET (autovacuum_vacuum_scale_factor = 0.3)",
+            "autovacuum_vacuum_scale_factor=0.3",
+        ),
+        (
+            "SET (autovacuum_vacuum_threshold = 7)",
+            "autovacuum_vacuum_threshold=7",
+        ),
+        ("SET (fillfactor = 100)", OURS),
+    ] {
+        for sql in [
+            format!(
+                "ALTER TABLE {relation} RESET (autovacuum_vacuum_scale_factor, autovacuum_vacuum_threshold)"
+            ),
+            format!("ALTER TABLE {relation} {change}"),
+        ] {
+            sqlx::query(&sql)
+                .execute(&pool)
+                .await
+                .expect("operator change");
+        }
+        for _ in 0..2 {
+            sqlx::query(&statement)
+                .execute(&pool)
+                .await
+                .expect("a later start");
+        }
+        let vacuum: Vec<String> = options(relation.clone())
+            .await
+            .into_iter()
+            .filter(|option| option.starts_with("autovacuum_"))
+            .collect();
+        assert_eq!(vacuum, [expected], "after {change}");
+    }
+    assert_eq!(file_node().await, before, "no table rewrite");
+
+    sqlx::query(&format!("DROP SCHEMA {} CASCADE", qi(&schema)))
+        .execute(&pool)
+        .await
+        .expect("drop the test schema");
+}
+
 /// D14: the production tail loop itself — `CdcEngine::tail_outbox`, the relay
 /// the leader runs — drains a PENDING outbox row to Kafka, journals it (the
 /// replay / cross-replica LiveQuery source) and acks the outbox row. Until

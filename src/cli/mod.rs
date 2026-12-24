@@ -473,6 +473,79 @@ fn run_cleanup_command(command: args::CleanupCommand) -> i32 {
     }
 }
 
+/// The text form of `udb catalog diff`: one line per operation, the counts, and
+/// whether activating the catalog would be accepted.
+fn render_catalog_diff(diff: &serde_json::Value) -> String {
+    let text = |value: &serde_json::Value| value.as_str().unwrap_or_default().to_string();
+    let catalog = |value: &serde_json::Value| {
+        format!(
+            "{} ({}, {})",
+            text(&value["catalog_id"]),
+            text(&value["version"]),
+            text(&value["status"])
+        )
+    };
+    let mut lines = vec![if diff["against"].is_null() {
+        format!(
+            "{} compared with nothing: project '{}' has no ACTIVE catalog",
+            catalog(&diff["catalog"]),
+            text(&diff["project"])
+        )
+    } else {
+        format!(
+            "{} compared with {}",
+            catalog(&diff["catalog"]),
+            catalog(&diff["against"])
+        )
+    }];
+    for op in diff["operations"].as_array().into_iter().flatten() {
+        let mut target = [&op["schema"], &op["table"], &op["column"]]
+            .into_iter()
+            .map(text)
+            .filter(|part| !part.is_empty())
+            .collect::<Vec<_>>()
+            .join(".");
+        if op["object_name"] != "" && op["object_name"] != op["table"] {
+            target.push_str(&format!(" ({})", text(&op["object_name"])));
+        }
+        let note = if op["blocked_reason"] == "" {
+            text(&op["reason"])
+        } else {
+            text(&op["blocked_reason"])
+        };
+        lines.push(format!(
+            "  {:<7} {} {target} [{}] {note}",
+            text(&op["action"]),
+            text(&op["kind"]),
+            text(&op["safety"])
+        ));
+    }
+    let count = |key: &str| diff["operation_counts"][key].as_u64().unwrap_or_default();
+    lines.push(format!(
+        "{} operation(s): {} add, {} drop, {} alter; {} safe, {} need review, {} blocked, \
+         {} can lose data",
+        count("total"),
+        count("add"),
+        count("drop"),
+        count("alter"),
+        count("safe_auto"),
+        count("requires_review"),
+        count("blocked"),
+        count("data_destructive")
+    ));
+    let activation = &diff["activation"];
+    let level = text(&activation["compatibility_level"]);
+    lines.push(if activation["accepted"] == true {
+        format!("activation: accepted at compatibility level '{level}'")
+    } else {
+        format!(
+            "activation: refused at compatibility level '{level}': {}",
+            text(&activation["reason"])
+        )
+    });
+    lines.join("\n")
+}
+
 /// Runs `body` against a runtime connected to the catalog store (`--dsn`, or
 /// `UDB_PG_DSN`), for the `udb catalog` subcommands. Returns the exit code.
 fn with_catalog_runtime<F, Fut>(label: &str, dsn: Option<&str>, body: F) -> i32
@@ -1038,6 +1111,38 @@ pub fn run() {
                 });
             process::exit(exit_code);
         }
+        Command::CatalogDiff {
+            project,
+            catalog_id,
+            against,
+            json,
+            dsn,
+        } => {
+            if project.trim().is_empty() || catalog_id.trim().is_empty() {
+                eprintln!("catalog diff: --project <id> and --catalog-id <id> are required");
+                process::exit(2);
+            }
+            let exit_code = with_catalog_runtime("catalog diff", dsn.as_deref(), |rt| async move {
+                match rt
+                    .diff_project_catalog(&project, &catalog_id, against.as_deref())
+                    .await
+                {
+                    Ok(diff) => {
+                        if json {
+                            println!("{diff}");
+                        } else {
+                            println!("{}", render_catalog_diff(&diff));
+                        }
+                        0
+                    }
+                    Err(err) => {
+                        eprintln!("catalog diff: {}", err.message());
+                        1
+                    }
+                }
+            });
+            process::exit(exit_code);
+        }
         Command::CatalogStatus { project, dsn } => {
             if project.trim().is_empty() {
                 eprintln!("catalog status: --project <id> is required");
@@ -1396,6 +1501,20 @@ pub fn run() {
                         .await
                     {
                         Ok((catalog_id, version, replayed)) => {
+                            // The stage is done; failing to describe it is only said.
+                            let operation_counts = match rt
+                                .diff_project_catalog(&project, &catalog_id, None)
+                                .await
+                            {
+                                Ok(mut diff) => diff["operation_counts"].take(),
+                                Err(err) => {
+                                    eprintln!(
+                                        "catalog stage: could not count what {catalog_id} changes: {}",
+                                        err.message()
+                                    );
+                                    serde_json::Value::Null
+                                }
+                            };
                             println!(
                                 "{}",
                                 serde_json::json!({
@@ -1403,6 +1522,7 @@ pub fn run() {
                                     "catalog_id": catalog_id,
                                     "version": version,
                                     "replayed": replayed,
+                                    "operation_counts": operation_counts,
                                 })
                             );
                             eprintln!(
@@ -2266,6 +2386,7 @@ pub fn run() {
         | Command::Dev { .. }
         | Command::CatalogActivate { .. }
         | Command::CatalogRollback { .. }
+        | Command::CatalogDiff { .. }
         | Command::CatalogStatus { .. }
         | Command::CatalogRestoreReceipts { .. }
         | Command::CatalogRebindTarget { .. }

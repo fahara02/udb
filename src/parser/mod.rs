@@ -1,3 +1,4 @@
+use std::collections::HashMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -35,6 +36,10 @@ pub fn parse_directory(
     parse_directory_report(dir_path, config).map(|report| report.schemas)
 }
 
+/// Parse every proto under `dir_path`. Each schema's `file` is recorded relative
+/// to `dir_path` (`acme/billing/v1/invoice.proto`, as an `import` names it), so
+/// the same protos build the same manifest whether the root is spelled `proto`,
+/// `./proto` or `/srv/app/proto`. Diagnostics keep the path that can be opened.
 pub fn parse_directory_report(
     dir_path: impl AsRef<Path>,
     config: &ParserConfig,
@@ -51,7 +56,14 @@ pub fn parse_directory_report(
     let mut diagnostics = Vec::new();
     let mut file_enums = Vec::new();
     let mut errors = Vec::new();
+    let mut relative_files = HashMap::new();
     for path in paths {
+        if let Ok(relative) = path.strip_prefix(dir_path) {
+            relative_files.insert(
+                paths::portable_source_path(&path.to_string_lossy()),
+                paths::portable_source_path(&relative.to_string_lossy()),
+            );
+        }
         match parse_file_report(&path, config) {
             Ok(mut report) => {
                 schemas.append(&mut report.schemas);
@@ -62,8 +74,14 @@ pub fn parse_directory_report(
         }
     }
 
-    let (schemas, duplicate_tables) = dedupe_canonical_table_schemas(schemas);
+    let (mut schemas, duplicate_tables) = dedupe_canonical_table_schemas(schemas);
     diagnostics.extend(duplicate_tables);
+    // Last, because resolving an undeclared schema name reads the full path.
+    for schema in &mut schemas {
+        if let Some(relative) = relative_files.get(&schema.file) {
+            schema.file = relative.clone();
+        }
+    }
     if errors.is_empty() {
         Ok(ParseReport {
             schemas,

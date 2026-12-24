@@ -2,6 +2,7 @@
 /// on every platform, so a manifest's `source_file`, the `-- UDB:source_proto=`
 /// migration header, diagnostics and the schema checksum are the same whether the
 /// protos were parsed on Windows (`proto\udb\...`) or anywhere else.
+/// `parse_directory_report` then makes the recorded path relative to its root.
 pub(super) fn portable_source_path(path: &str) -> String {
     path.replace('\\', "/")
 }

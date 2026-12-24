@@ -21,18 +21,56 @@ release line was tagged.
     the same call.
 
 No table changes since 0.6.26: a broker can go from 0.6.26, 0.6.27 or 0.6.28 to 0.6.29 and
-back.
+back. One exception: with `UDB_CATALOG_COMPATIBILITY_LEVEL=exact`, do not go back after
+activating a catalog that differs from the one before it only in source paths. The older
+broker refuses to start.
+
+### Security
+
+- **A tenant's second-factor policy can be read and changed only from that tenant.**
+  `PutMfaPolicy` and `GetMfaPolicy` did not compare the requested tenant with the caller's,
+  so an administrator of one tenant could switch another tenant's requirement off. Another
+  tenant is now refused with `PERMISSION_DENIED`; platform administrators are not limited.
 
 ### Fixed
 
 - **`udb catalog activate` could report success and change nothing.** For a catalog that had
   been ACTIVE before, the command replayed its first activation. It is now refused, with a
   pointer to `udb catalog rollback`.
+- **A catalog that only added tables or columns can be rolled back.** `RollbackCatalog`
+  treated what the newer catalog had added as something to drop, and refused, although a
+  rollback runs no DDL. It now asks whether the newer catalog kept everything the earlier
+  one serves. A rollback past an incompatible change, such as a new column type, is still
+  refused. The earlier catalog keeps the evidence it was activated with, so brokers of this
+  and earlier releases start on it.
+- **Policy drafts and canaries work for a signed-in caller.** `CreatePolicyDraft` and
+  `UpdatePolicyDraft` failed with `tenant_scope_required` and left a draft that could not be
+  read; ending a canary failed the same way. A draft is now written complete in one step.
+  A draft left behind by the fault can be repaired with `UpdatePolicyDraft`.
+- **The scope a policy governance call declares is now enough to make it.** The draft,
+  version and canary calls declare `udb:authz:policy:read|write|approve` or
+  `udb:authz:admin`, but a second check asked for the same names without `udb:`, so a caller
+  with only the declared scope got `PERMISSION_DENIED`. The older names keep working where
+  they did, and `udb:admin` alone is still not a governance grant.
+- **The same protos build the same catalog however the proto root is written.** Source paths
+  were stored with the root in them, so `proto` and `/srv/app/proto` gave different
+  manifests. Paths are now relative to the root. Stored catalogs stay valid. The first
+  `udb catalog stage` after upgrading adds a new row.
+- **The PostgreSQL outbox leaves fewer dead rows and is vacuumed earlier.** The broker sets
+  `autovacuum_vacuum_scale_factor = 0.01` on `udb_system.outbox_events` at startup, without a
+  table rewrite, unless you set a vacuum value on the table yourself. Journal-only delivery
+  no longer updates a row before deleting it, and the `state_machine` and
+  `kafka_transactional` modes make two updates instead of three. Delivery guarantees are
+  unchanged.
 
 ### Added
 
 - **`udb catalog rollback --project <id> --catalog-id <id> --reason <text>`** makes an
   earlier catalog the ACTIVE one again. It does not change tables.
+- **`udb catalog diff --project <id> --catalog-id <id> [--against <id>] [--json]`** shows
+  what a staged catalog changes compared with the ACTIVE one, and whether
+  `udb catalog activate` would accept it and why not. `udb catalog stage` prints the same
+  counts as `operation_counts`.
 - **`udb identity diff` says what an apply would stop.** `will_stop` names each API key
   and certificate binding that works now and would not after the change, and why (the
   scopes it loses, or a new identity or project). It used to show only what had already

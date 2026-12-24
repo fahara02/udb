@@ -261,8 +261,9 @@ cannot be used from another service's connection. It means:
   service it was issued to, and no other.
 - A service that forwards the bearers of the people it serves needs the scope
   `udb:authn:forward-person-bearer`. Add it to the service's grant, then create the
-  certificate binding with it: an existing binding does not gain a scope when the
-  grant does. Each forwarded call runs as the person, with the person's scopes
+  certificate binding with it. A binding created with its own `--scope` list does not
+  gain a scope when the grant does. **A binding created without `--scope` uses the whole
+  grant, so it gains this scope as soon as the grant has it.** Each forwarded call runs as the person, with the person's scopes
   only, and the person must be in the same tenant and project as the service.
   Give the scope only to services that sign people in or act as their API: with it,
   a stolen person's bearer can also be used from that service's connection.
@@ -270,7 +271,8 @@ cannot be used from another service's connection. It means:
 **A credential that a grant change stopped stays stopped.** Removing a scope from a
 service's grant stops the keys and bindings that use it. Putting the scope back does
 not start them again: review the key (`udb auth api-key update --scope …`) or create
-the binding again.
+the binding again. `udb identity apply` reviews the API keys its file names, so putting
+the scope back that way starts those keys again.
 
 **The tenant is the UUID on the certificate path.** A certificate resolves to its
 grant's tenant UUID. Set `UDB_TENANT_ID` (and `x-tenant-id`) to that UUID, not to the

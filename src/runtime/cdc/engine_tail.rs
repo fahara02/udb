@@ -3472,8 +3472,13 @@ impl CdcEngine {
                 // (synchronously via `produce_and_ack`, or pipelined by
                 // `tail_outbox`). (#81)
                 let payload_string = serde_json::to_string(&env).unwrap_or_default();
-                self.mark_cdc_delivery_state(event_id, "publishing", None, None, None)
-                    .await;
+                // Journal-only delivery needs no in-flight mark: the journal row
+                // is the only side effect and its insert is idempotent, so a
+                // crash leaves the row 'pending' and the next poll finishes it.
+                if !self.config.journal_only {
+                    self.mark_cdc_delivery_state(event_id, "publishing", None, None, None)
+                        .await;
+                }
                 Some(PreparedOutbox {
                     event_id,
                     topic,
@@ -3738,7 +3743,7 @@ impl CdcEngine {
         matches!(state, Ok(Some((s,))) if s == "published" || s == "acked")
     }
 
-    async fn finish_published_event(
+    pub(crate) async fn finish_published_event(
         &self,
         event_id: Uuid,
         topic: &str,
@@ -3798,9 +3803,15 @@ impl CdcEngine {
             .observe_cdc_publish_duration_seconds(publish_duration);
         self.metrics.inc_cdc_events_published_total(topic);
 
-        if let Err(err) = self
-            .try_mark_cdc_delivery_state(event_id, "published", partition, offset, None)
-            .await
+        // 'published' (with its Kafka offset) keeps a confirmed Kafka delivery from
+        // being sent again when the ack below fails. Journal-only delivery has
+        // that proof in the journal row (`was_durably_published`). There is no
+        // separate 'acked' update: every reader treats it as 'published', and
+        // `ack_event` deletes the row and acks the journal in one transaction.
+        if !self.config.journal_only
+            && let Err(err) = self
+                .try_mark_cdc_delivery_state(event_id, "published", partition, offset, None)
+                .await
         {
             error!(
                 "[cdc] publish state update failed for event {} after durable delivery: {}",
@@ -3809,16 +3820,6 @@ impl CdcEngine {
             return;
         }
 
-        if let Err(err) = self
-            .try_mark_cdc_delivery_state(event_id, "acked", partition, offset, None)
-            .await
-        {
-            error!(
-                "[cdc] ack state update failed for event {} after durable delivery: {}",
-                event_id, err
-            );
-            return;
-        }
         self.ack_event(event_id, lsn).await;
     }
 

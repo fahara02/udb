@@ -1479,6 +1479,8 @@ a "did you mean …?" suggestion.
 | `udb up [-f udb.yaml] [--project] [--tenant] [--dsn] [--proto] [--dry-run] [--yes] [--approve <run-id>]` | Protos → served catalog, then the file's policies / service accounts / seed. See *Declarative bring-up*. |
 | `udb verify --live [--dsn] [--json]` | Read-only: compare the protos with the live database; exits 1 on any finding. |
 | `udb catalog stage\|activate\|status --project <id>` | Stage the manifest built from your protos, activate it (running brokers reload, no restart), or show the ACTIVE catalog. |
+| `udb catalog diff --project <id> --catalog-id <id> [--against <id>] [--json]` | List what a staged catalog changes and whether activating it would be accepted. Reads only. |
+| `udb catalog rollback --project <id> --catalog-id <id> --reason <text>` | Make a catalog that was ACTIVE before the ACTIVE one again. Runs no DDL. |
 | `udb doctor [--with-probes] [--enterprise] [--consumer --key --entity]` | Env + backend readiness. `--enterprise` = one-shot preflight (encryption/password/session/auth-plane/redis/ABAC) AND manifest-aware (reports required backends your protos declare but you haven't configured). `--consumer --key <k> --entity <e>` dials a running broker and probes the authn→authz chain, surfacing the exact PERMISSION_DENIED reason. |
 | `udb requirements [--json]` | The resolved backend contract for the manifest (each required backend, env vars, configured?, fatal/degraded, suggested fix). Non-zero exit if a fatal backend is unset — run BEFORE first startup. |
 | `udb plan` / `udb drift` / `udb lint` | Migration diff + gates / manifest-vs-live drift / annotation lint. |
