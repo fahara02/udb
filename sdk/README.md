@@ -12,7 +12,7 @@
 │    UNIVERSAL DATA BROKER                                                   │
 │    gRPC data plane | native control plane | tenant/project scope guard     │
 │                                                                            │
-│    crate v0.6.28 | protocol v1.0.0                                          │
+│    crate v0.6.29 | protocol v1.0.0                                          │
 └────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -25,7 +25,7 @@ needs, wraps the common DataBroker operations in short helper methods, gives you
 typed clients for the native auth and authz services, and ships a version-matched
 `udb` CLI launcher so the tooling always matches your library.
 
-Current SDK release: `0.6.28`
+Current SDK release: `0.6.29`
 
 Current wire protocol: [`1.0.0`](UDB_PROTOCOL_VERSION)
 
@@ -63,11 +63,11 @@ track the current generated surface instead of a hand-maintained count.
 
 | Language | Package | Install |
 |---|---|---|
-| Go | `github.com/fahara02/udb/sdk/go` | `go get github.com/fahara02/udb/sdk/go@v0.6.28` |
-| Python | `udb-client` | `pip install udb-client==0.6.28` |
-| TypeScript / Node | `@udb_plus/sdk` | `npm i @udb_plus/sdk@0.6.28` |
-| PHP / Laravel | `fahara02/udb-laravel` | `composer require fahara02/udb-laravel:^0.6.28` |
-| C# | `Udb.Client` | `dotnet add package Udb.Client --version 0.6.28` |
+| Go | `github.com/fahara02/udb/sdk/go` | `go get github.com/fahara02/udb/sdk/go@v0.6.29` |
+| Python | `udb-client` | `pip install udb-client==0.6.29` |
+| TypeScript / Node | `@udb_plus/sdk` | `npm i @udb_plus/sdk@0.6.29` |
+| PHP / Laravel | `fahara02/udb-laravel` | `composer require fahara02/udb-laravel:^0.6.29` |
+| C# | `Udb.Client` | `dotnet add package Udb.Client --version 0.6.29` |
 | Rust | `udb-client` | `cargo add udb-client@0.6.13` |
 | Java | `io.github.fahara02:udb-java-client` | build from checkout until Maven Central publishing lands |
 
@@ -179,7 +179,7 @@ udb sdk generate --lang all
 
 Generated code should stay tied to:
 
-- crate/package version `0.6.28`;
+- crate/package version `0.6.29`;
 - protocol version `1.0.0`;
 - descriptor-derived RPC and service metadata;
 - the shared metadata contract used by every SDK.
@@ -201,7 +201,7 @@ Release flow:
 Consumer install command:
 
 ```bash
-composer require fahara02/udb-laravel:^0.6.28
+composer require fahara02/udb-laravel:^0.6.29
 ```
 
 The monorepo remains the source of truth for generated PHP code, tests, and

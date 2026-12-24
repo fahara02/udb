@@ -13,7 +13,7 @@
 │    UNIVERSAL DATA BROKER                                                   │
 │    gRPC data plane | native control plane | tenant/project scope guard     │
 │                                                                            │
-│    crate v0.6.28 | protocol v1.0.0                                          │
+│    crate v0.6.29 | protocol v1.0.0                                          │
 └────────────────────────────────────────────────────────────────────────────┘
 ```
 This is the guide for running UDB in production. If you operate a UDB
@@ -1001,7 +1001,7 @@ paths:
 python data/gen_bench_data.py --target-mb 512
 cargo bench --features bench-internals --bench hotpath_bench
 UDB_BENCH_LIVE=1 cargo bench --features bench-internals --bench live_backends_bench
-python scripts/bench_snapshot.py --label "release-0.6.28"
+python scripts/bench_snapshot.py --label "release-0.6.29"
 ```
 
 Once you record a snapshot, its history is kept under `bench-history/`, and the
@@ -1075,6 +1075,12 @@ table already holds that change. It applies new tables with `CHECK` rules, forei
 and enum columns, and `CHECK` changes. It refuses triggers, materialized views,
 partitioning, generated, identity and serial columns, collations, and a new value on an
 enum type. Use a startup migration for those.
+
+To go back to a catalog that was ACTIVE before, run
+`udb catalog rollback --project <id> --catalog-id <id> --reason <text>`, or call
+`RollbackCatalog` with a new `idempotency_key`. `udb catalog activate` takes only a staged
+catalog. A rollback changes which catalog the brokers serve; it does not undo table
+changes. Check the result with `udb catalog status --project <id>`.
 
 `udb up --project PROJECT --tenant TENANT` drives this whole sequence. When the
 ACTIVE catalog differs from the protos it runs `status` and `plan` (with an

@@ -2252,10 +2252,33 @@ impl DataBrokerRuntime {
                 catalog_id,
                 reason,
                 actor,
-                &format!("cli-activate:{project_id}:{catalog_id}"),
+                // Each run is its own request. A key made of the project and
+                // catalog alone would replay the first activation for ever.
+                // Activating the ACTIVE catalog again changes nothing.
+                &format!("cli-activate:{project_id}:{catalog_id}:{}", Uuid::new_v4()),
             )
             .await?;
         Ok(activated.replayed)
+    }
+
+    /// `udb catalog rollback`: make a catalog that was ACTIVE before the
+    /// project's ACTIVE one again. It does not undo table changes.
+    pub async fn rollback_project_catalog(
+        &self,
+        project_id: &str,
+        catalog_id: &str,
+        reason: &str,
+        actor: &str,
+    ) -> Result<(), tonic::Status> {
+        self.rollback_catalog(
+            project_id,
+            catalog_id,
+            reason,
+            actor,
+            &format!("cli-rollback:{project_id}:{catalog_id}:{}", Uuid::new_v4()),
+        )
+        .await?;
+        Ok(())
     }
 
     /// `udb catalog status`: the project's ACTIVE catalog as
@@ -2436,6 +2459,39 @@ impl DataBrokerRuntime {
                     operation,
                 )
                 .await?;
+            } else {
+                // The recorded transition can be older than the ones that
+                // followed it. Repeating "ACTIVE" then would report a change
+                // that did not happen.
+                let active: Option<Uuid> = sqlx::query_scalar(&format!(
+                    "SELECT catalog_id FROM {cat_rel}
+                     WHERE project_id = $1 AND status = 'ACTIVE' LIMIT 1"
+                ))
+                .bind(&project_id)
+                .fetch_optional(&mut *tx)
+                .await
+                .map_err(|err| {
+                    catalog_admin_internal_status(
+                        "activate_catalog_replay_state",
+                        format!("catalog transition replay state lookup failed: {err}"),
+                    )
+                })?;
+                if active != Some(catalog_id) {
+                    let now = active.map_or_else(
+                        || "the project has no ACTIVE catalog".to_string(),
+                        |id| format!("the ACTIVE catalog is {id}"),
+                    );
+                    return Err(catalog_admin_schema_status(
+                        operation,
+                        "catalog_replay_superseded",
+                        format!(
+                            "this idempotency_key already made catalog {catalog_id} ACTIVE and a \
+                             later transition replaced it; nothing was changed and {now}. To \
+                             return to an earlier catalog, call RollbackCatalog with a new \
+                             idempotency_key"
+                        ),
+                    ));
+                }
             }
             tx.commit().await.map_err(|err| {
                 catalog_admin_internal_status(
@@ -2446,10 +2502,6 @@ impl DataBrokerRuntime {
             let catalog = self
                 .load_catalog_record_for_project(&project_id, catalog_id)
                 .await?;
-            let mut catalog = catalog;
-            if review.is_none() {
-                catalog.status = "ACTIVE".to_string();
-            }
             return Ok(CatalogMutationResult {
                 catalog,
                 replayed: true,
@@ -2521,7 +2573,15 @@ impl DataBrokerRuntime {
             return Err(catalog_admin_schema_status(
                 operation,
                 "catalog_transition_state_invalid",
-                format!("catalog must be {required_status} before transition"),
+                format!(
+                    "catalog {id} is {target_status} and must be {required_status} for this \
+                     transition{}",
+                    if reload_action == "ACTIVATE" && target_status == "ROLLED_BACK" {
+                        "; to return to an earlier catalog use RollbackCatalog"
+                    } else {
+                        ""
+                    }
+                ),
             ));
         }
         let target_provenance: (

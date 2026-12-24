@@ -435,8 +435,15 @@ async fn live_postgres_catalog_authority_end_to_end() {
             "rollback-a",
         )
         .await
-        .expect("stale rollback replay returns recorded result");
-    assert!(stale_replay.replayed);
+        .expect_err("a replay of a replaced transition must not report it ACTIVE");
+    assert_eq!(stale_replay.code(), Code::FailedPrecondition);
+    assert!(
+        stale_replay
+            .message()
+            .contains(&staged_d.catalog.catalog_id),
+        "the refusal names the ACTIVE catalog: {}",
+        stale_replay.message()
+    );
     let (after_replay, binding_after_replay, active_count) =
         durable_active(&pool, &project_id).await;
     assert_eq!(after_replay, staged_d.catalog.catalog_id);
@@ -445,6 +452,33 @@ async fn live_postgres_catalog_authority_end_to_end() {
         active_count, 1,
         "stale replay must not toggle durable state"
     );
+
+    // The CLI path: going back and forth between two catalogs always changes
+    // the ACTIVE one or says why not.
+    let (a, d) = (&first.catalog.catalog_id, &staged_d.catalog.catalog_id);
+    let refused = runtime
+        .activate_project_catalog(&project_id, a, "cli", "live-test")
+        .await
+        .expect_err("an earlier catalog is not activated, it is rolled back to");
+    assert!(
+        refused.message().contains("RollbackCatalog"),
+        "{}",
+        refused.message()
+    );
+    for target in [a, d, a, d] {
+        runtime
+            .rollback_project_catalog(&project_id, target, "cli", "live-test")
+            .await
+            .expect("rollback to an earlier catalog");
+        assert_eq!(&durable_active(&pool, &project_id).await.0, target);
+    }
+    for _ in 0..2 {
+        runtime
+            .activate_project_catalog(&project_id, d, "cli", "live-test")
+            .await
+            .expect("activating the ACTIVE catalog again is a no-op");
+    }
+    assert_eq!(&durable_active(&pool, &project_id).await.0, d);
 
     let service_one = catalog_live_service(&dsn).await;
     let service_two = catalog_live_service(&dsn).await;

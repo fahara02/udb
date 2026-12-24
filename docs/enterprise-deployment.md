@@ -291,8 +291,9 @@ then TLS.
 **A binding is reviewed against its account's grant.** Changing the grant keeps every
 binding and API key whose own scopes are all still approved. One that held a removed
 scope stops, and so does every one when the project or service identity changes. The
-response of the change names them, and `udb identity diff -f <file>` lists the
-bindings of the declared accounts that need to be issued again.
+response of the change names them. `udb identity diff -f <file>` names them before
+the change, under `will_stop` with the reason, and lists under
+`stopped_certificate_bindings` the ones that already need to be issued again.
 
 ---
 

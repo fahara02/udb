@@ -7,6 +7,37 @@ release line was tagged.
 
 ## [Unreleased]
 
+## [0.6.29] - 2026-12-24
+
+### Breaking for callers
+
+- **A repeated catalog activation or rollback no longer answers ACTIVE for a catalog that
+  was replaced since.** Repeating the call with the same `idempotency_key` is refused with
+  `FAILED_PRECONDITION`, and the message names the catalog that is ACTIVE. The answer used
+  to say ACTIVE while nothing changed. A repeat while the catalog is still ACTIVE works as
+  before.
+  - detect: code: ActivateCatalog|RollbackCatalog|activate_catalog|rollback_catalog
+  - fix: use a new `idempotency_key` for each new change; keep the key only for retries of
+    the same call.
+
+No table changes since 0.6.26: a broker can go from 0.6.26, 0.6.27 or 0.6.28 to 0.6.29 and
+back.
+
+### Fixed
+
+- **`udb catalog activate` could report success and change nothing.** For a catalog that had
+  been ACTIVE before, the command replayed its first activation. It is now refused, with a
+  pointer to `udb catalog rollback`.
+
+### Added
+
+- **`udb catalog rollback --project <id> --catalog-id <id> --reason <text>`** makes an
+  earlier catalog the ACTIVE one again. It does not change tables.
+- **`udb identity diff` says what an apply would stop.** `will_stop` names each API key
+  and certificate binding that works now and would not after the change, and why (the
+  scopes it loses, or a new identity or project). It used to show only what had already
+  stopped.
+
 ## [0.6.28] - 2026-12-24
 
 ### Breaking for callers

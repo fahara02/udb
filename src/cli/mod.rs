@@ -924,6 +924,53 @@ pub fn run() {
             );
             process::exit(exit_code);
         }
+        Command::CatalogRollback {
+            project,
+            catalog_id,
+            reason,
+            dsn,
+        } => {
+            if [&project, &catalog_id, &reason]
+                .iter()
+                .any(|value| value.trim().is_empty())
+            {
+                eprintln!(
+                    "catalog rollback: --project <id>, --catalog-id <id> and --reason <text> are required"
+                );
+                process::exit(2);
+            }
+            let exit_code = with_catalog_runtime(
+                "catalog rollback",
+                dsn.as_deref(),
+                |rt| async move {
+                    match rt
+                        .rollback_project_catalog(&project, &catalog_id, &reason, "udb-cli")
+                        .await
+                    {
+                        Ok(()) => {
+                            println!(
+                                "{}",
+                                serde_json::json!({
+                                    "project": project,
+                                    "catalog_id": catalog_id,
+                                    "active": true,
+                                })
+                            );
+                            eprintln!(
+                                "catalog rollback: {catalog_id} is ACTIVE again for project '{project}'; \
+                                 running brokers reload it without a restart. Tables were not changed."
+                            );
+                            0
+                        }
+                        Err(err) => {
+                            eprintln!("catalog rollback: {}", err.message());
+                            1
+                        }
+                    }
+                },
+            );
+            process::exit(exit_code);
+        }
         Command::CatalogRestoreReceipts { run, dsn } => {
             if run.trim().is_empty() {
                 eprintln!(
@@ -2218,6 +2265,7 @@ pub fn run() {
         | Command::Init(_)
         | Command::Dev { .. }
         | Command::CatalogActivate { .. }
+        | Command::CatalogRollback { .. }
         | Command::CatalogStatus { .. }
         | Command::CatalogRestoreReceipts { .. }
         | Command::CatalogRebindTarget { .. }

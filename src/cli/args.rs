@@ -94,6 +94,13 @@ pub(crate) enum Command {
         catalog_id: String,
         dsn: Option<String>,
     },
+    /// `udb catalog rollback --project <id> --catalog-id <id> --reason <text>`.
+    CatalogRollback {
+        project: String,
+        catalog_id: String,
+        reason: String,
+        dsn: Option<String>,
+    },
     /// `udb catalog status --project <id>`: the project's ACTIVE catalog.
     CatalogStatus {
         project: String,
@@ -1764,6 +1771,15 @@ pub(crate) fn parse_args(args: &[String]) -> (Command, String, String, String) {
             Command::CatalogActivate {
                 project: flag_value("--project").unwrap_or_default(),
                 catalog_id: flag_value("--catalog-id").unwrap_or_default(),
+                dsn: flag_value("--dsn"),
+            }
+        }
+        Some("catalog") if matches!(args.get(1).map(String::as_str), Some("rollback")) => {
+            offset = 2;
+            Command::CatalogRollback {
+                project: flag_value("--project").unwrap_or_default(),
+                catalog_id: flag_value("--catalog-id").unwrap_or_default(),
+                reason: flag_value("--reason").unwrap_or_default(),
                 dsn: flag_value("--dsn"),
             }
         }

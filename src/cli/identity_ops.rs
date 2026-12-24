@@ -903,6 +903,8 @@ struct AccountPlan {
     password: Option<Secret>,
     steps: Vec<IdentityStep>,
     keys: Vec<KeyStep>,
+    /// Every key the account holds now, declared or not.
+    live_keys: Vec<key_entity::ApiKey>,
 }
 
 /// The operator bearer the native requests carry (`with_metadata` attaches it).
@@ -1138,17 +1140,96 @@ fn service_account_json(user: &user_pb::User, created: bool, activated: bool) ->
     })
 }
 
-/// The live certificate bindings of the accounts in `revisions` that were
-/// reviewed at another grant revision, and so do not resolve.
-async fn stopped_bindings(
+fn unix_now() -> i64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |now| now.as_secs() as i64)
+}
+
+/// The credentials that work now under `grant` and stop when `declared` is
+/// applied, the rule the server follows: a credential survives a grant change
+/// that keeps the identity and project and still approves its scopes. A key the
+/// declaration names is reviewed again by the apply, so it is not listed.
+fn credentials_that_would_stop(
+    grant: &LiveGrant,
+    declared: &DeclaredAccount,
+    keys: &[key_entity::ApiKey],
+    bindings: &[user_pb::CertificateBinding],
+    now: i64,
+) -> Vec<Value> {
+    let same_subject = grant.identity == declared.identity && grant.project == declared.project;
+    if same_subject && sorted_scopes(&grant.scopes) == sorted_scopes(&declared.scopes) {
+        return Vec::new();
+    }
+    let reason = |scopes_json: &str| -> Option<String> {
+        if !same_subject {
+            return Some("the service identity or project changes".into());
+        }
+        let Ok(scopes) = serde_json::from_str::<Vec<String>>(scopes_json) else {
+            return Some("its stored scopes are unreadable".into());
+        };
+        let lost: Vec<_> = scopes
+            .iter()
+            .filter(|scope| {
+                !declared
+                    .scopes
+                    .iter()
+                    .any(|kept| kept.trim().eq_ignore_ascii_case(scope.trim()))
+            })
+            .map(|scope| scope.trim())
+            .collect();
+        (!lost.is_empty()).then(|| format!("loses {}", lost.join(", ")))
+    };
+    let current = |until: &Option<prost_types::Timestamp>| {
+        until.as_ref().is_none_or(|until| until.seconds > now)
+    };
+    let reviewed_now = |key: &key_entity::ApiKey| {
+        serde_json::from_str::<Value>(&key.metadata_json)
+            .ok()
+            .and_then(|metadata| metadata.get("grant_revision")?.as_i64())
+            == Some(grant.revision)
+    };
+    let keys = keys
+        .iter()
+        .filter(|key| {
+            key.status == key_entity::ApiKeyStatus::Active as i32
+                && current(&key.expires_at)
+                && reviewed_now(key)
+                && !declared.api_keys.iter().any(|named| {
+                    named.name.eq_ignore_ascii_case(&key.name)
+                        || (!named.rotate_from.is_empty() && named.rotate_from == key.key_id)
+                })
+        })
+        .filter_map(|key| {
+            let reason = reason(&key.scopes_json)?;
+            Some(
+                json!({"kind":"api_key","account":grant.account,"name":key.name,
+                "key_id":key.key_id,"reason":reason}),
+            )
+        });
+    let bindings = bindings
+        .iter()
+        .filter(|binding| {
+            binding.user_id == grant.account
+                && binding.status == "ACTIVE"
+                && binding.grant_revision == grant.revision
+                && current(&binding.not_after)
+        })
+        .filter_map(|binding| {
+            let reason = reason(&binding.scope_subset_json)?;
+            Some(json!({"kind":"certificate_binding","account":grant.account,
+                "binding_id":binding.binding_id,"selector_kind":binding.selector_kind,
+                "selector_value":binding.selector_value,"reason":reason}))
+        });
+    keys.chain(bindings).collect()
+}
+
+/// Every certificate binding of the tenant.
+async fn load_bindings(
     client: &mut AuthnServiceClient<Channel>,
     tenant: &str,
-    revisions: &BTreeMap<String, i64>,
-) -> Result<Vec<udb::proto::udb::core::authn::entity::v1::CertificateBinding>, String> {
-    let now = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map_or(0, |now| now.as_secs() as i64);
-    let mut stopped = Vec::new();
+) -> Result<Vec<user_pb::CertificateBinding>, String> {
+    let mut bindings = Vec::new();
     let mut page_token = String::new();
     loop {
         let page = client
@@ -1163,7 +1244,24 @@ async fn stopped_bindings(
             .await
             .map_err(|s| rpc_error("list certificate bindings", s))?
             .into_inner();
-        stopped.extend(page.bindings.into_iter().filter(|binding| {
+        bindings.extend(page.bindings);
+        if page.next_page_token.is_empty() {
+            return Ok(bindings);
+        }
+        page_token = page.next_page_token;
+    }
+}
+
+/// The live certificate bindings of the accounts in `revisions` that were
+/// reviewed at another grant revision, and so do not resolve.
+fn stopped_bindings<'a>(
+    bindings: &'a [user_pb::CertificateBinding],
+    revisions: &BTreeMap<String, i64>,
+    now: i64,
+) -> Vec<&'a user_pb::CertificateBinding> {
+    bindings
+        .iter()
+        .filter(|binding| {
             binding.status == "ACTIVE"
                 && binding
                     .not_after
@@ -1172,12 +1270,8 @@ async fn stopped_bindings(
                 && revisions
                     .get(&binding.user_id)
                     .is_some_and(|revision| *revision != binding.grant_revision)
-        }));
-        if page.next_page_token.is_empty() {
-            return Ok(stopped);
-        }
-        page_token = page.next_page_token;
-    }
+        })
+        .collect()
 }
 
 pub(super) async fn identity_command(
@@ -1293,6 +1387,7 @@ pub(super) async fn identity_command(
             password,
             steps,
             keys: key_steps,
+            live_keys: keys,
         });
     }
     let refused = plans
@@ -1632,7 +1727,48 @@ pub(super) async fn identity_command(
             results.push(json!({"account":d.account,"identity":d.identity,"revision":revision,"messages":messages}));
         }
     }
-    let stopped = stopped_bindings(&mut auth, &tenant, &revisions).await?;
+    let bindings = load_bindings(&mut auth, &tenant).await?;
+    let now = unix_now();
+    let stopped = stopped_bindings(&bindings, &revisions, now);
+    // After an apply the credentials have already stopped; the messages above
+    // and `stopped_certificate_bindings` name them.
+    let will_stop: Vec<Value> = if apply {
+        Vec::new()
+    } else {
+        plans
+            .iter()
+            .filter(|p| {
+                !p.steps
+                    .iter()
+                    .any(|step| matches!(step, IdentityStep::Refused { .. }))
+            })
+            .filter_map(|p| {
+                let grant = live
+                    .iter()
+                    .find(|g| g.active && g.account == p.declared.account)?;
+                Some(credentials_that_would_stop(
+                    grant,
+                    &p.declared,
+                    &p.live_keys,
+                    &bindings,
+                    now,
+                ))
+            })
+            .flatten()
+            .collect()
+    };
+    for credential in &will_stop {
+        eprintln!(
+            "WARNING: apply will stop {} {} of account {}: {}.",
+            credential["kind"].as_str().unwrap_or_default(),
+            credential["name"]
+                .as_str()
+                .or(credential["selector_value"].as_str())
+                .unwrap_or_default(),
+            credential["account"].as_str().unwrap_or_default(),
+            credential["reason"].as_str().unwrap_or_default(),
+        );
+    }
     for binding in &stopped {
         eprintln!(
             "WARNING: certificate binding {} '{}' of account {} no longer works: it was reviewed \
@@ -1648,6 +1784,7 @@ pub(super) async fn identity_command(
     let declared: BTreeSet<_> = plans.iter().map(|p| p.declared.account.as_str()).collect();
     Ok(
         json!({"tenant_id":tenant,"applied":apply,"plan":report,"refused":refused,"results":results,
+        "will_stop":will_stop,
         "stopped_certificate_bindings":stopped.iter().map(|b|json!({"binding_id":b.binding_id,"account":b.user_id,"selector_kind":b.selector_kind,"selector_value":b.selector_value,"reviewed_revision":b.grant_revision})).collect::<Vec<_>>(),
         "undeclared_active_grants":live.iter().filter(|g|g.active && !declared.contains(g.account.as_str())).map(|g|json!({"account":g.account,"identity":g.identity})).collect::<Vec<_>>() }),
     )
@@ -1656,6 +1793,66 @@ pub(super) async fn identity_command(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn diff_names_the_credentials_an_apply_would_stop() {
+        let grant = LiveGrant {
+            account: "acc".into(),
+            identity: "spiffe://a/x".into(),
+            project: String::new(),
+            scopes: vec!["udb:read".into(), "udb:write".into()],
+            active: true,
+            revision: 3,
+        };
+        let key = |name: &str, scopes: &str, revision: i64| key_entity::ApiKey {
+            key_id: format!("id-{name}"),
+            name: name.into(),
+            status: key_entity::ApiKeyStatus::Active as i32,
+            scopes_json: scopes.into(),
+            metadata_json: json!({"grant_revision": revision}).to_string(),
+            ..Default::default()
+        };
+        let keys = [
+            key("reader", r#"["udb:read"]"#, 3),
+            key("writer", r#"["udb:read","udb:write"]"#, 3),
+            // Already stopped by an earlier change: nothing left to stop.
+            key("old", r#"["udb:write"]"#, 2),
+        ];
+        let binding = |scopes: &str| user_pb::CertificateBinding {
+            binding_id: "b1".into(),
+            user_id: "acc".into(),
+            status: "ACTIVE".into(),
+            grant_revision: 3,
+            scope_subset_json: scopes.into(),
+            ..Default::default()
+        };
+        let ids = |declared: &DeclaredAccount, bindings: &[user_pb::CertificateBinding]| {
+            credentials_that_would_stop(&grant, declared, &keys, bindings, 100)
+                .iter()
+                .map(|c| {
+                    c["name"]
+                        .as_str()
+                        .or(c["binding_id"].as_str())
+                        .unwrap_or_default()
+                        .to_string()
+                })
+                .collect::<Vec<_>>()
+        };
+        let writes = [binding(r#"["udb:write"]"#)];
+        // No change, or only more scopes: nothing stops.
+        let same = declared("acc", "spiffe://a/x", &["udb:write", "udb:read"]);
+        assert!(ids(&same, &writes).is_empty());
+        let wider = declared("acc", "spiffe://a/x", &["udb:read", "udb:write", "udb:x"]);
+        assert!(ids(&wider, &writes).is_empty());
+        // Dropping udb:write stops what uses it. A binding without scopes of its
+        // own follows the grant.
+        let narrower = declared("acc", "spiffe://a/x", &["udb:read"]);
+        assert_eq!(ids(&narrower, &writes), ["writer", "b1"]);
+        assert_eq!(ids(&narrower, &[binding("[]")]), ["writer"]);
+        // A new identity stops everything reviewed under the old one.
+        let renamed = declared("acc", "spiffe://a/y", &["udb:read", "udb:write"]);
+        assert_eq!(ids(&renamed, &writes), ["reader", "writer", "b1"]);
+    }
 
     fn declared(account: &str, identity: &str, scopes: &[&str]) -> DeclaredAccount {
         DeclaredAccount {

@@ -148,7 +148,16 @@ const COMMANDS: &[CmdHelp] = &[
         summary: "Make a staged catalog the project's ACTIVE one; running brokers reload it.",
         usage: "udb catalog activate --project <id> --catalog-id <id> [--dsn <dsn>]",
         details: "  Running brokers pick the new catalog up through the catalog reload
-  notification, so no restart is needed. Re-running is a no-op.",
+  notification, so no restart is needed. Activating the ACTIVE catalog again is
+  a no-op. A catalog that was ACTIVE before is refused: use `catalog rollback`.",
+    },
+    CmdHelp {
+        name: "catalog rollback",
+        group: "Core",
+        summary: "Make a catalog that was ACTIVE before the project's ACTIVE one again.",
+        usage: "udb catalog rollback --project <id> --catalog-id <id> --reason <text> [--dsn <dsn>]",
+        details: "  Works on a catalog that a later activation replaced. Running brokers reload
+  it without a restart. It changes which catalog is served, not the tables.",
     },
     CmdHelp {
         name: "catalog transition",
@@ -724,7 +733,9 @@ const COMMANDS: &[CmdHelp] = &[
         details: "  File: {tenant, service_accounts: [{account, identity, project, scopes, reason}]}.
   Plans create / rotate-identity / replace-scopes per account. An identity held
   by another account is refused (UDB_GRANT_OWNED_BY_OTHER) unless
-  --allow-transfer. Grants the file does not declare are reported, never revoked.",
+  --allow-transfer. Grants the file does not declare are reported, never revoked.
+  `will_stop` names the API keys and certificate bindings that work now and
+  would stop when the file is applied, with the reason.",
     },
     CmdHelp {
         name: "identity apply",
