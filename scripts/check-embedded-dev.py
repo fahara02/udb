@@ -50,7 +50,11 @@ def assert_stopped(process):
         raise RuntimeError("embedded dev shutdown failed")
     for port in PORTS:
         try:
-            with socket.create_connection(("127.0.0.1", port), timeout=1):
+            with socket.create_connection(("127.0.0.1", port), timeout=1) as probe:
+                # The checked ports lie in the ephemeral range, so a probe can be
+                # given the port it dials and connect to itself: nobody listens.
+                if probe.getsockname() == probe.getpeername():
+                    continue
                 raise RuntimeError(f"embedded shutdown left port {port} listening")
         except OSError:
             pass
@@ -59,6 +63,22 @@ def assert_stopped(process):
 def interrupt(process):
     process.send_signal(signal.CTRL_BREAK_EVENT if os.name == "nt" else signal.SIGINT)
     assert_stopped(process)
+
+
+def server_off_checked_ports(handler):
+    """A local HTTP server on a free port that is not one of PORTS. The system
+    may hand out 50051 for port 0, and the proof would then find its own server
+    listening there after the shutdown it checks."""
+    refused = []
+    try:
+        while True:
+            server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
+            if server.server_port not in PORTS:
+                return server
+            refused.append(server)
+    finally:
+        for server in refused:
+            server.server_close()
 
 
 def interrupted_download(command, environment, log):
@@ -75,7 +95,7 @@ def interrupted_download(command, environment, log):
         def log_message(self, *_):
             pass
 
-    server = ThreadingHTTPServer(("127.0.0.1", 0), SlowArchive)
+    server = server_off_checked_ports(SlowArchive)
     server.daemon_threads = True
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()

@@ -267,6 +267,11 @@ cannot be used from another service's connection. It means:
   Give the scope only to services that sign people in or act as their API: with it,
   a stolen person's bearer can also be used from that service's connection.
 
+**A credential that a grant change stopped stays stopped.** Removing a scope from a
+service's grant stops the keys and bindings that use it. Putting the scope back does
+not start them again: review the key (`udb auth api-key update --scope …`) or create
+the binding again.
+
 **The tenant is the UUID on the certificate path.** A certificate resolves to its
 grant's tenant UUID. Set `UDB_TENANT_ID` (and `x-tenant-id`) to that UUID, not to the
 tenant's code.
