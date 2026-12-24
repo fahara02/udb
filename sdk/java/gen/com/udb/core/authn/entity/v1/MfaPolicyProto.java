@@ -44,7 +44,7 @@ public final class MfaPolicyProto {
       "oto\022\030udb.core.authn.entity.v1\032\037google/pr" +
       "otobuf/timestamp.proto\032\033udb/core/common/" +
       "v1/db.proto\032!udb/core/common/v1/security" +
-      ".proto\"\227\006\n\tMfaPolicy\022I\n\tpolicy_id\030\001 \001(\tB" +
+      ".proto\"\325\007\n\tMfaPolicy\022I\n\tpolicy_id\030\001 \001(\tB" +
       ",\202\267\030(\n\tpolicy_id\022\004UUID\030\001(\001:\021gen_random_u" +
       "uid()R\010policyId\022c\n\ttenant_id\030\002 \001(\tBF\202\267\030B" +
       "\n\ttenant_id\022\014VARCHAR(120)\030\001R\"\n\027idx_mfa_p" +
@@ -58,19 +58,24 @@ public final class MfaPolicyProto {
       "TAMP`\001h\001R\tcreatedAt\022m\n\nupdated_at\030\005 \001(\0132" +
       "\032.google.protobuf.TimestampB2\202\267\030.\n\nupdat" +
       "ed_at\022\013TIMESTAMPTZ\030\001:\021CURRENT_TIMESTAMPR" +
-      "\tupdatedAt:\343\001\372\266\030J\n\014mfa_policies\022\tudb_aut" +
-      "hn\030\007 \001*!Per-tenant MFA enforcement polic" +
-      "y\352\001\007primary\212\262\031\220\001\n\006tenant\032\ttenant_id*4ten" +
-      "ant_id = current_setting(\'app.current_te" +
-      "nant_id\')2\004none:\021authn.operational@\373\023H\002R" +
-      "\006tenantZ\010standardr\025tenant.data_residency" +
-      "B\371\001\n\034com.udb.core.authn.entity.v1B\016MfaPo" +
-      "licyProtoP\001ZDgithub.com/fahara02/udb/sdk" +
-      "/go/gen/udb/core/authn/entity/v1;entityv" +
-      "1\242\002\004UCAE\252\002\030Udb.Core.Authn.Entity.V1\312\002\030Ud" +
-      "b\\Core\\Authn\\Entity\\V1\342\002$Udb\\GPBMetadata" +
-      "\\Core\\Authn\\Entity\\V1\352\002\034Udb::Core::Authn" +
-      "::Entity::V1b\006proto3"
+      "\tupdatedAt\022\273\001\n\tallow_sms\030\006 \001(\010B\235\001\202\267\030\230\001\n\t" +
+      "allow_sms\022\007BOOLEANZ\201\001TRUE = SMS may be a" +
+      " second factor; FALSE = SMS refused at s" +
+      "ign-in and step-up; NULL = never decided" +
+      " (no SMS enrolment or sign-in)R\010allowSms" +
+      ":\343\001\372\266\030J\n\014mfa_policies\022\tudb_authn\030\007 \001*!Pe" +
+      "r-tenant MFA enforcement policy\352\001\007primar" +
+      "y\212\262\031\220\001\n\006tenant\032\ttenant_id*4tenant_id = c" +
+      "urrent_setting(\'app.current_tenant_id\')2" +
+      "\004none:\021authn.operational@\373\023H\002R\006tenantZ\010s" +
+      "tandardr\025tenant.data_residencyB\371\001\n\034com.u" +
+      "db.core.authn.entity.v1B\016MfaPolicyProtoP" +
+      "\001ZDgithub.com/fahara02/udb/sdk/go/gen/ud" +
+      "b/core/authn/entity/v1;entityv1\242\002\004UCAE\252\002" +
+      "\030Udb.Core.Authn.Entity.V1\312\002\030Udb\\Core\\Aut" +
+      "hn\\Entity\\V1\342\002$Udb\\GPBMetadata\\Core\\Auth" +
+      "n\\Entity\\V1\352\002\034Udb::Core::Authn::Entity::" +
+      "V1b\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -84,7 +89,7 @@ public final class MfaPolicyProto {
     internal_static_udb_core_authn_entity_v1_MfaPolicy_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_udb_core_authn_entity_v1_MfaPolicy_descriptor,
-        new java.lang.String[] { "PolicyId", "TenantId", "RequireMfa", "CreatedAt", "UpdatedAt", });
+        new java.lang.String[] { "PolicyId", "TenantId", "RequireMfa", "CreatedAt", "UpdatedAt", "AllowSms", });
     descriptor.resolveAllFeaturesImmutable();
     com.google.protobuf.TimestampProto.getDescriptor();
     com.udb.core.common.v1.DbProto.getDescriptor();

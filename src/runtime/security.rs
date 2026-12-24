@@ -1509,7 +1509,60 @@ pub fn sign_access_token_with_key(
         config.jwt_access_ttl_secs.max(1),
         None,
         None,
+        None,
     )
+}
+
+/// Sign an access token for a session opened on the strength of an EARLIER
+/// authentication (an approved device sign-in): `auth_method` and
+/// `auth_time_unix` are the original sign-in's, so the token never states a
+/// fresher proof than the user gave. An `auth_time_unix` of zero or less is
+/// unknown and leaves the claim out. Uses the ACTIVE registry key, else the
+/// env key; `Ok(None)` when no signing key is configured.
+#[allow(clippy::too_many_arguments)]
+pub fn sign_access_token_proven_at(
+    config: &SecurityConfig,
+    subject: &str,
+    tenant_id: &str,
+    project_id: &str,
+    scopes: &[String],
+    roles: &[String],
+    service_identity: &str,
+    jti: &str,
+    auth_method: &str,
+    auth_time_unix: i64,
+    account_kind: i32,
+    now_unix: u64,
+) -> Result<Option<(String, i64)>, String> {
+    let (kid, private_pem) = match active_signing_key() {
+        Some(active) => active,
+        None => {
+            let Some(pem) = env_signing_key(config)? else {
+                return Ok(None);
+            };
+            (UDB_RS256_KID.to_string(), pem)
+        }
+    };
+    sign_access_token_claims(
+        config,
+        subject,
+        tenant_id,
+        project_id,
+        scopes,
+        roles,
+        service_identity,
+        jti,
+        auth_method,
+        account_kind,
+        now_unix,
+        &private_pem,
+        &kid,
+        config.jwt_access_ttl_secs.max(1),
+        None,
+        None,
+        Some(auth_time_unix),
+    )
+    .map(Some)
 }
 
 /// The `auth_method` claim of every tenant-membership access token.
@@ -1570,6 +1623,7 @@ pub fn sign_membership_access_token(
         &kid,
         ttl_secs.max(1),
         Some(pin),
+        None,
         None,
     )
     .map(Some)
@@ -1636,6 +1690,7 @@ pub fn sign_delegated_access_token(
         ttl_secs.max(1),
         None,
         Some(delegation),
+        None,
     )
     .map(Some)
 }
@@ -1651,6 +1706,7 @@ pub fn acr_for_auth_method(auth_method: &str) -> &'static str {
             | "passkey"
             | "totp"
             | "pwd_otp"
+            | "pwd_sms"
             | "pwd_totp"
             | "pwd_recovery"
             | "pwd_webauthn"
@@ -1671,8 +1727,9 @@ pub fn acr_for_auth_method(auth_method: &str) -> &'static str {
 pub fn amr_for_auth_method(auth_method: &str) -> Option<&'static [&'static str]> {
     let amr: &'static [&'static str] = match auth_method {
         "pwd" | "password" => &["pwd"],
-        // A one-time code: email/SMS code, authenticator app, recovery code.
+        // A one-time code: emailed code, authenticator app, recovery code.
         "pwd_otp" | "pwd_totp" | "pwd_recovery" => &["pwd", "otp"],
+        "pwd_sms" => &["pwd", "sms"],
         "pwd_webauthn" => &["pwd", "webauthn"],
         "mfa" => &["pwd", "mfa"],
         "otp" | "magic_link" | "totp" => &["otp"],
@@ -1790,6 +1847,9 @@ fn sign_access_token_claims(
     ttl: u64,
     membership: Option<MembershipPin<'_>>,
     delegation: Option<DelegationClaims<'_>>,
+    // When the user proved `auth_method`: `None` is now (an ordinary sign-in);
+    // zero or less is unknown and states no `auth_time`.
+    auth_time_unix: Option<i64>,
 ) -> Result<(String, i64), String> {
     use jsonwebtoken::{Algorithm, EncodingKey, Header, encode};
     use serde_json::json;
@@ -1851,7 +1911,10 @@ fn sign_access_token_claims(
         // `amr`/`auth_time` rather than a misleading "now".
         if let Some(amr) = amr_for_auth_method(auth_method) {
             claims.insert("amr".into(), json!(amr));
-            claims.insert("auth_time".into(), json!(now_unix as i64));
+            let auth_time = auth_time_unix.unwrap_or(now_unix as i64);
+            if auth_time > 0 {
+                claims.insert("auth_time".into(), json!(auth_time));
+            }
         }
     }
     if let Some(iss) = &config.jwt_issuer {
@@ -4375,6 +4438,7 @@ mod tests {
         assert_eq!(amr("pwd"), Some(vec!["pwd"]));
         assert_eq!(amr("pwd_otp"), Some(vec!["pwd", "otp"]));
         assert_eq!(amr("pwd_totp"), Some(vec!["pwd", "otp"]));
+        assert_eq!(amr("pwd_sms"), Some(vec!["pwd", "sms"]));
         assert_eq!(amr("pwd_recovery"), Some(vec!["pwd", "otp"]));
         assert_eq!(amr("pwd_webauthn"), Some(vec!["pwd", "webauthn"]));
         assert_eq!(amr("otp"), Some(vec!["otp"]));
@@ -4396,6 +4460,7 @@ mod tests {
         assert_eq!(acr_for_auth_method("refresh"), "aal1");
         for aal2 in [
             "pwd_otp",
+            "pwd_sms",
             "pwd_totp",
             "pwd_recovery",
             "pwd_webauthn",
@@ -4452,6 +4517,31 @@ mod tests {
         assert_eq!(refreshed.acr, "aal1");
         assert!(refreshed.amr.is_empty());
         assert_eq!(refreshed.auth_time, 0);
+
+        // A session opened on an earlier sign-in states that sign-in's time,
+        // and none at all when it is not known.
+        for (proven_at, stated) in [(now as i64 - 300, now as i64 - 300), (0, 0)] {
+            let (token, _) = sign_access_token_proven_at(
+                &config,
+                "user-1",
+                "acme",
+                "billing",
+                &[],
+                &[],
+                "",
+                "sess_x",
+                "pwd",
+                proven_at,
+                0,
+                now,
+            )
+            .expect("sign")
+            .expect("key configured");
+            let (_, earlier) =
+                validate_bearer_token_with_assurance(&config, &token).expect("earlier sign-in");
+            assert_eq!(earlier.amr, ["pwd"]);
+            assert_eq!(earlier.auth_time, stated);
+        }
 
         let (step_up, _) = sign_step_up_token(
             &config,

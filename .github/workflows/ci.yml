@@ -1649,9 +1649,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          go test ./udbclient -run '^(TestLiveNoDefaultCatalogPinAndASentPinIsHonoured|TestLiveAJSONStringColumnReadsAndWritesAsJSONText)$' -count=1 -v 2>&1 | tee /tmp/go-catalog-pin.log
+          go test ./udbclient -run '^(TestLiveNoDefaultCatalogPinAndASentPinIsHonoured|TestLiveAJSONStringColumnReadsAndWritesAsJSONText|TestLiveAnEmptyTextIsNotNull)$' -count=1 -v 2>&1 | tee /tmp/go-catalog-pin.log
           grep -q -- '--- PASS: TestLiveNoDefaultCatalogPinAndASentPinIsHonoured' /tmp/go-catalog-pin.log
           grep -q -- '--- PASS: TestLiveAJSONStringColumnReadsAndWritesAsJSONText' /tmp/go-catalog-pin.log
+          grep -q -- '--- PASS: TestLiveAnEmptyTextIsNotNull' /tmp/go-catalog-pin.log
       - name: PHP SDK data contract
         working-directory: sdk/php
         run: vendor/bin/pest tests/Live/DataContractTest.php

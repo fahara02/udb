@@ -6,7 +6,7 @@ Inputs:
 - `docs/generated/bench-bodies.json`
 - `docs/site/bench-results.json`
 
-Current generated RPC surface: 430 RPCs across 29 services.
+Current generated RPC surface: 437 RPCs across 29 services.
 
 Published benchmark artifact: present.
 Release tag: v0.4.28.
@@ -52,13 +52,13 @@ Generated at: 2026-07-26T17:46:09+00:00.
 | AnalyticsService | 7 | 5 | 2 | 0 | 0 |
 | ApiKeyService | 9 | 4 | 4 | 1 | 0 |
 | AssetService | 8 | 4 | 4 | 0 | 0 |
-| AuthnService | 84 | 23 | 46 | 15 | 0 |
+| AuthnService | 89 | 24 | 50 | 15 | 0 |
 | AuthzService | 41 | 18 | 17 | 6 | 0 |
 | BackupService | 8 | 4 | 3 | 1 | 0 |
 | CacheService | 8 | 3 | 4 | 1 | 0 |
 | ConfigService | 5 | 3 | 1 | 1 | 0 |
 | ControlPlaneService | 6 | 2 | 4 | 0 | 0 |
-| DataBroker | 85 | 35 | 43 | 7 | 0 |
+| DataBroker | 87 | 35 | 45 | 7 | 0 |
 | EmbeddingService | 19 | 5 | 12 | 2 | 0 |
 | IdentityProviderService | 27 | 6 | 21 | 0 | 0 |
 | LiveQueryService | 1 | 1 | 0 | 0 | 0 |
@@ -118,6 +118,7 @@ identity surface available to benchmark reports.
 | `AuthnService/AdminRevokeAllUserSessions` | `admin_revoke_all_user_sessions` | `adminRevokeAllUserSessions` | DESTRUCTIVE |
 | `AuthnService/AdminRevokeSession` | `admin_revoke_session` | `adminRevokeSession` | DESTRUCTIVE |
 | `AuthnService/AdminSetTemporaryPassword` | `admin_set_temporary_password` | `adminSetTemporaryPassword` | DESTRUCTIVE |
+| `AuthnService/ApproveDeviceAuthorization` | `approve_device_authorization` | `approveDeviceAuthorization` | MUTATION |
 | `AuthnService/Authenticate` | `authenticate` | `authenticate` | READ_ONLY |
 | `AuthnService/ChangePassword` | `change_password` | `changePassword` | MUTATION |
 | `AuthnService/ChangeUserStatus` | `change_user_status` | `changeUserStatus` | DESTRUCTIVE |
@@ -131,6 +132,7 @@ identity surface available to benchmark reports.
 | `AuthnService/CreateSession` | `create_session` | `createSession` | MUTATION |
 | `AuthnService/CreateUser` | `create_user` | `createUser` | MUTATION |
 | `AuthnService/DeleteWebAuthnCredential` | `delete_web_authn_credential` | `deleteWebAuthnCredential` | MUTATION |
+| `AuthnService/DenyDeviceAuthorization` | `deny_device_authorization` | `denyDeviceAuthorization` | MUTATION |
 | `AuthnService/DisableMfaFactor` | `disable_mfa_factor` | `disableMfaFactor` | MUTATION |
 | `AuthnService/EmergencyRevoke` | `emergency_revoke` | `emergencyRevoke` | DESTRUCTIVE |
 | `AuthnService/EnrollMFA` | `enroll_mfa` | `enrollMfa` | MUTATION |
@@ -141,6 +143,7 @@ identity surface available to benchmark reports.
 | `AuthnService/FinishWebAuthnRegistration` | `finish_web_authn_registration` | `finishWebAuthnRegistration` | MUTATION |
 | `AuthnService/ForgotPassword` | `forgot_password` | `forgotPassword` | MUTATION |
 | `AuthnService/GenerateRecoveryCodes` | `generate_recovery_codes` | `generateRecoveryCodes` | MUTATION |
+| `AuthnService/GetDeviceAuthorization` | `get_device_authorization` | `getDeviceAuthorization` | READ_ONLY |
 | `AuthnService/GetInvitation` | `get_invitation` | `getInvitation` | READ_ONLY |
 | `AuthnService/GetJwks` | `get_jwks` | `getJwks` | READ_ONLY |
 | `AuthnService/GetMfaPolicy` | `get_mfa_policy` | `getMfaPolicy` | READ_ONLY |
@@ -164,6 +167,7 @@ identity surface available to benchmark reports.
 | `AuthnService/LoginWithOidcIdToken` | `login_with_oidc_id_token` | `loginWithOidcIdToken` | MUTATION |
 | `AuthnService/LoginWithOtp` | `login_with_otp` | `loginWithOtp` | MUTATION |
 | `AuthnService/Logout` | `logout` | `logout` | MUTATION |
+| `AuthnService/PollDeviceAuthorization` | `poll_device_authorization` | `pollDeviceAuthorization` | MUTATION |
 | `AuthnService/PutMfaPolicy` | `put_mfa_policy` | `putMfaPolicy` | MUTATION |
 | `AuthnService/PutTenantAuthPolicy` | `put_tenant_auth_policy` | `putTenantAuthPolicy` | MUTATION |
 | `AuthnService/RefreshSession` | `refresh_session` | `refreshSession` | MUTATION |
@@ -185,6 +189,7 @@ identity surface available to benchmark reports.
 | `AuthnService/SendOTP` | `send_otp` | `sendOtp` | MUTATION |
 | `AuthnService/SendPhoneVerification` | `send_phone_verification` | `sendPhoneVerification` | MUTATION |
 | `AuthnService/SetServiceAccountPassword` | `set_service_account_password` | `setServiceAccountPassword` | DESTRUCTIVE |
+| `AuthnService/StartDeviceAuthorization` | `start_device_authorization` | `startDeviceAuthorization` | MUTATION |
 | `AuthnService/StartInvitationAcceptance` | `start_invitation_acceptance` | `startInvitationAcceptance` | MUTATION |
 | `AuthnService/StartOidcLogin` | `start_oidc_login` | `startOidcLogin` | MUTATION |
 | `AuthnService/StartWebAuthnAuthentication` | `start_web_authn_authentication` | `startWebAuthnAuthentication` | MUTATION |
@@ -278,6 +283,7 @@ identity surface available to benchmark reports.
 | `DataBroker/CacheGet` | `cache_get` | `cacheGet` | READ_ONLY |
 | `DataBroker/CacheScan` | `cache_scan` | `cacheScan` | READ_ONLY |
 | `DataBroker/CacheSet` | `cache_set` | `cacheSet` | MUTATION |
+| `DataBroker/ClaimCdcEvents` | `claim_cdc_events` | `claimCdcEvents` | MUTATION |
 | `DataBroker/CompleteMultipartUpload` | `complete_multipart_upload` | `completeMultipartUpload` | MUTATION |
 | `DataBroker/CreateMaterializedView` | `create_materialized_view` | `createMaterializedView` | MUTATION |
 | `DataBroker/Delete` | `delete` | `delete` | MUTATION |
@@ -336,6 +342,7 @@ identity surface available to benchmark reports.
 | `DataBroker/ScanProjectionDrift` | `scan_projection_drift` | `scanProjectionDrift` | READ_ONLY |
 | `DataBroker/Select` | `select` | `select` | READ_ONLY |
 | `DataBroker/SelectV2` | `select_v_2` | `selectV2` | READ_ONLY |
+| `DataBroker/SettleCdcEvents` | `settle_cdc_events` | `settleCdcEvents` | MUTATION |
 | `DataBroker/StageCatalog` | `stage_catalog` | `stageCatalog` | DESTRUCTIVE |
 | `DataBroker/StepDownCdcLeader` | `step_down_cdc_leader` | `stepDownCdcLeader` | MUTATION |
 | `DataBroker/TimeSeriesQuery` | `time_series_query` | `timeSeriesQuery` | READ_ONLY |

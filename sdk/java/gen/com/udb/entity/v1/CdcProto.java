@@ -47,6 +47,36 @@ public final class CdcProto {
     com.google.protobuf.GeneratedMessage.FieldAccessorTable
       internal_static_udb_entity_v1_NackCdcEventsRequest_fieldAccessorTable;
   static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_udb_entity_v1_ClaimCdcEventsRequest_descriptor;
+  static final
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_udb_entity_v1_ClaimCdcEventsRequest_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_udb_entity_v1_ClaimedCdcEvent_descriptor;
+  static final
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_udb_entity_v1_ClaimedCdcEvent_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_udb_entity_v1_ClaimCdcEventsResponse_descriptor;
+  static final
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_udb_entity_v1_ClaimCdcEventsResponse_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_udb_entity_v1_CdcEventFailure_descriptor;
+  static final
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_udb_entity_v1_CdcEventFailure_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_udb_entity_v1_SettleCdcEventsRequest_descriptor;
+  static final
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_udb_entity_v1_SettleCdcEventsRequest_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_udb_entity_v1_SettleCdcEventsResponse_descriptor;
+  static final
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_udb_entity_v1_SettleCdcEventsResponse_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
     internal_static_udb_entity_v1_CdcControlRequest_descriptor;
   static final
     com.google.protobuf.GeneratedMessage.FieldAccessorTable
@@ -71,64 +101,101 @@ public final class CdcProto {
   static {
     java.lang.String[] descriptorData = {
       "\n\027udb/entity/v1/cdc.proto\022\rudb.entity.v1" +
-      "\032\033udb/entity/v1/context.proto\"\243\002\n\026CDCSub" +
-      "scriptionRequest\0227\n\007context\030\001 \001(\0132\035.udb." +
-      "entity.v1.RequestContextR\007context\022#\n\rtop" +
-      "ic_pattern\030\002 \001(\tR\014topicPattern\022$\n\016since_" +
-      "event_id\030\003 \001(\tR\014sinceEventId\022#\n\rconsumer" +
-      "_name\030\004 \001(\tR\014consumerName\022)\n\020progress_ma" +
-      "rkers\030\005 \001(\010R\017progressMarkers\0225\n\005start\030\006 " +
-      "\001(\0162\037.udb.entity.v1.CdcConsumerStartR\005st" +
-      "art\"\263\001\n\023AckCdcEventsRequest\0227\n\007context\030\001" +
-      " \001(\0132\035.udb.entity.v1.RequestContextR\007con" +
-      "text\022#\n\rconsumer_name\030\002 \001(\tR\014consumerNam" +
-      "e\022#\n\rtopic_pattern\030\003 \001(\tR\014topicPattern\022\031" +
-      "\n\010event_id\030\004 \001(\tR\007eventId\"\237\001\n\024AckCdcEven" +
-      "tsResponse\022#\n\rconsumer_name\030\001 \001(\tR\014consu" +
-      "merName\022#\n\rtopic_pattern\030\002 \001(\tR\014topicPat" +
-      "tern\022\031\n\010event_id\030\003 \001(\tR\007eventId\022\"\n\racked" +
-      "_at_unix\030\004 \001(\003R\013ackedAtUnix\"\367\001\n\024NackCdcE" +
-      "ventsRequest\0227\n\007context\030\001 \001(\0132\035.udb.enti" +
-      "ty.v1.RequestContextR\007context\022#\n\rconsume" +
-      "r_name\030\002 \001(\tR\014consumerName\022#\n\rtopic_patt" +
-      "ern\030\003 \001(\tR\014topicPattern\022\031\n\010event_id\030\004 \001(" +
-      "\tR\007eventId\022\032\n\010attempts\030\005 \001(\rR\010attempts\022%" +
-      "\n\016failure_reason\030\006 \001(\tR\rfailureReason\"\201\001" +
-      "\n\021CdcControlRequest\0227\n\007context\030\001 \001(\0132\035.u" +
-      "db.entity.v1.RequestContextR\007context\022\033\n\t" +
-      "slot_name\030\002 \001(\tR\010slotName\022\026\n\006reason\030\003 \001(" +
-      "\tR\006reason\"\330\002\n\021CdcStatusResponse\022\033\n\tslot_" +
-      "name\030\001 \001(\tR\010slotName\022\033\n\tis_leader\030\002 \001(\010R" +
-      "\010isLeader\022\026\n\006paused\030\003 \001(\010R\006paused\022!\n\014pau" +
-      "se_reason\030\004 \001(\tR\013pauseReason\022\"\n\rlast_eve" +
-      "nt_id\030\005 \001(\tR\013lastEventId\022\037\n\013lag_seconds\030" +
-      "\006 \001(\001R\nlagSeconds\022!\n\014outbox_depth\030\007 \001(\003R" +
-      "\013outboxDepth\022&\n\017updated_at_unix\030\010 \001(\003R\ru" +
-      "pdatedAtUnix\022>\n\tconsumers\030\t \003(\0132 .udb.en" +
-      "tity.v1.CdcConsumerStatusR\tconsumers\"\230\003\n" +
-      "\021CdcConsumerStatus\022#\n\rconsumer_name\030\001 \001(" +
-      "\tR\014consumerName\022#\n\rtopic_pattern\030\002 \001(\tR\014" +
-      "topicPattern\022\"\n\rlast_event_id\030\003 \001(\tR\013las" +
-      "tEventId\022\037\n\013lag_seconds\030\004 \001(\001R\nlagSecond" +
-      "s\022\"\n\racked_at_unix\030\005 \001(\003R\013ackedAtUnix\0223\n" +
-      "\026last_published_at_unix\030\006 \001(\003R\023lastPubli" +
-      "shedAtUnix\022\033\n\ttenant_id\030\007 \001(\tR\010tenantId\022" +
-      "\035\n\nproject_id\030\010 \001(\tR\tprojectId\022%\n\016owner_" +
-      "identity\030\t \001(\tR\rownerIdentity\0228\n\030owner_m" +
-      "igration_required\030\n \001(\010R\026ownerMigrationR" +
-      "equired*v\n\020CdcConsumerStart\022\"\n\036CDC_CONSU" +
-      "MER_START_UNSPECIFIED\020\000\022\035\n\031CDC_CONSUMER_" +
-      "START_LATEST\020\001\022\037\n\033CDC_CONSUMER_START_EAR" +
-      "LIEST\020\002B\256\001\n\021com.udb.entity.v1B\010CdcProtoP" +
-      "\001Z9github.com/fahara02/udb/sdk/go/gen/ud" +
-      "b/entity/v1;entityv1\242\002\003UEX\252\002\rUdb.Entity." +
-      "V1\312\002\rUdb\\Entity\\V1\342\002\031Udb\\GPBMetadata\\Ent" +
-      "ity\\V1\352\002\017Udb::Entity::V1b\006proto3"
+      "\032\033udb/entity/v1/context.proto\032\036udb/event" +
+      "s/v1/udb_events.proto\"\243\002\n\026CDCSubscriptio" +
+      "nRequest\0227\n\007context\030\001 \001(\0132\035.udb.entity.v" +
+      "1.RequestContextR\007context\022#\n\rtopic_patte" +
+      "rn\030\002 \001(\tR\014topicPattern\022$\n\016since_event_id" +
+      "\030\003 \001(\tR\014sinceEventId\022#\n\rconsumer_name\030\004 " +
+      "\001(\tR\014consumerName\022)\n\020progress_markers\030\005 " +
+      "\001(\010R\017progressMarkers\0225\n\005start\030\006 \001(\0162\037.ud" +
+      "b.entity.v1.CdcConsumerStartR\005start\"\263\001\n\023" +
+      "AckCdcEventsRequest\0227\n\007context\030\001 \001(\0132\035.u" +
+      "db.entity.v1.RequestContextR\007context\022#\n\r" +
+      "consumer_name\030\002 \001(\tR\014consumerName\022#\n\rtop" +
+      "ic_pattern\030\003 \001(\tR\014topicPattern\022\031\n\010event_" +
+      "id\030\004 \001(\tR\007eventId\"\237\001\n\024AckCdcEventsRespon" +
+      "se\022#\n\rconsumer_name\030\001 \001(\tR\014consumerName\022" +
+      "#\n\rtopic_pattern\030\002 \001(\tR\014topicPattern\022\031\n\010" +
+      "event_id\030\003 \001(\tR\007eventId\022\"\n\racked_at_unix" +
+      "\030\004 \001(\003R\013ackedAtUnix\"\367\001\n\024NackCdcEventsReq" +
+      "uest\0227\n\007context\030\001 \001(\0132\035.udb.entity.v1.Re" +
+      "questContextR\007context\022#\n\rconsumer_name\030\002" +
+      " \001(\tR\014consumerName\022#\n\rtopic_pattern\030\003 \001(" +
+      "\tR\014topicPattern\022\031\n\010event_id\030\004 \001(\tR\007event" +
+      "Id\022\032\n\010attempts\030\005 \001(\rR\010attempts\022%\n\016failur" +
+      "e_reason\030\006 \001(\tR\rfailureReason\"\375\002\n\025ClaimC" +
+      "dcEventsRequest\0227\n\007context\030\001 \001(\0132\035.udb.e" +
+      "ntity.v1.RequestContextR\007context\022\035\n\ngrou" +
+      "p_name\030\002 \001(\tR\tgroupName\022\037\n\013member_name\030\003" +
+      " \001(\tR\nmemberName\022#\n\rtopic_pattern\030\004 \001(\tR" +
+      "\014topicPattern\0225\n\005start\030\005 \001(\0162\037.udb.entit" +
+      "y.v1.CdcConsumerStartR\005start\022\035\n\nmax_even" +
+      "ts\030\006 \001(\rR\tmaxEvents\022#\n\rlease_seconds\030\007 \001" +
+      "(\rR\014leaseSeconds\0222\n\025max_delivery_attempt" +
+      "s\030\010 \001(\rR\023maxDeliveryAttempts\022\027\n\007wait_ms\030" +
+      "\t \001(\rR\006waitMs\"\202\001\n\017ClaimedCdcEvent\0220\n\005eve" +
+      "nt\030\001 \001(\0132\032.udb.events.v1.CDCEnvelopeR\005ev" +
+      "ent\022\022\n\004slot\030\002 \001(\005R\004slot\022)\n\020delivery_atte" +
+      "mpt\030\003 \001(\rR\017deliveryAttempt\"\347\001\n\026ClaimCdcE" +
+      "ventsResponse\022\031\n\010lease_id\030\001 \001(\tR\007leaseId" +
+      "\0226\n\006events\030\002 \003(\0132\036.udb.entity.v1.Claimed" +
+      "CdcEventR\006events\022#\n\rlease_seconds\030\003 \001(\rR" +
+      "\014leaseSeconds\0220\n\024dead_lettered_events\030\004 " +
+      "\001(\rR\022deadLetteredEvents\022#\n\rpruned_events" +
+      "\030\005 \001(\rR\014prunedEvents\"T\n\017CdcEventFailure\022" +
+      ")\n\020journal_position\030\001 \001(\003R\017journalPositi" +
+      "on\022\026\n\006reason\030\002 \001(\tR\006reason\"\337\002\n\026SettleCdc" +
+      "EventsRequest\0227\n\007context\030\001 \001(\0132\035.udb.ent" +
+      "ity.v1.RequestContextR\007context\022\035\n\ngroup_" +
+      "name\030\002 \001(\tR\tgroupName\022#\n\rtopic_pattern\030\003" +
+      " \001(\tR\014topicPattern\022\031\n\010lease_id\030\004 \001(\tR\007le" +
+      "aseId\022\'\n\017acked_positions\030\005 \003(\003R\016ackedPos" +
+      "itions\022:\n\010failures\030\006 \003(\0132\036.udb.entity.v1" +
+      ".CdcEventFailureR\010failures\022.\n\023renew_leas" +
+      "e_seconds\030\007 \001(\rR\021renewLeaseSeconds\022\030\n\007re" +
+      "lease\030\010 \001(\010R\007release\"\276\001\n\027SettleCdcEvents" +
+      "Response\022-\n\022rejected_positions\030\001 \003(\003R\021re" +
+      "jectedPositions\0220\n\024dead_lettered_events\030" +
+      "\002 \001(\rR\022deadLetteredEvents\022\035\n\nlease_held\030" +
+      "\003 \001(\010R\tleaseHeld\022#\n\rpruned_events\030\004 \001(\rR" +
+      "\014prunedEvents\"\201\001\n\021CdcControlRequest\0227\n\007c" +
+      "ontext\030\001 \001(\0132\035.udb.entity.v1.RequestCont" +
+      "extR\007context\022\033\n\tslot_name\030\002 \001(\tR\010slotNam" +
+      "e\022\026\n\006reason\030\003 \001(\tR\006reason\"\330\002\n\021CdcStatusR" +
+      "esponse\022\033\n\tslot_name\030\001 \001(\tR\010slotName\022\033\n\t" +
+      "is_leader\030\002 \001(\010R\010isLeader\022\026\n\006paused\030\003 \001(" +
+      "\010R\006paused\022!\n\014pause_reason\030\004 \001(\tR\013pauseRe" +
+      "ason\022\"\n\rlast_event_id\030\005 \001(\tR\013lastEventId" +
+      "\022\037\n\013lag_seconds\030\006 \001(\001R\nlagSeconds\022!\n\014out" +
+      "box_depth\030\007 \001(\003R\013outboxDepth\022&\n\017updated_" +
+      "at_unix\030\010 \001(\003R\rupdatedAtUnix\022>\n\tconsumer" +
+      "s\030\t \003(\0132 .udb.entity.v1.CdcConsumerStatu" +
+      "sR\tconsumers\"\230\003\n\021CdcConsumerStatus\022#\n\rco" +
+      "nsumer_name\030\001 \001(\tR\014consumerName\022#\n\rtopic" +
+      "_pattern\030\002 \001(\tR\014topicPattern\022\"\n\rlast_eve" +
+      "nt_id\030\003 \001(\tR\013lastEventId\022\037\n\013lag_seconds\030" +
+      "\004 \001(\001R\nlagSeconds\022\"\n\racked_at_unix\030\005 \001(\003" +
+      "R\013ackedAtUnix\0223\n\026last_published_at_unix\030" +
+      "\006 \001(\003R\023lastPublishedAtUnix\022\033\n\ttenant_id\030" +
+      "\007 \001(\tR\010tenantId\022\035\n\nproject_id\030\010 \001(\tR\tpro" +
+      "jectId\022%\n\016owner_identity\030\t \001(\tR\rownerIde" +
+      "ntity\0228\n\030owner_migration_required\030\n \001(\010R" +
+      "\026ownerMigrationRequired*v\n\020CdcConsumerSt" +
+      "art\022\"\n\036CDC_CONSUMER_START_UNSPECIFIED\020\000\022" +
+      "\035\n\031CDC_CONSUMER_START_LATEST\020\001\022\037\n\033CDC_CO" +
+      "NSUMER_START_EARLIEST\020\002B\256\001\n\021com.udb.enti" +
+      "ty.v1B\010CdcProtoP\001Z9github.com/fahara02/u" +
+      "db/sdk/go/gen/udb/entity/v1;entityv1\242\002\003U" +
+      "EX\252\002\rUdb.Entity.V1\312\002\rUdb\\Entity\\V1\342\002\031Udb" +
+      "\\GPBMetadata\\Entity\\V1\352\002\017Udb::Entity::V1" +
+      "b\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
         new com.google.protobuf.Descriptors.FileDescriptor[] {
           com.udb.entity.v1.ContextProto.getDescriptor(),
+          com.udb.events.v1.UdbEventsProto.getDescriptor(),
         });
     internal_static_udb_entity_v1_CDCSubscriptionRequest_descriptor =
       getDescriptor().getMessageTypes().get(0);
@@ -154,26 +221,63 @@ public final class CdcProto {
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_udb_entity_v1_NackCdcEventsRequest_descriptor,
         new java.lang.String[] { "Context", "ConsumerName", "TopicPattern", "EventId", "Attempts", "FailureReason", });
-    internal_static_udb_entity_v1_CdcControlRequest_descriptor =
+    internal_static_udb_entity_v1_ClaimCdcEventsRequest_descriptor =
       getDescriptor().getMessageTypes().get(4);
+    internal_static_udb_entity_v1_ClaimCdcEventsRequest_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_udb_entity_v1_ClaimCdcEventsRequest_descriptor,
+        new java.lang.String[] { "Context", "GroupName", "MemberName", "TopicPattern", "Start", "MaxEvents", "LeaseSeconds", "MaxDeliveryAttempts", "WaitMs", });
+    internal_static_udb_entity_v1_ClaimedCdcEvent_descriptor =
+      getDescriptor().getMessageTypes().get(5);
+    internal_static_udb_entity_v1_ClaimedCdcEvent_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_udb_entity_v1_ClaimedCdcEvent_descriptor,
+        new java.lang.String[] { "Event", "Slot", "DeliveryAttempt", });
+    internal_static_udb_entity_v1_ClaimCdcEventsResponse_descriptor =
+      getDescriptor().getMessageTypes().get(6);
+    internal_static_udb_entity_v1_ClaimCdcEventsResponse_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_udb_entity_v1_ClaimCdcEventsResponse_descriptor,
+        new java.lang.String[] { "LeaseId", "Events", "LeaseSeconds", "DeadLetteredEvents", "PrunedEvents", });
+    internal_static_udb_entity_v1_CdcEventFailure_descriptor =
+      getDescriptor().getMessageTypes().get(7);
+    internal_static_udb_entity_v1_CdcEventFailure_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_udb_entity_v1_CdcEventFailure_descriptor,
+        new java.lang.String[] { "JournalPosition", "Reason", });
+    internal_static_udb_entity_v1_SettleCdcEventsRequest_descriptor =
+      getDescriptor().getMessageTypes().get(8);
+    internal_static_udb_entity_v1_SettleCdcEventsRequest_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_udb_entity_v1_SettleCdcEventsRequest_descriptor,
+        new java.lang.String[] { "Context", "GroupName", "TopicPattern", "LeaseId", "AckedPositions", "Failures", "RenewLeaseSeconds", "Release", });
+    internal_static_udb_entity_v1_SettleCdcEventsResponse_descriptor =
+      getDescriptor().getMessageTypes().get(9);
+    internal_static_udb_entity_v1_SettleCdcEventsResponse_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_udb_entity_v1_SettleCdcEventsResponse_descriptor,
+        new java.lang.String[] { "RejectedPositions", "DeadLetteredEvents", "LeaseHeld", "PrunedEvents", });
+    internal_static_udb_entity_v1_CdcControlRequest_descriptor =
+      getDescriptor().getMessageTypes().get(10);
     internal_static_udb_entity_v1_CdcControlRequest_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_udb_entity_v1_CdcControlRequest_descriptor,
         new java.lang.String[] { "Context", "SlotName", "Reason", });
     internal_static_udb_entity_v1_CdcStatusResponse_descriptor =
-      getDescriptor().getMessageTypes().get(5);
+      getDescriptor().getMessageTypes().get(11);
     internal_static_udb_entity_v1_CdcStatusResponse_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_udb_entity_v1_CdcStatusResponse_descriptor,
         new java.lang.String[] { "SlotName", "IsLeader", "Paused", "PauseReason", "LastEventId", "LagSeconds", "OutboxDepth", "UpdatedAtUnix", "Consumers", });
     internal_static_udb_entity_v1_CdcConsumerStatus_descriptor =
-      getDescriptor().getMessageTypes().get(6);
+      getDescriptor().getMessageTypes().get(12);
     internal_static_udb_entity_v1_CdcConsumerStatus_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_udb_entity_v1_CdcConsumerStatus_descriptor,
         new java.lang.String[] { "ConsumerName", "TopicPattern", "LastEventId", "LagSeconds", "AckedAtUnix", "LastPublishedAtUnix", "TenantId", "ProjectId", "OwnerIdentity", "OwnerMigrationRequired", });
     descriptor.resolveAllFeaturesImmutable();
     com.udb.entity.v1.ContextProto.getDescriptor();
+    com.udb.events.v1.UdbEventsProto.getDescriptor();
   }
 
   // @@protoc_insertion_point(outer_class_scope)

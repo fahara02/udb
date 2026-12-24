@@ -11,7 +11,7 @@ from typing import ClassVar as _ClassVar, Optional as _Optional, Union as _Union
 DESCRIPTOR: _descriptor.FileDescriptor
 
 class TenantAuthPolicy(_message.Message):
-    __slots__ = ("tenant_id", "password_required", "passwordless_channels_json", "magic_link_base_url", "step_up_rules_json", "revision", "updated_by", "created_at", "updated_at")
+    __slots__ = ("tenant_id", "password_required", "passwordless_channels_json", "magic_link_base_url", "step_up_rules_json", "revision", "updated_by", "created_at", "updated_at", "device_sign_in_enabled")
     TENANT_ID_FIELD_NUMBER: _ClassVar[int]
     PASSWORD_REQUIRED_FIELD_NUMBER: _ClassVar[int]
     PASSWORDLESS_CHANNELS_JSON_FIELD_NUMBER: _ClassVar[int]
@@ -21,6 +21,7 @@ class TenantAuthPolicy(_message.Message):
     UPDATED_BY_FIELD_NUMBER: _ClassVar[int]
     CREATED_AT_FIELD_NUMBER: _ClassVar[int]
     UPDATED_AT_FIELD_NUMBER: _ClassVar[int]
+    DEVICE_SIGN_IN_ENABLED_FIELD_NUMBER: _ClassVar[int]
     tenant_id: str
     password_required: bool
     passwordless_channels_json: str
@@ -30,4 +31,5 @@ class TenantAuthPolicy(_message.Message):
     updated_by: str
     created_at: _timestamp_pb2.Timestamp
     updated_at: _timestamp_pb2.Timestamp
-    def __init__(self, tenant_id: _Optional[str] = ..., password_required: bool = ..., passwordless_channels_json: _Optional[str] = ..., magic_link_base_url: _Optional[str] = ..., step_up_rules_json: _Optional[str] = ..., revision: _Optional[int] = ..., updated_by: _Optional[str] = ..., created_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., updated_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ...) -> None: ...
+    device_sign_in_enabled: bool
+    def __init__(self, tenant_id: _Optional[str] = ..., password_required: bool = ..., passwordless_channels_json: _Optional[str] = ..., magic_link_base_url: _Optional[str] = ..., step_up_rules_json: _Optional[str] = ..., revision: _Optional[int] = ..., updated_by: _Optional[str] = ..., created_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., updated_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., device_sign_in_enabled: bool = ...) -> None: ...

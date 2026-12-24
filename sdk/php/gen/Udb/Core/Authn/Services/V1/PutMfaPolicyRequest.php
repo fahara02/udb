@@ -26,6 +26,15 @@ class PutMfaPolicyRequest extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>.udb.core.common.v1.RequestContext context = 3 [json_name = "context"];</code>
      */
     protected $context = null;
+    /**
+     * Whether SMS codes are accepted as a second factor. SMS is weaker than an
+     * authenticator app or a passkey (numbers can be taken over), so it is off
+     * until a tenant sets true. false also refuses SMS step-up challenges. Unset
+     * keeps the stored choice.
+     *
+     * Generated from protobuf field <code>optional bool allow_sms = 4 [json_name = "allowSms"];</code>
+     */
+    protected $allow_sms = null;
 
     /**
      * Constructor.
@@ -36,6 +45,11 @@ class PutMfaPolicyRequest extends \Google\Protobuf\Internal\Message
      *     @type string $tenant_id
      *     @type bool $require_mfa
      *     @type \Udb\Core\Common\V1\RequestContext $context
+     *     @type bool $allow_sms
+     *           Whether SMS codes are accepted as a second factor. SMS is weaker than an
+     *           authenticator app or a passkey (numbers can be taken over), so it is off
+     *           until a tenant sets true. false also refuses SMS step-up challenges. Unset
+     *           keeps the stored choice.
      * }
      */
     public function __construct($data = NULL) {
@@ -115,6 +129,48 @@ class PutMfaPolicyRequest extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkMessage($var, \Udb\Core\Common\V1\RequestContext::class);
         $this->context = $var;
+
+        return $this;
+    }
+
+    /**
+     * Whether SMS codes are accepted as a second factor. SMS is weaker than an
+     * authenticator app or a passkey (numbers can be taken over), so it is off
+     * until a tenant sets true. false also refuses SMS step-up challenges. Unset
+     * keeps the stored choice.
+     *
+     * Generated from protobuf field <code>optional bool allow_sms = 4 [json_name = "allowSms"];</code>
+     * @return bool
+     */
+    public function getAllowSms()
+    {
+        return isset($this->allow_sms) ? $this->allow_sms : false;
+    }
+
+    public function hasAllowSms()
+    {
+        return isset($this->allow_sms);
+    }
+
+    public function clearAllowSms()
+    {
+        unset($this->allow_sms);
+    }
+
+    /**
+     * Whether SMS codes are accepted as a second factor. SMS is weaker than an
+     * authenticator app or a passkey (numbers can be taken over), so it is off
+     * until a tenant sets true. false also refuses SMS step-up challenges. Unset
+     * keeps the stored choice.
+     *
+     * Generated from protobuf field <code>optional bool allow_sms = 4 [json_name = "allowSms"];</code>
+     * @param bool $var
+     * @return $this
+     */
+    public function setAllowSms($var)
+    {
+        GPBUtil::checkBool($var);
+        $this->allow_sms = $var;
 
         return $this;
     }

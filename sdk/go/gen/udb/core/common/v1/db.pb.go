@@ -2246,8 +2246,12 @@ type VectorStoreOptions struct {
 	// parentheses. Example: "state = 'PUBLISHED' AND superseded_at IS NULL".
 	// Validated when the catalog is built.
 	ProjectionFilter string `protobuf:"bytes,11,opt,name=projection_filter,json=projectionFilter,proto3" json:"projection_filter,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// Comma list of fields or columns copied into each point's payload (plus the
+	// row identity and scope stamps). Empty: the WHOLE row is copied, the embedding
+	// and personal data included. Same as data_store's payload_fields.
+	PayloadFields string `protobuf:"bytes,12,opt,name=payload_fields,json=payloadFields,proto3" json:"payload_fields,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *VectorStoreOptions) Reset() {
@@ -2353,6 +2357,13 @@ func (x *VectorStoreOptions) GetHnswEfConstruction() int32 {
 func (x *VectorStoreOptions) GetProjectionFilter() string {
 	if x != nil {
 		return x.ProjectionFilter
+	}
+	return ""
+}
+
+func (x *VectorStoreOptions) GetPayloadFields() string {
+	if x != nil {
+		return x.PayloadFields
 	}
 	return ""
 }
@@ -3721,7 +3732,7 @@ const file_udb_core_common_v1_db_proto_rawDesc = "" +
 	"\x16server_side_encryption\x18\a \x01(\bR\x14serverSideEncryption\x12\x1c\n" +
 	"\n" +
 	"kms_key_id\x18\b \x01(\tR\bkmsKeyId\x12\x10\n" +
-	"\x03acl\x18\t \x01(\tR\x03acl\"\xe7\x03\n" +
+	"\x03acl\x18\t \x01(\tR\x03acl\"\x8e\x04\n" +
 	"\x12VectorStoreOptions\x12?\n" +
 	"\abackend\x18\x01 \x01(\x0e2%.udb.core.common.v1.VectorBackendTypeR\abackend\x12'\n" +
 	"\x0fcollection_name\x18\x02 \x01(\tR\x0ecollectionName\x12\x1c\n" +
@@ -3735,7 +3746,8 @@ const file_udb_core_common_v1_db_proto_rawDesc = "" +
 	"\x06hnsw_m\x18\t \x01(\x05R\x05hnswM\x120\n" +
 	"\x14hnsw_ef_construction\x18\n" +
 	" \x01(\x05R\x12hnswEfConstruction\x12+\n" +
-	"\x11projection_filter\x18\v \x01(\tR\x10projectionFilter\"\xc7\x02\n" +
+	"\x11projection_filter\x18\v \x01(\tR\x10projectionFilter\x12%\n" +
+	"\x0epayload_fields\x18\f \x01(\tR\rpayloadFields\"\xc7\x02\n" +
 	"\fCacheOptions\x12>\n" +
 	"\abackend\x18\x01 \x01(\x0e2$.udb.core.common.v1.CacheBackendTypeR\abackend\x12\x1f\n" +
 	"\vkey_pattern\x18\x02 \x01(\tR\n" +

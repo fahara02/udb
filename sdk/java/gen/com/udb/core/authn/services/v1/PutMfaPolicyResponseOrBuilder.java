@@ -27,4 +27,23 @@ public interface PutMfaPolicyResponseOrBuilder extends
    * @return The requireMfa.
    */
   boolean getRequireMfa();
+
+  /**
+   * <pre>
+   * the stored choice; unset = the tenant never decided (SMS not allowed)
+   * </pre>
+   *
+   * <code>optional bool allow_sms = 3 [json_name = "allowSms"];</code>
+   * @return Whether the allowSms field is set.
+   */
+  boolean hasAllowSms();
+  /**
+   * <pre>
+   * the stored choice; unset = the tenant never decided (SMS not allowed)
+   * </pre>
+   *
+   * <code>optional bool allow_sms = 3 [json_name = "allowSms"];</code>
+   * @return The allowSms.
+   */
+  boolean getAllowSms();
 }

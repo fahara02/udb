@@ -130,7 +130,7 @@ public interface LoginResponseOrBuilder extends
 
   /**
    * <pre>
-   * reserved for a future server-issued MFA challenge id (currently empty)
+   * id of the SMS code just sent (send it back as LoginRequest.mfa_otp_id); empty when no code was sent
    * </pre>
    *
    * <code>string mfa_otp_id = 9 [json_name = "mfaOtpId"];</code>
@@ -139,7 +139,7 @@ public interface LoginResponseOrBuilder extends
   java.lang.String getMfaOtpId();
   /**
    * <pre>
-   * reserved for a future server-issued MFA challenge id (currently empty)
+   * id of the SMS code just sent (send it back as LoginRequest.mfa_otp_id); empty when no code was sent
    * </pre>
    *
    * <code>string mfa_otp_id = 9 [json_name = "mfaOtpId"];</code>
@@ -185,4 +185,93 @@ public interface LoginResponseOrBuilder extends
    */
   com.google.protobuf.ByteString
       getSessionPublicIdBytes();
+
+  /**
+   * <pre>
+   * With mfa_required=true: the second factors this user holds and can finish
+   * with (a recovery code works too). SMS_OTP is listed only while the tenant
+   * allows it.
+   * </pre>
+   *
+   * <code>repeated .udb.core.authn.entity.v1.AuthFactorKind mfa_factors = 12 [json_name = "mfaFactors"];</code>
+   * @return A list containing the mfaFactors.
+   */
+  java.util.List<com.udb.core.authn.entity.v1.AuthFactorKind> getMfaFactorsList();
+  /**
+   * <pre>
+   * With mfa_required=true: the second factors this user holds and can finish
+   * with (a recovery code works too). SMS_OTP is listed only while the tenant
+   * allows it.
+   * </pre>
+   *
+   * <code>repeated .udb.core.authn.entity.v1.AuthFactorKind mfa_factors = 12 [json_name = "mfaFactors"];</code>
+   * @return The count of mfaFactors.
+   */
+  int getMfaFactorsCount();
+  /**
+   * <pre>
+   * With mfa_required=true: the second factors this user holds and can finish
+   * with (a recovery code works too). SMS_OTP is listed only while the tenant
+   * allows it.
+   * </pre>
+   *
+   * <code>repeated .udb.core.authn.entity.v1.AuthFactorKind mfa_factors = 12 [json_name = "mfaFactors"];</code>
+   * @param index The index of the element to return.
+   * @return The mfaFactors at the given index.
+   */
+  com.udb.core.authn.entity.v1.AuthFactorKind getMfaFactors(int index);
+  /**
+   * <pre>
+   * With mfa_required=true: the second factors this user holds and can finish
+   * with (a recovery code works too). SMS_OTP is listed only while the tenant
+   * allows it.
+   * </pre>
+   *
+   * <code>repeated .udb.core.authn.entity.v1.AuthFactorKind mfa_factors = 12 [json_name = "mfaFactors"];</code>
+   * @return A list containing the enum numeric values on the wire for mfaFactors.
+   */
+  java.util.List<java.lang.Integer>
+  getMfaFactorsValueList();
+  /**
+   * <pre>
+   * With mfa_required=true: the second factors this user holds and can finish
+   * with (a recovery code works too). SMS_OTP is listed only while the tenant
+   * allows it.
+   * </pre>
+   *
+   * <code>repeated .udb.core.authn.entity.v1.AuthFactorKind mfa_factors = 12 [json_name = "mfaFactors"];</code>
+   * @param index The index of the value to return.
+   * @return The enum numeric value on the wire of mfaFactors at the given index.
+   */
+  int getMfaFactorsValue(int index);
+
+  /**
+   * <pre>
+   * Where the SMS code went, masked (`+88017******21`). Set with mfa_otp_id.
+   * </pre>
+   *
+   * <code>string mfa_otp_destination_masked = 13 [json_name = "mfaOtpDestinationMasked"];</code>
+   * @return The mfaOtpDestinationMasked.
+   */
+  java.lang.String getMfaOtpDestinationMasked();
+  /**
+   * <pre>
+   * Where the SMS code went, masked (`+88017******21`). Set with mfa_otp_id.
+   * </pre>
+   *
+   * <code>string mfa_otp_destination_masked = 13 [json_name = "mfaOtpDestinationMasked"];</code>
+   * @return The bytes for mfaOtpDestinationMasked.
+   */
+  com.google.protobuf.ByteString
+      getMfaOtpDestinationMaskedBytes();
+
+  /**
+   * <pre>
+   * Lifetime (seconds) of the SMS code. Set with mfa_otp_id.
+   * </pre>
+   *
+   * <code>int32 mfa_otp_expires_in_seconds = 14 [json_name = "mfaOtpExpiresInSeconds"];</code>
+   * @return The mfaOtpExpiresInSeconds.
+   */
+  int getMfaOtpExpiresInSeconds();
 }

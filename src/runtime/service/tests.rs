@@ -1268,6 +1268,40 @@ async fn mutation_response_headers_attach_write_receipt() {
     );
 }
 
+/// A write of many rows answers with a receipt longer than a gRPC client takes
+/// as metadata: it is whole in the body and left out of the headers.
+#[tokio::test]
+async fn a_long_write_receipt_stays_out_of_the_response_headers() {
+    let svc = ready_service();
+    let receipt = crate::runtime::consistency::WriteReceipt {
+        projection_task_ids: (0..600)
+            .map(|n| format!("00000000-0000-4000-8000-{n:012}"))
+            .collect(),
+        ..crate::runtime::consistency::WriteReceipt::empty()
+    };
+    let response = svc
+        .with_mutation_response_headers(
+            MutationResponse {
+                write_receipt: Some(receipt.to_proto()),
+                ..Default::default()
+            },
+            &crate::RequestContext::default(),
+        )
+        .await;
+    assert!(response.metadata().get("x-udb-write-receipt").is_none());
+    let headers: usize = response
+        .metadata()
+        .clone()
+        .into_headers()
+        .iter()
+        .map(|(name, value)| name.as_str().len() + value.len() + 32)
+        .sum();
+    assert!(headers < 8192, "{headers} bytes of response metadata");
+    let body: crate::runtime::consistency::WriteReceipt =
+        serde_json::from_str(&response.get_ref().write_receipt_json).unwrap();
+    assert_eq!(body.projection_task_ids.len(), 600);
+}
+
 // ── Delete planning ───────────────────────────────────────────────────────
 
 #[test]

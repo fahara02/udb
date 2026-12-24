@@ -345,10 +345,12 @@ mod tokens;
 /// Remembered per-request token verdicts; every auth event emitter drops them.
 pub(crate) mod verdict_cache;
 // 0.6.6 identity flows (one topic module each).
+mod device_sign_in;
 mod invitations;
 mod oidc_login;
 mod passkeys;
 mod passwordless;
+mod sms_factor;
 mod step_up;
 // Q#9-11: dev-only software WebAuthn authenticator (UDB_WEBAUTHN_TEST_MODE).
 #[cfg(feature = "webauthn")]
@@ -4750,6 +4752,39 @@ impl AuthnService for AuthnServiceImpl {
         self.check_step_up_impl(request).await
     }
     // [STEPUP-END]
+
+    // ── device sign-in [DEVICE_SIGN_IN] ──
+    async fn start_device_authorization(
+        &self,
+        request: Request<authn_pb::StartDeviceAuthorizationRequest>,
+    ) -> Result<Response<authn_pb::StartDeviceAuthorizationResponse>, Status> {
+        self.start_device_authorization_impl(request).await
+    }
+    async fn get_device_authorization(
+        &self,
+        request: Request<authn_pb::GetDeviceAuthorizationRequest>,
+    ) -> Result<Response<authn_pb::GetDeviceAuthorizationResponse>, Status> {
+        self.get_device_authorization_impl(request).await
+    }
+    async fn approve_device_authorization(
+        &self,
+        request: Request<authn_pb::ApproveDeviceAuthorizationRequest>,
+    ) -> Result<Response<authn_pb::ApproveDeviceAuthorizationResponse>, Status> {
+        self.approve_device_authorization_impl(request).await
+    }
+    async fn deny_device_authorization(
+        &self,
+        request: Request<authn_pb::DenyDeviceAuthorizationRequest>,
+    ) -> Result<Response<authn_pb::DenyDeviceAuthorizationResponse>, Status> {
+        self.deny_device_authorization_impl(request).await
+    }
+    async fn poll_device_authorization(
+        &self,
+        request: Request<authn_pb::PollDeviceAuthorizationRequest>,
+    ) -> Result<Response<authn_pb::PollDeviceAuthorizationResponse>, Status> {
+        self.poll_device_authorization_impl(request).await
+    }
+    // [DEVICE_SIGN_IN-END]
 }
 
 #[cfg(test)]

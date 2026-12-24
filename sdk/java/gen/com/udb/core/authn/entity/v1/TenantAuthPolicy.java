@@ -21,6 +21,8 @@ package com.udb.core.authn.entity.v1;
  * (`&lt;base&gt;?otp_id=&lt;id&gt;&amp;code=&lt;code&gt;`) and the base of invitation links.
  * * `step_up_rules_json` lists the actions that need a fresh second factor
  * (`{action, max_age_seconds, factors}`), checked by CheckStepUp.
+ * * `device_sign_in_enabled` lets devices without a browser ask a signed-in
+ * person of the tenant to sign them in (StartDeviceAuthorization).
  *
  * Written only by PutTenantAuthPolicy, by an administrator of the tenant.
  * `revision` grows on every write so a writer can refuse to overwrite a change
@@ -395,6 +397,22 @@ private static final long serialVersionUID = 0L;
     return updatedAt_ == null ? com.google.protobuf.Timestamp.getDefaultInstance() : updatedAt_;
   }
 
+  public static final int DEVICE_SIGN_IN_ENABLED_FIELD_NUMBER = 10;
+  private boolean deviceSignInEnabled_ = false;
+  /**
+   * <pre>
+   * true: people of the tenant can approve device sign-ins. false (default):
+   * StartDeviceAuthorization is refused.
+   * </pre>
+   *
+   * <code>bool device_sign_in_enabled = 10 [json_name = "deviceSignInEnabled", (.udb.core.common.v1.pg_column) = { ... }</code>
+   * @return The deviceSignInEnabled.
+   */
+  @java.lang.Override
+  public boolean getDeviceSignInEnabled() {
+    return deviceSignInEnabled_;
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -436,6 +454,9 @@ private static final long serialVersionUID = 0L;
     if (((bitField0_ & 0x00000002) != 0)) {
       output.writeMessage(9, getUpdatedAt());
     }
+    if (deviceSignInEnabled_ != false) {
+      output.writeBool(10, deviceSignInEnabled_);
+    }
     getUnknownFields().writeTo(output);
   }
 
@@ -476,6 +497,10 @@ private static final long serialVersionUID = 0L;
       size += com.google.protobuf.CodedOutputStream
         .computeMessageSize(9, getUpdatedAt());
     }
+    if (deviceSignInEnabled_ != false) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeBoolSize(10, deviceSignInEnabled_);
+    }
     size += getUnknownFields().getSerializedSize();
     memoizedSize = size;
     return size;
@@ -515,6 +540,8 @@ private static final long serialVersionUID = 0L;
       if (!getUpdatedAt()
           .equals(other.getUpdatedAt())) return false;
     }
+    if (getDeviceSignInEnabled()
+        != other.getDeviceSignInEnabled()) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -550,6 +577,9 @@ private static final long serialVersionUID = 0L;
       hash = (37 * hash) + UPDATED_AT_FIELD_NUMBER;
       hash = (53 * hash) + getUpdatedAt().hashCode();
     }
+    hash = (37 * hash) + DEVICE_SIGN_IN_ENABLED_FIELD_NUMBER;
+    hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
+        getDeviceSignInEnabled());
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -663,6 +693,8 @@ private static final long serialVersionUID = 0L;
    * (`&lt;base&gt;?otp_id=&lt;id&gt;&amp;code=&lt;code&gt;`) and the base of invitation links.
    * * `step_up_rules_json` lists the actions that need a fresh second factor
    * (`{action, max_age_seconds, factors}`), checked by CheckStepUp.
+   * * `device_sign_in_enabled` lets devices without a browser ask a signed-in
+   * person of the tenant to sign them in (StartDeviceAuthorization).
    *
    * Written only by PutTenantAuthPolicy, by an administrator of the tenant.
    * `revision` grows on every write so a writer can refuse to overwrite a change
@@ -727,6 +759,7 @@ private static final long serialVersionUID = 0L;
         updatedAtBuilder_.dispose();
         updatedAtBuilder_ = null;
       }
+      deviceSignInEnabled_ = false;
       return this;
     }
 
@@ -794,6 +827,9 @@ private static final long serialVersionUID = 0L;
             : updatedAtBuilder_.build();
         to_bitField0_ |= 0x00000002;
       }
+      if (((from_bitField0_ & 0x00000200) != 0)) {
+        result.deviceSignInEnabled_ = deviceSignInEnabled_;
+      }
       result.bitField0_ |= to_bitField0_;
     }
 
@@ -845,6 +881,9 @@ private static final long serialVersionUID = 0L;
       }
       if (other.hasUpdatedAt()) {
         mergeUpdatedAt(other.getUpdatedAt());
+      }
+      if (other.getDeviceSignInEnabled() != false) {
+        setDeviceSignInEnabled(other.getDeviceSignInEnabled());
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -921,6 +960,11 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000100;
               break;
             } // case 74
+            case 80: {
+              deviceSignInEnabled_ = input.readBool();
+              bitField0_ |= 0x00000200;
+              break;
+            } // case 80
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -1744,6 +1788,53 @@ private static final long serialVersionUID = 0L;
         updatedAt_ = null;
       }
       return updatedAtBuilder_;
+    }
+
+    private boolean deviceSignInEnabled_ ;
+    /**
+     * <pre>
+     * true: people of the tenant can approve device sign-ins. false (default):
+     * StartDeviceAuthorization is refused.
+     * </pre>
+     *
+     * <code>bool device_sign_in_enabled = 10 [json_name = "deviceSignInEnabled", (.udb.core.common.v1.pg_column) = { ... }</code>
+     * @return The deviceSignInEnabled.
+     */
+    @java.lang.Override
+    public boolean getDeviceSignInEnabled() {
+      return deviceSignInEnabled_;
+    }
+    /**
+     * <pre>
+     * true: people of the tenant can approve device sign-ins. false (default):
+     * StartDeviceAuthorization is refused.
+     * </pre>
+     *
+     * <code>bool device_sign_in_enabled = 10 [json_name = "deviceSignInEnabled", (.udb.core.common.v1.pg_column) = { ... }</code>
+     * @param value The deviceSignInEnabled to set.
+     * @return This builder for chaining.
+     */
+    public Builder setDeviceSignInEnabled(boolean value) {
+
+      deviceSignInEnabled_ = value;
+      bitField0_ |= 0x00000200;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * true: people of the tenant can approve device sign-ins. false (default):
+     * StartDeviceAuthorization is refused.
+     * </pre>
+     *
+     * <code>bool device_sign_in_enabled = 10 [json_name = "deviceSignInEnabled", (.udb.core.common.v1.pg_column) = { ... }</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearDeviceSignInEnabled() {
+      bitField0_ = (bitField0_ & ~0x00000200);
+      deviceSignInEnabled_ = false;
+      onChanged();
+      return this;
     }
 
     // @@protoc_insertion_point(builder_scope:udb.core.authn.entity.v1.TenantAuthPolicy)

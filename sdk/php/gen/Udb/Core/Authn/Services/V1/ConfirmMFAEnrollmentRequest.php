@@ -19,11 +19,13 @@ class ConfirmMFAEnrollmentRequest extends \Google\Protobuf\Internal\Message
      */
     protected $user_id = '';
     /**
+     * SMS enrolment: EnrollMFAResponse.verify_otp_id. Empty for TOTP.
+     *
      * Generated from protobuf field <code>string otp_id = 2 [json_name = "otpId"];</code>
      */
     protected $otp_id = '';
     /**
-     * TOTP code or email OTP code to confirm
+     * the authenticator app's code, or the SMS code
      *
      * Generated from protobuf field <code>string code = 3 [json_name = "code"];</code>
      */
@@ -41,8 +43,9 @@ class ConfirmMFAEnrollmentRequest extends \Google\Protobuf\Internal\Message
      *
      *     @type string $user_id
      *     @type string $otp_id
+     *           SMS enrolment: EnrollMFAResponse.verify_otp_id. Empty for TOTP.
      *     @type string $code
-     *           TOTP code or email OTP code to confirm
+     *           the authenticator app's code, or the SMS code
      *     @type \Udb\Core\Common\V1\RequestContext $context
      * }
      */
@@ -74,6 +77,8 @@ class ConfirmMFAEnrollmentRequest extends \Google\Protobuf\Internal\Message
     }
 
     /**
+     * SMS enrolment: EnrollMFAResponse.verify_otp_id. Empty for TOTP.
+     *
      * Generated from protobuf field <code>string otp_id = 2 [json_name = "otpId"];</code>
      * @return string
      */
@@ -83,6 +88,8 @@ class ConfirmMFAEnrollmentRequest extends \Google\Protobuf\Internal\Message
     }
 
     /**
+     * SMS enrolment: EnrollMFAResponse.verify_otp_id. Empty for TOTP.
+     *
      * Generated from protobuf field <code>string otp_id = 2 [json_name = "otpId"];</code>
      * @param string $var
      * @return $this
@@ -96,7 +103,7 @@ class ConfirmMFAEnrollmentRequest extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * TOTP code or email OTP code to confirm
+     * the authenticator app's code, or the SMS code
      *
      * Generated from protobuf field <code>string code = 3 [json_name = "code"];</code>
      * @return string
@@ -107,7 +114,7 @@ class ConfirmMFAEnrollmentRequest extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * TOTP code or email OTP code to confirm
+     * the authenticator app's code, or the SMS code
      *
      * Generated from protobuf field <code>string code = 3 [json_name = "code"];</code>
      * @param string $var

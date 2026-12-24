@@ -169,4 +169,27 @@ public interface PutTenantAuthPolicyRequestOrBuilder extends
    * <code>.udb.core.common.v1.RequestContext context = 7 [json_name = "context"];</code>
    */
   com.udb.core.common.v1.RequestContextOrBuilder getContextOrBuilder();
+
+  /**
+   * <pre>
+   * Put replaces the whole policy. Unset means false: devices cannot ask to be
+   * signed in. true lets people of the tenant approve device sign-ins
+   * (StartDeviceAuthorization).
+   * </pre>
+   *
+   * <code>optional bool device_sign_in_enabled = 8 [json_name = "deviceSignInEnabled"];</code>
+   * @return Whether the deviceSignInEnabled field is set.
+   */
+  boolean hasDeviceSignInEnabled();
+  /**
+   * <pre>
+   * Put replaces the whole policy. Unset means false: devices cannot ask to be
+   * signed in. true lets people of the tenant approve device sign-ins
+   * (StartDeviceAuthorization).
+   * </pre>
+   *
+   * <code>optional bool device_sign_in_enabled = 8 [json_name = "deviceSignInEnabled"];</code>
+   * @return The deviceSignInEnabled.
+   */
+  boolean getDeviceSignInEnabled();
 }

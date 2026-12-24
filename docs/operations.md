@@ -13,7 +13,7 @@
 │    UNIVERSAL DATA BROKER                                                   │
 │    gRPC data plane | native control plane | tenant/project scope guard     │
 │                                                                            │
-│    crate v0.6.29 | protocol v1.0.0                                          │
+│    crate v0.6.30 | protocol v1.0.0                                          │
 └────────────────────────────────────────────────────────────────────────────┘
 ```
 This is the guide for running UDB in production. If you operate a UDB
@@ -157,10 +157,16 @@ are delivered one of two ways:
   `locale` profile attribute): the exact locale (`bn-BD`), then its language
   (`bn`), then `en`. Templates are unique per event, channel and locale, so an
   `en` and a `bn` template for the same event coexist. A queued message is only sent when
-  `UDB_NOTIFICATION_DELIVERY_PROVIDERS_JSON` configures a provider for its
-  channel; without one it fails after the no-provider grace window.
+  a [delivery provider](#delivery-providers) is configured for its channel;
+  without one it fails after the no-provider grace window.
 
-Issuance remains a durable operation when delivery is unavailable.
+Issuance remains a durable operation when delivery is unavailable, with one
+exception: an SMS code a person is waiting for (phone verification, second-factor
+sign-in and enrolment, step-up, and ResendOTP of an SMS code) is sent before the
+call answers. If no SMS route is configured the call fails `FAILED_PRECONDITION`
+(`sms_delivery_unavailable`); if the gateway does not accept the message it fails
+`UNAVAILABLE` (`sms_delivery_failed`), the code is invalidated, and the cooldown
+applies before the next try.
 
 Notification read/send responses redact auth-code subjects and bodies. The
 worker retains the delivery material while retries are pending and scrubs it
@@ -177,11 +183,152 @@ Cooldown checks and OTP persistence serialize on the durable user row, so
 concurrent requests across broker replicas issue one code per user/type window.
 SendOTP, ResendOTP and phone verification use the same issuance boundary.
 
+#### Delivery providers
+
+A provider is any HTTP gateway you describe; UDB ships no vendor integration.
+Configure one per channel (`EMAIL`, `SMS`, `PUSH`, `IN_APP`, `WEBHOOK`) as a JSON
+array in `UDB_NOTIFICATION_DELIVERY_PROVIDERS_JSON`, or as
+`notification_delivery_providers` in the file `UDB_CONFIG_PATH` names:
+
+```json
+{
+  "notification_delivery_providers": [
+    {
+      "channel": "SMS",
+      "provider": "sms-gateway",
+      "endpoint_url": "https://sms-gateway.example.com/v1/messages",
+      "method": "POST",
+      "headers": { "X-Account": "1042" },
+      "wrapped_credential": "udb-aead:...",
+      "auth": { "scheme": "api_key", "header": "X-API-Key" },
+      "body_format": "json",
+      "body_template": "{\"to\": \"{{to}}\", \"text\": \"{{body}}\"}",
+      "success": { "statuses": [200, 202], "json_path": "status", "equals": ["queued", "sent"] },
+      "message_id_json_path": "id"
+    }
+  ]
+}
+```
+
+| Key | Meaning |
+| --- | --- |
+| `channel`, `provider`, `endpoint_url`, `wrapped_credential` | Required. `provider` is a name you choose. |
+| `method` | `POST` (default), `PUT` or `PATCH`. `GET` is refused: it would put the code in the URL. |
+| `headers` | Fixed headers that are not secret. `Authorization`, `Content-Type` and `Host` are set by UDB. |
+| `auth` | Where the credential goes: `bearer` (default), `basic` (`username`), `api_key` (`header`), `hmac` (`header`, signs the body), or `body` (the template's `{{credential}}`). |
+| `body_template` | JSON with `{{to}}`, `{{subject}}`, `{{body}}` and, when the gateway wants it there, `{{credential}}`. Values are escaped. Default: `{to, subject, body}`. |
+| `body_format` | `json` (default), or `form` to send the template's top-level fields form-encoded. |
+| `success` | Default: any 2xx. `statuses` narrows it; `json_path` must be present in the JSON answer and, with `equals`, hold one of the values. Set it for a gateway that answers 200 to a message it refused. |
+| `idempotency_header`, `message_id_header`, `message_id_json_path` | Optional. The idempotency key goes in `Idempotency-Key` unless you rename it (`""` turns it off). |
+
+`wrapped_credential` is decrypted with the broker's encryption key only at the
+moment of sending. A value without the `udb-aead:` prefix is used as it is, so
+protect the file or variable that holds it like any other secret. The endpoint
+must be https on a public address, and redirects are not followed. An entry that
+cannot work, or a key UDB does not know, is named in a startup warning.
+
+To change providers without a restart, keep them in the config file, edit it and
+send the broker `SIGHUP`. The next message uses the new list. The environment
+variable wins over the file, so leave it unset for this; a running process
+cannot see a changed variable. On Windows a restart is needed. When
+`UDB_OTP_DELIVERY_WEBHOOK_URL` is set, auth codes go to that webhook and not to
+these providers.
+
+#### SMS as a second factor
+
+SMS is weaker than an authenticator app or a passkey, because phone numbers can be
+taken over. It is off until a tenant allows it:
+
+1. A tenant admin calls `PutMfaPolicy` with `allow_sms: true`. `false` refuses SMS
+   everywhere, step-up challenges included. A tenant that never set it has no SMS
+   enrolment or sign-in, and its existing `SMS_OTP` step-up challenges keep working.
+2. The user verifies a phone (`SendPhoneVerification`, then `VerifyOTP`), calls
+   `EnrollMFA` with `AUTH_FACTOR_KIND_SMS_OTP`, and confirms with
+   `ConfirmMFAEnrollment` (`otp_id` = the returned `verify_otp_id`, plus the code).
+3. `Login` with the password answers `mfa_required: true` and `mfa_factors`. When
+   SMS is the only factor, the code is already sent and `mfa_otp_id` is set; with
+   other factors, ask for it with `mfa_factor: AUTH_FACTOR_KIND_SMS_OTP`. Call
+   `Login` again with the password, `mfa_otp_id` and the code in `totp_code`. The
+   token then has `acr: aal2` and `amr: ["pwd", "sms"]`.
+
+A code works once, for 10 minutes and 5 guesses, and a new one can be requested
+once per cooldown (60 seconds by default). Changing the phone removes the factor,
+and so does `DisableMfaFactor`; if it was the only factor, sign-in needs the
+password alone until another one is enrolled. Set `require_mfa` to prevent that.
+If a tenant turns `allow_sms` off, a user with no other factor is refused with
+`sms_factor_not_allowed` and needs a recovery code or an admin reset.
+
 Public auth RPCs also enforce a per-client-IP budget using the transport peer.
 Forwarded IP headers affect the budget when `UDB_TRUST_PROXY_IP_HEADERS=true`
 is configured for a trusted gateway. RPCs declaring the same `abuse_policy_ref` share an additional
 budget; `UDB_ABUSE_POLICY_<REF>` sets its per-minute ceiling (uppercase the
 reference and replace punctuation with underscores).
+
+### Device sign-in
+
+A client without a browser or keyboard (a command-line tool on a server, a TV,
+a kiosk) can ask a person who is already signed in to sign it in. This is the
+OAuth 2.0 device authorization grant (RFC 8628).
+
+1. An administrator turns it on for the tenant: `PutTenantAuthPolicy` with
+   `device_sign_in_enabled=true`. Put replaces the whole policy, so send the
+   other fields too. It is off by default.
+2. The device calls `StartDeviceAuthorization` with `tenant_hint` and
+   `client_name`. It keeps the secret `device_code` and shows the `user_code`
+   (for example `WDJB-MJHT`). When the tenant has a `magic_link_base_url`, the
+   answer also holds the page to open: `<magic_link_base_url>/device`. You
+   build that page. Both codes work for 10 minutes.
+3. The person signs in on another device and types the code. Your page calls
+   `GetDeviceAuthorization` to show which client asks and from where, then
+   `ApproveDeviceAuthorization` or `DenyDeviceAuthorization`.
+4. The device calls `PollDeviceAuthorization` every `interval_seconds` (5 at
+   first) and reads `status`:
+
+| `status` | Meaning | Device does |
+| --- | --- | --- |
+| `AUTHORIZATION_PENDING` | nobody decided yet | polls again after `interval_seconds` |
+| `SLOW_DOWN` | it polled too early; the interval grew by 5 seconds | waits the new `interval_seconds` |
+| `ACCESS_DENIED` | the person denied it | stops |
+| `EXPIRED` | the 10 minutes are over | starts again |
+| `APPROVED` | signed in; this answer holds the same credentials as `Login` | stores them, stops |
+
+`APPROVED` is answered once. After that the `device_code` is refused with
+`UNAUTHENTICATED`, like an unknown one. If the device loses that answer, it
+starts again.
+
+What to know when you build it:
+
+- **Who can approve.** A person with a live sign-in session in the same tenant
+  whose token carries the scope `udb:authn:approve-device-sign-in` (or an admin
+  scope). Give it to people through a role's `token_scopes`. Service accounts,
+  API keys and delegated tokens cannot approve. A code of another tenant is
+  `NOT_FOUND`.
+- **Second factor.** If the person or the tenant needs two factors, the approver
+  must have signed in with two factors, or send a `step_up_token` for the action
+  `authn.device_sign_in.approve` (`IssueMfaChallenge`, then
+  `VerifyMfaChallenge`). A refreshed token does not say how the person signed
+  in, so it needs the step-up token. `step_up_required` in the lookup answer
+  says so in advance. To ask for it every time, add a step-up rule for that
+  action to the tenant policy.
+- **What the session says.** It is the approver's session, with the approver's
+  roles. Its token states how and when the approver signed in (`amr`, `acr`,
+  `auth_time`), or nothing when the approver's token did not say.
+- **Changes after the approval.** The account, the tenant policy and the
+  approver's session are checked again when the device collects its session. If
+  the person signed out or was suspended in between, the device is refused.
+- **Phishing.** Anyone can start a device sign-in and send the code to a person.
+  Show `client_name`, `device_name` and `ip_address` before the approve button,
+  say that the device stated them itself, and never approve on page load, not
+  even when the code came from `verification_uri_complete`.
+- **Many devices behind one address.** Polls count against the per-client-IP
+  budget (60 a minute by default). For more than about five waiting devices
+  behind one gateway, raise
+  `UDB_RATE_LIMIT_POLICY_AUTHN_DEVICE_SIGN_IN_POLL_PUBLIC`.
+
+The broker stores only keyed hashes of both codes and keeps them out of logs and
+events. Events: `udb.authn.device.signin.approved.v1`,
+`udb.authn.device.signin.denied.v1`, and the usual login events when the session
+opens or is refused.
 
 ## Local Playground
 
@@ -703,7 +850,7 @@ it; it is on by default.
 | `udb_apikey.api_key_usages`, `udb_notification.notification_logs` (monthly partitions) | every API-key call; every notification sent | `declared`: 365 and 90 days |
 | other time-partitioned UDB tables (analytics summaries, ...) | | kept; listed tables only |
 | `udb_authn.sessions` (default partition included) | every login | `declared` (180 days) after the session expires |
-| other native tables whose rows end: `token_revocations`, `token_families`, `mfa_challenges`, `oidc_login_states`, `devices`, `user_roles`, `locks`, `webhook_deliveries`, `inbox`, `saml_replay_entries`, ... | | `declared`, counted from the row's end (below) |
+| other native tables whose rows end: `token_revocations`, `token_families`, `mfa_challenges`, `oidc_login_states`, `device_authorizations`, `devices`, `user_roles`, `locks`, `webhook_deliveries`, `inbox`, `saml_replay_entries`, ... | | `declared`, counted from the row's end (below) |
 | `udb_system.udb_projection_tasks` | every projected write | completed tasks: 7 days |
 | `udb_system.udb_cdc_dlq_events` | every dead-lettered event | replayed or dismissed: 30 days; open, retrying and quarantined stay |
 | `udb_system` sagas and XA ledger | every saga and two-phase commit | committed or compensated sagas, committed or rolled-back decisions: 30 days; in-doubt stays |
@@ -860,6 +1007,69 @@ TypeScript and Python consumers report the first marker of a connection through
 `OnConnected`. For a live feed in every replica, set `Ephemeral`: no position is
 stored, and a reconnect continues after the last event handled. Publishing
 to `udb.cdc.progress.v1` is refused.
+
+### Consumer groups
+
+Several instances of one service can share a change stream as a named group, so
+that each event goes to one of them. `ClaimCdcEvents` leases events to a member;
+`SettleCdcEvents` acknowledges them, reports failures, renews the lease or gives
+the rest back. The Go, TypeScript and Python SDKs do this for you:
+
+```go
+err := udbclient.ConsumeGroup[*myservice.OrderEvent](ctx, u, "order-workers", "orders.*", handle)
+```
+
+```ts
+await udb.consumeGroup("order-workers", "orders.*", handle, { signal });
+```
+
+```python
+consume_group(db, "order-workers", "orders.*", handle, stop=stop)
+```
+
+A group needs no Kafka and no setup. It uses the CDC journal, and the first claim
+creates it: at the journal head, at the retained history with
+`start = CDC_CONSUMER_START_EARLIEST`, or at the position of a named consumer with
+the same name, topic pattern and credential. Stop that consumer before you start
+the group; it keeps its own position and would handle the same events.
+
+What a group guarantees:
+
+- **At least once.** An event that is not acknowledged before its lease ends
+  (`lease_seconds`, default 30, at most 3600) is delivered again, to any member. A
+  member that stalls past its lease can still be working on an event another member
+  has by then, so handlers must be idempotent.
+- **Order per key.** Events with the same partition key are with one member at a
+  time, in journal order. Every key belongs to one of 64 slots, and a claim leases
+  whole slots, so at most 64 members hold events at once; more members wait. Events
+  without a partition key share one slot.
+- **Durable position.** The state is in PostgreSQL
+  (`udb_cdc_consumer_cursors` and `udb_cdc_consumer_group_slots`), so members and
+  brokers can restart.
+- **No silent skip.** A failed event is delivered again after 1 second, doubled up
+  to 1 minute. After `max_delivery_attempts` (default 5) deliveries that failed or
+  ended with their lease, it goes to the dead-letter queue, as with
+  `NackCdcEvents`. Until then the later events of its slot wait. An event that was
+  already delivered twice is delivered alone, so one that crashes its member does
+  not take its neighbours along.
+- **Isolation.** Both calls check the tenant, the `PublishCDC` policy on the topic
+  pattern, the CDC read scope and the topic policy, as a subscription does. A group
+  belongs to the verified principal that created it, so all members use the
+  credential of one service.
+
+`GetCdcStatus` and the health report list a group as the consumer
+`group/<name>` with its lag, and journal retention treats it as any named consumer.
+If retention removes events that were delivered but not acknowledged, the next claim
+or settlement counts them in `pruned_events` and the broker logs a warning.
+
+A claim is one short transaction however many events it returns, and a settlement
+is another; neither runs a statement per event. Only an event that is dead-lettered
+costs its own writes. A waiting member (`wait_ms`, at most 5000) reads one row per
+`UDB_CDC_STREAM_JOURNAL_POLL_MS` (default 500) while nothing is new and no other
+member holds events, which is also the delay before it sees a new event.
+
+An older broker next to a new one is safe: it does not serve the two calls
+(`UNIMPLEMENTED`) and sees a group as a named consumer.
 
 ### Calls per table
 
@@ -1024,7 +1234,7 @@ paths:
 python data/gen_bench_data.py --target-mb 512
 cargo bench --features bench-internals --bench hotpath_bench
 UDB_BENCH_LIVE=1 cargo bench --features bench-internals --bench live_backends_bench
-python scripts/bench_snapshot.py --label "release-0.6.29"
+python scripts/bench_snapshot.py --label "release-0.6.30"
 ```
 
 Once you record a snapshot, its history is kept under `bench-history/`, and the

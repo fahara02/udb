@@ -15,6 +15,8 @@ use Google\Protobuf\RepeatedField;
 class CdcConsumerStatus extends \Google\Protobuf\Internal\Message
 {
     /**
+     * "group/<group_name>" for a consumer group (see ClaimCdcEventsRequest).
+     *
      * Generated from protobuf field <code>string consumer_name = 1 [json_name = "consumerName"];</code>
      */
     protected $consumer_name = '';
@@ -64,6 +66,7 @@ class CdcConsumerStatus extends \Google\Protobuf\Internal\Message
      *     Optional. Data for populating the Message object.
      *
      *     @type string $consumer_name
+     *           "group/<group_name>" for a consumer group (see ClaimCdcEventsRequest).
      *     @type string $topic_pattern
      *     @type string $last_event_id
      *     @type float $lag_seconds
@@ -82,6 +85,8 @@ class CdcConsumerStatus extends \Google\Protobuf\Internal\Message
     }
 
     /**
+     * "group/<group_name>" for a consumer group (see ClaimCdcEventsRequest).
+     *
      * Generated from protobuf field <code>string consumer_name = 1 [json_name = "consumerName"];</code>
      * @return string
      */
@@ -91,6 +96,8 @@ class CdcConsumerStatus extends \Google\Protobuf\Internal\Message
     }
 
     /**
+     * "group/<group_name>" for a consumer group (see ClaimCdcEventsRequest).
+     *
      * Generated from protobuf field <code>string consumer_name = 1 [json_name = "consumerName"];</code>
      * @param string $var
      * @return $this

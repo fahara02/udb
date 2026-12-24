@@ -528,7 +528,7 @@ class StorageFieldOptions(_message.Message):
     def __init__(self, backend: _Optional[_Union[StorageBackendType, str]] = ..., bucket_env_key: _Optional[str] = ..., key_prefix: _Optional[str] = ..., presigned_read: bool = ..., presigned_write: bool = ..., presigned_ttl_seconds: _Optional[int] = ..., server_side_encryption: bool = ..., kms_key_id: _Optional[str] = ..., acl: _Optional[str] = ...) -> None: ...
 
 class VectorStoreOptions(_message.Message):
-    __slots__ = ("backend", "collection_name", "dimension", "distance", "shard_count", "replica_count", "on_disk", "payload_schema_json", "hnsw_m", "hnsw_ef_construction", "projection_filter")
+    __slots__ = ("backend", "collection_name", "dimension", "distance", "shard_count", "replica_count", "on_disk", "payload_schema_json", "hnsw_m", "hnsw_ef_construction", "projection_filter", "payload_fields")
     BACKEND_FIELD_NUMBER: _ClassVar[int]
     COLLECTION_NAME_FIELD_NUMBER: _ClassVar[int]
     DIMENSION_FIELD_NUMBER: _ClassVar[int]
@@ -540,6 +540,7 @@ class VectorStoreOptions(_message.Message):
     HNSW_M_FIELD_NUMBER: _ClassVar[int]
     HNSW_EF_CONSTRUCTION_FIELD_NUMBER: _ClassVar[int]
     PROJECTION_FILTER_FIELD_NUMBER: _ClassVar[int]
+    PAYLOAD_FIELDS_FIELD_NUMBER: _ClassVar[int]
     backend: VectorBackendType
     collection_name: str
     dimension: int
@@ -551,7 +552,8 @@ class VectorStoreOptions(_message.Message):
     hnsw_m: int
     hnsw_ef_construction: int
     projection_filter: str
-    def __init__(self, backend: _Optional[_Union[VectorBackendType, str]] = ..., collection_name: _Optional[str] = ..., dimension: _Optional[int] = ..., distance: _Optional[_Union[VectorDistanceMetric, str]] = ..., shard_count: _Optional[int] = ..., replica_count: _Optional[int] = ..., on_disk: bool = ..., payload_schema_json: _Optional[str] = ..., hnsw_m: _Optional[int] = ..., hnsw_ef_construction: _Optional[int] = ..., projection_filter: _Optional[str] = ...) -> None: ...
+    payload_fields: str
+    def __init__(self, backend: _Optional[_Union[VectorBackendType, str]] = ..., collection_name: _Optional[str] = ..., dimension: _Optional[int] = ..., distance: _Optional[_Union[VectorDistanceMetric, str]] = ..., shard_count: _Optional[int] = ..., replica_count: _Optional[int] = ..., on_disk: bool = ..., payload_schema_json: _Optional[str] = ..., hnsw_m: _Optional[int] = ..., hnsw_ef_construction: _Optional[int] = ..., projection_filter: _Optional[str] = ..., payload_fields: _Optional[str] = ...) -> None: ...
 
 class CacheOptions(_message.Message):
     __slots__ = ("backend", "key_pattern", "ttl_seconds", "write_through", "read_through", "eviction_policy", "cluster_env_key", "namespace")

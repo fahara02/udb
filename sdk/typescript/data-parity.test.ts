@@ -16,8 +16,10 @@ import {
   NotFoundError,
   Table,
   TxScope,
+  ConsumeGroupOptions,
   codeOf,
   consume,
+  consumeGroup,
   inspect,
   isCasConflict,
   isTokenExpired,
@@ -568,4 +570,153 @@ test("a Table remembers its writes and a committed transaction's receipt", async
   await assert.rejects(tx(rolledBack.plane, (scope) => scope.delete(FILE, { file_id: "f" }), { fence: clean }));
   assert.deepEqual(clean.readContext(), {}, "a failed transaction leaves no fence");
   assert.ok(afterWrite, "the manual helper stays available");
+});
+
+// ── Consumer groups ─────────────────────────────────────────────────────────
+
+const LEASE = "00000000-0000-4000-8000-00000000000a";
+
+function claimed(position: number, slot = 0, attempt = 1, version = 2) {
+  return {
+    slot,
+    delivery_attempt: attempt,
+    event: {
+      event_id: `event-${position}`,
+      topic: "fixture",
+      partition_key: `key-${slot}`,
+      journal_position: String(position),
+      payload_json: JSON.stringify({ envelope_version: version, event_type: "fixture.event", payload: { n: position } }),
+    },
+  };
+}
+
+const refusal = (code: number) => Object.assign(new Error("refused"), { code });
+
+/** Answers claims from a script and records every call. A claim past the script stops the
+ *  member. The Go and Python SDKs test the same cases. */
+function groupPlane(claims: any[], settlements: any[] = []) {
+  const controller = new AbortController();
+  const state = {
+    claims: [] as any[],
+    calls: [] as any[],
+    settled: [] as any[],
+    errors: [] as string[],
+    seen: [] as number[],
+    controller,
+    acked: () => state.settled.flatMap((request) => request.acked_positions),
+    plane: {
+      unary: async (_service: string, method: string, request: any, call: any) => {
+        if (method === "SettleCdcEvents") {
+          state.settled.push(request);
+          const step = settlements.shift();
+          if (step instanceof Error) throw step;
+          return step ?? { lease_held: !request.release };
+        }
+        assert.equal(method, "ClaimCdcEvents");
+        state.claims.push(request);
+        state.calls.push(call);
+        const step = claims.shift();
+        if (step === undefined) {
+          controller.abort();
+          return { lease_id: "", events: [] };
+        }
+        if (step instanceof Error) throw step;
+        return { lease_id: LEASE, events: step };
+      },
+    },
+  };
+  return state;
+}
+
+function runGroup(
+  state: ReturnType<typeof groupPlane>,
+  handle: (n: number, signal: AbortSignal) => Promise<void> | void = () => {},
+  opts: ConsumeGroupOptions = {},
+): Promise<void> {
+  return consumeGroup<{ n: number }>(state.plane, "g", "fixture", (event, signal) => {
+    state.seen.push(event.payload.n);
+    return handle(event.payload.n, signal);
+  }, { member: "m", backoffMs: 1, signal: state.controller.signal, onError: (err) => state.errors.push(String((err as Error).message)), ...opts });
+}
+
+test("a group member acknowledges the events it handled in one call", async () => {
+  const state = groupPlane([[claimed(1), claimed(2, 1), claimed(3)]]);
+  await runGroup(state, undefined, { maxEvents: 50, fromEarliest: true });
+  assert.deepEqual(state.seen, [1, 2, 3]);
+  assert.deepEqual(state.settled, [{ group_name: "g", topic_pattern: "fixture", lease_id: LEASE, acked_positions: ["1", "2", "3"], release: true }]);
+  assert.deepEqual(state.claims[0], {
+    group_name: "g",
+    member_name: "m",
+    topic_pattern: "fixture",
+    start: "CDC_CONSUMER_START_EARLIEST",
+    max_events: 50,
+    lease_seconds: 30,
+    max_delivery_attempts: 5,
+    wait_ms: 5000,
+  });
+});
+
+test("a failing event of a group holds back its slot only", async () => {
+  const state = groupPlane([[claimed(1), claimed(2, 0, 3), claimed(3, 1), claimed(4)]]);
+  await runGroup(state, (n) => {
+    if (n === 2) throw new Error("poison pill");
+  });
+  assert.deepEqual(state.seen, [1, 2, 3], "4 waits behind 2 in its slot");
+  assert.deepEqual(state.settled[0].failures, [{ journal_position: "2", reason: "poison pill" }]);
+  assert.deepEqual(state.settled[0].acked_positions, ["1"]);
+  assert.deepEqual(state.acked(), ["1", "3"]);
+  assert.ok(state.errors.some((text) => text.includes("event-2 delivery 3")));
+});
+
+test("a stopped group member gives the rest back", async () => {
+  const state = groupPlane([[claimed(1), claimed(2)]]);
+  await runGroup(state, () => state.controller.abort());
+  assert.equal(state.claims.length, 1);
+  assert.deepEqual(state.acked(), ["1"]);
+  assert.equal(state.settled.at(-1).release, true);
+});
+
+test("a lost lease ends the running handler and is not a failure", async () => {
+  const state = groupPlane([[claimed(1), claimed(2)]], [{ lease_held: false }]);
+  await runGroup(state, (_n, signal) => new Promise((_, reject) => {
+    signal.addEventListener("abort", () => reject(new Error("aborted")), { once: true });
+  }), { leaseSeconds: 1 });
+  assert.equal(state.settled[0].renew_lease_seconds, 1);
+  assert.deepEqual(state.seen, [1], "another member has event 2 now");
+  assert.deepEqual(state.acked(), []);
+  assert.ok(state.settled.every((request) => !request.failures));
+});
+
+test("a lost settlement is retried without running the handler again", async () => {
+  const state = groupPlane([[claimed(1)], [claimed(1, 0, 2)]], [refusal(grpc.status.UNAVAILABLE)]);
+  await runGroup(state);
+  assert.deepEqual(state.seen, [1]);
+  assert.deepEqual(state.acked(), ["1", "1", "1"], "the retry, then the redelivery");
+});
+
+test("a refusal stops a group member; a transient error does not", async () => {
+  const state = groupPlane([refusal(grpc.status.UNAVAILABLE), [claimed(1)]]);
+  await runGroup(state);
+  assert.deepEqual(state.acked(), ["1"]);
+  assert.ok(state.errors.some((text) => text.includes("retrying")));
+  await assert.rejects(runGroup(groupPlane([refusal(grpc.status.PERMISSION_DENIED)])), (err: any) => err.code === grpc.status.PERMISSION_DENIED);
+});
+
+test("an envelope this SDK cannot read stops the group member and is given back", async () => {
+  const state = groupPlane([[claimed(1), claimed(2, 0, 1, 99)]]);
+  await assert.rejects(runGroup(state), /newer than this SDK understands/);
+  assert.deepEqual(state.acked(), ["1"]);
+  assert.equal(state.settled.at(-1).release, true);
+  assert.ok(state.settled.every((request) => !request.failures));
+});
+
+test("a group member asks its token source before every claim and bounds its options", async () => {
+  const tokens = ["first", "Bearer second"];
+  const state = groupPlane([[claimed(1)]]);
+  await runGroup(state, undefined, { member: undefined, token: () => tokens.shift()!, maxEvents: 5000, leaseSeconds: 9999, maxDeliveryAttempts: 1 });
+  assert.deepEqual(state.calls.map((call) => call.headers), [{ authorization: "Bearer first" }, { authorization: "Bearer second" }]);
+  assert.equal(state.claims[0].max_events, 1000);
+  assert.equal(state.claims[0].lease_seconds, 3600);
+  assert.equal(state.claims[0].max_delivery_attempts, 2);
+  assert.match(state.claims[0].member_name, /^[A-Za-z0-9_.:-]{1,120}$/);
 });

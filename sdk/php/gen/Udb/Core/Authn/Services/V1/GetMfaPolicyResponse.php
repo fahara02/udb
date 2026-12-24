@@ -22,6 +22,12 @@ class GetMfaPolicyResponse extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>bool require_mfa = 2 [json_name = "requireMfa"];</code>
      */
     protected $require_mfa = false;
+    /**
+     * unset = the tenant never decided (SMS not allowed)
+     *
+     * Generated from protobuf field <code>optional bool allow_sms = 3 [json_name = "allowSms"];</code>
+     */
+    protected $allow_sms = null;
 
     /**
      * Constructor.
@@ -31,6 +37,8 @@ class GetMfaPolicyResponse extends \Google\Protobuf\Internal\Message
      *
      *     @type string $tenant_id
      *     @type bool $require_mfa
+     *     @type bool $allow_sms
+     *           unset = the tenant never decided (SMS not allowed)
      * }
      */
     public function __construct($data = NULL) {
@@ -78,6 +86,42 @@ class GetMfaPolicyResponse extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkBool($var);
         $this->require_mfa = $var;
+
+        return $this;
+    }
+
+    /**
+     * unset = the tenant never decided (SMS not allowed)
+     *
+     * Generated from protobuf field <code>optional bool allow_sms = 3 [json_name = "allowSms"];</code>
+     * @return bool
+     */
+    public function getAllowSms()
+    {
+        return isset($this->allow_sms) ? $this->allow_sms : false;
+    }
+
+    public function hasAllowSms()
+    {
+        return isset($this->allow_sms);
+    }
+
+    public function clearAllowSms()
+    {
+        unset($this->allow_sms);
+    }
+
+    /**
+     * unset = the tenant never decided (SMS not allowed)
+     *
+     * Generated from protobuf field <code>optional bool allow_sms = 3 [json_name = "allowSms"];</code>
+     * @param bool $var
+     * @return $this
+     */
+    public function setAllowSms($var)
+    {
+        GPBUtil::checkBool($var);
+        $this->allow_sms = $var;
 
         return $this;
     }

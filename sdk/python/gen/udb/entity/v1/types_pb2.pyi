@@ -82,6 +82,12 @@ from udb.entity.v1.cdc_pb2 import CDCSubscriptionRequest as CDCSubscriptionReque
 from udb.entity.v1.cdc_pb2 import AckCdcEventsRequest as AckCdcEventsRequest
 from udb.entity.v1.cdc_pb2 import AckCdcEventsResponse as AckCdcEventsResponse
 from udb.entity.v1.cdc_pb2 import NackCdcEventsRequest as NackCdcEventsRequest
+from udb.entity.v1.cdc_pb2 import ClaimCdcEventsRequest as ClaimCdcEventsRequest
+from udb.entity.v1.cdc_pb2 import ClaimedCdcEvent as ClaimedCdcEvent
+from udb.entity.v1.cdc_pb2 import ClaimCdcEventsResponse as ClaimCdcEventsResponse
+from udb.entity.v1.cdc_pb2 import CdcEventFailure as CdcEventFailure
+from udb.entity.v1.cdc_pb2 import SettleCdcEventsRequest as SettleCdcEventsRequest
+from udb.entity.v1.cdc_pb2 import SettleCdcEventsResponse as SettleCdcEventsResponse
 from udb.entity.v1.cdc_pb2 import CdcControlRequest as CdcControlRequest
 from udb.entity.v1.cdc_pb2 import CdcStatusResponse as CdcStatusResponse
 from udb.entity.v1.cdc_pb2 import CdcConsumerStatus as CdcConsumerStatus

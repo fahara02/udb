@@ -23,11 +23,19 @@ public interface ConfirmMFAEnrollmentRequestOrBuilder extends
       getUserIdBytes();
 
   /**
+   * <pre>
+   * SMS enrolment: EnrollMFAResponse.verify_otp_id. Empty for TOTP.
+   * </pre>
+   *
    * <code>string otp_id = 2 [json_name = "otpId"];</code>
    * @return The otpId.
    */
   java.lang.String getOtpId();
   /**
+   * <pre>
+   * SMS enrolment: EnrollMFAResponse.verify_otp_id. Empty for TOTP.
+   * </pre>
+   *
    * <code>string otp_id = 2 [json_name = "otpId"];</code>
    * @return The bytes for otpId.
    */
@@ -36,7 +44,7 @@ public interface ConfirmMFAEnrollmentRequestOrBuilder extends
 
   /**
    * <pre>
-   * TOTP code or email OTP code to confirm
+   * the authenticator app's code, or the SMS code
    * </pre>
    *
    * <code>string code = 3 [json_name = "code"];</code>
@@ -45,7 +53,7 @@ public interface ConfirmMFAEnrollmentRequestOrBuilder extends
   java.lang.String getCode();
   /**
    * <pre>
-   * TOTP code or email OTP code to confirm
+   * the authenticator app's code, or the SMS code
    * </pre>
    *
    * <code>string code = 3 [json_name = "code"];</code>

@@ -145,7 +145,8 @@ private static final long serialVersionUID = 0L;
   private volatile java.lang.Object verifyOtpId_ = "";
   /**
    * <pre>
-   * OTP ID to confirm enrollment
+   * For SMS_OTP: id of the code sent to the user's verified phone. Pass it to
+   * ConfirmMFAEnrollment with the code. Empty for TOTP.
    * </pre>
    *
    * <code>string verify_otp_id = 3 [json_name = "verifyOtpId"];</code>
@@ -166,7 +167,8 @@ private static final long serialVersionUID = 0L;
   }
   /**
    * <pre>
-   * OTP ID to confirm enrollment
+   * For SMS_OTP: id of the code sent to the user's verified phone. Pass it to
+   * ConfirmMFAEnrollment with the code. Empty for TOTP.
    * </pre>
    *
    * <code>string verify_otp_id = 3 [json_name = "verifyOtpId"];</code>
@@ -716,7 +718,8 @@ private static final long serialVersionUID = 0L;
     private java.lang.Object verifyOtpId_ = "";
     /**
      * <pre>
-     * OTP ID to confirm enrollment
+     * For SMS_OTP: id of the code sent to the user's verified phone. Pass it to
+     * ConfirmMFAEnrollment with the code. Empty for TOTP.
      * </pre>
      *
      * <code>string verify_otp_id = 3 [json_name = "verifyOtpId"];</code>
@@ -736,7 +739,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * OTP ID to confirm enrollment
+     * For SMS_OTP: id of the code sent to the user's verified phone. Pass it to
+     * ConfirmMFAEnrollment with the code. Empty for TOTP.
      * </pre>
      *
      * <code>string verify_otp_id = 3 [json_name = "verifyOtpId"];</code>
@@ -757,7 +761,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * OTP ID to confirm enrollment
+     * For SMS_OTP: id of the code sent to the user's verified phone. Pass it to
+     * ConfirmMFAEnrollment with the code. Empty for TOTP.
      * </pre>
      *
      * <code>string verify_otp_id = 3 [json_name = "verifyOtpId"];</code>
@@ -774,7 +779,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * OTP ID to confirm enrollment
+     * For SMS_OTP: id of the code sent to the user's verified phone. Pass it to
+     * ConfirmMFAEnrollment with the code. Empty for TOTP.
      * </pre>
      *
      * <code>string verify_otp_id = 3 [json_name = "verifyOtpId"];</code>
@@ -788,7 +794,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * OTP ID to confirm enrollment
+     * For SMS_OTP: id of the code sent to the user's verified phone. Pass it to
+     * ConfirmMFAEnrollment with the code. Empty for TOTP.
      * </pre>
      *
      * <code>string verify_otp_id = 3 [json_name = "verifyOtpId"];</code>

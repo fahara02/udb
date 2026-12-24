@@ -99,6 +99,7 @@ func TestLivePerfExplicitBodyCoverage(t *testing.T) {
 		"membership_expires_at":     "2030-01-01T00:00:00Z",
 		"membership_id":             "11111111-1111-4111-8111-000000000206",
 		// 0.6.6 identity flows (live: scripts/prepare-benchmark-fixtures.py).
+		"device_get_user_code": "BCDF-GHJK", "device_approve_user_code": "BCDF-GHJL", "device_deny_user_code": "BCDF-GHJM", "device_poll_code": "device-code-1",
 		"login_otp_send_phone": "+15550000001", "login_otp_id": "11111111-1111-4111-8111-000000000301", "login_otp_code": "123456", "temporary_password_username": "sdk-perf-temporary-password-1",
 		"invitation_get_id": "11111111-1111-4111-8111-000000000302", "invitation_get_token": "inv_get-1",
 		"invitation_start_id": "11111111-1111-4111-8111-000000000303", "invitation_start_token": "inv_start-1",
@@ -149,6 +150,8 @@ var phase1AuthnOrder = []string{
 	// code, OIDC state and invitation code), so they run right after session
 	// setup. Each signs a DIFFERENT account in; the benchmark bearer is kept.
 	"LoginWithOtp", "FinishOidcLogin", "LoginWithOidcIdToken", "AcceptInvitation",
+	// Codes of a started device sign-in live 10 minutes.
+	"GetDeviceAuthorization", "ApproveDeviceAuthorization", "DenyDeviceAuthorization", "PollDeviceAuthorization",
 }
 
 var phase3Authn = map[string]bool{

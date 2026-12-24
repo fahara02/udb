@@ -1418,6 +1418,12 @@ pub struct UdbConfig {
     /// `UDB_KAFKA_SSL_*`), used by every Kafka client UDB builds.
     #[serde(default, skip_serializing_if = "KafkaTlsConfig::is_empty")]
     pub kafka_tls: KafkaTlsConfig,
+    /// Notification delivery providers (one HTTP provider per channel), the
+    /// same objects `UDB_NOTIFICATION_DELIVERY_PROVIDERS_JSON` takes; that
+    /// variable, when set, replaces this list. Read from the live config, so a
+    /// config reload changes the providers without a restart.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub notification_delivery_providers: Vec<serde_json::Value>,
 }
 
 // Manual `Debug` for the top-level config. Every embedded backend config
@@ -1481,6 +1487,10 @@ impl std::fmt::Debug for UdbConfig {
             .field("abac_table", &self.abac_table)
             .field("kafka_brokers", &self.kafka_brokers)
             .field("kafka_tls", &self.kafka_tls)
+            .field(
+                "notification_delivery_providers",
+                &format_args!("[{} redacted]", self.notification_delivery_providers.len()),
+            )
             .finish()
     }
 }
@@ -1499,6 +1509,29 @@ mod secret_no_leak {
         };
         let dbg = format!("{cfg:?}");
         assert!(!dbg.contains(CANARY), "TlsSettings leaked key_pem: {dbg}");
+    }
+
+    /// The provider list comes from the config file, a later source replaces it,
+    /// and `Debug` never prints an entry (it carries a credential).
+    #[test]
+    fn notification_delivery_providers_load_merge_and_stay_out_of_debug() {
+        let base: UdbConfig = serde_yaml::from_str(
+            "notification_delivery_providers:\n  - channel: SMS\n    provider: one\n    \
+             wrapped_credential: canary-secret\n",
+        )
+        .expect("providers in a config file");
+        assert_eq!(base.notification_delivery_providers[0]["provider"], "one");
+        assert!(!format!("{base:?}").contains("canary-secret"));
+
+        let kept = merge_udb_config(base.clone(), UdbConfig::default());
+        assert_eq!(kept.notification_delivery_providers.len(), 1);
+        let source = UdbConfig {
+            notification_delivery_providers: vec![serde_json::json!({"provider": "two"})],
+            ..UdbConfig::default()
+        };
+        let merged = merge_udb_config(base, source);
+        assert_eq!(merged.notification_delivery_providers.len(), 1);
+        assert_eq!(merged.notification_delivery_providers[0]["provider"], "two");
     }
 
     #[test]
@@ -1973,6 +2006,11 @@ pub fn merge_udb_config(base: UdbConfig, source: UdbConfig) -> UdbConfig {
         },
         kafka_brokers: source.kafka_brokers.or(base.kafka_brokers),
         kafka_tls: KafkaTlsConfig::merged(base.kafka_tls, source.kafka_tls),
+        notification_delivery_providers: if source.notification_delivery_providers.is_empty() {
+            base.notification_delivery_providers
+        } else {
+            source.notification_delivery_providers
+        },
     }
 }
 
@@ -2256,6 +2294,19 @@ impl UdbConfig {
             self.kafka_brokers = Some(v);
         }
         self.kafka_tls.merge_env();
+        if let Some(raw) = env_first(&["UDB_NOTIFICATION_DELIVERY_PROVIDERS_JSON"]) {
+            // The value holds sealed credentials: never print it.
+            match serde_json::from_str::<Vec<serde_json::Value>>(&raw) {
+                Ok(providers) => self.notification_delivery_providers = providers,
+                Err(_) => {
+                    eprintln!(
+                        "udb config warning: UDB_NOTIFICATION_DELIVERY_PROVIDERS_JSON is not a \
+                         JSON array; no notification delivery provider is configured"
+                    );
+                    self.notification_delivery_providers = Vec::new();
+                }
+            }
+        }
 
         // Migration options — overlay env onto file-loaded config (do NOT
         // replace, which would discard YAML-configured hooks/approval/sinks).
@@ -2346,6 +2397,12 @@ pub fn validate_udb_config(
             "minio endpoint is configured but access_key/secret_key are incomplete".to_string(),
         );
     }
+
+    warnings.extend(
+        crate::runtime::service::notification_service::delivery_provider_problems(
+            &config.notification_delivery_providers,
+        ),
+    );
 
     // DSN validity checks
     if !config.primary.direct_dsn.is_empty() && !looks_like_dsn(&config.primary.direct_dsn) {

@@ -53,4 +53,9 @@ message MfaPolicy {
   google.protobuf.Timestamp created_at = 4 [(udb.core.common.v1.pg_column) = { column_name: "created_at" sql_type: "TIMESTAMPTZ" not_null: true default_value: "CURRENT_TIMESTAMP" exclude_from_insert: true exclude_from_update: true }];
 
   google.protobuf.Timestamp updated_at = 5 [(udb.core.common.v1.pg_column) = { column_name: "updated_at" sql_type: "TIMESTAMPTZ" not_null: true default_value: "CURRENT_TIMESTAMP" }];
+
+  // Whether the tenant accepts SMS codes as a second factor. NULL = the tenant
+  // never decided: SMS cannot be enrolled or used at sign-in, and an SMS_OTP
+  // step-up challenge to a verified phone keeps working.
+  bool allow_sms = 6 [(udb.core.common.v1.pg_column) = { column_name: "allow_sms" sql_type: "BOOLEAN" comment: "TRUE = SMS may be a second factor; FALSE = SMS refused at sign-in and step-up; NULL = never decided (no SMS enrolment or sign-in)" }];
 }

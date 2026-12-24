@@ -32,18 +32,19 @@ use super::support::{
 use crate::proto::udb::core::notification::entity::v1::NotificationChannel;
 use crate::runtime::service::notification_service::{
     ALLOW_LOOPBACK_HTTP_DELIVERY_FOR_TEST, NotificationDeliveryIntent,
-    NotificationDeliveryProvider, ProviderAuth, max_delivery_attempts,
-    run_notification_delivery_once, run_notification_delivery_worker_pass,
+    NotificationDeliveryProvider, ProviderAuth, ProviderBodyFormat, ProviderMethod,
+    ProviderSuccess, max_delivery_attempts, run_notification_delivery_once,
+    run_notification_delivery_worker_pass,
 };
 
 const PROVIDER_MESSAGE_ID: &str = "prov-msg-42";
 
 /// Holds the loopback switch ON and turns it back OFF on drop, so a panicking
 /// assertion can never leak cleartext-loopback delivery into a later test.
-struct LoopbackSwitch;
+pub(in crate::runtime::service) struct LoopbackSwitch;
 
 impl LoopbackSwitch {
-    fn enable() -> Self {
+    pub(in crate::runtime::service) fn enable() -> Self {
         ALLOW_LOOPBACK_HTTP_DELIVERY_FOR_TEST.store(true, Ordering::SeqCst);
         Self
     }
@@ -149,8 +150,12 @@ fn email_provider(
         provider: "live-http".to_string(),
         endpoint_url: format!("http://{addr}{path}"),
         wrapped_credential: wrapped.to_string(),
+        method: ProviderMethod::Post,
+        headers: Vec::new(),
+        body_format: ProviderBodyFormat::Json,
         body_template: None,
         auth: ProviderAuth::Bearer,
+        success: ProviderSuccess::default(),
         idempotency_header: "Idempotency-Key".to_string(),
         message_id_header: Some("x-message-id".to_string()),
         message_id_json_path: None,

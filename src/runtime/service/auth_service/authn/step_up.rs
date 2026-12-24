@@ -399,20 +399,15 @@ impl AuthnServiceImpl {
                 })
             }
             AuthFactorKind::SmsOtp => {
-                if user.phone.trim().is_empty() || user.phone_verified_at_unix == 0 {
-                    return Err(crate::runtime::executor_utils::policy_status(
-                        "issue_mfa_challenge",
-                        "phone_not_verified",
-                        "an SMS_OTP challenge needs a verified phone number",
-                    ));
-                }
+                self.require_sms_step_up(user, "issue_mfa_challenge")
+                    .await?;
                 let (otp_id, _code) = self
-                    .issue_otp_to(
+                    .issue_sms_code(
                         user,
-                        authn_entity_pb::OtpType::SensitiveOperation as i32,
-                        "sms",
                         &user.phone,
+                        authn_entity_pb::OtpType::SensitiveOperation as i32,
                         correlation_id,
+                        "issue_mfa_challenge",
                         now,
                     )
                     .await?;
@@ -602,6 +597,10 @@ impl AuthnServiceImpl {
         }
         if assurance.step_up_action != action {
             response.reason = "action_mismatch".to_string();
+            return Ok(Response::new(response));
+        }
+        if factor == "SMS_OTP" && self.tenant_forbids_sms(&tenant_id, "check_step_up").await? {
+            response.reason = "factor_not_allowed".to_string();
             return Ok(Response::new(response));
         }
         let rule = self.tenant_step_up_rule(&tenant_id, &action).await?;

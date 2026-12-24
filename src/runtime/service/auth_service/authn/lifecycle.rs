@@ -1913,6 +1913,11 @@ impl AuthnServiceImpl {
             if binding.otp_id.trim().is_empty() || code.trim().is_empty() {
                 return Ok(false);
             }
+            let by_sms = upper.contains("SMS_OTP");
+            if by_sms {
+                self.require_sms_step_up(&user, "verify_mfa_challenge")
+                    .await?;
+            }
             let record = self
                 .verify_otp_record(
                     &binding.otp_id,
@@ -1921,7 +1926,10 @@ impl AuthnServiceImpl {
                     now,
                 )
                 .await?;
-            return Ok(matches!(record, Some(rec) if rec.user_id == user.user_id));
+            // An SMS code proves the number it was sent to, which must still be
+            // the account's.
+            return Ok(matches!(record, Some(rec) if rec.user_id == user.user_id
+                && (!by_sms || rec.delivery_address == user.phone)));
         }
         if upper.contains("WEBAUTHN") {
             if binding.webauthn_challenge_id.trim().is_empty()
@@ -1972,6 +1980,15 @@ impl AuthnServiceImpl {
             enabled: passkeys > 0,
             label: format!("{passkeys} passkey(s)"),
         });
+        // Listed only once enrolled: whether SMS can be enrolled is the
+        // tenant's choice.
+        if user.sms_factor_enrolled() {
+            factors.push(authn_pb::MfaFactorSummary {
+                factor_kind: authn_entity_pb::AuthFactorKind::SmsOtp as i32,
+                enabled: true,
+                label: super::step_up::mask_delivery_address(&user.phone),
+            });
+        }
         let page_window = native_offset_page_window(1, req.page_size, &req.page_token, 50);
         let total = factors.len() as i64;
         let factors = factors
@@ -2008,13 +2025,19 @@ impl AuthnServiceImpl {
         let now = now_unix();
         if req.factor_kind == authn_entity_pb::AuthFactorKind::Totp as i32 {
             user.totp_secret_hash = String::new();
-            user.mfa_enabled = false;
+            // An enrolled SMS factor keeps the second step on.
+            user.mfa_enabled = user.mfa_enabled && user.sms_factor_enrolled();
             user.updated_at_unix = now;
             self.users.put_user(user.clone()).await.map_err(|err| {
                 lifecycle_internal_status("disable_mfa_factor_store", err.to_string())
             })?;
         } else if req.factor_kind == authn_entity_pb::AuthFactorKind::Webauthn as i32 {
             self.delete_all_webauthn_credentials(&req.user_id).await?;
+        } else if req.factor_kind == authn_entity_pb::AuthFactorKind::SmsOtp as i32 {
+            self.users
+                .clear_sms_factor(&req.user_id)
+                .await
+                .map_err(|err| lifecycle_internal_status("disable_sms_factor", err))?;
         }
         self.emit_event(
             AuthEvent::new(
@@ -2082,7 +2105,8 @@ impl AuthnServiceImpl {
             .map_err(|err| lifecycle_internal_status("admin_reset_mfa_user_load", err.to_string()))?
             .ok_or_else(super::authn_user_not_found_status)?;
         let now = now_unix();
-        // Clear all factors: TOTP secret, recovery codes, WebAuthn credentials.
+        // Clear all factors: TOTP secret, SMS, recovery codes, WebAuthn
+        // credentials.
         user.totp_secret_hash = String::new();
         user.mfa_enabled = false;
         user.updated_at_unix = now;
@@ -2091,6 +2115,10 @@ impl AuthnServiceImpl {
             .put_user(user)
             .await
             .map_err(|err| lifecycle_internal_status("admin_reset_mfa_store", err.to_string()))?;
+        self.users
+            .clear_sms_factor(&req.user_id)
+            .await
+            .map_err(|err| lifecycle_internal_status("admin_reset_sms_factor", err))?;
         let _ = self
             .users
             .replace_recovery_codes(&req.user_id, &tenant, &[])
@@ -2139,7 +2167,7 @@ impl AuthnServiceImpl {
 
     // ── WebAuthn credential lifecycle (I2.7) ────────────────────────────────
 
-    async fn count_webauthn_credentials(&self, user_id: &str) -> i64 {
+    pub(super) async fn count_webauthn_credentials(&self, user_id: &str) -> i64 {
         let Some(pool) = self.pg_pool.as_ref() else {
             return 0;
         };

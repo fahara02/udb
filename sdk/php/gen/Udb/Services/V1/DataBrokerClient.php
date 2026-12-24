@@ -562,6 +562,37 @@ class DataBrokerClient extends \Grpc\BaseStub {
     }
 
     /**
+     * Lease events of a topic pattern for one member of a consumer group.
+     * @param \Udb\Entity\V1\ClaimCdcEventsRequest $argument input argument
+     * @param array $metadata metadata
+     * @param array $options call options
+     * @return \Grpc\UnaryCall<\Udb\Entity\V1\ClaimCdcEventsResponse>
+     */
+    public function ClaimCdcEvents(\Udb\Entity\V1\ClaimCdcEventsRequest $argument,
+      $metadata = [], $options = []) {
+        return $this->_simpleRequest('/udb.services.v1.DataBroker/ClaimCdcEvents',
+        $argument,
+        ['\Udb\Entity\V1\ClaimCdcEventsResponse', 'decode'],
+        $metadata, $options);
+    }
+
+    /**
+     * Acknowledge, fail, renew or release events a member claimed. Repeating a
+     * call is harmless: positions it already settled come back as rejected.
+     * @param \Udb\Entity\V1\SettleCdcEventsRequest $argument input argument
+     * @param array $metadata metadata
+     * @param array $options call options
+     * @return \Grpc\UnaryCall<\Udb\Entity\V1\SettleCdcEventsResponse>
+     */
+    public function SettleCdcEvents(\Udb\Entity\V1\SettleCdcEventsRequest $argument,
+      $metadata = [], $options = []) {
+        return $this->_simpleRequest('/udb.services.v1.DataBroker/SettleCdcEvents',
+        $argument,
+        ['\Udb\Entity\V1\SettleCdcEventsResponse', 'decode'],
+        $metadata, $options);
+    }
+
+    /**
      * @param \Udb\Entity\V1\ViewDefinition $argument input argument
      * @param array $metadata metadata
      * @param array $options call options

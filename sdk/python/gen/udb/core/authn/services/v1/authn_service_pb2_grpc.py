@@ -445,6 +445,31 @@ class AuthnServiceStub(object):
                 request_serializer=udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.CheckStepUpRequest.SerializeToString,
                 response_deserializer=udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.CheckStepUpResponse.FromString,
                 _registered_method=True)
+        self.StartDeviceAuthorization = channel.unary_unary(
+                '/udb.core.authn.services.v1.AuthnService/StartDeviceAuthorization',
+                request_serializer=udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.StartDeviceAuthorizationRequest.SerializeToString,
+                response_deserializer=udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.StartDeviceAuthorizationResponse.FromString,
+                _registered_method=True)
+        self.GetDeviceAuthorization = channel.unary_unary(
+                '/udb.core.authn.services.v1.AuthnService/GetDeviceAuthorization',
+                request_serializer=udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.GetDeviceAuthorizationRequest.SerializeToString,
+                response_deserializer=udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.GetDeviceAuthorizationResponse.FromString,
+                _registered_method=True)
+        self.ApproveDeviceAuthorization = channel.unary_unary(
+                '/udb.core.authn.services.v1.AuthnService/ApproveDeviceAuthorization',
+                request_serializer=udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.ApproveDeviceAuthorizationRequest.SerializeToString,
+                response_deserializer=udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.ApproveDeviceAuthorizationResponse.FromString,
+                _registered_method=True)
+        self.DenyDeviceAuthorization = channel.unary_unary(
+                '/udb.core.authn.services.v1.AuthnService/DenyDeviceAuthorization',
+                request_serializer=udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.DenyDeviceAuthorizationRequest.SerializeToString,
+                response_deserializer=udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.DenyDeviceAuthorizationResponse.FromString,
+                _registered_method=True)
+        self.PollDeviceAuthorization = channel.unary_unary(
+                '/udb.core.authn.services.v1.AuthnService/PollDeviceAuthorization',
+                request_serializer=udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.PollDeviceAuthorizationRequest.SerializeToString,
+                response_deserializer=udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.PollDeviceAuthorizationResponse.FromString,
+                _registered_method=True)
 
 
 class AuthnServiceServicer(object):
@@ -629,14 +654,17 @@ class AuthnServiceServicer(object):
 
     def EnrollMFA(self, request, context):
         """── MFA enrollment ───────────────────────────────────────────────────────
-        Step 1: initiate enrollment — returns TOTP secret / QR URI
+        Step 1: initiate enrollment. TOTP returns the secret and QR URI; SMS_OTP
+        sends a code to the user's verified phone and returns verify_otp_id. SMS
+        needs a tenant MFA policy with allow_sms=true.
         """
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
 
     def ConfirmMFAEnrollment(self, request, context):
-        """Step 2: confirm with first TOTP code (or email OTP)
+        """Step 2: confirm with the first authenticator-app code, or the SMS code plus
+        the verify_otp_id from step 1
         """
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
         context.set_details('Method not implemented!')
@@ -1153,6 +1181,53 @@ class AuthnServiceServicer(object):
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
 
+    def StartDeviceAuthorization(self, request, context):
+        """── device sign-in RPCs [DEVICE_SIGN_IN] ──
+
+        Start signing in a device that has no browser or keyboard (OAuth 2.0 device
+        authorization grant, RFC 8628). Returns a secret device_code to poll with and
+        a short user_code to show. Both stop working after 10 minutes. Refused unless
+        the tenant's sign-in policy sets device_sign_in_enabled.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def GetDeviceAuthorization(self, request, context):
+        """Look up a user_code before deciding: which client and device asks, and from
+        where. The caller must be a signed-in person of the same tenant; any other code
+        is NOT_FOUND.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def ApproveDeviceAuthorization(self, request, context):
+        """Approve a device sign-in as the calling person. The device then gets one
+        ordinary session of that person. An account or tenant that needs a second
+        factor must have signed in with two factors or send a step-up token.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def DenyDeviceAuthorization(self, request, context):
+        """Deny a device sign-in. The device's next poll answers ACCESS_DENIED.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def PollDeviceAuthorization(self, request, context):
+        """The device asks whether it was approved, no faster than interval_seconds.
+        Pending, too fast, denied and expired are answers in `status`, not errors.
+        APPROVED is answered once and carries the session; after that the device_code
+        is refused like an unknown one.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
 
 def add_AuthnServiceServicer_to_server(servicer, server):
     rpc_method_handlers = {
@@ -1575,6 +1650,31 @@ def add_AuthnServiceServicer_to_server(servicer, server):
                     servicer.CheckStepUp,
                     request_deserializer=udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.CheckStepUpRequest.FromString,
                     response_serializer=udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.CheckStepUpResponse.SerializeToString,
+            ),
+            'StartDeviceAuthorization': grpc.unary_unary_rpc_method_handler(
+                    servicer.StartDeviceAuthorization,
+                    request_deserializer=udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.StartDeviceAuthorizationRequest.FromString,
+                    response_serializer=udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.StartDeviceAuthorizationResponse.SerializeToString,
+            ),
+            'GetDeviceAuthorization': grpc.unary_unary_rpc_method_handler(
+                    servicer.GetDeviceAuthorization,
+                    request_deserializer=udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.GetDeviceAuthorizationRequest.FromString,
+                    response_serializer=udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.GetDeviceAuthorizationResponse.SerializeToString,
+            ),
+            'ApproveDeviceAuthorization': grpc.unary_unary_rpc_method_handler(
+                    servicer.ApproveDeviceAuthorization,
+                    request_deserializer=udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.ApproveDeviceAuthorizationRequest.FromString,
+                    response_serializer=udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.ApproveDeviceAuthorizationResponse.SerializeToString,
+            ),
+            'DenyDeviceAuthorization': grpc.unary_unary_rpc_method_handler(
+                    servicer.DenyDeviceAuthorization,
+                    request_deserializer=udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.DenyDeviceAuthorizationRequest.FromString,
+                    response_serializer=udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.DenyDeviceAuthorizationResponse.SerializeToString,
+            ),
+            'PollDeviceAuthorization': grpc.unary_unary_rpc_method_handler(
+                    servicer.PollDeviceAuthorization,
+                    request_deserializer=udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.PollDeviceAuthorizationRequest.FromString,
+                    response_serializer=udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.PollDeviceAuthorizationResponse.SerializeToString,
             ),
     }
     generic_handler = grpc.method_handlers_generic_handler(
@@ -3855,6 +3955,141 @@ class AuthnService(object):
             '/udb.core.authn.services.v1.AuthnService/CheckStepUp',
             udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.CheckStepUpRequest.SerializeToString,
             udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.CheckStepUpResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def StartDeviceAuthorization(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/udb.core.authn.services.v1.AuthnService/StartDeviceAuthorization',
+            udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.StartDeviceAuthorizationRequest.SerializeToString,
+            udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.StartDeviceAuthorizationResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def GetDeviceAuthorization(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/udb.core.authn.services.v1.AuthnService/GetDeviceAuthorization',
+            udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.GetDeviceAuthorizationRequest.SerializeToString,
+            udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.GetDeviceAuthorizationResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def ApproveDeviceAuthorization(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/udb.core.authn.services.v1.AuthnService/ApproveDeviceAuthorization',
+            udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.ApproveDeviceAuthorizationRequest.SerializeToString,
+            udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.ApproveDeviceAuthorizationResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def DenyDeviceAuthorization(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/udb.core.authn.services.v1.AuthnService/DenyDeviceAuthorization',
+            udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.DenyDeviceAuthorizationRequest.SerializeToString,
+            udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.DenyDeviceAuthorizationResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def PollDeviceAuthorization(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/udb.core.authn.services.v1.AuthnService/PollDeviceAuthorization',
+            udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.PollDeviceAuthorizationRequest.SerializeToString,
+            udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.PollDeviceAuthorizationResponse.FromString,
             options,
             channel_credentials,
             insecure,

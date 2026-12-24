@@ -170,6 +170,7 @@ const VECTOR_KEYS: &[&str] = &[
     "hnsw_m",
     "hnsw_ef_construction",
     "projection_filter",
+    "payload_fields",
 ];
 const GRAPH_KEYS: &[&str] = &[
     "backend",
@@ -1547,6 +1548,7 @@ pub(super) fn vector_from_values(values: &HashMap<String, Vec<OptionValue>>) -> 
         "hnsw_m" => out.hnsw_m = parse_i32(&value),
         "hnsw_ef_construction" => out.hnsw_ef_construction = parse_i32(&value),
         "projection_filter" => out.projection_filter = value,
+        "payload_fields" => out.payload_fields = value,
     });
     out
 }

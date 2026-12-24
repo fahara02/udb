@@ -26,7 +26,7 @@ var File_udb_core_notification_services_v1_notification_service_proto protorefle
 
 const file_udb_core_notification_services_v1_notification_service_proto_rawDesc = "" +
 	"\n" +
-	"<udb/core/notification/services/v1/notification_service.proto\x12!udb.core.notification.services.v1\x1a\x1cgoogle/api/annotations.proto\x1a!udb/core/common/v1/security.proto\x1a,udb/core/notification/services/v1/core.proto2\xf2M\n" +
+	"<udb/core/notification/services/v1/notification_service.proto\x12!udb.core.notification.services.v1\x1a\x1cgoogle/api/annotations.proto\x1a!udb/core/common/v1/security.proto\x1a,udb/core/notification/services/v1/core.proto2\xf3M\n" +
 	"\x13NotificationService\x12\xef\a\n" +
 	"\x10SendNotification\x12:.udb.core.notification.services.v1.SendNotificationRequest\x1a;.udb.core.notification.services.v1.SendNotificationResponse\"\xe1\x06\xca\xf3\x18O\b\x02\x1a\"udb:notification:send-notification \x01J\x03\x01\x02\x04j\x1dnotification.SendNotification\x90\x01\x01\xd2\xf3\x18\x06\b\x01\x10\x01 \x01\xda\xf3\x18D\b\x01\x12\x11send_notification\x1a\x03udb(\xb0\xea\x010\x03@\x01J\fnotificationP\x01Z\x10sendNotification\xe2\xf3\x18\xde\x01\n" +
 	"\fnotification\x12\x17udb/native/notification\x1a\x1bUDB_NATIVE_SERVICES_ENABLED\x1a\x0fUDB_GRPC_TARGET\"5udb.native.notification.send_notification.boilerplate*\x11send_notification2\x10udb_notification:\fnotificationJ\vUDB_API_KEYZ\x10udb native smoke\xea\xf3\x18\xee\x01\n" +
@@ -60,8 +60,8 @@ const file_udb_core_notification_services_v1_notification_service_proto_rawDesc 
 	"\x1bnotification.ReportDelivery\x12\x13notification.events\x1a\ttenant_id\"\bstandard*\rat_least_once2\x06stable:K\n" +
 	"&udb.notification.delivery.delivered.v1\x12\x06log_id\x1a\rat_least_once\"\bstandard(\x01\xf2\xf3\x18M\n" +
 	"\fnotification\x1a\bpostgres\x1a\x05kafka2\x1bUDB_NATIVE_SERVICES_ENABLED2\x0fUDB_GRPC_TARGET\xf8\xf3\x18\x02\x92\xf4\x18;\n" +
-	"\x1bNotificationDeliveryAttempt\x1a\tDELIVERED\"\tDELIVERED\"\x06FAILED\x82\xd3\xe4\x93\x02/:\x01*\"*/v1/notifications/{log_id}:report-delivery\x12\xf7\x05\n" +
-	"\x0eUpsertTemplate\x128.udb.core.notification.services.v1.UpsertTemplateRequest\x1a9.udb.core.notification.services.v1.UpsertTemplateResponse\"\xef\x04\xca\xf3\x18J\b\x02\x1a udb:notification:upsert-template \x01J\x02\x01\x02j\x1bnotification.UpsertTemplate\x90\x01\x01\xd2\xf3\x18\x06\b\x01\x10\x01 \x01\xda\xf3\x18@\b\x01\x12\x0fupsert_template\x1a\x03udb(\xb0\xea\x010\x03@\x01J\fnotificationP\x01Z\x0eupsertTemplate\xe2\xf3\x18\xda\x01\n" +
+	"\x1bNotificationDeliveryAttempt\x1a\tDELIVERED\"\tDELIVERED\"\x06FAILED\x82\xd3\xe4\x93\x02/:\x01*\"*/v1/notifications/{log_id}:report-delivery\x12\xf8\x05\n" +
+	"\x0eUpsertTemplate\x128.udb.core.notification.services.v1.UpsertTemplateRequest\x1a9.udb.core.notification.services.v1.UpsertTemplateResponse\"\xf0\x04\xca\xf3\x18K\b\x02\x1a udb:notification:upsert-template \x01J\x03\x01\x02\x04j\x1bnotification.UpsertTemplate\x90\x01\x01\xd2\xf3\x18\x06\b\x01\x10\x01 \x01\xda\xf3\x18@\b\x01\x12\x0fupsert_template\x1a\x03udb(\xb0\xea\x010\x03@\x01J\fnotificationP\x01Z\x0eupsertTemplate\xe2\xf3\x18\xda\x01\n" +
 	"\fnotification\x12\x17udb/native/notification\x1a\x1bUDB_NATIVE_SERVICES_ENABLED\x1a\x0fUDB_GRPC_TARGET\"3udb.native.notification.upsert_template.boilerplate*\x0fupsert_template2\x10udb_notification:\fnotificationJ\vUDB_API_KEYZ\x10udb native smoke\xea\xf3\x18^\n" +
 	"\x1bnotification.UpsertTemplate\x12\x13notification.events\x1a\ttenant_id\"\bstandard*\rat_least_once2\x06stable\xf2\xf3\x18M\n" +
 	"\fnotification\x1a\bpostgres\x1a\x05kafka2\x1bUDB_NATIVE_SERVICES_ENABLED2\x0fUDB_GRPC_TARGET\xf8\xf3\x18\x02\x82\xd3\xe4\x93\x027:\x01*\x1a2/v1/notifications/templates/{event_type}/{channel}\x12\xd7\x05\n" +

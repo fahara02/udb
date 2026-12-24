@@ -192,12 +192,6 @@ pub(crate) fn notification_delivery_batch() -> i64 {
 /// `UDB_NOTIFICATION_DELIVERY_TIMEOUT_SECS`, default
 /// `DEFAULT_NOTIFICATION_DELIVERY_TIMEOUT_SECS` (30). Mirrors the
 /// `notification_delivery_interval` resolve-once pattern.
-// TODO(leader-wire): the reqwest client is built in `service/mod.rs`
-// (`let http = reqwest::Client::new();` at the notification delivery worker spawn,
-// ~line 2980, which THIS module must not edit); apply
-// `.timeout(notification_delivery_timeout())` there so one hung provider can't
-// stall a batch of intents processed sequentially. Re-exported from
-// notification_service/mod.rs; unused until the leader wires it, hence the allow.
 #[allow(dead_code)]
 pub(crate) fn notification_delivery_timeout() -> Duration {
     static TIMEOUT: OnceLock<Duration> = OnceLock::new();

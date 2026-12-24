@@ -13,7 +13,7 @@
 │    UNIVERSAL DATA BROKER                                                   │
 │    gRPC data plane | native control plane | tenant/project scope guard     │
 │                                                                            │
-│    crate v0.6.29 | protocol v1.0.0                                          │
+│    crate v0.6.30 | protocol v1.0.0                                          │
 └────────────────────────────────────────────────────────────────────────────┘
 ```
 This guide is for developers defining the data model their app stores in UDB.
@@ -131,6 +131,11 @@ message Concept {
 
 On a `data_store`, `projection_filter` is a typed field too (or the
 `projection_filter` key of its `options` map, but not both).
+
+A `vector_store` copies the WHOLE row into each point unless you set
+`payload_fields`, the embedding and any personal data included. Name the
+columns a search needs, for example `payload_fields: "id, state"`. The row
+identity, tenant and project are always added.
 
 What UDB then does with each write:
 

@@ -42,4 +42,29 @@ public interface PutMfaPolicyRequestOrBuilder extends
    * <code>.udb.core.common.v1.RequestContext context = 3 [json_name = "context"];</code>
    */
   com.udb.core.common.v1.RequestContextOrBuilder getContextOrBuilder();
+
+  /**
+   * <pre>
+   * Whether SMS codes are accepted as a second factor. SMS is weaker than an
+   * authenticator app or a passkey (numbers can be taken over), so it is off
+   * until a tenant sets true. false also refuses SMS step-up challenges. Unset
+   * keeps the stored choice.
+   * </pre>
+   *
+   * <code>optional bool allow_sms = 4 [json_name = "allowSms"];</code>
+   * @return Whether the allowSms field is set.
+   */
+  boolean hasAllowSms();
+  /**
+   * <pre>
+   * Whether SMS codes are accepted as a second factor. SMS is weaker than an
+   * authenticator app or a passkey (numbers can be taken over), so it is off
+   * until a tenant sets true. false also refuses SMS step-up challenges. Unset
+   * keeps the stored choice.
+   * </pre>
+   *
+   * <code>optional bool allow_sms = 4 [json_name = "allowSms"];</code>
+   * @return The allowSms.
+   */
+  boolean getAllowSms();
 }

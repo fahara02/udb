@@ -794,19 +794,20 @@ impl AuthnServiceImpl {
         // already proven above; the factor here is additive and bound to THIS
         // authenticated user — an OTP minted for another account can never
         // complete this login.
+        let mut finished_with_sms = false;
         if user.mfa_enabled {
             let has_otp = !req.mfa_otp_id.trim().is_empty();
             let has_totp = !req.totp_code.trim().is_empty();
             let has_recovery = !req.recovery_code.trim().is_empty();
             let has_passkey = !req.webauthn_challenge_id.trim().is_empty();
             if !has_otp && !has_totp && !has_recovery && !has_passkey {
-                // Step-1: signal MFA is required. The client re-submits
-                // username + password + the second factor on the next call.
-                return Ok(Response::new(authn_pb::LoginResponse {
-                    user_id: user.user_id,
-                    mfa_required: true,
-                    ..Default::default()
-                }));
+                // Step-1: signal MFA is required (and send the SMS code when
+                // that is the factor). The client re-submits username +
+                // password + the second factor on the next call.
+                return self
+                    .second_factor_prompt(&user, req.mfa_factor, now)
+                    .await
+                    .map(Response::new);
             }
             let verified = if has_recovery {
                 // Single-use recovery/backup code, consumed atomically and bound
@@ -833,16 +834,11 @@ impl AuthnServiceImpl {
             } else if has_otp {
                 // Email/SMS one-time code: must be a LOGIN_2FA code issued to
                 // this same user (the code itself is carried in totp_code).
-                matches!(
-                    self.verify_otp_record(
-                        &req.mfa_otp_id,
-                        &req.totp_code,
-                        Some(authn_entity_pb::OtpType::Login2fa as i32),
-                        now,
-                    )
-                    .await?,
-                    Some(rec) if rec.user_id == user.user_id
-                )
+                let code = self
+                    .verify_login_code(&user, &req.mfa_otp_id, &req.totp_code, now)
+                    .await?;
+                finished_with_sms = code == Some(true);
+                code.is_some()
             } else {
                 // TOTP authenticator code verified against the enrolled secret.
                 authn::totp::decrypt_secret(&user.totp_secret_hash, &self.otp_hash_key()?)
@@ -921,13 +917,18 @@ impl AuthnServiceImpl {
                     device_id: &req.device_id,
                     requested_scopes: &requested_scopes,
                     // Password plus the second factor that was verified above
-                    // (`pwd_otp`, `pwd_totp`, ...): drives `acr = aal2` and `amr`.
-                    token_auth_method: super::step_up::password_sign_in_auth_method(
-                        user.mfa_enabled,
-                        &req.recovery_code,
-                        &req.mfa_otp_id,
-                        &req.totp_code,
-                    ),
+                    // (`pwd_sms`, `pwd_otp`, `pwd_totp`, ...): drives
+                    // `acr = aal2` and `amr`.
+                    token_auth_method: if finished_with_sms {
+                        "pwd_sms"
+                    } else {
+                        super::step_up::password_sign_in_auth_method(
+                            user.mfa_enabled,
+                            &req.recovery_code,
+                            &req.mfa_otp_id,
+                            &req.totp_code,
+                        )
+                    },
                     audit_auth_method: if user.mfa_enabled { "mfa" } else { "password" },
                     audit_reason_code: "credentials_verified",
                     restore_on_failure: Some({
@@ -956,6 +957,20 @@ impl AuthnServiceImpl {
         &self,
         user: authn::UserRecord,
         sign_in: SignIn<'_>,
+        now: u64,
+    ) -> Result<authn_pb::LoginResponse, Status> {
+        self.complete_sign_in_proven_at(user, sign_in, None, now)
+            .await
+    }
+
+    /// [`Self::complete_sign_in`] when the user authenticated earlier than now
+    /// (an approved device sign-in): `auth_time` is that time, zero or less
+    /// when unknown. `None` is an ordinary sign-in, proven now.
+    pub(super) async fn complete_sign_in_proven_at(
+        &self,
+        user: authn::UserRecord,
+        sign_in: SignIn<'_>,
+        auth_time: Option<i64>,
         now: u64,
     ) -> Result<authn_pb::LoginResponse, Status> {
         // An admin-issued temporary password opens no session on any path: the
@@ -1053,18 +1068,34 @@ impl AuthnServiceImpl {
         // the server-side session id doubles as the refresh credential. The token
         // carries the grants resolved above so the coarse `udb:admin` gate sees
         // the admin's projected scope.
-        let (access_token, access_exp) = self.issue_access_token(
-            &user.user_id,
-            &user.tenant_id,
-            &user.project_id,
-            &scopes,
-            &roles,
-            &grants.service_identity,
-            &session_id,
-            sign_in.token_auth_method,
-            super::account_kind_to_proto(user.account_kind),
-            now,
-        );
+        let account_kind = super::account_kind_to_proto(user.account_kind);
+        let (access_token, access_exp) = match auth_time {
+            None => self.issue_access_token(
+                &user.user_id,
+                &user.tenant_id,
+                &user.project_id,
+                &scopes,
+                &roles,
+                &grants.service_identity,
+                &session_id,
+                sign_in.token_auth_method,
+                account_kind,
+                now,
+            ),
+            Some(auth_time) => self.issue_access_token_proven_at(
+                &user.user_id,
+                &user.tenant_id,
+                &user.project_id,
+                &scopes,
+                &roles,
+                &grants.service_identity,
+                &session_id,
+                sign_in.token_auth_method,
+                auth_time,
+                account_kind,
+                now,
+            ),
+        };
         let access_token_expires_in = if access_exp > 0 {
             (access_exp - now as i64).max(0) as i32
         } else {
@@ -1584,8 +1615,10 @@ impl AuthnServiceImpl {
                 .map_err(|err| login_internal_status("reset_password_temporary_clear", err))?;
         }
         if invite_proved_phone {
+            // Proves the number the code was sent to; a number set since then
+            // stays unverified.
             self.users
-                .mark_phone_verified(&user_id, now)
+                .mark_phone_verified(&user_id, &rec.delivery_address, now)
                 .await
                 .map_err(|err| {
                     login_internal_status("reset_password_phone_verified", err.to_string())

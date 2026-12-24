@@ -304,6 +304,11 @@ impl SystemCatalogConfig {
         relation(&self.cdc.system_schema, CDC_CONSUMER_CURSORS_TABLE)
     }
 
+    /// Lease state of each consumer group's slots (see `ClaimCdcEvents`).
+    pub(crate) fn cdc_consumer_group_slots_relation(&self) -> String {
+        relation(&self.cdc.system_schema, "udb_cdc_consumer_group_slots")
+    }
+
     pub(crate) fn pipeline_cursors_relation(&self) -> String {
         relation(&self.cdc.system_schema, "udb_pipeline_cursors")
     }
@@ -2111,6 +2116,9 @@ fn system_catalog_statements(config: &SystemCatalogConfig) -> Vec<String> {
         ),
     ]);
     statements.extend(crate::runtime::cdc::journal::schema_statements(config));
+    statements.push(crate::runtime::cdc::consumer_group::schema_statement(
+        config,
+    ));
     // UDB-owned native-service tables are migrated through the normal proto →
     // manifest → diff/apply engine (see `run_startup_lifecycle`, which merges the
     // native manifest), not created by hand here. Bootstrap only needs to ensure

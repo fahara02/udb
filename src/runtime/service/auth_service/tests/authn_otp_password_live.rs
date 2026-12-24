@@ -141,6 +141,7 @@ async fn live_postgres_authn_otp_cooldown() {
     cleanup_native_auth_db(&pool).await;
 }
 
+#[cfg(feature = "http-client")]
 #[tokio::test]
 #[ignore = "requires live Postgres; run with UDB_LIVE_AUTH_TESTS=1 cargo test --lib live_postgres_phone_verification -- --ignored --nocapture"]
 async fn live_postgres_phone_verification() {
@@ -149,6 +150,13 @@ async fn live_postgres_phone_verification() {
     migrate_native_auth_db(&pool).await;
     let authn = authn_service(pool.clone());
     let user = create_verified_user(&authn, "phone", "CorrectHorse1!").await;
+    // SendPhoneVerification answers only once a gateway took the code.
+    let (addr, _received) =
+        crate::runtime::service::live_tests::notification_http_live::spawn_provider("200 OK").await;
+    let _webhook = crate::runtime::service::live_tests::ops_seams_live::EnvRestore::set(
+        "UDB_OTP_DELIVERY_WEBHOOK_URL",
+        &format!("http://{addr}/otp"),
+    );
 
     let sent = authn
         .send_phone_verification(Request::new(authn_pb::SendPhoneVerificationRequest {
@@ -266,6 +274,7 @@ async fn live_postgres_forgot_and_reset_password() {
 /// only when the gate actually resolved enabled in this process
 /// (`UDB_OTP_DEV_ECHO=1` + non-production posture), exactly mirroring how a live
 /// conformance harness is launched.
+#[cfg(feature = "http-client")]
 #[tokio::test]
 #[ignore = "requires live Postgres; run with UDB_OTP_DEV_ECHO=1 UDB_LIVE_AUTH_TESTS=1 cargo test --lib live_postgres_otp_dev_echo_prod_closed -- --ignored --nocapture"]
 async fn live_postgres_otp_dev_echo_prod_closed() {
@@ -324,6 +333,13 @@ async fn live_postgres_otp_dev_echo_prod_closed() {
         assert!(
             forgot.dev_otp_code.is_empty(),
             "ForgotPassword must NOT echo when the dev gate is closed"
+        );
+        let (addr, _received) =
+            crate::runtime::service::live_tests::notification_http_live::spawn_provider("200 OK")
+                .await;
+        let _webhook = crate::runtime::service::live_tests::ops_seams_live::EnvRestore::set(
+            "UDB_OTP_DELIVERY_WEBHOOK_URL",
+            &format!("http://{addr}/otp"),
         );
         let phone = authn
             .send_phone_verification(Request::new(authn_pb::SendPhoneVerificationRequest {

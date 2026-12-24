@@ -43,6 +43,7 @@ private static final long serialVersionUID = 0L;
     recoveryCode_ = "";
     webauthnChallengeId_ = "";
     webauthnAssertionJson_ = "";
+    mfaFactor_ = 0;
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -702,6 +703,40 @@ private static final long serialVersionUID = 0L;
     }
   }
 
+  public static final int MFA_FACTOR_FIELD_NUMBER = 16;
+  private int mfaFactor_ = 0;
+  /**
+   * <pre>
+   * SMS second factor. Set AUTH_FACTOR_KIND_SMS_OTP on the first call (no code
+   * yet) to have a code sent to the user's enrolled, verified phone. The answer
+   * carries mfa_required=true and mfa_otp_id; re-call Login with username +
+   * password + mfa_otp_id + the code in totp_code. Leave unset otherwise: a user
+   * whose only second factor is SMS gets the code without asking.
+   * </pre>
+   *
+   * <code>.udb.core.authn.entity.v1.AuthFactorKind mfa_factor = 16 [json_name = "mfaFactor"];</code>
+   * @return The enum numeric value on the wire for mfaFactor.
+   */
+  @java.lang.Override public int getMfaFactorValue() {
+    return mfaFactor_;
+  }
+  /**
+   * <pre>
+   * SMS second factor. Set AUTH_FACTOR_KIND_SMS_OTP on the first call (no code
+   * yet) to have a code sent to the user's enrolled, verified phone. The answer
+   * carries mfa_required=true and mfa_otp_id; re-call Login with username +
+   * password + mfa_otp_id + the code in totp_code. Leave unset otherwise: a user
+   * whose only second factor is SMS gets the code without asking.
+   * </pre>
+   *
+   * <code>.udb.core.authn.entity.v1.AuthFactorKind mfa_factor = 16 [json_name = "mfaFactor"];</code>
+   * @return The mfaFactor.
+   */
+  @java.lang.Override public com.udb.core.authn.entity.v1.AuthFactorKind getMfaFactor() {
+    com.udb.core.authn.entity.v1.AuthFactorKind result = com.udb.core.authn.entity.v1.AuthFactorKind.forNumber(mfaFactor_);
+    return result == null ? com.udb.core.authn.entity.v1.AuthFactorKind.UNRECOGNIZED : result;
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -761,6 +796,9 @@ private static final long serialVersionUID = 0L;
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(webauthnAssertionJson_)) {
       com.google.protobuf.GeneratedMessage.writeString(output, 15, webauthnAssertionJson_);
     }
+    if (mfaFactor_ != com.udb.core.authn.entity.v1.AuthFactorKind.AUTH_FACTOR_KIND_UNSPECIFIED.getNumber()) {
+      output.writeEnum(16, mfaFactor_);
+    }
     getUnknownFields().writeTo(output);
   }
 
@@ -816,6 +854,10 @@ private static final long serialVersionUID = 0L;
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(webauthnAssertionJson_)) {
       size += com.google.protobuf.GeneratedMessage.computeStringSize(15, webauthnAssertionJson_);
     }
+    if (mfaFactor_ != com.udb.core.authn.entity.v1.AuthFactorKind.AUTH_FACTOR_KIND_UNSPECIFIED.getNumber()) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeEnumSize(16, mfaFactor_);
+    }
     size += getUnknownFields().getSerializedSize();
     memoizedSize = size;
     return size;
@@ -860,6 +902,7 @@ private static final long serialVersionUID = 0L;
         .equals(other.getWebauthnChallengeId())) return false;
     if (!getWebauthnAssertionJson()
         .equals(other.getWebauthnAssertionJson())) return false;
+    if (mfaFactor_ != other.mfaFactor_) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -901,6 +944,8 @@ private static final long serialVersionUID = 0L;
     hash = (53 * hash) + getWebauthnChallengeId().hashCode();
     hash = (37 * hash) + WEBAUTHN_ASSERTION_JSON_FIELD_NUMBER;
     hash = (53 * hash) + getWebauthnAssertionJson().hashCode();
+    hash = (37 * hash) + MFA_FACTOR_FIELD_NUMBER;
+    hash = (53 * hash) + mfaFactor_;
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -1047,6 +1092,7 @@ private static final long serialVersionUID = 0L;
       recoveryCode_ = "";
       webauthnChallengeId_ = "";
       webauthnAssertionJson_ = "";
+      mfaFactor_ = 0;
       return this;
     }
 
@@ -1124,6 +1170,9 @@ private static final long serialVersionUID = 0L;
       }
       if (((from_bitField0_ & 0x00004000) != 0)) {
         result.webauthnAssertionJson_ = webauthnAssertionJson_;
+      }
+      if (((from_bitField0_ & 0x00008000) != 0)) {
+        result.mfaFactor_ = mfaFactor_;
       }
     }
 
@@ -1211,6 +1260,9 @@ private static final long serialVersionUID = 0L;
         webauthnAssertionJson_ = other.webauthnAssertionJson_;
         bitField0_ |= 0x00004000;
         onChanged();
+      }
+      if (other.mfaFactor_ != 0) {
+        setMfaFactorValue(other.getMfaFactorValue());
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -1313,6 +1365,11 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00004000;
               break;
             } // case 122
+            case 128: {
+              mfaFactor_ = input.readEnum();
+              bitField0_ |= 0x00008000;
+              break;
+            } // case 128
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -2585,6 +2642,97 @@ private static final long serialVersionUID = 0L;
       checkByteStringIsUtf8(value);
       webauthnAssertionJson_ = value;
       bitField0_ |= 0x00004000;
+      onChanged();
+      return this;
+    }
+
+    private int mfaFactor_ = 0;
+    /**
+     * <pre>
+     * SMS second factor. Set AUTH_FACTOR_KIND_SMS_OTP on the first call (no code
+     * yet) to have a code sent to the user's enrolled, verified phone. The answer
+     * carries mfa_required=true and mfa_otp_id; re-call Login with username +
+     * password + mfa_otp_id + the code in totp_code. Leave unset otherwise: a user
+     * whose only second factor is SMS gets the code without asking.
+     * </pre>
+     *
+     * <code>.udb.core.authn.entity.v1.AuthFactorKind mfa_factor = 16 [json_name = "mfaFactor"];</code>
+     * @return The enum numeric value on the wire for mfaFactor.
+     */
+    @java.lang.Override public int getMfaFactorValue() {
+      return mfaFactor_;
+    }
+    /**
+     * <pre>
+     * SMS second factor. Set AUTH_FACTOR_KIND_SMS_OTP on the first call (no code
+     * yet) to have a code sent to the user's enrolled, verified phone. The answer
+     * carries mfa_required=true and mfa_otp_id; re-call Login with username +
+     * password + mfa_otp_id + the code in totp_code. Leave unset otherwise: a user
+     * whose only second factor is SMS gets the code without asking.
+     * </pre>
+     *
+     * <code>.udb.core.authn.entity.v1.AuthFactorKind mfa_factor = 16 [json_name = "mfaFactor"];</code>
+     * @param value The enum numeric value on the wire for mfaFactor to set.
+     * @return This builder for chaining.
+     */
+    public Builder setMfaFactorValue(int value) {
+      mfaFactor_ = value;
+      bitField0_ |= 0x00008000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * SMS second factor. Set AUTH_FACTOR_KIND_SMS_OTP on the first call (no code
+     * yet) to have a code sent to the user's enrolled, verified phone. The answer
+     * carries mfa_required=true and mfa_otp_id; re-call Login with username +
+     * password + mfa_otp_id + the code in totp_code. Leave unset otherwise: a user
+     * whose only second factor is SMS gets the code without asking.
+     * </pre>
+     *
+     * <code>.udb.core.authn.entity.v1.AuthFactorKind mfa_factor = 16 [json_name = "mfaFactor"];</code>
+     * @return The mfaFactor.
+     */
+    @java.lang.Override
+    public com.udb.core.authn.entity.v1.AuthFactorKind getMfaFactor() {
+      com.udb.core.authn.entity.v1.AuthFactorKind result = com.udb.core.authn.entity.v1.AuthFactorKind.forNumber(mfaFactor_);
+      return result == null ? com.udb.core.authn.entity.v1.AuthFactorKind.UNRECOGNIZED : result;
+    }
+    /**
+     * <pre>
+     * SMS second factor. Set AUTH_FACTOR_KIND_SMS_OTP on the first call (no code
+     * yet) to have a code sent to the user's enrolled, verified phone. The answer
+     * carries mfa_required=true and mfa_otp_id; re-call Login with username +
+     * password + mfa_otp_id + the code in totp_code. Leave unset otherwise: a user
+     * whose only second factor is SMS gets the code without asking.
+     * </pre>
+     *
+     * <code>.udb.core.authn.entity.v1.AuthFactorKind mfa_factor = 16 [json_name = "mfaFactor"];</code>
+     * @param value The mfaFactor to set.
+     * @return This builder for chaining.
+     */
+    public Builder setMfaFactor(com.udb.core.authn.entity.v1.AuthFactorKind value) {
+      if (value == null) { throw new NullPointerException(); }
+      bitField0_ |= 0x00008000;
+      mfaFactor_ = value.getNumber();
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * SMS second factor. Set AUTH_FACTOR_KIND_SMS_OTP on the first call (no code
+     * yet) to have a code sent to the user's enrolled, verified phone. The answer
+     * carries mfa_required=true and mfa_otp_id; re-call Login with username +
+     * password + mfa_otp_id + the code in totp_code. Leave unset otherwise: a user
+     * whose only second factor is SMS gets the code without asking.
+     * </pre>
+     *
+     * <code>.udb.core.authn.entity.v1.AuthFactorKind mfa_factor = 16 [json_name = "mfaFactor"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearMfaFactor() {
+      bitField0_ = (bitField0_ & ~0x00008000);
+      mfaFactor_ = 0;
       onChanged();
       return this;
     }

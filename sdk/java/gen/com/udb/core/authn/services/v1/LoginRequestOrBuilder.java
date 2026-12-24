@@ -268,4 +268,31 @@ public interface LoginRequestOrBuilder extends
    */
   com.google.protobuf.ByteString
       getWebauthnAssertionJsonBytes();
+
+  /**
+   * <pre>
+   * SMS second factor. Set AUTH_FACTOR_KIND_SMS_OTP on the first call (no code
+   * yet) to have a code sent to the user's enrolled, verified phone. The answer
+   * carries mfa_required=true and mfa_otp_id; re-call Login with username +
+   * password + mfa_otp_id + the code in totp_code. Leave unset otherwise: a user
+   * whose only second factor is SMS gets the code without asking.
+   * </pre>
+   *
+   * <code>.udb.core.authn.entity.v1.AuthFactorKind mfa_factor = 16 [json_name = "mfaFactor"];</code>
+   * @return The enum numeric value on the wire for mfaFactor.
+   */
+  int getMfaFactorValue();
+  /**
+   * <pre>
+   * SMS second factor. Set AUTH_FACTOR_KIND_SMS_OTP on the first call (no code
+   * yet) to have a code sent to the user's enrolled, verified phone. The answer
+   * carries mfa_required=true and mfa_otp_id; re-call Login with username +
+   * password + mfa_otp_id + the code in totp_code. Leave unset otherwise: a user
+   * whose only second factor is SMS gets the code without asking.
+   * </pre>
+   *
+   * <code>.udb.core.authn.entity.v1.AuthFactorKind mfa_factor = 16 [json_name = "mfaFactor"];</code>
+   * @return The mfaFactor.
+   */
+  com.udb.core.authn.entity.v1.AuthFactorKind getMfaFactor();
 }

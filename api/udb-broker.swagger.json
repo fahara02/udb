@@ -2,7 +2,7 @@
   "swagger": "2.0",
   "info": {
     "title": "UDB Control-Plane API",
-    "version": "0.6.29",
+    "version": "0.6.30",
     "description": "HTTP/JSON (gRPC-gateway) surface for UDB control-plane services. The core DataBroker data-plane RPCs are gRPC-native and are not represented here."
   },
   "tags": [
@@ -5693,6 +5693,717 @@
         },
         "x-udb-resource": "auth",
         "x-udb-operation-kind": "read_only"
+      }
+    },
+    "/v1/auth/device-authorizations:approve": {
+      "post": {
+        "summary": "Approve a device sign-in as the calling person. The device then gets one\nordinary session of that person. An account or tenant that needs a second\nfactor must have signed in with two factors or send a step-up token.",
+        "operationId": "approveDeviceAuthorization",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ApproveDeviceAuthorizationResponse"
+            }
+          },
+          "400": {
+            "description": "gRPC INVALID_ARGUMENT/FAILED_PRECONDITION mapped to HTTP 400. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "INVALID_ARGUMENT",
+              "FAILED_PRECONDITION"
+            ]
+          },
+          "401": {
+            "description": "gRPC UNAUTHENTICATED mapped to HTTP 401. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "UNAUTHENTICATED"
+            ]
+          },
+          "403": {
+            "description": "gRPC PERMISSION_DENIED mapped to HTTP 403. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "PERMISSION_DENIED"
+            ]
+          },
+          "404": {
+            "description": "gRPC NOT_FOUND mapped to HTTP 404. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "NOT_FOUND"
+            ]
+          },
+          "409": {
+            "description": "gRPC ALREADY_EXISTS/ABORTED mapped to HTTP 409. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "ALREADY_EXISTS",
+              "ABORTED"
+            ]
+          },
+          "429": {
+            "description": "gRPC RESOURCE_EXHAUSTED mapped to HTTP 429. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "RESOURCE_EXHAUSTED"
+            ]
+          },
+          "500": {
+            "description": "gRPC UNKNOWN/INTERNAL/DATA_LOSS mapped to HTTP 500. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "UNKNOWN",
+              "INTERNAL",
+              "DATA_LOSS"
+            ]
+          },
+          "501": {
+            "description": "gRPC UNIMPLEMENTED mapped to HTTP 501. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "UNIMPLEMENTED"
+            ]
+          },
+          "503": {
+            "description": "gRPC UNAVAILABLE mapped to HTTP 503. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "UNAVAILABLE"
+            ]
+          },
+          "504": {
+            "description": "gRPC DEADLINE_EXCEEDED mapped to HTTP 504. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "DEADLINE_EXCEEDED"
+            ]
+          },
+          "default": {
+            "description": "Unexpected gRPC error response. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "UNKNOWN"
+            ]
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1ApproveDeviceAuthorizationRequest"
+            }
+          }
+        ],
+        "tags": [
+          "AuthnService"
+        ],
+        "x-udb-sdk-alias": "approve_device_authorization",
+        "x-udb-scope": [
+          "udb:authn:approve-device-sign-in"
+        ],
+        "x-udb-retry-safe": false,
+        "x-udb-idempotency": {
+          "request_key_field": "",
+          "server_generated_key": false,
+          "duplicate_response_field": "",
+          "replay_safe": false
+        },
+        "x-udb-resource": "auth",
+        "x-udb-operation-kind": "mutation"
+      }
+    },
+    "/v1/auth/device-authorizations:deny": {
+      "post": {
+        "summary": "Deny a device sign-in. The device's next poll answers ACCESS_DENIED.",
+        "operationId": "denyDeviceAuthorization",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1DenyDeviceAuthorizationResponse"
+            }
+          },
+          "400": {
+            "description": "gRPC INVALID_ARGUMENT/FAILED_PRECONDITION mapped to HTTP 400. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "INVALID_ARGUMENT",
+              "FAILED_PRECONDITION"
+            ]
+          },
+          "401": {
+            "description": "gRPC UNAUTHENTICATED mapped to HTTP 401. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "UNAUTHENTICATED"
+            ]
+          },
+          "403": {
+            "description": "gRPC PERMISSION_DENIED mapped to HTTP 403. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "PERMISSION_DENIED"
+            ]
+          },
+          "404": {
+            "description": "gRPC NOT_FOUND mapped to HTTP 404. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "NOT_FOUND"
+            ]
+          },
+          "409": {
+            "description": "gRPC ALREADY_EXISTS/ABORTED mapped to HTTP 409. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "ALREADY_EXISTS",
+              "ABORTED"
+            ]
+          },
+          "429": {
+            "description": "gRPC RESOURCE_EXHAUSTED mapped to HTTP 429. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "RESOURCE_EXHAUSTED"
+            ]
+          },
+          "500": {
+            "description": "gRPC UNKNOWN/INTERNAL/DATA_LOSS mapped to HTTP 500. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "UNKNOWN",
+              "INTERNAL",
+              "DATA_LOSS"
+            ]
+          },
+          "501": {
+            "description": "gRPC UNIMPLEMENTED mapped to HTTP 501. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "UNIMPLEMENTED"
+            ]
+          },
+          "503": {
+            "description": "gRPC UNAVAILABLE mapped to HTTP 503. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "UNAVAILABLE"
+            ]
+          },
+          "504": {
+            "description": "gRPC DEADLINE_EXCEEDED mapped to HTTP 504. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "DEADLINE_EXCEEDED"
+            ]
+          },
+          "default": {
+            "description": "Unexpected gRPC error response. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "UNKNOWN"
+            ]
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1DenyDeviceAuthorizationRequest"
+            }
+          }
+        ],
+        "tags": [
+          "AuthnService"
+        ],
+        "x-udb-sdk-alias": "deny_device_authorization",
+        "x-udb-scope": [
+          "udb:authn:approve-device-sign-in"
+        ],
+        "x-udb-retry-safe": false,
+        "x-udb-idempotency": {
+          "request_key_field": "",
+          "server_generated_key": false,
+          "duplicate_response_field": "",
+          "replay_safe": false
+        },
+        "x-udb-resource": "auth",
+        "x-udb-operation-kind": "mutation"
+      }
+    },
+    "/v1/auth/device-authorizations:lookup": {
+      "post": {
+        "summary": "Look up a user_code before deciding: which client and device asks, and from\nwhere. The caller must be a signed-in person of the same tenant; any other code\nis NOT_FOUND.",
+        "operationId": "getDeviceAuthorization",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetDeviceAuthorizationResponse"
+            }
+          },
+          "400": {
+            "description": "gRPC INVALID_ARGUMENT/FAILED_PRECONDITION mapped to HTTP 400. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "INVALID_ARGUMENT",
+              "FAILED_PRECONDITION"
+            ]
+          },
+          "401": {
+            "description": "gRPC UNAUTHENTICATED mapped to HTTP 401. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "UNAUTHENTICATED"
+            ]
+          },
+          "403": {
+            "description": "gRPC PERMISSION_DENIED mapped to HTTP 403. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "PERMISSION_DENIED"
+            ]
+          },
+          "404": {
+            "description": "gRPC NOT_FOUND mapped to HTTP 404. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "NOT_FOUND"
+            ]
+          },
+          "409": {
+            "description": "gRPC ALREADY_EXISTS/ABORTED mapped to HTTP 409. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "ALREADY_EXISTS",
+              "ABORTED"
+            ]
+          },
+          "429": {
+            "description": "gRPC RESOURCE_EXHAUSTED mapped to HTTP 429. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "RESOURCE_EXHAUSTED"
+            ]
+          },
+          "500": {
+            "description": "gRPC UNKNOWN/INTERNAL/DATA_LOSS mapped to HTTP 500. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "UNKNOWN",
+              "INTERNAL",
+              "DATA_LOSS"
+            ]
+          },
+          "501": {
+            "description": "gRPC UNIMPLEMENTED mapped to HTTP 501. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "UNIMPLEMENTED"
+            ]
+          },
+          "503": {
+            "description": "gRPC UNAVAILABLE mapped to HTTP 503. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "UNAVAILABLE"
+            ]
+          },
+          "504": {
+            "description": "gRPC DEADLINE_EXCEEDED mapped to HTTP 504. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "DEADLINE_EXCEEDED"
+            ]
+          },
+          "default": {
+            "description": "Unexpected gRPC error response. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "UNKNOWN"
+            ]
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1GetDeviceAuthorizationRequest"
+            }
+          }
+        ],
+        "tags": [
+          "AuthnService"
+        ],
+        "x-udb-sdk-alias": "get_device_authorization",
+        "x-udb-scope": [
+          "udb:authn:approve-device-sign-in"
+        ],
+        "x-udb-retry-safe": true,
+        "x-udb-idempotency": {
+          "request_key_field": "",
+          "server_generated_key": false,
+          "duplicate_response_field": "",
+          "replay_safe": false
+        },
+        "x-udb-resource": "auth",
+        "x-udb-operation-kind": "read_only"
+      }
+    },
+    "/v1/auth/device-authorizations:poll": {
+      "post": {
+        "summary": "The device asks whether it was approved, no faster than interval_seconds.\nPending, too fast, denied and expired are answers in `status`, not errors.\nAPPROVED is answered once and carries the session; after that the device_code\nis refused like an unknown one.",
+        "operationId": "pollDeviceAuthorization",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1PollDeviceAuthorizationResponse"
+            }
+          },
+          "400": {
+            "description": "gRPC INVALID_ARGUMENT/FAILED_PRECONDITION mapped to HTTP 400. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "INVALID_ARGUMENT",
+              "FAILED_PRECONDITION"
+            ]
+          },
+          "401": {
+            "description": "gRPC UNAUTHENTICATED mapped to HTTP 401. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "UNAUTHENTICATED"
+            ]
+          },
+          "403": {
+            "description": "gRPC PERMISSION_DENIED mapped to HTTP 403. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "PERMISSION_DENIED"
+            ]
+          },
+          "404": {
+            "description": "gRPC NOT_FOUND mapped to HTTP 404. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "NOT_FOUND"
+            ]
+          },
+          "409": {
+            "description": "gRPC ALREADY_EXISTS/ABORTED mapped to HTTP 409. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "ALREADY_EXISTS",
+              "ABORTED"
+            ]
+          },
+          "429": {
+            "description": "gRPC RESOURCE_EXHAUSTED mapped to HTTP 429. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "RESOURCE_EXHAUSTED"
+            ]
+          },
+          "500": {
+            "description": "gRPC UNKNOWN/INTERNAL/DATA_LOSS mapped to HTTP 500. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "UNKNOWN",
+              "INTERNAL",
+              "DATA_LOSS"
+            ]
+          },
+          "501": {
+            "description": "gRPC UNIMPLEMENTED mapped to HTTP 501. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "UNIMPLEMENTED"
+            ]
+          },
+          "503": {
+            "description": "gRPC UNAVAILABLE mapped to HTTP 503. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "UNAVAILABLE"
+            ]
+          },
+          "504": {
+            "description": "gRPC DEADLINE_EXCEEDED mapped to HTTP 504. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "DEADLINE_EXCEEDED"
+            ]
+          },
+          "default": {
+            "description": "Unexpected gRPC error response. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "UNKNOWN"
+            ]
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1PollDeviceAuthorizationRequest"
+            }
+          }
+        ],
+        "tags": [
+          "AuthnService"
+        ],
+        "x-udb-sdk-alias": "poll_device_authorization",
+        "x-udb-scope": [],
+        "x-udb-retry-safe": false,
+        "x-udb-idempotency": {
+          "request_key_field": "",
+          "server_generated_key": false,
+          "duplicate_response_field": "",
+          "replay_safe": false
+        },
+        "x-udb-resource": "auth",
+        "x-udb-operation-kind": "mutation"
+      }
+    },
+    "/v1/auth/device-authorizations:start": {
+      "post": {
+        "summary": "Start signing in a device that has no browser or keyboard (OAuth 2.0 device\nauthorization grant, RFC 8628). Returns a secret device_code to poll with and\na short user_code to show. Both stop working after 10 minutes. Refused unless\nthe tenant's sign-in policy sets device_sign_in_enabled.",
+        "operationId": "startDeviceAuthorization",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1StartDeviceAuthorizationResponse"
+            }
+          },
+          "400": {
+            "description": "gRPC INVALID_ARGUMENT/FAILED_PRECONDITION mapped to HTTP 400. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "INVALID_ARGUMENT",
+              "FAILED_PRECONDITION"
+            ]
+          },
+          "401": {
+            "description": "gRPC UNAUTHENTICATED mapped to HTTP 401. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "UNAUTHENTICATED"
+            ]
+          },
+          "403": {
+            "description": "gRPC PERMISSION_DENIED mapped to HTTP 403. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "PERMISSION_DENIED"
+            ]
+          },
+          "404": {
+            "description": "gRPC NOT_FOUND mapped to HTTP 404. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "NOT_FOUND"
+            ]
+          },
+          "409": {
+            "description": "gRPC ALREADY_EXISTS/ABORTED mapped to HTTP 409. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "ALREADY_EXISTS",
+              "ABORTED"
+            ]
+          },
+          "429": {
+            "description": "gRPC RESOURCE_EXHAUSTED mapped to HTTP 429. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "RESOURCE_EXHAUSTED"
+            ]
+          },
+          "500": {
+            "description": "gRPC UNKNOWN/INTERNAL/DATA_LOSS mapped to HTTP 500. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "UNKNOWN",
+              "INTERNAL",
+              "DATA_LOSS"
+            ]
+          },
+          "501": {
+            "description": "gRPC UNIMPLEMENTED mapped to HTTP 501. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "UNIMPLEMENTED"
+            ]
+          },
+          "503": {
+            "description": "gRPC UNAVAILABLE mapped to HTTP 503. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "UNAVAILABLE"
+            ]
+          },
+          "504": {
+            "description": "gRPC DEADLINE_EXCEEDED mapped to HTTP 504. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "DEADLINE_EXCEEDED"
+            ]
+          },
+          "default": {
+            "description": "Unexpected gRPC error response. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "UNKNOWN"
+            ]
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1StartDeviceAuthorizationRequest"
+            }
+          }
+        ],
+        "tags": [
+          "AuthnService"
+        ],
+        "x-udb-sdk-alias": "start_device_authorization",
+        "x-udb-scope": [],
+        "x-udb-retry-safe": false,
+        "x-udb-idempotency": {
+          "request_key_field": "",
+          "server_generated_key": false,
+          "duplicate_response_field": "",
+          "replay_safe": false
+        },
+        "x-udb-resource": "auth",
+        "x-udb-operation-kind": "mutation"
       }
     },
     "/v1/auth/devices/{deviceId}": {
@@ -15153,7 +15864,7 @@
     },
     "/v1/auth/users/{userId}/mfa:confirm": {
       "post": {
-        "summary": "Step 2: confirm with first TOTP code (or email OTP)",
+        "summary": "Step 2: confirm with the first authenticator-app code, or the SMS code plus\nthe verify_otp_id from step 1",
         "operationId": "confirmMfaenrollment",
         "responses": {
           "200": {
@@ -15302,7 +16013,7 @@
     },
     "/v1/auth/users/{userId}/mfa:enroll": {
       "post": {
-        "summary": "── MFA enrollment ───────────────────────────────────────────────────────\nStep 1: initiate enrollment — returns TOTP secret / QR URI",
+        "summary": "── MFA enrollment ───────────────────────────────────────────────────────\nStep 1: initiate enrollment. TOTP returns the secret and QR URI; SMS_OTP\nsends a code to the user's verified phone and returns verify_otp_id. SMS\nneeds a tenant MFA policy with allow_sms=true.",
         "operationId": "enrollMfa",
         "responses": {
           "200": {
@@ -53320,11 +54031,12 @@
       "type": "object",
       "properties": {
         "otpId": {
-          "type": "string"
+          "type": "string",
+          "description": "SMS enrolment: EnrollMFAResponse.verify_otp_id. Empty for TOTP."
         },
         "code": {
           "type": "string",
-          "title": "TOTP code or email OTP code to confirm"
+          "title": "the authenticator app's code, or the SMS code"
         },
         "context": {
           "$ref": "#/definitions/coreCommonV1RequestContext"
@@ -53443,6 +54155,10 @@
         },
         "context": {
           "$ref": "#/definitions/coreCommonV1RequestContext"
+        },
+        "allowSms": {
+          "type": "boolean",
+          "description": "Whether SMS codes are accepted as a second factor. SMS is weaker than an\nauthenticator app or a passkey (numbers can be taken over), so it is off\nuntil a tenant sets true. false also refuses SMS step-up challenges. Unset\nkeeps the stored choice."
         }
       }
     },
@@ -53475,6 +54191,10 @@
         },
         "context": {
           "$ref": "#/definitions/coreCommonV1RequestContext"
+        },
+        "deviceSignInEnabled": {
+          "type": "boolean",
+          "description": "Put replaces the whole policy. Unset means false: devices cannot ask to be\nsigned in. true lets people of the tenant approve device sign-ins\n(StartDeviceAuthorization)."
         }
       }
     },
@@ -55738,6 +56458,37 @@
         "API_KEY_STATUS_EXPIRED"
       ],
       "default": "API_KEY_STATUS_UNSPECIFIED"
+    },
+    "v1ApproveDeviceAuthorizationRequest": {
+      "type": "object",
+      "properties": {
+        "userCode": {
+          "type": "string"
+        },
+        "stepUpToken": {
+          "type": "string",
+          "description": "VerifyMfaChallengeResponse.step_up_token for the action\n\"authn.device_sign_in.approve\"; needed when\nGetDeviceAuthorizationResponse.step_up_required is true."
+        },
+        "context": {
+          "$ref": "#/definitions/coreCommonV1RequestContext"
+        }
+      }
+    },
+    "v1ApproveDeviceAuthorizationResponse": {
+      "type": "object",
+      "properties": {
+        "deviceAuthorizationId": {
+          "type": "string",
+          "title": "not a credential"
+        },
+        "status": {
+          "$ref": "#/definitions/v1DeviceAuthorizationStatus"
+        },
+        "decidedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
     },
     "v1ApprovePolicyDraftRequest": {
       "type": "object",
@@ -58276,6 +59027,33 @@
         }
       }
     },
+    "v1DenyDeviceAuthorizationRequest": {
+      "type": "object",
+      "properties": {
+        "userCode": {
+          "type": "string"
+        },
+        "context": {
+          "$ref": "#/definitions/coreCommonV1RequestContext"
+        }
+      }
+    },
+    "v1DenyDeviceAuthorizationResponse": {
+      "type": "object",
+      "properties": {
+        "deviceAuthorizationId": {
+          "type": "string",
+          "title": "not a credential"
+        },
+        "status": {
+          "$ref": "#/definitions/v1DeviceAuthorizationStatus"
+        },
+        "decidedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
     "v1DestroySecretRequest": {
       "type": "object",
       "properties": {
@@ -58355,6 +59133,31 @@
         }
       },
       "description": "---------------------------------------------------------------------------\nDevice — a user's registered device for session/refresh binding (I1, I2.4).\n\nSessions and token families bind to a device; revoking a device blocks future\nrefresh + session validation for that device. The fingerprint is a keyed-HMAC\ndigest (STORAGE_ONLY); IP is stored masked and the user agent only as a hash.\n\nMigration order 23.\n---------------------------------------------------------------------------"
+    },
+    "v1DeviceAuthorizationStatus": {
+      "type": "string",
+      "enum": [
+        "DEVICE_AUTHORIZATION_STATUS_UNSPECIFIED",
+        "DEVICE_AUTHORIZATION_STATUS_PENDING",
+        "DEVICE_AUTHORIZATION_STATUS_APPROVED",
+        "DEVICE_AUTHORIZATION_STATUS_DENIED",
+        "DEVICE_AUTHORIZATION_STATUS_CONSUMED"
+      ],
+      "default": "DEVICE_AUTHORIZATION_STATUS_UNSPECIFIED",
+      "description": "Where a device sign-in stands, as shown to the person deciding.\n\n - DEVICE_AUTHORIZATION_STATUS_CONSUMED: The device already collected its session."
+    },
+    "v1DevicePollStatus": {
+      "type": "string",
+      "enum": [
+        "DEVICE_POLL_STATUS_UNSPECIFIED",
+        "DEVICE_POLL_STATUS_AUTHORIZATION_PENDING",
+        "DEVICE_POLL_STATUS_SLOW_DOWN",
+        "DEVICE_POLL_STATUS_ACCESS_DENIED",
+        "DEVICE_POLL_STATUS_EXPIRED",
+        "DEVICE_POLL_STATUS_APPROVED"
+      ],
+      "default": "DEVICE_POLL_STATUS_UNSPECIFIED",
+      "description": "The answer to one poll of the device.\n\n - DEVICE_POLL_STATUS_AUTHORIZATION_PENDING: Nobody decided yet: poll again after interval_seconds.\n - DEVICE_POLL_STATUS_SLOW_DOWN: Polled too early: the interval grew, poll again after interval_seconds.\n - DEVICE_POLL_STATUS_ACCESS_DENIED: The person denied the sign-in. Stop polling.\n - DEVICE_POLL_STATUS_EXPIRED: The codes ran out. Stop polling and start again.\n - DEVICE_POLL_STATUS_APPROVED: Signed in: this one answer carries the session."
     },
     "v1DeviceType": {
       "type": "string",
@@ -58908,7 +59711,7 @@
         },
         "verifyOtpId": {
           "type": "string",
-          "title": "OTP ID to confirm enrollment"
+          "description": "For SMS_OTP: id of the code sent to the user's verified phone. Pass it to\nConfirmMFAEnrollment with the code. Empty for TOTP."
         }
       }
     },
@@ -59977,6 +60780,61 @@
         }
       }
     },
+    "v1GetDeviceAuthorizationRequest": {
+      "type": "object",
+      "properties": {
+        "userCode": {
+          "type": "string",
+          "description": "The code shown by the device, as the person typed it."
+        },
+        "context": {
+          "$ref": "#/definitions/coreCommonV1RequestContext"
+        }
+      }
+    },
+    "v1GetDeviceAuthorizationResponse": {
+      "type": "object",
+      "properties": {
+        "deviceAuthorizationId": {
+          "type": "string",
+          "title": "not a credential"
+        },
+        "status": {
+          "$ref": "#/definitions/v1DeviceAuthorizationStatus"
+        },
+        "clientName": {
+          "type": "string",
+          "description": "Who is asking. The device states these itself, so show them as claims."
+        },
+        "deviceName": {
+          "type": "string"
+        },
+        "ipAddress": {
+          "type": "string"
+        },
+        "userAgent": {
+          "type": "string"
+        },
+        "projectId": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "stepUpRequired": {
+          "type": "boolean",
+          "description": "True when the caller must send a step_up_token to approve: get one with\nIssueMfaChallenge + VerifyMfaChallenge for `step_up_action`."
+        },
+        "stepUpAction": {
+          "type": "string"
+        }
+      }
+    },
     "v1GetDownloadUrlResponse": {
       "type": "object",
       "properties": {
@@ -60228,6 +61086,10 @@
         },
         "requireMfa": {
           "type": "boolean"
+        },
+        "allowSms": {
+          "type": "boolean",
+          "title": "unset = the tenant never decided (SMS not allowed)"
         }
       }
     },
@@ -62439,6 +63301,10 @@
         "webauthnAssertionJson": {
           "type": "string",
           "title": "the PublicKeyCredential assertion JSON from navigator.credentials.get()"
+        },
+        "mfaFactor": {
+          "$ref": "#/definitions/v1AuthFactorKind",
+          "description": "SMS second factor. Set AUTH_FACTOR_KIND_SMS_OTP on the first call (no code\nyet) to have a code sent to the user's enrolled, verified phone. The answer\ncarries mfa_required=true and mfa_otp_id; re-call Login with username +\npassword + mfa_otp_id + the code in totp_code. Leave unset otherwise: a user\nwhose only second factor is SMS gets the code without asking."
         }
       }
     },
@@ -62477,7 +63343,7 @@
         },
         "mfaOtpId": {
           "type": "string",
-          "title": "reserved for a future server-issued MFA challenge id (currently empty)"
+          "title": "id of the SMS code just sent (send it back as LoginRequest.mfa_otp_id); empty when no code was sent"
         },
         "refreshTokenExpiresIn": {
           "type": "integer",
@@ -62487,6 +63353,22 @@
         "sessionPublicId": {
           "type": "string",
           "description": "Stable, NON-SECRET public id of this login session (`sesspub_…`). Unlike\n`session_id` (the session handle, a credential), it is safe to store and\nlog, and ValidateToken / RefreshToken report the same value for every token\nof this session — use it to recognise \"this device's\" session."
+        },
+        "mfaFactors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1AuthFactorKind"
+          },
+          "description": "With mfa_required=true: the second factors this user holds and can finish\nwith (a recovery code works too). SMS_OTP is listed only while the tenant\nallows it."
+        },
+        "mfaOtpDestinationMasked": {
+          "type": "string",
+          "description": "Where the SMS code went, masked (`+88017******21`). Set with mfa_otp_id."
+        },
+        "mfaOtpExpiresInSeconds": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Lifetime (seconds) of the SMS code. Set with mfa_otp_id."
         }
       }
     },
@@ -64027,6 +64909,82 @@
       "default": "POLICY_VERSION_STATE_UNSPECIFIED",
       "description": "Lifecycle state of a governed policy version (Phase K draft/approval workflow)."
     },
+    "v1PollDeviceAuthorizationRequest": {
+      "type": "object",
+      "properties": {
+        "deviceCode": {
+          "type": "string",
+          "description": "The device_code from StartDeviceAuthorizationResponse."
+        },
+        "ipAddress": {
+          "type": "string",
+          "title": "forwarded by gateway; empty = the address at start"
+        },
+        "userAgent": {
+          "type": "string",
+          "title": "empty = the user agent at start"
+        },
+        "context": {
+          "$ref": "#/definitions/coreCommonV1RequestContext"
+        }
+      }
+    },
+    "v1PollDeviceAuthorizationResponse": {
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "title": "the person who approved"
+        },
+        "sessionId": {
+          "type": "string"
+        },
+        "accessToken": {
+          "type": "string"
+        },
+        "refreshToken": {
+          "type": "string",
+          "description": "Rotating refresh token (rt_<family>.<jti>); reuse of a superseded value\nrevokes the family."
+        },
+        "accessTokenExpiresIn": {
+          "type": "integer",
+          "format": "int32",
+          "title": "seconds"
+        },
+        "sessionToken": {
+          "type": "string"
+        },
+        "csrfToken": {
+          "type": "string"
+        },
+        "mfaRequired": {
+          "type": "boolean",
+          "description": "Always false: the approver met the tenant's second-factor rule."
+        },
+        "mfaOtpId": {
+          "type": "string",
+          "title": "always empty"
+        },
+        "refreshTokenExpiresIn": {
+          "type": "integer",
+          "format": "int32",
+          "title": "seconds"
+        },
+        "sessionPublicId": {
+          "type": "string",
+          "description": "Stable, non-secret public id of this session (`sesspub_…`), safe to log."
+        },
+        "status": {
+          "$ref": "#/definitions/v1DevicePollStatus"
+        },
+        "intervalSeconds": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Wait this long before the next poll (AUTHORIZATION_PENDING, SLOW_DOWN)."
+        }
+      },
+      "description": "Fields 1-11 are LoginResponse's, with the same names and numbers, and are set\nonly when `status` is APPROVED."
+    },
     "v1PreviewClaimMappingResponse": {
       "type": "object",
       "properties": {
@@ -64401,6 +65359,10 @@
         },
         "requireMfa": {
           "type": "boolean"
+        },
+        "allowSms": {
+          "type": "boolean",
+          "title": "the stored choice; unset = the tenant never decided (SMS not allowed)"
         }
       }
     },
@@ -67453,6 +68415,76 @@
         }
       }
     },
+    "v1StartDeviceAuthorizationRequest": {
+      "type": "object",
+      "properties": {
+        "tenantHint": {
+          "type": "string",
+          "description": "Tenant UUID or code the device wants to be signed in to."
+        },
+        "projectHint": {
+          "type": "string",
+          "description": "Optional: only a person signed in to this project can approve."
+        },
+        "clientName": {
+          "type": "string",
+          "description": "What the approver is shown as asking, for example \"Acme CLI\". Required, at\nmost 120 characters."
+        },
+        "deviceName": {
+          "type": "string",
+          "description": "The device's own name, for example its hostname (at most 150 characters)."
+        },
+        "deviceId": {
+          "type": "string",
+          "title": "client device fingerprint (optional; registers the device)"
+        },
+        "ipAddress": {
+          "type": "string",
+          "title": "forwarded by gateway, shown to the approver"
+        },
+        "userAgent": {
+          "type": "string"
+        },
+        "context": {
+          "$ref": "#/definitions/coreCommonV1RequestContext"
+        }
+      }
+    },
+    "v1StartDeviceAuthorizationResponse": {
+      "type": "object",
+      "properties": {
+        "deviceCode": {
+          "type": "string",
+          "description": "SECRET. The device keeps it and polls with it; never show or log it."
+        },
+        "userCode": {
+          "type": "string",
+          "description": "The code to show the person, for example \"WDJB-MJHT\". Case, spaces and the\ndash do not matter when it is typed."
+        },
+        "verificationUri": {
+          "type": "string",
+          "description": "`<magic_link_base_url>/device` of the tenant's sign-in policy: the page\nwhere the person types the code. Empty when the tenant set no base URL."
+        },
+        "verificationUriComplete": {
+          "type": "string",
+          "description": "The same page with the code filled in (for a QR code). Empty like above."
+        },
+        "expiresIn": {
+          "type": "integer",
+          "format": "int32",
+          "title": "seconds until both codes stop working"
+        },
+        "expiresAtUnix": {
+          "type": "string",
+          "format": "int64"
+        },
+        "intervalSeconds": {
+          "type": "integer",
+          "format": "int32",
+          "title": "wait this long between polls"
+        }
+      }
+    },
     "v1StartInvitationAcceptanceResponse": {
       "type": "object",
       "properties": {
@@ -68083,9 +69115,13 @@
         "updatedAt": {
           "type": "string",
           "format": "date-time"
+        },
+        "deviceSignInEnabled": {
+          "type": "boolean",
+          "description": "true: people of the tenant can approve device sign-ins. false (default):\nStartDeviceAuthorization is refused."
         }
       },
-      "description": "---------------------------------------------------------------------------\nTenantAuthPolicy — how the people of one tenant sign in. One row per tenant;\na tenant without a row gets the defaults (passwords required, no\npasswordless channel, no magic link, no step-up rule).\n\n* `password_required = false` lets CreateUser make an account with no\n  password; that account signs in by one-time code (SendLoginOtp +\n  LoginWithOtp), a passkey or an external IdP.\n* `passwordless_channels_json` lists the channels SendLoginOtp may send a\n  sign-in code over (\"SMS\", \"EMAIL\"). A channel not listed sends nothing.\n* `magic_link_base_url` is the https page that receives a magic link\n  (`<base>?otp_id=<id>&code=<code>`) and the base of invitation links.\n* `step_up_rules_json` lists the actions that need a fresh second factor\n  (`{action, max_age_seconds, factors}`), checked by CheckStepUp.\n\nWritten only by PutTenantAuthPolicy, by an administrator of the tenant.\n`revision` grows on every write so a writer can refuse to overwrite a change\nit has not seen.\n---------------------------------------------------------------------------"
+      "description": "---------------------------------------------------------------------------\nTenantAuthPolicy — how the people of one tenant sign in. One row per tenant;\na tenant without a row gets the defaults (passwords required, no\npasswordless channel, no magic link, no step-up rule).\n\n* `password_required = false` lets CreateUser make an account with no\n  password; that account signs in by one-time code (SendLoginOtp +\n  LoginWithOtp), a passkey or an external IdP.\n* `passwordless_channels_json` lists the channels SendLoginOtp may send a\n  sign-in code over (\"SMS\", \"EMAIL\"). A channel not listed sends nothing.\n* `magic_link_base_url` is the https page that receives a magic link\n  (`<base>?otp_id=<id>&code=<code>`) and the base of invitation links.\n* `step_up_rules_json` lists the actions that need a fresh second factor\n  (`{action, max_age_seconds, factors}`), checked by CheckStepUp.\n* `device_sign_in_enabled` lets devices without a browser ask a signed-in\n  person of the tenant to sign them in (StartDeviceAuthorization).\n\nWritten only by PutTenantAuthPolicy, by an administrator of the tenant.\n`revision` grows on every write so a writer can refuse to overwrite a change\nit has not seen.\n---------------------------------------------------------------------------"
     },
     "v1TenantConfig": {
       "type": "object",
@@ -68633,6 +69669,11 @@
           "type": "string",
           "format": "date-time",
           "description": "Set when an admin gave the account a temporary password\n(AdminSetTemporaryPassword, or CreateUser with password_change_required).\nWhile set, no sign-in issues a token: Login answers FAILED_PRECONDITION\n`password_change_required` and the user calls CompleteRequiredPasswordChange\nwith the temporary password, which clears it."
+        },
+        "smsMfaEnrolledAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the account's SMS second factor was confirmed (EnrollMFA with SMS_OTP,\nthen ConfirmMFAEnrollment). Unset = no SMS factor. Cleared when the phone\nchanges, and it counts only while the phone it was confirmed for is still\nthe verified one."
         }
       },
       "description": "---------------------------------------------------------------------------\nUser — a human, service, workload, or externally-mapped account that can be\nauthenticated by UDB and authorized by the UDB policy engine.\n\nMigration order 1 in schema udb_authn.\nThe password_hash uses Argon2id PHC strings; legacy keyed-HMAC values are upgraded on login.\nAll PII fields are masked in application logs via (pii) + (log_masked).\n---------------------------------------------------------------------------"

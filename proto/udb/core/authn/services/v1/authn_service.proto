@@ -1476,7 +1476,9 @@ service AuthnService {
   }
 
   // ── MFA enrollment ───────────────────────────────────────────────────────
-  // Step 1: initiate enrollment — returns TOTP secret / QR URI
+  // Step 1: initiate enrollment. TOTP returns the secret and QR URI; SMS_OTP
+  // sends a code to the user's verified phone and returns verify_otp_id. SMS
+  // needs a tenant MFA policy with allow_sms=true.
   rpc EnrollMFA(EnrollMFARequest) returns (EnrollMFAResponse) {
     option (udb.core.common.v1.operation_kind) = OPERATION_KIND_MUTATION;
     option (udb.core.common.v1.endpoint_security) = {
@@ -1535,7 +1537,8 @@ service AuthnService {
       body: "*"
     };
   }
-  // Step 2: confirm with first TOTP code (or email OTP)
+  // Step 2: confirm with the first authenticator-app code, or the SMS code plus
+  // the verify_otp_id from step 1
   rpc ConfirmMFAEnrollment(ConfirmMFAEnrollmentRequest) returns (ConfirmMFAEnrollmentResponse) {
     option (udb.core.common.v1.operation_kind) = OPERATION_KIND_MUTATION;
     option (udb.core.common.v1.endpoint_security) = {
@@ -4345,6 +4348,251 @@ service AuthnService {
     };
   }
   // [STEPUP-END]
+
+  // ── device sign-in RPCs [DEVICE_SIGN_IN] ──
+
+  // Start signing in a device that has no browser or keyboard (OAuth 2.0 device
+  // authorization grant, RFC 8628). Returns a secret device_code to poll with and
+  // a short user_code to show. Both stop working after 10 minutes. Refused unless
+  // the tenant's sign-in policy sets device_sign_in_enabled.
+  rpc StartDeviceAuthorization(StartDeviceAuthorizationRequest) returns (StartDeviceAuthorizationResponse) {
+    option (udb.core.common.v1.operation_kind) = OPERATION_KIND_MUTATION;
+    option (udb.core.common.v1.endpoint_security) = {
+      mode: AUTH_MODE_PUBLIC
+      tenant_required: false
+      rate_limit_policy_ref: "authn.device_sign_in.start.public"
+      abuse_policy_ref: "authn.device_sign_in.start.abuse"
+      audit_event_type: "authn.device_sign_in_started"
+      decision_resource: "authn.StartDeviceAuthorization"
+      request_context_required: true
+    };
+    option (udb.core.common.v1.sdk_surface) = {
+      include_in_facade: true
+      method_alias: "start_device_authorization" rest_operation_id: "startDeviceAuthorization"
+      required_credential_provider: "udb"
+      default_deadline_ms: 30000
+      default_max_attempts: 3
+      server_only: true
+      boilerplate_recipe_tags: "auth"
+      generate_minimal_example: true
+    };
+    option (udb.core.common.v1.method_dependency_contract) = {
+      required_native_services: "authn"
+      required_backends: "postgres"
+      required_env: "UDB_NATIVE_SERVICES_ENABLED"
+      required_env: "UDB_GRPC_TARGET"
+    };
+    option (udb.core.common.v1.method_event_contract) = {
+      event_type: "authn.StartDeviceAuthorization"
+      outbox_topic: "authn.events"
+      partition_key_field: "tenant_id"
+      payload_redaction_profile: "standard"
+      delivery_guarantee: "at_least_once"
+      replay_compatibility: "stable"
+    };
+    option (udb.core.common.v1.rest_contract) = {
+      response_envelope: true
+      api_error: true
+      explicit_nulls: true
+    };
+    option (google.api.http) = {
+      post: "/v1/auth/device-authorizations:start"
+      body: "*"
+    };
+  }
+
+  // Look up a user_code before deciding: which client and device asks, and from
+  // where. The caller must be a signed-in person of the same tenant; any other code
+  // is NOT_FOUND.
+  rpc GetDeviceAuthorization(GetDeviceAuthorizationRequest) returns (GetDeviceAuthorizationResponse) {
+    option (udb.core.common.v1.operation_kind) = OPERATION_KIND_READ_ONLY;
+    option (udb.core.common.v1.endpoint_security) = {
+      mode: AUTH_MODE_BEARER
+      scopes: "udb:authn:approve-device-sign-in"
+      allowed_credential_types: CREDENTIAL_TYPE_BEARER_JWT
+      allowed_credential_types: CREDENTIAL_TYPE_SESSION
+      abuse_policy_ref: "authn.device_sign_in.user_code.abuse"
+      audit_event_type: "authn.device_sign_in_viewed"
+      tenant_required: true
+      decision_resource: "authn.GetDeviceAuthorization"
+      request_context_required: true
+    };
+    option (udb.core.common.v1.sdk_surface) = {
+      include_in_facade: true
+      method_alias: "get_device_authorization" rest_operation_id: "getDeviceAuthorization"
+      required_credential_provider: "udb"
+      default_deadline_ms: 30000
+      default_max_attempts: 3
+      server_only: true
+      boilerplate_recipe_tags: "auth"
+      generate_minimal_example: true
+    };
+    option (udb.core.common.v1.method_dependency_contract) = {
+      required_native_services: "authn"
+      required_backends: "postgres"
+      required_env: "UDB_NATIVE_SERVICES_ENABLED"
+      required_env: "UDB_GRPC_TARGET"
+    };
+    option (udb.core.common.v1.rest_contract) = {
+      response_envelope: true
+      api_error: true
+      explicit_nulls: true
+    };
+    option (google.api.http) = {
+      post: "/v1/auth/device-authorizations:lookup"
+      body: "*"
+    };
+  }
+
+  // Approve a device sign-in as the calling person. The device then gets one
+  // ordinary session of that person. An account or tenant that needs a second
+  // factor must have signed in with two factors or send a step-up token.
+  rpc ApproveDeviceAuthorization(ApproveDeviceAuthorizationRequest) returns (ApproveDeviceAuthorizationResponse) {
+    option (udb.core.common.v1.operation_kind) = OPERATION_KIND_MUTATION;
+    option (udb.core.common.v1.endpoint_security) = {
+      mode: AUTH_MODE_BEARER
+      scopes: "udb:authn:approve-device-sign-in"
+      allowed_credential_types: CREDENTIAL_TYPE_BEARER_JWT
+      allowed_credential_types: CREDENTIAL_TYPE_SESSION
+      abuse_policy_ref: "authn.device_sign_in.user_code.abuse"
+      audit_event_type: "authn.device_sign_in_approved"
+      tenant_required: true
+      decision_resource: "authn.ApproveDeviceAuthorization"
+      request_context_required: true
+    };
+    option (udb.core.common.v1.sdk_surface) = {
+      include_in_facade: true
+      method_alias: "approve_device_authorization" rest_operation_id: "approveDeviceAuthorization"
+      required_credential_provider: "udb"
+      default_deadline_ms: 30000
+      default_max_attempts: 3
+      server_only: true
+      boilerplate_recipe_tags: "auth"
+      generate_minimal_example: true
+    };
+    option (udb.core.common.v1.method_dependency_contract) = {
+      required_native_services: "authn"
+      required_backends: "postgres"
+      required_env: "UDB_NATIVE_SERVICES_ENABLED"
+      required_env: "UDB_GRPC_TARGET"
+    };
+    option (udb.core.common.v1.method_event_contract) = {
+      event_type: "authn.ApproveDeviceAuthorization"
+      outbox_topic: "authn.events"
+      partition_key_field: "tenant_id"
+      payload_redaction_profile: "standard"
+      delivery_guarantee: "at_least_once"
+      replay_compatibility: "stable"
+    };
+    option (udb.core.common.v1.rest_contract) = {
+      response_envelope: true
+      api_error: true
+      explicit_nulls: true
+    };
+    option (google.api.http) = {
+      post: "/v1/auth/device-authorizations:approve"
+      body: "*"
+    };
+  }
+
+  // Deny a device sign-in. The device's next poll answers ACCESS_DENIED.
+  rpc DenyDeviceAuthorization(DenyDeviceAuthorizationRequest) returns (DenyDeviceAuthorizationResponse) {
+    option (udb.core.common.v1.operation_kind) = OPERATION_KIND_MUTATION;
+    option (udb.core.common.v1.endpoint_security) = {
+      mode: AUTH_MODE_BEARER
+      scopes: "udb:authn:approve-device-sign-in"
+      allowed_credential_types: CREDENTIAL_TYPE_BEARER_JWT
+      allowed_credential_types: CREDENTIAL_TYPE_SESSION
+      abuse_policy_ref: "authn.device_sign_in.user_code.abuse"
+      audit_event_type: "authn.device_sign_in_denied"
+      tenant_required: true
+      decision_resource: "authn.DenyDeviceAuthorization"
+      request_context_required: true
+    };
+    option (udb.core.common.v1.sdk_surface) = {
+      include_in_facade: true
+      method_alias: "deny_device_authorization" rest_operation_id: "denyDeviceAuthorization"
+      required_credential_provider: "udb"
+      default_deadline_ms: 30000
+      default_max_attempts: 3
+      server_only: true
+      boilerplate_recipe_tags: "auth"
+      generate_minimal_example: true
+    };
+    option (udb.core.common.v1.method_dependency_contract) = {
+      required_native_services: "authn"
+      required_backends: "postgres"
+      required_env: "UDB_NATIVE_SERVICES_ENABLED"
+      required_env: "UDB_GRPC_TARGET"
+    };
+    option (udb.core.common.v1.method_event_contract) = {
+      event_type: "authn.DenyDeviceAuthorization"
+      outbox_topic: "authn.events"
+      partition_key_field: "tenant_id"
+      payload_redaction_profile: "standard"
+      delivery_guarantee: "at_least_once"
+      replay_compatibility: "stable"
+    };
+    option (udb.core.common.v1.rest_contract) = {
+      response_envelope: true
+      api_error: true
+      explicit_nulls: true
+    };
+    option (google.api.http) = {
+      post: "/v1/auth/device-authorizations:deny"
+      body: "*"
+    };
+  }
+
+  // The device asks whether it was approved, no faster than interval_seconds.
+  // Pending, too fast, denied and expired are answers in `status`, not errors.
+  // APPROVED is answered once and carries the session; after that the device_code
+  // is refused like an unknown one.
+  rpc PollDeviceAuthorization(PollDeviceAuthorizationRequest) returns (PollDeviceAuthorizationResponse) {
+    option (udb.core.common.v1.operation_kind) = OPERATION_KIND_MUTATION;
+    option (udb.core.common.v1.endpoint_security) = {
+      mode: AUTH_MODE_PUBLIC
+      tenant_required: false
+      rate_limit_policy_ref: "authn.device_sign_in.poll.public"
+      audit_event_type: "authn.login"
+      decision_resource: "authn.PollDeviceAuthorization"
+      request_context_required: true
+    };
+    option (udb.core.common.v1.sdk_surface) = {
+      include_in_facade: true
+      method_alias: "poll_device_authorization" rest_operation_id: "pollDeviceAuthorization"
+      required_credential_provider: "udb"
+      default_deadline_ms: 30000
+      default_max_attempts: 3
+      server_only: true
+      boilerplate_recipe_tags: "auth"
+      generate_minimal_example: true
+    };
+    option (udb.core.common.v1.method_dependency_contract) = {
+      required_native_services: "authn"
+      required_backends: "postgres"
+      required_env: "UDB_NATIVE_SERVICES_ENABLED"
+      required_env: "UDB_GRPC_TARGET"
+    };
+    option (udb.core.common.v1.method_event_contract) = {
+      event_type: "authn.PollDeviceAuthorization"
+      outbox_topic: "authn.events"
+      partition_key_field: "tenant_id"
+      payload_redaction_profile: "standard"
+      delivery_guarantee: "at_least_once"
+      replay_compatibility: "stable"
+    };
+    option (udb.core.common.v1.rest_contract) = {
+      response_envelope: true
+      api_error: true
+      explicit_nulls: true
+    };
+    option (google.api.http) = {
+      post: "/v1/auth/device-authorizations:poll"
+      body: "*"
+    };
+  }
+  // [DEVICE_SIGN_IN-END]
 }
 
 // ============================================================

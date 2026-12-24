@@ -94,7 +94,7 @@ type NotificationServiceClient interface {
 	// UDB contract: /udb.core.notification.services.v1.NotificationService/UpsertTemplate
 	// Listener: control plane.
 	// Scopes: udb:notification:upsert-template.
-	// Credential types: BEARER_JWT (1), SESSION (2).
+	// Credential types: BEARER_JWT (1), SESSION (2), SERVICE_ACCOUNT (4).
 	// Operation kind: mutation.
 	// Idempotency: no automatic mutation replay; a server-generated key alone does not permit retry.
 	// Idempotency fields: no declared method replay contract.

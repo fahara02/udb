@@ -58,7 +58,7 @@ class LoginResponse extends \Google\Protobuf\Internal\Message
      */
     protected $mfa_required = false;
     /**
-     * reserved for a future server-issued MFA challenge id (currently empty)
+     * id of the SMS code just sent (send it back as LoginRequest.mfa_otp_id); empty when no code was sent
      *
      * Generated from protobuf field <code>string mfa_otp_id = 9 [json_name = "mfaOtpId"];</code>
      */
@@ -80,6 +80,26 @@ class LoginResponse extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>string session_public_id = 11 [json_name = "sessionPublicId"];</code>
      */
     protected $session_public_id = '';
+    /**
+     * With mfa_required=true: the second factors this user holds and can finish
+     * with (a recovery code works too). SMS_OTP is listed only while the tenant
+     * allows it.
+     *
+     * Generated from protobuf field <code>repeated .udb.core.authn.entity.v1.AuthFactorKind mfa_factors = 12 [json_name = "mfaFactors"];</code>
+     */
+    private $mfa_factors;
+    /**
+     * Where the SMS code went, masked (`+88017******21`). Set with mfa_otp_id.
+     *
+     * Generated from protobuf field <code>string mfa_otp_destination_masked = 13 [json_name = "mfaOtpDestinationMasked"];</code>
+     */
+    protected $mfa_otp_destination_masked = '';
+    /**
+     * Lifetime (seconds) of the SMS code. Set with mfa_otp_id.
+     *
+     * Generated from protobuf field <code>int32 mfa_otp_expires_in_seconds = 14 [json_name = "mfaOtpExpiresInSeconds"];</code>
+     */
+    protected $mfa_otp_expires_in_seconds = 0;
 
     /**
      * Constructor.
@@ -102,7 +122,7 @@ class LoginResponse extends \Google\Protobuf\Internal\Message
      *     @type bool $mfa_required
      *           true = client must re-call Login with password + second factor
      *     @type string $mfa_otp_id
-     *           reserved for a future server-issued MFA challenge id (currently empty)
+     *           id of the SMS code just sent (send it back as LoginRequest.mfa_otp_id); empty when no code was sent
      *     @type int $refresh_token_expires_in
      *           Absolute lifetime (seconds) of the rotating refresh token (field 4). The
      *           refresh token is a token-family credential (rt_<family>.<jti>), rotated on
@@ -112,6 +132,14 @@ class LoginResponse extends \Google\Protobuf\Internal\Message
      *           `session_id` (the session handle, a credential), it is safe to store and
      *           log, and ValidateToken / RefreshToken report the same value for every token
      *           of this session — use it to recognise "this device's" session.
+     *     @type int[] $mfa_factors
+     *           With mfa_required=true: the second factors this user holds and can finish
+     *           with (a recovery code works too). SMS_OTP is listed only while the tenant
+     *           allows it.
+     *     @type string $mfa_otp_destination_masked
+     *           Where the SMS code went, masked (`+88017******21`). Set with mfa_otp_id.
+     *     @type int $mfa_otp_expires_in_seconds
+     *           Lifetime (seconds) of the SMS code. Set with mfa_otp_id.
      * }
      */
     public function __construct($data = NULL) {
@@ -318,7 +346,7 @@ class LoginResponse extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * reserved for a future server-issued MFA challenge id (currently empty)
+     * id of the SMS code just sent (send it back as LoginRequest.mfa_otp_id); empty when no code was sent
      *
      * Generated from protobuf field <code>string mfa_otp_id = 9 [json_name = "mfaOtpId"];</code>
      * @return string
@@ -329,7 +357,7 @@ class LoginResponse extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * reserved for a future server-issued MFA challenge id (currently empty)
+     * id of the SMS code just sent (send it back as LoginRequest.mfa_otp_id); empty when no code was sent
      *
      * Generated from protobuf field <code>string mfa_otp_id = 9 [json_name = "mfaOtpId"];</code>
      * @param string $var
@@ -401,6 +429,88 @@ class LoginResponse extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkString($var, True);
         $this->session_public_id = $var;
+
+        return $this;
+    }
+
+    /**
+     * With mfa_required=true: the second factors this user holds and can finish
+     * with (a recovery code works too). SMS_OTP is listed only while the tenant
+     * allows it.
+     *
+     * Generated from protobuf field <code>repeated .udb.core.authn.entity.v1.AuthFactorKind mfa_factors = 12 [json_name = "mfaFactors"];</code>
+     * @return RepeatedField<int>
+     */
+    public function getMfaFactors()
+    {
+        return $this->mfa_factors;
+    }
+
+    /**
+     * With mfa_required=true: the second factors this user holds and can finish
+     * with (a recovery code works too). SMS_OTP is listed only while the tenant
+     * allows it.
+     *
+     * Generated from protobuf field <code>repeated .udb.core.authn.entity.v1.AuthFactorKind mfa_factors = 12 [json_name = "mfaFactors"];</code>
+     * @param int[] $var
+     * @return $this
+     */
+    public function setMfaFactors($var)
+    {
+        $arr = GPBUtil::checkRepeatedField($var, \Google\Protobuf\Internal\GPBType::ENUM, \Udb\Core\Authn\Entity\V1\AuthFactorKind::class);
+        $this->mfa_factors = $arr;
+
+        return $this;
+    }
+
+    /**
+     * Where the SMS code went, masked (`+88017******21`). Set with mfa_otp_id.
+     *
+     * Generated from protobuf field <code>string mfa_otp_destination_masked = 13 [json_name = "mfaOtpDestinationMasked"];</code>
+     * @return string
+     */
+    public function getMfaOtpDestinationMasked()
+    {
+        return $this->mfa_otp_destination_masked;
+    }
+
+    /**
+     * Where the SMS code went, masked (`+88017******21`). Set with mfa_otp_id.
+     *
+     * Generated from protobuf field <code>string mfa_otp_destination_masked = 13 [json_name = "mfaOtpDestinationMasked"];</code>
+     * @param string $var
+     * @return $this
+     */
+    public function setMfaOtpDestinationMasked($var)
+    {
+        GPBUtil::checkString($var, True);
+        $this->mfa_otp_destination_masked = $var;
+
+        return $this;
+    }
+
+    /**
+     * Lifetime (seconds) of the SMS code. Set with mfa_otp_id.
+     *
+     * Generated from protobuf field <code>int32 mfa_otp_expires_in_seconds = 14 [json_name = "mfaOtpExpiresInSeconds"];</code>
+     * @return int
+     */
+    public function getMfaOtpExpiresInSeconds()
+    {
+        return $this->mfa_otp_expires_in_seconds;
+    }
+
+    /**
+     * Lifetime (seconds) of the SMS code. Set with mfa_otp_id.
+     *
+     * Generated from protobuf field <code>int32 mfa_otp_expires_in_seconds = 14 [json_name = "mfaOtpExpiresInSeconds"];</code>
+     * @param int $var
+     * @return $this
+     */
+    public function setMfaOtpExpiresInSeconds($var)
+    {
+        GPBUtil::checkInt32($var);
+        $this->mfa_otp_expires_in_seconds = $var;
 
         return $this;
     }

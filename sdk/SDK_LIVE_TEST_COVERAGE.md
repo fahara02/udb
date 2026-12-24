@@ -7,7 +7,7 @@ Inputs:
 - `sdk/go/udbclient/generated_client.go`
 - `docs/site/bench-results.json`
 
-Current generated RPC surface: 430 RPCs across 29 services.
+Current generated RPC surface: 437 RPCs across 29 services.
 
 The benchmark body manifest is checked against generated SDK metadata before this
 file is written. A missing row, extra row, alias drift, operationId drift, or
@@ -37,13 +37,13 @@ stack, with request bodies taken from the plan the shared Python seed exports.
 | AnalyticsService | 7 | 5 | 2 | 0 | 0 |
 | ApiKeyService | 9 | 4 | 4 | 1 | 0 |
 | AssetService | 8 | 4 | 4 | 0 | 0 |
-| AuthnService | 84 | 23 | 46 | 15 | 0 |
+| AuthnService | 89 | 24 | 50 | 15 | 0 |
 | AuthzService | 41 | 18 | 17 | 6 | 0 |
 | BackupService | 8 | 4 | 3 | 1 | 0 |
 | CacheService | 8 | 3 | 4 | 1 | 0 |
 | ConfigService | 5 | 3 | 1 | 1 | 0 |
 | ControlPlaneService | 6 | 2 | 4 | 0 | 0 |
-| DataBroker | 85 | 35 | 43 | 7 | 0 |
+| DataBroker | 87 | 35 | 45 | 7 | 0 |
 | EmbeddingService | 19 | 5 | 12 | 2 | 0 |
 | IdentityProviderService | 27 | 6 | 21 | 0 | 0 |
 | LiveQueryService | 1 | 1 | 0 | 0 | 0 |
@@ -102,6 +102,7 @@ benchmark harnesses.
 | AuthnService | `AuthnService/AdminRevokeAllUserSessions` | `admin_revoke_all_user_sessions` | `adminRevokeAllUserSessions` | DESTRUCTIVE | authn.md |
 | AuthnService | `AuthnService/AdminRevokeSession` | `admin_revoke_session` | `adminRevokeSession` | DESTRUCTIVE | authn.md |
 | AuthnService | `AuthnService/AdminSetTemporaryPassword` | `admin_set_temporary_password` | `adminSetTemporaryPassword` | DESTRUCTIVE | authn.md |
+| AuthnService | `AuthnService/ApproveDeviceAuthorization` | `approve_device_authorization` | `approveDeviceAuthorization` | MUTATION | authn.md |
 | AuthnService | `AuthnService/Authenticate` | `authenticate` | `authenticate` | READ_ONLY | authn.md |
 | AuthnService | `AuthnService/ChangePassword` | `change_password` | `changePassword` | MUTATION | authn.md |
 | AuthnService | `AuthnService/ChangeUserStatus` | `change_user_status` | `changeUserStatus` | DESTRUCTIVE | authn.md |
@@ -115,6 +116,7 @@ benchmark harnesses.
 | AuthnService | `AuthnService/CreateSession` | `create_session` | `createSession` | MUTATION | authn.md |
 | AuthnService | `AuthnService/CreateUser` | `create_user` | `createUser` | MUTATION | authn.md |
 | AuthnService | `AuthnService/DeleteWebAuthnCredential` | `delete_web_authn_credential` | `deleteWebAuthnCredential` | MUTATION | authn.md |
+| AuthnService | `AuthnService/DenyDeviceAuthorization` | `deny_device_authorization` | `denyDeviceAuthorization` | MUTATION | authn.md |
 | AuthnService | `AuthnService/DisableMfaFactor` | `disable_mfa_factor` | `disableMfaFactor` | MUTATION | authn.md |
 | AuthnService | `AuthnService/EmergencyRevoke` | `emergency_revoke` | `emergencyRevoke` | DESTRUCTIVE | authn.md |
 | AuthnService | `AuthnService/EnrollMFA` | `enroll_mfa` | `enrollMfa` | MUTATION | authn.md |
@@ -125,6 +127,7 @@ benchmark harnesses.
 | AuthnService | `AuthnService/FinishWebAuthnRegistration` | `finish_web_authn_registration` | `finishWebAuthnRegistration` | MUTATION | authn.md |
 | AuthnService | `AuthnService/ForgotPassword` | `forgot_password` | `forgotPassword` | MUTATION | authn.md |
 | AuthnService | `AuthnService/GenerateRecoveryCodes` | `generate_recovery_codes` | `generateRecoveryCodes` | MUTATION | authn.md |
+| AuthnService | `AuthnService/GetDeviceAuthorization` | `get_device_authorization` | `getDeviceAuthorization` | READ_ONLY | authn.md |
 | AuthnService | `AuthnService/GetInvitation` | `get_invitation` | `getInvitation` | READ_ONLY | authn.md |
 | AuthnService | `AuthnService/GetJwks` | `get_jwks` | `getJwks` | READ_ONLY | authn.md |
 | AuthnService | `AuthnService/GetMfaPolicy` | `get_mfa_policy` | `getMfaPolicy` | READ_ONLY | authn.md |
@@ -148,6 +151,7 @@ benchmark harnesses.
 | AuthnService | `AuthnService/LoginWithOidcIdToken` | `login_with_oidc_id_token` | `loginWithOidcIdToken` | MUTATION | authn.md |
 | AuthnService | `AuthnService/LoginWithOtp` | `login_with_otp` | `loginWithOtp` | MUTATION | authn.md |
 | AuthnService | `AuthnService/Logout` | `logout` | `logout` | MUTATION | authn.md |
+| AuthnService | `AuthnService/PollDeviceAuthorization` | `poll_device_authorization` | `pollDeviceAuthorization` | MUTATION | authn.md |
 | AuthnService | `AuthnService/PutMfaPolicy` | `put_mfa_policy` | `putMfaPolicy` | MUTATION | authn.md |
 | AuthnService | `AuthnService/PutTenantAuthPolicy` | `put_tenant_auth_policy` | `putTenantAuthPolicy` | MUTATION | authn.md |
 | AuthnService | `AuthnService/RefreshSession` | `refresh_session` | `refreshSession` | MUTATION | authn.md |
@@ -169,6 +173,7 @@ benchmark harnesses.
 | AuthnService | `AuthnService/SendOTP` | `send_otp` | `sendOtp` | MUTATION | authn.md |
 | AuthnService | `AuthnService/SendPhoneVerification` | `send_phone_verification` | `sendPhoneVerification` | MUTATION | authn.md |
 | AuthnService | `AuthnService/SetServiceAccountPassword` | `set_service_account_password` | `setServiceAccountPassword` | DESTRUCTIVE | authn.md |
+| AuthnService | `AuthnService/StartDeviceAuthorization` | `start_device_authorization` | `startDeviceAuthorization` | MUTATION | authn.md |
 | AuthnService | `AuthnService/StartInvitationAcceptance` | `start_invitation_acceptance` | `startInvitationAcceptance` | MUTATION | authn.md |
 | AuthnService | `AuthnService/StartOidcLogin` | `start_oidc_login` | `startOidcLogin` | MUTATION | authn.md |
 | AuthnService | `AuthnService/StartWebAuthnAuthentication` | `start_web_authn_authentication` | `startWebAuthnAuthentication` | MUTATION | authn.md |
@@ -262,6 +267,7 @@ benchmark harnesses.
 | DataBroker | `DataBroker/CacheGet` | `cache_get` | `cacheGet` | READ_ONLY | data_broker.md |
 | DataBroker | `DataBroker/CacheScan` | `cache_scan` | `cacheScan` | READ_ONLY | data_broker.md |
 | DataBroker | `DataBroker/CacheSet` | `cache_set` | `cacheSet` | MUTATION | data_broker.md |
+| DataBroker | `DataBroker/ClaimCdcEvents` | `claim_cdc_events` | `claimCdcEvents` | MUTATION | data_broker.md |
 | DataBroker | `DataBroker/CompleteMultipartUpload` | `complete_multipart_upload` | `completeMultipartUpload` | MUTATION | data_broker.md |
 | DataBroker | `DataBroker/CreateMaterializedView` | `create_materialized_view` | `createMaterializedView` | MUTATION | data_broker.md |
 | DataBroker | `DataBroker/Delete` | `delete` | `delete` | MUTATION | data_broker.md |
@@ -320,6 +326,7 @@ benchmark harnesses.
 | DataBroker | `DataBroker/ScanProjectionDrift` | `scan_projection_drift` | `scanProjectionDrift` | READ_ONLY | data_broker.md |
 | DataBroker | `DataBroker/Select` | `select` | `select` | READ_ONLY | data_broker.md |
 | DataBroker | `DataBroker/SelectV2` | `select_v_2` | `selectV2` | READ_ONLY | data_broker.md |
+| DataBroker | `DataBroker/SettleCdcEvents` | `settle_cdc_events` | `settleCdcEvents` | MUTATION | data_broker.md |
 | DataBroker | `DataBroker/StageCatalog` | `stage_catalog` | `stageCatalog` | DESTRUCTIVE | data_broker.md |
 | DataBroker | `DataBroker/StepDownCdcLeader` | `step_down_cdc_leader` | `stepDownCdcLeader` | MUTATION | data_broker.md |
 | DataBroker | `DataBroker/TimeSeriesQuery` | `time_series_query` | `timeSeriesQuery` | READ_ONLY | data_broker.md |

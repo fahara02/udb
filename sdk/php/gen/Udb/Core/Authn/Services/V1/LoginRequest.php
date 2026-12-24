@@ -98,6 +98,16 @@ class LoginRequest extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>string webauthn_assertion_json = 15 [json_name = "webauthnAssertionJson"];</code>
      */
     protected $webauthn_assertion_json = '';
+    /**
+     * SMS second factor. Set AUTH_FACTOR_KIND_SMS_OTP on the first call (no code
+     * yet) to have a code sent to the user's enrolled, verified phone. The answer
+     * carries mfa_required=true and mfa_otp_id; re-call Login with username +
+     * password + mfa_otp_id + the code in totp_code. Leave unset otherwise: a user
+     * whose only second factor is SMS gets the code without asking.
+     *
+     * Generated from protobuf field <code>.udb.core.authn.entity.v1.AuthFactorKind mfa_factor = 16 [json_name = "mfaFactor"];</code>
+     */
+    protected $mfa_factor = 0;
 
     /**
      * Constructor.
@@ -136,6 +146,12 @@ class LoginRequest extends \Google\Protobuf\Internal\Message
      *           issued for this same user and is single use.
      *     @type string $webauthn_assertion_json
      *           the PublicKeyCredential assertion JSON from navigator.credentials.get()
+     *     @type int $mfa_factor
+     *           SMS second factor. Set AUTH_FACTOR_KIND_SMS_OTP on the first call (no code
+     *           yet) to have a code sent to the user's enrolled, verified phone. The answer
+     *           carries mfa_required=true and mfa_otp_id; re-call Login with username +
+     *           password + mfa_otp_id + the code in totp_code. Leave unset otherwise: a user
+     *           whose only second factor is SMS gets the code without asking.
      * }
      */
     public function __construct($data = NULL) {
@@ -517,6 +533,40 @@ class LoginRequest extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkString($var, True);
         $this->webauthn_assertion_json = $var;
+
+        return $this;
+    }
+
+    /**
+     * SMS second factor. Set AUTH_FACTOR_KIND_SMS_OTP on the first call (no code
+     * yet) to have a code sent to the user's enrolled, verified phone. The answer
+     * carries mfa_required=true and mfa_otp_id; re-call Login with username +
+     * password + mfa_otp_id + the code in totp_code. Leave unset otherwise: a user
+     * whose only second factor is SMS gets the code without asking.
+     *
+     * Generated from protobuf field <code>.udb.core.authn.entity.v1.AuthFactorKind mfa_factor = 16 [json_name = "mfaFactor"];</code>
+     * @return int
+     */
+    public function getMfaFactor()
+    {
+        return $this->mfa_factor;
+    }
+
+    /**
+     * SMS second factor. Set AUTH_FACTOR_KIND_SMS_OTP on the first call (no code
+     * yet) to have a code sent to the user's enrolled, verified phone. The answer
+     * carries mfa_required=true and mfa_otp_id; re-call Login with username +
+     * password + mfa_otp_id + the code in totp_code. Leave unset otherwise: a user
+     * whose only second factor is SMS gets the code without asking.
+     *
+     * Generated from protobuf field <code>.udb.core.authn.entity.v1.AuthFactorKind mfa_factor = 16 [json_name = "mfaFactor"];</code>
+     * @param int $var
+     * @return $this
+     */
+    public function setMfaFactor($var)
+    {
+        GPBUtil::checkEnum($var, \Udb\Core\Authn\Entity\V1\AuthFactorKind::class);
+        $this->mfa_factor = $var;
 
         return $this;
     }

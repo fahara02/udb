@@ -74,6 +74,11 @@ func (c Column[T]) value(v T) (any, error) {
 		return nil, err
 	}
 	if !ok || encoded == nil {
+		// A record leaves an empty or zero field out or writes it as NULL. A filter
+		// that names the value asks for exactly that value.
+		if given, isValue := emptyPredicateValue(fd, decoded); isValue {
+			return given, nil
+		}
 		return nil, fmt.Errorf("udb: predicate %s: value is NULL or omitted; use IsNull", c.field)
 	}
 	if is64Bit(fd.Kind()) {
@@ -85,6 +90,27 @@ func (c Column[T]) value(v T) (any, error) {
 		return nil, fmt.Errorf("udb: predicate %s: %w", c.field, err)
 	}
 	return encoded, nil
+}
+
+// emptyPredicateValue returns decoded when it is a real value of the column although a
+// record would not carry it: an empty text in a text column, or a zero number or false
+// in a protected column. An empty text is no value of a UUID, CHAR(n), date or JSON column.
+func emptyPredicateValue(fd protoreflect.FieldDescriptor, decoded any) (any, bool) {
+	if fd.IsList() || fd.Message() != nil {
+		return nil, false
+	}
+	switch v := decoded.(type) {
+	case string:
+		return v, v == "" && fd.Kind() == protoreflect.StringKind && !noEmptyValue(columnOptions(fd))
+	case bool:
+		return v, true
+	case json.Number:
+		if is64Bit(fd.Kind()) {
+			return v.String(), true
+		}
+		return v, fd.Kind() != protoreflect.EnumKind
+	}
+	return nil, false
 }
 
 func (c Column[T]) check() error {

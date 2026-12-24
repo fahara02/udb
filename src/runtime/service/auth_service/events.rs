@@ -181,6 +181,10 @@ const BANNED_PAYLOAD_KEYS: &[&str] = &[
     "refresh_token",
     "access_token",
     "bearer_token",
+    "device_code",
+    "device_code_hash",
+    "user_code",
+    "user_code_hash",
 ];
 
 fn auth_payload_contains_banned_key(value: &serde_json::Value) -> bool {

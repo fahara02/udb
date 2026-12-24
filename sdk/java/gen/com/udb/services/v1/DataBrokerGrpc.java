@@ -1163,6 +1163,68 @@ public final class DataBrokerGrpc {
     return getNackCdcEventsMethod;
   }
 
+  private static volatile io.grpc.MethodDescriptor<com.udb.entity.v1.ClaimCdcEventsRequest,
+      com.udb.entity.v1.ClaimCdcEventsResponse> getClaimCdcEventsMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "ClaimCdcEvents",
+      requestType = com.udb.entity.v1.ClaimCdcEventsRequest.class,
+      responseType = com.udb.entity.v1.ClaimCdcEventsResponse.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<com.udb.entity.v1.ClaimCdcEventsRequest,
+      com.udb.entity.v1.ClaimCdcEventsResponse> getClaimCdcEventsMethod() {
+    io.grpc.MethodDescriptor<com.udb.entity.v1.ClaimCdcEventsRequest, com.udb.entity.v1.ClaimCdcEventsResponse> getClaimCdcEventsMethod;
+    if ((getClaimCdcEventsMethod = DataBrokerGrpc.getClaimCdcEventsMethod) == null) {
+      synchronized (DataBrokerGrpc.class) {
+        if ((getClaimCdcEventsMethod = DataBrokerGrpc.getClaimCdcEventsMethod) == null) {
+          DataBrokerGrpc.getClaimCdcEventsMethod = getClaimCdcEventsMethod =
+              io.grpc.MethodDescriptor.<com.udb.entity.v1.ClaimCdcEventsRequest, com.udb.entity.v1.ClaimCdcEventsResponse>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "ClaimCdcEvents"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  com.udb.entity.v1.ClaimCdcEventsRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  com.udb.entity.v1.ClaimCdcEventsResponse.getDefaultInstance()))
+              .setSchemaDescriptor(new DataBrokerMethodDescriptorSupplier("ClaimCdcEvents"))
+              .build();
+        }
+      }
+    }
+    return getClaimCdcEventsMethod;
+  }
+
+  private static volatile io.grpc.MethodDescriptor<com.udb.entity.v1.SettleCdcEventsRequest,
+      com.udb.entity.v1.SettleCdcEventsResponse> getSettleCdcEventsMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "SettleCdcEvents",
+      requestType = com.udb.entity.v1.SettleCdcEventsRequest.class,
+      responseType = com.udb.entity.v1.SettleCdcEventsResponse.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<com.udb.entity.v1.SettleCdcEventsRequest,
+      com.udb.entity.v1.SettleCdcEventsResponse> getSettleCdcEventsMethod() {
+    io.grpc.MethodDescriptor<com.udb.entity.v1.SettleCdcEventsRequest, com.udb.entity.v1.SettleCdcEventsResponse> getSettleCdcEventsMethod;
+    if ((getSettleCdcEventsMethod = DataBrokerGrpc.getSettleCdcEventsMethod) == null) {
+      synchronized (DataBrokerGrpc.class) {
+        if ((getSettleCdcEventsMethod = DataBrokerGrpc.getSettleCdcEventsMethod) == null) {
+          DataBrokerGrpc.getSettleCdcEventsMethod = getSettleCdcEventsMethod =
+              io.grpc.MethodDescriptor.<com.udb.entity.v1.SettleCdcEventsRequest, com.udb.entity.v1.SettleCdcEventsResponse>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "SettleCdcEvents"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  com.udb.entity.v1.SettleCdcEventsRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  com.udb.entity.v1.SettleCdcEventsResponse.getDefaultInstance()))
+              .setSchemaDescriptor(new DataBrokerMethodDescriptorSupplier("SettleCdcEvents"))
+              .build();
+        }
+      }
+    }
+    return getSettleCdcEventsMethod;
+  }
+
   private static volatile io.grpc.MethodDescriptor<com.udb.entity.v1.ViewDefinition,
       com.udb.entity.v1.MutationResponse> getCreateMaterializedViewMethod;
 
@@ -3046,6 +3108,27 @@ public final class DataBrokerGrpc {
     }
 
     /**
+     * <pre>
+     * Lease events of a topic pattern for one member of a consumer group.
+     * </pre>
+     */
+    default void claimCdcEvents(com.udb.entity.v1.ClaimCdcEventsRequest request,
+        io.grpc.stub.StreamObserver<com.udb.entity.v1.ClaimCdcEventsResponse> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getClaimCdcEventsMethod(), responseObserver);
+    }
+
+    /**
+     * <pre>
+     * Acknowledge, fail, renew or release events a member claimed. Repeating a
+     * call is harmless: positions it already settled come back as rejected.
+     * </pre>
+     */
+    default void settleCdcEvents(com.udb.entity.v1.SettleCdcEventsRequest request,
+        io.grpc.stub.StreamObserver<com.udb.entity.v1.SettleCdcEventsResponse> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getSettleCdcEventsMethod(), responseObserver);
+    }
+
+    /**
      */
     default void createMaterializedView(com.udb.entity.v1.ViewDefinition request,
         io.grpc.stub.StreamObserver<com.udb.entity.v1.MutationResponse> responseObserver) {
@@ -3911,6 +3994,29 @@ public final class DataBrokerGrpc {
         io.grpc.stub.StreamObserver<com.udb.entity.v1.AckCdcEventsResponse> responseObserver) {
       io.grpc.stub.ClientCalls.asyncUnaryCall(
           getChannel().newCall(getNackCdcEventsMethod(), getCallOptions()), request, responseObserver);
+    }
+
+    /**
+     * <pre>
+     * Lease events of a topic pattern for one member of a consumer group.
+     * </pre>
+     */
+    public void claimCdcEvents(com.udb.entity.v1.ClaimCdcEventsRequest request,
+        io.grpc.stub.StreamObserver<com.udb.entity.v1.ClaimCdcEventsResponse> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getClaimCdcEventsMethod(), getCallOptions()), request, responseObserver);
+    }
+
+    /**
+     * <pre>
+     * Acknowledge, fail, renew or release events a member claimed. Repeating a
+     * call is harmless: positions it already settled come back as rejected.
+     * </pre>
+     */
+    public void settleCdcEvents(com.udb.entity.v1.SettleCdcEventsRequest request,
+        io.grpc.stub.StreamObserver<com.udb.entity.v1.SettleCdcEventsResponse> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getSettleCdcEventsMethod(), getCallOptions()), request, responseObserver);
     }
 
     /**
@@ -4794,6 +4900,27 @@ public final class DataBrokerGrpc {
     }
 
     /**
+     * <pre>
+     * Lease events of a topic pattern for one member of a consumer group.
+     * </pre>
+     */
+    public com.udb.entity.v1.ClaimCdcEventsResponse claimCdcEvents(com.udb.entity.v1.ClaimCdcEventsRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getClaimCdcEventsMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * Acknowledge, fail, renew or release events a member claimed. Repeating a
+     * call is harmless: positions it already settled come back as rejected.
+     * </pre>
+     */
+    public com.udb.entity.v1.SettleCdcEventsResponse settleCdcEvents(com.udb.entity.v1.SettleCdcEventsRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getSettleCdcEventsMethod(), getCallOptions(), request);
+    }
+
+    /**
      */
     public com.udb.entity.v1.MutationResponse createMaterializedView(com.udb.entity.v1.ViewDefinition request) throws io.grpc.StatusException {
       return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
@@ -5569,6 +5696,27 @@ public final class DataBrokerGrpc {
     public com.udb.entity.v1.AckCdcEventsResponse nackCdcEvents(com.udb.entity.v1.NackCdcEventsRequest request) {
       return io.grpc.stub.ClientCalls.blockingUnaryCall(
           getChannel(), getNackCdcEventsMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * Lease events of a topic pattern for one member of a consumer group.
+     * </pre>
+     */
+    public com.udb.entity.v1.ClaimCdcEventsResponse claimCdcEvents(com.udb.entity.v1.ClaimCdcEventsRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getClaimCdcEventsMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * Acknowledge, fail, renew or release events a member claimed. Repeating a
+     * call is harmless: positions it already settled come back as rejected.
+     * </pre>
+     */
+    public com.udb.entity.v1.SettleCdcEventsResponse settleCdcEvents(com.udb.entity.v1.SettleCdcEventsRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getSettleCdcEventsMethod(), getCallOptions(), request);
     }
 
     /**
@@ -6350,6 +6498,29 @@ public final class DataBrokerGrpc {
     }
 
     /**
+     * <pre>
+     * Lease events of a topic pattern for one member of a consumer group.
+     * </pre>
+     */
+    public com.google.common.util.concurrent.ListenableFuture<com.udb.entity.v1.ClaimCdcEventsResponse> claimCdcEvents(
+        com.udb.entity.v1.ClaimCdcEventsRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getClaimCdcEventsMethod(), getCallOptions()), request);
+    }
+
+    /**
+     * <pre>
+     * Acknowledge, fail, renew or release events a member claimed. Repeating a
+     * call is harmless: positions it already settled come back as rejected.
+     * </pre>
+     */
+    public com.google.common.util.concurrent.ListenableFuture<com.udb.entity.v1.SettleCdcEventsResponse> settleCdcEvents(
+        com.udb.entity.v1.SettleCdcEventsRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getSettleCdcEventsMethod(), getCallOptions()), request);
+    }
+
+    /**
      */
     public com.google.common.util.concurrent.ListenableFuture<com.udb.entity.v1.MutationResponse> createMaterializedView(
         com.udb.entity.v1.ViewDefinition request) {
@@ -6898,59 +7069,61 @@ public final class DataBrokerGrpc {
   private static final int METHODID_PUBLISH_CDC = 29;
   private static final int METHODID_ACK_CDC_EVENTS = 30;
   private static final int METHODID_NACK_CDC_EVENTS = 31;
-  private static final int METHODID_CREATE_MATERIALIZED_VIEW = 32;
-  private static final int METHODID_ENQUEUE_OUTBOX_EVENT = 33;
-  private static final int METHODID_GENERIC_DISPATCH = 34;
-  private static final int METHODID_ENSURE_RESOURCE = 35;
-  private static final int METHODID_DROP_RESOURCE = 36;
-  private static final int METHODID_LIST_RESOURCES = 37;
-  private static final int METHODID_STAGE_CATALOG = 38;
-  private static final int METHODID_ACTIVATE_CATALOG = 39;
-  private static final int METHODID_ROLLBACK_CATALOG = 40;
-  private static final int METHODID_VALIDATE_CATALOG = 41;
-  private static final int METHODID_GET_CATALOG_VERSIONS = 42;
-  private static final int METHODID_GET_CATALOG_VERSION = 43;
-  private static final int METHODID_PLAN_MIGRATION = 44;
-  private static final int METHODID_APPLY_MIGRATION = 45;
-  private static final int METHODID_GET_MIGRATION_STATUS = 46;
-  private static final int METHODID_LIST_MIGRATION_RUNS = 47;
-  private static final int METHODID_APPROVE_MIGRATION_PLAN = 48;
-  private static final int METHODID_LIST_DLQ_EVENTS = 49;
-  private static final int METHODID_GET_DLQ_EVENT = 50;
-  private static final int METHODID_REPLAY_DLQ_EVENT = 51;
-  private static final int METHODID_DISMISS_DLQ_EVENT = 52;
-  private static final int METHODID_QUARANTINE_DLQ_EVENT = 53;
-  private static final int METHODID_GET_CDC_STATUS = 54;
-  private static final int METHODID_PAUSE_CDC = 55;
-  private static final int METHODID_RESUME_CDC = 56;
-  private static final int METHODID_STEP_DOWN_CDC_LEADER = 57;
-  private static final int METHODID_PREVIEW_CDC_REDACTION = 58;
-  private static final int METHODID_SCAN_PROJECTION_DRIFT = 59;
-  private static final int METHODID_PURGE_SUBJECT = 60;
-  private static final int METHODID_LIST_SAGAS = 61;
-  private static final int METHODID_GET_SAGA = 62;
-  private static final int METHODID_RETRY_SAGA_COMPENSATION = 63;
-  private static final int METHODID_MARK_SAGA_REVIEWED = 64;
-  private static final int METHODID_ENSURE_BASELINE = 65;
-  private static final int METHODID_LIST_POLICIES = 66;
-  private static final int METHODID_DELETE_POLICY = 67;
-  private static final int METHODID_RELOAD_POLICIES = 68;
-  private static final int METHODID_LINT_POLICIES = 69;
-  private static final int METHODID_GET_CAPABILITIES = 70;
-  private static final int METHODID_GET_CATALOG_MANIFEST = 71;
-  private static final int METHODID_LOOKUP_MESSAGE_SCHEMA = 72;
-  private static final int METHODID_LIST_MESSAGE_SCHEMAS = 73;
-  private static final int METHODID_GET_HEALTH_REPORT = 74;
-  private static final int METHODID_ENSURE_PROJECT = 75;
-  private static final int METHODID_LIST_PROJECTS = 76;
-  private static final int METHODID_GET_ADMIN_SUMMARY = 77;
-  private static final int METHODID_LIST_ADMIN_AUDIT_LOGS = 78;
-  private static final int METHODID_VERIFY_ADMIN_AUDIT_LOG = 79;
-  private static final int METHODID_BATCH_SELECT = 80;
-  private static final int METHODID_BATCH_UPSERT = 81;
-  private static final int METHODID_VECTOR_BATCH_UPSERT = 82;
-  private static final int METHODID_PUT_OBJECT = 83;
-  private static final int METHODID_BEGIN_TX = 84;
+  private static final int METHODID_CLAIM_CDC_EVENTS = 32;
+  private static final int METHODID_SETTLE_CDC_EVENTS = 33;
+  private static final int METHODID_CREATE_MATERIALIZED_VIEW = 34;
+  private static final int METHODID_ENQUEUE_OUTBOX_EVENT = 35;
+  private static final int METHODID_GENERIC_DISPATCH = 36;
+  private static final int METHODID_ENSURE_RESOURCE = 37;
+  private static final int METHODID_DROP_RESOURCE = 38;
+  private static final int METHODID_LIST_RESOURCES = 39;
+  private static final int METHODID_STAGE_CATALOG = 40;
+  private static final int METHODID_ACTIVATE_CATALOG = 41;
+  private static final int METHODID_ROLLBACK_CATALOG = 42;
+  private static final int METHODID_VALIDATE_CATALOG = 43;
+  private static final int METHODID_GET_CATALOG_VERSIONS = 44;
+  private static final int METHODID_GET_CATALOG_VERSION = 45;
+  private static final int METHODID_PLAN_MIGRATION = 46;
+  private static final int METHODID_APPLY_MIGRATION = 47;
+  private static final int METHODID_GET_MIGRATION_STATUS = 48;
+  private static final int METHODID_LIST_MIGRATION_RUNS = 49;
+  private static final int METHODID_APPROVE_MIGRATION_PLAN = 50;
+  private static final int METHODID_LIST_DLQ_EVENTS = 51;
+  private static final int METHODID_GET_DLQ_EVENT = 52;
+  private static final int METHODID_REPLAY_DLQ_EVENT = 53;
+  private static final int METHODID_DISMISS_DLQ_EVENT = 54;
+  private static final int METHODID_QUARANTINE_DLQ_EVENT = 55;
+  private static final int METHODID_GET_CDC_STATUS = 56;
+  private static final int METHODID_PAUSE_CDC = 57;
+  private static final int METHODID_RESUME_CDC = 58;
+  private static final int METHODID_STEP_DOWN_CDC_LEADER = 59;
+  private static final int METHODID_PREVIEW_CDC_REDACTION = 60;
+  private static final int METHODID_SCAN_PROJECTION_DRIFT = 61;
+  private static final int METHODID_PURGE_SUBJECT = 62;
+  private static final int METHODID_LIST_SAGAS = 63;
+  private static final int METHODID_GET_SAGA = 64;
+  private static final int METHODID_RETRY_SAGA_COMPENSATION = 65;
+  private static final int METHODID_MARK_SAGA_REVIEWED = 66;
+  private static final int METHODID_ENSURE_BASELINE = 67;
+  private static final int METHODID_LIST_POLICIES = 68;
+  private static final int METHODID_DELETE_POLICY = 69;
+  private static final int METHODID_RELOAD_POLICIES = 70;
+  private static final int METHODID_LINT_POLICIES = 71;
+  private static final int METHODID_GET_CAPABILITIES = 72;
+  private static final int METHODID_GET_CATALOG_MANIFEST = 73;
+  private static final int METHODID_LOOKUP_MESSAGE_SCHEMA = 74;
+  private static final int METHODID_LIST_MESSAGE_SCHEMAS = 75;
+  private static final int METHODID_GET_HEALTH_REPORT = 76;
+  private static final int METHODID_ENSURE_PROJECT = 77;
+  private static final int METHODID_LIST_PROJECTS = 78;
+  private static final int METHODID_GET_ADMIN_SUMMARY = 79;
+  private static final int METHODID_LIST_ADMIN_AUDIT_LOGS = 80;
+  private static final int METHODID_VERIFY_ADMIN_AUDIT_LOG = 81;
+  private static final int METHODID_BATCH_SELECT = 82;
+  private static final int METHODID_BATCH_UPSERT = 83;
+  private static final int METHODID_VECTOR_BATCH_UPSERT = 84;
+  private static final int METHODID_PUT_OBJECT = 85;
+  private static final int METHODID_BEGIN_TX = 86;
 
   private static final class MethodHandlers<Req, Resp> implements
       io.grpc.stub.ServerCalls.UnaryMethod<Req, Resp>,
@@ -7096,6 +7269,14 @@ public final class DataBrokerGrpc {
         case METHODID_NACK_CDC_EVENTS:
           serviceImpl.nackCdcEvents((com.udb.entity.v1.NackCdcEventsRequest) request,
               (io.grpc.stub.StreamObserver<com.udb.entity.v1.AckCdcEventsResponse>) responseObserver);
+          break;
+        case METHODID_CLAIM_CDC_EVENTS:
+          serviceImpl.claimCdcEvents((com.udb.entity.v1.ClaimCdcEventsRequest) request,
+              (io.grpc.stub.StreamObserver<com.udb.entity.v1.ClaimCdcEventsResponse>) responseObserver);
+          break;
+        case METHODID_SETTLE_CDC_EVENTS:
+          serviceImpl.settleCdcEvents((com.udb.entity.v1.SettleCdcEventsRequest) request,
+              (io.grpc.stub.StreamObserver<com.udb.entity.v1.SettleCdcEventsResponse>) responseObserver);
           break;
         case METHODID_CREATE_MATERIALIZED_VIEW:
           serviceImpl.createMaterializedView((com.udb.entity.v1.ViewDefinition) request,
@@ -7581,6 +7762,20 @@ public final class DataBrokerGrpc {
               com.udb.entity.v1.NackCdcEventsRequest,
               com.udb.entity.v1.AckCdcEventsResponse>(
                 service, METHODID_NACK_CDC_EVENTS)))
+        .<com.udb.entity.v1.ClaimCdcEventsRequest, com.udb.entity.v1.ClaimCdcEventsResponse>addMethod(
+          getClaimCdcEventsMethod(),
+          io.grpc.stub.ServerCalls.<com.udb.entity.v1.ClaimCdcEventsRequest, com.udb.entity.v1.ClaimCdcEventsResponse>asyncUnaryCall(
+            new MethodHandlers<
+              com.udb.entity.v1.ClaimCdcEventsRequest,
+              com.udb.entity.v1.ClaimCdcEventsResponse>(
+                service, METHODID_CLAIM_CDC_EVENTS)))
+        .<com.udb.entity.v1.SettleCdcEventsRequest, com.udb.entity.v1.SettleCdcEventsResponse>addMethod(
+          getSettleCdcEventsMethod(),
+          io.grpc.stub.ServerCalls.<com.udb.entity.v1.SettleCdcEventsRequest, com.udb.entity.v1.SettleCdcEventsResponse>asyncUnaryCall(
+            new MethodHandlers<
+              com.udb.entity.v1.SettleCdcEventsRequest,
+              com.udb.entity.v1.SettleCdcEventsResponse>(
+                service, METHODID_SETTLE_CDC_EVENTS)))
         .<com.udb.entity.v1.ViewDefinition, com.udb.entity.v1.MutationResponse>addMethod(
           getCreateMaterializedViewMethod(),
           io.grpc.stub.ServerCalls.<com.udb.entity.v1.ViewDefinition, com.udb.entity.v1.MutationResponse>asyncUnaryCall(
@@ -8002,6 +8197,8 @@ public final class DataBrokerGrpc {
               .addMethod(getPublishCDCMethod())
               .addMethod(getAckCdcEventsMethod())
               .addMethod(getNackCdcEventsMethod())
+              .addMethod(getClaimCdcEventsMethod())
+              .addMethod(getSettleCdcEventsMethod())
               .addMethod(getCreateMaterializedViewMethod())
               .addMethod(getEnqueueOutboxEventMethod())
               .addMethod(getGenericDispatchMethod())

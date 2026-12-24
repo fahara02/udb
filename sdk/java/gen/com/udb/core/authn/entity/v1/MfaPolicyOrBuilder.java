@@ -69,4 +69,16 @@ public interface MfaPolicyOrBuilder extends
    * <code>.google.protobuf.Timestamp updated_at = 5 [json_name = "updatedAt", (.udb.core.common.v1.pg_column) = { ... }</code>
    */
   com.google.protobuf.TimestampOrBuilder getUpdatedAtOrBuilder();
+
+  /**
+   * <pre>
+   * Whether the tenant accepts SMS codes as a second factor. NULL = the tenant
+   * never decided: SMS cannot be enrolled or used at sign-in, and an SMS_OTP
+   * step-up challenge to a verified phone keeps working.
+   * </pre>
+   *
+   * <code>bool allow_sms = 6 [json_name = "allowSms", (.udb.core.common.v1.pg_column) = { ... }</code>
+   * @return The allowSms.
+   */
+  boolean getAllowSms();
 }

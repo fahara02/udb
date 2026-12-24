@@ -90,6 +90,10 @@ private static final long serialVersionUID = 0L;
   @SuppressWarnings("serial")
   private volatile java.lang.Object otpId_ = "";
   /**
+   * <pre>
+   * SMS enrolment: EnrollMFAResponse.verify_otp_id. Empty for TOTP.
+   * </pre>
+   *
    * <code>string otp_id = 2 [json_name = "otpId"];</code>
    * @return The otpId.
    */
@@ -107,6 +111,10 @@ private static final long serialVersionUID = 0L;
     }
   }
   /**
+   * <pre>
+   * SMS enrolment: EnrollMFAResponse.verify_otp_id. Empty for TOTP.
+   * </pre>
+   *
    * <code>string otp_id = 2 [json_name = "otpId"];</code>
    * @return The bytes for otpId.
    */
@@ -130,7 +138,7 @@ private static final long serialVersionUID = 0L;
   private volatile java.lang.Object code_ = "";
   /**
    * <pre>
-   * TOTP code or email OTP code to confirm
+   * the authenticator app's code, or the SMS code
    * </pre>
    *
    * <code>string code = 3 [json_name = "code"];</code>
@@ -151,7 +159,7 @@ private static final long serialVersionUID = 0L;
   }
   /**
    * <pre>
-   * TOTP code or email OTP code to confirm
+   * the authenticator app's code, or the SMS code
    * </pre>
    *
    * <code>string code = 3 [json_name = "code"];</code>
@@ -659,6 +667,10 @@ private static final long serialVersionUID = 0L;
 
     private java.lang.Object otpId_ = "";
     /**
+     * <pre>
+     * SMS enrolment: EnrollMFAResponse.verify_otp_id. Empty for TOTP.
+     * </pre>
+     *
      * <code>string otp_id = 2 [json_name = "otpId"];</code>
      * @return The otpId.
      */
@@ -675,6 +687,10 @@ private static final long serialVersionUID = 0L;
       }
     }
     /**
+     * <pre>
+     * SMS enrolment: EnrollMFAResponse.verify_otp_id. Empty for TOTP.
+     * </pre>
+     *
      * <code>string otp_id = 2 [json_name = "otpId"];</code>
      * @return The bytes for otpId.
      */
@@ -692,6 +708,10 @@ private static final long serialVersionUID = 0L;
       }
     }
     /**
+     * <pre>
+     * SMS enrolment: EnrollMFAResponse.verify_otp_id. Empty for TOTP.
+     * </pre>
+     *
      * <code>string otp_id = 2 [json_name = "otpId"];</code>
      * @param value The otpId to set.
      * @return This builder for chaining.
@@ -705,6 +725,10 @@ private static final long serialVersionUID = 0L;
       return this;
     }
     /**
+     * <pre>
+     * SMS enrolment: EnrollMFAResponse.verify_otp_id. Empty for TOTP.
+     * </pre>
+     *
      * <code>string otp_id = 2 [json_name = "otpId"];</code>
      * @return This builder for chaining.
      */
@@ -715,6 +739,10 @@ private static final long serialVersionUID = 0L;
       return this;
     }
     /**
+     * <pre>
+     * SMS enrolment: EnrollMFAResponse.verify_otp_id. Empty for TOTP.
+     * </pre>
+     *
      * <code>string otp_id = 2 [json_name = "otpId"];</code>
      * @param value The bytes for otpId to set.
      * @return This builder for chaining.
@@ -732,7 +760,7 @@ private static final long serialVersionUID = 0L;
     private java.lang.Object code_ = "";
     /**
      * <pre>
-     * TOTP code or email OTP code to confirm
+     * the authenticator app's code, or the SMS code
      * </pre>
      *
      * <code>string code = 3 [json_name = "code"];</code>
@@ -752,7 +780,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * TOTP code or email OTP code to confirm
+     * the authenticator app's code, or the SMS code
      * </pre>
      *
      * <code>string code = 3 [json_name = "code"];</code>
@@ -773,7 +801,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * TOTP code or email OTP code to confirm
+     * the authenticator app's code, or the SMS code
      * </pre>
      *
      * <code>string code = 3 [json_name = "code"];</code>
@@ -790,7 +818,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * TOTP code or email OTP code to confirm
+     * the authenticator app's code, or the SMS code
      * </pre>
      *
      * <code>string code = 3 [json_name = "code"];</code>
@@ -804,7 +832,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * TOTP code or email OTP code to confirm
+     * the authenticator app's code, or the SMS code
      * </pre>
      *
      * <code>string code = 3 [json_name = "code"];</code>

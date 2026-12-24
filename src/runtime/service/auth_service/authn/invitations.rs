@@ -1557,6 +1557,7 @@ impl AuthnServiceImpl {
             phone_verified_at_unix: 0,
             locale: String::new(),
             password_change_required_at_unix: 0,
+            sms_mfa_enrolled_at_unix: 0,
         };
         let pool = self.require_pool()?;
         let mut tx = pool.begin().await.map_err(|err| {
@@ -2775,6 +2776,7 @@ mod tests {
             mfa_otp_id: String::new(),
             refresh_token_expires_in: 2,
             session_public_id: "p".into(),
+            ..Default::default()
         };
         let mapped = accept_invitation_response(signed_in);
         assert_eq!(mapped.user_id, "u");

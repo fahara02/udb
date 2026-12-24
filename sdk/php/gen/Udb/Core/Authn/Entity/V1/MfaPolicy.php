@@ -39,6 +39,14 @@ class MfaPolicy extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>.google.protobuf.Timestamp updated_at = 5 [json_name = "updatedAt", (.udb.core.common.v1.pg_column) = {</code>
      */
     protected $updated_at = null;
+    /**
+     * Whether the tenant accepts SMS codes as a second factor. NULL = the tenant
+     * never decided: SMS cannot be enrolled or used at sign-in, and an SMS_OTP
+     * step-up challenge to a verified phone keeps working.
+     *
+     * Generated from protobuf field <code>bool allow_sms = 6 [json_name = "allowSms", (.udb.core.common.v1.pg_column) = {</code>
+     */
+    protected $allow_sms = false;
 
     /**
      * Constructor.
@@ -51,6 +59,10 @@ class MfaPolicy extends \Google\Protobuf\Internal\Message
      *     @type bool $require_mfa
      *     @type \Google\Protobuf\Timestamp $created_at
      *     @type \Google\Protobuf\Timestamp $updated_at
+     *     @type bool $allow_sms
+     *           Whether the tenant accepts SMS codes as a second factor. NULL = the tenant
+     *           never decided: SMS cannot be enrolled or used at sign-in, and an SMS_OTP
+     *           step-up challenge to a verified phone keeps working.
      * }
      */
     public function __construct($data = NULL) {
@@ -184,6 +196,36 @@ class MfaPolicy extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkMessage($var, \Google\Protobuf\Timestamp::class);
         $this->updated_at = $var;
+
+        return $this;
+    }
+
+    /**
+     * Whether the tenant accepts SMS codes as a second factor. NULL = the tenant
+     * never decided: SMS cannot be enrolled or used at sign-in, and an SMS_OTP
+     * step-up challenge to a verified phone keeps working.
+     *
+     * Generated from protobuf field <code>bool allow_sms = 6 [json_name = "allowSms", (.udb.core.common.v1.pg_column) = {</code>
+     * @return bool
+     */
+    public function getAllowSms()
+    {
+        return $this->allow_sms;
+    }
+
+    /**
+     * Whether the tenant accepts SMS codes as a second factor. NULL = the tenant
+     * never decided: SMS cannot be enrolled or used at sign-in, and an SMS_OTP
+     * step-up challenge to a verified phone keeps working.
+     *
+     * Generated from protobuf field <code>bool allow_sms = 6 [json_name = "allowSms", (.udb.core.common.v1.pg_column) = {</code>
+     * @param bool $var
+     * @return $this
+     */
+    public function setAllowSms($var)
+    {
+        GPBUtil::checkBool($var);
+        $this->allow_sms = $var;
 
         return $this;
     }

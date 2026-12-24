@@ -103,6 +103,11 @@ const (
 	AuthnService_StartInvitationAcceptance_FullMethodName            = "/udb.core.authn.services.v1.AuthnService/StartInvitationAcceptance"
 	AuthnService_AcceptInvitation_FullMethodName                     = "/udb.core.authn.services.v1.AuthnService/AcceptInvitation"
 	AuthnService_CheckStepUp_FullMethodName                          = "/udb.core.authn.services.v1.AuthnService/CheckStepUp"
+	AuthnService_StartDeviceAuthorization_FullMethodName             = "/udb.core.authn.services.v1.AuthnService/StartDeviceAuthorization"
+	AuthnService_GetDeviceAuthorization_FullMethodName               = "/udb.core.authn.services.v1.AuthnService/GetDeviceAuthorization"
+	AuthnService_ApproveDeviceAuthorization_FullMethodName           = "/udb.core.authn.services.v1.AuthnService/ApproveDeviceAuthorization"
+	AuthnService_DenyDeviceAuthorization_FullMethodName              = "/udb.core.authn.services.v1.AuthnService/DenyDeviceAuthorization"
+	AuthnService_PollDeviceAuthorization_FullMethodName              = "/udb.core.authn.services.v1.AuthnService/PollDeviceAuthorization"
 )
 
 // AuthnServiceClient is the client API for AuthnService service.
@@ -360,7 +365,9 @@ type AuthnServiceClient interface {
 	// End UDB contract.
 	ValidateCSRF(ctx context.Context, in *ValidateCSRFRequest, opts ...grpc.CallOption) (*ValidateCSRFResponse, error)
 	// ── MFA enrollment ───────────────────────────────────────────────────────
-	// Step 1: initiate enrollment — returns TOTP secret / QR URI
+	// Step 1: initiate enrollment. TOTP returns the secret and QR URI; SMS_OTP
+	// sends a code to the user's verified phone and returns verify_otp_id. SMS
+	// needs a tenant MFA policy with allow_sms=true.
 	// UDB contract: /udb.core.authn.services.v1.AuthnService/EnrollMFA
 	// Listener: control plane.
 	// Scopes: udb:authn:enroll-mfa.
@@ -370,7 +377,8 @@ type AuthnServiceClient interface {
 	// Idempotency fields: no declared method replay contract.
 	// End UDB contract.
 	EnrollMFA(ctx context.Context, in *EnrollMFARequest, opts ...grpc.CallOption) (*EnrollMFAResponse, error)
-	// Step 2: confirm with first TOTP code (or email OTP)
+	// Step 2: confirm with the first authenticator-app code, or the SMS code plus
+	// the verify_otp_id from step 1
 	// UDB contract: /udb.core.authn.services.v1.AuthnService/ConfirmMFAEnrollment
 	// Listener: control plane.
 	// Scopes: udb:authn:confirm-mfa-enrollment.
@@ -1058,6 +1066,66 @@ type AuthnServiceClient interface {
 	// Idempotency fields: no declared method replay contract.
 	// End UDB contract.
 	CheckStepUp(ctx context.Context, in *CheckStepUpRequest, opts ...grpc.CallOption) (*CheckStepUpResponse, error)
+	// Start signing in a device that has no browser or keyboard (OAuth 2.0 device
+	// authorization grant, RFC 8628). Returns a secret device_code to poll with and
+	// a short user_code to show. Both stop working after 10 minutes. Refused unless
+	// the tenant's sign-in policy sets device_sign_in_enabled.
+	// UDB contract: /udb.core.authn.services.v1.AuthnService/StartDeviceAuthorization
+	// Listener: control plane.
+	// Scopes: no endpoint scopes (PUBLIC); method-specific authorization still applies.
+	// Credential types: PUBLIC endpoint; method-specific request credentials.
+	// Operation kind: mutation.
+	// Idempotency: no automatic mutation replay; a server-generated key alone does not permit retry.
+	// Idempotency fields: no declared method replay contract.
+	// End UDB contract.
+	StartDeviceAuthorization(ctx context.Context, in *StartDeviceAuthorizationRequest, opts ...grpc.CallOption) (*StartDeviceAuthorizationResponse, error)
+	// Look up a user_code before deciding: which client and device asks, and from
+	// where. The caller must be a signed-in person of the same tenant; any other code
+	// is NOT_FOUND.
+	// UDB contract: /udb.core.authn.services.v1.AuthnService/GetDeviceAuthorization
+	// Listener: control plane.
+	// Scopes: udb:authn:approve-device-sign-in.
+	// Credential types: BEARER_JWT (1), SESSION (2).
+	// Operation kind: read_only.
+	// Idempotency: read-only unary calls may retry transient failures.
+	// Idempotency fields: no declared method replay contract.
+	// End UDB contract.
+	GetDeviceAuthorization(ctx context.Context, in *GetDeviceAuthorizationRequest, opts ...grpc.CallOption) (*GetDeviceAuthorizationResponse, error)
+	// Approve a device sign-in as the calling person. The device then gets one
+	// ordinary session of that person. An account or tenant that needs a second
+	// factor must have signed in with two factors or send a step-up token.
+	// UDB contract: /udb.core.authn.services.v1.AuthnService/ApproveDeviceAuthorization
+	// Listener: control plane.
+	// Scopes: udb:authn:approve-device-sign-in.
+	// Credential types: BEARER_JWT (1), SESSION (2).
+	// Operation kind: mutation.
+	// Idempotency: no automatic mutation replay; a server-generated key alone does not permit retry.
+	// Idempotency fields: no declared method replay contract.
+	// End UDB contract.
+	ApproveDeviceAuthorization(ctx context.Context, in *ApproveDeviceAuthorizationRequest, opts ...grpc.CallOption) (*ApproveDeviceAuthorizationResponse, error)
+	// Deny a device sign-in. The device's next poll answers ACCESS_DENIED.
+	// UDB contract: /udb.core.authn.services.v1.AuthnService/DenyDeviceAuthorization
+	// Listener: control plane.
+	// Scopes: udb:authn:approve-device-sign-in.
+	// Credential types: BEARER_JWT (1), SESSION (2).
+	// Operation kind: mutation.
+	// Idempotency: no automatic mutation replay; a server-generated key alone does not permit retry.
+	// Idempotency fields: no declared method replay contract.
+	// End UDB contract.
+	DenyDeviceAuthorization(ctx context.Context, in *DenyDeviceAuthorizationRequest, opts ...grpc.CallOption) (*DenyDeviceAuthorizationResponse, error)
+	// The device asks whether it was approved, no faster than interval_seconds.
+	// Pending, too fast, denied and expired are answers in `status`, not errors.
+	// APPROVED is answered once and carries the session; after that the device_code
+	// is refused like an unknown one.
+	// UDB contract: /udb.core.authn.services.v1.AuthnService/PollDeviceAuthorization
+	// Listener: control plane.
+	// Scopes: no endpoint scopes (PUBLIC); method-specific authorization still applies.
+	// Credential types: PUBLIC endpoint; method-specific request credentials.
+	// Operation kind: mutation.
+	// Idempotency: no automatic mutation replay; a server-generated key alone does not permit retry.
+	// Idempotency fields: no declared method replay contract.
+	// End UDB contract.
+	PollDeviceAuthorization(ctx context.Context, in *PollDeviceAuthorizationRequest, opts ...grpc.CallOption) (*PollDeviceAuthorizationResponse, error)
 }
 
 type authnServiceClient struct {
@@ -1908,6 +1976,56 @@ func (c *authnServiceClient) CheckStepUp(ctx context.Context, in *CheckStepUpReq
 	return out, nil
 }
 
+func (c *authnServiceClient) StartDeviceAuthorization(ctx context.Context, in *StartDeviceAuthorizationRequest, opts ...grpc.CallOption) (*StartDeviceAuthorizationResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(StartDeviceAuthorizationResponse)
+	err := c.cc.Invoke(ctx, AuthnService_StartDeviceAuthorization_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authnServiceClient) GetDeviceAuthorization(ctx context.Context, in *GetDeviceAuthorizationRequest, opts ...grpc.CallOption) (*GetDeviceAuthorizationResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetDeviceAuthorizationResponse)
+	err := c.cc.Invoke(ctx, AuthnService_GetDeviceAuthorization_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authnServiceClient) ApproveDeviceAuthorization(ctx context.Context, in *ApproveDeviceAuthorizationRequest, opts ...grpc.CallOption) (*ApproveDeviceAuthorizationResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ApproveDeviceAuthorizationResponse)
+	err := c.cc.Invoke(ctx, AuthnService_ApproveDeviceAuthorization_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authnServiceClient) DenyDeviceAuthorization(ctx context.Context, in *DenyDeviceAuthorizationRequest, opts ...grpc.CallOption) (*DenyDeviceAuthorizationResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DenyDeviceAuthorizationResponse)
+	err := c.cc.Invoke(ctx, AuthnService_DenyDeviceAuthorization_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authnServiceClient) PollDeviceAuthorization(ctx context.Context, in *PollDeviceAuthorizationRequest, opts ...grpc.CallOption) (*PollDeviceAuthorizationResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(PollDeviceAuthorizationResponse)
+	err := c.cc.Invoke(ctx, AuthnService_PollDeviceAuthorization_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // AuthnServiceServer is the server API for AuthnService service.
 // All implementations should embed UnimplementedAuthnServiceServer
 // for forward compatibility.
@@ -1971,9 +2089,12 @@ type AuthnServiceServer interface {
 	// ── CSRF (server-side sessions only) ────────────────────────────────────
 	ValidateCSRF(context.Context, *ValidateCSRFRequest) (*ValidateCSRFResponse, error)
 	// ── MFA enrollment ───────────────────────────────────────────────────────
-	// Step 1: initiate enrollment — returns TOTP secret / QR URI
+	// Step 1: initiate enrollment. TOTP returns the secret and QR URI; SMS_OTP
+	// sends a code to the user's verified phone and returns verify_otp_id. SMS
+	// needs a tenant MFA policy with allow_sms=true.
 	EnrollMFA(context.Context, *EnrollMFARequest) (*EnrollMFAResponse, error)
-	// Step 2: confirm with first TOTP code (or email OTP)
+	// Step 2: confirm with the first authenticator-app code, or the SMS code plus
+	// the verify_otp_id from step 1
 	ConfirmMFAEnrollment(context.Context, *ConfirmMFAEnrollmentRequest) (*ConfirmMFAEnrollmentResponse, error)
 	// Generate a fresh set of single-use MFA recovery/backup codes (returned once;
 	// any prior codes for the user are invalidated).
@@ -2189,6 +2310,26 @@ type AuthnServiceServer interface {
 	// action is met: same action, an allowed second factor, proven recently
 	// enough, by the calling user, in a session that is still live.
 	CheckStepUp(context.Context, *CheckStepUpRequest) (*CheckStepUpResponse, error)
+	// Start signing in a device that has no browser or keyboard (OAuth 2.0 device
+	// authorization grant, RFC 8628). Returns a secret device_code to poll with and
+	// a short user_code to show. Both stop working after 10 minutes. Refused unless
+	// the tenant's sign-in policy sets device_sign_in_enabled.
+	StartDeviceAuthorization(context.Context, *StartDeviceAuthorizationRequest) (*StartDeviceAuthorizationResponse, error)
+	// Look up a user_code before deciding: which client and device asks, and from
+	// where. The caller must be a signed-in person of the same tenant; any other code
+	// is NOT_FOUND.
+	GetDeviceAuthorization(context.Context, *GetDeviceAuthorizationRequest) (*GetDeviceAuthorizationResponse, error)
+	// Approve a device sign-in as the calling person. The device then gets one
+	// ordinary session of that person. An account or tenant that needs a second
+	// factor must have signed in with two factors or send a step-up token.
+	ApproveDeviceAuthorization(context.Context, *ApproveDeviceAuthorizationRequest) (*ApproveDeviceAuthorizationResponse, error)
+	// Deny a device sign-in. The device's next poll answers ACCESS_DENIED.
+	DenyDeviceAuthorization(context.Context, *DenyDeviceAuthorizationRequest) (*DenyDeviceAuthorizationResponse, error)
+	// The device asks whether it was approved, no faster than interval_seconds.
+	// Pending, too fast, denied and expired are answers in `status`, not errors.
+	// APPROVED is answered once and carries the session; after that the device_code
+	// is refused like an unknown one.
+	PollDeviceAuthorization(context.Context, *PollDeviceAuthorizationRequest) (*PollDeviceAuthorizationResponse, error)
 }
 
 // UnimplementedAuthnServiceServer should be embedded to have
@@ -2449,6 +2590,21 @@ func (UnimplementedAuthnServiceServer) AcceptInvitation(context.Context, *Accept
 }
 func (UnimplementedAuthnServiceServer) CheckStepUp(context.Context, *CheckStepUpRequest) (*CheckStepUpResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method CheckStepUp not implemented")
+}
+func (UnimplementedAuthnServiceServer) StartDeviceAuthorization(context.Context, *StartDeviceAuthorizationRequest) (*StartDeviceAuthorizationResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method StartDeviceAuthorization not implemented")
+}
+func (UnimplementedAuthnServiceServer) GetDeviceAuthorization(context.Context, *GetDeviceAuthorizationRequest) (*GetDeviceAuthorizationResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetDeviceAuthorization not implemented")
+}
+func (UnimplementedAuthnServiceServer) ApproveDeviceAuthorization(context.Context, *ApproveDeviceAuthorizationRequest) (*ApproveDeviceAuthorizationResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ApproveDeviceAuthorization not implemented")
+}
+func (UnimplementedAuthnServiceServer) DenyDeviceAuthorization(context.Context, *DenyDeviceAuthorizationRequest) (*DenyDeviceAuthorizationResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method DenyDeviceAuthorization not implemented")
+}
+func (UnimplementedAuthnServiceServer) PollDeviceAuthorization(context.Context, *PollDeviceAuthorizationRequest) (*PollDeviceAuthorizationResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method PollDeviceAuthorization not implemented")
 }
 func (UnimplementedAuthnServiceServer) testEmbeddedByValue() {}
 
@@ -3982,6 +4138,96 @@ func _AuthnService_CheckStepUp_Handler(srv interface{}, ctx context.Context, dec
 	return interceptor(ctx, in, info, handler)
 }
 
+func _AuthnService_StartDeviceAuthorization_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(StartDeviceAuthorizationRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthnServiceServer).StartDeviceAuthorization(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AuthnService_StartDeviceAuthorization_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthnServiceServer).StartDeviceAuthorization(ctx, req.(*StartDeviceAuthorizationRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _AuthnService_GetDeviceAuthorization_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetDeviceAuthorizationRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthnServiceServer).GetDeviceAuthorization(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AuthnService_GetDeviceAuthorization_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthnServiceServer).GetDeviceAuthorization(ctx, req.(*GetDeviceAuthorizationRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _AuthnService_ApproveDeviceAuthorization_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ApproveDeviceAuthorizationRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthnServiceServer).ApproveDeviceAuthorization(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AuthnService_ApproveDeviceAuthorization_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthnServiceServer).ApproveDeviceAuthorization(ctx, req.(*ApproveDeviceAuthorizationRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _AuthnService_DenyDeviceAuthorization_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DenyDeviceAuthorizationRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthnServiceServer).DenyDeviceAuthorization(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AuthnService_DenyDeviceAuthorization_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthnServiceServer).DenyDeviceAuthorization(ctx, req.(*DenyDeviceAuthorizationRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _AuthnService_PollDeviceAuthorization_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(PollDeviceAuthorizationRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthnServiceServer).PollDeviceAuthorization(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AuthnService_PollDeviceAuthorization_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthnServiceServer).PollDeviceAuthorization(ctx, req.(*PollDeviceAuthorizationRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // AuthnService_ServiceDesc is the grpc.ServiceDesc for AuthnService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -4324,6 +4570,26 @@ var AuthnService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "CheckStepUp",
 			Handler:    _AuthnService_CheckStepUp_Handler,
+		},
+		{
+			MethodName: "StartDeviceAuthorization",
+			Handler:    _AuthnService_StartDeviceAuthorization_Handler,
+		},
+		{
+			MethodName: "GetDeviceAuthorization",
+			Handler:    _AuthnService_GetDeviceAuthorization_Handler,
+		},
+		{
+			MethodName: "ApproveDeviceAuthorization",
+			Handler:    _AuthnService_ApproveDeviceAuthorization_Handler,
+		},
+		{
+			MethodName: "DenyDeviceAuthorization",
+			Handler:    _AuthnService_DenyDeviceAuthorization_Handler,
+		},
+		{
+			MethodName: "PollDeviceAuthorization",
+			Handler:    _AuthnService_PollDeviceAuthorization_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

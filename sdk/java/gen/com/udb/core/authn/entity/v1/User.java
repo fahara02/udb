@@ -1057,6 +1057,53 @@ private static final long serialVersionUID = 0L;
     return passwordChangeRequiredAt_ == null ? com.google.protobuf.Timestamp.getDefaultInstance() : passwordChangeRequiredAt_;
   }
 
+  public static final int SMS_MFA_ENROLLED_AT_FIELD_NUMBER = 30;
+  private com.google.protobuf.Timestamp smsMfaEnrolledAt_;
+  /**
+   * <pre>
+   * When the account's SMS second factor was confirmed (EnrollMFA with SMS_OTP,
+   * then ConfirmMFAEnrollment). Unset = no SMS factor. Cleared when the phone
+   * changes, and it counts only while the phone it was confirmed for is still
+   * the verified one.
+   * </pre>
+   *
+   * <code>.google.protobuf.Timestamp sms_mfa_enrolled_at = 30 [json_name = "smsMfaEnrolledAt", (.udb.core.common.v1.pg_column) = { ... }</code>
+   * @return Whether the smsMfaEnrolledAt field is set.
+   */
+  @java.lang.Override
+  public boolean hasSmsMfaEnrolledAt() {
+    return ((bitField0_ & 0x00000100) != 0);
+  }
+  /**
+   * <pre>
+   * When the account's SMS second factor was confirmed (EnrollMFA with SMS_OTP,
+   * then ConfirmMFAEnrollment). Unset = no SMS factor. Cleared when the phone
+   * changes, and it counts only while the phone it was confirmed for is still
+   * the verified one.
+   * </pre>
+   *
+   * <code>.google.protobuf.Timestamp sms_mfa_enrolled_at = 30 [json_name = "smsMfaEnrolledAt", (.udb.core.common.v1.pg_column) = { ... }</code>
+   * @return The smsMfaEnrolledAt.
+   */
+  @java.lang.Override
+  public com.google.protobuf.Timestamp getSmsMfaEnrolledAt() {
+    return smsMfaEnrolledAt_ == null ? com.google.protobuf.Timestamp.getDefaultInstance() : smsMfaEnrolledAt_;
+  }
+  /**
+   * <pre>
+   * When the account's SMS second factor was confirmed (EnrollMFA with SMS_OTP,
+   * then ConfirmMFAEnrollment). Unset = no SMS factor. Cleared when the phone
+   * changes, and it counts only while the phone it was confirmed for is still
+   * the verified one.
+   * </pre>
+   *
+   * <code>.google.protobuf.Timestamp sms_mfa_enrolled_at = 30 [json_name = "smsMfaEnrolledAt", (.udb.core.common.v1.pg_column) = { ... }</code>
+   */
+  @java.lang.Override
+  public com.google.protobuf.TimestampOrBuilder getSmsMfaEnrolledAtOrBuilder() {
+    return smsMfaEnrolledAt_ == null ? com.google.protobuf.Timestamp.getDefaultInstance() : smsMfaEnrolledAt_;
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -1157,6 +1204,9 @@ private static final long serialVersionUID = 0L;
     }
     if (((bitField0_ & 0x00000080) != 0)) {
       output.writeMessage(29, getPasswordChangeRequiredAt());
+    }
+    if (((bitField0_ & 0x00000100) != 0)) {
+      output.writeMessage(30, getSmsMfaEnrolledAt());
     }
     getUnknownFields().writeTo(output);
   }
@@ -1266,6 +1316,10 @@ private static final long serialVersionUID = 0L;
       size += com.google.protobuf.CodedOutputStream
         .computeMessageSize(29, getPasswordChangeRequiredAt());
     }
+    if (((bitField0_ & 0x00000100) != 0)) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeMessageSize(30, getSmsMfaEnrolledAt());
+    }
     size += getUnknownFields().getSerializedSize();
     memoizedSize = size;
     return size;
@@ -1361,6 +1415,11 @@ private static final long serialVersionUID = 0L;
       if (!getPasswordChangeRequiredAt()
           .equals(other.getPasswordChangeRequiredAt())) return false;
     }
+    if (hasSmsMfaEnrolledAt() != other.hasSmsMfaEnrolledAt()) return false;
+    if (hasSmsMfaEnrolledAt()) {
+      if (!getSmsMfaEnrolledAt()
+          .equals(other.getSmsMfaEnrolledAt())) return false;
+    }
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -1446,6 +1505,10 @@ private static final long serialVersionUID = 0L;
     if (hasPasswordChangeRequiredAt()) {
       hash = (37 * hash) + PASSWORD_CHANGE_REQUIRED_AT_FIELD_NUMBER;
       hash = (53 * hash) + getPasswordChangeRequiredAt().hashCode();
+    }
+    if (hasSmsMfaEnrolledAt()) {
+      hash = (37 * hash) + SMS_MFA_ENROLLED_AT_FIELD_NUMBER;
+      hash = (53 * hash) + getSmsMfaEnrolledAt().hashCode();
     }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
@@ -1596,6 +1659,7 @@ private static final long serialVersionUID = 0L;
         internalGetDeletedAtFieldBuilder();
         internalGetPhoneVerifiedAtFieldBuilder();
         internalGetPasswordChangeRequiredAtFieldBuilder();
+        internalGetSmsMfaEnrolledAtFieldBuilder();
       }
     }
     @java.lang.Override
@@ -1662,6 +1726,11 @@ private static final long serialVersionUID = 0L;
       if (passwordChangeRequiredAtBuilder_ != null) {
         passwordChangeRequiredAtBuilder_.dispose();
         passwordChangeRequiredAtBuilder_ = null;
+      }
+      smsMfaEnrolledAt_ = null;
+      if (smsMfaEnrolledAtBuilder_ != null) {
+        smsMfaEnrolledAtBuilder_.dispose();
+        smsMfaEnrolledAtBuilder_ = null;
       }
       return this;
     }
@@ -1808,6 +1877,12 @@ private static final long serialVersionUID = 0L;
             : passwordChangeRequiredAtBuilder_.build();
         to_bitField0_ |= 0x00000080;
       }
+      if (((from_bitField0_ & 0x20000000) != 0)) {
+        result.smsMfaEnrolledAt_ = smsMfaEnrolledAtBuilder_ == null
+            ? smsMfaEnrolledAt_
+            : smsMfaEnrolledAtBuilder_.build();
+        to_bitField0_ |= 0x00000100;
+      }
       result.bitField0_ |= to_bitField0_;
     }
 
@@ -1943,6 +2018,9 @@ private static final long serialVersionUID = 0L;
       }
       if (other.hasPasswordChangeRequiredAt()) {
         mergePasswordChangeRequiredAt(other.getPasswordChangeRequiredAt());
+      }
+      if (other.hasSmsMfaEnrolledAt()) {
+        mergeSmsMfaEnrolledAt(other.getSmsMfaEnrolledAt());
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -2131,6 +2209,13 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x10000000;
               break;
             } // case 234
+            case 242: {
+              input.readMessage(
+                  internalGetSmsMfaEnrolledAtFieldBuilder().getBuilder(),
+                  extensionRegistry);
+              bitField0_ |= 0x20000000;
+              break;
+            } // case 242
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -4653,6 +4738,190 @@ private static final long serialVersionUID = 0L;
         passwordChangeRequiredAt_ = null;
       }
       return passwordChangeRequiredAtBuilder_;
+    }
+
+    private com.google.protobuf.Timestamp smsMfaEnrolledAt_;
+    private com.google.protobuf.SingleFieldBuilder<
+        com.google.protobuf.Timestamp, com.google.protobuf.Timestamp.Builder, com.google.protobuf.TimestampOrBuilder> smsMfaEnrolledAtBuilder_;
+    /**
+     * <pre>
+     * When the account's SMS second factor was confirmed (EnrollMFA with SMS_OTP,
+     * then ConfirmMFAEnrollment). Unset = no SMS factor. Cleared when the phone
+     * changes, and it counts only while the phone it was confirmed for is still
+     * the verified one.
+     * </pre>
+     *
+     * <code>.google.protobuf.Timestamp sms_mfa_enrolled_at = 30 [json_name = "smsMfaEnrolledAt", (.udb.core.common.v1.pg_column) = { ... }</code>
+     * @return Whether the smsMfaEnrolledAt field is set.
+     */
+    public boolean hasSmsMfaEnrolledAt() {
+      return ((bitField0_ & 0x20000000) != 0);
+    }
+    /**
+     * <pre>
+     * When the account's SMS second factor was confirmed (EnrollMFA with SMS_OTP,
+     * then ConfirmMFAEnrollment). Unset = no SMS factor. Cleared when the phone
+     * changes, and it counts only while the phone it was confirmed for is still
+     * the verified one.
+     * </pre>
+     *
+     * <code>.google.protobuf.Timestamp sms_mfa_enrolled_at = 30 [json_name = "smsMfaEnrolledAt", (.udb.core.common.v1.pg_column) = { ... }</code>
+     * @return The smsMfaEnrolledAt.
+     */
+    public com.google.protobuf.Timestamp getSmsMfaEnrolledAt() {
+      if (smsMfaEnrolledAtBuilder_ == null) {
+        return smsMfaEnrolledAt_ == null ? com.google.protobuf.Timestamp.getDefaultInstance() : smsMfaEnrolledAt_;
+      } else {
+        return smsMfaEnrolledAtBuilder_.getMessage();
+      }
+    }
+    /**
+     * <pre>
+     * When the account's SMS second factor was confirmed (EnrollMFA with SMS_OTP,
+     * then ConfirmMFAEnrollment). Unset = no SMS factor. Cleared when the phone
+     * changes, and it counts only while the phone it was confirmed for is still
+     * the verified one.
+     * </pre>
+     *
+     * <code>.google.protobuf.Timestamp sms_mfa_enrolled_at = 30 [json_name = "smsMfaEnrolledAt", (.udb.core.common.v1.pg_column) = { ... }</code>
+     */
+    public Builder setSmsMfaEnrolledAt(com.google.protobuf.Timestamp value) {
+      if (smsMfaEnrolledAtBuilder_ == null) {
+        if (value == null) {
+          throw new NullPointerException();
+        }
+        smsMfaEnrolledAt_ = value;
+      } else {
+        smsMfaEnrolledAtBuilder_.setMessage(value);
+      }
+      bitField0_ |= 0x20000000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * When the account's SMS second factor was confirmed (EnrollMFA with SMS_OTP,
+     * then ConfirmMFAEnrollment). Unset = no SMS factor. Cleared when the phone
+     * changes, and it counts only while the phone it was confirmed for is still
+     * the verified one.
+     * </pre>
+     *
+     * <code>.google.protobuf.Timestamp sms_mfa_enrolled_at = 30 [json_name = "smsMfaEnrolledAt", (.udb.core.common.v1.pg_column) = { ... }</code>
+     */
+    public Builder setSmsMfaEnrolledAt(
+        com.google.protobuf.Timestamp.Builder builderForValue) {
+      if (smsMfaEnrolledAtBuilder_ == null) {
+        smsMfaEnrolledAt_ = builderForValue.build();
+      } else {
+        smsMfaEnrolledAtBuilder_.setMessage(builderForValue.build());
+      }
+      bitField0_ |= 0x20000000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * When the account's SMS second factor was confirmed (EnrollMFA with SMS_OTP,
+     * then ConfirmMFAEnrollment). Unset = no SMS factor. Cleared when the phone
+     * changes, and it counts only while the phone it was confirmed for is still
+     * the verified one.
+     * </pre>
+     *
+     * <code>.google.protobuf.Timestamp sms_mfa_enrolled_at = 30 [json_name = "smsMfaEnrolledAt", (.udb.core.common.v1.pg_column) = { ... }</code>
+     */
+    public Builder mergeSmsMfaEnrolledAt(com.google.protobuf.Timestamp value) {
+      if (smsMfaEnrolledAtBuilder_ == null) {
+        if (((bitField0_ & 0x20000000) != 0) &&
+          smsMfaEnrolledAt_ != null &&
+          smsMfaEnrolledAt_ != com.google.protobuf.Timestamp.getDefaultInstance()) {
+          getSmsMfaEnrolledAtBuilder().mergeFrom(value);
+        } else {
+          smsMfaEnrolledAt_ = value;
+        }
+      } else {
+        smsMfaEnrolledAtBuilder_.mergeFrom(value);
+      }
+      if (smsMfaEnrolledAt_ != null) {
+        bitField0_ |= 0x20000000;
+        onChanged();
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * When the account's SMS second factor was confirmed (EnrollMFA with SMS_OTP,
+     * then ConfirmMFAEnrollment). Unset = no SMS factor. Cleared when the phone
+     * changes, and it counts only while the phone it was confirmed for is still
+     * the verified one.
+     * </pre>
+     *
+     * <code>.google.protobuf.Timestamp sms_mfa_enrolled_at = 30 [json_name = "smsMfaEnrolledAt", (.udb.core.common.v1.pg_column) = { ... }</code>
+     */
+    public Builder clearSmsMfaEnrolledAt() {
+      bitField0_ = (bitField0_ & ~0x20000000);
+      smsMfaEnrolledAt_ = null;
+      if (smsMfaEnrolledAtBuilder_ != null) {
+        smsMfaEnrolledAtBuilder_.dispose();
+        smsMfaEnrolledAtBuilder_ = null;
+      }
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * When the account's SMS second factor was confirmed (EnrollMFA with SMS_OTP,
+     * then ConfirmMFAEnrollment). Unset = no SMS factor. Cleared when the phone
+     * changes, and it counts only while the phone it was confirmed for is still
+     * the verified one.
+     * </pre>
+     *
+     * <code>.google.protobuf.Timestamp sms_mfa_enrolled_at = 30 [json_name = "smsMfaEnrolledAt", (.udb.core.common.v1.pg_column) = { ... }</code>
+     */
+    public com.google.protobuf.Timestamp.Builder getSmsMfaEnrolledAtBuilder() {
+      bitField0_ |= 0x20000000;
+      onChanged();
+      return internalGetSmsMfaEnrolledAtFieldBuilder().getBuilder();
+    }
+    /**
+     * <pre>
+     * When the account's SMS second factor was confirmed (EnrollMFA with SMS_OTP,
+     * then ConfirmMFAEnrollment). Unset = no SMS factor. Cleared when the phone
+     * changes, and it counts only while the phone it was confirmed for is still
+     * the verified one.
+     * </pre>
+     *
+     * <code>.google.protobuf.Timestamp sms_mfa_enrolled_at = 30 [json_name = "smsMfaEnrolledAt", (.udb.core.common.v1.pg_column) = { ... }</code>
+     */
+    public com.google.protobuf.TimestampOrBuilder getSmsMfaEnrolledAtOrBuilder() {
+      if (smsMfaEnrolledAtBuilder_ != null) {
+        return smsMfaEnrolledAtBuilder_.getMessageOrBuilder();
+      } else {
+        return smsMfaEnrolledAt_ == null ?
+            com.google.protobuf.Timestamp.getDefaultInstance() : smsMfaEnrolledAt_;
+      }
+    }
+    /**
+     * <pre>
+     * When the account's SMS second factor was confirmed (EnrollMFA with SMS_OTP,
+     * then ConfirmMFAEnrollment). Unset = no SMS factor. Cleared when the phone
+     * changes, and it counts only while the phone it was confirmed for is still
+     * the verified one.
+     * </pre>
+     *
+     * <code>.google.protobuf.Timestamp sms_mfa_enrolled_at = 30 [json_name = "smsMfaEnrolledAt", (.udb.core.common.v1.pg_column) = { ... }</code>
+     */
+    private com.google.protobuf.SingleFieldBuilder<
+        com.google.protobuf.Timestamp, com.google.protobuf.Timestamp.Builder, com.google.protobuf.TimestampOrBuilder>
+        internalGetSmsMfaEnrolledAtFieldBuilder() {
+      if (smsMfaEnrolledAtBuilder_ == null) {
+        smsMfaEnrolledAtBuilder_ = new com.google.protobuf.SingleFieldBuilder<
+            com.google.protobuf.Timestamp, com.google.protobuf.Timestamp.Builder, com.google.protobuf.TimestampOrBuilder>(
+                getSmsMfaEnrolledAt(),
+                getParentForChildren(),
+                isClean());
+        smsMfaEnrolledAt_ = null;
+      }
+      return smsMfaEnrolledAtBuilder_;
     }
 
     // @@protoc_insertion_point(builder_scope:udb.core.authn.entity.v1.User)

@@ -63,6 +63,29 @@ func TestColumnPredicatesUseTheActualRecordCodec(t *testing.T) {
 	}
 }
 
+// An empty text is a value of a nullable text column, so a filter can ask for it.
+// It is no value of a UUID column, where the filter is refused.
+func TestPredicateAsksForAnEmptyText(t *testing.T) {
+	plain := ColumnOf[string](codecPresenceMessage(t, "TEXT"), "plain")
+	for op, build := range map[string]func() (Filter, error){
+		"$eq":  func() (Filter, error) { return plain.Eq("") },
+		"$in":  func() (Filter, error) { return plain.In("", "a") },
+		"$nin": func() (Filter, error) { return plain.NotIn("", "a") },
+	} {
+		filter, err := build()
+		want := any([]any{"", "a"})
+		if op == "$eq" {
+			want = ""
+		}
+		if err != nil || !reflect.DeepEqual(filter, Filter{"plain": map[string]any{op: want}}) {
+			t.Fatalf("%s with an empty text = %v, err=%v", op, filter, err)
+		}
+	}
+	if filter, err := ColumnOf[string]((*storagev1.File)(nil), "file_id").Eq(""); err == nil || filter != nil {
+		t.Fatalf("an empty text on a UUID column must be refused, got %v", filter)
+	}
+}
+
 type predicateWireServer struct {
 	servicesv1.UnimplementedDataBrokerServer
 	requests chan *entityv1.SelectRequest

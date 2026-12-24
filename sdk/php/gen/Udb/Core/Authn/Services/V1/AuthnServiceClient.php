@@ -387,7 +387,9 @@ class AuthnServiceClient extends \Grpc\BaseStub {
 
     /**
      * ── MFA enrollment ───────────────────────────────────────────────────────
-     * Step 1: initiate enrollment — returns TOTP secret / QR URI
+     * Step 1: initiate enrollment. TOTP returns the secret and QR URI; SMS_OTP
+     * sends a code to the user's verified phone and returns verify_otp_id. SMS
+     * needs a tenant MFA policy with allow_sms=true.
      * @param \Udb\Core\Authn\Services\V1\EnrollMFARequest $argument input argument
      * @param array $metadata metadata
      * @param array $options call options
@@ -402,7 +404,8 @@ class AuthnServiceClient extends \Grpc\BaseStub {
     }
 
     /**
-     * Step 2: confirm with first TOTP code (or email OTP)
+     * Step 2: confirm with the first authenticator-app code, or the SMS code plus
+     * the verify_otp_id from step 1
      * @param \Udb\Core\Authn\Services\V1\ConfirmMFAEnrollmentRequest $argument input argument
      * @param array $metadata metadata
      * @param array $options call options
@@ -1388,6 +1391,93 @@ class AuthnServiceClient extends \Grpc\BaseStub {
         return $this->_simpleRequest('/udb.core.authn.services.v1.AuthnService/CheckStepUp',
         $argument,
         ['\Udb\Core\Authn\Services\V1\CheckStepUpResponse', 'decode'],
+        $metadata, $options);
+    }
+
+    /**
+     * ── device sign-in RPCs [DEVICE_SIGN_IN] ──
+     *
+     * Start signing in a device that has no browser or keyboard (OAuth 2.0 device
+     * authorization grant, RFC 8628). Returns a secret device_code to poll with and
+     * a short user_code to show. Both stop working after 10 minutes. Refused unless
+     * the tenant's sign-in policy sets device_sign_in_enabled.
+     * @param \Udb\Core\Authn\Services\V1\StartDeviceAuthorizationRequest $argument input argument
+     * @param array $metadata metadata
+     * @param array $options call options
+     * @return \Grpc\UnaryCall<\Udb\Core\Authn\Services\V1\StartDeviceAuthorizationResponse>
+     */
+    public function StartDeviceAuthorization(\Udb\Core\Authn\Services\V1\StartDeviceAuthorizationRequest $argument,
+      $metadata = [], $options = []) {
+        return $this->_simpleRequest('/udb.core.authn.services.v1.AuthnService/StartDeviceAuthorization',
+        $argument,
+        ['\Udb\Core\Authn\Services\V1\StartDeviceAuthorizationResponse', 'decode'],
+        $metadata, $options);
+    }
+
+    /**
+     * Look up a user_code before deciding: which client and device asks, and from
+     * where. The caller must be a signed-in person of the same tenant; any other code
+     * is NOT_FOUND.
+     * @param \Udb\Core\Authn\Services\V1\GetDeviceAuthorizationRequest $argument input argument
+     * @param array $metadata metadata
+     * @param array $options call options
+     * @return \Grpc\UnaryCall<\Udb\Core\Authn\Services\V1\GetDeviceAuthorizationResponse>
+     */
+    public function GetDeviceAuthorization(\Udb\Core\Authn\Services\V1\GetDeviceAuthorizationRequest $argument,
+      $metadata = [], $options = []) {
+        return $this->_simpleRequest('/udb.core.authn.services.v1.AuthnService/GetDeviceAuthorization',
+        $argument,
+        ['\Udb\Core\Authn\Services\V1\GetDeviceAuthorizationResponse', 'decode'],
+        $metadata, $options);
+    }
+
+    /**
+     * Approve a device sign-in as the calling person. The device then gets one
+     * ordinary session of that person. An account or tenant that needs a second
+     * factor must have signed in with two factors or send a step-up token.
+     * @param \Udb\Core\Authn\Services\V1\ApproveDeviceAuthorizationRequest $argument input argument
+     * @param array $metadata metadata
+     * @param array $options call options
+     * @return \Grpc\UnaryCall<\Udb\Core\Authn\Services\V1\ApproveDeviceAuthorizationResponse>
+     */
+    public function ApproveDeviceAuthorization(\Udb\Core\Authn\Services\V1\ApproveDeviceAuthorizationRequest $argument,
+      $metadata = [], $options = []) {
+        return $this->_simpleRequest('/udb.core.authn.services.v1.AuthnService/ApproveDeviceAuthorization',
+        $argument,
+        ['\Udb\Core\Authn\Services\V1\ApproveDeviceAuthorizationResponse', 'decode'],
+        $metadata, $options);
+    }
+
+    /**
+     * Deny a device sign-in. The device's next poll answers ACCESS_DENIED.
+     * @param \Udb\Core\Authn\Services\V1\DenyDeviceAuthorizationRequest $argument input argument
+     * @param array $metadata metadata
+     * @param array $options call options
+     * @return \Grpc\UnaryCall<\Udb\Core\Authn\Services\V1\DenyDeviceAuthorizationResponse>
+     */
+    public function DenyDeviceAuthorization(\Udb\Core\Authn\Services\V1\DenyDeviceAuthorizationRequest $argument,
+      $metadata = [], $options = []) {
+        return $this->_simpleRequest('/udb.core.authn.services.v1.AuthnService/DenyDeviceAuthorization',
+        $argument,
+        ['\Udb\Core\Authn\Services\V1\DenyDeviceAuthorizationResponse', 'decode'],
+        $metadata, $options);
+    }
+
+    /**
+     * The device asks whether it was approved, no faster than interval_seconds.
+     * Pending, too fast, denied and expired are answers in `status`, not errors.
+     * APPROVED is answered once and carries the session; after that the device_code
+     * is refused like an unknown one.
+     * @param \Udb\Core\Authn\Services\V1\PollDeviceAuthorizationRequest $argument input argument
+     * @param array $metadata metadata
+     * @param array $options call options
+     * @return \Grpc\UnaryCall<\Udb\Core\Authn\Services\V1\PollDeviceAuthorizationResponse>
+     */
+    public function PollDeviceAuthorization(\Udb\Core\Authn\Services\V1\PollDeviceAuthorizationRequest $argument,
+      $metadata = [], $options = []) {
+        return $this->_simpleRequest('/udb.core.authn.services.v1.AuthnService/PollDeviceAuthorization',
+        $argument,
+        ['\Udb\Core\Authn\Services\V1\PollDeviceAuthorizationResponse', 'decode'],
         $metadata, $options);
     }
 

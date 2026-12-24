@@ -212,6 +212,16 @@ class DataBrokerStub(object):
                 request_serializer=udb_dot_entity_dot_v1_dot_cdc__pb2.NackCdcEventsRequest.SerializeToString,
                 response_deserializer=udb_dot_entity_dot_v1_dot_cdc__pb2.AckCdcEventsResponse.FromString,
                 _registered_method=True)
+        self.ClaimCdcEvents = channel.unary_unary(
+                '/udb.services.v1.DataBroker/ClaimCdcEvents',
+                request_serializer=udb_dot_entity_dot_v1_dot_cdc__pb2.ClaimCdcEventsRequest.SerializeToString,
+                response_deserializer=udb_dot_entity_dot_v1_dot_cdc__pb2.ClaimCdcEventsResponse.FromString,
+                _registered_method=True)
+        self.SettleCdcEvents = channel.unary_unary(
+                '/udb.services.v1.DataBroker/SettleCdcEvents',
+                request_serializer=udb_dot_entity_dot_v1_dot_cdc__pb2.SettleCdcEventsRequest.SerializeToString,
+                response_deserializer=udb_dot_entity_dot_v1_dot_cdc__pb2.SettleCdcEventsResponse.FromString,
+                _registered_method=True)
         self.CreateMaterializedView = channel.unary_unary(
                 '/udb.services.v1.DataBroker/CreateMaterializedView',
                 request_serializer=udb_dot_entity_dot_v1_dot_relational__pb2.ViewDefinition.SerializeToString,
@@ -716,6 +726,21 @@ class DataBrokerServicer(object):
         consumer. DLQ storage and cursor settlement commit in one transaction.
         An older broker refuses UNIMPLEMENTED; the SDK never acknowledges and
         discards the failed event as a fallback.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def ClaimCdcEvents(self, request, context):
+        """Lease events of a topic pattern for one member of a consumer group.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def SettleCdcEvents(self, request, context):
+        """Acknowledge, fail, renew or release events a member claimed. Repeating a
+        call is harmless: positions it already settled come back as rejected.
         """
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
         context.set_details('Method not implemented!')
@@ -1268,6 +1293,16 @@ def add_DataBrokerServicer_to_server(servicer, server):
                     servicer.NackCdcEvents,
                     request_deserializer=udb_dot_entity_dot_v1_dot_cdc__pb2.NackCdcEventsRequest.FromString,
                     response_serializer=udb_dot_entity_dot_v1_dot_cdc__pb2.AckCdcEventsResponse.SerializeToString,
+            ),
+            'ClaimCdcEvents': grpc.unary_unary_rpc_method_handler(
+                    servicer.ClaimCdcEvents,
+                    request_deserializer=udb_dot_entity_dot_v1_dot_cdc__pb2.ClaimCdcEventsRequest.FromString,
+                    response_serializer=udb_dot_entity_dot_v1_dot_cdc__pb2.ClaimCdcEventsResponse.SerializeToString,
+            ),
+            'SettleCdcEvents': grpc.unary_unary_rpc_method_handler(
+                    servicer.SettleCdcEvents,
+                    request_deserializer=udb_dot_entity_dot_v1_dot_cdc__pb2.SettleCdcEventsRequest.FromString,
+                    response_serializer=udb_dot_entity_dot_v1_dot_cdc__pb2.SettleCdcEventsResponse.SerializeToString,
             ),
             'CreateMaterializedView': grpc.unary_unary_rpc_method_handler(
                     servicer.CreateMaterializedView,
@@ -2511,6 +2546,60 @@ class DataBroker(object):
             '/udb.services.v1.DataBroker/NackCdcEvents',
             udb_dot_entity_dot_v1_dot_cdc__pb2.NackCdcEventsRequest.SerializeToString,
             udb_dot_entity_dot_v1_dot_cdc__pb2.AckCdcEventsResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def ClaimCdcEvents(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/udb.services.v1.DataBroker/ClaimCdcEvents',
+            udb_dot_entity_dot_v1_dot_cdc__pb2.ClaimCdcEventsRequest.SerializeToString,
+            udb_dot_entity_dot_v1_dot_cdc__pb2.ClaimCdcEventsResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def SettleCdcEvents(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/udb.services.v1.DataBroker/SettleCdcEvents',
+            udb_dot_entity_dot_v1_dot_cdc__pb2.SettleCdcEventsRequest.SerializeToString,
+            udb_dot_entity_dot_v1_dot_cdc__pb2.SettleCdcEventsResponse.FromString,
             options,
             channel_credentials,
             insecure,

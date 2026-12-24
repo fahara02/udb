@@ -27,7 +27,8 @@ class EnrollMFAResponse extends \Google\Protobuf\Internal\Message
      */
     protected $totp_qr_uri = '';
     /**
-     * OTP ID to confirm enrollment
+     * For SMS_OTP: id of the code sent to the user's verified phone. Pass it to
+     * ConfirmMFAEnrollment with the code. Empty for TOTP.
      *
      * Generated from protobuf field <code>string verify_otp_id = 3 [json_name = "verifyOtpId"];</code>
      */
@@ -44,7 +45,8 @@ class EnrollMFAResponse extends \Google\Protobuf\Internal\Message
      *     @type string $totp_qr_uri
      *           otpauth:// URI for QR rendering
      *     @type string $verify_otp_id
-     *           OTP ID to confirm enrollment
+     *           For SMS_OTP: id of the code sent to the user's verified phone. Pass it to
+     *           ConfirmMFAEnrollment with the code. Empty for TOTP.
      * }
      */
     public function __construct($data = NULL) {
@@ -105,7 +107,8 @@ class EnrollMFAResponse extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * OTP ID to confirm enrollment
+     * For SMS_OTP: id of the code sent to the user's verified phone. Pass it to
+     * ConfirmMFAEnrollment with the code. Empty for TOTP.
      *
      * Generated from protobuf field <code>string verify_otp_id = 3 [json_name = "verifyOtpId"];</code>
      * @return string
@@ -116,7 +119,8 @@ class EnrollMFAResponse extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * OTP ID to confirm enrollment
+     * For SMS_OTP: id of the code sent to the user's verified phone. Pass it to
+     * ConfirmMFAEnrollment with the code. Empty for TOTP.
      *
      * Generated from protobuf field <code>string verify_otp_id = 3 [json_name = "verifyOtpId"];</code>
      * @param string $var

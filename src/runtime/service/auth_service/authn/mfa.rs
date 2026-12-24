@@ -42,7 +42,7 @@ fn mfa_internal_status(operation: impl Into<String>, message: impl Into<String>)
     crate::runtime::executor_utils::internal_status("authn", operation, message)
 }
 
-fn otp_cooldown_status(ready_at: u64, now: u64) -> Status {
+pub(super) fn otp_cooldown_status(ready_at: u64, now: u64) -> Status {
     let retry_after_secs = ready_at.saturating_sub(now).max(1);
     let retry_after_ms = i64::try_from(retry_after_secs.saturating_mul(1_000)).unwrap_or(i64::MAX);
     crate::runtime::error_reasons::annotate(
@@ -212,19 +212,7 @@ impl AuthnServiceImpl {
         } else {
             NotificationChannel::Email
         } as i32;
-        let user_name = if user.full_name.trim().is_empty() {
-            user.username.clone()
-        } else {
-            user.full_name.clone()
-        };
-        let variables = std::collections::HashMap::from([
-            ("code".to_string(), code.to_string()),
-            (
-                "expires_in_minutes".to_string(),
-                self.config.otp_ttl_secs.div_ceil(60).to_string(),
-            ),
-            ("user_name".to_string(), user_name),
-        ]);
+        let variables = self.otp_template_variables(user, code);
         match notifier
             .send_system_localized(
                 &user.tenant_id,
@@ -248,6 +236,27 @@ impl AuthnServiceImpl {
                 false
             }
         }
+    }
+
+    /// The variables an auth-code template renders with.
+    pub(super) fn otp_template_variables(
+        &self,
+        user: &UserRecord,
+        code: &str,
+    ) -> std::collections::HashMap<String, String> {
+        let user_name = if user.full_name.trim().is_empty() {
+            user.username.clone()
+        } else {
+            user.full_name.clone()
+        };
+        std::collections::HashMap::from([
+            ("code".to_string(), code.to_string()),
+            (
+                "expires_in_minutes".to_string(),
+                self.config.otp_ttl_secs.div_ceil(60).to_string(),
+            ),
+            ("user_name".to_string(), user_name),
+        ])
     }
 
     /// Enforce the configured per-(user, OTP type) cooldown to throttle OTP
@@ -303,14 +312,25 @@ impl AuthnServiceImpl {
                 .map_err(|err| mfa_internal_status("verify_otp_expire_update", err.to_string()))?;
             return Ok(None);
         }
+        // Count the guess BEFORE comparing the code: parallel guesses each take
+        // one of the few attempts, and a wrong guess never writes a stale
+        // PENDING back over a code another submission just used.
+        let Some(attempts) = self
+            .users
+            .reserve_otp_attempt(otp_id, authn::mfa_challenge::MAX_OTP_ATTEMPTS)
+            .await
+            .map_err(|err| mfa_internal_status("verify_otp_count_attempt", err))?
+        else {
+            return Ok(None);
+        };
+        rec.attempt_count = attempts;
         if !authn::verify_otp_code(code, &self.otp_hash_key()?, &rec.code_hash) {
-            rec.attempt_count += 1;
             if authn::mfa_challenge::should_expire_after_failed_attempt(rec.attempt_count) {
                 rec.status = authn_entity_pb::OtpStatus::Expired as i32;
+                self.users.update_otp(rec).await.map_err(|err| {
+                    mfa_internal_status("verify_otp_failed_attempt_update", err.to_string())
+                })?;
             }
-            self.users.update_otp(rec).await.map_err(|err| {
-                mfa_internal_status("verify_otp_failed_attempt_update", err.to_string())
-            })?;
             return Ok(None);
         }
         // Atomically flip PENDING→USED so two concurrent submissions of the same
@@ -447,12 +467,18 @@ impl AuthnServiceImpl {
                 }
             }
             if rec.otp_type == authn_entity_pb::OtpType::PhoneVerification as i32 {
-                self.users
-                    .mark_phone_verified(&rec.user_id, now_unix())
+                // The code proves the number it was sent to. If the account has
+                // another number by now, that one stays unverified.
+                if !self
+                    .users
+                    .mark_phone_verified(&rec.user_id, &rec.delivery_address, now_unix())
                     .await
                     .map_err(|err| {
                         mfa_internal_status("verify_otp_phone_mark_verified", err.to_string())
-                    })?;
+                    })?
+                {
+                    return Err(super::sms_factor::phone_changed_status("verify_otp"));
+                }
                 // A phone-only account (no email to verify) is activated by
                 // proving its phone, the way an email account is by its email.
                 if let Some(mut user) =
@@ -588,9 +614,13 @@ impl AuthnServiceImpl {
         let now = now_unix();
         self.enforce_otp_cooldown(&user.user_id, original.otp_type, now)
             .await?;
-        let (otp_id, _code) = self
-            .issue_otp(&user, original.otp_type, req.reason, now)
-            .await?;
+        let (otp_id, _code) = if original.delivery_channel.eq_ignore_ascii_case("sms") {
+            // An SMS code goes out again by SMS, to the same number only.
+            self.resend_sms_code(&user, &original, now).await?
+        } else {
+            self.issue_otp(&user, original.otp_type, req.reason, now)
+                .await?
+        };
         original.status = authn_entity_pb::OtpStatus::Invalidated as i32;
         original.superseded_by_id = otp_id.clone();
         self.users
@@ -624,6 +654,9 @@ impl AuthnServiceImpl {
             .map_err(|err| mfa_internal_status("enroll_mfa_user_load", err.to_string()))?
             .ok_or_else(super::authn_user_not_found_status)?;
         let now = now_unix();
+        if req.mfa_type == authn_entity_pb::AuthFactorKind::SmsOtp as i32 {
+            return self.enroll_sms_factor(&user, now).await.map(Response::new);
+        }
         // RFC 6238 TOTP: mint a real base32 secret, store it encrypted-at-rest
         // as a *pending* enrollment (MFA stays disabled until the user proves
         // possession with a code), and hand the secret + provisioning URI back
@@ -689,6 +722,16 @@ impl AuthnServiceImpl {
             .await
             .map_err(|err| mfa_internal_status("confirm_mfa_user_load", err.to_string()))?
             .ok_or_else(super::authn_user_not_found_status)?;
+        // `otp_id` names the SMS code EnrollMFA sent; without it this confirms
+        // an authenticator app.
+        if let Some(enrolled) = self
+            .confirm_sms_enrollment(&user, &req.otp_id, &req.code, now)
+            .await?
+        {
+            return Ok(Response::new(authn_pb::ConfirmMfaEnrollmentResponse {
+                enrolled,
+            }));
+        }
         // Verify the submitted code against the pending TOTP secret minted at
         // enrollment. Only flip `mfa_enabled` on a valid code.
         let verified = authn::totp::decrypt_secret(&user.totp_secret_hash, &self.otp_hash_key()?)
@@ -820,12 +863,18 @@ impl AuthnServiceImpl {
             "",
         )?;
         self.users
-            .put_mfa_policy(&req.tenant_id, req.require_mfa)
+            .put_mfa_policy(&req.tenant_id, req.require_mfa, req.allow_sms)
             .await
             .map_err(|err| mfa_internal_status("put_mfa_policy", err.to_string()))?;
+        let stored = self
+            .users
+            .tenant_mfa_policy(&req.tenant_id)
+            .await
+            .map_err(|err| mfa_internal_status("put_mfa_policy_read_back", err))?;
         Ok(Response::new(authn_pb::PutMfaPolicyResponse {
             tenant_id: req.tenant_id,
-            require_mfa: req.require_mfa,
+            require_mfa: stored.require_mfa,
+            allow_sms: stored.allow_sms,
         }))
     }
 
@@ -846,14 +895,15 @@ impl AuthnServiceImpl {
             &req.tenant_id,
             "",
         )?;
-        let require_mfa = self
+        let policy = self
             .users
-            .tenant_requires_mfa(&req.tenant_id)
+            .tenant_mfa_policy(&req.tenant_id)
             .await
             .map_err(|err| mfa_internal_status("get_mfa_policy", err.to_string()))?;
         Ok(Response::new(authn_pb::GetMfaPolicyResponse {
             tenant_id: req.tenant_id,
-            require_mfa,
+            require_mfa: policy.require_mfa,
+            allow_sms: policy.allow_sms,
         }))
     }
 
@@ -880,6 +930,13 @@ impl AuthnServiceImpl {
                 "phone must be at most 32 characters (E.164 format)",
             ));
         }
+        if !super::core::is_e164_phone(&phone) {
+            return Err(mfa_required_field(
+                "phone",
+                "must be an E.164 number: + then 7 to 15 digits, not starting with 0",
+                "phone must be an E.164 number",
+            ));
+        }
         let user = self
             .users
             .get_user_by_id(&req.user_id)
@@ -888,13 +945,14 @@ impl AuthnServiceImpl {
                 mfa_internal_status("send_phone_verification_user_load", err.to_string())
             })?
             .ok_or_else(super::authn_user_not_found_status)?;
-        // Record the number (clearing any prior verification), then SMS an OTP.
-        self.users
-            .set_user_phone(&user.user_id, &phone)
-            .await
-            .map_err(|err| {
-                mfa_internal_status("send_phone_verification_set_phone", err.to_string())
-            })?;
+        // Everything that can refuse the call comes before the number changes: a
+        // new number removes the old one's verification and SMS second factor.
+        // The dev echo hands the code back in the response, so it needs no
+        // delivery (non-production only).
+        let echo = otp_dev_echo_enabled();
+        if !echo {
+            self.require_sms_delivery("send_phone_verification")?;
+        }
         let now = now_unix();
         self.enforce_otp_cooldown(
             &user.user_id,
@@ -902,23 +960,39 @@ impl AuthnServiceImpl {
             now,
         )
         .await?;
-        let (otp_id, code) = self
-            .issue_otp_to(
-                &user,
-                authn_entity_pb::OtpType::PhoneVerification as i32,
-                "sms",
-                &phone,
-                format!("phone_verification:{}", user.user_id),
-                now,
-            )
-            .await?;
-        // Dev-only echo of the phone OTP under the single fail-closed gate
-        // (empty in production / when the env opt-in is unset).
-        let dev_otp_code = if otp_dev_echo_enabled() {
-            code
+        let otp_type = authn_entity_pb::OtpType::PhoneVerification as i32;
+        let correlation_id = format!("phone_verification:{}", user.user_id);
+        let (otp_id, dev_otp_code) = if echo {
+            self.issue_otp_to(&user, otp_type, "sms", &phone, correlation_id, now)
+                .await?
         } else {
-            String::new()
+            let (otp_id, _code) = self
+                .issue_sms_code(
+                    &user,
+                    &phone,
+                    otp_type,
+                    correlation_id,
+                    "send_phone_verification",
+                    now,
+                )
+                .await?;
+            (otp_id, String::new())
         };
+        // The code is on its way, so the number is replaced now, unverified.
+        // Asking again for the number already on the account changes nothing
+        // about it.
+        if user.phone != phone {
+            self.users
+                .set_user_phone(&user.user_id, &phone)
+                .await
+                .map_err(|err| {
+                    mfa_internal_status("send_phone_verification_set_phone", err.to_string())
+                })?;
+            if user.sms_mfa_enrolled_at_unix > 0 {
+                self.emit_sms_factor_event(&user, topics::MFA_FACTOR_DISABLED, "phone_changed")
+                    .await;
+            }
+        }
         Ok(Response::new(authn_pb::SendPhoneVerificationResponse {
             otp_id,
             dev_otp_code,

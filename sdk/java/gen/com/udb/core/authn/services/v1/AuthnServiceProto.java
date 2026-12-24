@@ -387,7 +387,7 @@ public final class AuthnServiceProto {
       "ct_id\030\n \001(\tR\tprojectId\022\030\n\007message\030\013 \001(\tR" +
       "\007message\0222\n\005error\030\014 \001(\0132\034.udb.core.commo" +
       "n.v1.ApiErrorR\005error:\034\232\262\031\030\010\001\032\003udb(\260\352\0010\003@" +
-      "\001J\005authnP\0012\311\235\003\n\014AuthnService\022\305\004\n\nCreateU" +
+      "\001J\005authnP\0012\370\263\003\n\014AuthnService\022\305\004\n\nCreateU" +
       "ser\022-.udb.core.authn.services.v1.CreateU" +
       "serRequest\032..udb.core.authn.services.v1." +
       "CreateUserResponse\"\327\003\312\363\0305\010\002\032\025udb:authn:c" +
@@ -1702,22 +1702,94 @@ public final class AuthnServiceProto {
       "step_up\032\003udb(\260\352\0010\003@\001J\004authP\001Z\013checkStepU" +
       "p\362\363\030?\n\005authn\032\010postgres2\033UDB_NATIVE_SERVI" +
       "CES_ENABLED2\017UDB_GRPC_TARGET\370\363\030\001\202\323\344\223\002\037\"\032" +
-      "/v1/auth/mfa/step-up:check:\001*\032\277\002\312\360\031U\n\005au" +
-      "thn\022\005authn\032\005authn\"\016Authentication*\004auth0" +
-      "\0018\001h\001z\004auth\202\001\004auth\212\001\005authn\222\001\014native.auth" +
-      "n\322\360\031\027\010\001\032\003udb(\260\352\0010\003@\001J\004authP\001\332\360\031\203\001\n\004auth\022" +
-      "\017udb/native/auth\032\033UDB_NATIVE_SERVICES_EN" +
-      "ABLED\032\017UDB_GRPC_TARGET\"\027udb.native.authn" +
-      ".config:\005authnJ\013UDB_API_KEYZ\017udb native " +
-      "lint\342\360\031?\n\005authn\032\010postgres2\033UDB_NATIVE_SE" +
-      "RVICES_ENABLED2\017UDB_GRPC_TARGETB\212\002\n\036com." +
-      "udb.core.authn.services.v1B\021AuthnService" +
-      "ProtoP\001ZHgithub.com/fahara02/udb/sdk/go/" +
-      "gen/udb/core/authn/services/v1;servicesv" +
-      "1\242\002\004UCAS\252\002\032Udb.Core.Authn.Services.V1\312\002\032" +
-      "Udb\\Core\\Authn\\Services\\V1\342\002&Udb\\GPBMeta" +
-      "data\\Core\\Authn\\Services\\V1\352\002\036Udb::Core:" +
-      ":Authn::Services::V1b\006proto3"
+      "/v1/auth/mfa/step-up:check:\001*\022\324\004\n\030StartD" +
+      "eviceAuthorization\022;.udb.core.authn.serv" +
+      "ices.v1.StartDeviceAuthorizationRequest\032" +
+      "<.udb.core.authn.services.v1.StartDevice" +
+      "AuthorizationResponse\"\274\003\312\363\030\210\001\010\001R!authn.d" +
+      "evice_sign_in.start.publicZ authn.device" +
+      "_sign_in.start.abuseb\034authn.device_sign_" +
+      "in_startedj\036authn.StartDeviceAuthorizati" +
+      "on\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030M\010\001\022\032start_device_auth" +
+      "orization\032\003udb(\260\352\0010\003@\001J\004authP\001Z\030startDev" +
+      "iceAuthorization\352\363\030Z\n\036authn.StartDeviceA" +
+      "uthorization\022\014authn.events\032\ttenant_id\"\010s" +
+      "tandard*\rat_least_once2\006stable\362\363\030?\n\005auth" +
+      "n\032\010postgres2\033UDB_NATIVE_SERVICES_ENABLED" +
+      "2\017UDB_GRPC_TARGET\370\363\030\002\202\323\344\223\002)\"$/v1/auth/de" +
+      "vice-authorizations:start:\001*\022\363\003\n\026GetDevi" +
+      "ceAuthorization\0229.udb.core.authn.service" +
+      "s.v1.GetDeviceAuthorizationRequest\032:.udb" +
+      ".core.authn.services.v1.GetDeviceAuthori" +
+      "zationResponse\"\341\002\312\363\030\216\001\010\002\032 udb:authn:appr" +
+      "ove-device-sign-in \001J\002\001\002Z$authn.device_s" +
+      "ign_in.user_code.abuseb\033authn.device_sig" +
+      "n_in_viewedj\034authn.GetDeviceAuthorizatio" +
+      "n\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030I\010\001\022\030get_device_authori" +
+      "zation\032\003udb(\260\352\0010\003@\001J\004authP\001Z\026getDeviceAu" +
+      "thorization\362\363\030?\n\005authn\032\010postgres2\033UDB_NA" +
+      "TIVE_SERVICES_ENABLED2\017UDB_GRPC_TARGET\370\363" +
+      "\030\001\202\323\344\223\002*\"%/v1/auth/device-authorizations" +
+      ":lookup:\001*\022\356\004\n\032ApproveDeviceAuthorizatio" +
+      "n\022=.udb.core.authn.services.v1.ApproveDe" +
+      "viceAuthorizationRequest\032>.udb.core.auth" +
+      "n.services.v1.ApproveDeviceAuthorization" +
+      "Response\"\320\003\312\363\030\224\001\010\002\032 udb:authn:approve-de" +
+      "vice-sign-in \001J\002\001\002Z$authn.device_sign_in" +
+      ".user_code.abuseb\035authn.device_sign_in_a" +
+      "pprovedj authn.ApproveDeviceAuthorizatio" +
+      "n\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030Q\010\001\022\034approve_device_aut" +
+      "horization\032\003udb(\260\352\0010\003@\001J\004authP\001Z\032approve" +
+      "DeviceAuthorization\352\363\030\\\n authn.ApproveDe" +
+      "viceAuthorization\022\014authn.events\032\ttenant_" +
+      "id\"\010standard*\rat_least_once2\006stable\362\363\030?\n" +
+      "\005authn\032\010postgres2\033UDB_NATIVE_SERVICES_EN" +
+      "ABLED2\017UDB_GRPC_TARGET\370\363\030\002\202\323\344\223\002+\"&/v1/au" +
+      "th/device-authorizations:approve:\001*\022\324\004\n\027" +
+      "DenyDeviceAuthorization\022:.udb.core.authn" +
+      ".services.v1.DenyDeviceAuthorizationRequ" +
+      "est\032;.udb.core.authn.services.v1.DenyDev" +
+      "iceAuthorizationResponse\"\277\003\312\363\030\217\001\010\002\032 udb:" +
+      "authn:approve-device-sign-in \001J\002\001\002Z$auth" +
+      "n.device_sign_in.user_code.abuseb\033authn." +
+      "device_sign_in_deniedj\035authn.DenyDeviceA" +
+      "uthorization\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030K\010\001\022\031deny_de" +
+      "vice_authorization\032\003udb(\260\352\0010\003@\001J\004authP\001Z" +
+      "\027denyDeviceAuthorization\352\363\030Y\n\035authn.Deny" +
+      "DeviceAuthorization\022\014authn.events\032\ttenan" +
+      "t_id\"\010standard*\rat_least_once2\006stable\362\363\030" +
+      "?\n\005authn\032\010postgres2\033UDB_NATIVE_SERVICES_" +
+      "ENABLED2\017UDB_GRPC_TARGET\370\363\030\002\202\323\344\223\002(\"#/v1/" +
+      "auth/device-authorizations:deny:\001*\022\227\004\n\027P" +
+      "ollDeviceAuthorization\022:.udb.core.authn." +
+      "services.v1.PollDeviceAuthorizationReque" +
+      "st\032;.udb.core.authn.services.v1.PollDevi" +
+      "ceAuthorizationResponse\"\202\003\312\363\030S\010\001R authn." +
+      "device_sign_in.poll.publicb\013authn.loginj" +
+      "\035authn.PollDeviceAuthorization\220\001\001\322\363\030\006\010\001\020" +
+      "\001 \001\332\363\030K\010\001\022\031poll_device_authorization\032\003ud" +
+      "b(\260\352\0010\003@\001J\004authP\001Z\027pollDeviceAuthorizati" +
+      "on\352\363\030Y\n\035authn.PollDeviceAuthorization\022\014a" +
+      "uthn.events\032\ttenant_id\"\010standard*\rat_lea" +
+      "st_once2\006stable\362\363\030?\n\005authn\032\010postgres2\033UD" +
+      "B_NATIVE_SERVICES_ENABLED2\017UDB_GRPC_TARG" +
+      "ET\370\363\030\002\202\323\344\223\002(\"#/v1/auth/device-authorizat" +
+      "ions:poll:\001*\032\277\002\312\360\031U\n\005authn\022\005authn\032\005authn" +
+      "\"\016Authentication*\004auth0\0018\001h\001z\004auth\202\001\004aut" +
+      "h\212\001\005authn\222\001\014native.authn\322\360\031\027\010\001\032\003udb(\260\352\0010" +
+      "\003@\001J\004authP\001\332\360\031\203\001\n\004auth\022\017udb/native/auth\032" +
+      "\033UDB_NATIVE_SERVICES_ENABLED\032\017UDB_GRPC_T" +
+      "ARGET\"\027udb.native.authn.config:\005authnJ\013U" +
+      "DB_API_KEYZ\017udb native lint\342\360\031?\n\005authn\032\010" +
+      "postgres2\033UDB_NATIVE_SERVICES_ENABLED2\017U" +
+      "DB_GRPC_TARGETB\212\002\n\036com.udb.core.authn.se" +
+      "rvices.v1B\021AuthnServiceProtoP\001ZHgithub.c" +
+      "om/fahara02/udb/sdk/go/gen/udb/core/auth" +
+      "n/services/v1;servicesv1\242\002\004UCAS\252\002\032Udb.Co" +
+      "re.Authn.Services.V1\312\002\032Udb\\Core\\Authn\\Se" +
+      "rvices\\V1\342\002&Udb\\GPBMetadata\\Core\\Authn\\S" +
+      "ervices\\V1\352\002\036Udb::Core::Authn::Services:" +
+      ":V1b\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,

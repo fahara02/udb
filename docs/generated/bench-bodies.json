@@ -373,6 +373,18 @@
   },
   {
     "file": "authn.md",
+    "rpc": "ApproveDeviceAuthorization",
+    "service": "AuthnService",
+    "wire_rpc": "AuthnService/ApproveDeviceAuthorization",
+    "api_alias": "approve_device_authorization",
+    "operation_id": "approveDeviceAuthorization",
+    "op_kind": "MUTATION",
+    "request_msg": "ApproveDeviceAuthorizationRequest",
+    "body": "`{ \"user_code\": \"<seed:device_approve_user_code>\" }`",
+    "notes": "A device sign-in the prepared fixtures started for the bench tenant (StartDeviceAuthorization). The benchmark person approves it with the scope `udb:authn:approve-device-sign-in`. Terminal for that code, and codes live 10 minutes, so it runs in the auth-session setup phase. No device polls for it, so no session is opened."
+  },
+  {
+    "file": "authn.md",
     "rpc": "Authenticate",
     "service": "AuthnService",
     "wire_rpc": "AuthnService/Authenticate",
@@ -529,6 +541,18 @@
   },
   {
     "file": "authn.md",
+    "rpc": "DenyDeviceAuthorization",
+    "service": "AuthnService",
+    "wire_rpc": "AuthnService/DenyDeviceAuthorization",
+    "api_alias": "deny_device_authorization",
+    "operation_id": "denyDeviceAuthorization",
+    "op_kind": "MUTATION",
+    "request_msg": "DenyDeviceAuthorizationRequest",
+    "body": "`{ \"user_code\": \"<seed:device_deny_user_code>\" }`",
+    "notes": "A second started device sign-in, not the approved one. Terminal for that code; runs in the auth-session setup phase."
+  },
+  {
+    "file": "authn.md",
     "rpc": "DisableMfaFactor",
     "service": "AuthnService",
     "wire_rpc": "AuthnService/DisableMfaFactor",
@@ -646,6 +670,18 @@
     "request_msg": "GenerateRecoveryCodesRequest",
     "body": "`{ \"user_id\": \"<seed:user_id>\", \"count\": 10 }`",
     "notes": "`count` clamped server-side (default 10). Optional `context`."
+  },
+  {
+    "file": "authn.md",
+    "rpc": "GetDeviceAuthorization",
+    "service": "AuthnService",
+    "wire_rpc": "AuthnService/GetDeviceAuthorization",
+    "api_alias": "get_device_authorization",
+    "operation_id": "getDeviceAuthorization",
+    "op_kind": "READ_ONLY",
+    "request_msg": "GetDeviceAuthorizationRequest",
+    "body": "`{ \"user_code\": \"<seed:device_get_user_code>\" }`",
+    "notes": "A third started device sign-in that no other row decides, so repeated reads answer PENDING. Runs in the auth-session setup phase, inside the 10-minute code lifetime."
   },
   {
     "file": "authn.md",
@@ -925,6 +961,18 @@
   },
   {
     "file": "authn.md",
+    "rpc": "PollDeviceAuthorization",
+    "service": "AuthnService",
+    "wire_rpc": "AuthnService/PollDeviceAuthorization",
+    "api_alias": "poll_device_authorization",
+    "operation_id": "pollDeviceAuthorization",
+    "op_kind": "MUTATION",
+    "request_msg": "PollDeviceAuthorizationRequest",
+    "body": "`{ \"device_code\": \"<seed:device_poll_code>\" }`",
+    "notes": "PUBLIC. A started device sign-in that nobody decides: the answer is `status` AUTHORIZATION_PENDING (SLOW_DOWN when repeated early), which is a success, not an error. Opens no session."
+  },
+  {
+    "file": "authn.md",
     "rpc": "PutMfaPolicy",
     "service": "AuthnService",
     "wire_rpc": "AuthnService/PutMfaPolicy",
@@ -944,8 +992,8 @@
     "operation_id": "putTenantAuthPolicy",
     "op_kind": "MUTATION",
     "request_msg": "PutTenantAuthPolicyRequest",
-    "body": "`{ \"tenant_id\": \"<seed:tenant_id>\", \"passwordless_channels\": [\"SMS\", \"EMAIL\"], \"magic_link_base_url\": \"https://app.udb-test.invalid/auth\", \"step_up_rules_json\": \"[{\\\"action\\\":\\\"sdk.bench.step-up\\\",\\\"max_age_seconds\\\":3600,\\\"factors\\\":[\\\"RECOVERY_CODE\\\",\\\"OTP\\\"]}]\" }`",
-    "notes": "Caller's own tenant, scope `udb:authn:manage-auth-policy`. Rewrites EXACTLY the policy the prepared fixtures wrote (SendLoginOtp/LoginWithOtp need the SMS channel, CheckStepUp the rule), so its position in the run does not matter. `password_required` stays unset (true) so CreateUser still demands a password. `expected_revision` 0 = unconditional."
+    "body": "`{ \"tenant_id\": \"<seed:tenant_id>\", \"passwordless_channels\": [\"SMS\", \"EMAIL\"], \"magic_link_base_url\": \"https://app.udb-test.invalid/auth\", \"device_sign_in_enabled\": true, \"step_up_rules_json\": \"[{\\\"action\\\":\\\"sdk.bench.step-up\\\",\\\"max_age_seconds\\\":3600,\\\"factors\\\":[\\\"RECOVERY_CODE\\\",\\\"OTP\\\"]}]\" }`",
+    "notes": "Caller's own tenant, scope `udb:authn:manage-auth-policy`. Rewrites EXACTLY the policy the prepared fixtures wrote (SendLoginOtp/LoginWithOtp need the SMS channel, the device sign-in rows `device_sign_in_enabled`, CheckStepUp the rule), so its position in the run does not matter. `password_required` stays unset (true) so CreateUser still demands a password. `expected_revision` 0 = unconditional."
   },
   {
     "file": "authn.md",
@@ -1174,6 +1222,18 @@
     "request_msg": "SetServiceAccountPasswordRequest",
     "body": "`{ \"tenant_id\": \"<seed:tenant_id>\", \"user_id\": \"<seed:grant_create_user_id>\", \"new_password\": \"Bench-Passw0rd!2026\", \"reason\": \"bench password set\" }`",
     "notes": "Bench tenant admin with `udb:authn:admin-reset-password` (or `udb:admin`). `user_id` must be a SERVICE_ACCOUNT (a person is refused FAILED_PRECONDITION); its sessions are revoked. Runs in the last auth phase, after the grant RPCs that use the same account."
+  },
+  {
+    "file": "authn.md",
+    "rpc": "StartDeviceAuthorization",
+    "service": "AuthnService",
+    "wire_rpc": "AuthnService/StartDeviceAuthorization",
+    "api_alias": "start_device_authorization",
+    "operation_id": "startDeviceAuthorization",
+    "op_kind": "MUTATION",
+    "request_msg": "StartDeviceAuthorizationRequest",
+    "body": "`{ \"tenant_hint\": \"<seed:tenant_id>\", \"project_hint\": \"<seed:project>\", \"client_name\": \"sdk-perf-device\", \"device_name\": \"sdk-perf-device\" }`",
+    "notes": "PUBLIC. Needs `device_sign_in_enabled` in the tenant auth policy (prepared fixtures). Each call starts a new sign-in; unused codes stop working after 10 minutes."
   },
   {
     "file": "authn.md",
@@ -2293,6 +2353,18 @@
   },
   {
     "file": "data_broker.md",
+    "rpc": "ClaimCdcEvents",
+    "service": "DataBroker",
+    "wire_rpc": "DataBroker/ClaimCdcEvents",
+    "api_alias": "claim_cdc_events",
+    "operation_id": "claimCdcEvents",
+    "op_kind": "MUTATION",
+    "request_msg": "ClaimCdcEventsRequest",
+    "body": "`{ \"context\": { \"tenant_id\": \"<seed:tenant_id>\", \"project_id\": \"<seed:project>\", \"purpose\": \"sdk.live.perf\" }, \"group_name\": \"sdk-perf-group\", \"member_name\": \"sdk-perf-member\", \"topic_pattern\": \"<seed:cdc_ack_topic>\", \"max_events\": 10, \"lease_seconds\": 1 }`",
+    "notes": "claims for a consumer group without waiting. The first call creates the group at the journal head for the verified caller, so later calls usually return no events."
+  },
+  {
+    "file": "data_broker.md",
     "rpc": "CompleteMultipartUpload",
     "service": "DataBroker",
     "wire_rpc": "DataBroker/CompleteMultipartUpload",
@@ -2986,6 +3058,18 @@
     "request_msg": "SelectRequest",
     "body": "`{ \"context\": { \"tenant_id\": \"<seed:tenant_id>\", \"project_id\": \"<seed:project>\", \"purpose\": \"sdk.live.perf\" }, \"message_type\": \"<seed:message_type>\", \"filter\": { \"record_id\": \"<seed:record_id>\", \"tenant_id\": \"<seed:tenant_id>\", \"project_id\": \"<seed:project>\" }, \"limit\": 10 }`",
     "notes": "server-streams RecordBatchV2; only call when ProtocolSupport.encodings advertises `record_batch_v2`."
+  },
+  {
+    "file": "data_broker.md",
+    "rpc": "SettleCdcEvents",
+    "service": "DataBroker",
+    "wire_rpc": "DataBroker/SettleCdcEvents",
+    "api_alias": "settle_cdc_events",
+    "operation_id": "settleCdcEvents",
+    "op_kind": "MUTATION",
+    "request_msg": "SettleCdcEventsRequest",
+    "body": "`{ \"context\": { \"tenant_id\": \"<seed:tenant_id>\", \"project_id\": \"<seed:project>\", \"purpose\": \"sdk.live.perf\" }, \"group_name\": \"sdk-perf-group\", \"topic_pattern\": \"<seed:cdc_ack_topic>\", \"lease_id\": \"00000000-0000-4000-8000-00000000000a\", \"release\": true }`",
+    "notes": "releases a lease that is not held: a success with `lease_held` false, so it needs no claim before it."
   },
   {
     "file": "data_broker.md",

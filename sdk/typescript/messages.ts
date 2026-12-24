@@ -127,6 +127,12 @@ export interface LoginRequest {
   password?: string;
   tenant_hint?: string;
   project_hint?: string;
+  /** Second call: the authenticator-app code, or the SMS code. */
+  totp_code?: string;
+  /** Second call: `mfa_otp_id` of the first answer, for an SMS code. */
+  mfa_otp_id?: string;
+  /** First call: `AUTH_FACTOR_KIND_SMS_OTP` sends a code to the enrolled phone. */
+  mfa_factor?: string | number;
   [k: string]: unknown;
 }
 
@@ -137,6 +143,12 @@ export interface LoginResponse {
   session_id?: string;
   access_token_expires_in?: number;
   mfa_required?: boolean;
+  /** With `mfa_required`: the second factors the user can finish with. */
+  mfa_factors?: Array<string | number>;
+  /** Set when an SMS code was sent; send it back with the code. */
+  mfa_otp_id?: string;
+  mfa_otp_destination_masked?: string;
+  mfa_otp_expires_in_seconds?: number;
   principal?: StructObject;
   [k: string]: unknown;
 }

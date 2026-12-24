@@ -5,7 +5,90 @@ the package version in `Cargo.toml`; historical v0.3.2 audit material is folded
 into the v0.3.x entries because the codebase advanced to v0.3.7 before that
 release line was tagged.
 
-## [Unreleased]
+## [0.6.30] - 2026-12-25
+
+### Breaking for callers
+
+- **`SendPhoneVerification`, an SMS step-up challenge and `ResendOTP` of an SMS code fail
+  when the SMS was not sent.** They used to answer with an `otp_id` even when no gateway
+  was configured or the gateway refused the message. Now they answer
+  `FAILED_PRECONDITION` (`sms_delivery_unavailable`) or `UNAVAILABLE`
+  (`sms_delivery_failed`). `SendPhoneVerification` also refuses a number that is not E.164.
+  - detect: code: SendPhoneVerification|send_phone_verification|AUTH_FACTOR_KIND_SMS_OTP
+  - fix: configure an SMS delivery provider or `UDB_OTP_DELIVERY_WEBHOOK_URL`, and handle
+    both errors.
+- **`EnrollMFA` with `AUTH_FACTOR_KIND_SMS_OTP` enrols SMS.** It used to start an
+  authenticator-app enrolment and replace the user's stored secret.
+  - detect: code: EnrollMFA|enroll_mfa
+  - fix: ask for `AUTH_FACTOR_KIND_TOTP` when you want an authenticator app.
+
+This release adds two tables (`udb_authn.device_authorizations` and
+`udb_system.udb_cdc_consumer_group_slots`), the nullable columns `mfa_policies.allow_sms` and
+`users.sms_mfa_enrolled_at`, and `tenant_auth_policies.device_sign_in_enabled`. Run the native
+migration before the new broker serves traffic.
+
+**There is no simple way back from this release.** Once a 0.6.30 broker has migrated a
+database, an older broker refuses to start on it (`blocked_schema_change`), because it reads
+the new columns as columns to drop. Back up the database before the upgrade; going back means
+restoring that backup.
+
+### Security
+
+- A phone code verifies only the number it was sent to. A code sent to one number could
+  verify a number set afterwards.
+- Parallel guesses can no longer exceed the five attempts of a one-time code, and a wrong
+  guess can no longer make a used code valid again.
+- Notification delivery no longer follows redirects.
+
+### Fixed
+
+- A write of many rows no longer answers `RESOURCE_EXHAUSTED` after it was committed. The
+  write receipt also travelled in the header `x-udb-write-receipt`, which grew with the rows
+  past the size gRPC clients accept. A receipt over 4 KiB is now only in the response body,
+  where the SDKs read it.
+- Go: `Eq("")`, `In("")` and `NotIn("")` on a nullable text column ask for the empty text, as
+  in TypeScript and Python. They were refused as "NULL or omitted". On a UUID, `CHAR(n)`,
+  date or JSON column, where an empty text is no value, they are still refused.
+- `ResendOTP` of an SMS code sends an SMS. It sent an email.
+- `DisableMfaFactor` with `SMS_OTP` disables the factor. It answered success and did
+  nothing.
+- A long user agent no longer fails a sign-in: the session row's 150-character device label
+  is cut to fit, and the full value is kept in the session metadata.
+- `SendPhoneVerification` changes the stored number only after the code was sent. A call
+  refused by the cooldown had already replaced it.
+
+### Added
+
+- **Device sign-in (OAuth 2.0 device authorization grant, RFC 8628).** A client without a
+  browser or keyboard asks a signed-in person to sign it in. `StartDeviceAuthorization`
+  returns a secret `device_code` and a short `user_code`; the person checks who is asking
+  with `GetDeviceAuthorization` and calls `ApproveDeviceAuthorization` or
+  `DenyDeviceAuthorization`; the device calls `PollDeviceAuthorization` and gets one ordinary
+  session. Codes work once, for 10 minutes, and only for people of the same tenant. Off by
+  default: set `device_sign_in_enabled` with `PutTenantAuthPolicy`, and give people the scope
+  `udb:authn:approve-device-sign-in`.
+- **Consumer groups for change events.** Several instances of one service read a change
+  stream as a named group: each event goes to one member, events with the same partition key
+  stay in order with one member at a time, and the group's position is stored in PostgreSQL.
+  `ClaimCdcEvents` leases events; `SettleCdcEvents` acknowledges them, reports failures, and
+  renews or releases the lease. Delivery is at-least-once, so handlers must be idempotent; an
+  event that keeps failing goes to the dead-letter queue. Go `ConsumeGroup`, TypeScript
+  `consumeGroup` and Python `consume_group` do the claiming, renewal and settlement. At most
+  64 members of a group hold events at once.
+- **`vector_store` takes `payload_fields`**, the columns copied into each vector point.
+  Without it the whole row is copied, the embedding and personal data included.
+- **`NotificationService/UpsertTemplate` admits a service account** whose grant holds
+  `udb:notification:upsert-template`.
+- **SMS as a second factor at sign-in.** A user with a verified phone can enrol SMS, be
+  sent a code by `Login`, and finish with it (`amr` = `pwd`, `sms`). It is off until the
+  tenant sets `allow_sms: true` in `PutMfaPolicy`; `false` also refuses SMS step-up
+  challenges. `Login` names the factors a user can finish with in `mfa_factors`. See
+  "SMS as a second factor" in `docs/operations.md`.
+- **Delivery providers can describe more gateways**: `method`, `headers`, form bodies,
+  the credential in the body, and a `success` condition on the answer. An entry that
+  cannot work is named in a startup warning.
+- **Delivery providers can change without a restart**: put them in the config file as
+  `notification_delivery_providers` and send `SIGHUP`.
 
 ## [0.6.29] - 2026-12-24
 

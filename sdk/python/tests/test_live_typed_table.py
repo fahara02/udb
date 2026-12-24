@@ -182,6 +182,24 @@ def test_live_generated_typed_table_has_the_go_table_surface():
             == 2
         )
 
+        # An empty text is a value and NULL is none: every operator tells the two
+        # apart. The Go and TypeScript live tests assert the same table.
+        empty, null, text = siblings
+        table.patch({"workflow_id": empty}, {"last_error": ""})
+        table.patch({"workflow_id": null}, {"last_error": None})
+        for condition, want in (
+            (where.last_error.eq(""), {empty}),
+            (where.last_error.in_("", "boom"), {empty, text}),
+            (where.last_error.in_(""), {empty}),
+            (where.last_error.not_in(""), {text}),
+            (where.last_error.not_in("boom"), {empty}),
+            (where.last_error.between("", "a"), {empty}),
+            (where.last_error.is_null(), {null}),
+            (where.last_error.not_null(), {empty, text}),
+        ):
+            found = table.select({**where.workflow_id.in_(*siblings), **condition}).rows
+            assert {r["workflow_id"] for r in found} == want, condition
+
         # The repository: None on absence, and guarded writes need a precondition.
         assert repo.get({"workflow_id": workflow_id})["workflow_id"] == workflow_id
         assert repo.get({"workflow_id": str(uuid.uuid4())}) is None

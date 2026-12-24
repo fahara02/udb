@@ -697,6 +697,31 @@ pub struct UserRecord {
     /// While set no sign-in issues a token. Read with the user; written only by
     /// `set_password_change_required_in_tx`, never by the user upsert.
     pub password_change_required_at_unix: u64,
+    /// When the phone was confirmed as an SMS second factor (0 = no SMS
+    /// factor). Read with the user; written only by `enroll_sms_factor` /
+    /// `clear_sms_factor` and cleared by the phone UPDATEs, never by the user
+    /// upsert. Use [`UserRecord::sms_factor_enrolled`], not this value alone.
+    pub sms_mfa_enrolled_at_unix: u64,
+}
+
+impl UserRecord {
+    /// Whether the account holds a usable SMS second factor: a phone that is
+    /// verified now and was already verified when the factor was confirmed. A
+    /// phone replaced (and re-verified) by any writer after that does not
+    /// inherit the factor.
+    pub fn sms_factor_enrolled(&self) -> bool {
+        !self.phone.trim().is_empty()
+            && self.phone_verified_at_unix > 0
+            && self.sms_mfa_enrolled_at_unix >= self.phone_verified_at_unix
+    }
+}
+
+/// A tenant's stored MFA policy. `allow_sms` is `None` while the tenant never
+/// decided about SMS codes as a second factor.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct TenantMfaPolicy {
+    pub require_mfa: bool,
+    pub allow_sms: Option<bool>,
 }
 
 // Manual `Debug` redacting the password verifier (`password_hash`) and the
@@ -744,6 +769,7 @@ impl std::fmt::Debug for UserRecord {
                 "password_change_required_at_unix",
                 &self.password_change_required_at_unix,
             )
+            .field("sms_mfa_enrolled_at_unix", &self.sms_mfa_enrolled_at_unix)
             .finish()
     }
 }
@@ -1044,6 +1070,7 @@ fn user_from_row(row: &sqlx::postgres::PgRow) -> Result<UserRecord, sqlx::Error>
         password_change_required_at_unix: row
             .try_get::<i64, _>("password_change_required_at_unix")?
             .max(0) as u64,
+        sms_mfa_enrolled_at_unix: row.try_get::<i64, _>("sms_mfa_enrolled_at_unix")?.max(0) as u64,
     })
 }
 
@@ -1382,6 +1409,17 @@ pub trait UserStore: Send + Sync {
     async fn consume_otp_pending(&self, _otp_id: &str, _now_unix: u64) -> Result<bool, String> {
         Ok(false)
     }
+    /// Atomically count one more guess against a PENDING OTP that still has
+    /// guesses left, returning the new count. `None` means no guess is left (or
+    /// the code is no longer PENDING). Taken BEFORE the code is compared, so
+    /// parallel guesses cannot exceed the limit. Default fails closed.
+    async fn reserve_otp_attempt(
+        &self,
+        _otp_id: &str,
+        _max_attempts: i32,
+    ) -> Result<Option<i32>, String> {
+        Ok(None)
+    }
     /// Replace the user's MFA recovery codes with `code_hashes` (prior codes are
     /// discarded). Default fails closed; overridden by the Postgres store.
     async fn replace_recovery_codes(
@@ -1402,9 +1440,20 @@ pub trait UserStore: Send + Sync {
     ) -> Result<bool, String> {
         Ok(false)
     }
-    /// Upsert the per-tenant MFA-enforcement policy. Default fails closed.
-    async fn put_mfa_policy(&self, _tenant_id: &str, _require_mfa: bool) -> Result<(), String> {
+    /// Upsert the per-tenant MFA-enforcement policy. `allow_sms = None` keeps
+    /// the stored SMS choice. Default fails closed.
+    async fn put_mfa_policy(
+        &self,
+        _tenant_id: &str,
+        _require_mfa: bool,
+        _allow_sms: Option<bool>,
+    ) -> Result<(), String> {
         Err("MFA policy requires the Postgres user store".to_string())
+    }
+    /// The tenant's stored MFA policy; the default (nothing required, SMS never
+    /// decided) without a row. Default: no policy store.
+    async fn tenant_mfa_policy(&self, _tenant_id: &str) -> Result<TenantMfaPolicy, String> {
+        Ok(TenantMfaPolicy::default())
     }
     /// Whether the tenant requires MFA for password login. Default: false (no
     /// policy store) — enforcement is additive and must never fail open here.
@@ -1427,9 +1476,34 @@ pub trait UserStore: Send + Sync {
     ) -> Result<(), String> {
         Err("phone verification requires the Postgres user store".to_string())
     }
-    /// Mark the user's phone number verified. Default fails closed.
-    async fn mark_phone_verified(&self, _user_id: &str, _now_unix: u64) -> Result<(), String> {
+    /// Mark the user's phone number verified, only while it still is `phone`
+    /// (the number the code was sent to). An already verified number keeps its
+    /// first verification time. `false` = the account's phone is another number
+    /// now, nothing was changed. Default fails closed.
+    async fn mark_phone_verified(
+        &self,
+        _user_id: &str,
+        _phone: &str,
+        _now_unix: u64,
+    ) -> Result<bool, String> {
         Err("phone verification requires the Postgres user store".to_string())
+    }
+    /// Make `phone` the user's SMS second factor and turn MFA on. `false` =
+    /// `phone` is no longer the account's verified phone, nothing was changed.
+    /// An authenticator enrolment that was started but never confirmed is
+    /// dropped, so it cannot count as a second factor. Default fails closed.
+    async fn enroll_sms_factor(
+        &self,
+        _user_id: &str,
+        _phone: &str,
+        _now_unix: u64,
+    ) -> Result<bool, String> {
+        Err("an SMS second factor requires the Postgres user store".to_string())
+    }
+    /// Remove the user's SMS second factor. MFA stays on only while an
+    /// authenticator app or a passkey remains. Default fails closed.
+    async fn clear_sms_factor(&self, _user_id: &str) -> Result<(), String> {
+        Err("an SMS second factor requires the Postgres user store".to_string())
     }
     /// Set (`Some(now)`) or clear (`None`) the account's
     /// `password_change_required_at` on the caller's transaction, so it commits
@@ -1583,6 +1657,7 @@ const USER_MSG: &str = "udb.core.authn.entity.v1.User";
 const OTP_MSG: &str = "udb.core.authn.entity.v1.OTP";
 const RECOVERY_CODE_MSG: &str = "udb.core.authn.entity.v1.RecoveryCode";
 const MFA_POLICY_MSG: &str = "udb.core.authn.entity.v1.MfaPolicy";
+const WEBAUTHN_CREDENTIAL_MSG: &str = "udb.core.authn.entity.v1.WebAuthnCredential";
 
 fn logical_ts(unix: u64) -> Result<LogicalValue, String> {
     chrono::DateTime::from_timestamp(unix as i64, 0)
@@ -1614,29 +1689,52 @@ fn eq(field: &str, value: LogicalValue) -> LogicalFilter {
     }
 }
 
-/// Record `phone` on the user and clear any prior verification of it.
-fn set_user_phone_update(user_id: &str, phone: &str) -> LogicalUpdate {
-    let mut assignments = std::collections::BTreeMap::new();
-    assignments.insert(
-        "phone".to_string(),
-        LogicalAssignment::Set {
-            value: LogicalValue::String(phone.to_string()),
-        },
-    );
-    assignments.insert(
-        "phone_verified_at".to_string(),
-        LogicalAssignment::Set {
-            value: LogicalValue::Null,
-        },
-    );
-    assignments.insert("updated_at".to_string(), LogicalAssignment::ServerNow);
-    LogicalUpdate {
-        message_type: USER_MSG.to_string(),
-        filter: eq("user_id", LogicalValue::String(user_id.to_string())),
-        assignments,
-        return_fields: Vec::new(),
-        require_affected: false,
-    }
+/// `SET` items that remove the SMS second factor from the user row aliased `u`
+/// and keep MFA on only while an authenticator app or a passkey remains. An
+/// account without an SMS factor keeps its `mfa_enabled` as it is.
+fn clear_sms_factor_assignments(users: &NativeModel) -> String {
+    let passkeys = native_model(WEBAUTHN_CREDENTIAL_MSG, &["user_id"]);
+    format!(
+        "{enrolled} = NULL, \
+         {mfa} = CASE WHEN u.{enrolled} IS NULL THEN u.{mfa} \
+                 ELSE u.{mfa} AND (COALESCE(u.{totp}, '') <> '' \
+                      OR EXISTS (SELECT 1 FROM {passkeys} p WHERE p.{passkey_user} = u.{uid})) END, \
+         {updated} = NOW()",
+        enrolled = users.q("sms_mfa_enrolled_at"),
+        mfa = users.q("mfa_enabled"),
+        totp = users.q("totp_secret_enc"),
+        passkeys = passkeys.relation,
+        passkey_user = passkeys.q("user_id"),
+        uid = users.q("user_id"),
+        updated = users.q("updated_at"),
+    )
+}
+
+/// Record `phone` on the user, clear any prior verification of it, and remove
+/// the SMS second factor that was tied to the previous number.
+async fn set_user_phone_on<'c, E>(
+    executor: E,
+    users: &NativeModel,
+    user_id: &str,
+    phone: &str,
+) -> Result<u64, String>
+where
+    E: sqlx::Executor<'c, Database = sqlx::Postgres>,
+{
+    sqlx::query(&format!(
+        "UPDATE {rel} AS u SET {phone} = $2, {verified} = NULL, {clear} WHERE u.{uid} = $1::UUID",
+        rel = users.relation,
+        phone = users.q("phone"),
+        verified = users.q("phone_verified_at"),
+        clear = clear_sms_factor_assignments(users),
+        uid = users.q("user_id"),
+    ))
+    .bind(user_id)
+    .bind(phone)
+    .execute(executor)
+    .await
+    .map(|done| done.rows_affected())
+    .map_err(|err| format!("set user phone failed: {err}"))
 }
 
 async fn execute_typed_update_on<'c, E>(executor: E, op: LogicalUpdate) -> Result<u64, String>
@@ -1974,6 +2072,9 @@ impl SessionStore for PostgresSessionStore {
             "service_identity": record.service_identity,
         })
         .to_string();
+        // `device_name` is only a label in a VARCHAR(150) column: a long user
+        // agent must not fail the sign-in. `metadata_json` keeps the whole
+        // fingerprint, and that is the copy read back.
         sqlx::query(&format!(
             "WITH updated AS ( \
                UPDATE {rel} SET {principal_id} = $2, {user_id} = $3::UUID, {tenant_id} = $4, {project_id} = $5, {scopes_json} = $6::JSONB, \
@@ -1984,7 +2085,7 @@ impl SessionStore for PostgresSessionStore {
              ) \
              INSERT INTO {rel} \
                ({user_id}, {session_type}, {session_token_lookup}, {session_token_hash}, {device_type}, {device_name}, {is_active}, {expires_at}, {last_active_at}, {tenant_id}, {project_id}, {principal_id}, {auth_method}, {scopes_json}, {metadata_json_col}) \
-             SELECT $3::UUID, 'SERVER_SIDE', $1, $1, 'API', $8, ($11::BIGINT = 0), to_timestamp($10::DOUBLE PRECISION), \
+             SELECT $3::UUID, 'SERVER_SIDE', $1, $1, 'API', LEFT($8::TEXT, 150), ($11::BIGINT = 0), to_timestamp($10::DOUBLE PRECISION), \
                     to_timestamp($9::DOUBLE PRECISION), $4, $5, $2, 'session', $6::JSONB, $7::JSONB \
              WHERE NOT EXISTS (SELECT 1 FROM updated)"
         ))
@@ -3326,6 +3427,7 @@ impl PostgresUserStore {
                     "policy_id",
                     "tenant_id",
                     "require_mfa",
+                    "allow_sms",
                     "created_at",
                     "updated_at",
                 ],
@@ -3374,6 +3476,7 @@ impl PostgresUserStore {
                 "password_change_required_at",
                 "password_change_required_at_unix",
             ),
+            m.timestamp_unix_as("sms_mfa_enrolled_at", "sms_mfa_enrolled_at_unix"),
         ]
         .join(", ")
     }
@@ -3930,6 +4033,28 @@ impl UserStore for PostgresUserStore {
             .await
     }
 
+    async fn reserve_otp_attempt(
+        &self,
+        otp_id: &str,
+        max_attempts: i32,
+    ) -> Result<Option<i32>, String> {
+        let m = &self.otps_model;
+        sqlx::query_scalar(&format!(
+            "UPDATE {rel} SET {attempts} = {attempts} + 1 \
+             WHERE {id} = $1::UUID AND {status} = $2 AND {attempts} < $3 RETURNING {attempts}",
+            rel = m.relation,
+            attempts = m.q("attempt_count"),
+            id = m.q("otp_id"),
+            status = m.q("status"),
+        ))
+        .bind(otp_id)
+        .bind(otp_status_to_db(OtpStatus::Pending.as_i32()))
+        .bind(max_attempts)
+        .fetch_optional(&self.pool)
+        .await
+        .map_err(|err| format!("count otp attempt failed: {err}"))
+    }
+
     async fn consume_otp_pending(&self, otp_id: &str, now_unix: u64) -> Result<bool, String> {
         let mut assignments = std::collections::BTreeMap::new();
         assignments.insert(
@@ -4050,8 +4175,18 @@ impl UserStore for PostgresUserStore {
         Ok(affected > 0)
     }
 
-    async fn put_mfa_policy(&self, tenant_id: &str, require_mfa: bool) -> Result<(), String> {
+    async fn put_mfa_policy(
+        &self,
+        tenant_id: &str,
+        require_mfa: bool,
+        allow_sms: Option<bool>,
+    ) -> Result<(), String> {
         let mut row = LogicalRecord::new();
+        let mut updated = vec!["require_mfa".to_string(), "updated_at".to_string()];
+        if let Some(allow_sms) = allow_sms {
+            row.insert("allow_sms".to_string(), LogicalValue::Bool(allow_sms));
+            updated.push("allow_sms".to_string());
+        }
         row.insert(
             "tenant_id".to_string(),
             LogicalValue::String(tenant_id.to_string()),
@@ -4066,10 +4201,7 @@ impl UserStore for PostgresUserStore {
             LogicalWrite {
                 message_type: MFA_POLICY_MSG.to_string(),
                 records: vec![row],
-                conflict: ConflictStrategy::update_on(
-                    vec!["require_mfa".to_string(), "updated_at".to_string()],
-                    vec!["tenant_id".to_string()],
-                ),
+                conflict: ConflictStrategy::update_on(updated, vec!["tenant_id".to_string()]),
                 return_fields: Vec::new(),
             },
         )
@@ -4091,8 +4223,29 @@ impl UserStore for PostgresUserStore {
         Ok(value.unwrap_or(false))
     }
 
+    async fn tenant_mfa_policy(&self, tenant_id: &str) -> Result<TenantMfaPolicy, String> {
+        let m = &self.mfa_policies_model;
+        let row: Option<(bool, Option<bool>)> = sqlx::query_as(&format!(
+            "SELECT {require}, {sms} FROM {rel} WHERE {tenant} = $1",
+            require = m.q("require_mfa"),
+            sms = m.q("allow_sms"),
+            rel = m.relation,
+            tenant = m.q("tenant_id"),
+        ))
+        .bind(tenant_id)
+        .fetch_optional(&self.pool)
+        .await
+        .map_err(|err| format!("get mfa policy failed: {err}"))?;
+        Ok(row
+            .map(|(require_mfa, allow_sms)| TenantMfaPolicy {
+                require_mfa,
+                allow_sms,
+            })
+            .unwrap_or_default())
+    }
+
     async fn set_user_phone(&self, user_id: &str, phone: &str) -> Result<(), String> {
-        execute_typed_update_on(&self.pool, set_user_phone_update(user_id, phone)).await?;
+        set_user_phone_on(&self.pool, &self.users_model, user_id, phone).await?;
         Ok(())
     }
 
@@ -4104,8 +4257,7 @@ impl UserStore for PostgresUserStore {
     ) -> Result<(), String> {
         // The row was written earlier in this same transaction: a miss is a
         // broken invariant, not a no-op.
-        let affected =
-            execute_typed_update_on(&mut *conn, set_user_phone_update(user_id, phone)).await?;
+        let affected = set_user_phone_on(&mut *conn, &self.users_model, user_id, phone).await?;
         if affected != 1 {
             return Err(format!(
                 "set user phone in transaction updated {affected} rows, expected 1"
@@ -4114,7 +4266,59 @@ impl UserStore for PostgresUserStore {
         Ok(())
     }
 
-    async fn mark_phone_verified(&self, user_id: &str, now_unix: u64) -> Result<(), String> {
+    async fn enroll_sms_factor(
+        &self,
+        user_id: &str,
+        phone: &str,
+        now_unix: u64,
+    ) -> Result<bool, String> {
+        let m = &self.users_model;
+        let affected = sqlx::query(&format!(
+            "UPDATE {rel} AS u SET \
+                {enrolled} = GREATEST(to_timestamp($3::DOUBLE PRECISION), u.{verified}), \
+                {totp} = CASE WHEN u.{mfa} THEN u.{totp} ELSE NULL END, \
+                {mfa} = TRUE, {updated} = NOW() \
+             WHERE u.{uid} = $1::UUID AND u.{phone} = $2 AND u.{verified} IS NOT NULL",
+            rel = m.relation,
+            enrolled = m.q("sms_mfa_enrolled_at"),
+            verified = m.q("phone_verified_at"),
+            totp = m.q("totp_secret_enc"),
+            mfa = m.q("mfa_enabled"),
+            updated = m.q("updated_at"),
+            uid = m.q("user_id"),
+            phone = m.q("phone"),
+        ))
+        .bind(user_id)
+        .bind(phone)
+        .bind(now_unix as f64)
+        .execute(&self.pool)
+        .await
+        .map_err(|err| format!("enrol SMS second factor failed: {err}"))?
+        .rows_affected();
+        Ok(affected > 0)
+    }
+
+    async fn clear_sms_factor(&self, user_id: &str) -> Result<(), String> {
+        let m = &self.users_model;
+        sqlx::query(&format!(
+            "UPDATE {rel} AS u SET {clear} WHERE u.{uid} = $1::UUID",
+            rel = m.relation,
+            clear = clear_sms_factor_assignments(m),
+            uid = m.q("user_id"),
+        ))
+        .bind(user_id)
+        .execute(&self.pool)
+        .await
+        .map_err(|err| format!("remove SMS second factor failed: {err}"))?;
+        Ok(())
+    }
+
+    async fn mark_phone_verified(
+        &self,
+        user_id: &str,
+        phone: &str,
+        now_unix: u64,
+    ) -> Result<bool, String> {
         let mut assignments = std::collections::BTreeMap::new();
         assignments.insert(
             "phone_verified_at".to_string(),
@@ -4123,18 +4327,28 @@ impl UserStore for PostgresUserStore {
             },
         );
         assignments.insert("updated_at".to_string(), LogicalAssignment::ServerNow);
-        execute_typed_update_on(
+        let affected = execute_typed_update_on(
             &self.pool,
             LogicalUpdate {
                 message_type: USER_MSG.to_string(),
-                filter: eq("user_id", LogicalValue::String(user_id.to_string())),
+                filter: LogicalFilter::And(vec![
+                    eq("user_id", LogicalValue::String(user_id.to_string())),
+                    eq("phone", LogicalValue::String(phone.to_string())),
+                    LogicalFilter::IsNull("phone_verified_at".to_string()),
+                ]),
                 assignments,
                 return_fields: Vec::new(),
                 require_affected: false,
             },
         )
         .await?;
-        Ok(())
+        if affected > 0 {
+            return Ok(true);
+        }
+        Ok(self
+            .get_user_by_id(user_id)
+            .await?
+            .is_some_and(|user| user.phone == phone && user.phone_verified_at_unix > 0))
     }
 
     async fn set_password_change_required_in_tx(
@@ -4565,15 +4779,8 @@ pub fn otp_delivery_webhook_configured() -> bool {
             .is_some_and(|url| !url.trim().is_empty())
 }
 
-/// Best-effort outbound OTP delivery to the operator's channel gateway via a
-/// generic HTTP webhook. The operator sets `UDB_OTP_DELIVERY_WEBHOOK_URL` (and
-/// optionally `UDB_OTP_DELIVERY_AUTH_HEADER`) to their email/SMS relay; UDB POSTs
-/// `{channel, address, code, otp_type, user_id}` as JSON, plus `link` when the
-/// code is sent as a link the relay must deliver (a magic link). Delivery never
-/// fails OTP issuance — the OTP is already persisted and the caller holds the
-/// otp_id — so a gateway outage degrades to "not delivered" rather than
-/// blocking auth. With no webhook configured, delivery is skipped with a
-/// warning (the code is still retrievable via the otp_id in dev/test).
+/// Best-effort outbound OTP delivery: [`try_deliver_otp`] with the failure
+/// logged instead of returned.
 pub async fn deliver_otp(
     channel: &str,
     address: &str,
@@ -4582,27 +4789,41 @@ pub async fn deliver_otp(
     user_id: &str,
     link: Option<&str>,
 ) {
+    match try_deliver_otp(channel, address, code, otp_type, user_id, link).await {
+        Ok(()) => tracing::info!(channel, "OTP delivered via webhook"),
+        Err(reason) => tracing::error!(channel, reason = %reason, "OTP not delivered via webhook"),
+    }
+}
+
+/// Outbound OTP delivery to the operator's channel gateway via a
+/// generic HTTP webhook. The operator sets `UDB_OTP_DELIVERY_WEBHOOK_URL` (and
+/// optionally `UDB_OTP_DELIVERY_AUTH_HEADER`) to their email/SMS relay; UDB POSTs
+/// `{channel, address, code, otp_type, user_id}` as JSON, plus `link` when the
+/// code is sent as a link the relay must deliver (a magic link). `Ok` only when
+/// the relay answered 2xx. The error names what went wrong and never carries the
+/// code, the address or the relay URL.
+pub async fn try_deliver_otp(
+    channel: &str,
+    address: &str,
+    code: &str,
+    otp_type: i32,
+    user_id: &str,
+    link: Option<&str>,
+) -> Result<(), String> {
     let Some(url) = std::env::var("UDB_OTP_DELIVERY_WEBHOOK_URL")
         .ok()
         .filter(|u| !u.trim().is_empty())
     else {
-        tracing::warn!(
-            channel,
-            "OTP delivery webhook not configured (UDB_OTP_DELIVERY_WEBHOOK_URL); OTP persisted but not sent"
-        );
-        return;
+        return Err("UDB_OTP_DELIVERY_WEBHOOK_URL is not configured".to_string());
     };
     #[cfg(feature = "http-client")]
     {
         // The body carries a live login code (or magic link): never send it over
         // plaintext to a non-loopback host while UDB_OUTBOUND_TLS_REQUIRED is on.
-        if let Err(reason) = crate::runtime::transport_policy::check_secret_url(
+        crate::runtime::transport_policy::check_secret_url(
             url.trim(),
             "UDB_OTP_DELIVERY_WEBHOOK_URL",
-        ) {
-            tracing::error!(channel, "OTP not delivered: {reason}");
-            return;
-        }
+        )?;
         let mut body = serde_json::json!({
             "channel": channel,
             "address": address,
@@ -4620,26 +4841,15 @@ pub async fn deliver_otp(
             }
         }
         match builder.send().await {
-            Ok(resp) if resp.status().is_success() => {
-                tracing::info!(channel, "OTP delivered via webhook");
-            }
-            Ok(resp) => tracing::error!(
-                status = %resp.status(),
-                channel,
-                "OTP delivery webhook returned non-success status"
-            ),
-            Err(err) => {
-                tracing::error!(error = %err, channel, "OTP delivery webhook request failed");
-            }
+            Ok(resp) if resp.status().is_success() => Ok(()),
+            Ok(resp) => Err(format!("the webhook answered status {}", resp.status())),
+            Err(err) => Err(format!("the webhook request failed: {}", err.without_url())),
         }
     }
     #[cfg(not(feature = "http-client"))]
     {
-        let _ = (url, address, code, otp_type, user_id, link);
-        tracing::error!(
-            channel,
-            "OTP delivery webhook configured but this build lacks the http-client feature"
-        );
+        let _ = (url, channel, address, code, otp_type, user_id, link);
+        Err("this build lacks the http-client feature".to_string())
     }
 }
 

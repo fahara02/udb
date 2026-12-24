@@ -293,6 +293,47 @@ impl AuthnServiceImpl {
         }
     }
 
+    /// [`Self::issue_access_token`] for a session opened on an EARLIER
+    /// authentication: the token states that sign-in's method and time
+    /// (`auth_time_unix`; zero or less = unknown, left out), never "now".
+    #[allow(clippy::too_many_arguments)]
+    pub(super) fn issue_access_token_proven_at(
+        &self,
+        subject: &str,
+        tenant_id: &str,
+        project_id: &str,
+        scopes: &[String],
+        roles: &[String],
+        service_identity: &str,
+        jti: &str,
+        auth_method: &str,
+        auth_time_unix: i64,
+        account_kind: i32,
+        now: u64,
+    ) -> (String, i64) {
+        match crate::runtime::security::sign_access_token_proven_at(
+            &self.security,
+            subject,
+            tenant_id,
+            project_id,
+            scopes,
+            roles,
+            service_identity,
+            jti,
+            auth_method,
+            auth_time_unix,
+            account_kind,
+            now,
+        ) {
+            Ok(Some((token, exp))) => (token, exp),
+            Ok(None) => (String::new(), 0),
+            Err(err) => {
+                tracing::warn!(error = %err, "access-token signing failed; falling back to session-only");
+                (String::new(), 0)
+            }
+        }
+    }
+
     /// Resolve a user's effective control-plane grants from the WARM shared
     /// authz snapshot (auth_fix.md Block 1, Decision E): the role codes bound to
     /// the user — read straight off the pub `role_bindings` the central plane

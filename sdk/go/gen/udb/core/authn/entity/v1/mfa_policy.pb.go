@@ -30,12 +30,16 @@ const (
 // login is rejected for that tenant's users until they enrol a second factor.
 // ---------------------------------------------------------------------------
 type MfaPolicy struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	PolicyId      string                 `protobuf:"bytes,1,opt,name=policy_id,json=policyId,proto3" json:"policy_id,omitempty"`
-	TenantId      string                 `protobuf:"bytes,2,opt,name=tenant_id,json=tenantId,proto3" json:"tenant_id,omitempty"`
-	RequireMfa    bool                   `protobuf:"varint,3,opt,name=require_mfa,json=requireMfa,proto3" json:"require_mfa,omitempty"`
-	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
-	UpdatedAt     *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	state      protoimpl.MessageState `protogen:"open.v1"`
+	PolicyId   string                 `protobuf:"bytes,1,opt,name=policy_id,json=policyId,proto3" json:"policy_id,omitempty"`
+	TenantId   string                 `protobuf:"bytes,2,opt,name=tenant_id,json=tenantId,proto3" json:"tenant_id,omitempty"`
+	RequireMfa bool                   `protobuf:"varint,3,opt,name=require_mfa,json=requireMfa,proto3" json:"require_mfa,omitempty"`
+	CreatedAt  *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	UpdatedAt  *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	// Whether the tenant accepts SMS codes as a second factor. NULL = the tenant
+	// never decided: SMS cannot be enrolled or used at sign-in, and an SMS_OTP
+	// step-up challenge to a verified phone keeps working.
+	AllowSms      bool `protobuf:"varint,6,opt,name=allow_sms,json=allowSms,proto3" json:"allow_sms,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -105,11 +109,18 @@ func (x *MfaPolicy) GetUpdatedAt() *timestamppb.Timestamp {
 	return nil
 }
 
+func (x *MfaPolicy) GetAllowSms() bool {
+	if x != nil {
+		return x.AllowSms
+	}
+	return false
+}
+
 var File_udb_core_authn_entity_v1_mfa_policy_proto protoreflect.FileDescriptor
 
 const file_udb_core_authn_entity_v1_mfa_policy_proto_rawDesc = "" +
 	"\n" +
-	")udb/core/authn/entity/v1/mfa_policy.proto\x12\x18udb.core.authn.entity.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1budb/core/common/v1/db.proto\x1a!udb/core/common/v1/security.proto\"\x97\x06\n" +
+	")udb/core/authn/entity/v1/mfa_policy.proto\x12\x18udb.core.authn.entity.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1budb/core/common/v1/db.proto\x1a!udb/core/common/v1/security.proto\"\xd5\a\n" +
 	"\tMfaPolicy\x12I\n" +
 	"\tpolicy_id\x18\x01 \x01(\tB,\x82\xb7\x18(\n" +
 	"\tpolicy_id\x12\x04UUID\x18\x01(\x01:\x11gen_random_uuid()R\bpolicyId\x12c\n" +
@@ -126,7 +137,9 @@ const file_udb_core_authn_entity_v1_mfa_policy_proto_rawDesc = "" +
 	"\n" +
 	"updated_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampB2\x82\xb7\x18.\n" +
 	"\n" +
-	"updated_at\x12\vTIMESTAMPTZ\x18\x01:\x11CURRENT_TIMESTAMPR\tupdatedAt:\xe3\x01\xfa\xb6\x18J\n" +
+	"updated_at\x12\vTIMESTAMPTZ\x18\x01:\x11CURRENT_TIMESTAMPR\tupdatedAt\x12\xbb\x01\n" +
+	"\tallow_sms\x18\x06 \x01(\bB\x9d\x01\x82\xb7\x18\x98\x01\n" +
+	"\tallow_sms\x12\aBOOLEANZ\x81\x01TRUE = SMS may be a second factor; FALSE = SMS refused at sign-in and step-up; NULL = never decided (no SMS enrolment or sign-in)R\ballowSms:\xe3\x01\xfa\xb6\x18J\n" +
 	"\fmfa_policies\x12\tudb_authn\x18\a \x01*!Per-tenant MFA enforcement policy\xea\x01\aprimary\x8a\xb2\x19\x90\x01\n" +
 	"\x06tenant\x1a\ttenant_id*4tenant_id = current_setting('app.current_tenant_id')2\x04none:\x11authn.operational@\xfb\x13H\x02R\x06tenantZ\bstandardr\x15tenant.data_residencyB\xf9\x01\n" +
 	"\x1ccom.udb.core.authn.entity.v1B\x0eMfaPolicyProtoP\x01ZDgithub.com/fahara02/udb/sdk/go/gen/udb/core/authn/entity/v1;entityv1\xa2\x02\x04UCAE\xaa\x02\x18Udb.Core.Authn.Entity.V1\xca\x02\x18Udb\\Core\\Authn\\Entity\\V1\xe2\x02$Udb\\GPBMetadata\\Core\\Authn\\Entity\\V1\xea\x02\x1cUdb::Core::Authn::Entity::V1b\x06proto3"

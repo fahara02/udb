@@ -480,7 +480,7 @@ public final class DbProto {
       "presigned_ttl_seconds\030\006 \001(\005R\023presignedTt" +
       "lSeconds\0224\n\026server_side_encryption\030\007 \001(\010" +
       "R\024serverSideEncryption\022\034\n\nkms_key_id\030\010 \001" +
-      "(\tR\010kmsKeyId\022\020\n\003acl\030\t \001(\tR\003acl\"\347\003\n\022Vecto" +
+      "(\tR\010kmsKeyId\022\020\n\003acl\030\t \001(\tR\003acl\"\216\004\n\022Vecto" +
       "rStoreOptions\022?\n\007backend\030\001 \001(\0162%.udb.cor" +
       "e.common.v1.VectorBackendTypeR\007backend\022\'" +
       "\n\017collection_name\030\002 \001(\tR\016collectionName\022" +
@@ -493,196 +493,197 @@ public final class DbProto {
       "on\022\025\n\006hnsw_m\030\t \001(\005R\005hnswM\0220\n\024hnsw_ef_con" +
       "struction\030\n \001(\005R\022hnswEfConstruction\022+\n\021p" +
       "rojection_filter\030\013 \001(\tR\020projectionFilter" +
-      "\"\307\002\n\014CacheOptions\022>\n\007backend\030\001 \001(\0162$.udb" +
-      ".core.common.v1.CacheBackendTypeR\007backen" +
-      "d\022\037\n\013key_pattern\030\002 \001(\tR\nkeyPattern\022\037\n\013tt" +
-      "l_seconds\030\003 \001(\005R\nttlSeconds\022#\n\rwrite_thr" +
-      "ough\030\004 \001(\010R\014writeThrough\022!\n\014read_through" +
-      "\030\005 \001(\010R\013readThrough\022\'\n\017eviction_policy\030\006" +
-      " \001(\tR\016evictionPolicy\022&\n\017cluster_env_key\030" +
-      "\007 \001(\tR\rclusterEnvKey\022\034\n\tnamespace\030\010 \001(\tR" +
-      "\tnamespace\"\307\002\n\024ModelRegistryOptions\022>\n\007b" +
-      "ackend\030\001 \001(\0162$.udb.core.common.v1.ModelB" +
-      "ackendTypeR\007backend\022\'\n\017experiment_name\030\002" +
-      " \001(\tR\016experimentName\022#\n\rartifact_path\030\003 " +
-      "\001(\tR\014artifactPath\022#\n\rauto_register\030\004 \001(\010" +
-      "R\014autoRegister\022\024\n\005stage\030\005 \001(\tR\005stage\022\037\n\013" +
-      "metric_keys\030\006 \003(\tR\nmetricKeys\022\035\n\nparam_k" +
-      "eys\030\007 \003(\tR\tparamKeys\022&\n\017storage_uri_env\030" +
-      "\010 \001(\tR\rstorageUriEnv\"\340\001\n\017SecurityOptions" +
-      "\0221\n\024classification_level\030\001 \001(\tR\023classifi" +
-      "cationLevel\022!\n\014audit_writes\030\002 \001(\010R\013audit" +
-      "Writes\022\037\n\013audit_reads\030\003 \001(\010R\nauditReads\022" +
-      "%\n\016retention_days\030\004 \001(\005R\rretentionDays\022/" +
-      "\n\023encryption_required\030\005 \001(\010R\022encryptionR" +
-      "equired\"\212\002\n\025ColumnSecurityOptions\022\025\n\006is_" +
-      "pii\030\001 \001(\010R\005isPii\022!\n\014is_encrypted\030\002 \001(\010R\013" +
-      "isEncrypted\022$\n\016is_blind_index\030\003 \001(\010R\014isB" +
-      "lindIndex\022 \n\014mask_in_logs\030\004 \001(\010R\nmaskInL" +
-      "ogs\022\035\n\ndata_class\030\005 \001(\tR\tdataClass\022)\n\020co" +
-      "nsent_required\030\006 \001(\010R\017consentRequired\022%\n" +
-      "\016retention_days\030\007 \001(\005R\rretentionDays\"\204\003\n" +
-      "\021GraphStoreOptions\022>\n\007backend\030\001 \001(\0162$.ud" +
-      "b.core.common.v1.GraphBackendTypeR\007backe" +
-      "nd\022\035\n\ngraph_name\030\002 \001(\tR\tgraphName\022\035\n\nnod" +
-      "e_label\030\003 \001(\tR\tnodeLabel\022\031\n\010id_field\030\004 \001" +
-      "(\tR\007idField\022!\n\014tenant_field\030\005 \001(\tR\013tenan" +
-      "tField\022*\n\021edge_source_field\030\006 \001(\tR\017edgeS" +
-      "ourceField\022*\n\021edge_target_field\030\007 \001(\tR\017e" +
-      "dgeTargetField\022.\n\023payload_schema_json\030\010 " +
-      "\001(\tR\021payloadSchemaJson\022+\n\021projection_fil" +
-      "ter\030\t \001(\tR\020projectionFilter\"\205\003\n\024Document" +
-      "StoreOptions\022>\n\007backend\030\001 \001(\0162$.udb.core" +
-      ".common.v1.NoSqlBackendTypeR\007backend\022#\n\r" +
-      "database_name\030\002 \001(\tR\014databaseName\022\'\n\017col" +
-      "lection_name\030\003 \001(\tR\016collectionName\022#\n\rpa" +
-      "rtition_key\030\004 \001(\tR\014partitionKey\022\031\n\010id_fi" +
-      "eld\030\005 \001(\tR\007idField\022!\n\014tenant_field\030\006 \001(\t" +
-      "R\013tenantField\022\037\n\013ttl_seconds\030\007 \001(\005R\nttlS" +
-      "econds\022.\n\023payload_schema_json\030\010 \001(\tR\021pay" +
-      "loadSchemaJson\022+\n\021projection_filter\030\t \001(" +
-      "\tR\020projectionFilter\"\205\003\n\026TimeSeriesStoreO" +
-      "ptions\022C\n\007backend\030\001 \001(\0162).udb.core.commo" +
-      "n.v1.TimeSeriesBackendTypeR\007backend\022#\n\rd" +
-      "atabase_name\030\002 \001(\tR\014databaseName\022)\n\020meas" +
-      "urement_name\030\003 \001(\tR\017measurementName\022\035\n\nt" +
-      "ime_field\030\004 \001(\tR\ttimeField\022!\n\014tenant_fie" +
-      "ld\030\005 \001(\tR\013tenantField\022\035\n\ntag_fields\030\006 \003(" +
-      "\tR\ttagFields\022!\n\014value_fields\030\007 \003(\tR\013valu" +
-      "eFields\022%\n\016retention_days\030\010 \001(\005R\rretenti" +
-      "onDays\022+\n\021downsample_policy\030\t \001(\tR\020downs" +
-      "amplePolicy\"\314\002\n\022ColumnStoreOptions\022?\n\007ba" +
-      "ckend\030\001 \001(\0162%.udb.core.common.v1.ColumnB" +
-      "ackendTypeR\007backend\022#\n\rdatabase_name\030\002 \001" +
-      "(\tR\014databaseName\022\035\n\ntable_name\030\003 \001(\tR\tta" +
-      "bleName\022#\n\rpartition_key\030\004 \001(\tR\014partitio" +
-      "nKey\022\031\n\010sort_key\030\005 \001(\tR\007sortKey\022 \n\013compr" +
-      "ession\030\006 \001(\tR\013compression\022\037\n\013ttl_seconds" +
-      "\030\007 \001(\005R\nttlSeconds\022.\n\023payload_schema_jso" +
-      "n\030\010 \001(\tR\021payloadSchemaJson\"\213\006\n\023GenericSt" +
-      "oreOptions\022\035\n\nstore_kind\030\001 \001(\tR\tstoreKin" +
-      "d\022\030\n\007backend\030\002 \001(\tR\007backend\022!\n\014logical_n" +
-      "ame\030\003 \001(\tR\013logicalName\022#\n\rdatabase_name\030" +
-      "\004 \001(\tR\014databaseName\022\034\n\tnamespace\030\005 \001(\tR\t" +
-      "namespace\022#\n\rresource_name\030\006 \001(\tR\014resour" +
-      "ceName\022\036\n\013dsn_env_key\030\007 \001(\tR\tdsnEnvKey\022\020" +
-      "\n\003dsn\030\010 \001(\tR\003dsn\022.\n\023payload_schema_json\030" +
-      "\t \001(\tR\021payloadSchemaJson\022N\n\007options\030\n \003(" +
-      "\01324.udb.core.common.v1.GenericStoreOptio" +
-      "ns.OptionsEntryR\007options\022%\n\016payload_fiel" +
-      "ds\030\013 \001(\tR\rpayloadFields\022\037\n\013fts_columns\030\014" +
-      " \001(\tR\nftsColumns\022\035\n\nfts_config\030\r \001(\tR\tft" +
-      "sConfig\022*\n\021edge_source_field\030\016 \001(\tR\017edge" +
-      "SourceField\022*\n\021edge_target_field\030\017 \001(\tR\017" +
-      "edgeTargetField\022*\n\021edge_source_label\030\020 \001" +
-      "(\tR\017edgeSourceLabel\022*\n\021edge_target_label" +
-      "\030\021 \001(\tR\017edgeTargetLabel\022+\n\021projection_fi" +
-      "lter\030\022 \001(\tR\020projectionFilter\032:\n\014OptionsE" +
-      "ntry\022\020\n\003key\030\001 \001(\tR\003key\022\024\n\005value\030\002 \001(\tR\005v" +
-      "alue:\0028\001*\325\001\n\021PartitionStrategy\022\"\n\036PARTIT" +
-      "ION_STRATEGY_UNSPECIFIED\020\000\022\033\n\027PARTITION_" +
-      "STRATEGY_NONE\020\001\022!\n\035PARTITION_STRATEGY_RA" +
-      "NGE_YEAR\020\002\022\"\n\036PARTITION_STRATEGY_RANGE_M" +
-      "ONTH\020\003\022\033\n\027PARTITION_STRATEGY_LIST\020\004\022\033\n\027P" +
-      "ARTITION_STRATEGY_HASH\020\005*\337\001\n\021Referential" +
-      "Action\022\"\n\036REFERENTIAL_ACTION_UNSPECIFIED" +
-      "\020\000\022 \n\034REFERENTIAL_ACTION_NO_ACTION\020\001\022\037\n\033" +
-      "REFERENTIAL_ACTION_RESTRICT\020\002\022\036\n\032REFEREN" +
-      "TIAL_ACTION_CASCADE\020\003\022\037\n\033REFERENTIAL_ACT" +
-      "ION_SET_NULL\020\004\022\"\n\036REFERENTIAL_ACTION_SET" +
-      "_DEFAULT\020\005*\344\001\n\tIndexType\022\032\n\026INDEX_TYPE_U" +
-      "NSPECIFIED\020\000\022\023\n\017INDEX_TYPE_NONE\020\001\022\024\n\020IND" +
-      "EX_TYPE_BTREE\020\002\022\023\n\017INDEX_TYPE_HASH\020\003\022\022\n\016" +
-      "INDEX_TYPE_GIN\020\004\022\023\n\017INDEX_TYPE_GIST\020\005\022\023\n" +
-      "\017INDEX_TYPE_BRIN\020\006\022\023\n\017INDEX_TYPE_HNSW\020\007\022" +
-      "\022\n\016INDEX_TYPE_IVF\020\010\022\024\n\020INDEX_TYPE_IVFPQ\020" +
-      "\t*\274\001\n\022StorageBackendType\022\037\n\033STORAGE_BACK" +
-      "END_UNSPECIFIED\020\000\022\026\n\022STORAGE_BACKEND_S3\020" +
-      "\001\022\031\n\025STORAGE_BACKEND_MINIO\020\002\022\027\n\023STORAGE_" +
-      "BACKEND_GCS\020\003\022\036\n\032STORAGE_BACKEND_AZURE_B" +
-      "LOB\020\004\022\031\n\025STORAGE_BACKEND_LOCAL\020\005*\337\001\n\021Vec" +
-      "torBackendType\022\036\n\032VECTOR_BACKEND_UNSPECI" +
-      "FIED\020\000\022\031\n\025VECTOR_BACKEND_QDRANT\020\001\022\031\n\025VEC" +
-      "TOR_BACKEND_MILVUS\020\002\022\033\n\027VECTOR_BACKEND_W" +
-      "EAVIATE\020\003\022\033\n\027VECTOR_BACKEND_PGVECTOR\020\004\022\033" +
-      "\n\027VECTOR_BACKEND_PINECONE\020\005\022\035\n\031VECTOR_BA" +
-      "CKEND_OPENSEARCH\020\006*\252\001\n\024VectorDistanceMet" +
-      "ric\022\037\n\033VECTOR_DISTANCE_UNSPECIFIED\020\000\022\032\n\026" +
-      "VECTOR_DISTANCE_COSINE\020\001\022\027\n\023VECTOR_DISTA" +
-      "NCE_DOT\020\002\022\035\n\031VECTOR_DISTANCE_EUCLIDEAN\020\003" +
-      "\022\035\n\031VECTOR_DISTANCE_MANHATTAN\020\004*\242\001\n\020Cach" +
-      "eBackendType\022\035\n\031CACHE_BACKEND_UNSPECIFIE" +
-      "D\020\000\022\027\n\023CACHE_BACKEND_REDIS\020\001\022\033\n\027CACHE_BA" +
-      "CKEND_MEMCACHED\020\002\022\034\n\030CACHE_BACKEND_IN_PR" +
-      "OCESS\020\003\022\033\n\027CACHE_BACKEND_DRAGONFLY\020\004*\202\001\n" +
-      "\020GraphBackendType\022\035\n\031GRAPH_BACKEND_UNSPE" +
-      "CIFIED\020\000\022\027\n\023GRAPH_BACKEND_NEO4J\020\001\022\032\n\026GRA" +
-      "PH_BACKEND_MEMGRAPH\020\002\022\032\n\026GRAPH_BACKEND_A" +
-      "RANGODB\020\003*\204\001\n\020NoSqlBackendType\022\035\n\031NOSQL_" +
-      "BACKEND_UNSPECIFIED\020\000\022\031\n\025NOSQL_BACKEND_M" +
-      "ONGODB\020\001\022\032\n\026NOSQL_BACKEND_DYNAMODB\020\002\022\032\n\026" +
-      "NOSQL_BACKEND_COSMOSDB\020\003*\243\001\n\025TimeSeriesB" +
-      "ackendType\022\"\n\036TIMESERIES_BACKEND_UNSPECI" +
-      "FIED\020\000\022\"\n\036TIMESERIES_BACKEND_TIMESCALEDB" +
-      "\020\001\022\037\n\033TIMESERIES_BACKEND_INFLUXDB\020\002\022!\n\035T" +
-      "IMESERIES_BACKEND_CLICKHOUSE\020\003*\215\001\n\021Colum" +
-      "nBackendType\022\036\n\032COLUMN_BACKEND_UNSPECIFI" +
-      "ED\020\000\022\035\n\031COLUMN_BACKEND_CLICKHOUSE\020\001\022\034\n\030C" +
-      "OLUMN_BACKEND_CASSANDRA\020\002\022\033\n\027COLUMN_BACK" +
-      "END_BIGTABLE\020\003*\356\001\n\020ModelBackendType\022\035\n\031M" +
-      "ODEL_BACKEND_UNSPECIFIED\020\000\022\030\n\024MODEL_BACK" +
-      "END_MLFLOW\020\001\022\025\n\021MODEL_BACKEND_DVC\020\002\022\035\n\031M" +
-      "ODEL_BACKEND_HUGGINGFACE\020\003\022\031\n\025MODEL_BACK" +
-      "END_BENTOML\020\004\022\030\n\024MODEL_BACKEND_TRITON\020\005\022" +
-      "\034\n\030MODEL_BACKEND_TORCHSERVE\020\006\022\030\n\024MODEL_B" +
-      "ACKEND_CUSTOM\020\007:Y\n\005table\022\037.google.protob" +
-      "uf.MessageOptions\030\321\206\003 \001(\0132 .udb.core.com" +
-      "mon.v1.TableOptionsR\005table:^\n\010pg_table\022\037" +
-      ".google.protobuf.MessageOptions\030\357\206\003 \001(\0132" +
-      " .udb.core.common.v1.TableOptionsR\007pgTab" +
-      "le:l\n\014vector_store\022\037.google.protobuf.Mes" +
-      "sageOptions\030\323\206\003 \001(\0132&.udb.core.common.v1" +
-      ".VectorStoreOptionsR\013vectorStore:Y\n\005cach" +
-      "e\022\037.google.protobuf.MessageOptions\030\324\206\003 \001" +
-      "(\0132 .udb.core.common.v1.CacheOptionsR\005ca" +
-      "che:r\n\016model_registry\022\037.google.protobuf." +
-      "MessageOptions\030\325\206\003 \001(\0132(.udb.core.common" +
-      ".v1.ModelRegistryOptionsR\rmodelRegistry:" +
-      "i\n\013graph_store\022\037.google.protobuf.Message" +
-      "Options\030\327\206\003 \001(\0132%.udb.core.common.v1.Gra" +
-      "phStoreOptionsR\ngraphStore:r\n\016document_s" +
-      "tore\022\037.google.protobuf.MessageOptions\030\330\206" +
-      "\003 \001(\0132(.udb.core.common.v1.DocumentStore" +
-      "OptionsR\rdocumentStore:l\n\013nosql_store\022\037." +
-      "google.protobuf.MessageOptions\030\331\206\003 \001(\0132(" +
-      ".udb.core.common.v1.DocumentStoreOptions" +
-      "R\nnosqlStore:x\n\020timeseries_store\022\037.googl" +
-      "e.protobuf.MessageOptions\030\332\206\003 \001(\0132*.udb." +
-      "core.common.v1.TimeSeriesStoreOptionsR\017t" +
-      "imeseriesStore:l\n\014column_store\022\037.google." +
-      "protobuf.MessageOptions\030\333\206\003 \001(\0132&.udb.co" +
-      "re.common.v1.ColumnStoreOptionsR\013columnS" +
-      "tore:i\n\ndata_store\022\037.google.protobuf.Mes" +
-      "sageOptions\030\334\206\003 \001(\0132\'.udb.core.common.v1" +
-      ".GenericStoreOptionsR\tdataStore:b\n\010secur" +
-      "ity\022\037.google.protobuf.MessageOptions\030\335\206\003" +
-      " \001(\0132#.udb.core.common.v1.SecurityOption" +
-      "sR\010security:Z\n\006column\022\035.google.protobuf." +
-      "FieldOptions\030\322\206\003 \001(\0132!.udb.core.common.v" +
-      "1.ColumnOptionsR\006column:_\n\tpg_column\022\035.g" +
-      "oogle.protobuf.FieldOptions\030\360\206\003 \001(\0132!.ud" +
-      "b.core.common.v1.ColumnOptionsR\010pgColumn" +
-      ":b\n\007storage\022\035.google.protobuf.FieldOptio" +
-      "ns\030\326\206\003 \001(\0132\'.udb.core.common.v1.StorageF" +
-      "ieldOptionsR\007storage:s\n\017column_security\022" +
-      "\035.google.protobuf.FieldOptions\030\345\206\003 \001(\0132)" +
-      ".udb.core.common.v1.ColumnSecurityOption" +
-      "sR\016columnSecurityB\314\001\n\026com.udb.core.commo" +
-      "n.v1B\007DbProtoP\001Z>github.com/fahara02/udb" +
-      "/sdk/go/gen/udb/core/common/v1;commonv1\242" +
-      "\002\003UCC\252\002\022Udb.Core.Common.V1\312\002\022Udb\\Core\\Co" +
-      "mmon\\V1\342\002\036Udb\\GPBMetadata\\Core\\Common\\V1" +
-      "\352\002\025Udb::Core::Common::V1b\006proto3"
+      "\022%\n\016payload_fields\030\014 \001(\tR\rpayloadFields\"" +
+      "\307\002\n\014CacheOptions\022>\n\007backend\030\001 \001(\0162$.udb." +
+      "core.common.v1.CacheBackendTypeR\007backend" +
+      "\022\037\n\013key_pattern\030\002 \001(\tR\nkeyPattern\022\037\n\013ttl" +
+      "_seconds\030\003 \001(\005R\nttlSeconds\022#\n\rwrite_thro" +
+      "ugh\030\004 \001(\010R\014writeThrough\022!\n\014read_through\030" +
+      "\005 \001(\010R\013readThrough\022\'\n\017eviction_policy\030\006 " +
+      "\001(\tR\016evictionPolicy\022&\n\017cluster_env_key\030\007" +
+      " \001(\tR\rclusterEnvKey\022\034\n\tnamespace\030\010 \001(\tR\t" +
+      "namespace\"\307\002\n\024ModelRegistryOptions\022>\n\007ba" +
+      "ckend\030\001 \001(\0162$.udb.core.common.v1.ModelBa" +
+      "ckendTypeR\007backend\022\'\n\017experiment_name\030\002 " +
+      "\001(\tR\016experimentName\022#\n\rartifact_path\030\003 \001" +
+      "(\tR\014artifactPath\022#\n\rauto_register\030\004 \001(\010R" +
+      "\014autoRegister\022\024\n\005stage\030\005 \001(\tR\005stage\022\037\n\013m" +
+      "etric_keys\030\006 \003(\tR\nmetricKeys\022\035\n\nparam_ke" +
+      "ys\030\007 \003(\tR\tparamKeys\022&\n\017storage_uri_env\030\010" +
+      " \001(\tR\rstorageUriEnv\"\340\001\n\017SecurityOptions\022" +
+      "1\n\024classification_level\030\001 \001(\tR\023classific" +
+      "ationLevel\022!\n\014audit_writes\030\002 \001(\010R\013auditW" +
+      "rites\022\037\n\013audit_reads\030\003 \001(\010R\nauditReads\022%" +
+      "\n\016retention_days\030\004 \001(\005R\rretentionDays\022/\n" +
+      "\023encryption_required\030\005 \001(\010R\022encryptionRe" +
+      "quired\"\212\002\n\025ColumnSecurityOptions\022\025\n\006is_p" +
+      "ii\030\001 \001(\010R\005isPii\022!\n\014is_encrypted\030\002 \001(\010R\013i" +
+      "sEncrypted\022$\n\016is_blind_index\030\003 \001(\010R\014isBl" +
+      "indIndex\022 \n\014mask_in_logs\030\004 \001(\010R\nmaskInLo" +
+      "gs\022\035\n\ndata_class\030\005 \001(\tR\tdataClass\022)\n\020con" +
+      "sent_required\030\006 \001(\010R\017consentRequired\022%\n\016" +
+      "retention_days\030\007 \001(\005R\rretentionDays\"\204\003\n\021" +
+      "GraphStoreOptions\022>\n\007backend\030\001 \001(\0162$.udb" +
+      ".core.common.v1.GraphBackendTypeR\007backen" +
+      "d\022\035\n\ngraph_name\030\002 \001(\tR\tgraphName\022\035\n\nnode" +
+      "_label\030\003 \001(\tR\tnodeLabel\022\031\n\010id_field\030\004 \001(" +
+      "\tR\007idField\022!\n\014tenant_field\030\005 \001(\tR\013tenant" +
+      "Field\022*\n\021edge_source_field\030\006 \001(\tR\017edgeSo" +
+      "urceField\022*\n\021edge_target_field\030\007 \001(\tR\017ed" +
+      "geTargetField\022.\n\023payload_schema_json\030\010 \001" +
+      "(\tR\021payloadSchemaJson\022+\n\021projection_filt" +
+      "er\030\t \001(\tR\020projectionFilter\"\205\003\n\024DocumentS" +
+      "toreOptions\022>\n\007backend\030\001 \001(\0162$.udb.core." +
+      "common.v1.NoSqlBackendTypeR\007backend\022#\n\rd" +
+      "atabase_name\030\002 \001(\tR\014databaseName\022\'\n\017coll" +
+      "ection_name\030\003 \001(\tR\016collectionName\022#\n\rpar" +
+      "tition_key\030\004 \001(\tR\014partitionKey\022\031\n\010id_fie" +
+      "ld\030\005 \001(\tR\007idField\022!\n\014tenant_field\030\006 \001(\tR" +
+      "\013tenantField\022\037\n\013ttl_seconds\030\007 \001(\005R\nttlSe" +
+      "conds\022.\n\023payload_schema_json\030\010 \001(\tR\021payl" +
+      "oadSchemaJson\022+\n\021projection_filter\030\t \001(\t" +
+      "R\020projectionFilter\"\205\003\n\026TimeSeriesStoreOp" +
+      "tions\022C\n\007backend\030\001 \001(\0162).udb.core.common" +
+      ".v1.TimeSeriesBackendTypeR\007backend\022#\n\rda" +
+      "tabase_name\030\002 \001(\tR\014databaseName\022)\n\020measu" +
+      "rement_name\030\003 \001(\tR\017measurementName\022\035\n\nti" +
+      "me_field\030\004 \001(\tR\ttimeField\022!\n\014tenant_fiel" +
+      "d\030\005 \001(\tR\013tenantField\022\035\n\ntag_fields\030\006 \003(\t" +
+      "R\ttagFields\022!\n\014value_fields\030\007 \003(\tR\013value" +
+      "Fields\022%\n\016retention_days\030\010 \001(\005R\rretentio" +
+      "nDays\022+\n\021downsample_policy\030\t \001(\tR\020downsa" +
+      "mplePolicy\"\314\002\n\022ColumnStoreOptions\022?\n\007bac" +
+      "kend\030\001 \001(\0162%.udb.core.common.v1.ColumnBa" +
+      "ckendTypeR\007backend\022#\n\rdatabase_name\030\002 \001(" +
+      "\tR\014databaseName\022\035\n\ntable_name\030\003 \001(\tR\ttab" +
+      "leName\022#\n\rpartition_key\030\004 \001(\tR\014partition" +
+      "Key\022\031\n\010sort_key\030\005 \001(\tR\007sortKey\022 \n\013compre" +
+      "ssion\030\006 \001(\tR\013compression\022\037\n\013ttl_seconds\030" +
+      "\007 \001(\005R\nttlSeconds\022.\n\023payload_schema_json" +
+      "\030\010 \001(\tR\021payloadSchemaJson\"\213\006\n\023GenericSto" +
+      "reOptions\022\035\n\nstore_kind\030\001 \001(\tR\tstoreKind" +
+      "\022\030\n\007backend\030\002 \001(\tR\007backend\022!\n\014logical_na" +
+      "me\030\003 \001(\tR\013logicalName\022#\n\rdatabase_name\030\004" +
+      " \001(\tR\014databaseName\022\034\n\tnamespace\030\005 \001(\tR\tn" +
+      "amespace\022#\n\rresource_name\030\006 \001(\tR\014resourc" +
+      "eName\022\036\n\013dsn_env_key\030\007 \001(\tR\tdsnEnvKey\022\020\n" +
+      "\003dsn\030\010 \001(\tR\003dsn\022.\n\023payload_schema_json\030\t" +
+      " \001(\tR\021payloadSchemaJson\022N\n\007options\030\n \003(\013" +
+      "24.udb.core.common.v1.GenericStoreOption" +
+      "s.OptionsEntryR\007options\022%\n\016payload_field" +
+      "s\030\013 \001(\tR\rpayloadFields\022\037\n\013fts_columns\030\014 " +
+      "\001(\tR\nftsColumns\022\035\n\nfts_config\030\r \001(\tR\tfts" +
+      "Config\022*\n\021edge_source_field\030\016 \001(\tR\017edgeS" +
+      "ourceField\022*\n\021edge_target_field\030\017 \001(\tR\017e" +
+      "dgeTargetField\022*\n\021edge_source_label\030\020 \001(" +
+      "\tR\017edgeSourceLabel\022*\n\021edge_target_label\030" +
+      "\021 \001(\tR\017edgeTargetLabel\022+\n\021projection_fil" +
+      "ter\030\022 \001(\tR\020projectionFilter\032:\n\014OptionsEn" +
+      "try\022\020\n\003key\030\001 \001(\tR\003key\022\024\n\005value\030\002 \001(\tR\005va" +
+      "lue:\0028\001*\325\001\n\021PartitionStrategy\022\"\n\036PARTITI" +
+      "ON_STRATEGY_UNSPECIFIED\020\000\022\033\n\027PARTITION_S" +
+      "TRATEGY_NONE\020\001\022!\n\035PARTITION_STRATEGY_RAN" +
+      "GE_YEAR\020\002\022\"\n\036PARTITION_STRATEGY_RANGE_MO" +
+      "NTH\020\003\022\033\n\027PARTITION_STRATEGY_LIST\020\004\022\033\n\027PA" +
+      "RTITION_STRATEGY_HASH\020\005*\337\001\n\021ReferentialA" +
+      "ction\022\"\n\036REFERENTIAL_ACTION_UNSPECIFIED\020" +
+      "\000\022 \n\034REFERENTIAL_ACTION_NO_ACTION\020\001\022\037\n\033R" +
+      "EFERENTIAL_ACTION_RESTRICT\020\002\022\036\n\032REFERENT" +
+      "IAL_ACTION_CASCADE\020\003\022\037\n\033REFERENTIAL_ACTI" +
+      "ON_SET_NULL\020\004\022\"\n\036REFERENTIAL_ACTION_SET_" +
+      "DEFAULT\020\005*\344\001\n\tIndexType\022\032\n\026INDEX_TYPE_UN" +
+      "SPECIFIED\020\000\022\023\n\017INDEX_TYPE_NONE\020\001\022\024\n\020INDE" +
+      "X_TYPE_BTREE\020\002\022\023\n\017INDEX_TYPE_HASH\020\003\022\022\n\016I" +
+      "NDEX_TYPE_GIN\020\004\022\023\n\017INDEX_TYPE_GIST\020\005\022\023\n\017" +
+      "INDEX_TYPE_BRIN\020\006\022\023\n\017INDEX_TYPE_HNSW\020\007\022\022" +
+      "\n\016INDEX_TYPE_IVF\020\010\022\024\n\020INDEX_TYPE_IVFPQ\020\t" +
+      "*\274\001\n\022StorageBackendType\022\037\n\033STORAGE_BACKE" +
+      "ND_UNSPECIFIED\020\000\022\026\n\022STORAGE_BACKEND_S3\020\001" +
+      "\022\031\n\025STORAGE_BACKEND_MINIO\020\002\022\027\n\023STORAGE_B" +
+      "ACKEND_GCS\020\003\022\036\n\032STORAGE_BACKEND_AZURE_BL" +
+      "OB\020\004\022\031\n\025STORAGE_BACKEND_LOCAL\020\005*\337\001\n\021Vect" +
+      "orBackendType\022\036\n\032VECTOR_BACKEND_UNSPECIF" +
+      "IED\020\000\022\031\n\025VECTOR_BACKEND_QDRANT\020\001\022\031\n\025VECT" +
+      "OR_BACKEND_MILVUS\020\002\022\033\n\027VECTOR_BACKEND_WE" +
+      "AVIATE\020\003\022\033\n\027VECTOR_BACKEND_PGVECTOR\020\004\022\033\n" +
+      "\027VECTOR_BACKEND_PINECONE\020\005\022\035\n\031VECTOR_BAC" +
+      "KEND_OPENSEARCH\020\006*\252\001\n\024VectorDistanceMetr" +
+      "ic\022\037\n\033VECTOR_DISTANCE_UNSPECIFIED\020\000\022\032\n\026V" +
+      "ECTOR_DISTANCE_COSINE\020\001\022\027\n\023VECTOR_DISTAN" +
+      "CE_DOT\020\002\022\035\n\031VECTOR_DISTANCE_EUCLIDEAN\020\003\022" +
+      "\035\n\031VECTOR_DISTANCE_MANHATTAN\020\004*\242\001\n\020Cache" +
+      "BackendType\022\035\n\031CACHE_BACKEND_UNSPECIFIED" +
+      "\020\000\022\027\n\023CACHE_BACKEND_REDIS\020\001\022\033\n\027CACHE_BAC" +
+      "KEND_MEMCACHED\020\002\022\034\n\030CACHE_BACKEND_IN_PRO" +
+      "CESS\020\003\022\033\n\027CACHE_BACKEND_DRAGONFLY\020\004*\202\001\n\020" +
+      "GraphBackendType\022\035\n\031GRAPH_BACKEND_UNSPEC" +
+      "IFIED\020\000\022\027\n\023GRAPH_BACKEND_NEO4J\020\001\022\032\n\026GRAP" +
+      "H_BACKEND_MEMGRAPH\020\002\022\032\n\026GRAPH_BACKEND_AR" +
+      "ANGODB\020\003*\204\001\n\020NoSqlBackendType\022\035\n\031NOSQL_B" +
+      "ACKEND_UNSPECIFIED\020\000\022\031\n\025NOSQL_BACKEND_MO" +
+      "NGODB\020\001\022\032\n\026NOSQL_BACKEND_DYNAMODB\020\002\022\032\n\026N" +
+      "OSQL_BACKEND_COSMOSDB\020\003*\243\001\n\025TimeSeriesBa" +
+      "ckendType\022\"\n\036TIMESERIES_BACKEND_UNSPECIF" +
+      "IED\020\000\022\"\n\036TIMESERIES_BACKEND_TIMESCALEDB\020" +
+      "\001\022\037\n\033TIMESERIES_BACKEND_INFLUXDB\020\002\022!\n\035TI" +
+      "MESERIES_BACKEND_CLICKHOUSE\020\003*\215\001\n\021Column" +
+      "BackendType\022\036\n\032COLUMN_BACKEND_UNSPECIFIE" +
+      "D\020\000\022\035\n\031COLUMN_BACKEND_CLICKHOUSE\020\001\022\034\n\030CO" +
+      "LUMN_BACKEND_CASSANDRA\020\002\022\033\n\027COLUMN_BACKE" +
+      "ND_BIGTABLE\020\003*\356\001\n\020ModelBackendType\022\035\n\031MO" +
+      "DEL_BACKEND_UNSPECIFIED\020\000\022\030\n\024MODEL_BACKE" +
+      "ND_MLFLOW\020\001\022\025\n\021MODEL_BACKEND_DVC\020\002\022\035\n\031MO" +
+      "DEL_BACKEND_HUGGINGFACE\020\003\022\031\n\025MODEL_BACKE" +
+      "ND_BENTOML\020\004\022\030\n\024MODEL_BACKEND_TRITON\020\005\022\034" +
+      "\n\030MODEL_BACKEND_TORCHSERVE\020\006\022\030\n\024MODEL_BA" +
+      "CKEND_CUSTOM\020\007:Y\n\005table\022\037.google.protobu" +
+      "f.MessageOptions\030\321\206\003 \001(\0132 .udb.core.comm" +
+      "on.v1.TableOptionsR\005table:^\n\010pg_table\022\037." +
+      "google.protobuf.MessageOptions\030\357\206\003 \001(\0132 " +
+      ".udb.core.common.v1.TableOptionsR\007pgTabl" +
+      "e:l\n\014vector_store\022\037.google.protobuf.Mess" +
+      "ageOptions\030\323\206\003 \001(\0132&.udb.core.common.v1." +
+      "VectorStoreOptionsR\013vectorStore:Y\n\005cache" +
+      "\022\037.google.protobuf.MessageOptions\030\324\206\003 \001(" +
+      "\0132 .udb.core.common.v1.CacheOptionsR\005cac" +
+      "he:r\n\016model_registry\022\037.google.protobuf.M" +
+      "essageOptions\030\325\206\003 \001(\0132(.udb.core.common." +
+      "v1.ModelRegistryOptionsR\rmodelRegistry:i" +
+      "\n\013graph_store\022\037.google.protobuf.MessageO" +
+      "ptions\030\327\206\003 \001(\0132%.udb.core.common.v1.Grap" +
+      "hStoreOptionsR\ngraphStore:r\n\016document_st" +
+      "ore\022\037.google.protobuf.MessageOptions\030\330\206\003" +
+      " \001(\0132(.udb.core.common.v1.DocumentStoreO" +
+      "ptionsR\rdocumentStore:l\n\013nosql_store\022\037.g" +
+      "oogle.protobuf.MessageOptions\030\331\206\003 \001(\0132(." +
+      "udb.core.common.v1.DocumentStoreOptionsR" +
+      "\nnosqlStore:x\n\020timeseries_store\022\037.google" +
+      ".protobuf.MessageOptions\030\332\206\003 \001(\0132*.udb.c" +
+      "ore.common.v1.TimeSeriesStoreOptionsR\017ti" +
+      "meseriesStore:l\n\014column_store\022\037.google.p" +
+      "rotobuf.MessageOptions\030\333\206\003 \001(\0132&.udb.cor" +
+      "e.common.v1.ColumnStoreOptionsR\013columnSt" +
+      "ore:i\n\ndata_store\022\037.google.protobuf.Mess" +
+      "ageOptions\030\334\206\003 \001(\0132\'.udb.core.common.v1." +
+      "GenericStoreOptionsR\tdataStore:b\n\010securi" +
+      "ty\022\037.google.protobuf.MessageOptions\030\335\206\003 " +
+      "\001(\0132#.udb.core.common.v1.SecurityOptions" +
+      "R\010security:Z\n\006column\022\035.google.protobuf.F" +
+      "ieldOptions\030\322\206\003 \001(\0132!.udb.core.common.v1" +
+      ".ColumnOptionsR\006column:_\n\tpg_column\022\035.go" +
+      "ogle.protobuf.FieldOptions\030\360\206\003 \001(\0132!.udb" +
+      ".core.common.v1.ColumnOptionsR\010pgColumn:" +
+      "b\n\007storage\022\035.google.protobuf.FieldOption" +
+      "s\030\326\206\003 \001(\0132\'.udb.core.common.v1.StorageFi" +
+      "eldOptionsR\007storage:s\n\017column_security\022\035" +
+      ".google.protobuf.FieldOptions\030\345\206\003 \001(\0132)." +
+      "udb.core.common.v1.ColumnSecurityOptions" +
+      "R\016columnSecurityB\314\001\n\026com.udb.core.common" +
+      ".v1B\007DbProtoP\001Z>github.com/fahara02/udb/" +
+      "sdk/go/gen/udb/core/common/v1;commonv1\242\002" +
+      "\003UCC\252\002\022Udb.Core.Common.V1\312\002\022Udb\\Core\\Com" +
+      "mon\\V1\342\002\036Udb\\GPBMetadata\\Core\\Common\\V1\352" +
+      "\002\025Udb::Core::Common::V1b\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -766,7 +767,7 @@ public final class DbProto {
     internal_static_udb_core_common_v1_VectorStoreOptions_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_udb_core_common_v1_VectorStoreOptions_descriptor,
-        new java.lang.String[] { "Backend", "CollectionName", "Dimension", "Distance", "ShardCount", "ReplicaCount", "OnDisk", "PayloadSchemaJson", "HnswM", "HnswEfConstruction", "ProjectionFilter", });
+        new java.lang.String[] { "Backend", "CollectionName", "Dimension", "Distance", "ShardCount", "ReplicaCount", "OnDisk", "PayloadSchemaJson", "HnswM", "HnswEfConstruction", "ProjectionFilter", "PayloadFields", });
     internal_static_udb_core_common_v1_CacheOptions_descriptor =
       getDescriptor().getMessageTypes().get(12);
     internal_static_udb_core_common_v1_CacheOptions_fieldAccessorTable = new

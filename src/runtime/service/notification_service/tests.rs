@@ -28,7 +28,10 @@ use super::config::{
 };
 #[cfg(feature = "http-client")]
 use super::delivery::parse_notification_delivery_providers_json;
-use super::delivery::{NotificationDeliveryProvider, ProviderAuth, ProviderCredential};
+use super::delivery::{
+    NotificationDeliveryProvider, ProviderAuth, ProviderBodyFormat, ProviderCredential,
+    ProviderMethod, ProviderSuccess,
+};
 use super::errors::{
     notification_capability_status, notification_internal_status,
     notification_not_retryable_status, notification_required_field,
@@ -841,8 +844,12 @@ fn provider_credentials_never_appear_in_debug() {
         provider: "SES".to_string(),
         endpoint_url: "https://email.example.com/send".to_string(),
         wrapped_credential: canary.to_string(),
+        method: ProviderMethod::Post,
+        headers: Vec::new(),
+        body_format: ProviderBodyFormat::Json,
         body_template: None,
         auth: ProviderAuth::Bearer,
+        success: ProviderSuccess::default(),
         idempotency_header: "Idempotency-Key".to_string(),
         message_id_header: None,
         message_id_json_path: None,
@@ -914,6 +921,84 @@ fn delivery_provider_json_accepts_names_and_redacts_credentials() {
     // Absent `auth` defaults to Bearer; the idempotency header defaults on.
     assert_eq!(providers[0].auth, ProviderAuth::Bearer);
     assert_eq!(providers[0].idempotency_header, "Idempotency-Key");
+}
+
+/// Method, headers, body format and success condition come from configuration,
+/// and an entry that could never deliver is named instead of silently ignored.
+#[cfg(feature = "http-client")]
+#[test]
+fn delivery_provider_options_parse_and_problems_are_named() {
+    use super::delivery::{delivery_provider_problems, parse_delivery_providers};
+    let good = serde_json::json!({
+        "channel": "SMS",
+        "provider": "example-gateway",
+        "endpoint_url": "https://sms.example.com/v1/messages",
+        "wrapped_credential": "udb-aead:v1:canary",
+        "method": "put",
+        "headers": {"X-Account": "42"},
+        "body_format": "form",
+        "body_template": "{\"key\":\"{{credential}}\",\"to\":\"{{to}}\",\"text\":\"{{body}}\"}",
+        "auth": "body",
+        "success": {"statuses": [200], "json_path": "status", "equals": ["ok", 0]}
+    });
+    let providers = parse_delivery_providers(std::slice::from_ref(&good));
+    assert_eq!(providers.len(), 1);
+    assert_eq!(providers[0].method, ProviderMethod::Put);
+    assert_eq!(
+        providers[0].headers,
+        vec![("X-Account".to_string(), "42".to_string())]
+    );
+    assert_eq!(providers[0].body_format, ProviderBodyFormat::Form);
+    assert_eq!(providers[0].auth, ProviderAuth::Body);
+    assert_eq!(
+        providers[0].success,
+        ProviderSuccess {
+            statuses: vec![200],
+            json_path: Some("status".to_string()),
+            equals: vec!["ok".to_string(), "0".to_string()],
+        }
+    );
+    assert!(delivery_provider_problems(std::slice::from_ref(&good)).is_empty());
+
+    let with = |key: &str, value: serde_json::Value| {
+        let mut entry = good.clone();
+        entry[key] = value;
+        entry
+    };
+    for (entry, names) in [
+        (with("method", "GET".into()), "method"),
+        (
+            with("headers", serde_json::json!({"Authorization": "x"})),
+            "Authorization",
+        ),
+        (with("body_template", "{\"to\":".into()), "body_template"),
+        (
+            with("body_template", "{\"to\":\"{{to}}\"}".into()),
+            "credential",
+        ),
+        (
+            with("success", serde_json::json!({"statuses": [302]})),
+            "statuses",
+        ),
+        (
+            with("success", serde_json::json!({"equals": "ok"})),
+            "json_path",
+        ),
+        (with("channel", "PIGEON".into()), "channel"),
+    ] {
+        assert!(parse_delivery_providers(std::slice::from_ref(&entry)).is_empty());
+        let problems = delivery_provider_problems(std::slice::from_ref(&entry));
+        assert_eq!(problems.len(), 1, "{problems:?}");
+        assert!(problems[0].contains(names), "{problems:?}");
+        assert!(!problems[0].contains("canary"), "{problems:?}");
+    }
+    // A misspelt key keeps the provider but is reported.
+    let typo = with("sucess", serde_json::json!({}));
+    assert_eq!(
+        parse_delivery_providers(std::slice::from_ref(&typo)).len(),
+        1
+    );
+    assert!(delivery_provider_problems(std::slice::from_ref(&typo))[0].contains("sucess"));
 }
 
 /// Each supported `auth` scheme parses into its typed [`ProviderAuth`], carrying

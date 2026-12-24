@@ -61,6 +61,14 @@ class PutTenantAuthPolicyRequest extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>.udb.core.common.v1.RequestContext context = 7 [json_name = "context"];</code>
      */
     protected $context = null;
+    /**
+     * Put replaces the whole policy. Unset means false: devices cannot ask to be
+     * signed in. true lets people of the tenant approve device sign-ins
+     * (StartDeviceAuthorization).
+     *
+     * Generated from protobuf field <code>optional bool device_sign_in_enabled = 8 [json_name = "deviceSignInEnabled"];</code>
+     */
+    protected $device_sign_in_enabled = null;
 
     /**
      * Constructor.
@@ -88,6 +96,10 @@ class PutTenantAuthPolicyRequest extends \Google\Protobuf\Internal\Message
      *           Optimistic concurrency: when non-zero, the write is refused (ABORTED) if
      *           the stored policy's revision differs. 0 writes unconditionally.
      *     @type \Udb\Core\Common\V1\RequestContext $context
+     *     @type bool $device_sign_in_enabled
+     *           Put replaces the whole policy. Unset means false: devices cannot ask to be
+     *           signed in. true lets people of the tenant approve device sign-ins
+     *           (StartDeviceAuthorization).
      * }
      */
     public function __construct($data = NULL) {
@@ -303,6 +315,46 @@ class PutTenantAuthPolicyRequest extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkMessage($var, \Udb\Core\Common\V1\RequestContext::class);
         $this->context = $var;
+
+        return $this;
+    }
+
+    /**
+     * Put replaces the whole policy. Unset means false: devices cannot ask to be
+     * signed in. true lets people of the tenant approve device sign-ins
+     * (StartDeviceAuthorization).
+     *
+     * Generated from protobuf field <code>optional bool device_sign_in_enabled = 8 [json_name = "deviceSignInEnabled"];</code>
+     * @return bool
+     */
+    public function getDeviceSignInEnabled()
+    {
+        return isset($this->device_sign_in_enabled) ? $this->device_sign_in_enabled : false;
+    }
+
+    public function hasDeviceSignInEnabled()
+    {
+        return isset($this->device_sign_in_enabled);
+    }
+
+    public function clearDeviceSignInEnabled()
+    {
+        unset($this->device_sign_in_enabled);
+    }
+
+    /**
+     * Put replaces the whole policy. Unset means false: devices cannot ask to be
+     * signed in. true lets people of the tenant approve device sign-ins
+     * (StartDeviceAuthorization).
+     *
+     * Generated from protobuf field <code>optional bool device_sign_in_enabled = 8 [json_name = "deviceSignInEnabled"];</code>
+     * @param bool $var
+     * @return $this
+     */
+    public function setDeviceSignInEnabled($var)
+    {
+        GPBUtil::checkBool($var);
+        $this->device_sign_in_enabled = $var;
 
         return $this;
     }

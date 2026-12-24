@@ -367,6 +367,7 @@ mod tests {
             phone_verified_at_unix: 0,
             locale: String::new(),
             password_change_required_at_unix: 0,
+            sms_mfa_enrolled_at_unix: 0,
         }
     }
 

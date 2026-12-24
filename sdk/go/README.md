@@ -7,7 +7,7 @@
 
 <p align="center">
   <strong>UDB :: Universal Data Broker</strong><br>
-  <sub>gRPC data plane | native control plane | tenant/project scope guard<br>crate v0.6.29 | protocol v1.0.0</sub>
+  <sub>gRPC data plane | native control plane | tenant/project scope guard<br>crate v0.6.30 | protocol v1.0.0</sub>
 </p>
 <!-- UDB_BRAND_HEADER_END -->
 
@@ -18,7 +18,7 @@ version-matched CLI launcher.
 ## Install
 
 ```bash
-go get github.com/fahara02/udb/sdk/go@v0.6.29
+go get github.com/fahara02/udb/sdk/go@v0.6.30
 ```
 
 Supported Go versions: 1.22 (the `go.mod` floor) through 1.27. CI vets, builds
@@ -27,7 +27,7 @@ and tests the SDK on both ends of that range.
 Install the `udb` CLI launcher:
 
 ```bash
-go install github.com/fahara02/udb/sdk/go/cmd/udb@v0.6.29
+go install github.com/fahara02/udb/sdk/go/cmd/udb@v0.6.30
 ```
 
 The launcher finds or downloads the matching UDB release binary, then forwards
@@ -280,6 +280,26 @@ event in its ordinary DLQ and advances that consumer, so later events keep
 flowing; a broker without `NackCdcEvents` refuses rather than discarding it.
 Envelopes newer than this SDK understands stop the consumer rather than being
 misread.
+
+### Consumer Groups
+
+`udbclient.ConsumeGroup` is `Consume` for several instances of one service: each
+event goes to one member of the group, and events with the same partition key reach
+one member at a time, in order.
+
+```go
+err := udbclient.ConsumeGroup[*myservice.OrderEvent](ctx, u, "order-workers", "orders.*",
+    func(ctx context.Context, ev udbclient.ConsumedEvent[*myservice.OrderEvent]) error {
+        return applyOrder(ctx, ev.Payload)
+    })
+```
+
+Delivery is at-least-once: an event whose member stopped is delivered again when its
+lease ends (`Lease`, default 30s, renewed while a handler runs), so handlers must be
+idempotent. The context a handler receives ends when the lease was lost. A failing
+event is delivered again after a delay and dead-lettered after `MaxDeliveryAttempts`
+(default 5). All members use the credential of one service. See "Consumer groups" in
+`docs/operations.md` for the guarantees and limits.
 
 ## Platform Services (Vault, Metering, Scheduler, …)
 

@@ -393,6 +393,26 @@ namespace Udb.Core.Authn.Services.V1 {
     static readonly grpc::Marshaller<global::Udb.Core.Authn.Services.V1.CheckStepUpRequest> __Marshaller_udb_core_authn_services_v1_CheckStepUpRequest = grpc::Marshallers.Create(__Helper_SerializeMessage, context => __Helper_DeserializeMessage(context, global::Udb.Core.Authn.Services.V1.CheckStepUpRequest.Parser));
     [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
     static readonly grpc::Marshaller<global::Udb.Core.Authn.Services.V1.CheckStepUpResponse> __Marshaller_udb_core_authn_services_v1_CheckStepUpResponse = grpc::Marshallers.Create(__Helper_SerializeMessage, context => __Helper_DeserializeMessage(context, global::Udb.Core.Authn.Services.V1.CheckStepUpResponse.Parser));
+    [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+    static readonly grpc::Marshaller<global::Udb.Core.Authn.Services.V1.StartDeviceAuthorizationRequest> __Marshaller_udb_core_authn_services_v1_StartDeviceAuthorizationRequest = grpc::Marshallers.Create(__Helper_SerializeMessage, context => __Helper_DeserializeMessage(context, global::Udb.Core.Authn.Services.V1.StartDeviceAuthorizationRequest.Parser));
+    [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+    static readonly grpc::Marshaller<global::Udb.Core.Authn.Services.V1.StartDeviceAuthorizationResponse> __Marshaller_udb_core_authn_services_v1_StartDeviceAuthorizationResponse = grpc::Marshallers.Create(__Helper_SerializeMessage, context => __Helper_DeserializeMessage(context, global::Udb.Core.Authn.Services.V1.StartDeviceAuthorizationResponse.Parser));
+    [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+    static readonly grpc::Marshaller<global::Udb.Core.Authn.Services.V1.GetDeviceAuthorizationRequest> __Marshaller_udb_core_authn_services_v1_GetDeviceAuthorizationRequest = grpc::Marshallers.Create(__Helper_SerializeMessage, context => __Helper_DeserializeMessage(context, global::Udb.Core.Authn.Services.V1.GetDeviceAuthorizationRequest.Parser));
+    [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+    static readonly grpc::Marshaller<global::Udb.Core.Authn.Services.V1.GetDeviceAuthorizationResponse> __Marshaller_udb_core_authn_services_v1_GetDeviceAuthorizationResponse = grpc::Marshallers.Create(__Helper_SerializeMessage, context => __Helper_DeserializeMessage(context, global::Udb.Core.Authn.Services.V1.GetDeviceAuthorizationResponse.Parser));
+    [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+    static readonly grpc::Marshaller<global::Udb.Core.Authn.Services.V1.ApproveDeviceAuthorizationRequest> __Marshaller_udb_core_authn_services_v1_ApproveDeviceAuthorizationRequest = grpc::Marshallers.Create(__Helper_SerializeMessage, context => __Helper_DeserializeMessage(context, global::Udb.Core.Authn.Services.V1.ApproveDeviceAuthorizationRequest.Parser));
+    [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+    static readonly grpc::Marshaller<global::Udb.Core.Authn.Services.V1.ApproveDeviceAuthorizationResponse> __Marshaller_udb_core_authn_services_v1_ApproveDeviceAuthorizationResponse = grpc::Marshallers.Create(__Helper_SerializeMessage, context => __Helper_DeserializeMessage(context, global::Udb.Core.Authn.Services.V1.ApproveDeviceAuthorizationResponse.Parser));
+    [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+    static readonly grpc::Marshaller<global::Udb.Core.Authn.Services.V1.DenyDeviceAuthorizationRequest> __Marshaller_udb_core_authn_services_v1_DenyDeviceAuthorizationRequest = grpc::Marshallers.Create(__Helper_SerializeMessage, context => __Helper_DeserializeMessage(context, global::Udb.Core.Authn.Services.V1.DenyDeviceAuthorizationRequest.Parser));
+    [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+    static readonly grpc::Marshaller<global::Udb.Core.Authn.Services.V1.DenyDeviceAuthorizationResponse> __Marshaller_udb_core_authn_services_v1_DenyDeviceAuthorizationResponse = grpc::Marshallers.Create(__Helper_SerializeMessage, context => __Helper_DeserializeMessage(context, global::Udb.Core.Authn.Services.V1.DenyDeviceAuthorizationResponse.Parser));
+    [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+    static readonly grpc::Marshaller<global::Udb.Core.Authn.Services.V1.PollDeviceAuthorizationRequest> __Marshaller_udb_core_authn_services_v1_PollDeviceAuthorizationRequest = grpc::Marshallers.Create(__Helper_SerializeMessage, context => __Helper_DeserializeMessage(context, global::Udb.Core.Authn.Services.V1.PollDeviceAuthorizationRequest.Parser));
+    [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+    static readonly grpc::Marshaller<global::Udb.Core.Authn.Services.V1.PollDeviceAuthorizationResponse> __Marshaller_udb_core_authn_services_v1_PollDeviceAuthorizationResponse = grpc::Marshallers.Create(__Helper_SerializeMessage, context => __Helper_DeserializeMessage(context, global::Udb.Core.Authn.Services.V1.PollDeviceAuthorizationResponse.Parser));
 
     [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
     static readonly grpc::Method<global::Udb.Core.Authn.Services.V1.CreateUserRequest, global::Udb.Core.Authn.Services.V1.CreateUserResponse> __Method_CreateUser = new grpc::Method<global::Udb.Core.Authn.Services.V1.CreateUserRequest, global::Udb.Core.Authn.Services.V1.CreateUserResponse>(
@@ -1066,6 +1086,46 @@ namespace Udb.Core.Authn.Services.V1 {
         __Marshaller_udb_core_authn_services_v1_CheckStepUpRequest,
         __Marshaller_udb_core_authn_services_v1_CheckStepUpResponse);
 
+    [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+    static readonly grpc::Method<global::Udb.Core.Authn.Services.V1.StartDeviceAuthorizationRequest, global::Udb.Core.Authn.Services.V1.StartDeviceAuthorizationResponse> __Method_StartDeviceAuthorization = new grpc::Method<global::Udb.Core.Authn.Services.V1.StartDeviceAuthorizationRequest, global::Udb.Core.Authn.Services.V1.StartDeviceAuthorizationResponse>(
+        grpc::MethodType.Unary,
+        __ServiceName,
+        "StartDeviceAuthorization",
+        __Marshaller_udb_core_authn_services_v1_StartDeviceAuthorizationRequest,
+        __Marshaller_udb_core_authn_services_v1_StartDeviceAuthorizationResponse);
+
+    [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+    static readonly grpc::Method<global::Udb.Core.Authn.Services.V1.GetDeviceAuthorizationRequest, global::Udb.Core.Authn.Services.V1.GetDeviceAuthorizationResponse> __Method_GetDeviceAuthorization = new grpc::Method<global::Udb.Core.Authn.Services.V1.GetDeviceAuthorizationRequest, global::Udb.Core.Authn.Services.V1.GetDeviceAuthorizationResponse>(
+        grpc::MethodType.Unary,
+        __ServiceName,
+        "GetDeviceAuthorization",
+        __Marshaller_udb_core_authn_services_v1_GetDeviceAuthorizationRequest,
+        __Marshaller_udb_core_authn_services_v1_GetDeviceAuthorizationResponse);
+
+    [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+    static readonly grpc::Method<global::Udb.Core.Authn.Services.V1.ApproveDeviceAuthorizationRequest, global::Udb.Core.Authn.Services.V1.ApproveDeviceAuthorizationResponse> __Method_ApproveDeviceAuthorization = new grpc::Method<global::Udb.Core.Authn.Services.V1.ApproveDeviceAuthorizationRequest, global::Udb.Core.Authn.Services.V1.ApproveDeviceAuthorizationResponse>(
+        grpc::MethodType.Unary,
+        __ServiceName,
+        "ApproveDeviceAuthorization",
+        __Marshaller_udb_core_authn_services_v1_ApproveDeviceAuthorizationRequest,
+        __Marshaller_udb_core_authn_services_v1_ApproveDeviceAuthorizationResponse);
+
+    [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+    static readonly grpc::Method<global::Udb.Core.Authn.Services.V1.DenyDeviceAuthorizationRequest, global::Udb.Core.Authn.Services.V1.DenyDeviceAuthorizationResponse> __Method_DenyDeviceAuthorization = new grpc::Method<global::Udb.Core.Authn.Services.V1.DenyDeviceAuthorizationRequest, global::Udb.Core.Authn.Services.V1.DenyDeviceAuthorizationResponse>(
+        grpc::MethodType.Unary,
+        __ServiceName,
+        "DenyDeviceAuthorization",
+        __Marshaller_udb_core_authn_services_v1_DenyDeviceAuthorizationRequest,
+        __Marshaller_udb_core_authn_services_v1_DenyDeviceAuthorizationResponse);
+
+    [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+    static readonly grpc::Method<global::Udb.Core.Authn.Services.V1.PollDeviceAuthorizationRequest, global::Udb.Core.Authn.Services.V1.PollDeviceAuthorizationResponse> __Method_PollDeviceAuthorization = new grpc::Method<global::Udb.Core.Authn.Services.V1.PollDeviceAuthorizationRequest, global::Udb.Core.Authn.Services.V1.PollDeviceAuthorizationResponse>(
+        grpc::MethodType.Unary,
+        __ServiceName,
+        "PollDeviceAuthorization",
+        __Marshaller_udb_core_authn_services_v1_PollDeviceAuthorizationRequest,
+        __Marshaller_udb_core_authn_services_v1_PollDeviceAuthorizationResponse);
+
     /// <summary>Service descriptor</summary>
     public static global::Google.Protobuf.Reflection.ServiceDescriptor Descriptor
     {
@@ -1295,7 +1355,9 @@ namespace Udb.Core.Authn.Services.V1 {
 
       /// <summary>
       /// ── MFA enrollment ───────────────────────────────────────────────────────
-      /// Step 1: initiate enrollment — returns TOTP secret / QR URI
+      /// Step 1: initiate enrollment. TOTP returns the secret and QR URI; SMS_OTP
+      /// sends a code to the user's verified phone and returns verify_otp_id. SMS
+      /// needs a tenant MFA policy with allow_sms=true.
       /// </summary>
       /// <param name="request">The request received from the client.</param>
       /// <param name="context">The context of the server-side call handler being invoked.</param>
@@ -1307,7 +1369,8 @@ namespace Udb.Core.Authn.Services.V1 {
       }
 
       /// <summary>
-      /// Step 2: confirm with first TOTP code (or email OTP)
+      /// Step 2: confirm with the first authenticator-app code, or the SMS code plus
+      /// the verify_otp_id from step 1
       /// </summary>
       /// <param name="request">The request received from the client.</param>
       /// <param name="context">The context of the server-side call handler being invoked.</param>
@@ -2018,6 +2081,76 @@ namespace Udb.Core.Authn.Services.V1 {
       /// <returns>The response to send back to the client (wrapped by a task).</returns>
       [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
       public virtual global::System.Threading.Tasks.Task<global::Udb.Core.Authn.Services.V1.CheckStepUpResponse> CheckStepUp(global::Udb.Core.Authn.Services.V1.CheckStepUpRequest request, grpc::ServerCallContext context)
+      {
+        throw new grpc::RpcException(new grpc::Status(grpc::StatusCode.Unimplemented, ""));
+      }
+
+      /// <summary>
+      /// Start signing in a device that has no browser or keyboard (OAuth 2.0 device
+      /// authorization grant, RFC 8628). Returns a secret device_code to poll with and
+      /// a short user_code to show. Both stop working after 10 minutes. Refused unless
+      /// the tenant's sign-in policy sets device_sign_in_enabled.
+      /// </summary>
+      /// <param name="request">The request received from the client.</param>
+      /// <param name="context">The context of the server-side call handler being invoked.</param>
+      /// <returns>The response to send back to the client (wrapped by a task).</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual global::System.Threading.Tasks.Task<global::Udb.Core.Authn.Services.V1.StartDeviceAuthorizationResponse> StartDeviceAuthorization(global::Udb.Core.Authn.Services.V1.StartDeviceAuthorizationRequest request, grpc::ServerCallContext context)
+      {
+        throw new grpc::RpcException(new grpc::Status(grpc::StatusCode.Unimplemented, ""));
+      }
+
+      /// <summary>
+      /// Look up a user_code before deciding: which client and device asks, and from
+      /// where. The caller must be a signed-in person of the same tenant; any other code
+      /// is NOT_FOUND.
+      /// </summary>
+      /// <param name="request">The request received from the client.</param>
+      /// <param name="context">The context of the server-side call handler being invoked.</param>
+      /// <returns>The response to send back to the client (wrapped by a task).</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual global::System.Threading.Tasks.Task<global::Udb.Core.Authn.Services.V1.GetDeviceAuthorizationResponse> GetDeviceAuthorization(global::Udb.Core.Authn.Services.V1.GetDeviceAuthorizationRequest request, grpc::ServerCallContext context)
+      {
+        throw new grpc::RpcException(new grpc::Status(grpc::StatusCode.Unimplemented, ""));
+      }
+
+      /// <summary>
+      /// Approve a device sign-in as the calling person. The device then gets one
+      /// ordinary session of that person. An account or tenant that needs a second
+      /// factor must have signed in with two factors or send a step-up token.
+      /// </summary>
+      /// <param name="request">The request received from the client.</param>
+      /// <param name="context">The context of the server-side call handler being invoked.</param>
+      /// <returns>The response to send back to the client (wrapped by a task).</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual global::System.Threading.Tasks.Task<global::Udb.Core.Authn.Services.V1.ApproveDeviceAuthorizationResponse> ApproveDeviceAuthorization(global::Udb.Core.Authn.Services.V1.ApproveDeviceAuthorizationRequest request, grpc::ServerCallContext context)
+      {
+        throw new grpc::RpcException(new grpc::Status(grpc::StatusCode.Unimplemented, ""));
+      }
+
+      /// <summary>
+      /// Deny a device sign-in. The device's next poll answers ACCESS_DENIED.
+      /// </summary>
+      /// <param name="request">The request received from the client.</param>
+      /// <param name="context">The context of the server-side call handler being invoked.</param>
+      /// <returns>The response to send back to the client (wrapped by a task).</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual global::System.Threading.Tasks.Task<global::Udb.Core.Authn.Services.V1.DenyDeviceAuthorizationResponse> DenyDeviceAuthorization(global::Udb.Core.Authn.Services.V1.DenyDeviceAuthorizationRequest request, grpc::ServerCallContext context)
+      {
+        throw new grpc::RpcException(new grpc::Status(grpc::StatusCode.Unimplemented, ""));
+      }
+
+      /// <summary>
+      /// The device asks whether it was approved, no faster than interval_seconds.
+      /// Pending, too fast, denied and expired are answers in `status`, not errors.
+      /// APPROVED is answered once and carries the session; after that the device_code
+      /// is refused like an unknown one.
+      /// </summary>
+      /// <param name="request">The request received from the client.</param>
+      /// <param name="context">The context of the server-side call handler being invoked.</param>
+      /// <returns>The response to send back to the client (wrapped by a task).</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual global::System.Threading.Tasks.Task<global::Udb.Core.Authn.Services.V1.PollDeviceAuthorizationResponse> PollDeviceAuthorization(global::Udb.Core.Authn.Services.V1.PollDeviceAuthorizationRequest request, grpc::ServerCallContext context)
       {
         throw new grpc::RpcException(new grpc::Status(grpc::StatusCode.Unimplemented, ""));
       }
@@ -2865,7 +2998,9 @@ namespace Udb.Core.Authn.Services.V1 {
       }
       /// <summary>
       /// ── MFA enrollment ───────────────────────────────────────────────────────
-      /// Step 1: initiate enrollment — returns TOTP secret / QR URI
+      /// Step 1: initiate enrollment. TOTP returns the secret and QR URI; SMS_OTP
+      /// sends a code to the user's verified phone and returns verify_otp_id. SMS
+      /// needs a tenant MFA policy with allow_sms=true.
       /// </summary>
       /// <param name="request">The request to send to the server.</param>
       /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
@@ -2879,7 +3014,9 @@ namespace Udb.Core.Authn.Services.V1 {
       }
       /// <summary>
       /// ── MFA enrollment ───────────────────────────────────────────────────────
-      /// Step 1: initiate enrollment — returns TOTP secret / QR URI
+      /// Step 1: initiate enrollment. TOTP returns the secret and QR URI; SMS_OTP
+      /// sends a code to the user's verified phone and returns verify_otp_id. SMS
+      /// needs a tenant MFA policy with allow_sms=true.
       /// </summary>
       /// <param name="request">The request to send to the server.</param>
       /// <param name="options">The options for the call.</param>
@@ -2891,7 +3028,9 @@ namespace Udb.Core.Authn.Services.V1 {
       }
       /// <summary>
       /// ── MFA enrollment ───────────────────────────────────────────────────────
-      /// Step 1: initiate enrollment — returns TOTP secret / QR URI
+      /// Step 1: initiate enrollment. TOTP returns the secret and QR URI; SMS_OTP
+      /// sends a code to the user's verified phone and returns verify_otp_id. SMS
+      /// needs a tenant MFA policy with allow_sms=true.
       /// </summary>
       /// <param name="request">The request to send to the server.</param>
       /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
@@ -2905,7 +3044,9 @@ namespace Udb.Core.Authn.Services.V1 {
       }
       /// <summary>
       /// ── MFA enrollment ───────────────────────────────────────────────────────
-      /// Step 1: initiate enrollment — returns TOTP secret / QR URI
+      /// Step 1: initiate enrollment. TOTP returns the secret and QR URI; SMS_OTP
+      /// sends a code to the user's verified phone and returns verify_otp_id. SMS
+      /// needs a tenant MFA policy with allow_sms=true.
       /// </summary>
       /// <param name="request">The request to send to the server.</param>
       /// <param name="options">The options for the call.</param>
@@ -2916,7 +3057,8 @@ namespace Udb.Core.Authn.Services.V1 {
         return CallInvoker.AsyncUnaryCall(__Method_EnrollMFA, null, options, request);
       }
       /// <summary>
-      /// Step 2: confirm with first TOTP code (or email OTP)
+      /// Step 2: confirm with the first authenticator-app code, or the SMS code plus
+      /// the verify_otp_id from step 1
       /// </summary>
       /// <param name="request">The request to send to the server.</param>
       /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
@@ -2929,7 +3071,8 @@ namespace Udb.Core.Authn.Services.V1 {
         return ConfirmMFAEnrollment(request, new grpc::CallOptions(headers, deadline, cancellationToken));
       }
       /// <summary>
-      /// Step 2: confirm with first TOTP code (or email OTP)
+      /// Step 2: confirm with the first authenticator-app code, or the SMS code plus
+      /// the verify_otp_id from step 1
       /// </summary>
       /// <param name="request">The request to send to the server.</param>
       /// <param name="options">The options for the call.</param>
@@ -2940,7 +3083,8 @@ namespace Udb.Core.Authn.Services.V1 {
         return CallInvoker.BlockingUnaryCall(__Method_ConfirmMFAEnrollment, null, options, request);
       }
       /// <summary>
-      /// Step 2: confirm with first TOTP code (or email OTP)
+      /// Step 2: confirm with the first authenticator-app code, or the SMS code plus
+      /// the verify_otp_id from step 1
       /// </summary>
       /// <param name="request">The request to send to the server.</param>
       /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
@@ -2953,7 +3097,8 @@ namespace Udb.Core.Authn.Services.V1 {
         return ConfirmMFAEnrollmentAsync(request, new grpc::CallOptions(headers, deadline, cancellationToken));
       }
       /// <summary>
-      /// Step 2: confirm with first TOTP code (or email OTP)
+      /// Step 2: confirm with the first authenticator-app code, or the SMS code plus
+      /// the verify_otp_id from step 1
       /// </summary>
       /// <param name="request">The request to send to the server.</param>
       /// <param name="options">The options for the call.</param>
@@ -5707,6 +5852,286 @@ namespace Udb.Core.Authn.Services.V1 {
       {
         return CallInvoker.AsyncUnaryCall(__Method_CheckStepUp, null, options, request);
       }
+      /// <summary>
+      /// Start signing in a device that has no browser or keyboard (OAuth 2.0 device
+      /// authorization grant, RFC 8628). Returns a secret device_code to poll with and
+      /// a short user_code to show. Both stop working after 10 minutes. Refused unless
+      /// the tenant's sign-in policy sets device_sign_in_enabled.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
+      /// <param name="deadline">An optional deadline for the call. The call will be cancelled if deadline is hit.</param>
+      /// <param name="cancellationToken">An optional token for canceling the call.</param>
+      /// <returns>The response received from the server.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual global::Udb.Core.Authn.Services.V1.StartDeviceAuthorizationResponse StartDeviceAuthorization(global::Udb.Core.Authn.Services.V1.StartDeviceAuthorizationRequest request, grpc::Metadata headers = null, global::System.DateTime? deadline = null, global::System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken))
+      {
+        return StartDeviceAuthorization(request, new grpc::CallOptions(headers, deadline, cancellationToken));
+      }
+      /// <summary>
+      /// Start signing in a device that has no browser or keyboard (OAuth 2.0 device
+      /// authorization grant, RFC 8628). Returns a secret device_code to poll with and
+      /// a short user_code to show. Both stop working after 10 minutes. Refused unless
+      /// the tenant's sign-in policy sets device_sign_in_enabled.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="options">The options for the call.</param>
+      /// <returns>The response received from the server.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual global::Udb.Core.Authn.Services.V1.StartDeviceAuthorizationResponse StartDeviceAuthorization(global::Udb.Core.Authn.Services.V1.StartDeviceAuthorizationRequest request, grpc::CallOptions options)
+      {
+        return CallInvoker.BlockingUnaryCall(__Method_StartDeviceAuthorization, null, options, request);
+      }
+      /// <summary>
+      /// Start signing in a device that has no browser or keyboard (OAuth 2.0 device
+      /// authorization grant, RFC 8628). Returns a secret device_code to poll with and
+      /// a short user_code to show. Both stop working after 10 minutes. Refused unless
+      /// the tenant's sign-in policy sets device_sign_in_enabled.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
+      /// <param name="deadline">An optional deadline for the call. The call will be cancelled if deadline is hit.</param>
+      /// <param name="cancellationToken">An optional token for canceling the call.</param>
+      /// <returns>The call object.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual grpc::AsyncUnaryCall<global::Udb.Core.Authn.Services.V1.StartDeviceAuthorizationResponse> StartDeviceAuthorizationAsync(global::Udb.Core.Authn.Services.V1.StartDeviceAuthorizationRequest request, grpc::Metadata headers = null, global::System.DateTime? deadline = null, global::System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken))
+      {
+        return StartDeviceAuthorizationAsync(request, new grpc::CallOptions(headers, deadline, cancellationToken));
+      }
+      /// <summary>
+      /// Start signing in a device that has no browser or keyboard (OAuth 2.0 device
+      /// authorization grant, RFC 8628). Returns a secret device_code to poll with and
+      /// a short user_code to show. Both stop working after 10 minutes. Refused unless
+      /// the tenant's sign-in policy sets device_sign_in_enabled.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="options">The options for the call.</param>
+      /// <returns>The call object.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual grpc::AsyncUnaryCall<global::Udb.Core.Authn.Services.V1.StartDeviceAuthorizationResponse> StartDeviceAuthorizationAsync(global::Udb.Core.Authn.Services.V1.StartDeviceAuthorizationRequest request, grpc::CallOptions options)
+      {
+        return CallInvoker.AsyncUnaryCall(__Method_StartDeviceAuthorization, null, options, request);
+      }
+      /// <summary>
+      /// Look up a user_code before deciding: which client and device asks, and from
+      /// where. The caller must be a signed-in person of the same tenant; any other code
+      /// is NOT_FOUND.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
+      /// <param name="deadline">An optional deadline for the call. The call will be cancelled if deadline is hit.</param>
+      /// <param name="cancellationToken">An optional token for canceling the call.</param>
+      /// <returns>The response received from the server.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual global::Udb.Core.Authn.Services.V1.GetDeviceAuthorizationResponse GetDeviceAuthorization(global::Udb.Core.Authn.Services.V1.GetDeviceAuthorizationRequest request, grpc::Metadata headers = null, global::System.DateTime? deadline = null, global::System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken))
+      {
+        return GetDeviceAuthorization(request, new grpc::CallOptions(headers, deadline, cancellationToken));
+      }
+      /// <summary>
+      /// Look up a user_code before deciding: which client and device asks, and from
+      /// where. The caller must be a signed-in person of the same tenant; any other code
+      /// is NOT_FOUND.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="options">The options for the call.</param>
+      /// <returns>The response received from the server.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual global::Udb.Core.Authn.Services.V1.GetDeviceAuthorizationResponse GetDeviceAuthorization(global::Udb.Core.Authn.Services.V1.GetDeviceAuthorizationRequest request, grpc::CallOptions options)
+      {
+        return CallInvoker.BlockingUnaryCall(__Method_GetDeviceAuthorization, null, options, request);
+      }
+      /// <summary>
+      /// Look up a user_code before deciding: which client and device asks, and from
+      /// where. The caller must be a signed-in person of the same tenant; any other code
+      /// is NOT_FOUND.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
+      /// <param name="deadline">An optional deadline for the call. The call will be cancelled if deadline is hit.</param>
+      /// <param name="cancellationToken">An optional token for canceling the call.</param>
+      /// <returns>The call object.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual grpc::AsyncUnaryCall<global::Udb.Core.Authn.Services.V1.GetDeviceAuthorizationResponse> GetDeviceAuthorizationAsync(global::Udb.Core.Authn.Services.V1.GetDeviceAuthorizationRequest request, grpc::Metadata headers = null, global::System.DateTime? deadline = null, global::System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken))
+      {
+        return GetDeviceAuthorizationAsync(request, new grpc::CallOptions(headers, deadline, cancellationToken));
+      }
+      /// <summary>
+      /// Look up a user_code before deciding: which client and device asks, and from
+      /// where. The caller must be a signed-in person of the same tenant; any other code
+      /// is NOT_FOUND.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="options">The options for the call.</param>
+      /// <returns>The call object.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual grpc::AsyncUnaryCall<global::Udb.Core.Authn.Services.V1.GetDeviceAuthorizationResponse> GetDeviceAuthorizationAsync(global::Udb.Core.Authn.Services.V1.GetDeviceAuthorizationRequest request, grpc::CallOptions options)
+      {
+        return CallInvoker.AsyncUnaryCall(__Method_GetDeviceAuthorization, null, options, request);
+      }
+      /// <summary>
+      /// Approve a device sign-in as the calling person. The device then gets one
+      /// ordinary session of that person. An account or tenant that needs a second
+      /// factor must have signed in with two factors or send a step-up token.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
+      /// <param name="deadline">An optional deadline for the call. The call will be cancelled if deadline is hit.</param>
+      /// <param name="cancellationToken">An optional token for canceling the call.</param>
+      /// <returns>The response received from the server.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual global::Udb.Core.Authn.Services.V1.ApproveDeviceAuthorizationResponse ApproveDeviceAuthorization(global::Udb.Core.Authn.Services.V1.ApproveDeviceAuthorizationRequest request, grpc::Metadata headers = null, global::System.DateTime? deadline = null, global::System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken))
+      {
+        return ApproveDeviceAuthorization(request, new grpc::CallOptions(headers, deadline, cancellationToken));
+      }
+      /// <summary>
+      /// Approve a device sign-in as the calling person. The device then gets one
+      /// ordinary session of that person. An account or tenant that needs a second
+      /// factor must have signed in with two factors or send a step-up token.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="options">The options for the call.</param>
+      /// <returns>The response received from the server.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual global::Udb.Core.Authn.Services.V1.ApproveDeviceAuthorizationResponse ApproveDeviceAuthorization(global::Udb.Core.Authn.Services.V1.ApproveDeviceAuthorizationRequest request, grpc::CallOptions options)
+      {
+        return CallInvoker.BlockingUnaryCall(__Method_ApproveDeviceAuthorization, null, options, request);
+      }
+      /// <summary>
+      /// Approve a device sign-in as the calling person. The device then gets one
+      /// ordinary session of that person. An account or tenant that needs a second
+      /// factor must have signed in with two factors or send a step-up token.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
+      /// <param name="deadline">An optional deadline for the call. The call will be cancelled if deadline is hit.</param>
+      /// <param name="cancellationToken">An optional token for canceling the call.</param>
+      /// <returns>The call object.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual grpc::AsyncUnaryCall<global::Udb.Core.Authn.Services.V1.ApproveDeviceAuthorizationResponse> ApproveDeviceAuthorizationAsync(global::Udb.Core.Authn.Services.V1.ApproveDeviceAuthorizationRequest request, grpc::Metadata headers = null, global::System.DateTime? deadline = null, global::System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken))
+      {
+        return ApproveDeviceAuthorizationAsync(request, new grpc::CallOptions(headers, deadline, cancellationToken));
+      }
+      /// <summary>
+      /// Approve a device sign-in as the calling person. The device then gets one
+      /// ordinary session of that person. An account or tenant that needs a second
+      /// factor must have signed in with two factors or send a step-up token.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="options">The options for the call.</param>
+      /// <returns>The call object.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual grpc::AsyncUnaryCall<global::Udb.Core.Authn.Services.V1.ApproveDeviceAuthorizationResponse> ApproveDeviceAuthorizationAsync(global::Udb.Core.Authn.Services.V1.ApproveDeviceAuthorizationRequest request, grpc::CallOptions options)
+      {
+        return CallInvoker.AsyncUnaryCall(__Method_ApproveDeviceAuthorization, null, options, request);
+      }
+      /// <summary>
+      /// Deny a device sign-in. The device's next poll answers ACCESS_DENIED.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
+      /// <param name="deadline">An optional deadline for the call. The call will be cancelled if deadline is hit.</param>
+      /// <param name="cancellationToken">An optional token for canceling the call.</param>
+      /// <returns>The response received from the server.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual global::Udb.Core.Authn.Services.V1.DenyDeviceAuthorizationResponse DenyDeviceAuthorization(global::Udb.Core.Authn.Services.V1.DenyDeviceAuthorizationRequest request, grpc::Metadata headers = null, global::System.DateTime? deadline = null, global::System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken))
+      {
+        return DenyDeviceAuthorization(request, new grpc::CallOptions(headers, deadline, cancellationToken));
+      }
+      /// <summary>
+      /// Deny a device sign-in. The device's next poll answers ACCESS_DENIED.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="options">The options for the call.</param>
+      /// <returns>The response received from the server.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual global::Udb.Core.Authn.Services.V1.DenyDeviceAuthorizationResponse DenyDeviceAuthorization(global::Udb.Core.Authn.Services.V1.DenyDeviceAuthorizationRequest request, grpc::CallOptions options)
+      {
+        return CallInvoker.BlockingUnaryCall(__Method_DenyDeviceAuthorization, null, options, request);
+      }
+      /// <summary>
+      /// Deny a device sign-in. The device's next poll answers ACCESS_DENIED.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
+      /// <param name="deadline">An optional deadline for the call. The call will be cancelled if deadline is hit.</param>
+      /// <param name="cancellationToken">An optional token for canceling the call.</param>
+      /// <returns>The call object.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual grpc::AsyncUnaryCall<global::Udb.Core.Authn.Services.V1.DenyDeviceAuthorizationResponse> DenyDeviceAuthorizationAsync(global::Udb.Core.Authn.Services.V1.DenyDeviceAuthorizationRequest request, grpc::Metadata headers = null, global::System.DateTime? deadline = null, global::System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken))
+      {
+        return DenyDeviceAuthorizationAsync(request, new grpc::CallOptions(headers, deadline, cancellationToken));
+      }
+      /// <summary>
+      /// Deny a device sign-in. The device's next poll answers ACCESS_DENIED.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="options">The options for the call.</param>
+      /// <returns>The call object.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual grpc::AsyncUnaryCall<global::Udb.Core.Authn.Services.V1.DenyDeviceAuthorizationResponse> DenyDeviceAuthorizationAsync(global::Udb.Core.Authn.Services.V1.DenyDeviceAuthorizationRequest request, grpc::CallOptions options)
+      {
+        return CallInvoker.AsyncUnaryCall(__Method_DenyDeviceAuthorization, null, options, request);
+      }
+      /// <summary>
+      /// The device asks whether it was approved, no faster than interval_seconds.
+      /// Pending, too fast, denied and expired are answers in `status`, not errors.
+      /// APPROVED is answered once and carries the session; after that the device_code
+      /// is refused like an unknown one.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
+      /// <param name="deadline">An optional deadline for the call. The call will be cancelled if deadline is hit.</param>
+      /// <param name="cancellationToken">An optional token for canceling the call.</param>
+      /// <returns>The response received from the server.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual global::Udb.Core.Authn.Services.V1.PollDeviceAuthorizationResponse PollDeviceAuthorization(global::Udb.Core.Authn.Services.V1.PollDeviceAuthorizationRequest request, grpc::Metadata headers = null, global::System.DateTime? deadline = null, global::System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken))
+      {
+        return PollDeviceAuthorization(request, new grpc::CallOptions(headers, deadline, cancellationToken));
+      }
+      /// <summary>
+      /// The device asks whether it was approved, no faster than interval_seconds.
+      /// Pending, too fast, denied and expired are answers in `status`, not errors.
+      /// APPROVED is answered once and carries the session; after that the device_code
+      /// is refused like an unknown one.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="options">The options for the call.</param>
+      /// <returns>The response received from the server.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual global::Udb.Core.Authn.Services.V1.PollDeviceAuthorizationResponse PollDeviceAuthorization(global::Udb.Core.Authn.Services.V1.PollDeviceAuthorizationRequest request, grpc::CallOptions options)
+      {
+        return CallInvoker.BlockingUnaryCall(__Method_PollDeviceAuthorization, null, options, request);
+      }
+      /// <summary>
+      /// The device asks whether it was approved, no faster than interval_seconds.
+      /// Pending, too fast, denied and expired are answers in `status`, not errors.
+      /// APPROVED is answered once and carries the session; after that the device_code
+      /// is refused like an unknown one.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
+      /// <param name="deadline">An optional deadline for the call. The call will be cancelled if deadline is hit.</param>
+      /// <param name="cancellationToken">An optional token for canceling the call.</param>
+      /// <returns>The call object.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual grpc::AsyncUnaryCall<global::Udb.Core.Authn.Services.V1.PollDeviceAuthorizationResponse> PollDeviceAuthorizationAsync(global::Udb.Core.Authn.Services.V1.PollDeviceAuthorizationRequest request, grpc::Metadata headers = null, global::System.DateTime? deadline = null, global::System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken))
+      {
+        return PollDeviceAuthorizationAsync(request, new grpc::CallOptions(headers, deadline, cancellationToken));
+      }
+      /// <summary>
+      /// The device asks whether it was approved, no faster than interval_seconds.
+      /// Pending, too fast, denied and expired are answers in `status`, not errors.
+      /// APPROVED is answered once and carries the session; after that the device_code
+      /// is refused like an unknown one.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="options">The options for the call.</param>
+      /// <returns>The call object.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual grpc::AsyncUnaryCall<global::Udb.Core.Authn.Services.V1.PollDeviceAuthorizationResponse> PollDeviceAuthorizationAsync(global::Udb.Core.Authn.Services.V1.PollDeviceAuthorizationRequest request, grpc::CallOptions options)
+      {
+        return CallInvoker.AsyncUnaryCall(__Method_PollDeviceAuthorization, null, options, request);
+      }
       /// <summary>Creates a new instance of client from given <c>ClientBaseConfiguration</c>.</summary>
       [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
       protected override AuthnServiceClient NewInstance(ClientBaseConfiguration configuration)
@@ -5804,7 +6229,12 @@ namespace Udb.Core.Authn.Services.V1 {
           .AddMethod(__Method_GetInvitation, serviceImpl.GetInvitation)
           .AddMethod(__Method_StartInvitationAcceptance, serviceImpl.StartInvitationAcceptance)
           .AddMethod(__Method_AcceptInvitation, serviceImpl.AcceptInvitation)
-          .AddMethod(__Method_CheckStepUp, serviceImpl.CheckStepUp).Build();
+          .AddMethod(__Method_CheckStepUp, serviceImpl.CheckStepUp)
+          .AddMethod(__Method_StartDeviceAuthorization, serviceImpl.StartDeviceAuthorization)
+          .AddMethod(__Method_GetDeviceAuthorization, serviceImpl.GetDeviceAuthorization)
+          .AddMethod(__Method_ApproveDeviceAuthorization, serviceImpl.ApproveDeviceAuthorization)
+          .AddMethod(__Method_DenyDeviceAuthorization, serviceImpl.DenyDeviceAuthorization)
+          .AddMethod(__Method_PollDeviceAuthorization, serviceImpl.PollDeviceAuthorization).Build();
     }
 
     /// <summary>Register service method with a service binder with or without implementation. Useful when customizing the service binding logic.
@@ -5898,6 +6328,11 @@ namespace Udb.Core.Authn.Services.V1 {
       serviceBinder.AddMethod(__Method_StartInvitationAcceptance, serviceImpl == null ? null : new grpc::UnaryServerMethod<global::Udb.Core.Authn.Services.V1.StartInvitationAcceptanceRequest, global::Udb.Core.Authn.Services.V1.StartInvitationAcceptanceResponse>(serviceImpl.StartInvitationAcceptance));
       serviceBinder.AddMethod(__Method_AcceptInvitation, serviceImpl == null ? null : new grpc::UnaryServerMethod<global::Udb.Core.Authn.Services.V1.AcceptInvitationRequest, global::Udb.Core.Authn.Services.V1.AcceptInvitationResponse>(serviceImpl.AcceptInvitation));
       serviceBinder.AddMethod(__Method_CheckStepUp, serviceImpl == null ? null : new grpc::UnaryServerMethod<global::Udb.Core.Authn.Services.V1.CheckStepUpRequest, global::Udb.Core.Authn.Services.V1.CheckStepUpResponse>(serviceImpl.CheckStepUp));
+      serviceBinder.AddMethod(__Method_StartDeviceAuthorization, serviceImpl == null ? null : new grpc::UnaryServerMethod<global::Udb.Core.Authn.Services.V1.StartDeviceAuthorizationRequest, global::Udb.Core.Authn.Services.V1.StartDeviceAuthorizationResponse>(serviceImpl.StartDeviceAuthorization));
+      serviceBinder.AddMethod(__Method_GetDeviceAuthorization, serviceImpl == null ? null : new grpc::UnaryServerMethod<global::Udb.Core.Authn.Services.V1.GetDeviceAuthorizationRequest, global::Udb.Core.Authn.Services.V1.GetDeviceAuthorizationResponse>(serviceImpl.GetDeviceAuthorization));
+      serviceBinder.AddMethod(__Method_ApproveDeviceAuthorization, serviceImpl == null ? null : new grpc::UnaryServerMethod<global::Udb.Core.Authn.Services.V1.ApproveDeviceAuthorizationRequest, global::Udb.Core.Authn.Services.V1.ApproveDeviceAuthorizationResponse>(serviceImpl.ApproveDeviceAuthorization));
+      serviceBinder.AddMethod(__Method_DenyDeviceAuthorization, serviceImpl == null ? null : new grpc::UnaryServerMethod<global::Udb.Core.Authn.Services.V1.DenyDeviceAuthorizationRequest, global::Udb.Core.Authn.Services.V1.DenyDeviceAuthorizationResponse>(serviceImpl.DenyDeviceAuthorization));
+      serviceBinder.AddMethod(__Method_PollDeviceAuthorization, serviceImpl == null ? null : new grpc::UnaryServerMethod<global::Udb.Core.Authn.Services.V1.PollDeviceAuthorizationRequest, global::Udb.Core.Authn.Services.V1.PollDeviceAuthorizationResponse>(serviceImpl.PollDeviceAuthorization));
     }
 
   }

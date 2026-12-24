@@ -2633,6 +2633,10 @@ IDENTITY_FIXTURE_KEYS = (
     "login_otp_id",
     "login_otp_code",
     "temporary_password_username",
+    "device_get_user_code",
+    "device_approve_user_code",
+    "device_deny_user_code",
+    "device_poll_code",
     "invitation_get_id",
     "invitation_get_token",
     "invitation_start_id",
@@ -4590,7 +4594,8 @@ assert_explicit_perf_body_coverage()
 # OIDC state and invitation code) right after session setup. Each signs a
 # DIFFERENT account in; the benchmark bearer is kept.
 AUTH_FIRST_PERF = ["Login", "RefreshToken", "RefreshSession", "Authenticate", "ValidateToken", "IntrospectToken", "GetJwks",
-                   "LoginWithOtp", "FinishOidcLogin", "LoginWithOidcIdToken", "AcceptInvitation"]
+                   "LoginWithOtp", "FinishOidcLogin", "LoginWithOidcIdToken", "AcceptInvitation",
+                   "GetDeviceAuthorization", "ApproveDeviceAuthorization", "DenyDeviceAuthorization", "PollDeviceAuthorization"]
 AUTH_FIRST_PERF_INDEX = {name: idx for idx, name in enumerate(AUTH_FIRST_PERF)}
 AUTH_LAST_PERF = {
     "Logout", "RevokeSession", "RevokeDevice", "DisableMfaFactor", "RevokeRecoveryCodes",

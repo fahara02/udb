@@ -249,6 +249,7 @@ class UdbAuthClient:
         *,
         totp_code: str = "",
         mfa_otp_id: str = "",
+        mfa_factor: int = 0,
         device_name: str = "",
         access_surface: str = "",
         metadata: Metadata | None = None,
@@ -257,7 +258,11 @@ class UdbAuthClient:
 
         Returns ``LoginResponse`` with ``access_token`` + ``refresh_token`` +
         ``access_token_expires_in`` (seconds). ``mfa_required`` indicates a
-        second factor is needed; resubmit with ``totp_code``/``mfa_otp_id``.
+        second factor is needed (``mfa_factors`` names the possible ones);
+        resubmit with ``totp_code``/``mfa_otp_id``. ``mfa_factor`` set to
+        ``AUTH_FACTOR_KIND_SMS_OTP`` on the first call sends a code to the
+        enrolled phone; the response's ``mfa_otp_id`` goes back with the code in
+        ``totp_code``.
         """
         meta = self._effective_metadata(metadata)
         request = authn.LoginRequest(
@@ -265,6 +270,7 @@ class UdbAuthClient:
             password=password,
             totp_code=totp_code,
             mfa_otp_id=mfa_otp_id,
+            mfa_factor=mfa_factor,
             device_name=device_name,
             access_surface=access_surface,
             tenant_hint=meta.tenant_id,

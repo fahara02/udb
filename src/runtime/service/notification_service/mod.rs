@@ -55,14 +55,11 @@ mod tests;
 // (`serve()`). The batch size is the env-backed `notification_delivery_batch()`
 // (default `NOTIFICATION_DELIVERY_BATCH`), wired at the worker spawn.
 pub(crate) use config::{notification_delivery_batch, notification_delivery_interval};
-// Re-exported for the leader to bound each provider POST once it wires
-// `.timeout(...)` at the reqwest client build in service/mod.rs (see the
-// TODO(leader-wire) in config.rs). Unused until then, hence the allow.
-#[allow(unused_imports)]
-pub(crate) use config::notification_delivery_timeout;
-pub(crate) use delivery::delivery_provider_configured;
+pub(crate) use delivery::delivery_provider_problems;
 #[cfg(feature = "http-client")]
-pub(crate) use delivery::run_notification_delivery_worker_once;
+pub(crate) use delivery::{
+    notification_delivery_providers, provider_http_client, run_notification_delivery_worker_once,
+};
 // Test-only surface for the live notification HTTP delivery seam test: the
 // loopback switch plus the single-pass sender and its value types.
 #[cfg(all(feature = "http-client", test))]
@@ -70,8 +67,8 @@ pub(crate) use config::max_delivery_attempts;
 #[cfg(all(feature = "http-client", test))]
 pub(crate) use delivery::{
     ALLOW_LOOPBACK_HTTP_DELIVERY_FOR_TEST, NotificationDeliveryIntent,
-    NotificationDeliveryProvider, ProviderAuth, run_notification_delivery_once,
-    run_notification_delivery_worker_pass,
+    NotificationDeliveryProvider, ProviderAuth, ProviderBodyFormat, ProviderMethod,
+    ProviderSuccess, run_notification_delivery_once, run_notification_delivery_worker_pass,
 };
 
 use errors::notification_capability_status;
@@ -81,6 +78,10 @@ pub struct NotificationServiceImpl {
     /// notification CRUD persists as typed proto entities through the native
     /// catalog, neutral IR compiler, and selected backend executor.
     pub(crate) runtime: Option<Arc<DataBrokerRuntime>>,
+    /// The broker's swappable runtime. `runtime` above is the one this service
+    /// was built with; a config reload replaces the runtime in here, so the
+    /// delivery providers are read through it and change without a restart.
+    pub(crate) live_runtime: Option<Arc<arc_swap::ArcSwap<DataBrokerRuntime>>>,
     /// Live project registry used to reject unknown-project fallback before a
     /// direct/raw notification operation can select a physical authority.
     pub(crate) catalog: Option<Arc<CatalogManager>>,
@@ -100,6 +101,7 @@ impl NotificationServiceImpl {
     pub fn new() -> Self {
         Self {
             runtime: None,
+            live_runtime: None,
             catalog: None,
             outbox_relation: None,
             channels: None,
@@ -111,6 +113,48 @@ impl NotificationServiceImpl {
     pub(crate) fn with_runtime(mut self, runtime: Option<Arc<DataBrokerRuntime>>) -> Self {
         self.runtime = runtime;
         self
+    }
+
+    /// Wire the broker's swappable runtime (see [`Self::live_runtime`]).
+    pub(crate) fn with_live_runtime(
+        mut self,
+        live_runtime: Option<Arc<arc_swap::ArcSwap<DataBrokerRuntime>>>,
+    ) -> Self {
+        self.live_runtime = live_runtime;
+        self
+    }
+
+    /// The delivery providers of the configuration in force right now.
+    #[cfg(feature = "http-client")]
+    fn delivery_providers(&self) -> Vec<delivery::NotificationDeliveryProvider> {
+        if let Some(live) = &self.live_runtime {
+            return notification_delivery_providers(live.load().config());
+        }
+        self.runtime
+            .as_deref()
+            .map(|runtime| notification_delivery_providers(runtime.config()))
+            .unwrap_or_default()
+    }
+
+    /// Whether a provider is configured for `channel` and this service can use
+    /// it. Without one a queued notification on that channel is never sent (it
+    /// fails after the no-provider grace window), so a caller whose code must
+    /// actually arrive checks this first.
+    pub(crate) fn can_deliver(&self, channel: i32) -> bool {
+        #[cfg(feature = "http-client")]
+        {
+            self.runtime.is_some()
+                && self
+                    .delivery_providers()
+                    .iter()
+                    .any(|provider| provider.channel == channel)
+        }
+        // No HTTP client means no delivery: nothing is ever sent.
+        #[cfg(not(feature = "http-client"))]
+        {
+            let _ = channel;
+            false
+        }
     }
 
     pub(crate) fn with_catalog(mut self, catalog: Option<Arc<CatalogManager>>) -> Self {
@@ -190,17 +234,167 @@ impl NotificationServiceImpl {
         let builtin = model::builtin_authn_templates(event_type, channel);
         match handlers::send_notification_in_context(self, context, request, &builtin).await {
             Ok(_) => Ok(true),
-            Err(status)
-                if status.code() == tonic::Code::NotFound
-                    && status
-                        .metadata()
-                        .get("error-reason")
-                        .and_then(|value| value.to_str().ok())
-                        == Some(config::TEMPLATE_NOT_FOUND) =>
-            {
-                Ok(false)
-            }
+            Err(status) if is_template_not_found(&status) => Ok(false),
             Err(status) => Err(status),
+        }
+    }
+
+    /// Like [`Self::send_system_localized`], but the provider is called before
+    /// this returns: `Ok(true)` means the provider accepted the message,
+    /// `Ok(false)` that no template applies. For a message a person is waiting
+    /// for (a second-factor code), where "queued" is not an answer. A failed
+    /// send is final: it is recorded as FAILED and never retried in the
+    /// background, because the caller discards the code. The recorded body is
+    /// already redacted.
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) async fn send_system_now(
+        &self,
+        tenant_id: &str,
+        project_id: &str,
+        event_type: &str,
+        channel: i32,
+        recipient_id: &str,
+        recipient_address: &str,
+        locale: &str,
+        variables: std::collections::HashMap<String, String>,
+    ) -> Result<bool, Status> {
+        #[cfg(not(feature = "http-client"))]
+        {
+            let _ = (
+                tenant_id,
+                project_id,
+                event_type,
+                channel,
+                recipient_id,
+                recipient_address,
+                locale,
+                variables,
+            );
+            Err(notification_capability_status(
+                "send_system_now",
+                "http_client",
+                "this build cannot call a delivery provider (http-client feature)",
+            ))
+        }
+        #[cfg(feature = "http-client")]
+        {
+            use crate::proto::udb::core::notification::entity::v1::NotificationStatus;
+            let runtime = self.require_runtime()?;
+            let Some(provider) = self
+                .delivery_providers()
+                .into_iter()
+                .find(|provider| provider.channel == channel)
+            else {
+                return Err(notification_capability_status(
+                    "send_system_now",
+                    "delivery_provider",
+                    "no delivery provider is configured for the channel",
+                ));
+            };
+            let context = crate::RequestContext {
+                tenant_id: tenant_id.to_string(),
+                project_id: project_id.to_string(),
+                ..crate::RequestContext::default()
+            };
+            let (context, pool) = self.resolve_project_store(context, true, "send_system_now")?;
+            let request = notif_pb::SendNotificationRequest {
+                tenant_id: tenant_id.to_string(),
+                project_id: project_id.to_string(),
+                event_type: event_type.to_string(),
+                channels: vec![channel],
+                recipient_id: recipient_id.to_string(),
+                recipient_address: recipient_address.to_string(),
+                variables,
+                locale: model::template_locale_or_default(locale)
+                    .unwrap_or_else(|_| model::DEFAULT_TEMPLATE_LOCALE.to_string()),
+                ..Default::default()
+            };
+            let builtin = model::builtin_authn_templates(event_type, channel);
+            let rendered = match handlers::render_notification_logs(
+                self, &context, &request, &builtin,
+            )
+            .await
+            {
+                Ok(logs) => logs.into_iter().next(),
+                Err(status) if is_template_not_found(&status) => None,
+                Err(status) => return Err(status),
+            };
+            let Some(mut log) = rendered else {
+                return Ok(false);
+            };
+            // Bounded well below the usual 30 s call deadline, so the caller
+            // still hears that a hung provider did not take the message.
+            let timeout =
+                config::notification_delivery_timeout().min(std::time::Duration::from_secs(10));
+            let key = delivery::idempotency_key(&log.log_id, model::channel_to_db(channel));
+            let sent = delivery::send_to_provider(
+                provider_http_client(),
+                runtime,
+                &provider,
+                &delivery::ProviderMessage {
+                    idempotency_key: &key,
+                    to: &log.recipient_address,
+                    subject: &log.rendered_subject,
+                    body: &log.rendered_body,
+                },
+                timeout,
+            )
+            .await;
+            let (status, status_db, last_error, message_id) = match &sent {
+                Ok(id) => (NotificationStatus::Sent, "SENT", "", id.as_str()),
+                Err(reason) => (NotificationStatus::Failed, "FAILED", reason.as_str(), ""),
+            };
+            log.status = status as i32;
+            log.error_message = last_error.to_string();
+            model::redact_secret_log(&mut log);
+            // The provider already answered: a record that cannot be written
+            // does not change whether the message was sent.
+            match handlers::persist_notification_logs(self, &context, std::slice::from_ref(&log))
+                .await
+            {
+                Ok(()) => {
+                    if let Ok(notification_id) = uuid::Uuid::parse_str(&log.log_id) {
+                        let intent = delivery::NotificationDeliveryIntent {
+                            log_id: log.log_id.clone(),
+                            template_id: log.template_id.clone(),
+                            tenant_id: log.tenant_id.clone(),
+                            project_id: log.project_id.clone(),
+                            channel,
+                            recipient_id: log.recipient_id.clone(),
+                            event_type: log.event_type.clone(),
+                            correlation_id: log.correlation_id.clone(),
+                            recipient_address: log.recipient_address.clone(),
+                            rendered_subject: log.rendered_subject.clone(),
+                            rendered_body: log.rendered_body.clone(),
+                        };
+                        delivery::record_attempt_outcome(
+                            &pool,
+                            self.outbox_relation.as_deref(),
+                            Some(&self.metrics),
+                            notification_id,
+                            &intent,
+                            &provider.provider,
+                            status_db,
+                            last_error,
+                            message_id,
+                            true,
+                        )
+                        .await;
+                    }
+                }
+                Err(err) => {
+                    tracing::warn!(event_type, error = %err, "sent notification could not be recorded");
+                }
+            }
+            match sent {
+                Ok(_) => Ok(true),
+                Err(reason) => Err(crate::runtime::executor_utils::retryable_status(
+                    "notification",
+                    "send_system_now",
+                    crate::runtime::executor_utils::HTTP_RETRYABLE_BACKOFF_MS,
+                    format!("the delivery provider did not accept the message: {reason}"),
+                )),
+            }
         }
     }
 
@@ -245,6 +439,16 @@ impl NotificationServiceImpl {
         context.target_instance = instance.unwrap_or_default();
         Ok((context, pool))
     }
+}
+
+/// Whether a send was refused only because no template applies.
+fn is_template_not_found(status: &Status) -> bool {
+    status.code() == tonic::Code::NotFound
+        && status
+            .metadata()
+            .get("error-reason")
+            .and_then(|value| value.to_str().ok())
+            == Some(config::TEMPLATE_NOT_FOUND)
 }
 
 impl Default for NotificationServiceImpl {
@@ -347,8 +551,13 @@ impl DataBrokerService {
         let runtime = self.runtime.load_full();
         let outbox = runtime.config().cdc.outbox_relation();
         let channels = Some(runtime.channels().clone());
+        for problem in delivery_provider_problems(&runtime.config().notification_delivery_providers)
+        {
+            tracing::warn!("{problem}");
+        }
         NotificationServiceImpl::new()
             .with_runtime(Some(runtime))
+            .with_live_runtime(Some(self.runtime.clone()))
             .with_catalog(Some(self.catalog.clone()))
             .with_outbox(Some(outbox))
             .with_channels(channels)

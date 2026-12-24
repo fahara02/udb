@@ -6,13 +6,15 @@ import type { GenEnum, GenFile, GenMessage } from "@bufbuild/protobuf/codegenv2"
 import { enumDesc, fileDesc, messageDesc } from "@bufbuild/protobuf/codegenv2";
 import type { RequestContext } from "./context_pb";
 import { file_udb_entity_v1_context } from "./context_pb";
+import type { CDCEnvelope } from "../../events/v1/udb_events_pb";
+import { file_udb_events_v1_udb_events } from "../../events/v1/udb_events_pb";
 import type { Message } from "@bufbuild/protobuf";
 
 /**
  * Describes the file udb/entity/v1/cdc.proto.
  */
 export const file_udb_entity_v1_cdc: GenFile = /*@__PURE__*/
-  fileDesc("Chd1ZGIvZW50aXR5L3YxL2NkYy5wcm90bxINdWRiLmVudGl0eS52MSLYAQoWQ0RDU3Vic2NyaXB0aW9uUmVxdWVzdBIuCgdjb250ZXh0GAEgASgLMh0udWRiLmVudGl0eS52MS5SZXF1ZXN0Q29udGV4dBIVCg10b3BpY19wYXR0ZXJuGAIgASgJEhYKDnNpbmNlX2V2ZW50X2lkGAMgASgJEhUKDWNvbnN1bWVyX25hbWUYBCABKAkSGAoQcHJvZ3Jlc3NfbWFya2VycxgFIAEoCBIuCgVzdGFydBgGIAEoDjIfLnVkYi5lbnRpdHkudjEuQ2RjQ29uc3VtZXJTdGFydCKFAQoTQWNrQ2RjRXZlbnRzUmVxdWVzdBIuCgdjb250ZXh0GAEgASgLMh0udWRiLmVudGl0eS52MS5SZXF1ZXN0Q29udGV4dBIVCg1jb25zdW1lcl9uYW1lGAIgASgJEhUKDXRvcGljX3BhdHRlcm4YAyABKAkSEAoIZXZlbnRfaWQYBCABKAkibQoUQWNrQ2RjRXZlbnRzUmVzcG9uc2USFQoNY29uc3VtZXJfbmFtZRgBIAEoCRIVCg10b3BpY19wYXR0ZXJuGAIgASgJEhAKCGV2ZW50X2lkGAMgASgJEhUKDWFja2VkX2F0X3VuaXgYBCABKAMisAEKFE5hY2tDZGNFdmVudHNSZXF1ZXN0Ei4KB2NvbnRleHQYASABKAsyHS51ZGIuZW50aXR5LnYxLlJlcXVlc3RDb250ZXh0EhUKDWNvbnN1bWVyX25hbWUYAiABKAkSFQoNdG9waWNfcGF0dGVybhgDIAEoCRIQCghldmVudF9pZBgEIAEoCRIQCghhdHRlbXB0cxgFIAEoDRIWCg5mYWlsdXJlX3JlYXNvbhgGIAEoCSJmChFDZGNDb250cm9sUmVxdWVzdBIuCgdjb250ZXh0GAEgASgLMh0udWRiLmVudGl0eS52MS5SZXF1ZXN0Q29udGV4dBIRCglzbG90X25hbWUYAiABKAkSDgoGcmVhc29uGAMgASgJIu8BChFDZGNTdGF0dXNSZXNwb25zZRIRCglzbG90X25hbWUYASABKAkSEQoJaXNfbGVhZGVyGAIgASgIEg4KBnBhdXNlZBgDIAEoCBIUCgxwYXVzZV9yZWFzb24YBCABKAkSFQoNbGFzdF9ldmVudF9pZBgFIAEoCRITCgtsYWdfc2Vjb25kcxgGIAEoARIUCgxvdXRib3hfZGVwdGgYByABKAMSFwoPdXBkYXRlZF9hdF91bml4GAggASgDEjMKCWNvbnN1bWVycxgJIAMoCzIgLnVkYi5lbnRpdHkudjEuQ2RjQ29uc3VtZXJTdGF0dXMihQIKEUNkY0NvbnN1bWVyU3RhdHVzEhUKDWNvbnN1bWVyX25hbWUYASABKAkSFQoNdG9waWNfcGF0dGVybhgCIAEoCRIVCg1sYXN0X2V2ZW50X2lkGAMgASgJEhMKC2xhZ19zZWNvbmRzGAQgASgBEhUKDWFja2VkX2F0X3VuaXgYBSABKAMSHgoWbGFzdF9wdWJsaXNoZWRfYXRfdW5peBgGIAEoAxIRCgl0ZW5hbnRfaWQYByABKAkSEgoKcHJvamVjdF9pZBgIIAEoCRIWCg5vd25lcl9pZGVudGl0eRgJIAEoCRIgChhvd25lcl9taWdyYXRpb25fcmVxdWlyZWQYCiABKAgqdgoQQ2RjQ29uc3VtZXJTdGFydBIiCh5DRENfQ09OU1VNRVJfU1RBUlRfVU5TUEVDSUZJRUQQABIdChlDRENfQ09OU1VNRVJfU1RBUlRfTEFURVNUEAESHwobQ0RDX0NPTlNVTUVSX1NUQVJUX0VBUkxJRVNUEAJCrgEKEWNvbS51ZGIuZW50aXR5LnYxQghDZGNQcm90b1ABWjlnaXRodWIuY29tL2ZhaGFyYTAyL3VkYi9zZGsvZ28vZ2VuL3VkYi9lbnRpdHkvdjE7ZW50aXR5djGiAgNVRViqAg1VZGIuRW50aXR5LlYxygINVWRiXEVudGl0eVxWMeICGVVkYlxHUEJNZXRhZGF0YVxFbnRpdHlcVjHqAg9VZGI6OkVudGl0eTo6VjFiBnByb3RvMw", [file_udb_entity_v1_context]);
+  fileDesc("Chd1ZGIvZW50aXR5L3YxL2NkYy5wcm90bxINdWRiLmVudGl0eS52MSLYAQoWQ0RDU3Vic2NyaXB0aW9uUmVxdWVzdBIuCgdjb250ZXh0GAEgASgLMh0udWRiLmVudGl0eS52MS5SZXF1ZXN0Q29udGV4dBIVCg10b3BpY19wYXR0ZXJuGAIgASgJEhYKDnNpbmNlX2V2ZW50X2lkGAMgASgJEhUKDWNvbnN1bWVyX25hbWUYBCABKAkSGAoQcHJvZ3Jlc3NfbWFya2VycxgFIAEoCBIuCgVzdGFydBgGIAEoDjIfLnVkYi5lbnRpdHkudjEuQ2RjQ29uc3VtZXJTdGFydCKFAQoTQWNrQ2RjRXZlbnRzUmVxdWVzdBIuCgdjb250ZXh0GAEgASgLMh0udWRiLmVudGl0eS52MS5SZXF1ZXN0Q29udGV4dBIVCg1jb25zdW1lcl9uYW1lGAIgASgJEhUKDXRvcGljX3BhdHRlcm4YAyABKAkSEAoIZXZlbnRfaWQYBCABKAkibQoUQWNrQ2RjRXZlbnRzUmVzcG9uc2USFQoNY29uc3VtZXJfbmFtZRgBIAEoCRIVCg10b3BpY19wYXR0ZXJuGAIgASgJEhAKCGV2ZW50X2lkGAMgASgJEhUKDWFja2VkX2F0X3VuaXgYBCABKAMisAEKFE5hY2tDZGNFdmVudHNSZXF1ZXN0Ei4KB2NvbnRleHQYASABKAsyHS51ZGIuZW50aXR5LnYxLlJlcXVlc3RDb250ZXh0EhUKDWNvbnN1bWVyX25hbWUYAiABKAkSFQoNdG9waWNfcGF0dGVybhgDIAEoCRIQCghldmVudF9pZBgEIAEoCRIQCghhdHRlbXB0cxgFIAEoDRIWCg5mYWlsdXJlX3JlYXNvbhgGIAEoCSKSAgoVQ2xhaW1DZGNFdmVudHNSZXF1ZXN0Ei4KB2NvbnRleHQYASABKAsyHS51ZGIuZW50aXR5LnYxLlJlcXVlc3RDb250ZXh0EhIKCmdyb3VwX25hbWUYAiABKAkSEwoLbWVtYmVyX25hbWUYAyABKAkSFQoNdG9waWNfcGF0dGVybhgEIAEoCRIuCgVzdGFydBgFIAEoDjIfLnVkYi5lbnRpdHkudjEuQ2RjQ29uc3VtZXJTdGFydBISCgptYXhfZXZlbnRzGAYgASgNEhUKDWxlYXNlX3NlY29uZHMYByABKA0SHQoVbWF4X2RlbGl2ZXJ5X2F0dGVtcHRzGAggASgNEg8KB3dhaXRfbXMYCSABKA0iZAoPQ2xhaW1lZENkY0V2ZW50EikKBWV2ZW50GAEgASgLMhoudWRiLmV2ZW50cy52MS5DRENFbnZlbG9wZRIMCgRzbG90GAIgASgFEhgKEGRlbGl2ZXJ5X2F0dGVtcHQYAyABKA0ipgEKFkNsYWltQ2RjRXZlbnRzUmVzcG9uc2USEAoIbGVhc2VfaWQYASABKAkSLgoGZXZlbnRzGAIgAygLMh4udWRiLmVudGl0eS52MS5DbGFpbWVkQ2RjRXZlbnQSFQoNbGVhc2Vfc2Vjb25kcxgDIAEoDRIcChRkZWFkX2xldHRlcmVkX2V2ZW50cxgEIAEoDRIVCg1wcnVuZWRfZXZlbnRzGAUgASgNIjsKD0NkY0V2ZW50RmFpbHVyZRIYChBqb3VybmFsX3Bvc2l0aW9uGAEgASgDEg4KBnJlYXNvbhgCIAEoCSL+AQoWU2V0dGxlQ2RjRXZlbnRzUmVxdWVzdBIuCgdjb250ZXh0GAEgASgLMh0udWRiLmVudGl0eS52MS5SZXF1ZXN0Q29udGV4dBISCgpncm91cF9uYW1lGAIgASgJEhUKDXRvcGljX3BhdHRlcm4YAyABKAkSEAoIbGVhc2VfaWQYBCABKAkSFwoPYWNrZWRfcG9zaXRpb25zGAUgAygDEjAKCGZhaWx1cmVzGAYgAygLMh4udWRiLmVudGl0eS52MS5DZGNFdmVudEZhaWx1cmUSGwoTcmVuZXdfbGVhc2Vfc2Vjb25kcxgHIAEoDRIPCgdyZWxlYXNlGAggASgIIn4KF1NldHRsZUNkY0V2ZW50c1Jlc3BvbnNlEhoKEnJlamVjdGVkX3Bvc2l0aW9ucxgBIAMoAxIcChRkZWFkX2xldHRlcmVkX2V2ZW50cxgCIAEoDRISCgpsZWFzZV9oZWxkGAMgASgIEhUKDXBydW5lZF9ldmVudHMYBCABKA0iZgoRQ2RjQ29udHJvbFJlcXVlc3QSLgoHY29udGV4dBgBIAEoCzIdLnVkYi5lbnRpdHkudjEuUmVxdWVzdENvbnRleHQSEQoJc2xvdF9uYW1lGAIgASgJEg4KBnJlYXNvbhgDIAEoCSLvAQoRQ2RjU3RhdHVzUmVzcG9uc2USEQoJc2xvdF9uYW1lGAEgASgJEhEKCWlzX2xlYWRlchgCIAEoCBIOCgZwYXVzZWQYAyABKAgSFAoMcGF1c2VfcmVhc29uGAQgASgJEhUKDWxhc3RfZXZlbnRfaWQYBSABKAkSEwoLbGFnX3NlY29uZHMYBiABKAESFAoMb3V0Ym94X2RlcHRoGAcgASgDEhcKD3VwZGF0ZWRfYXRfdW5peBgIIAEoAxIzCgljb25zdW1lcnMYCSADKAsyIC51ZGIuZW50aXR5LnYxLkNkY0NvbnN1bWVyU3RhdHVzIoUCChFDZGNDb25zdW1lclN0YXR1cxIVCg1jb25zdW1lcl9uYW1lGAEgASgJEhUKDXRvcGljX3BhdHRlcm4YAiABKAkSFQoNbGFzdF9ldmVudF9pZBgDIAEoCRITCgtsYWdfc2Vjb25kcxgEIAEoARIVCg1hY2tlZF9hdF91bml4GAUgASgDEh4KFmxhc3RfcHVibGlzaGVkX2F0X3VuaXgYBiABKAMSEQoJdGVuYW50X2lkGAcgASgJEhIKCnByb2plY3RfaWQYCCABKAkSFgoOb3duZXJfaWRlbnRpdHkYCSABKAkSIAoYb3duZXJfbWlncmF0aW9uX3JlcXVpcmVkGAogASgIKnYKEENkY0NvbnN1bWVyU3RhcnQSIgoeQ0RDX0NPTlNVTUVSX1NUQVJUX1VOU1BFQ0lGSUVEEAASHQoZQ0RDX0NPTlNVTUVSX1NUQVJUX0xBVEVTVBABEh8KG0NEQ19DT05TVU1FUl9TVEFSVF9FQVJMSUVTVBACQq4BChFjb20udWRiLmVudGl0eS52MUIIQ2RjUHJvdG9QAVo5Z2l0aHViLmNvbS9mYWhhcmEwMi91ZGIvc2RrL2dvL2dlbi91ZGIvZW50aXR5L3YxO2VudGl0eXYxogIDVUVYqgINVWRiLkVudGl0eS5WMcoCDVVkYlxFbnRpdHlcVjHiAhlVZGJcR1BCTWV0YWRhdGFcRW50aXR5XFYx6gIPVWRiOjpFbnRpdHk6OlYxYgZwcm90bzM", [file_udb_entity_v1_context, file_udb_events_v1_udb_events]);
 
 /**
  * @generated from message udb.entity.v1.CDCSubscriptionRequest
@@ -205,6 +207,310 @@ export const NackCdcEventsRequestSchema: GenMessage<NackCdcEventsRequest> = /*@_
   messageDesc(file_udb_entity_v1_cdc, 3);
 
 /**
+ * Consumer groups. Several instances (members) of one service read a topic
+ * pattern under one group name and each event goes to one member.
+ *
+ * A group has a fixed number of slots, and an event belongs to the slot its
+ * partition_key hashes to. A claim leases whole slots, so one key is only ever
+ * with one member at a time and its events arrive in journal order. A slot is
+ * free again when every event claimed from it is settled, or when its lease
+ * ends. Delivery is at-least-once: an event whose lease ended before it was
+ * acknowledged is delivered again, possibly while the first member still runs.
+ *
+ * The group belongs to the verified principal that first claimed it, within its
+ * tenant and project, as a consumer_name does. A group name and a consumer_name
+ * never collide.
+ *
+ * @generated from message udb.entity.v1.ClaimCdcEventsRequest
+ */
+export type ClaimCdcEventsRequest = Message<"udb.entity.v1.ClaimCdcEventsRequest"> & {
+  /**
+   * @generated from field: udb.entity.v1.RequestContext context = 1;
+   */
+  context?: RequestContext | undefined;
+
+  /**
+   * 1-120 characters of [A-Za-z0-9_.:-]. The group is identified by tenant,
+   * project, group_name and topic_pattern.
+   *
+   * @generated from field: string group_name = 2;
+   */
+  groupName: string;
+
+  /**
+   * Names this member for operators (same characters). It carries no authority:
+   * the lease_id does.
+   *
+   * @generated from field: string member_name = 3;
+   */
+  memberName: string;
+
+  /**
+   * @generated from field: string topic_pattern = 4;
+   */
+  topicPattern: string;
+
+  /**
+   * Where a new group starts; ignored once it exists. If the same principal
+   * already has a stored consumer_name position with this name and pattern, the
+   * new group continues from that position instead.
+   *
+   * @generated from field: udb.entity.v1.CdcConsumerStart start = 5;
+   */
+  start: CdcConsumerStart;
+
+  /**
+   * Most events to return, up to 1000 (0 = 100). A claim also stops near 2 MiB
+   * of payload.
+   *
+   * @generated from field: uint32 max_events = 6;
+   */
+  maxEvents: number;
+
+  /**
+   * How long the claimed slots stay with this member without a renewal, 1 to
+   * 3600 seconds (0 = 30).
+   *
+   * @generated from field: uint32 lease_seconds = 7;
+   */
+  leaseSeconds: number;
+
+  /**
+   * Deliveries an event gets before the broker dead-letters it, 2 to 1000
+   * (0 = 5). A failure and an ended lease both count; a release does not.
+   *
+   * @generated from field: uint32 max_delivery_attempts = 8;
+   */
+  maxDeliveryAttempts: number;
+
+  /**
+   * Wait up to this long for an event when none is ready, at most 5000 ms.
+   *
+   * @generated from field: uint32 wait_ms = 9;
+   */
+  waitMs: number;
+};
+
+/**
+ * Describes the message udb.entity.v1.ClaimCdcEventsRequest.
+ * Use `create(ClaimCdcEventsRequestSchema)` to create a new message.
+ */
+export const ClaimCdcEventsRequestSchema: GenMessage<ClaimCdcEventsRequest> = /*@__PURE__*/
+  messageDesc(file_udb_entity_v1_cdc, 4);
+
+/**
+ * @generated from message udb.entity.v1.ClaimedCdcEvent
+ */
+export type ClaimedCdcEvent = Message<"udb.entity.v1.ClaimedCdcEvent"> & {
+  /**
+   * @generated from field: udb.events.v1.CDCEnvelope event = 1;
+   */
+  event?: CDCEnvelope | undefined;
+
+  /**
+   * Events of one slot arrive in journal order and must be handled in order.
+   * After a failure, skip the rest of the same slot: the broker takes it back.
+   *
+   * @generated from field: int32 slot = 2;
+   */
+  slot: number;
+
+  /**
+   * 1 for the first delivery.
+   *
+   * @generated from field: uint32 delivery_attempt = 3;
+   */
+  deliveryAttempt: number;
+};
+
+/**
+ * Describes the message udb.entity.v1.ClaimedCdcEvent.
+ * Use `create(ClaimedCdcEventSchema)` to create a new message.
+ */
+export const ClaimedCdcEventSchema: GenMessage<ClaimedCdcEvent> = /*@__PURE__*/
+  messageDesc(file_udb_entity_v1_cdc, 5);
+
+/**
+ * @generated from message udb.entity.v1.ClaimCdcEventsResponse
+ */
+export type ClaimCdcEventsResponse = Message<"udb.entity.v1.ClaimCdcEventsResponse"> & {
+  /**
+   * Settles these events. Empty when no event was ready.
+   *
+   * @generated from field: string lease_id = 1;
+   */
+  leaseId: string;
+
+  /**
+   * @generated from field: repeated udb.entity.v1.ClaimedCdcEvent events = 2;
+   */
+  events: ClaimedCdcEvent[];
+
+  /**
+   * @generated from field: uint32 lease_seconds = 3;
+   */
+  leaseSeconds: number;
+
+  /**
+   * Events this claim moved to the dead-letter queue because their lease ended
+   * on the last allowed delivery.
+   *
+   * @generated from field: uint32 dead_lettered_events = 4;
+   */
+  deadLetteredEvents: number;
+
+  /**
+   * Events that were delivered before, never acknowledged, and have since been
+   * removed by journal retention. They cannot be delivered or dead-lettered.
+   *
+   * @generated from field: uint32 pruned_events = 5;
+   */
+  prunedEvents: number;
+};
+
+/**
+ * Describes the message udb.entity.v1.ClaimCdcEventsResponse.
+ * Use `create(ClaimCdcEventsResponseSchema)` to create a new message.
+ */
+export const ClaimCdcEventsResponseSchema: GenMessage<ClaimCdcEventsResponse> = /*@__PURE__*/
+  messageDesc(file_udb_entity_v1_cdc, 6);
+
+/**
+ * One failed event of a claim.
+ *
+ * @generated from message udb.entity.v1.CdcEventFailure
+ */
+export type CdcEventFailure = Message<"udb.entity.v1.CdcEventFailure"> & {
+  /**
+   * CDCEnvelope.journal_position of the event.
+   *
+   * @generated from field: int64 journal_position = 1;
+   */
+  journalPosition: bigint;
+
+  /**
+   * Operator diagnostic, at most 2048 UTF-8 bytes. Do not include credentials.
+   *
+   * @generated from field: string reason = 2;
+   */
+  reason: string;
+};
+
+/**
+ * Describes the message udb.entity.v1.CdcEventFailure.
+ * Use `create(CdcEventFailureSchema)` to create a new message.
+ */
+export const CdcEventFailureSchema: GenMessage<CdcEventFailure> = /*@__PURE__*/
+  messageDesc(file_udb_entity_v1_cdc, 7);
+
+/**
+ * Settle events of one claim, in any grouping. Everything in one call commits
+ * together, dead-letter records included. Sending neither events nor release,
+ * with renew_lease_seconds set, is a heartbeat.
+ *
+ * @generated from message udb.entity.v1.SettleCdcEventsRequest
+ */
+export type SettleCdcEventsRequest = Message<"udb.entity.v1.SettleCdcEventsRequest"> & {
+  /**
+   * @generated from field: udb.entity.v1.RequestContext context = 1;
+   */
+  context?: RequestContext | undefined;
+
+  /**
+   * @generated from field: string group_name = 2;
+   */
+  groupName: string;
+
+  /**
+   * @generated from field: string topic_pattern = 3;
+   */
+  topicPattern: string;
+
+  /**
+   * @generated from field: string lease_id = 4;
+   */
+  leaseId: string;
+
+  /**
+   * CDCEnvelope.journal_position of each handled event, at most 1000.
+   *
+   * @generated from field: repeated int64 acked_positions = 5;
+   */
+  ackedPositions: bigint[];
+
+  /**
+   * Failed events, at most 1000. A failure gives its slot back: the slot is
+   * delivered again after a delay of 1 s, doubled per delivery up to 60 s, and
+   * the slot's other unsettled events are not charged an attempt. A failure on
+   * the last allowed delivery goes to the dead-letter queue instead.
+   *
+   * @generated from field: repeated udb.entity.v1.CdcEventFailure failures = 6;
+   */
+  failures: CdcEventFailure[];
+
+  /**
+   * Extend the lease of the slots still held, 1 to 3600 seconds (0 = leave it).
+   *
+   * @generated from field: uint32 renew_lease_seconds = 7;
+   */
+  renewLeaseSeconds: number;
+
+  /**
+   * Give back every slot still held, without charging an attempt.
+   *
+   * @generated from field: bool release = 8;
+   */
+  release: boolean;
+};
+
+/**
+ * Describes the message udb.entity.v1.SettleCdcEventsRequest.
+ * Use `create(SettleCdcEventsRequestSchema)` to create a new message.
+ */
+export const SettleCdcEventsRequestSchema: GenMessage<SettleCdcEventsRequest> = /*@__PURE__*/
+  messageDesc(file_udb_entity_v1_cdc, 8);
+
+/**
+ * @generated from message udb.entity.v1.SettleCdcEventsResponse
+ */
+export type SettleCdcEventsResponse = Message<"udb.entity.v1.SettleCdcEventsResponse"> & {
+  /**
+   * Positions this lease no longer holds: already settled (a repeated call), or
+   * their lease ended and they were or will be delivered again.
+   *
+   * @generated from field: repeated int64 rejected_positions = 1;
+   */
+  rejectedPositions: bigint[];
+
+  /**
+   * @generated from field: uint32 dead_lettered_events = 2;
+   */
+  deadLetteredEvents: number;
+
+  /**
+   * Whether the lease still holds a slot after this call.
+   *
+   * @generated from field: bool lease_held = 3;
+   */
+  leaseHeld: boolean;
+
+  /**
+   * Failed events on their last delivery that journal retention had already
+   * removed, so there was nothing left to dead-letter.
+   *
+   * @generated from field: uint32 pruned_events = 4;
+   */
+  prunedEvents: number;
+};
+
+/**
+ * Describes the message udb.entity.v1.SettleCdcEventsResponse.
+ * Use `create(SettleCdcEventsResponseSchema)` to create a new message.
+ */
+export const SettleCdcEventsResponseSchema: GenMessage<SettleCdcEventsResponse> = /*@__PURE__*/
+  messageDesc(file_udb_entity_v1_cdc, 9);
+
+/**
  * @generated from message udb.entity.v1.CdcControlRequest
  */
 export type CdcControlRequest = Message<"udb.entity.v1.CdcControlRequest"> & {
@@ -229,7 +535,7 @@ export type CdcControlRequest = Message<"udb.entity.v1.CdcControlRequest"> & {
  * Use `create(CdcControlRequestSchema)` to create a new message.
  */
 export const CdcControlRequestSchema: GenMessage<CdcControlRequest> = /*@__PURE__*/
-  messageDesc(file_udb_entity_v1_cdc, 4);
+  messageDesc(file_udb_entity_v1_cdc, 10);
 
 /**
  * @generated from message udb.entity.v1.CdcStatusResponse
@@ -289,13 +595,15 @@ export type CdcStatusResponse = Message<"udb.entity.v1.CdcStatusResponse"> & {
  * Use `create(CdcStatusResponseSchema)` to create a new message.
  */
 export const CdcStatusResponseSchema: GenMessage<CdcStatusResponse> = /*@__PURE__*/
-  messageDesc(file_udb_entity_v1_cdc, 5);
+  messageDesc(file_udb_entity_v1_cdc, 11);
 
 /**
  * @generated from message udb.entity.v1.CdcConsumerStatus
  */
 export type CdcConsumerStatus = Message<"udb.entity.v1.CdcConsumerStatus"> & {
   /**
+   * "group/<group_name>" for a consumer group (see ClaimCdcEventsRequest).
+   *
    * @generated from field: string consumer_name = 1;
    */
   consumerName: string;
@@ -353,7 +661,7 @@ export type CdcConsumerStatus = Message<"udb.entity.v1.CdcConsumerStatus"> & {
  * Use `create(CdcConsumerStatusSchema)` to create a new message.
  */
 export const CdcConsumerStatusSchema: GenMessage<CdcConsumerStatus> = /*@__PURE__*/
-  messageDesc(file_udb_entity_v1_cdc, 6);
+  messageDesc(file_udb_entity_v1_cdc, 12);
 
 /**
  * Where a durable consumer name starts the first time it subscribes.

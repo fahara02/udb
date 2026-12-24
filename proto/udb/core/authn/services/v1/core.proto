@@ -8,6 +8,7 @@ import "udb/core/authn/entity/v1/enums.proto";
 import "udb/core/authn/entity/v1/session.proto";
 import "udb/core/authn/entity/v1/user.proto";
 import "udb/core/authn/entity/v1/device.proto";
+import "udb/core/authn/entity/v1/device_authorization.proto";
 import "udb/core/authn/entity/v1/tenant_auth_policy.proto";
 import "udb/core/common/v1/dto.proto";
 import "udb/core/common/v1/types.proto";
@@ -575,6 +576,13 @@ message LoginRequest {
   // issued for this same user and is single use.
   string webauthn_challenge_id = 14; // challenge_id from StartWebAuthnAuthentication
   string webauthn_assertion_json = 15; // the PublicKeyCredential assertion JSON from navigator.credentials.get()
+
+  // SMS second factor. Set AUTH_FACTOR_KIND_SMS_OTP on the first call (no code
+  // yet) to have a code sent to the user's enrolled, verified phone. The answer
+  // carries mfa_required=true and mfa_otp_id; re-call Login with username +
+  // password + mfa_otp_id + the code in totp_code. Leave unset otherwise: a user
+  // whose only second factor is SMS gets the code without asking.
+  udb.core.authn.entity.v1.AuthFactorKind mfa_factor = 16;
 }
 
 message LoginResponse {
@@ -601,7 +609,7 @@ message LoginResponse {
   string csrf_token = 7; // injected into a readable cookie
 
   bool mfa_required = 8; // true = client must re-call Login with password + second factor
-  string mfa_otp_id = 9; // reserved for a future server-issued MFA challenge id (currently empty)
+  string mfa_otp_id = 9; // id of the SMS code just sent (send it back as LoginRequest.mfa_otp_id); empty when no code was sent
 
   // Absolute lifetime (seconds) of the rotating refresh token (field 4). The
   // refresh token is a token-family credential (rt_<family>.<jti>), rotated on
@@ -613,6 +621,15 @@ message LoginResponse {
   // log, and ValidateToken / RefreshToken report the same value for every token
   // of this session — use it to recognise "this device's" session.
   string session_public_id = 11;
+
+  // With mfa_required=true: the second factors this user holds and can finish
+  // with (a recovery code works too). SMS_OTP is listed only while the tenant
+  // allows it.
+  repeated udb.core.authn.entity.v1.AuthFactorKind mfa_factors = 12;
+  // Where the SMS code went, masked (`+88017******21`). Set with mfa_otp_id.
+  string mfa_otp_destination_masked = 13;
+  // Lifetime (seconds) of the SMS code. Set with mfa_otp_id.
+  int32 mfa_otp_expires_in_seconds = 14;
 }
 
 message RefreshTokenRequest {
@@ -996,7 +1013,9 @@ message EnrollMFAResponse {
   // For TOTP: base32 secret + QR code URI so user can scan with authenticator app
   string totp_secret = 1; // base32 raw secret (shown once, not stored in plaintext)
   string totp_qr_uri = 2; // otpauth:// URI for QR rendering
-  string verify_otp_id = 3; // OTP ID to confirm enrollment
+  // For SMS_OTP: id of the code sent to the user's verified phone. Pass it to
+  // ConfirmMFAEnrollment with the code. Empty for TOTP.
+  string verify_otp_id = 3;
 }
 
 message ConfirmMFAEnrollmentRequest {
@@ -1010,8 +1029,8 @@ message ConfirmMFAEnrollmentRequest {
     generate_minimal_example: true
   };
   string user_id = 1;
-  string otp_id = 2;
-  string code = 3; // TOTP code or email OTP code to confirm
+  string otp_id = 2; // SMS enrolment: EnrollMFAResponse.verify_otp_id. Empty for TOTP.
+  string code = 3; // the authenticator app's code, or the SMS code
   udb.core.common.v1.RequestContext context = 4;
 }
 
@@ -1072,6 +1091,11 @@ message PutMfaPolicyRequest {
   string tenant_id = 1;
   bool require_mfa = 2;
   udb.core.common.v1.RequestContext context = 3;
+  // Whether SMS codes are accepted as a second factor. SMS is weaker than an
+  // authenticator app or a passkey (numbers can be taken over), so it is off
+  // until a tenant sets true. false also refuses SMS step-up challenges. Unset
+  // keeps the stored choice.
+  optional bool allow_sms = 4;
 }
 
 message PutMfaPolicyResponse {
@@ -1086,6 +1110,7 @@ message PutMfaPolicyResponse {
   };
   string tenant_id = 1;
   bool require_mfa = 2;
+  optional bool allow_sms = 3; // the stored choice; unset = the tenant never decided (SMS not allowed)
 }
 
 message GetMfaPolicyRequest {
@@ -1114,6 +1139,7 @@ message GetMfaPolicyResponse {
   };
   string tenant_id = 1;
   bool require_mfa = 2;
+  optional bool allow_sms = 3; // unset = the tenant never decided (SMS not allowed)
 }
 
 message ForgotPasswordRequest {
@@ -1726,6 +1752,10 @@ message PutTenantAuthPolicyRequest {
   // the stored policy's revision differs. 0 writes unconditionally.
   int64 expected_revision = 6;
   udb.core.common.v1.RequestContext context = 7;
+  // Put replaces the whole policy. Unset means false: devices cannot ask to be
+  // signed in. true lets people of the tenant approve device sign-ins
+  // (StartDeviceAuthorization).
+  optional bool device_sign_in_enabled = 8;
 }
 
 message PutTenantAuthPolicyResponse {
@@ -2380,3 +2410,128 @@ message CheckStepUpResponse {
   int64 max_age_seconds = 8;
 }
 // [STEPUP-END]
+
+// ── device sign-in messages [DEVICE_SIGN_IN] ──
+
+message StartDeviceAuthorizationRequest {
+  option (udb.core.common.v1.message_sdk_surface) = { include_in_facade: true required_credential_provider: "udb" default_deadline_ms: 30000 default_max_attempts: 3 server_only: true boilerplate_recipe_tags: "authn" generate_minimal_example: true };
+  // Tenant UUID or code the device wants to be signed in to.
+  string tenant_hint = 1;
+  // Optional: only a person signed in to this project can approve.
+  string project_hint = 2;
+  // What the approver is shown as asking, for example "Acme CLI". Required, at
+  // most 120 characters.
+  string client_name = 3;
+  // The device's own name, for example its hostname (at most 150 characters).
+  string device_name = 4;
+  string device_id = 5; // client device fingerprint (optional; registers the device)
+  string ip_address = 6; // forwarded by gateway, shown to the approver
+  string user_agent = 7;
+  udb.core.common.v1.RequestContext context = 8;
+}
+
+message StartDeviceAuthorizationResponse {
+  option (udb.core.common.v1.message_sdk_surface) = { include_in_facade: true required_credential_provider: "udb" default_deadline_ms: 30000 default_max_attempts: 3 server_only: true boilerplate_recipe_tags: "authn" generate_minimal_example: true };
+  // SECRET. The device keeps it and polls with it; never show or log it.
+  string device_code = 1;
+  // The code to show the person, for example "WDJB-MJHT". Case, spaces and the
+  // dash do not matter when it is typed.
+  string user_code = 2;
+  // `<magic_link_base_url>/device` of the tenant's sign-in policy: the page
+  // where the person types the code. Empty when the tenant set no base URL.
+  string verification_uri = 3;
+  // The same page with the code filled in (for a QR code). Empty like above.
+  string verification_uri_complete = 4;
+  int32 expires_in = 5; // seconds until both codes stop working
+  int64 expires_at_unix = 6;
+  int32 interval_seconds = 7; // wait this long between polls
+}
+
+message GetDeviceAuthorizationRequest {
+  option (udb.core.common.v1.message_sdk_surface) = { include_in_facade: true required_credential_provider: "udb" default_deadline_ms: 30000 default_max_attempts: 3 server_only: true boilerplate_recipe_tags: "authn" generate_minimal_example: true };
+  // The code shown by the device, as the person typed it.
+  string user_code = 1;
+  udb.core.common.v1.RequestContext context = 2;
+}
+
+message GetDeviceAuthorizationResponse {
+  option (udb.core.common.v1.message_sdk_surface) = { include_in_facade: true required_credential_provider: "udb" default_deadline_ms: 30000 default_max_attempts: 3 server_only: true boilerplate_recipe_tags: "authn" generate_minimal_example: true };
+  string device_authorization_id = 1; // not a credential
+  udb.core.authn.entity.v1.DeviceAuthorizationStatus status = 2;
+  // Who is asking. The device states these itself, so show them as claims.
+  string client_name = 3;
+  string device_name = 4;
+  string ip_address = 5;
+  string user_agent = 6;
+  string project_id = 7;
+  google.protobuf.Timestamp created_at = 8;
+  google.protobuf.Timestamp expires_at = 9;
+  // True when the caller must send a step_up_token to approve: get one with
+  // IssueMfaChallenge + VerifyMfaChallenge for `step_up_action`.
+  bool step_up_required = 10;
+  string step_up_action = 11;
+}
+
+message ApproveDeviceAuthorizationRequest {
+  option (udb.core.common.v1.message_sdk_surface) = { include_in_facade: true required_credential_provider: "udb" default_deadline_ms: 30000 default_max_attempts: 3 server_only: true boilerplate_recipe_tags: "authn" generate_minimal_example: true };
+  string user_code = 1;
+  // VerifyMfaChallengeResponse.step_up_token for the action
+  // "authn.device_sign_in.approve"; needed when
+  // GetDeviceAuthorizationResponse.step_up_required is true.
+  string step_up_token = 2;
+  udb.core.common.v1.RequestContext context = 3;
+}
+
+message ApproveDeviceAuthorizationResponse {
+  option (udb.core.common.v1.message_sdk_surface) = { include_in_facade: true required_credential_provider: "udb" default_deadline_ms: 30000 default_max_attempts: 3 server_only: true boilerplate_recipe_tags: "authn" generate_minimal_example: true };
+  string device_authorization_id = 1; // not a credential
+  udb.core.authn.entity.v1.DeviceAuthorizationStatus status = 2;
+  google.protobuf.Timestamp decided_at = 3;
+}
+
+message DenyDeviceAuthorizationRequest {
+  option (udb.core.common.v1.message_sdk_surface) = { include_in_facade: true required_credential_provider: "udb" default_deadline_ms: 30000 default_max_attempts: 3 server_only: true boilerplate_recipe_tags: "authn" generate_minimal_example: true };
+  string user_code = 1;
+  udb.core.common.v1.RequestContext context = 2;
+}
+
+message DenyDeviceAuthorizationResponse {
+  option (udb.core.common.v1.message_sdk_surface) = { include_in_facade: true required_credential_provider: "udb" default_deadline_ms: 30000 default_max_attempts: 3 server_only: true boilerplate_recipe_tags: "authn" generate_minimal_example: true };
+  string device_authorization_id = 1; // not a credential
+  udb.core.authn.entity.v1.DeviceAuthorizationStatus status = 2;
+  google.protobuf.Timestamp decided_at = 3;
+}
+
+message PollDeviceAuthorizationRequest {
+  option (udb.core.common.v1.message_sdk_surface) = { include_in_facade: true required_credential_provider: "udb" default_deadline_ms: 30000 default_max_attempts: 3 server_only: true boilerplate_recipe_tags: "authn" generate_minimal_example: true };
+  // The device_code from StartDeviceAuthorizationResponse.
+  string device_code = 1;
+  string ip_address = 2; // forwarded by gateway; empty = the address at start
+  string user_agent = 3; // empty = the user agent at start
+  udb.core.common.v1.RequestContext context = 4;
+}
+
+// Fields 1-11 are LoginResponse's, with the same names and numbers, and are set
+// only when `status` is APPROVED.
+message PollDeviceAuthorizationResponse {
+  option (udb.core.common.v1.message_sdk_surface) = { include_in_facade: true required_credential_provider: "udb" default_deadline_ms: 30000 default_max_attempts: 3 server_only: true boilerplate_recipe_tags: "authn" generate_minimal_example: true };
+  string user_id = 1; // the person who approved
+  string session_id = 2;
+  string access_token = 3;
+  // Rotating refresh token (rt_<family>.<jti>); reuse of a superseded value
+  // revokes the family.
+  string refresh_token = 4;
+  int32 access_token_expires_in = 5; // seconds
+  string session_token = 6;
+  string csrf_token = 7;
+  // Always false: the approver met the tenant's second-factor rule.
+  bool mfa_required = 8;
+  string mfa_otp_id = 9; // always empty
+  int32 refresh_token_expires_in = 10; // seconds
+  // Stable, non-secret public id of this session (`sesspub_…`), safe to log.
+  string session_public_id = 11;
+  udb.core.authn.entity.v1.DevicePollStatus status = 12;
+  // Wait this long before the next poll (AUTHORIZATION_PENDING, SLOW_DOWN).
+  int32 interval_seconds = 13;
+}
+// [DEVICE_SIGN_IN-END]

@@ -197,7 +197,7 @@ pub fn storage_service_object_contract() -> (String, String) {
 pub mod native_registry;
 pub(crate) mod native_runtime;
 pub(crate) mod native_store_binding;
-mod notification_service;
+pub(crate) mod notification_service;
 // Phase 9.3: native SchedulerService (cron + one-shot jobs). The leader-elected
 // tick worker (`run_scheduler_tick_once`) is spawned in `serve()` under
 // `run_while_leader(WORKER_SCHEDULER_TICK, ..)`; see scheduler_service::mod.
@@ -488,6 +488,8 @@ pub(crate) const SUPPORTED_RPC_NAMES: &[&str] = &[
     "PublishCDC",
     "AckCdcEvents",
     "NackCdcEvents",
+    "ClaimCdcEvents",
+    "SettleCdcEvents",
     "PurgeSubject",
     "EnqueueOutboxEvent",
     "StageCatalog",
@@ -1283,11 +1285,7 @@ impl DataBrokerService {
         mutation.write_receipt_json = receipt_json.clone();
         mutation.write_receipt = Some(receipt.to_proto());
         let mut response = self.with_catalog_response_headers(Response::new(mutation), context);
-        insert_ascii_header(
-            response.metadata_mut(),
-            "x-udb-write-receipt",
-            &receipt_json,
-        );
+        insert_write_receipt_header(response.metadata_mut(), &receipt_json);
         response
     }
 
@@ -3911,7 +3909,7 @@ pub async fn serve(
     // 9.13: leader-elected notification delivery — drains queued PENDING
     // NotificationLog rows through the generic HTTP provider adapter. Provider
     // SDKs remain out-of-broker sidecars; this worker only uses endpoint +
-    // wrapped credential envelopes resolved once from config.
+    // wrapped credential envelopes from the current config.
     #[cfg(feature = "http-client")]
     {
         let notification_runtime = service.runtime.load_full();
@@ -3932,14 +3930,13 @@ pub async fn serve(
         if let Some(leader_pool) = leader_pool {
             let singleton_relation = notification_runtime.config().cdc.lock_log_relation();
             let outbox_relation = notification_runtime.config().cdc.outbox_relation();
-            // Bound each provider POST so one hung provider can't stall the whole
+            // Bounded per request, so one hung provider can't stall the whole
             // sequential delivery batch (UDB_NOTIFICATION_DELIVERY_TIMEOUT_SECS).
-            let http = reqwest::Client::builder()
-                .timeout(
-                    crate::runtime::service::notification_service::notification_delivery_timeout(),
-                )
-                .build()
-                .unwrap_or_else(|_| reqwest::Client::new());
+            let http =
+                crate::runtime::service::notification_service::provider_http_client().clone();
+            // The swappable runtime: a config reload changes the providers the
+            // next pass uses.
+            let live_runtime = service.runtime.clone();
             let lease_pool = leader_pool.clone();
             let worker_runtime = notification_runtime.clone();
             let worker_catalog = notification_catalog.clone();
@@ -3956,6 +3953,10 @@ pub async fn serve(
                     let outbox = outbox_relation.clone();
                     let http = http.clone();
                     let metrics = metrics.clone();
+                    let providers =
+                        crate::runtime::service::notification_service::notification_delivery_providers(
+                            live_runtime.load().config(),
+                        );
                     async move {
                         let mut delivered = 0i64;
                         let mut failures = Vec::new();
@@ -3978,6 +3979,7 @@ pub async fn serve(
                                         Some(&outbox),
                                         crate::runtime::service::notification_service::notification_delivery_batch(),
                                         Some(&metrics),
+                                        &providers,
                                     )
                                     .await
                                     {
@@ -4876,6 +4878,7 @@ fn spawn_config_reload_watcher(service: DataBrokerService) {
                     previous_client_count = report.previous_client_count,
                     active_client_count = report.active_client_count,
                     changed_instances = ?report.changed_instances,
+                    warnings = ?report.warnings,
                     "UDB runtime config reload applied"
                 );
             } else {
@@ -4914,6 +4917,20 @@ fn saga_record_to_proto(r: crate::runtime::saga::SagaAdminRecord) -> SagaRecord 
     }
 }
 
+/// The longest write receipt sent as a header. The receipt names every projection
+/// task of the write, so it grows with the rows, while gRPC clients refuse a
+/// response whose metadata passes 8 to 16 KiB in all: the caller would get an
+/// error for a write that is committed.
+const MAX_WRITE_RECEIPT_HEADER_BYTES: usize = 4096;
+
+/// The write receipt as a header, for callers that read no body field. A longer
+/// receipt is only in the body (`write_receipt`, `write_receipt_json`), whole.
+fn insert_write_receipt_header(metadata: &mut tonic::metadata::MetadataMap, receipt_json: &str) {
+    if receipt_json.len() <= MAX_WRITE_RECEIPT_HEADER_BYTES {
+        insert_ascii_header(metadata, "x-udb-write-receipt", receipt_json);
+    }
+}
+
 fn insert_ascii_header(
     metadata: &mut tonic::metadata::MetadataMap,
     key: &'static str,
@@ -4930,6 +4947,7 @@ fn insert_ascii_header(
 // Phase G: service.rs split — inherent RPC handler bodies + tests.
 mod handlers_admin;
 mod handlers_catalog;
+mod handlers_cdc_group;
 pub(crate) mod handlers_data;
 mod handlers_meta;
 mod handlers_object;
@@ -5100,6 +5118,20 @@ impl DataBroker for DataBrokerService {
         request: Request<crate::proto::NackCdcEventsRequest>,
     ) -> Result<Response<crate::proto::AckCdcEventsResponse>, Status> {
         self.nack_cdc_events_inner(request).await
+    }
+
+    async fn claim_cdc_events(
+        &self,
+        request: Request<crate::proto::ClaimCdcEventsRequest>,
+    ) -> Result<Response<crate::proto::ClaimCdcEventsResponse>, Status> {
+        self.claim_cdc_events_inner(request).await
+    }
+
+    async fn settle_cdc_events(
+        &self,
+        request: Request<crate::proto::SettleCdcEventsRequest>,
+    ) -> Result<Response<crate::proto::SettleCdcEventsResponse>, Status> {
+        self.settle_cdc_events_inner(request).await
     }
 
     async fn get_capabilities(

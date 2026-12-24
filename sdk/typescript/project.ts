@@ -43,6 +43,7 @@ import {
   BulkLoadResult,
   BulkUpsertOptions,
   BulkUpsertResponse,
+  ConsumeGroupOptions,
   ConsumeOptions,
   ConsumedEvent,
   ManyRead,
@@ -54,6 +55,7 @@ import {
   bulkLoad,
   bulkUpsert,
   consume,
+  consumeGroup,
   selectMany,
   tx,
 } from "./stores";
@@ -1748,7 +1750,10 @@ export class UdbProject {
    * Username/password login via AuthnService.Login. On success the JWT (or
    * session) is persisted in the token store. Returns the raw `LoginResponse`.
    * If `mfa_required` comes back true, the caller must re-call `login` with the
-   * second factor; nothing is stored in that case.
+   * second factor; nothing is stored in that case. `mfa_factors` names the
+   * possible ones. `mfa_factor: "AUTH_FACTOR_KIND_SMS_OTP"` on the first call
+   * sends a code to the enrolled phone; send its `mfa_otp_id` back with the code
+   * in `totp_code`.
    */
   async login(request: {
     username: string;
@@ -1859,6 +1864,17 @@ export class UdbProject {
     opts: ConsumeOptions = {},
   ): Promise<void> {
     return consume<P>(this.core, name, topicPattern, handle, opts);
+  }
+
+  /** Deliver events on `topicPattern` to `handle`, sharing them with every other member
+   *  of `group`: each event goes to one instance of the service. See {@link consumeGroup}. */
+  consumeGroup<P = Record<string, unknown>>(
+    group: string,
+    topicPattern: string,
+    handle: (event: ConsumedEvent<P>, signal: AbortSignal) => Promise<void> | void,
+    opts: ConsumeGroupOptions = {},
+  ): Promise<void> {
+    return consumeGroup<P>(this.core, group, topicPattern, handle, opts);
   }
 
   /** Thin table-shaped alias over {@link entity}. Resolves the message type from

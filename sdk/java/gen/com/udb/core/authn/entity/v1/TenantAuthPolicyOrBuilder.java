@@ -166,4 +166,15 @@ public interface TenantAuthPolicyOrBuilder extends
    * <code>.google.protobuf.Timestamp updated_at = 9 [json_name = "updatedAt", (.udb.core.common.v1.pg_column) = { ... }</code>
    */
   com.google.protobuf.TimestampOrBuilder getUpdatedAtOrBuilder();
+
+  /**
+   * <pre>
+   * true: people of the tenant can approve device sign-ins. false (default):
+   * StartDeviceAuthorization is refused.
+   * </pre>
+   *
+   * <code>bool device_sign_in_enabled = 10 [json_name = "deviceSignInEnabled", (.udb.core.common.v1.pg_column) = { ... }</code>
+   * @return The deviceSignInEnabled.
+   */
+  boolean getDeviceSignInEnabled();
 }

@@ -562,6 +562,10 @@ pub struct VectorStore {
     /// Skipped when empty so schemas without it keep their checksums.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub projection_filter: String,
+    /// Fields copied into each point (`payload_fields`); empty copies the whole row.
+    /// Skipped when empty so schemas without it keep their checksums.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub payload_fields: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default)]

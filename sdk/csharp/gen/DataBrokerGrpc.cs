@@ -152,6 +152,14 @@ namespace Udb.Services.V1 {
     [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
     static readonly grpc::Marshaller<global::Udb.Entity.V1.NackCdcEventsRequest> __Marshaller_udb_entity_v1_NackCdcEventsRequest = grpc::Marshallers.Create(__Helper_SerializeMessage, context => __Helper_DeserializeMessage(context, global::Udb.Entity.V1.NackCdcEventsRequest.Parser));
     [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+    static readonly grpc::Marshaller<global::Udb.Entity.V1.ClaimCdcEventsRequest> __Marshaller_udb_entity_v1_ClaimCdcEventsRequest = grpc::Marshallers.Create(__Helper_SerializeMessage, context => __Helper_DeserializeMessage(context, global::Udb.Entity.V1.ClaimCdcEventsRequest.Parser));
+    [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+    static readonly grpc::Marshaller<global::Udb.Entity.V1.ClaimCdcEventsResponse> __Marshaller_udb_entity_v1_ClaimCdcEventsResponse = grpc::Marshallers.Create(__Helper_SerializeMessage, context => __Helper_DeserializeMessage(context, global::Udb.Entity.V1.ClaimCdcEventsResponse.Parser));
+    [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+    static readonly grpc::Marshaller<global::Udb.Entity.V1.SettleCdcEventsRequest> __Marshaller_udb_entity_v1_SettleCdcEventsRequest = grpc::Marshallers.Create(__Helper_SerializeMessage, context => __Helper_DeserializeMessage(context, global::Udb.Entity.V1.SettleCdcEventsRequest.Parser));
+    [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+    static readonly grpc::Marshaller<global::Udb.Entity.V1.SettleCdcEventsResponse> __Marshaller_udb_entity_v1_SettleCdcEventsResponse = grpc::Marshallers.Create(__Helper_SerializeMessage, context => __Helper_DeserializeMessage(context, global::Udb.Entity.V1.SettleCdcEventsResponse.Parser));
+    [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
     static readonly grpc::Marshaller<global::Udb.Entity.V1.ViewDefinition> __Marshaller_udb_entity_v1_ViewDefinition = grpc::Marshallers.Create(__Helper_SerializeMessage, context => __Helper_DeserializeMessage(context, global::Udb.Entity.V1.ViewDefinition.Parser));
     [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
     static readonly grpc::Marshaller<global::Udb.Entity.V1.EnqueueOutboxEventRequest> __Marshaller_udb_entity_v1_EnqueueOutboxEventRequest = grpc::Marshallers.Create(__Helper_SerializeMessage, context => __Helper_DeserializeMessage(context, global::Udb.Entity.V1.EnqueueOutboxEventRequest.Parser));
@@ -569,6 +577,22 @@ namespace Udb.Services.V1 {
         "NackCdcEvents",
         __Marshaller_udb_entity_v1_NackCdcEventsRequest,
         __Marshaller_udb_entity_v1_AckCdcEventsResponse);
+
+    [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+    static readonly grpc::Method<global::Udb.Entity.V1.ClaimCdcEventsRequest, global::Udb.Entity.V1.ClaimCdcEventsResponse> __Method_ClaimCdcEvents = new grpc::Method<global::Udb.Entity.V1.ClaimCdcEventsRequest, global::Udb.Entity.V1.ClaimCdcEventsResponse>(
+        grpc::MethodType.Unary,
+        __ServiceName,
+        "ClaimCdcEvents",
+        __Marshaller_udb_entity_v1_ClaimCdcEventsRequest,
+        __Marshaller_udb_entity_v1_ClaimCdcEventsResponse);
+
+    [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+    static readonly grpc::Method<global::Udb.Entity.V1.SettleCdcEventsRequest, global::Udb.Entity.V1.SettleCdcEventsResponse> __Method_SettleCdcEvents = new grpc::Method<global::Udb.Entity.V1.SettleCdcEventsRequest, global::Udb.Entity.V1.SettleCdcEventsResponse>(
+        grpc::MethodType.Unary,
+        __ServiceName,
+        "SettleCdcEvents",
+        __Marshaller_udb_entity_v1_SettleCdcEventsRequest,
+        __Marshaller_udb_entity_v1_SettleCdcEventsResponse);
 
     [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
     static readonly grpc::Method<global::Udb.Entity.V1.ViewDefinition, global::Udb.Entity.V1.MutationResponse> __Method_CreateMaterializedView = new grpc::Method<global::Udb.Entity.V1.ViewDefinition, global::Udb.Entity.V1.MutationResponse>(
@@ -1294,6 +1318,31 @@ namespace Udb.Services.V1 {
       /// <returns>The response to send back to the client (wrapped by a task).</returns>
       [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
       public virtual global::System.Threading.Tasks.Task<global::Udb.Entity.V1.AckCdcEventsResponse> NackCdcEvents(global::Udb.Entity.V1.NackCdcEventsRequest request, grpc::ServerCallContext context)
+      {
+        throw new grpc::RpcException(new grpc::Status(grpc::StatusCode.Unimplemented, ""));
+      }
+
+      /// <summary>
+      /// Lease events of a topic pattern for one member of a consumer group.
+      /// </summary>
+      /// <param name="request">The request received from the client.</param>
+      /// <param name="context">The context of the server-side call handler being invoked.</param>
+      /// <returns>The response to send back to the client (wrapped by a task).</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual global::System.Threading.Tasks.Task<global::Udb.Entity.V1.ClaimCdcEventsResponse> ClaimCdcEvents(global::Udb.Entity.V1.ClaimCdcEventsRequest request, grpc::ServerCallContext context)
+      {
+        throw new grpc::RpcException(new grpc::Status(grpc::StatusCode.Unimplemented, ""));
+      }
+
+      /// <summary>
+      /// Acknowledge, fail, renew or release events a member claimed. Repeating a
+      /// call is harmless: positions it already settled come back as rejected.
+      /// </summary>
+      /// <param name="request">The request received from the client.</param>
+      /// <param name="context">The context of the server-side call handler being invoked.</param>
+      /// <returns>The response to send back to the client (wrapped by a task).</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual global::System.Threading.Tasks.Task<global::Udb.Entity.V1.SettleCdcEventsResponse> SettleCdcEvents(global::Udb.Entity.V1.SettleCdcEventsRequest request, grpc::ServerCallContext context)
       {
         throw new grpc::RpcException(new grpc::Status(grpc::StatusCode.Unimplemented, ""));
       }
@@ -2942,6 +2991,106 @@ namespace Udb.Services.V1 {
       public virtual grpc::AsyncUnaryCall<global::Udb.Entity.V1.AckCdcEventsResponse> NackCdcEventsAsync(global::Udb.Entity.V1.NackCdcEventsRequest request, grpc::CallOptions options)
       {
         return CallInvoker.AsyncUnaryCall(__Method_NackCdcEvents, null, options, request);
+      }
+      /// <summary>
+      /// Lease events of a topic pattern for one member of a consumer group.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
+      /// <param name="deadline">An optional deadline for the call. The call will be cancelled if deadline is hit.</param>
+      /// <param name="cancellationToken">An optional token for canceling the call.</param>
+      /// <returns>The response received from the server.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual global::Udb.Entity.V1.ClaimCdcEventsResponse ClaimCdcEvents(global::Udb.Entity.V1.ClaimCdcEventsRequest request, grpc::Metadata headers = null, global::System.DateTime? deadline = null, global::System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken))
+      {
+        return ClaimCdcEvents(request, new grpc::CallOptions(headers, deadline, cancellationToken));
+      }
+      /// <summary>
+      /// Lease events of a topic pattern for one member of a consumer group.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="options">The options for the call.</param>
+      /// <returns>The response received from the server.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual global::Udb.Entity.V1.ClaimCdcEventsResponse ClaimCdcEvents(global::Udb.Entity.V1.ClaimCdcEventsRequest request, grpc::CallOptions options)
+      {
+        return CallInvoker.BlockingUnaryCall(__Method_ClaimCdcEvents, null, options, request);
+      }
+      /// <summary>
+      /// Lease events of a topic pattern for one member of a consumer group.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
+      /// <param name="deadline">An optional deadline for the call. The call will be cancelled if deadline is hit.</param>
+      /// <param name="cancellationToken">An optional token for canceling the call.</param>
+      /// <returns>The call object.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual grpc::AsyncUnaryCall<global::Udb.Entity.V1.ClaimCdcEventsResponse> ClaimCdcEventsAsync(global::Udb.Entity.V1.ClaimCdcEventsRequest request, grpc::Metadata headers = null, global::System.DateTime? deadline = null, global::System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken))
+      {
+        return ClaimCdcEventsAsync(request, new grpc::CallOptions(headers, deadline, cancellationToken));
+      }
+      /// <summary>
+      /// Lease events of a topic pattern for one member of a consumer group.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="options">The options for the call.</param>
+      /// <returns>The call object.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual grpc::AsyncUnaryCall<global::Udb.Entity.V1.ClaimCdcEventsResponse> ClaimCdcEventsAsync(global::Udb.Entity.V1.ClaimCdcEventsRequest request, grpc::CallOptions options)
+      {
+        return CallInvoker.AsyncUnaryCall(__Method_ClaimCdcEvents, null, options, request);
+      }
+      /// <summary>
+      /// Acknowledge, fail, renew or release events a member claimed. Repeating a
+      /// call is harmless: positions it already settled come back as rejected.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
+      /// <param name="deadline">An optional deadline for the call. The call will be cancelled if deadline is hit.</param>
+      /// <param name="cancellationToken">An optional token for canceling the call.</param>
+      /// <returns>The response received from the server.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual global::Udb.Entity.V1.SettleCdcEventsResponse SettleCdcEvents(global::Udb.Entity.V1.SettleCdcEventsRequest request, grpc::Metadata headers = null, global::System.DateTime? deadline = null, global::System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken))
+      {
+        return SettleCdcEvents(request, new grpc::CallOptions(headers, deadline, cancellationToken));
+      }
+      /// <summary>
+      /// Acknowledge, fail, renew or release events a member claimed. Repeating a
+      /// call is harmless: positions it already settled come back as rejected.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="options">The options for the call.</param>
+      /// <returns>The response received from the server.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual global::Udb.Entity.V1.SettleCdcEventsResponse SettleCdcEvents(global::Udb.Entity.V1.SettleCdcEventsRequest request, grpc::CallOptions options)
+      {
+        return CallInvoker.BlockingUnaryCall(__Method_SettleCdcEvents, null, options, request);
+      }
+      /// <summary>
+      /// Acknowledge, fail, renew or release events a member claimed. Repeating a
+      /// call is harmless: positions it already settled come back as rejected.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
+      /// <param name="deadline">An optional deadline for the call. The call will be cancelled if deadline is hit.</param>
+      /// <param name="cancellationToken">An optional token for canceling the call.</param>
+      /// <returns>The call object.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual grpc::AsyncUnaryCall<global::Udb.Entity.V1.SettleCdcEventsResponse> SettleCdcEventsAsync(global::Udb.Entity.V1.SettleCdcEventsRequest request, grpc::Metadata headers = null, global::System.DateTime? deadline = null, global::System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken))
+      {
+        return SettleCdcEventsAsync(request, new grpc::CallOptions(headers, deadline, cancellationToken));
+      }
+      /// <summary>
+      /// Acknowledge, fail, renew or release events a member claimed. Repeating a
+      /// call is harmless: positions it already settled come back as rejected.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="options">The options for the call.</param>
+      /// <returns>The call object.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual grpc::AsyncUnaryCall<global::Udb.Entity.V1.SettleCdcEventsResponse> SettleCdcEventsAsync(global::Udb.Entity.V1.SettleCdcEventsRequest request, grpc::CallOptions options)
+      {
+        return CallInvoker.AsyncUnaryCall(__Method_SettleCdcEvents, null, options, request);
       }
       [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
       public virtual global::Udb.Entity.V1.MutationResponse CreateMaterializedView(global::Udb.Entity.V1.ViewDefinition request, grpc::Metadata headers = null, global::System.DateTime? deadline = null, global::System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken))
@@ -4962,6 +5111,8 @@ namespace Udb.Services.V1 {
           .AddMethod(__Method_PublishCDC, serviceImpl.PublishCDC)
           .AddMethod(__Method_AckCdcEvents, serviceImpl.AckCdcEvents)
           .AddMethod(__Method_NackCdcEvents, serviceImpl.NackCdcEvents)
+          .AddMethod(__Method_ClaimCdcEvents, serviceImpl.ClaimCdcEvents)
+          .AddMethod(__Method_SettleCdcEvents, serviceImpl.SettleCdcEvents)
           .AddMethod(__Method_CreateMaterializedView, serviceImpl.CreateMaterializedView)
           .AddMethod(__Method_EnqueueOutboxEvent, serviceImpl.EnqueueOutboxEvent)
           .AddMethod(__Method_GenericDispatch, serviceImpl.GenericDispatch)
@@ -5056,6 +5207,8 @@ namespace Udb.Services.V1 {
       serviceBinder.AddMethod(__Method_PublishCDC, serviceImpl == null ? null : new grpc::ServerStreamingServerMethod<global::Udb.Entity.V1.CDCSubscriptionRequest, global::Udb.Events.V1.CDCEnvelope>(serviceImpl.PublishCDC));
       serviceBinder.AddMethod(__Method_AckCdcEvents, serviceImpl == null ? null : new grpc::UnaryServerMethod<global::Udb.Entity.V1.AckCdcEventsRequest, global::Udb.Entity.V1.AckCdcEventsResponse>(serviceImpl.AckCdcEvents));
       serviceBinder.AddMethod(__Method_NackCdcEvents, serviceImpl == null ? null : new grpc::UnaryServerMethod<global::Udb.Entity.V1.NackCdcEventsRequest, global::Udb.Entity.V1.AckCdcEventsResponse>(serviceImpl.NackCdcEvents));
+      serviceBinder.AddMethod(__Method_ClaimCdcEvents, serviceImpl == null ? null : new grpc::UnaryServerMethod<global::Udb.Entity.V1.ClaimCdcEventsRequest, global::Udb.Entity.V1.ClaimCdcEventsResponse>(serviceImpl.ClaimCdcEvents));
+      serviceBinder.AddMethod(__Method_SettleCdcEvents, serviceImpl == null ? null : new grpc::UnaryServerMethod<global::Udb.Entity.V1.SettleCdcEventsRequest, global::Udb.Entity.V1.SettleCdcEventsResponse>(serviceImpl.SettleCdcEvents));
       serviceBinder.AddMethod(__Method_CreateMaterializedView, serviceImpl == null ? null : new grpc::UnaryServerMethod<global::Udb.Entity.V1.ViewDefinition, global::Udb.Entity.V1.MutationResponse>(serviceImpl.CreateMaterializedView));
       serviceBinder.AddMethod(__Method_EnqueueOutboxEvent, serviceImpl == null ? null : new grpc::UnaryServerMethod<global::Udb.Entity.V1.EnqueueOutboxEventRequest, global::Udb.Entity.V1.EnqueueOutboxEventResponse>(serviceImpl.EnqueueOutboxEvent));
       serviceBinder.AddMethod(__Method_GenericDispatch, serviceImpl == null ? null : new grpc::UnaryServerMethod<global::Udb.Entity.V1.GenericDispatchRequest, global::Udb.Entity.V1.GenericDispatchResponse>(serviceImpl.GenericDispatch));

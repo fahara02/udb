@@ -36,6 +36,8 @@ private static final long serialVersionUID = 0L;
     csrfToken_ = "";
     mfaOtpId_ = "";
     sessionPublicId_ = "";
+    mfaFactors_ = emptyIntList();
+    mfaOtpDestinationMasked_ = "";
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -346,7 +348,7 @@ private static final long serialVersionUID = 0L;
   private volatile java.lang.Object mfaOtpId_ = "";
   /**
    * <pre>
-   * reserved for a future server-issued MFA challenge id (currently empty)
+   * id of the SMS code just sent (send it back as LoginRequest.mfa_otp_id); empty when no code was sent
    * </pre>
    *
    * <code>string mfa_otp_id = 9 [json_name = "mfaOtpId"];</code>
@@ -367,7 +369,7 @@ private static final long serialVersionUID = 0L;
   }
   /**
    * <pre>
-   * reserved for a future server-issued MFA challenge id (currently empty)
+   * id of the SMS code just sent (send it back as LoginRequest.mfa_otp_id); empty when no code was sent
    * </pre>
    *
    * <code>string mfa_otp_id = 9 [json_name = "mfaOtpId"];</code>
@@ -458,6 +460,157 @@ private static final long serialVersionUID = 0L;
     }
   }
 
+  public static final int MFA_FACTORS_FIELD_NUMBER = 12;
+  @SuppressWarnings("serial")
+  private com.google.protobuf.Internal.IntList mfaFactors_ =
+      emptyIntList();
+  private static final     com.google.protobuf.Internal.IntListAdapter.IntConverter<
+      com.udb.core.authn.entity.v1.AuthFactorKind> mfaFactors_converter_ =
+          new com.google.protobuf.Internal.IntListAdapter.IntConverter<
+              com.udb.core.authn.entity.v1.AuthFactorKind>() {
+            public com.udb.core.authn.entity.v1.AuthFactorKind convert(int from) {
+              com.udb.core.authn.entity.v1.AuthFactorKind result = com.udb.core.authn.entity.v1.AuthFactorKind.forNumber(from);
+              return result == null ? com.udb.core.authn.entity.v1.AuthFactorKind.UNRECOGNIZED : result;
+            }
+          };
+  /**
+   * <pre>
+   * With mfa_required=true: the second factors this user holds and can finish
+   * with (a recovery code works too). SMS_OTP is listed only while the tenant
+   * allows it.
+   * </pre>
+   *
+   * <code>repeated .udb.core.authn.entity.v1.AuthFactorKind mfa_factors = 12 [json_name = "mfaFactors"];</code>
+   * @return A list containing the mfaFactors.
+   */
+  @java.lang.Override
+  public java.util.List<com.udb.core.authn.entity.v1.AuthFactorKind> getMfaFactorsList() {
+    return new com.google.protobuf.Internal.IntListAdapter<
+        com.udb.core.authn.entity.v1.AuthFactorKind>(mfaFactors_, mfaFactors_converter_);
+  }
+  /**
+   * <pre>
+   * With mfa_required=true: the second factors this user holds and can finish
+   * with (a recovery code works too). SMS_OTP is listed only while the tenant
+   * allows it.
+   * </pre>
+   *
+   * <code>repeated .udb.core.authn.entity.v1.AuthFactorKind mfa_factors = 12 [json_name = "mfaFactors"];</code>
+   * @return The count of mfaFactors.
+   */
+  @java.lang.Override
+  public int getMfaFactorsCount() {
+    return mfaFactors_.size();
+  }
+  /**
+   * <pre>
+   * With mfa_required=true: the second factors this user holds and can finish
+   * with (a recovery code works too). SMS_OTP is listed only while the tenant
+   * allows it.
+   * </pre>
+   *
+   * <code>repeated .udb.core.authn.entity.v1.AuthFactorKind mfa_factors = 12 [json_name = "mfaFactors"];</code>
+   * @param index The index of the element to return.
+   * @return The mfaFactors at the given index.
+   */
+  @java.lang.Override
+  public com.udb.core.authn.entity.v1.AuthFactorKind getMfaFactors(int index) {
+    return mfaFactors_converter_.convert(mfaFactors_.getInt(index));
+  }
+  /**
+   * <pre>
+   * With mfa_required=true: the second factors this user holds and can finish
+   * with (a recovery code works too). SMS_OTP is listed only while the tenant
+   * allows it.
+   * </pre>
+   *
+   * <code>repeated .udb.core.authn.entity.v1.AuthFactorKind mfa_factors = 12 [json_name = "mfaFactors"];</code>
+   * @return A list containing the enum numeric values on the wire for mfaFactors.
+   */
+  @java.lang.Override
+  public java.util.List<java.lang.Integer>
+  getMfaFactorsValueList() {
+    return mfaFactors_;
+  }
+  /**
+   * <pre>
+   * With mfa_required=true: the second factors this user holds and can finish
+   * with (a recovery code works too). SMS_OTP is listed only while the tenant
+   * allows it.
+   * </pre>
+   *
+   * <code>repeated .udb.core.authn.entity.v1.AuthFactorKind mfa_factors = 12 [json_name = "mfaFactors"];</code>
+   * @param index The index of the value to return.
+   * @return The enum numeric value on the wire of mfaFactors at the given index.
+   */
+  @java.lang.Override
+  public int getMfaFactorsValue(int index) {
+    return mfaFactors_.getInt(index);
+  }
+  private int mfaFactorsMemoizedSerializedSize;
+
+  public static final int MFA_OTP_DESTINATION_MASKED_FIELD_NUMBER = 13;
+  @SuppressWarnings("serial")
+  private volatile java.lang.Object mfaOtpDestinationMasked_ = "";
+  /**
+   * <pre>
+   * Where the SMS code went, masked (`+88017******21`). Set with mfa_otp_id.
+   * </pre>
+   *
+   * <code>string mfa_otp_destination_masked = 13 [json_name = "mfaOtpDestinationMasked"];</code>
+   * @return The mfaOtpDestinationMasked.
+   */
+  @java.lang.Override
+  public java.lang.String getMfaOtpDestinationMasked() {
+    java.lang.Object ref = mfaOtpDestinationMasked_;
+    if (ref instanceof java.lang.String) {
+      return (java.lang.String) ref;
+    } else {
+      com.google.protobuf.ByteString bs =
+          (com.google.protobuf.ByteString) ref;
+      java.lang.String s = bs.toStringUtf8();
+      mfaOtpDestinationMasked_ = s;
+      return s;
+    }
+  }
+  /**
+   * <pre>
+   * Where the SMS code went, masked (`+88017******21`). Set with mfa_otp_id.
+   * </pre>
+   *
+   * <code>string mfa_otp_destination_masked = 13 [json_name = "mfaOtpDestinationMasked"];</code>
+   * @return The bytes for mfaOtpDestinationMasked.
+   */
+  @java.lang.Override
+  public com.google.protobuf.ByteString
+      getMfaOtpDestinationMaskedBytes() {
+    java.lang.Object ref = mfaOtpDestinationMasked_;
+    if (ref instanceof java.lang.String) {
+      com.google.protobuf.ByteString b =
+          com.google.protobuf.ByteString.copyFromUtf8(
+              (java.lang.String) ref);
+      mfaOtpDestinationMasked_ = b;
+      return b;
+    } else {
+      return (com.google.protobuf.ByteString) ref;
+    }
+  }
+
+  public static final int MFA_OTP_EXPIRES_IN_SECONDS_FIELD_NUMBER = 14;
+  private int mfaOtpExpiresInSeconds_ = 0;
+  /**
+   * <pre>
+   * Lifetime (seconds) of the SMS code. Set with mfa_otp_id.
+   * </pre>
+   *
+   * <code>int32 mfa_otp_expires_in_seconds = 14 [json_name = "mfaOtpExpiresInSeconds"];</code>
+   * @return The mfaOtpExpiresInSeconds.
+   */
+  @java.lang.Override
+  public int getMfaOtpExpiresInSeconds() {
+    return mfaOtpExpiresInSeconds_;
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -472,6 +625,7 @@ private static final long serialVersionUID = 0L;
   @java.lang.Override
   public void writeTo(com.google.protobuf.CodedOutputStream output)
                       throws java.io.IOException {
+    getSerializedSize();
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(userId_)) {
       com.google.protobuf.GeneratedMessage.writeString(output, 1, userId_);
     }
@@ -504,6 +658,19 @@ private static final long serialVersionUID = 0L;
     }
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(sessionPublicId_)) {
       com.google.protobuf.GeneratedMessage.writeString(output, 11, sessionPublicId_);
+    }
+    if (getMfaFactorsList().size() > 0) {
+      output.writeUInt32NoTag(98);
+      output.writeUInt32NoTag(mfaFactorsMemoizedSerializedSize);
+    }
+    for (int i = 0; i < mfaFactors_.size(); i++) {
+      output.writeEnumNoTag(mfaFactors_.getInt(i));
+    }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(mfaOtpDestinationMasked_)) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 13, mfaOtpDestinationMasked_);
+    }
+    if (mfaOtpExpiresInSeconds_ != 0) {
+      output.writeInt32(14, mfaOtpExpiresInSeconds_);
     }
     getUnknownFields().writeTo(output);
   }
@@ -550,6 +717,25 @@ private static final long serialVersionUID = 0L;
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(sessionPublicId_)) {
       size += com.google.protobuf.GeneratedMessage.computeStringSize(11, sessionPublicId_);
     }
+    {
+      int dataSize = 0;
+      for (int i = 0; i < mfaFactors_.size(); i++) {
+        dataSize += com.google.protobuf.CodedOutputStream
+          .computeEnumSizeNoTag(mfaFactors_.getInt(i));
+      }
+      size += dataSize;
+      if (!getMfaFactorsList().isEmpty()) {  size += 1;
+        size += com.google.protobuf.CodedOutputStream
+          .computeUInt32SizeNoTag(dataSize);
+      }mfaFactorsMemoizedSerializedSize = dataSize;
+    }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(mfaOtpDestinationMasked_)) {
+      size += com.google.protobuf.GeneratedMessage.computeStringSize(13, mfaOtpDestinationMasked_);
+    }
+    if (mfaOtpExpiresInSeconds_ != 0) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeInt32Size(14, mfaOtpExpiresInSeconds_);
+    }
     size += getUnknownFields().getSerializedSize();
     memoizedSize = size;
     return size;
@@ -587,6 +773,11 @@ private static final long serialVersionUID = 0L;
         != other.getRefreshTokenExpiresIn()) return false;
     if (!getSessionPublicId()
         .equals(other.getSessionPublicId())) return false;
+    if (!mfaFactors_.equals(other.mfaFactors_)) return false;
+    if (!getMfaOtpDestinationMasked()
+        .equals(other.getMfaOtpDestinationMasked())) return false;
+    if (getMfaOtpExpiresInSeconds()
+        != other.getMfaOtpExpiresInSeconds()) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -621,6 +812,14 @@ private static final long serialVersionUID = 0L;
     hash = (53 * hash) + getRefreshTokenExpiresIn();
     hash = (37 * hash) + SESSION_PUBLIC_ID_FIELD_NUMBER;
     hash = (53 * hash) + getSessionPublicId().hashCode();
+    if (getMfaFactorsCount() > 0) {
+      hash = (37 * hash) + MFA_FACTORS_FIELD_NUMBER;
+      hash = (53 * hash) + mfaFactors_.hashCode();
+    }
+    hash = (37 * hash) + MFA_OTP_DESTINATION_MASKED_FIELD_NUMBER;
+    hash = (53 * hash) + getMfaOtpDestinationMasked().hashCode();
+    hash = (37 * hash) + MFA_OTP_EXPIRES_IN_SECONDS_FIELD_NUMBER;
+    hash = (53 * hash) + getMfaOtpExpiresInSeconds();
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -763,6 +962,9 @@ private static final long serialVersionUID = 0L;
       mfaOtpId_ = "";
       refreshTokenExpiresIn_ = 0;
       sessionPublicId_ = "";
+      mfaFactors_ = emptyIntList();
+      mfaOtpDestinationMasked_ = "";
+      mfaOtpExpiresInSeconds_ = 0;
       return this;
     }
 
@@ -829,6 +1031,16 @@ private static final long serialVersionUID = 0L;
       if (((from_bitField0_ & 0x00000400) != 0)) {
         result.sessionPublicId_ = sessionPublicId_;
       }
+      if (((from_bitField0_ & 0x00000800) != 0)) {
+        mfaFactors_.makeImmutable();
+        result.mfaFactors_ = mfaFactors_;
+      }
+      if (((from_bitField0_ & 0x00001000) != 0)) {
+        result.mfaOtpDestinationMasked_ = mfaOtpDestinationMasked_;
+      }
+      if (((from_bitField0_ & 0x00002000) != 0)) {
+        result.mfaOtpExpiresInSeconds_ = mfaOtpExpiresInSeconds_;
+      }
     }
 
     @java.lang.Override
@@ -891,6 +1103,25 @@ private static final long serialVersionUID = 0L;
         sessionPublicId_ = other.sessionPublicId_;
         bitField0_ |= 0x00000400;
         onChanged();
+      }
+      if (!other.mfaFactors_.isEmpty()) {
+        if (mfaFactors_.isEmpty()) {
+          mfaFactors_ = other.mfaFactors_;
+          mfaFactors_.makeImmutable();
+          bitField0_ |= 0x00000800;
+        } else {
+          ensureMfaFactorsIsMutable();
+          mfaFactors_.addAll(other.mfaFactors_);
+        }
+        onChanged();
+      }
+      if (!other.getMfaOtpDestinationMasked().isEmpty()) {
+        mfaOtpDestinationMasked_ = other.mfaOtpDestinationMasked_;
+        bitField0_ |= 0x00001000;
+        onChanged();
+      }
+      if (other.getMfaOtpExpiresInSeconds() != 0) {
+        setMfaOtpExpiresInSeconds(other.getMfaOtpExpiresInSeconds());
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -973,6 +1204,32 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000400;
               break;
             } // case 90
+            case 96: {
+              int tmpRaw = input.readEnum();
+              ensureMfaFactorsIsMutable();
+              mfaFactors_.addInt(tmpRaw);
+              break;
+            } // case 96
+            case 98: {
+              int length = input.readRawVarint32();
+              int limit = input.pushLimit(length);
+              ensureMfaFactorsIsMutable();
+              while (input.getBytesUntilLimit() > 0) {
+                mfaFactors_.addInt(input.readEnum());
+              }
+              input.popLimit(limit);
+              break;
+            } // case 98
+            case 106: {
+              mfaOtpDestinationMasked_ = input.readStringRequireUtf8();
+              bitField0_ |= 0x00001000;
+              break;
+            } // case 106
+            case 112: {
+              mfaOtpExpiresInSeconds_ = input.readInt32();
+              bitField0_ |= 0x00002000;
+              break;
+            } // case 112
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -1578,7 +1835,7 @@ private static final long serialVersionUID = 0L;
     private java.lang.Object mfaOtpId_ = "";
     /**
      * <pre>
-     * reserved for a future server-issued MFA challenge id (currently empty)
+     * id of the SMS code just sent (send it back as LoginRequest.mfa_otp_id); empty when no code was sent
      * </pre>
      *
      * <code>string mfa_otp_id = 9 [json_name = "mfaOtpId"];</code>
@@ -1598,7 +1855,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * reserved for a future server-issued MFA challenge id (currently empty)
+     * id of the SMS code just sent (send it back as LoginRequest.mfa_otp_id); empty when no code was sent
      * </pre>
      *
      * <code>string mfa_otp_id = 9 [json_name = "mfaOtpId"];</code>
@@ -1619,7 +1876,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * reserved for a future server-issued MFA challenge id (currently empty)
+     * id of the SMS code just sent (send it back as LoginRequest.mfa_otp_id); empty when no code was sent
      * </pre>
      *
      * <code>string mfa_otp_id = 9 [json_name = "mfaOtpId"];</code>
@@ -1636,7 +1893,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * reserved for a future server-issued MFA challenge id (currently empty)
+     * id of the SMS code just sent (send it back as LoginRequest.mfa_otp_id); empty when no code was sent
      * </pre>
      *
      * <code>string mfa_otp_id = 9 [json_name = "mfaOtpId"];</code>
@@ -1650,7 +1907,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * reserved for a future server-issued MFA challenge id (currently empty)
+     * id of the SMS code just sent (send it back as LoginRequest.mfa_otp_id); empty when no code was sent
      * </pre>
      *
      * <code>string mfa_otp_id = 9 [json_name = "mfaOtpId"];</code>
@@ -1820,6 +2077,350 @@ private static final long serialVersionUID = 0L;
       checkByteStringIsUtf8(value);
       sessionPublicId_ = value;
       bitField0_ |= 0x00000400;
+      onChanged();
+      return this;
+    }
+
+    private com.google.protobuf.Internal.IntList mfaFactors_ = emptyIntList();
+    private void ensureMfaFactorsIsMutable() {
+      if (!mfaFactors_.isModifiable()) {
+        mfaFactors_ = makeMutableCopy(mfaFactors_);
+      }
+      bitField0_ |= 0x00000800;
+    }
+    /**
+     * <pre>
+     * With mfa_required=true: the second factors this user holds and can finish
+     * with (a recovery code works too). SMS_OTP is listed only while the tenant
+     * allows it.
+     * </pre>
+     *
+     * <code>repeated .udb.core.authn.entity.v1.AuthFactorKind mfa_factors = 12 [json_name = "mfaFactors"];</code>
+     * @return A list containing the mfaFactors.
+     */
+    public java.util.List<com.udb.core.authn.entity.v1.AuthFactorKind> getMfaFactorsList() {
+      return new com.google.protobuf.Internal.IntListAdapter<
+          com.udb.core.authn.entity.v1.AuthFactorKind>(mfaFactors_, mfaFactors_converter_);
+    }
+    /**
+     * <pre>
+     * With mfa_required=true: the second factors this user holds and can finish
+     * with (a recovery code works too). SMS_OTP is listed only while the tenant
+     * allows it.
+     * </pre>
+     *
+     * <code>repeated .udb.core.authn.entity.v1.AuthFactorKind mfa_factors = 12 [json_name = "mfaFactors"];</code>
+     * @return The count of mfaFactors.
+     */
+    public int getMfaFactorsCount() {
+      return mfaFactors_.size();
+    }
+    /**
+     * <pre>
+     * With mfa_required=true: the second factors this user holds and can finish
+     * with (a recovery code works too). SMS_OTP is listed only while the tenant
+     * allows it.
+     * </pre>
+     *
+     * <code>repeated .udb.core.authn.entity.v1.AuthFactorKind mfa_factors = 12 [json_name = "mfaFactors"];</code>
+     * @param index The index of the element to return.
+     * @return The mfaFactors at the given index.
+     */
+    public com.udb.core.authn.entity.v1.AuthFactorKind getMfaFactors(int index) {
+      return mfaFactors_converter_.convert(mfaFactors_.getInt(index));
+    }
+    /**
+     * <pre>
+     * With mfa_required=true: the second factors this user holds and can finish
+     * with (a recovery code works too). SMS_OTP is listed only while the tenant
+     * allows it.
+     * </pre>
+     *
+     * <code>repeated .udb.core.authn.entity.v1.AuthFactorKind mfa_factors = 12 [json_name = "mfaFactors"];</code>
+     * @param index The index to set the value at.
+     * @param value The mfaFactors to set.
+     * @return This builder for chaining.
+     */
+    public Builder setMfaFactors(
+        int index, com.udb.core.authn.entity.v1.AuthFactorKind value) {
+      if (value == null) { throw new NullPointerException(); }
+      ensureMfaFactorsIsMutable();
+      mfaFactors_.setInt(index, value.getNumber());
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * With mfa_required=true: the second factors this user holds and can finish
+     * with (a recovery code works too). SMS_OTP is listed only while the tenant
+     * allows it.
+     * </pre>
+     *
+     * <code>repeated .udb.core.authn.entity.v1.AuthFactorKind mfa_factors = 12 [json_name = "mfaFactors"];</code>
+     * @param value The mfaFactors to add.
+     * @return This builder for chaining.
+     */
+    public Builder addMfaFactors(com.udb.core.authn.entity.v1.AuthFactorKind value) {
+      if (value == null) { throw new NullPointerException(); }
+      ensureMfaFactorsIsMutable();
+      mfaFactors_.addInt(value.getNumber());
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * With mfa_required=true: the second factors this user holds and can finish
+     * with (a recovery code works too). SMS_OTP is listed only while the tenant
+     * allows it.
+     * </pre>
+     *
+     * <code>repeated .udb.core.authn.entity.v1.AuthFactorKind mfa_factors = 12 [json_name = "mfaFactors"];</code>
+     * @param values The mfaFactors to add.
+     * @return This builder for chaining.
+     */
+    public Builder addAllMfaFactors(
+        java.lang.Iterable<? extends com.udb.core.authn.entity.v1.AuthFactorKind> values) {
+      ensureMfaFactorsIsMutable();
+      for (com.udb.core.authn.entity.v1.AuthFactorKind value : values) {
+        mfaFactors_.addInt(value.getNumber());
+      }
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * With mfa_required=true: the second factors this user holds and can finish
+     * with (a recovery code works too). SMS_OTP is listed only while the tenant
+     * allows it.
+     * </pre>
+     *
+     * <code>repeated .udb.core.authn.entity.v1.AuthFactorKind mfa_factors = 12 [json_name = "mfaFactors"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearMfaFactors() {
+      mfaFactors_ = emptyIntList();
+      bitField0_ = (bitField0_ & ~0x00000800);
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * With mfa_required=true: the second factors this user holds and can finish
+     * with (a recovery code works too). SMS_OTP is listed only while the tenant
+     * allows it.
+     * </pre>
+     *
+     * <code>repeated .udb.core.authn.entity.v1.AuthFactorKind mfa_factors = 12 [json_name = "mfaFactors"];</code>
+     * @return A list containing the enum numeric values on the wire for mfaFactors.
+     */
+    public java.util.List<java.lang.Integer>
+    getMfaFactorsValueList() {
+      mfaFactors_.makeImmutable();
+      return mfaFactors_;
+    }
+    /**
+     * <pre>
+     * With mfa_required=true: the second factors this user holds and can finish
+     * with (a recovery code works too). SMS_OTP is listed only while the tenant
+     * allows it.
+     * </pre>
+     *
+     * <code>repeated .udb.core.authn.entity.v1.AuthFactorKind mfa_factors = 12 [json_name = "mfaFactors"];</code>
+     * @param index The index of the value to return.
+     * @return The enum numeric value on the wire of mfaFactors at the given index.
+     */
+    public int getMfaFactorsValue(int index) {
+      return mfaFactors_.getInt(index);
+    }
+    /**
+     * <pre>
+     * With mfa_required=true: the second factors this user holds and can finish
+     * with (a recovery code works too). SMS_OTP is listed only while the tenant
+     * allows it.
+     * </pre>
+     *
+     * <code>repeated .udb.core.authn.entity.v1.AuthFactorKind mfa_factors = 12 [json_name = "mfaFactors"];</code>
+     * @param index The index to set the value at.
+     * @param value The enum numeric value on the wire for mfaFactors to set.
+     * @return This builder for chaining.
+     */
+    public Builder setMfaFactorsValue(
+        int index, int value) {
+      ensureMfaFactorsIsMutable();
+      mfaFactors_.setInt(index, value);
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * With mfa_required=true: the second factors this user holds and can finish
+     * with (a recovery code works too). SMS_OTP is listed only while the tenant
+     * allows it.
+     * </pre>
+     *
+     * <code>repeated .udb.core.authn.entity.v1.AuthFactorKind mfa_factors = 12 [json_name = "mfaFactors"];</code>
+     * @param value The enum numeric value on the wire for mfaFactors to add.
+     * @return This builder for chaining.
+     */
+    public Builder addMfaFactorsValue(int value) {
+      ensureMfaFactorsIsMutable();
+      mfaFactors_.addInt(value);
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * With mfa_required=true: the second factors this user holds and can finish
+     * with (a recovery code works too). SMS_OTP is listed only while the tenant
+     * allows it.
+     * </pre>
+     *
+     * <code>repeated .udb.core.authn.entity.v1.AuthFactorKind mfa_factors = 12 [json_name = "mfaFactors"];</code>
+     * @param values The enum numeric values on the wire for mfaFactors to add.
+     * @return This builder for chaining.
+     */
+    public Builder addAllMfaFactorsValue(
+        java.lang.Iterable<java.lang.Integer> values) {
+      ensureMfaFactorsIsMutable();
+      for (int value : values) {
+        mfaFactors_.addInt(value);
+      }
+      onChanged();
+      return this;
+    }
+
+    private java.lang.Object mfaOtpDestinationMasked_ = "";
+    /**
+     * <pre>
+     * Where the SMS code went, masked (`+88017******21`). Set with mfa_otp_id.
+     * </pre>
+     *
+     * <code>string mfa_otp_destination_masked = 13 [json_name = "mfaOtpDestinationMasked"];</code>
+     * @return The mfaOtpDestinationMasked.
+     */
+    public java.lang.String getMfaOtpDestinationMasked() {
+      java.lang.Object ref = mfaOtpDestinationMasked_;
+      if (!(ref instanceof java.lang.String)) {
+        com.google.protobuf.ByteString bs =
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        mfaOtpDestinationMasked_ = s;
+        return s;
+      } else {
+        return (java.lang.String) ref;
+      }
+    }
+    /**
+     * <pre>
+     * Where the SMS code went, masked (`+88017******21`). Set with mfa_otp_id.
+     * </pre>
+     *
+     * <code>string mfa_otp_destination_masked = 13 [json_name = "mfaOtpDestinationMasked"];</code>
+     * @return The bytes for mfaOtpDestinationMasked.
+     */
+    public com.google.protobuf.ByteString
+        getMfaOtpDestinationMaskedBytes() {
+      java.lang.Object ref = mfaOtpDestinationMasked_;
+      if (ref instanceof String) {
+        com.google.protobuf.ByteString b =
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        mfaOtpDestinationMasked_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+    /**
+     * <pre>
+     * Where the SMS code went, masked (`+88017******21`). Set with mfa_otp_id.
+     * </pre>
+     *
+     * <code>string mfa_otp_destination_masked = 13 [json_name = "mfaOtpDestinationMasked"];</code>
+     * @param value The mfaOtpDestinationMasked to set.
+     * @return This builder for chaining.
+     */
+    public Builder setMfaOtpDestinationMasked(
+        java.lang.String value) {
+      if (value == null) { throw new NullPointerException(); }
+      mfaOtpDestinationMasked_ = value;
+      bitField0_ |= 0x00001000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Where the SMS code went, masked (`+88017******21`). Set with mfa_otp_id.
+     * </pre>
+     *
+     * <code>string mfa_otp_destination_masked = 13 [json_name = "mfaOtpDestinationMasked"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearMfaOtpDestinationMasked() {
+      mfaOtpDestinationMasked_ = getDefaultInstance().getMfaOtpDestinationMasked();
+      bitField0_ = (bitField0_ & ~0x00001000);
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Where the SMS code went, masked (`+88017******21`). Set with mfa_otp_id.
+     * </pre>
+     *
+     * <code>string mfa_otp_destination_masked = 13 [json_name = "mfaOtpDestinationMasked"];</code>
+     * @param value The bytes for mfaOtpDestinationMasked to set.
+     * @return This builder for chaining.
+     */
+    public Builder setMfaOtpDestinationMaskedBytes(
+        com.google.protobuf.ByteString value) {
+      if (value == null) { throw new NullPointerException(); }
+      checkByteStringIsUtf8(value);
+      mfaOtpDestinationMasked_ = value;
+      bitField0_ |= 0x00001000;
+      onChanged();
+      return this;
+    }
+
+    private int mfaOtpExpiresInSeconds_ ;
+    /**
+     * <pre>
+     * Lifetime (seconds) of the SMS code. Set with mfa_otp_id.
+     * </pre>
+     *
+     * <code>int32 mfa_otp_expires_in_seconds = 14 [json_name = "mfaOtpExpiresInSeconds"];</code>
+     * @return The mfaOtpExpiresInSeconds.
+     */
+    @java.lang.Override
+    public int getMfaOtpExpiresInSeconds() {
+      return mfaOtpExpiresInSeconds_;
+    }
+    /**
+     * <pre>
+     * Lifetime (seconds) of the SMS code. Set with mfa_otp_id.
+     * </pre>
+     *
+     * <code>int32 mfa_otp_expires_in_seconds = 14 [json_name = "mfaOtpExpiresInSeconds"];</code>
+     * @param value The mfaOtpExpiresInSeconds to set.
+     * @return This builder for chaining.
+     */
+    public Builder setMfaOtpExpiresInSeconds(int value) {
+
+      mfaOtpExpiresInSeconds_ = value;
+      bitField0_ |= 0x00002000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Lifetime (seconds) of the SMS code. Set with mfa_otp_id.
+     * </pre>
+     *
+     * <code>int32 mfa_otp_expires_in_seconds = 14 [json_name = "mfaOtpExpiresInSeconds"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearMfaOtpExpiresInSeconds() {
+      bitField0_ = (bitField0_ & ~0x00002000);
+      mfaOtpExpiresInSeconds_ = 0;
       onChanged();
       return this;
     }

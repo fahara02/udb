@@ -58,6 +58,8 @@ const (
 	DataBroker_PublishCDC_FullMethodName              = "/udb.services.v1.DataBroker/PublishCDC"
 	DataBroker_AckCdcEvents_FullMethodName            = "/udb.services.v1.DataBroker/AckCdcEvents"
 	DataBroker_NackCdcEvents_FullMethodName           = "/udb.services.v1.DataBroker/NackCdcEvents"
+	DataBroker_ClaimCdcEvents_FullMethodName          = "/udb.services.v1.DataBroker/ClaimCdcEvents"
+	DataBroker_SettleCdcEvents_FullMethodName         = "/udb.services.v1.DataBroker/SettleCdcEvents"
 	DataBroker_CreateMaterializedView_FullMethodName  = "/udb.services.v1.DataBroker/CreateMaterializedView"
 	DataBroker_EnqueueOutboxEvent_FullMethodName      = "/udb.services.v1.DataBroker/EnqueueOutboxEvent"
 	DataBroker_GenericDispatch_FullMethodName         = "/udb.services.v1.DataBroker/GenericDispatch"
@@ -490,6 +492,27 @@ type DataBrokerClient interface {
 	// Idempotency fields: no declared method replay contract.
 	// End UDB contract.
 	NackCdcEvents(ctx context.Context, in *v1.NackCdcEventsRequest, opts ...grpc.CallOption) (*v1.AckCdcEventsResponse, error)
+	// Lease events of a topic pattern for one member of a consumer group.
+	// UDB contract: /udb.services.v1.DataBroker/ClaimCdcEvents
+	// Listener: data plane.
+	// Scopes: listener and resource policy defaults (no explicit endpoint scopes).
+	// Credential types: listener credential policy defaults (no explicit allowlist).
+	// Operation kind: mutation.
+	// Idempotency: no automatic mutation replay; a server-generated key alone does not permit retry.
+	// Idempotency fields: no declared method replay contract.
+	// End UDB contract.
+	ClaimCdcEvents(ctx context.Context, in *v1.ClaimCdcEventsRequest, opts ...grpc.CallOption) (*v1.ClaimCdcEventsResponse, error)
+	// Acknowledge, fail, renew or release events a member claimed. Repeating a
+	// call is harmless: positions it already settled come back as rejected.
+	// UDB contract: /udb.services.v1.DataBroker/SettleCdcEvents
+	// Listener: data plane.
+	// Scopes: listener and resource policy defaults (no explicit endpoint scopes).
+	// Credential types: listener credential policy defaults (no explicit allowlist).
+	// Operation kind: mutation.
+	// Idempotency: no automatic mutation replay; a server-generated key alone does not permit retry.
+	// Idempotency fields: no declared method replay contract.
+	// End UDB contract.
+	SettleCdcEvents(ctx context.Context, in *v1.SettleCdcEventsRequest, opts ...grpc.CallOption) (*v1.SettleCdcEventsResponse, error)
 	// UDB contract: /udb.services.v1.DataBroker/CreateMaterializedView
 	// Listener: data plane.
 	// Scopes: listener and resource policy defaults (no explicit endpoint scopes).
@@ -1416,6 +1439,26 @@ func (c *dataBrokerClient) NackCdcEvents(ctx context.Context, in *v1.NackCdcEven
 	return out, nil
 }
 
+func (c *dataBrokerClient) ClaimCdcEvents(ctx context.Context, in *v1.ClaimCdcEventsRequest, opts ...grpc.CallOption) (*v1.ClaimCdcEventsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(v1.ClaimCdcEventsResponse)
+	err := c.cc.Invoke(ctx, DataBroker_ClaimCdcEvents_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *dataBrokerClient) SettleCdcEvents(ctx context.Context, in *v1.SettleCdcEventsRequest, opts ...grpc.CallOption) (*v1.SettleCdcEventsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(v1.SettleCdcEventsResponse)
+	err := c.cc.Invoke(ctx, DataBroker_SettleCdcEvents_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *dataBrokerClient) CreateMaterializedView(ctx context.Context, in *v1.ViewDefinition, opts ...grpc.CallOption) (*v1.MutationResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(v1.MutationResponse)
@@ -1980,6 +2023,11 @@ type DataBrokerServer interface {
 	// An older broker refuses UNIMPLEMENTED; the SDK never acknowledges and
 	// discards the failed event as a fallback.
 	NackCdcEvents(context.Context, *v1.NackCdcEventsRequest) (*v1.AckCdcEventsResponse, error)
+	// Lease events of a topic pattern for one member of a consumer group.
+	ClaimCdcEvents(context.Context, *v1.ClaimCdcEventsRequest) (*v1.ClaimCdcEventsResponse, error)
+	// Acknowledge, fail, renew or release events a member claimed. Repeating a
+	// call is harmless: positions it already settled come back as rejected.
+	SettleCdcEvents(context.Context, *v1.SettleCdcEventsRequest) (*v1.SettleCdcEventsResponse, error)
 	CreateMaterializedView(context.Context, *v1.ViewDefinition) (*v1.MutationResponse, error)
 	// ── First-Class Event API ─────────────────────────────────────────────────
 	EnqueueOutboxEvent(context.Context, *v1.EnqueueOutboxEventRequest) (*v1.EnqueueOutboxEventResponse, error)
@@ -2219,6 +2267,12 @@ func (UnimplementedDataBrokerServer) AckCdcEvents(context.Context, *v1.AckCdcEve
 }
 func (UnimplementedDataBrokerServer) NackCdcEvents(context.Context, *v1.NackCdcEventsRequest) (*v1.AckCdcEventsResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method NackCdcEvents not implemented")
+}
+func (UnimplementedDataBrokerServer) ClaimCdcEvents(context.Context, *v1.ClaimCdcEventsRequest) (*v1.ClaimCdcEventsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ClaimCdcEvents not implemented")
+}
+func (UnimplementedDataBrokerServer) SettleCdcEvents(context.Context, *v1.SettleCdcEventsRequest) (*v1.SettleCdcEventsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method SettleCdcEvents not implemented")
 }
 func (UnimplementedDataBrokerServer) CreateMaterializedView(context.Context, *v1.ViewDefinition) (*v1.MutationResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method CreateMaterializedView not implemented")
@@ -2970,6 +3024,42 @@ func _DataBroker_NackCdcEvents_Handler(srv interface{}, ctx context.Context, dec
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(DataBrokerServer).NackCdcEvents(ctx, req.(*v1.NackCdcEventsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _DataBroker_ClaimCdcEvents_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(v1.ClaimCdcEventsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(DataBrokerServer).ClaimCdcEvents(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: DataBroker_ClaimCdcEvents_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(DataBrokerServer).ClaimCdcEvents(ctx, req.(*v1.ClaimCdcEventsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _DataBroker_SettleCdcEvents_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(v1.SettleCdcEventsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(DataBrokerServer).SettleCdcEvents(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: DataBroker_SettleCdcEvents_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(DataBrokerServer).SettleCdcEvents(ctx, req.(*v1.SettleCdcEventsRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -3960,6 +4050,14 @@ var DataBroker_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "NackCdcEvents",
 			Handler:    _DataBroker_NackCdcEvents_Handler,
+		},
+		{
+			MethodName: "ClaimCdcEvents",
+			Handler:    _DataBroker_ClaimCdcEvents_Handler,
+		},
+		{
+			MethodName: "SettleCdcEvents",
+			Handler:    _DataBroker_SettleCdcEvents_Handler,
 		},
 		{
 			MethodName: "CreateMaterializedView",

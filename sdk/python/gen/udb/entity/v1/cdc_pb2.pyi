@@ -1,4 +1,5 @@
 from udb.entity.v1 import context_pb2 as _context_pb2
+from udb.events.v1 import udb_events_pb2 as _udb_events_pb2
 from google.protobuf.internal import containers as _containers
 from google.protobuf.internal import enum_type_wrapper as _enum_type_wrapper
 from google.protobuf import descriptor as _descriptor
@@ -72,6 +73,92 @@ class NackCdcEventsRequest(_message.Message):
     attempts: int
     failure_reason: str
     def __init__(self, context: _Optional[_Union[_context_pb2.RequestContext, _Mapping]] = ..., consumer_name: _Optional[str] = ..., topic_pattern: _Optional[str] = ..., event_id: _Optional[str] = ..., attempts: _Optional[int] = ..., failure_reason: _Optional[str] = ...) -> None: ...
+
+class ClaimCdcEventsRequest(_message.Message):
+    __slots__ = ("context", "group_name", "member_name", "topic_pattern", "start", "max_events", "lease_seconds", "max_delivery_attempts", "wait_ms")
+    CONTEXT_FIELD_NUMBER: _ClassVar[int]
+    GROUP_NAME_FIELD_NUMBER: _ClassVar[int]
+    MEMBER_NAME_FIELD_NUMBER: _ClassVar[int]
+    TOPIC_PATTERN_FIELD_NUMBER: _ClassVar[int]
+    START_FIELD_NUMBER: _ClassVar[int]
+    MAX_EVENTS_FIELD_NUMBER: _ClassVar[int]
+    LEASE_SECONDS_FIELD_NUMBER: _ClassVar[int]
+    MAX_DELIVERY_ATTEMPTS_FIELD_NUMBER: _ClassVar[int]
+    WAIT_MS_FIELD_NUMBER: _ClassVar[int]
+    context: _context_pb2.RequestContext
+    group_name: str
+    member_name: str
+    topic_pattern: str
+    start: CdcConsumerStart
+    max_events: int
+    lease_seconds: int
+    max_delivery_attempts: int
+    wait_ms: int
+    def __init__(self, context: _Optional[_Union[_context_pb2.RequestContext, _Mapping]] = ..., group_name: _Optional[str] = ..., member_name: _Optional[str] = ..., topic_pattern: _Optional[str] = ..., start: _Optional[_Union[CdcConsumerStart, str]] = ..., max_events: _Optional[int] = ..., lease_seconds: _Optional[int] = ..., max_delivery_attempts: _Optional[int] = ..., wait_ms: _Optional[int] = ...) -> None: ...
+
+class ClaimedCdcEvent(_message.Message):
+    __slots__ = ("event", "slot", "delivery_attempt")
+    EVENT_FIELD_NUMBER: _ClassVar[int]
+    SLOT_FIELD_NUMBER: _ClassVar[int]
+    DELIVERY_ATTEMPT_FIELD_NUMBER: _ClassVar[int]
+    event: _udb_events_pb2.CDCEnvelope
+    slot: int
+    delivery_attempt: int
+    def __init__(self, event: _Optional[_Union[_udb_events_pb2.CDCEnvelope, _Mapping]] = ..., slot: _Optional[int] = ..., delivery_attempt: _Optional[int] = ...) -> None: ...
+
+class ClaimCdcEventsResponse(_message.Message):
+    __slots__ = ("lease_id", "events", "lease_seconds", "dead_lettered_events", "pruned_events")
+    LEASE_ID_FIELD_NUMBER: _ClassVar[int]
+    EVENTS_FIELD_NUMBER: _ClassVar[int]
+    LEASE_SECONDS_FIELD_NUMBER: _ClassVar[int]
+    DEAD_LETTERED_EVENTS_FIELD_NUMBER: _ClassVar[int]
+    PRUNED_EVENTS_FIELD_NUMBER: _ClassVar[int]
+    lease_id: str
+    events: _containers.RepeatedCompositeFieldContainer[ClaimedCdcEvent]
+    lease_seconds: int
+    dead_lettered_events: int
+    pruned_events: int
+    def __init__(self, lease_id: _Optional[str] = ..., events: _Optional[_Iterable[_Union[ClaimedCdcEvent, _Mapping]]] = ..., lease_seconds: _Optional[int] = ..., dead_lettered_events: _Optional[int] = ..., pruned_events: _Optional[int] = ...) -> None: ...
+
+class CdcEventFailure(_message.Message):
+    __slots__ = ("journal_position", "reason")
+    JOURNAL_POSITION_FIELD_NUMBER: _ClassVar[int]
+    REASON_FIELD_NUMBER: _ClassVar[int]
+    journal_position: int
+    reason: str
+    def __init__(self, journal_position: _Optional[int] = ..., reason: _Optional[str] = ...) -> None: ...
+
+class SettleCdcEventsRequest(_message.Message):
+    __slots__ = ("context", "group_name", "topic_pattern", "lease_id", "acked_positions", "failures", "renew_lease_seconds", "release")
+    CONTEXT_FIELD_NUMBER: _ClassVar[int]
+    GROUP_NAME_FIELD_NUMBER: _ClassVar[int]
+    TOPIC_PATTERN_FIELD_NUMBER: _ClassVar[int]
+    LEASE_ID_FIELD_NUMBER: _ClassVar[int]
+    ACKED_POSITIONS_FIELD_NUMBER: _ClassVar[int]
+    FAILURES_FIELD_NUMBER: _ClassVar[int]
+    RENEW_LEASE_SECONDS_FIELD_NUMBER: _ClassVar[int]
+    RELEASE_FIELD_NUMBER: _ClassVar[int]
+    context: _context_pb2.RequestContext
+    group_name: str
+    topic_pattern: str
+    lease_id: str
+    acked_positions: _containers.RepeatedScalarFieldContainer[int]
+    failures: _containers.RepeatedCompositeFieldContainer[CdcEventFailure]
+    renew_lease_seconds: int
+    release: bool
+    def __init__(self, context: _Optional[_Union[_context_pb2.RequestContext, _Mapping]] = ..., group_name: _Optional[str] = ..., topic_pattern: _Optional[str] = ..., lease_id: _Optional[str] = ..., acked_positions: _Optional[_Iterable[int]] = ..., failures: _Optional[_Iterable[_Union[CdcEventFailure, _Mapping]]] = ..., renew_lease_seconds: _Optional[int] = ..., release: bool = ...) -> None: ...
+
+class SettleCdcEventsResponse(_message.Message):
+    __slots__ = ("rejected_positions", "dead_lettered_events", "lease_held", "pruned_events")
+    REJECTED_POSITIONS_FIELD_NUMBER: _ClassVar[int]
+    DEAD_LETTERED_EVENTS_FIELD_NUMBER: _ClassVar[int]
+    LEASE_HELD_FIELD_NUMBER: _ClassVar[int]
+    PRUNED_EVENTS_FIELD_NUMBER: _ClassVar[int]
+    rejected_positions: _containers.RepeatedScalarFieldContainer[int]
+    dead_lettered_events: int
+    lease_held: bool
+    pruned_events: int
+    def __init__(self, rejected_positions: _Optional[_Iterable[int]] = ..., dead_lettered_events: _Optional[int] = ..., lease_held: bool = ..., pruned_events: _Optional[int] = ...) -> None: ...
 
 class CdcControlRequest(_message.Message):
     __slots__ = ("context", "slot_name", "reason")

@@ -37,6 +37,8 @@ const (
 //     (`<base>?otp_id=<id>&code=<code>`) and the base of invitation links.
 //   - `step_up_rules_json` lists the actions that need a fresh second factor
 //     (`{action, max_age_seconds, factors}`), checked by CheckStepUp.
+//   - `device_sign_in_enabled` lets devices without a browser ask a signed-in
+//     person of the tenant to sign them in (StartDeviceAuthorization).
 //
 // Written only by PutTenantAuthPolicy, by an administrator of the tenant.
 // `revision` grows on every write so a writer can refuse to overwrite a change
@@ -61,11 +63,14 @@ type TenantAuthPolicy struct {
 	// Starts at 1 and grows by one on every write.
 	Revision int64 `protobuf:"varint,6,opt,name=revision,proto3" json:"revision,omitempty"`
 	// The administrator who last wrote the policy.
-	UpdatedBy     string                 `protobuf:"bytes,7,opt,name=updated_by,json=updatedBy,proto3" json:"updated_by,omitempty"`
-	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
-	UpdatedAt     *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	UpdatedBy string                 `protobuf:"bytes,7,opt,name=updated_by,json=updatedBy,proto3" json:"updated_by,omitempty"`
+	CreatedAt *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	UpdatedAt *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	// true: people of the tenant can approve device sign-ins. false (default):
+	// StartDeviceAuthorization is refused.
+	DeviceSignInEnabled bool `protobuf:"varint,10,opt,name=device_sign_in_enabled,json=deviceSignInEnabled,proto3" json:"device_sign_in_enabled,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
 }
 
 func (x *TenantAuthPolicy) Reset() {
@@ -161,11 +166,19 @@ func (x *TenantAuthPolicy) GetUpdatedAt() *timestamppb.Timestamp {
 	return nil
 }
 
+func (x *TenantAuthPolicy) GetDeviceSignInEnabled() bool {
+	if x != nil {
+		return x.DeviceSignInEnabled
+	}
+	return false
+}
+
 var File_udb_core_authn_entity_v1_tenant_auth_policy_proto protoreflect.FileDescriptor
 
 const file_udb_core_authn_entity_v1_tenant_auth_policy_proto_rawDesc = "" +
 	"\n" +
-	"1udb/core/authn/entity/v1/tenant_auth_policy.proto\x12\x18udb.core.authn.entity.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1budb/core/common/v1/db.proto\x1a!udb/core/common/v1/security.proto\"\xee\t\n" +
+	"1udb/core/authn/entity/v1/tenant_auth_policy.proto\x12\x18udb.core.authn.entity.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1budb/core/common/v1/db.proto\x1a!udb/core/common/v1/security.proto\"\xd3\n" +
+	"\n" +
 	"\x10TenantAuthPolicy\x12A\n" +
 	"\ttenant_id\x18\x01 \x01(\tB$\x82\xb7\x18 \n" +
 	"\ttenant_id\x12\fVARCHAR(120)\x18\x01(\x01\x98\x02\x01R\btenantId\x12U\n" +
@@ -190,7 +203,10 @@ const file_udb_core_authn_entity_v1_tenant_auth_policy_proto_rawDesc = "" +
 	"\n" +
 	"updated_at\x18\t \x01(\v2\x1a.google.protobuf.TimestampB&\x82\xb7\x18\"\n" +
 	"\n" +
-	"updated_at\x12\vTIMESTAMPTZ\x18\x01:\x05now()R\tupdatedAt:\xd3\x03\xfa\xb6\x18\xc1\x02\n" +
+	"updated_at\x12\vTIMESTAMPTZ\x18\x01:\x05now()R\tupdatedAt\x12c\n" +
+	"\x16device_sign_in_enabled\x18\n" +
+	" \x01(\bB.\x82\xb7\x18*\n" +
+	"\x16device_sign_in_enabled\x12\aBOOLEAN\x18\x01:\x05FALSER\x13deviceSignInEnabled:\xd3\x03\xfa\xb6\x18\xc1\x02\n" +
 	"\x14tenant_auth_policies\x12\tudb_authn\x18\x1d \x01*jPer-tenant sign-in policy: password requirement, passwordless channels, magic-link base URL, step-up rules8\x01@\x01b^\n" +
 	"\x10tenant_isolation\x1aH(tenant_id::text = current_setting('app.current_tenant_id', true)::text)(\x01\xea\x01\aprimary\xf2\x01\"udb.authn.tenant_auth_policies.cdc\xfa\x01\x1audb:authn:read-auth-policy\x8a\xb2\x19\x88\x01\n" +
 	"\x06tenant\x1a\ttenant_id*4tenant_id = current_setting('app.current_tenant_id')2\x04none:\fauthn.policyH\x02R\x06tenantZ\bstandardr\x15tenant.data_residencyB\x80\x02\n" +

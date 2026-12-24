@@ -9,9 +9,10 @@
 //! `serve()` spawns [`run_notification_delivery_worker_once`] under
 //! `singleton::WORKER_NOTIFICATION_DELIVERY` when `http-client` is built. Provider
 //! configuration is intentionally generic and envelope-based:
-//! `UDB_NOTIFICATION_DELIVERY_PROVIDERS_JSON` is resolved once and contains only
-//! {channel, provider, endpoint_url, wrapped_credential}; provider-specific SDKs
-//! stay in sidecars. The SSRF guard at delivery time REUSES the webhook lane's
+//! `UDB_NOTIFICATION_DELIVERY_PROVIDERS_JSON` (or `notification_delivery_providers`
+//! in the config file) describes any HTTP provider: URL, method, headers, body
+//! template, sealed credential and success condition. No provider is named or
+//! special-cased in code. The SSRF guard at delivery time REUSES the webhook lane's
 //! `webhook_service::resolve_and_validate_target` (never re-implemented).
 
 #[cfg(feature = "http-client")]
@@ -83,7 +84,85 @@ pub(crate) enum ProviderAuth {
     /// HMAC-SHA256 over the exact request body, keyed by `<credential>`, hex-encoded
     /// into `<header>` (e.g. `X-Signature`).
     Hmac { header: String },
+    /// The credential goes into the request body, where the provider's
+    /// `body_template` says `{{credential}}`.
+    Body,
 }
+
+/// HTTP method of a provider request. Only methods that carry a body: a GET
+/// would put the message, and so an auth code, into the URL.
+#[allow(dead_code)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
+pub(crate) enum ProviderMethod {
+    #[default]
+    Post,
+    Put,
+    Patch,
+}
+
+#[cfg(feature = "http-client")]
+impl ProviderMethod {
+    fn http_method(self) -> reqwest::Method {
+        match self {
+            Self::Post => reqwest::Method::POST,
+            Self::Put => reqwest::Method::PUT,
+            Self::Patch => reqwest::Method::PATCH,
+        }
+    }
+}
+
+/// How the rendered body is encoded on the wire.
+#[allow(dead_code)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
+pub(crate) enum ProviderBodyFormat {
+    #[default]
+    Json,
+    /// `application/x-www-form-urlencoded`, from the top-level fields of the
+    /// rendered JSON object.
+    Form,
+}
+
+/// When a provider's answer counts as sent. The default is any 2xx status.
+/// Gateways that answer 200 to a refused message need `json_path`.
+#[allow(dead_code)]
+#[derive(Clone, Debug, PartialEq, Eq, Default)]
+pub(crate) struct ProviderSuccess {
+    /// Accepted 2xx status codes (empty = any 2xx).
+    pub statuses: Vec<u16>,
+    /// A path into the JSON answer that must be present...
+    pub json_path: Option<String>,
+    /// ...and, when not empty, equal to one of these values.
+    pub equals: Vec<String>,
+}
+
+#[allow(dead_code)]
+impl ProviderSuccess {
+    pub(crate) fn accepts_status(&self, status: u16) -> bool {
+        (200..=299).contains(&status)
+            && (self.statuses.is_empty() || self.statuses.contains(&status))
+    }
+
+    /// `Err` says which condition failed, without quoting the answer (a gateway
+    /// may echo the message, and so the code, back).
+    pub(crate) fn accepts_body(&self, answer: &serde_json::Value) -> Result<(), String> {
+        let Some(path) = &self.json_path else {
+            return Ok(());
+        };
+        let value = extract_json_path(answer, path);
+        if value.is_empty() {
+            return Err(format!("provider answer has no value at '{path}'"));
+        }
+        if !self.equals.is_empty() && !self.equals.contains(&value) {
+            return Err(format!(
+                "provider answer at '{path}' is not a configured success value"
+            ));
+        }
+        Ok(())
+    }
+}
+
+/// Where a `body_template` puts the decrypted credential.
+pub(crate) const CREDENTIAL_PLACEHOLDER: &str = "{{credential}}";
 
 /// One configured delivery provider for a channel. `wrapped_credential` is the
 /// vault-sealed API key (the `udb-aead:` envelope `encrypt_secret_at_rest`
@@ -97,14 +176,22 @@ pub(crate) struct NotificationDeliveryProvider {
     /// The provider's HTTPS API endpoint (SSRF-validated at delivery time).
     pub endpoint_url: String,
     pub wrapped_credential: String,
+    pub method: ProviderMethod,
+    /// Fixed, NON-secret request headers (`Debug` prints their names only).
+    pub headers: Vec<(String, String)>,
+    pub body_format: ProviderBodyFormat,
     /// E-1: optional JSON request-body template so a provider whose API is not the
     /// default `{to,subject,body}` shape (e.g. a regional SMS gateway) works from
     /// config, without a translating sidecar. Placeholders `{{to}}`, `{{subject}}`,
     /// `{{body}}` are substituted with JSON-escaped values, then parsed as JSON.
+    /// `{{credential}}` is the decrypted credential, for gateways that take it in
+    /// the body.
     /// `None`/empty keeps the default body shape.
     pub body_template: Option<String>,
     /// Per-provider auth scheme applied to the POST (default `Bearer`).
     pub auth: ProviderAuth,
+    /// When the provider's answer counts as sent (default any 2xx).
+    pub success: ProviderSuccess,
     /// Header name carrying the stable idempotency key so a crash-retry POST can't
     /// double-send (the provider dedupes on it). Empty disables the header; the
     /// default is `Idempotency-Key`.
@@ -127,6 +214,7 @@ pub(crate) const DEFAULT_IDEMPOTENCY_HEADER: &str = "Idempotency-Key";
 /// so a misconfigured template is caught rather than silently mis-sending.
 pub(crate) fn render_provider_body(
     template: &str,
+    credential: &str,
     to: &str,
     subject: &str,
     body: &str,
@@ -137,12 +225,57 @@ pub(crate) fn render_provider_body(
         let quoted = serde_json::to_string(s).unwrap_or_else(|_| "\"\"".to_string());
         quoted[1..quoted.len().saturating_sub(1)].to_string()
     };
+    // The credential goes in first: message text that happens to contain
+    // `{{credential}}` must never be replaced by it.
     let rendered = template
+        .replace(CREDENTIAL_PLACEHOLDER, &esc(credential))
         .replace("{{to}}", &esc(to))
         .replace("{{subject}}", &esc(subject))
         .replace("{{body}}", &esc(body));
     serde_json::from_str(&rendered)
         .map_err(|err| format!("notification body_template did not render to valid JSON: {err}"))
+}
+
+/// A JSON string, number or bool as text; `None` for anything else.
+#[allow(dead_code)]
+fn json_scalar_text(value: &serde_json::Value) -> Option<String> {
+    match value {
+        serde_json::Value::String(text) => Some(text.clone()),
+        serde_json::Value::Number(number) => Some(number.to_string()),
+        serde_json::Value::Bool(flag) => Some(flag.to_string()),
+        _ => None,
+    }
+}
+
+/// The `Content-Type` and exact request-body text for a rendered body. A form
+/// body needs a flat JSON object.
+#[allow(dead_code)]
+pub(crate) fn encode_provider_body(
+    format: ProviderBodyFormat,
+    body: &serde_json::Value,
+) -> Result<(&'static str, String), String> {
+    match format {
+        ProviderBodyFormat::Json => serde_json::to_string(body)
+            .map(|text| ("application/json", text))
+            .map_err(|err| format!("notification body serialization failed: {err}")),
+        ProviderBodyFormat::Form => {
+            let fields = body
+                .as_object()
+                .ok_or("a form body_template must render to a JSON object")?;
+            let mut pairs = Vec::with_capacity(fields.len());
+            for (name, value) in fields {
+                let value = json_scalar_text(value).ok_or_else(|| {
+                    format!("form field '{name}' must be a string, a number or a boolean")
+                })?;
+                pairs.push(format!(
+                    "{}={}",
+                    urlencoding::encode(name),
+                    urlencoding::encode(&value)
+                ));
+            }
+            Ok(("application/x-www-form-urlencoded", pairs.join("&")))
+        }
+    }
 }
 
 // Redacting Debug so a provider config never leaks its wrapped credential.
@@ -153,7 +286,18 @@ impl std::fmt::Debug for NotificationDeliveryProvider {
             .field("provider", &self.provider)
             .field("endpoint_url", &self.endpoint_url)
             .field("wrapped_credential", &"[redacted]")
+            .field("method", &self.method)
+            .field(
+                "headers",
+                &self
+                    .headers
+                    .iter()
+                    .map(|(name, _)| name)
+                    .collect::<Vec<_>>(),
+            )
+            .field("body_format", &self.body_format)
             .field("auth", &self.auth)
+            .field("success", &self.success)
             .field("idempotency_header", &self.idempotency_header)
             .field("message_id_header", &self.message_id_header)
             .field("message_id_json_path", &self.message_id_json_path)
@@ -173,6 +317,8 @@ pub(crate) enum ProviderAuthApplication {
     Basic { username: String, password: String },
     /// A single explicit header (api-key value or HMAC signature).
     Header { name: String, value: String },
+    /// Nothing to add: the body template already carries the credential.
+    InBody,
 }
 
 /// Compute the auth application for a provider POST. `credential` is the decrypted
@@ -204,6 +350,7 @@ pub(crate) fn build_auth_application(
                 value: hex,
             }
         }
+        ProviderAuth::Body => ProviderAuthApplication::InBody,
     }
 }
 
@@ -263,41 +410,153 @@ pub(crate) fn missing_recipient_should_fail(channel: i32, recipient_address: &st
     )
 }
 
-/// Read the provider's real message-id from the response: a configured response
-/// header first (cheap, no body read), else a configured JSON path into the
-/// response body. Returns "" when neither is configured or present. Replaces the
-/// made-up `x-provider-message-id` header no real provider returns.
+/// The most of a provider's answer the broker reads (for the success condition
+/// and the message id).
 #[cfg(feature = "http-client")]
-async fn extract_provider_message_id(
+const MAX_PROVIDER_RESPONSE_BYTES: usize = 64 * 1024;
+
+/// One rendered message on its way to a provider. No `Debug`: the body of an
+/// auth message carries a live code.
+#[cfg(feature = "http-client")]
+pub(crate) struct ProviderMessage<'a> {
+    pub idempotency_key: &'a str,
+    pub to: &'a str,
+    pub subject: &'a str,
+    pub body: &'a str,
+}
+
+/// The HTTP client every provider request uses: bounded, and without redirects,
+/// so an accepted https endpoint cannot bounce the message or the credential to
+/// a target the SSRF guard never saw.
+#[cfg(feature = "http-client")]
+pub(crate) fn provider_http_client() -> &'static reqwest::Client {
+    static CLIENT: OnceLock<reqwest::Client> = OnceLock::new();
+    CLIENT.get_or_init(|| {
+        reqwest::Client::builder()
+            .timeout(super::config::notification_delivery_timeout())
+            .redirect(reqwest::redirect::Policy::none())
+            .build()
+            .unwrap_or_else(|err| {
+                panic!("notification delivery HTTP client could not be built: {err}")
+            })
+    })
+}
+
+/// Read at most [`MAX_PROVIDER_RESPONSE_BYTES`] of the answer as JSON; `Null`
+/// when it is larger, unreadable or not JSON.
+#[cfg(feature = "http-client")]
+async fn read_provider_json(mut resp: reqwest::Response) -> serde_json::Value {
+    let mut body = Vec::new();
+    while let Ok(Some(chunk)) = resp.chunk().await {
+        if body.len() + chunk.len() > MAX_PROVIDER_RESPONSE_BYTES {
+            return serde_json::Value::Null;
+        }
+        body.extend_from_slice(&chunk);
+    }
+    serde_json::from_slice(&body).unwrap_or(serde_json::Value::Null)
+}
+
+/// Send one message to `provider` and judge the answer by the provider's
+/// success condition. `Ok` is the provider's message id ("" when none is
+/// configured or returned). The error is a delivery diagnostic: never the
+/// credential, the message or the recipient.
+#[cfg(feature = "http-client")]
+pub(crate) async fn send_to_provider(
+    http: &reqwest::Client,
+    runtime: &DataBrokerRuntime,
     provider: &NotificationDeliveryProvider,
-    resp: reqwest::Response,
-) -> String {
-    if let Some(name) = provider
+    message: &ProviderMessage<'_>,
+    timeout: std::time::Duration,
+) -> Result<String, String> {
+    // SSRF guard at DELIVERY time (reuse the webhook resolver; defeats DNS
+    // rebinding). A blocked target never becomes deliverable, so fail closed.
+    validate_provider_target(&provider.endpoint_url)
+        .await
+        .map_err(|status| status.message().to_string())?;
+    // Decrypt the provider credential ONLY at use; never log it.
+    let credential = runtime
+        .decrypt_secret_at_rest(&provider.wrapped_credential)
+        .map(ProviderCredential)
+        .map_err(|_| "provider credential unavailable (vault sealed?)".to_string())?;
+    // E-1: build the request body from the provider's template when set, else the
+    // default `{to,subject,body}` shape. Encoded ONCE so the HMAC scheme signs
+    // exactly the bytes sent.
+    let request_body = match provider
+        .body_template
+        .as_deref()
+        .filter(|template| !template.trim().is_empty())
+    {
+        Some(template) => render_provider_body(
+            template,
+            &credential.0,
+            message.to,
+            message.subject,
+            message.body,
+        )?,
+        None => serde_json::json!({
+            "to": message.to,
+            "subject": message.subject,
+            "body": message.body,
+        }),
+    };
+    let (content_type, body_text) = encode_provider_body(provider.body_format, &request_body)?;
+    let mut builder = http
+        .request(
+            provider.method.http_method(),
+            provider.endpoint_url.as_str(),
+        )
+        .timeout(timeout)
+        .header(reqwest::header::CONTENT_TYPE, content_type)
+        .body(body_text.clone());
+    for (name, value) in &provider.headers {
+        builder = builder.header(name.as_str(), value.as_str());
+    }
+    if !provider.idempotency_header.trim().is_empty() {
+        builder = builder.header(
+            provider.idempotency_header.as_str(),
+            message.idempotency_key,
+        );
+    }
+    builder = match build_auth_application(&provider.auth, credential.0.as_str(), &body_text) {
+        ProviderAuthApplication::Bearer(token) => builder.bearer_auth(token),
+        ProviderAuthApplication::Basic { username, password } => {
+            builder.basic_auth(username, Some(password))
+        }
+        ProviderAuthApplication::Header { name, value } => {
+            builder.header(name.as_str(), value.as_str())
+        }
+        ProviderAuthApplication::InBody => builder,
+    };
+    // The error text names the failure, not the URL (it may carry an account id).
+    let resp = builder
+        .send()
+        .await
+        .map_err(|err| err.without_url().to_string())?;
+    let status = resp.status();
+    if !provider.success.accepts_status(status.as_u16()) {
+        return Err(format!("provider returned status {status}"));
+    }
+    // A message id in a configured response header needs no body.
+    let header_id = provider
         .message_id_header
         .as_deref()
-        .filter(|value| !value.trim().is_empty())
-    {
-        if let Some(value) = resp
-            .headers()
-            .get(name)
-            .and_then(|value| value.to_str().ok())
-        {
-            let value = value.trim();
-            if !value.is_empty() {
-                return value.to_string();
-            }
-        }
-    }
-    if let Some(path) = provider
+        .filter(|name| !name.trim().is_empty())
+        .and_then(|name| resp.headers().get(name))
+        .and_then(|value| value.to_str().ok())
+        .map(|value| value.trim().to_string())
+        .filter(|value| !value.is_empty());
+    let id_path = provider
         .message_id_json_path
         .as_deref()
-        .filter(|value| !value.trim().is_empty())
-    {
-        if let Ok(body) = resp.json::<serde_json::Value>().await {
-            return extract_json_path(&body, path);
-        }
+        .filter(|path| !path.trim().is_empty() && header_id.is_none());
+    if provider.success.json_path.is_none() && id_path.is_none() {
+        return Ok(header_id.unwrap_or_default());
     }
-    String::new()
+    let answer = read_provider_json(resp).await;
+    provider.success.accepts_body(&answer)?;
+    Ok(header_id
+        .or_else(|| id_path.map(|path| extract_json_path(&answer, path)))
+        .unwrap_or_default())
 }
 
 #[cfg(feature = "http-client")]
@@ -363,112 +622,285 @@ fn parse_provider_auth(value: Option<&serde_json::Value>) -> ProviderAuth {
         "hmac" => ProviderAuth::Hmac {
             header: field("header").unwrap_or_else(|| "X-Signature".to_string()),
         },
+        "body" => ProviderAuth::Body,
         // "bearer" and anything unrecognized fail safe to the bearer default.
         _ => ProviderAuth::Bearer,
     }
 }
 
+/// Keys a provider entry may carry. Anything else is reported, so a misspelt
+/// `success` does not silently leave a provider judged by its status alone.
 #[cfg(feature = "http-client")]
-pub(crate) fn parse_notification_delivery_providers_json(
-    raw: &str,
-) -> Vec<NotificationDeliveryProvider> {
-    let Ok(value) = serde_json::from_str::<serde_json::Value>(raw.trim()) else {
-        return Vec::new();
+const PROVIDER_KEYS: &[&str] = &[
+    "channel",
+    "provider",
+    "endpoint_url",
+    "url",
+    "wrapped_credential",
+    "credential",
+    "method",
+    "headers",
+    "body_format",
+    "body_template",
+    "auth",
+    "success",
+    "idempotency_header",
+    "message_id_header",
+    "message_id_json_path",
+];
+
+/// Headers the broker sets itself; a credential belongs in the sealed
+/// `wrapped_credential` with an `auth` scheme, never in `headers`.
+#[cfg(feature = "http-client")]
+const RESERVED_PROVIDER_HEADERS: &[&str] = &[
+    "authorization",
+    "proxy-authorization",
+    "cookie",
+    "content-type",
+    "content-length",
+    "transfer-encoding",
+    "connection",
+    "host",
+];
+
+#[cfg(feature = "http-client")]
+fn parse_provider_headers(
+    value: Option<&serde_json::Value>,
+) -> Result<Vec<(String, String)>, String> {
+    let Some(value) = value else {
+        return Ok(Vec::new());
     };
-    let Some(items) = value.as_array() else {
-        return Vec::new();
-    };
-    items
-        .iter()
-        .filter_map(|item| {
-            let obj = item.as_object()?;
-            let channel = parse_delivery_channel(obj.get("channel")?)?;
-            let provider = obj
-                .get("provider")
-                .and_then(serde_json::Value::as_str)
-                .unwrap_or_default()
-                .trim()
-                .to_string();
-            let endpoint_url = obj
-                .get("endpoint_url")
-                .or_else(|| obj.get("url"))
-                .and_then(serde_json::Value::as_str)
-                .unwrap_or_default()
-                .trim()
-                .to_string();
-            let wrapped_credential = obj
-                .get("wrapped_credential")
-                .or_else(|| obj.get("credential"))
-                .and_then(serde_json::Value::as_str)
-                .unwrap_or_default()
-                .trim()
-                .to_string();
-            if provider.is_empty() || endpoint_url.is_empty() || wrapped_credential.is_empty() {
-                return None;
-            }
-            let body_template = obj
-                .get("body_template")
-                .and_then(serde_json::Value::as_str)
-                .map(str::trim)
-                .filter(|s| !s.is_empty())
-                .map(str::to_string);
-            let auth = parse_provider_auth(obj.get("auth"));
-            let optional_string = |key: &str| -> Option<String> {
-                obj.get(key)
-                    .and_then(serde_json::Value::as_str)
-                    .map(str::trim)
-                    .filter(|s| !s.is_empty())
-                    .map(str::to_string)
-            };
-            // Default the idempotency header on; an explicit "" opts out.
-            let idempotency_header = obj
-                .get("idempotency_header")
-                .and_then(serde_json::Value::as_str)
-                .map(|s| s.trim().to_string())
-                .unwrap_or_else(|| DEFAULT_IDEMPOTENCY_HEADER.to_string());
-            let message_id_header = optional_string("message_id_header");
-            let message_id_json_path = optional_string("message_id_json_path");
-            Some(NotificationDeliveryProvider {
-                channel,
-                provider,
-                endpoint_url,
-                wrapped_credential,
-                body_template,
-                auth,
-                idempotency_header,
-                message_id_header,
-                message_id_json_path,
-            })
-        })
-        .collect()
+    let map = value
+        .as_object()
+        .ok_or("headers must be an object of header name to value")?;
+    let mut headers = Vec::with_capacity(map.len());
+    for (name, value) in map {
+        if reqwest::header::HeaderName::from_bytes(name.as_bytes()).is_err() {
+            return Err(format!("headers: '{name}' is not a valid header name"));
+        }
+        if RESERVED_PROVIDER_HEADERS
+            .iter()
+            .any(|reserved| name.eq_ignore_ascii_case(reserved))
+        {
+            return Err(format!(
+                "headers: '{name}' is set by the broker; use auth and body_format instead"
+            ));
+        }
+        let value = value
+            .as_str()
+            .filter(|value| reqwest::header::HeaderValue::from_str(value).is_ok())
+            .ok_or_else(|| format!("headers: the value of '{name}' is not a valid header value"))?;
+        headers.push((name.clone(), value.to_string()));
+    }
+    Ok(headers)
 }
 
 #[cfg(feature = "http-client")]
-fn notification_delivery_providers() -> &'static Vec<NotificationDeliveryProvider> {
-    static PROVIDERS: OnceLock<Vec<NotificationDeliveryProvider>> = OnceLock::new();
-    PROVIDERS.get_or_init(|| {
-        std::env::var(NOTIFICATION_DELIVERY_PROVIDERS_ENV)
-            .ok()
-            .map(|raw| parse_notification_delivery_providers_json(&raw))
-            .unwrap_or_default()
+fn parse_provider_success(value: Option<&serde_json::Value>) -> Result<ProviderSuccess, String> {
+    let Some(value) = value else {
+        return Ok(ProviderSuccess::default());
+    };
+    let map = value
+        .as_object()
+        .ok_or("success must be an object with statuses, json_path and equals")?;
+    if let Some(key) = map
+        .keys()
+        .find(|key| !matches!(key.as_str(), "statuses" | "json_path" | "equals"))
+    {
+        return Err(format!("success: unknown key '{key}'"));
+    }
+    let statuses = match map.get("statuses") {
+        None => Vec::new(),
+        Some(list) => list
+            .as_array()
+            .and_then(|list| {
+                list.iter()
+                    .map(|status| {
+                        status
+                            .as_u64()
+                            .filter(|status| (200..=299).contains(status))
+                            .map(|status| status as u16)
+                    })
+                    .collect::<Option<Vec<u16>>>()
+            })
+            .filter(|list| !list.is_empty())
+            .ok_or("success.statuses must be a non-empty list of 2xx status codes")?,
+    };
+    let json_path = match map.get("json_path") {
+        None => None,
+        Some(path) => Some(
+            path.as_str()
+                .map(str::trim)
+                .filter(|path| !path.is_empty())
+                .ok_or("success.json_path must be a dot-separated path such as data.status")?
+                .to_string(),
+        ),
+    };
+    let equals = match map.get("equals") {
+        None => Vec::new(),
+        Some(serde_json::Value::Array(values)) => values
+            .iter()
+            .map(json_scalar_text)
+            .collect::<Option<Vec<_>>>()
+            .filter(|values| !values.is_empty())
+            .ok_or("success.equals must be a value or a non-empty list of values")?,
+        Some(value) => vec![
+            json_scalar_text(value)
+                .ok_or("success.equals must be a value or a non-empty list of values")?,
+        ],
+    };
+    if json_path.is_none() && !equals.is_empty() {
+        return Err("success.equals needs success.json_path".to_string());
+    }
+    Ok(ProviderSuccess {
+        statuses,
+        json_path,
+        equals,
     })
 }
 
-/// Whether `UDB_NOTIFICATION_DELIVERY_PROVIDERS_JSON` configures a provider for
-/// `channel`. Without one a queued notification on that channel is never sent
-/// (it fails after the no-provider grace window), so callers that need a code
-/// to actually arrive, such as a phone-only `CreateUser`, check this first.
+/// One provider entry, or why it cannot be used. The reason never quotes the
+/// credential.
 #[cfg(feature = "http-client")]
-pub(crate) fn delivery_provider_configured(channel: i32) -> bool {
-    notification_delivery_providers()
-        .iter()
-        .any(|provider| provider.channel == channel)
+fn parse_delivery_provider(
+    item: &serde_json::Value,
+) -> Result<NotificationDeliveryProvider, String> {
+    let obj = item.as_object().ok_or("must be an object")?;
+    let optional_string = |key: &str| -> Option<String> {
+        obj.get(key)
+            .and_then(serde_json::Value::as_str)
+            .map(str::trim)
+            .filter(|value| !value.is_empty())
+            .map(str::to_string)
+    };
+    let channel = obj
+        .get("channel")
+        .and_then(parse_delivery_channel)
+        .ok_or("channel must be one of EMAIL, SMS, PUSH, IN_APP, WEBHOOK")?;
+    let provider = optional_string("provider").ok_or("provider (a name you choose) is missing")?;
+    let endpoint_url = optional_string("endpoint_url")
+        .or_else(|| optional_string("url"))
+        .ok_or("endpoint_url is missing")?;
+    let wrapped_credential = optional_string("wrapped_credential")
+        .or_else(|| optional_string("credential"))
+        .ok_or("wrapped_credential is missing")?;
+    let method = match optional_string("method") {
+        None => ProviderMethod::default(),
+        Some(raw) => match raw.to_ascii_uppercase().as_str() {
+            "POST" => ProviderMethod::Post,
+            "PUT" => ProviderMethod::Put,
+            "PATCH" => ProviderMethod::Patch,
+            _ => return Err("method must be POST, PUT or PATCH".to_string()),
+        },
+    };
+    let body_format = match optional_string("body_format") {
+        None => ProviderBodyFormat::default(),
+        Some(raw) => match raw.to_ascii_lowercase().as_str() {
+            "json" => ProviderBodyFormat::Json,
+            "form" => ProviderBodyFormat::Form,
+            _ => return Err("body_format must be json or form".to_string()),
+        },
+    };
+    let body_template = optional_string("body_template");
+    let auth = parse_provider_auth(obj.get("auth"));
+    if auth == ProviderAuth::Body
+        && !body_template
+            .as_deref()
+            .is_some_and(|template| template.contains(CREDENTIAL_PLACEHOLDER))
+    {
+        return Err(format!(
+            "auth scheme body needs {CREDENTIAL_PLACEHOLDER} in body_template"
+        ));
+    }
+    // A template that cannot render must be found at configuration time, not
+    // when a person waits for a code.
+    if let Some(template) = &body_template {
+        let sample = render_provider_body(template, "c", "+10000000", "s", "b")?;
+        encode_provider_body(body_format, &sample)?;
+    }
+    // Default the idempotency header on; an explicit "" opts out.
+    let idempotency_header = obj
+        .get("idempotency_header")
+        .and_then(serde_json::Value::as_str)
+        .map(|value| value.trim().to_string())
+        .unwrap_or_else(|| DEFAULT_IDEMPOTENCY_HEADER.to_string());
+    Ok(NotificationDeliveryProvider {
+        channel,
+        provider,
+        endpoint_url,
+        wrapped_credential,
+        method,
+        headers: parse_provider_headers(obj.get("headers"))?,
+        body_format,
+        body_template,
+        auth,
+        success: parse_provider_success(obj.get("success"))?,
+        idempotency_header,
+        message_id_header: optional_string("message_id_header"),
+        message_id_json_path: optional_string("message_id_json_path"),
+    })
 }
 
-/// No HTTP client means no delivery worker: nothing is ever delivered.
+/// The usable providers of a configured list (unusable entries are left out;
+/// [`delivery_provider_problems`] names them).
+#[cfg(feature = "http-client")]
+pub(crate) fn parse_delivery_providers(
+    items: &[serde_json::Value],
+) -> Vec<NotificationDeliveryProvider> {
+    items
+        .iter()
+        .filter_map(|item| parse_delivery_provider(item).ok())
+        .collect()
+}
+
+/// What is wrong with a configured provider list, one line per finding, for the
+/// operator's log and the reload report. Never quotes a credential.
+#[cfg(feature = "http-client")]
+pub(crate) fn delivery_provider_problems(items: &[serde_json::Value]) -> Vec<String> {
+    let mut problems = Vec::new();
+    for (index, item) in items.iter().enumerate() {
+        if let Err(reason) = parse_delivery_provider(item) {
+            problems.push(format!(
+                "notification delivery provider #{index} is not used: {reason}"
+            ));
+        }
+        for key in item
+            .as_object()
+            .into_iter()
+            .flat_map(|map| map.keys())
+            .filter(|key| !PROVIDER_KEYS.contains(&key.as_str()))
+        {
+            problems.push(format!(
+                "notification delivery provider #{index} has an unknown key '{key}'"
+            ));
+        }
+    }
+    problems
+}
+
 #[cfg(not(feature = "http-client"))]
-pub(crate) fn delivery_provider_configured(_channel: i32) -> bool {
-    false
+pub(crate) fn delivery_provider_problems(_items: &[serde_json::Value]) -> Vec<String> {
+    Vec::new()
+}
+
+#[cfg(all(feature = "http-client", test))]
+pub(crate) fn parse_notification_delivery_providers_json(
+    raw: &str,
+) -> Vec<NotificationDeliveryProvider> {
+    serde_json::from_str::<Vec<serde_json::Value>>(raw.trim())
+        .map(|items| parse_delivery_providers(&items))
+        .unwrap_or_default()
+}
+
+/// The delivery providers of the broker's current configuration
+/// (`UDB_NOTIFICATION_DELIVERY_PROVIDERS_JSON`, else
+/// `notification_delivery_providers` in the config file). Pass the LIVE
+/// runtime's config, so a config reload takes effect on the next message.
+#[cfg(feature = "http-client")]
+pub(crate) fn notification_delivery_providers(
+    config: &crate::runtime::config::UdbConfig,
+) -> Vec<NotificationDeliveryProvider> {
+    parse_delivery_providers(&config.notification_delivery_providers)
 }
 
 /// One queued notification intent (a PENDING NotificationLog) the worker drains.
@@ -712,7 +1144,7 @@ async fn record_suppression_outcome(
 /// delivery diagnostic — NEVER a credential.
 #[cfg(feature = "http-client")]
 #[allow(clippy::too_many_arguments)]
-async fn record_attempt_outcome(
+pub(super) async fn record_attempt_outcome(
     pool: &PgPool,
     outbox_relation: Option<&str>,
     _metrics: Option<&Arc<dyn MetricsRecorder>>,
@@ -997,184 +1429,49 @@ pub(crate) async fn run_notification_delivery_once(
             .await;
             continue;
         };
-        // SSRF guard at DELIVERY time (reuse the webhook resolver; defeats DNS
-        // rebinding). A blocked target never becomes deliverable, so fail closed.
-        if let Err(err) = validate_provider_target(&provider.endpoint_url).await {
-            record_attempt_outcome(
-                pool,
-                outbox_relation,
-                metrics,
-                notification_id,
-                intent,
-                &provider.provider,
-                "FAILED",
-                err.message(),
-                "",
-                false,
-            )
-            .await;
-            continue;
-        }
-        // Decrypt the provider credential ONLY at use; never log it.
-        let credential = match runtime.decrypt_secret_at_rest(&provider.wrapped_credential) {
-            Ok(secret) => ProviderCredential(secret),
-            Err(_) => {
-                record_attempt_outcome(
-                    pool,
-                    outbox_relation,
-                    metrics,
-                    notification_id,
-                    intent,
-                    &provider.provider,
-                    "FAILED",
-                    "provider credential unavailable (vault sealed?)",
-                    "",
-                    false,
-                )
-                .await;
-                continue;
-            }
+        // A stable idempotency key (log_id:channel) lets the provider dedupe a
+        // crash-retry so it can't double-send.
+        let key = idempotency_key(&intent.log_id, channel_to_db(intent.channel));
+        let message = ProviderMessage {
+            idempotency_key: &key,
+            to: &intent.recipient_address,
+            subject: &intent.rendered_subject,
+            body: &intent.rendered_body,
         };
-        // E-1: build the request body from the provider's template when set, else
-        // the default `{to,subject,body}` shape. A template that renders to invalid
-        // JSON fails the attempt (recorded) rather than silently mis-sending.
-        let request_body = match provider
-            .body_template
-            .as_deref()
-            .filter(|t| !t.trim().is_empty())
+        let (status_db, last_error, provider_message_id) = match send_to_provider(
+            http,
+            runtime,
+            provider,
+            &message,
+            super::config::notification_delivery_timeout(),
+        )
+        .await
         {
-            Some(template) => match render_provider_body(
-                template,
-                &intent.recipient_address,
-                &intent.rendered_subject,
-                &intent.rendered_body,
-            ) {
-                Ok(body) => body,
-                Err(err) => {
-                    record_attempt_outcome(
-                        pool,
-                        outbox_relation,
-                        metrics,
-                        notification_id,
-                        intent,
-                        &provider.provider,
-                        "FAILED",
-                        &err,
-                        "",
-                        false,
-                    )
-                    .await;
-                    continue;
-                }
-            },
-            None => serde_json::json!({
-                "to": intent.recipient_address,
-                "subject": intent.rendered_subject,
-                "body": intent.rendered_body,
-            }),
-        };
-        // Serialize the body ONCE so the HMAC scheme signs exactly the bytes sent.
-        let body_bytes = match serde_json::to_string(&request_body) {
-            Ok(body) => body,
-            Err(err) => {
-                record_attempt_outcome(
-                    pool,
-                    outbox_relation,
-                    metrics,
-                    notification_id,
-                    intent,
-                    &provider.provider,
-                    "FAILED",
-                    &format!("notification body serialization failed: {err}"),
-                    "",
-                    false,
-                )
-                .await;
-                continue;
-            }
-        };
-        // Attempt delivery: POST the rendered message to the provider API. A stable
-        // idempotency key (log_id:channel) lets the provider dedupe a crash-retry so
-        // it can't double-send, and the per-provider auth scheme is applied with the
-        // decrypted credential (used, never logged).
-        let mut builder = http
-            .post(provider.endpoint_url.as_str())
-            .header(reqwest::header::CONTENT_TYPE, "application/json")
-            .body(body_bytes.clone());
-        if !provider.idempotency_header.trim().is_empty() {
-            builder = builder.header(
-                provider.idempotency_header.as_str(),
-                idempotency_key(&intent.log_id, channel_to_db(intent.channel)).as_str(),
-            );
-        }
-        builder = match build_auth_application(&provider.auth, credential.0.as_str(), &body_bytes) {
-            ProviderAuthApplication::Bearer(token) => builder.bearer_auth(token),
-            ProviderAuthApplication::Basic { username, password } => {
-                builder.basic_auth(username, Some(password))
-            }
-            ProviderAuthApplication::Header { name, value } => {
-                builder.header(name.as_str(), value.as_str())
-            }
-        };
-        let outcome = builder.send().await;
-        match outcome {
-            Ok(resp) if resp.status().is_success() => {
-                // Parse the provider's REAL message-id from its configured response
-                // header / JSON path (not a made-up header) into provider_message_id.
-                let provider_message_id = extract_provider_message_id(provider, resp).await;
-                record_attempt_outcome(
-                    pool,
-                    outbox_relation,
-                    metrics,
-                    notification_id,
-                    intent,
-                    &provider.provider,
-                    "SENT",
-                    "",
-                    &provider_message_id,
-                    false,
-                )
-                .await;
+            Ok(message_id) => {
                 delivered = delivered.saturating_add(1);
+                ("SENT", String::new(), message_id)
             }
-            Ok(resp) => {
-                let status = resp.status();
-                record_attempt_outcome(
-                    pool,
-                    outbox_relation,
-                    metrics,
-                    notification_id,
-                    intent,
-                    &provider.provider,
-                    "FAILED",
-                    &format!("provider returned status {status}"),
-                    "",
-                    false,
-                )
-                .await;
-            }
-            Err(err) => {
-                record_attempt_outcome(
-                    pool,
-                    outbox_relation,
-                    metrics,
-                    notification_id,
-                    intent,
-                    &provider.provider,
-                    "FAILED",
-                    &err.to_string(),
-                    "",
-                    false,
-                )
-                .await;
-            }
-        }
+            Err(reason) => ("FAILED", reason, String::new()),
+        };
+        record_attempt_outcome(
+            pool,
+            outbox_relation,
+            metrics,
+            notification_id,
+            intent,
+            &provider.provider,
+            status_db,
+            &last_error,
+            &provider_message_id,
+            false,
+        )
+        .await;
     }
     Ok(delivered)
 }
 
 /// Run one leader-owned delivery pass from durable `NotificationLog` rows.
-/// Provider config is resolved once from `UDB_NOTIFICATION_DELIVERY_PROVIDERS_JSON`.
+/// `providers` is the current configuration ([`notification_delivery_providers`]).
 /// A queued intent whose channel has NO configured provider is never silently
 /// left PENDING forever: the worker warns (once per channel), flags the service
 /// degraded, and after the no-provider grace window
@@ -1182,6 +1479,7 @@ pub(crate) async fn run_notification_delivery_once(
 /// FAILED with a stated reason. Within the grace window it stays PENDING so a
 /// provider rollout can still drain it.
 #[cfg(feature = "http-client")]
+#[allow(clippy::too_many_arguments)]
 pub(crate) async fn run_notification_delivery_worker_once(
     http: &reqwest::Client,
     runtime: Arc<DataBrokerRuntime>,
@@ -1190,6 +1488,7 @@ pub(crate) async fn run_notification_delivery_worker_once(
     outbox_relation: Option<&str>,
     batch: i64,
     metrics: Option<&Arc<dyn MetricsRecorder>>,
+    providers: &[NotificationDeliveryProvider],
 ) -> Result<i64, String> {
     run_notification_delivery_worker_pass(
         http,
@@ -1199,7 +1498,7 @@ pub(crate) async fn run_notification_delivery_worker_once(
         outbox_relation,
         batch,
         metrics,
-        notification_delivery_providers(),
+        providers,
         notification_no_provider_grace_secs(),
     )
     .await
@@ -1308,8 +1607,8 @@ pub(crate) async fn run_notification_delivery_worker_pass(
     });
 
     if !unroutable.is_empty() {
-        // Provider config is resolved once per process, so this gap persists
-        // until a restart with providers configured: flag it on the health gauge.
+        // This gap persists until a provider for the channel is configured:
+        // flag it on the health gauge.
         if let Some(metrics) = metrics {
             metrics.set_native_service_degraded("notification", true);
         }
@@ -1365,8 +1664,9 @@ pub(crate) async fn run_notification_delivery_worker_pass(
 #[cfg(test)]
 mod delivery_tests {
     use super::{
-        ProviderAuth, ProviderAuthApplication, build_auth_application, extract_json_path,
-        idempotency_key, missing_recipient_should_fail, render_provider_body,
+        ProviderAuth, ProviderAuthApplication, ProviderBodyFormat, ProviderSuccess,
+        build_auth_application, encode_provider_body, extract_json_path, idempotency_key,
+        missing_recipient_should_fail, render_provider_body,
     };
     use crate::proto::udb::core::notification::entity::v1::NotificationChannel as C;
 
@@ -1506,8 +1806,8 @@ mod delivery_tests {
     fn template_substitutes_and_parses_a_non_default_shape() {
         // A regional SMS gateway whose API is NOT {to,subject,body}.
         let tmpl = r#"{"msisdn": "{{to}}", "text": "{{body}}", "sender": "UDB"}"#;
-        let body =
-            render_provider_body(tmpl, "+8801700000000", "ignored", "your code is 4242").unwrap();
+        let body = render_provider_body(tmpl, "", "+8801700000000", "ignored", "your code is 4242")
+            .unwrap();
         assert_eq!(body["msisdn"], "+8801700000000");
         assert_eq!(body["text"], "your code is 4242");
         assert_eq!(body["sender"], "UDB");
@@ -1516,14 +1816,69 @@ mod delivery_tests {
     #[test]
     fn template_escapes_values_to_stay_valid_json() {
         // A body with quotes/newlines must not break the JSON.
-        let body = render_provider_body(r#"{"text": "{{body}}"}"#, "x", "y", "he said \"hi\"\nl2")
-            .unwrap();
+        let body = render_provider_body(
+            r#"{"text": "{{body}}"}"#,
+            "",
+            "x",
+            "y",
+            "he said \"hi\"\nl2",
+        )
+        .unwrap();
         assert_eq!(body["text"], "he said \"hi\"\nl2");
     }
 
     #[test]
     fn invalid_template_errors_rather_than_silently_sending() {
-        let err = render_provider_body(r#"{"text": "{{body}}""#, "x", "y", "z").unwrap_err();
+        let err = render_provider_body(r#"{"text": "{{body}}""#, "", "x", "y", "z").unwrap_err();
         assert!(err.contains("valid JSON"), "got: {err}");
+    }
+
+    #[test]
+    fn credential_goes_only_where_the_template_says() {
+        let tmpl = r#"{"key": "{{credential}}", "to": "{{to}}", "text": "{{body}}"}"#;
+        let body = render_provider_body(tmpl, "s3cr\"et", "+1", "", "code {{credential}}").unwrap();
+        assert_eq!(body["key"], "s3cr\"et");
+        assert_eq!(
+            body["text"], "code {{credential}}",
+            "message text never pulls the credential in"
+        );
+    }
+
+    #[test]
+    fn form_body_is_encoded_from_the_flat_template_object() {
+        let body = serde_json::json!({"to": "+88017", "text": "a&b=c d", "flash": 0});
+        let (content_type, text) = encode_provider_body(ProviderBodyFormat::Form, &body).unwrap();
+        assert_eq!(content_type, "application/x-www-form-urlencoded");
+        let mut pairs: Vec<&str> = text.split('&').collect();
+        pairs.sort_unstable();
+        assert_eq!(pairs, ["flash=0", "text=a%26b%3Dc%20d", "to=%2B88017"]);
+        let nested = serde_json::json!({"to": {"n": 1}});
+        assert!(encode_provider_body(ProviderBodyFormat::Form, &nested).is_err());
+    }
+
+    #[test]
+    fn success_condition_reads_status_and_answer() {
+        let any = ProviderSuccess::default();
+        assert!(any.accepts_status(202) && !any.accepts_status(302));
+        assert!(any.accepts_body(&serde_json::Value::Null).is_ok());
+        let strict = ProviderSuccess {
+            statuses: vec![200],
+            json_path: Some("result.status".to_string()),
+            equals: vec!["accepted".to_string(), "1".to_string()],
+        };
+        assert!(strict.accepts_status(200) && !strict.accepts_status(202));
+        for ok in [
+            serde_json::json!({"result": {"status": "accepted"}}),
+            serde_json::json!({"result": {"status": 1}}),
+        ] {
+            assert!(strict.accepts_body(&ok).is_ok(), "{ok}");
+        }
+        let refused = serde_json::json!({"result": {"status": "echo 424242"}});
+        let reason = strict.accepts_body(&refused).unwrap_err();
+        assert!(
+            !reason.contains("424242"),
+            "the answer is not quoted: {reason}"
+        );
+        assert!(strict.accepts_body(&serde_json::Value::Null).is_err());
     }
 }

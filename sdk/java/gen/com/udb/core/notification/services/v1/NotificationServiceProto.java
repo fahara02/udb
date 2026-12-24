@@ -40,7 +40,7 @@ public final class NotificationServiceProto {
       "ation.services.v1\032\034google/api/annotation" +
       "s.proto\032!udb/core/common/v1/security.pro" +
       "to\032,udb/core/notification/services/v1/co" +
-      "re.proto2\362M\n\023NotificationService\022\357\007\n\020Sen" +
+      "re.proto2\363M\n\023NotificationService\022\357\007\n\020Sen" +
       "dNotification\022:.udb.core.notification.se" +
       "rvices.v1.SendNotificationRequest\032;.udb." +
       "core.notification.services.v1.SendNotifi" +
@@ -147,157 +147,157 @@ public final class NotificationServiceProto {
       "ENABLED2\017UDB_GRPC_TARGET\370\363\030\002\222\364\030;\n\033Notifi" +
       "cationDeliveryAttempt\032\tDELIVERED\"\tDELIVE" +
       "RED\"\006FAILED\202\323\344\223\002/\"*/v1/notifications/{lo" +
-      "g_id}:report-delivery:\001*\022\367\005\n\016UpsertTempl" +
+      "g_id}:report-delivery:\001*\022\370\005\n\016UpsertTempl" +
       "ate\0228.udb.core.notification.services.v1." +
       "UpsertTemplateRequest\0329.udb.core.notific" +
       "ation.services.v1.UpsertTemplateResponse" +
-      "\"\357\004\312\363\030J\010\002\032 udb:notification:upsert-templ" +
-      "ate \001J\002\001\002j\033notification.UpsertTemplate\220\001" +
-      "\001\322\363\030\006\010\001\020\001 \001\332\363\030@\010\001\022\017upsert_template\032\003udb(" +
-      "\260\352\0010\003@\001J\014notificationP\001Z\016upsertTemplate\342" +
-      "\363\030\332\001\n\014notification\022\027udb/native/notificat" +
-      "ion\032\033UDB_NATIVE_SERVICES_ENABLED\032\017UDB_GR" +
-      "PC_TARGET\"3udb.native.notification.upser" +
-      "t_template.boilerplate*\017upsert_template2" +
-      "\020udb_notification:\014notificationJ\013UDB_API" +
-      "_KEYZ\020udb native smoke\352\363\030^\n\033notification" +
-      ".UpsertTemplate\022\023notification.events\032\tte" +
-      "nant_id\"\010standard*\rat_least_once2\006stable" +
-      "\362\363\030M\n\014notification\032\010postgres\032\005kafka2\033UDB" +
-      "_NATIVE_SERVICES_ENABLED2\017UDB_GRPC_TARGE" +
-      "T\370\363\030\002\202\323\344\223\0027\0322/v1/notifications/templates" +
-      "/{event_type}/{channel}:\001*\022\327\005\n\013GetTempla" +
-      "te\0225.udb.core.notification.services.v1.G" +
-      "etTemplateRequest\0326.udb.core.notificatio" +
-      "n.services.v1.GetTemplateResponse\"\330\004\312\363\030E" +
-      "\010\002\032\035udb:notification:get-template \001J\003\001\002\004" +
-      "j\030notification.GetTemplate\220\001\001\322\363\030\006\010\001\020\001 \001\332" +
-      "\363\030:\010\001\022\014get_template\032\003udb(\260\352\0010\003@\001J\014notifi" +
-      "cationP\001Z\013getTemplate\342\363\030\324\001\n\014notification" +
-      "\022\027udb/native/notification\032\033UDB_NATIVE_SE" +
-      "RVICES_ENABLED\032\017UDB_GRPC_TARGET\"0udb.nat" +
-      "ive.notification.get_template.boilerplat" +
-      "e*\014get_template2\020udb_notification:\014notif" +
-      "icationJ\013UDB_API_KEYZ\020udb native smoke\352\363" +
-      "\030[\n\030notification.GetTemplate\022\023notificati" +
-      "on.events\032\ttenant_id\"\010standard*\rat_least" +
-      "_once2\006stable\362\363\030M\n\014notification\032\010postgre" +
-      "s\032\005kafka2\033UDB_NATIVE_SERVICES_ENABLED2\017U" +
-      "DB_GRPC_TARGET\370\363\030\001\202\323\344\223\0024\0222/v1/notificati" +
-      "ons/templates/{event_type}/{channel}\022\324\005\n" +
-      "\rListTemplates\0227.udb.core.notification.s" +
-      "ervices.v1.ListTemplatesRequest\0328.udb.co" +
-      "re.notification.services.v1.ListTemplate" +
-      "sResponse\"\317\004\312\363\030I\010\002\032\037udb:notification:lis" +
-      "t-templates \001J\003\001\002\004j\032notification.ListTem" +
-      "plates\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030>\010\001\022\016list_template" +
-      "s\032\003udb(\260\352\0010\003@\001J\014notificationP\001Z\rlistTemp" +
-      "lates\342\363\030\330\001\n\014notification\022\027udb/native/not" +
-      "ification\032\033UDB_NATIVE_SERVICES_ENABLED\032\017" +
-      "UDB_GRPC_TARGET\"2udb.native.notification" +
-      ".list_templates.boilerplate*\016list_templa" +
-      "tes2\020udb_notification:\014notificationJ\013UDB" +
-      "_API_KEYZ\020udb native smoke\352\363\030]\n\032notifica" +
-      "tion.ListTemplates\022\023notification.events\032" +
-      "\ttenant_id\"\010standard*\rat_least_once2\006sta" +
-      "ble\362\363\030M\n\014notification\032\010postgres\032\005kafka2\033" +
-      "UDB_NATIVE_SERVICES_ENABLED2\017UDB_GRPC_TA" +
-      "RGET\370\363\030\001\202\323\344\223\002\035\022\033/v1/notifications/templa" +
-      "tes\022\361\005\n\020GetDeliveryStats\022:.udb.core.noti" +
-      "fication.services.v1.GetDeliveryStatsReq" +
-      "uest\032;.udb.core.notification.services.v1" +
-      ".GetDeliveryStatsResponse\"\343\004\312\363\030O\010\002\032#udb:" +
-      "notification:get-delivery-stats \001J\002\001\002j\035n" +
-      "otification.GetDeliveryStats\220\001\001\322\363\030\006\010\001\020\001 " +
-      "\001\332\363\030E\010\001\022\022get_delivery_stats\032\003udb(\260\352\0010\003@\001" +
-      "J\014notificationP\001Z\020getDeliveryStats\342\363\030\340\001\n" +
-      "\014notification\022\027udb/native/notification\032\033" +
-      "UDB_NATIVE_SERVICES_ENABLED\032\017UDB_GRPC_TA" +
-      "RGET\"6udb.native.notification.get_delive" +
-      "ry_stats.boilerplate*\022get_delivery_stats" +
+      "\"\360\004\312\363\030K\010\002\032 udb:notification:upsert-templ" +
+      "ate \001J\003\001\002\004j\033notification.UpsertTemplate\220" +
+      "\001\001\322\363\030\006\010\001\020\001 \001\332\363\030@\010\001\022\017upsert_template\032\003udb" +
+      "(\260\352\0010\003@\001J\014notificationP\001Z\016upsertTemplate" +
+      "\342\363\030\332\001\n\014notification\022\027udb/native/notifica" +
+      "tion\032\033UDB_NATIVE_SERVICES_ENABLED\032\017UDB_G" +
+      "RPC_TARGET\"3udb.native.notification.upse" +
+      "rt_template.boilerplate*\017upsert_template" +
       "2\020udb_notification:\014notificationJ\013UDB_AP" +
-      "I_KEYZ\020udb native smoke\352\363\030`\n\035notificatio" +
-      "n.GetDeliveryStats\022\023notification.events\032" +
-      "\ttenant_id\"\010standard*\rat_least_once2\006sta" +
-      "ble\362\363\030M\n\014notification\032\010postgres\032\005kafka2\033" +
-      "UDB_NATIVE_SERVICES_ENABLED2\017UDB_GRPC_TA" +
-      "RGET\370\363\030\001\202\323\344\223\002\031\022\027/v1/notifications/stats\022" +
-      "\354\005\n\rSetPreference\0227.udb.core.notificatio" +
-      "n.services.v1.SetPreferenceRequest\0328.udb" +
-      ".core.notification.services.v1.SetPrefer" +
-      "enceResponse\"\347\004\312\363\030H\010\002\032\037udb:notification:" +
-      "set-preference \001J\002\001\002j\032notification.SetPr" +
-      "eference\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030>\010\001\022\016set_prefere" +
-      "nce\032\003udb(\260\352\0010\003@\001J\014notificationP\001Z\rsetPre" +
-      "ference\342\363\030\330\001\n\014notification\022\027udb/native/n" +
-      "otification\032\033UDB_NATIVE_SERVICES_ENABLED" +
-      "\032\017UDB_GRPC_TARGET\"2udb.native.notificati" +
-      "on.set_preference.boilerplate*\016set_prefe" +
-      "rence2\020udb_notification:\014notificationJ\013U" +
-      "DB_API_KEYZ\020udb native smoke\352\363\030]\n\032notifi" +
-      "cation.SetPreference\022\023notification.event" +
-      "s\032\ttenant_id\"\010standard*\rat_least_once2\006s" +
-      "table\362\363\030M\n\014notification\032\010postgres\032\005kafka" +
-      "2\033UDB_NATIVE_SERVICES_ENABLED2\017UDB_GRPC_" +
-      "TARGET\370\363\030\002\202\323\344\223\0026\0321/v1/notifications/pref" +
-      "erences/{user_id}/{channel}:\001*\022\352\005\n\rGetPr" +
-      "eference\0227.udb.core.notification.service" +
-      "s.v1.GetPreferenceRequest\0328.udb.core.not" +
-      "ification.services.v1.GetPreferenceRespo" +
-      "nse\"\345\004\312\363\030I\010\002\032\037udb:notification:get-prefe" +
-      "rence \001J\003\001\002\004j\032notification.GetPreference" +
-      "\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030>\010\001\022\016get_preference\032\003udb" +
-      "(\260\352\0010\003@\001J\014notificationP\001Z\rgetPreference\342" +
-      "\363\030\330\001\n\014notification\022\027udb/native/notificat" +
-      "ion\032\033UDB_NATIVE_SERVICES_ENABLED\032\017UDB_GR" +
-      "PC_TARGET\"2udb.native.notification.get_p" +
-      "reference.boilerplate*\016get_preference2\020u" +
-      "db_notification:\014notificationJ\013UDB_API_K" +
-      "EYZ\020udb native smoke\352\363\030]\n\032notification.G" +
-      "etPreference\022\023notification.events\032\ttenan" +
-      "t_id\"\010standard*\rat_least_once2\006stable\362\363\030" +
-      "M\n\014notification\032\010postgres\032\005kafka2\033UDB_NA" +
-      "TIVE_SERVICES_ENABLED2\017UDB_GRPC_TARGET\370\363" +
-      "\030\001\202\323\344\223\0023\0221/v1/notifications/preferences/" +
-      "{user_id}/{channel}\022\363\005\n\017ListPreferences\022" +
-      "9.udb.core.notification.services.v1.List" +
-      "PreferencesRequest\032:.udb.core.notificati" +
-      "on.services.v1.ListPreferencesResponse\"\350" +
-      "\004\312\363\030L\010\002\032!udb:notification:list-preferenc" +
-      "es \001J\002\001\002j\034notification.ListPreferences\220\001" +
-      "\001\322\363\030\006\010\001\020\001 \001\332\363\030B\010\001\022\020list_preferences\032\003udb" +
-      "(\260\352\0010\003@\001J\014notificationP\001Z\017listPreference" +
-      "s\342\363\030\334\001\n\014notification\022\027udb/native/notific" +
-      "ation\032\033UDB_NATIVE_SERVICES_ENABLED\032\017UDB_" +
-      "GRPC_TARGET\"4udb.native.notification.lis" +
-      "t_preferences.boilerplate*\020list_preferen" +
-      "ces2\020udb_notification:\014notificationJ\013UDB" +
-      "_API_KEYZ\020udb native smoke\352\363\030_\n\034notifica" +
-      "tion.ListPreferences\022\023notification.event" +
-      "s\032\ttenant_id\"\010standard*\rat_least_once2\006s" +
-      "table\362\363\030M\n\014notification\032\010postgres\032\005kafka" +
-      "2\033UDB_NATIVE_SERVICES_ENABLED2\017UDB_GRPC_" +
-      "TARGET\370\363\030\001\202\323\344\223\002)\022\'/v1/notifications/pref" +
-      "erences/{user_id}\032\271\003\312\360\031\216\001\n\014notification\022" +
-      "\014notification\032\014notification\"\rNotificatio" +
-      "ns*\tmessaging0\0018\001P\001h\001z\014notification\202\001\014no" +
-      "tification\212\001\014notification\222\001\023native.notif" +
-      "ication\322\360\031\037\010\001\032\003udb(\260\352\0010\003@\001J\014notification" +
-      "P\001\332\360\031\246\001\n\014notification\022\027udb/native/notifi" +
+      "I_KEYZ\020udb native smoke\352\363\030^\n\033notificatio" +
+      "n.UpsertTemplate\022\023notification.events\032\tt" +
+      "enant_id\"\010standard*\rat_least_once2\006stabl" +
+      "e\362\363\030M\n\014notification\032\010postgres\032\005kafka2\033UD" +
+      "B_NATIVE_SERVICES_ENABLED2\017UDB_GRPC_TARG" +
+      "ET\370\363\030\002\202\323\344\223\0027\0322/v1/notifications/template" +
+      "s/{event_type}/{channel}:\001*\022\327\005\n\013GetTempl" +
+      "ate\0225.udb.core.notification.services.v1." +
+      "GetTemplateRequest\0326.udb.core.notificati" +
+      "on.services.v1.GetTemplateResponse\"\330\004\312\363\030" +
+      "E\010\002\032\035udb:notification:get-template \001J\003\001\002" +
+      "\004j\030notification.GetTemplate\220\001\001\322\363\030\006\010\001\020\001 \001" +
+      "\332\363\030:\010\001\022\014get_template\032\003udb(\260\352\0010\003@\001J\014notif" +
+      "icationP\001Z\013getTemplate\342\363\030\324\001\n\014notificatio" +
+      "n\022\027udb/native/notification\032\033UDB_NATIVE_S" +
+      "ERVICES_ENABLED\032\017UDB_GRPC_TARGET\"0udb.na" +
+      "tive.notification.get_template.boilerpla" +
+      "te*\014get_template2\020udb_notification:\014noti" +
+      "ficationJ\013UDB_API_KEYZ\020udb native smoke\352" +
+      "\363\030[\n\030notification.GetTemplate\022\023notificat" +
+      "ion.events\032\ttenant_id\"\010standard*\rat_leas" +
+      "t_once2\006stable\362\363\030M\n\014notification\032\010postgr" +
+      "es\032\005kafka2\033UDB_NATIVE_SERVICES_ENABLED2\017" +
+      "UDB_GRPC_TARGET\370\363\030\001\202\323\344\223\0024\0222/v1/notificat" +
+      "ions/templates/{event_type}/{channel}\022\324\005" +
+      "\n\rListTemplates\0227.udb.core.notification." +
+      "services.v1.ListTemplatesRequest\0328.udb.c" +
+      "ore.notification.services.v1.ListTemplat" +
+      "esResponse\"\317\004\312\363\030I\010\002\032\037udb:notification:li" +
+      "st-templates \001J\003\001\002\004j\032notification.ListTe" +
+      "mplates\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030>\010\001\022\016list_templat" +
+      "es\032\003udb(\260\352\0010\003@\001J\014notificationP\001Z\rlistTem" +
+      "plates\342\363\030\330\001\n\014notification\022\027udb/native/no" +
+      "tification\032\033UDB_NATIVE_SERVICES_ENABLED\032" +
+      "\017UDB_GRPC_TARGET\"2udb.native.notificatio" +
+      "n.list_templates.boilerplate*\016list_templ" +
+      "ates2\020udb_notification:\014notificationJ\013UD" +
+      "B_API_KEYZ\020udb native smoke\352\363\030]\n\032notific" +
+      "ation.ListTemplates\022\023notification.events" +
+      "\032\ttenant_id\"\010standard*\rat_least_once2\006st" +
+      "able\362\363\030M\n\014notification\032\010postgres\032\005kafka2" +
+      "\033UDB_NATIVE_SERVICES_ENABLED2\017UDB_GRPC_T" +
+      "ARGET\370\363\030\001\202\323\344\223\002\035\022\033/v1/notifications/templ" +
+      "ates\022\361\005\n\020GetDeliveryStats\022:.udb.core.not" +
+      "ification.services.v1.GetDeliveryStatsRe" +
+      "quest\032;.udb.core.notification.services.v" +
+      "1.GetDeliveryStatsResponse\"\343\004\312\363\030O\010\002\032#udb" +
+      ":notification:get-delivery-stats \001J\002\001\002j\035" +
+      "notification.GetDeliveryStats\220\001\001\322\363\030\006\010\001\020\001" +
+      " \001\332\363\030E\010\001\022\022get_delivery_stats\032\003udb(\260\352\0010\003@" +
+      "\001J\014notificationP\001Z\020getDeliveryStats\342\363\030\340\001" +
+      "\n\014notification\022\027udb/native/notification\032" +
+      "\033UDB_NATIVE_SERVICES_ENABLED\032\017UDB_GRPC_T" +
+      "ARGET\"6udb.native.notification.get_deliv" +
+      "ery_stats.boilerplate*\022get_delivery_stat" +
+      "s2\020udb_notification:\014notificationJ\013UDB_A" +
+      "PI_KEYZ\020udb native smoke\352\363\030`\n\035notificati" +
+      "on.GetDeliveryStats\022\023notification.events" +
+      "\032\ttenant_id\"\010standard*\rat_least_once2\006st" +
+      "able\362\363\030M\n\014notification\032\010postgres\032\005kafka2" +
+      "\033UDB_NATIVE_SERVICES_ENABLED2\017UDB_GRPC_T" +
+      "ARGET\370\363\030\001\202\323\344\223\002\031\022\027/v1/notifications/stats" +
+      "\022\354\005\n\rSetPreference\0227.udb.core.notificati" +
+      "on.services.v1.SetPreferenceRequest\0328.ud" +
+      "b.core.notification.services.v1.SetPrefe" +
+      "renceResponse\"\347\004\312\363\030H\010\002\032\037udb:notification" +
+      ":set-preference \001J\002\001\002j\032notification.SetP" +
+      "reference\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030>\010\001\022\016set_prefer" +
+      "ence\032\003udb(\260\352\0010\003@\001J\014notificationP\001Z\rsetPr" +
+      "eference\342\363\030\330\001\n\014notification\022\027udb/native/" +
+      "notification\032\033UDB_NATIVE_SERVICES_ENABLE" +
+      "D\032\017UDB_GRPC_TARGET\"2udb.native.notificat" +
+      "ion.set_preference.boilerplate*\016set_pref" +
+      "erence2\020udb_notification:\014notificationJ\013" +
+      "UDB_API_KEYZ\020udb native smoke\352\363\030]\n\032notif" +
+      "ication.SetPreference\022\023notification.even" +
+      "ts\032\ttenant_id\"\010standard*\rat_least_once2\006" +
+      "stable\362\363\030M\n\014notification\032\010postgres\032\005kafk" +
+      "a2\033UDB_NATIVE_SERVICES_ENABLED2\017UDB_GRPC" +
+      "_TARGET\370\363\030\002\202\323\344\223\0026\0321/v1/notifications/pre" +
+      "ferences/{user_id}/{channel}:\001*\022\352\005\n\rGetP" +
+      "reference\0227.udb.core.notification.servic" +
+      "es.v1.GetPreferenceRequest\0328.udb.core.no" +
+      "tification.services.v1.GetPreferenceResp" +
+      "onse\"\345\004\312\363\030I\010\002\032\037udb:notification:get-pref" +
+      "erence \001J\003\001\002\004j\032notification.GetPreferenc" +
+      "e\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030>\010\001\022\016get_preference\032\003ud" +
+      "b(\260\352\0010\003@\001J\014notificationP\001Z\rgetPreference" +
+      "\342\363\030\330\001\n\014notification\022\027udb/native/notifica" +
+      "tion\032\033UDB_NATIVE_SERVICES_ENABLED\032\017UDB_G" +
+      "RPC_TARGET\"2udb.native.notification.get_" +
+      "preference.boilerplate*\016get_preference2\020" +
+      "udb_notification:\014notificationJ\013UDB_API_" +
+      "KEYZ\020udb native smoke\352\363\030]\n\032notification." +
+      "GetPreference\022\023notification.events\032\ttena" +
+      "nt_id\"\010standard*\rat_least_once2\006stable\362\363" +
+      "\030M\n\014notification\032\010postgres\032\005kafka2\033UDB_N" +
+      "ATIVE_SERVICES_ENABLED2\017UDB_GRPC_TARGET\370" +
+      "\363\030\001\202\323\344\223\0023\0221/v1/notifications/preferences" +
+      "/{user_id}/{channel}\022\363\005\n\017ListPreferences" +
+      "\0229.udb.core.notification.services.v1.Lis" +
+      "tPreferencesRequest\032:.udb.core.notificat" +
+      "ion.services.v1.ListPreferencesResponse\"" +
+      "\350\004\312\363\030L\010\002\032!udb:notification:list-preferen" +
+      "ces \001J\002\001\002j\034notification.ListPreferences\220" +
+      "\001\001\322\363\030\006\010\001\020\001 \001\332\363\030B\010\001\022\020list_preferences\032\003ud" +
+      "b(\260\352\0010\003@\001J\014notificationP\001Z\017listPreferenc" +
+      "es\342\363\030\334\001\n\014notification\022\027udb/native/notifi" +
       "cation\032\033UDB_NATIVE_SERVICES_ENABLED\032\017UDB" +
-      "_GRPC_TARGET\"#udb.native.notification.co" +
-      "nfig.json:\014notificationJ\013UDB_API_KEYZ\017ud" +
-      "b native lint\342\360\031T\n\014notification\032\010postgre" +
-      "s\032\005kafka2\033UDB_NATIVE_SERVICES_ENABLED2\017U" +
-      "DB_GRPC_TARGET:\005kafkaB\273\002\n%com.udb.core.n" +
-      "otification.services.v1B\030NotificationSer" +
-      "viceProtoP\001ZOgithub.com/fahara02/udb/sdk" +
-      "/go/gen/udb/core/notification/services/v" +
-      "1;servicesv1\242\002\004UCNS\252\002!Udb.Core.Notificat" +
-      "ion.Services.V1\312\002!Udb\\Core\\Notification\\" +
-      "Services\\V1\342\002-Udb\\GPBMetadata\\Core\\Notif" +
-      "ication\\Services\\V1\352\002%Udb::Core::Notific" +
-      "ation::Services::V1b\006proto3"
+      "_GRPC_TARGET\"4udb.native.notification.li" +
+      "st_preferences.boilerplate*\020list_prefere" +
+      "nces2\020udb_notification:\014notificationJ\013UD" +
+      "B_API_KEYZ\020udb native smoke\352\363\030_\n\034notific" +
+      "ation.ListPreferences\022\023notification.even" +
+      "ts\032\ttenant_id\"\010standard*\rat_least_once2\006" +
+      "stable\362\363\030M\n\014notification\032\010postgres\032\005kafk" +
+      "a2\033UDB_NATIVE_SERVICES_ENABLED2\017UDB_GRPC" +
+      "_TARGET\370\363\030\001\202\323\344\223\002)\022\'/v1/notifications/pre" +
+      "ferences/{user_id}\032\271\003\312\360\031\216\001\n\014notification" +
+      "\022\014notification\032\014notification\"\rNotificati" +
+      "ons*\tmessaging0\0018\001P\001h\001z\014notification\202\001\014n" +
+      "otification\212\001\014notification\222\001\023native.noti" +
+      "fication\322\360\031\037\010\001\032\003udb(\260\352\0010\003@\001J\014notificatio" +
+      "nP\001\332\360\031\246\001\n\014notification\022\027udb/native/notif" +
+      "ication\032\033UDB_NATIVE_SERVICES_ENABLED\032\017UD" +
+      "B_GRPC_TARGET\"#udb.native.notification.c" +
+      "onfig.json:\014notificationJ\013UDB_API_KEYZ\017u" +
+      "db native lint\342\360\031T\n\014notification\032\010postgr" +
+      "es\032\005kafka2\033UDB_NATIVE_SERVICES_ENABLED2\017" +
+      "UDB_GRPC_TARGET:\005kafkaB\273\002\n%com.udb.core." +
+      "notification.services.v1B\030NotificationSe" +
+      "rviceProtoP\001ZOgithub.com/fahara02/udb/sd" +
+      "k/go/gen/udb/core/notification/services/" +
+      "v1;servicesv1\242\002\004UCNS\252\002!Udb.Core.Notifica" +
+      "tion.Services.V1\312\002!Udb\\Core\\Notification" +
+      "\\Services\\V1\342\002-Udb\\GPBMetadata\\Core\\Noti" +
+      "fication\\Services\\V1\352\002%Udb::Core::Notifi" +
+      "cation::Services::V1b\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,

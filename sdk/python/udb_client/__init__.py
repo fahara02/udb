@@ -12,6 +12,7 @@ from .client import (
     was_duplicate,
 )
 from .consume import ConsumedEvent, ConsumeOptions, consume, consume_async
+from .consume_group import ConsumeGroupOptions, consume_group, consume_group_async
 from .error_code import (
     ErrorCode,
     ErrorInfo,
@@ -143,6 +144,7 @@ __all__ = [
     "Column",
     "ConsumedEvent",
     "ConsumeOptions",
+    "ConsumeGroupOptions",
     "ErrorCode",
     "ErrorInfo",
     "EVENT_ENVELOPE_VERSION",
@@ -164,6 +166,8 @@ __all__ = [
     "code_of",
     "consume",
     "consume_async",
+    "consume_group",
+    "consume_group_async",
     "decode_field",
     "decode_record",
     "encode_event",

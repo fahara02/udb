@@ -7,6 +7,7 @@
 package entityv1
 
 import (
+	v1 "github.com/fahara02/udb/sdk/go/gen/udb/events/v1"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	reflect "reflect"
@@ -410,6 +411,523 @@ func (x *NackCdcEventsRequest) GetFailureReason() string {
 	return ""
 }
 
+// Consumer groups. Several instances (members) of one service read a topic
+// pattern under one group name and each event goes to one member.
+//
+// A group has a fixed number of slots, and an event belongs to the slot its
+// partition_key hashes to. A claim leases whole slots, so one key is only ever
+// with one member at a time and its events arrive in journal order. A slot is
+// free again when every event claimed from it is settled, or when its lease
+// ends. Delivery is at-least-once: an event whose lease ended before it was
+// acknowledged is delivered again, possibly while the first member still runs.
+//
+// The group belongs to the verified principal that first claimed it, within its
+// tenant and project, as a consumer_name does. A group name and a consumer_name
+// never collide.
+type ClaimCdcEventsRequest struct {
+	state   protoimpl.MessageState `protogen:"open.v1"`
+	Context *RequestContext        `protobuf:"bytes,1,opt,name=context,proto3" json:"context,omitempty"`
+	// 1-120 characters of [A-Za-z0-9_.:-]. The group is identified by tenant,
+	// project, group_name and topic_pattern.
+	GroupName string `protobuf:"bytes,2,opt,name=group_name,json=groupName,proto3" json:"group_name,omitempty"`
+	// Names this member for operators (same characters). It carries no authority:
+	// the lease_id does.
+	MemberName   string `protobuf:"bytes,3,opt,name=member_name,json=memberName,proto3" json:"member_name,omitempty"`
+	TopicPattern string `protobuf:"bytes,4,opt,name=topic_pattern,json=topicPattern,proto3" json:"topic_pattern,omitempty"`
+	// Where a new group starts; ignored once it exists. If the same principal
+	// already has a stored consumer_name position with this name and pattern, the
+	// new group continues from that position instead.
+	Start CdcConsumerStart `protobuf:"varint,5,opt,name=start,proto3,enum=udb.entity.v1.CdcConsumerStart" json:"start,omitempty"`
+	// Most events to return, up to 1000 (0 = 100). A claim also stops near 2 MiB
+	// of payload.
+	MaxEvents uint32 `protobuf:"varint,6,opt,name=max_events,json=maxEvents,proto3" json:"max_events,omitempty"`
+	// How long the claimed slots stay with this member without a renewal, 1 to
+	// 3600 seconds (0 = 30).
+	LeaseSeconds uint32 `protobuf:"varint,7,opt,name=lease_seconds,json=leaseSeconds,proto3" json:"lease_seconds,omitempty"`
+	// Deliveries an event gets before the broker dead-letters it, 2 to 1000
+	// (0 = 5). A failure and an ended lease both count; a release does not.
+	MaxDeliveryAttempts uint32 `protobuf:"varint,8,opt,name=max_delivery_attempts,json=maxDeliveryAttempts,proto3" json:"max_delivery_attempts,omitempty"`
+	// Wait up to this long for an event when none is ready, at most 5000 ms.
+	WaitMs        uint32 `protobuf:"varint,9,opt,name=wait_ms,json=waitMs,proto3" json:"wait_ms,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ClaimCdcEventsRequest) Reset() {
+	*x = ClaimCdcEventsRequest{}
+	mi := &file_udb_entity_v1_cdc_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ClaimCdcEventsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ClaimCdcEventsRequest) ProtoMessage() {}
+
+func (x *ClaimCdcEventsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_udb_entity_v1_cdc_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ClaimCdcEventsRequest.ProtoReflect.Descriptor instead.
+func (*ClaimCdcEventsRequest) Descriptor() ([]byte, []int) {
+	return file_udb_entity_v1_cdc_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *ClaimCdcEventsRequest) GetContext() *RequestContext {
+	if x != nil {
+		return x.Context
+	}
+	return nil
+}
+
+func (x *ClaimCdcEventsRequest) GetGroupName() string {
+	if x != nil {
+		return x.GroupName
+	}
+	return ""
+}
+
+func (x *ClaimCdcEventsRequest) GetMemberName() string {
+	if x != nil {
+		return x.MemberName
+	}
+	return ""
+}
+
+func (x *ClaimCdcEventsRequest) GetTopicPattern() string {
+	if x != nil {
+		return x.TopicPattern
+	}
+	return ""
+}
+
+func (x *ClaimCdcEventsRequest) GetStart() CdcConsumerStart {
+	if x != nil {
+		return x.Start
+	}
+	return CdcConsumerStart_CDC_CONSUMER_START_UNSPECIFIED
+}
+
+func (x *ClaimCdcEventsRequest) GetMaxEvents() uint32 {
+	if x != nil {
+		return x.MaxEvents
+	}
+	return 0
+}
+
+func (x *ClaimCdcEventsRequest) GetLeaseSeconds() uint32 {
+	if x != nil {
+		return x.LeaseSeconds
+	}
+	return 0
+}
+
+func (x *ClaimCdcEventsRequest) GetMaxDeliveryAttempts() uint32 {
+	if x != nil {
+		return x.MaxDeliveryAttempts
+	}
+	return 0
+}
+
+func (x *ClaimCdcEventsRequest) GetWaitMs() uint32 {
+	if x != nil {
+		return x.WaitMs
+	}
+	return 0
+}
+
+type ClaimedCdcEvent struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Event *v1.CDCEnvelope        `protobuf:"bytes,1,opt,name=event,proto3" json:"event,omitempty"`
+	// Events of one slot arrive in journal order and must be handled in order.
+	// After a failure, skip the rest of the same slot: the broker takes it back.
+	Slot int32 `protobuf:"varint,2,opt,name=slot,proto3" json:"slot,omitempty"`
+	// 1 for the first delivery.
+	DeliveryAttempt uint32 `protobuf:"varint,3,opt,name=delivery_attempt,json=deliveryAttempt,proto3" json:"delivery_attempt,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *ClaimedCdcEvent) Reset() {
+	*x = ClaimedCdcEvent{}
+	mi := &file_udb_entity_v1_cdc_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ClaimedCdcEvent) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ClaimedCdcEvent) ProtoMessage() {}
+
+func (x *ClaimedCdcEvent) ProtoReflect() protoreflect.Message {
+	mi := &file_udb_entity_v1_cdc_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ClaimedCdcEvent.ProtoReflect.Descriptor instead.
+func (*ClaimedCdcEvent) Descriptor() ([]byte, []int) {
+	return file_udb_entity_v1_cdc_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *ClaimedCdcEvent) GetEvent() *v1.CDCEnvelope {
+	if x != nil {
+		return x.Event
+	}
+	return nil
+}
+
+func (x *ClaimedCdcEvent) GetSlot() int32 {
+	if x != nil {
+		return x.Slot
+	}
+	return 0
+}
+
+func (x *ClaimedCdcEvent) GetDeliveryAttempt() uint32 {
+	if x != nil {
+		return x.DeliveryAttempt
+	}
+	return 0
+}
+
+type ClaimCdcEventsResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Settles these events. Empty when no event was ready.
+	LeaseId      string             `protobuf:"bytes,1,opt,name=lease_id,json=leaseId,proto3" json:"lease_id,omitempty"`
+	Events       []*ClaimedCdcEvent `protobuf:"bytes,2,rep,name=events,proto3" json:"events,omitempty"`
+	LeaseSeconds uint32             `protobuf:"varint,3,opt,name=lease_seconds,json=leaseSeconds,proto3" json:"lease_seconds,omitempty"`
+	// Events this claim moved to the dead-letter queue because their lease ended
+	// on the last allowed delivery.
+	DeadLetteredEvents uint32 `protobuf:"varint,4,opt,name=dead_lettered_events,json=deadLetteredEvents,proto3" json:"dead_lettered_events,omitempty"`
+	// Events that were delivered before, never acknowledged, and have since been
+	// removed by journal retention. They cannot be delivered or dead-lettered.
+	PrunedEvents  uint32 `protobuf:"varint,5,opt,name=pruned_events,json=prunedEvents,proto3" json:"pruned_events,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ClaimCdcEventsResponse) Reset() {
+	*x = ClaimCdcEventsResponse{}
+	mi := &file_udb_entity_v1_cdc_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ClaimCdcEventsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ClaimCdcEventsResponse) ProtoMessage() {}
+
+func (x *ClaimCdcEventsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_udb_entity_v1_cdc_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ClaimCdcEventsResponse.ProtoReflect.Descriptor instead.
+func (*ClaimCdcEventsResponse) Descriptor() ([]byte, []int) {
+	return file_udb_entity_v1_cdc_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *ClaimCdcEventsResponse) GetLeaseId() string {
+	if x != nil {
+		return x.LeaseId
+	}
+	return ""
+}
+
+func (x *ClaimCdcEventsResponse) GetEvents() []*ClaimedCdcEvent {
+	if x != nil {
+		return x.Events
+	}
+	return nil
+}
+
+func (x *ClaimCdcEventsResponse) GetLeaseSeconds() uint32 {
+	if x != nil {
+		return x.LeaseSeconds
+	}
+	return 0
+}
+
+func (x *ClaimCdcEventsResponse) GetDeadLetteredEvents() uint32 {
+	if x != nil {
+		return x.DeadLetteredEvents
+	}
+	return 0
+}
+
+func (x *ClaimCdcEventsResponse) GetPrunedEvents() uint32 {
+	if x != nil {
+		return x.PrunedEvents
+	}
+	return 0
+}
+
+// One failed event of a claim.
+type CdcEventFailure struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// CDCEnvelope.journal_position of the event.
+	JournalPosition int64 `protobuf:"varint,1,opt,name=journal_position,json=journalPosition,proto3" json:"journal_position,omitempty"`
+	// Operator diagnostic, at most 2048 UTF-8 bytes. Do not include credentials.
+	Reason        string `protobuf:"bytes,2,opt,name=reason,proto3" json:"reason,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CdcEventFailure) Reset() {
+	*x = CdcEventFailure{}
+	mi := &file_udb_entity_v1_cdc_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CdcEventFailure) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CdcEventFailure) ProtoMessage() {}
+
+func (x *CdcEventFailure) ProtoReflect() protoreflect.Message {
+	mi := &file_udb_entity_v1_cdc_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CdcEventFailure.ProtoReflect.Descriptor instead.
+func (*CdcEventFailure) Descriptor() ([]byte, []int) {
+	return file_udb_entity_v1_cdc_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *CdcEventFailure) GetJournalPosition() int64 {
+	if x != nil {
+		return x.JournalPosition
+	}
+	return 0
+}
+
+func (x *CdcEventFailure) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
+
+// Settle events of one claim, in any grouping. Everything in one call commits
+// together, dead-letter records included. Sending neither events nor release,
+// with renew_lease_seconds set, is a heartbeat.
+type SettleCdcEventsRequest struct {
+	state        protoimpl.MessageState `protogen:"open.v1"`
+	Context      *RequestContext        `protobuf:"bytes,1,opt,name=context,proto3" json:"context,omitempty"`
+	GroupName    string                 `protobuf:"bytes,2,opt,name=group_name,json=groupName,proto3" json:"group_name,omitempty"`
+	TopicPattern string                 `protobuf:"bytes,3,opt,name=topic_pattern,json=topicPattern,proto3" json:"topic_pattern,omitempty"`
+	LeaseId      string                 `protobuf:"bytes,4,opt,name=lease_id,json=leaseId,proto3" json:"lease_id,omitempty"`
+	// CDCEnvelope.journal_position of each handled event, at most 1000.
+	AckedPositions []int64 `protobuf:"varint,5,rep,packed,name=acked_positions,json=ackedPositions,proto3" json:"acked_positions,omitempty"`
+	// Failed events, at most 1000. A failure gives its slot back: the slot is
+	// delivered again after a delay of 1 s, doubled per delivery up to 60 s, and
+	// the slot's other unsettled events are not charged an attempt. A failure on
+	// the last allowed delivery goes to the dead-letter queue instead.
+	Failures []*CdcEventFailure `protobuf:"bytes,6,rep,name=failures,proto3" json:"failures,omitempty"`
+	// Extend the lease of the slots still held, 1 to 3600 seconds (0 = leave it).
+	RenewLeaseSeconds uint32 `protobuf:"varint,7,opt,name=renew_lease_seconds,json=renewLeaseSeconds,proto3" json:"renew_lease_seconds,omitempty"`
+	// Give back every slot still held, without charging an attempt.
+	Release       bool `protobuf:"varint,8,opt,name=release,proto3" json:"release,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SettleCdcEventsRequest) Reset() {
+	*x = SettleCdcEventsRequest{}
+	mi := &file_udb_entity_v1_cdc_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SettleCdcEventsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SettleCdcEventsRequest) ProtoMessage() {}
+
+func (x *SettleCdcEventsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_udb_entity_v1_cdc_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SettleCdcEventsRequest.ProtoReflect.Descriptor instead.
+func (*SettleCdcEventsRequest) Descriptor() ([]byte, []int) {
+	return file_udb_entity_v1_cdc_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *SettleCdcEventsRequest) GetContext() *RequestContext {
+	if x != nil {
+		return x.Context
+	}
+	return nil
+}
+
+func (x *SettleCdcEventsRequest) GetGroupName() string {
+	if x != nil {
+		return x.GroupName
+	}
+	return ""
+}
+
+func (x *SettleCdcEventsRequest) GetTopicPattern() string {
+	if x != nil {
+		return x.TopicPattern
+	}
+	return ""
+}
+
+func (x *SettleCdcEventsRequest) GetLeaseId() string {
+	if x != nil {
+		return x.LeaseId
+	}
+	return ""
+}
+
+func (x *SettleCdcEventsRequest) GetAckedPositions() []int64 {
+	if x != nil {
+		return x.AckedPositions
+	}
+	return nil
+}
+
+func (x *SettleCdcEventsRequest) GetFailures() []*CdcEventFailure {
+	if x != nil {
+		return x.Failures
+	}
+	return nil
+}
+
+func (x *SettleCdcEventsRequest) GetRenewLeaseSeconds() uint32 {
+	if x != nil {
+		return x.RenewLeaseSeconds
+	}
+	return 0
+}
+
+func (x *SettleCdcEventsRequest) GetRelease() bool {
+	if x != nil {
+		return x.Release
+	}
+	return false
+}
+
+type SettleCdcEventsResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Positions this lease no longer holds: already settled (a repeated call), or
+	// their lease ended and they were or will be delivered again.
+	RejectedPositions  []int64 `protobuf:"varint,1,rep,packed,name=rejected_positions,json=rejectedPositions,proto3" json:"rejected_positions,omitempty"`
+	DeadLetteredEvents uint32  `protobuf:"varint,2,opt,name=dead_lettered_events,json=deadLetteredEvents,proto3" json:"dead_lettered_events,omitempty"`
+	// Whether the lease still holds a slot after this call.
+	LeaseHeld bool `protobuf:"varint,3,opt,name=lease_held,json=leaseHeld,proto3" json:"lease_held,omitempty"`
+	// Failed events on their last delivery that journal retention had already
+	// removed, so there was nothing left to dead-letter.
+	PrunedEvents  uint32 `protobuf:"varint,4,opt,name=pruned_events,json=prunedEvents,proto3" json:"pruned_events,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SettleCdcEventsResponse) Reset() {
+	*x = SettleCdcEventsResponse{}
+	mi := &file_udb_entity_v1_cdc_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SettleCdcEventsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SettleCdcEventsResponse) ProtoMessage() {}
+
+func (x *SettleCdcEventsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_udb_entity_v1_cdc_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SettleCdcEventsResponse.ProtoReflect.Descriptor instead.
+func (*SettleCdcEventsResponse) Descriptor() ([]byte, []int) {
+	return file_udb_entity_v1_cdc_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *SettleCdcEventsResponse) GetRejectedPositions() []int64 {
+	if x != nil {
+		return x.RejectedPositions
+	}
+	return nil
+}
+
+func (x *SettleCdcEventsResponse) GetDeadLetteredEvents() uint32 {
+	if x != nil {
+		return x.DeadLetteredEvents
+	}
+	return 0
+}
+
+func (x *SettleCdcEventsResponse) GetLeaseHeld() bool {
+	if x != nil {
+		return x.LeaseHeld
+	}
+	return false
+}
+
+func (x *SettleCdcEventsResponse) GetPrunedEvents() uint32 {
+	if x != nil {
+		return x.PrunedEvents
+	}
+	return 0
+}
+
 type CdcControlRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Context       *RequestContext        `protobuf:"bytes,1,opt,name=context,proto3" json:"context,omitempty"`
@@ -421,7 +939,7 @@ type CdcControlRequest struct {
 
 func (x *CdcControlRequest) Reset() {
 	*x = CdcControlRequest{}
-	mi := &file_udb_entity_v1_cdc_proto_msgTypes[4]
+	mi := &file_udb_entity_v1_cdc_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -433,7 +951,7 @@ func (x *CdcControlRequest) String() string {
 func (*CdcControlRequest) ProtoMessage() {}
 
 func (x *CdcControlRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_udb_entity_v1_cdc_proto_msgTypes[4]
+	mi := &file_udb_entity_v1_cdc_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -446,7 +964,7 @@ func (x *CdcControlRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CdcControlRequest.ProtoReflect.Descriptor instead.
 func (*CdcControlRequest) Descriptor() ([]byte, []int) {
-	return file_udb_entity_v1_cdc_proto_rawDescGZIP(), []int{4}
+	return file_udb_entity_v1_cdc_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *CdcControlRequest) GetContext() *RequestContext {
@@ -489,7 +1007,7 @@ type CdcStatusResponse struct {
 
 func (x *CdcStatusResponse) Reset() {
 	*x = CdcStatusResponse{}
-	mi := &file_udb_entity_v1_cdc_proto_msgTypes[5]
+	mi := &file_udb_entity_v1_cdc_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -501,7 +1019,7 @@ func (x *CdcStatusResponse) String() string {
 func (*CdcStatusResponse) ProtoMessage() {}
 
 func (x *CdcStatusResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_udb_entity_v1_cdc_proto_msgTypes[5]
+	mi := &file_udb_entity_v1_cdc_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -514,7 +1032,7 @@ func (x *CdcStatusResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CdcStatusResponse.ProtoReflect.Descriptor instead.
 func (*CdcStatusResponse) Descriptor() ([]byte, []int) {
-	return file_udb_entity_v1_cdc_proto_rawDescGZIP(), []int{5}
+	return file_udb_entity_v1_cdc_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *CdcStatusResponse) GetSlotName() string {
@@ -581,16 +1099,17 @@ func (x *CdcStatusResponse) GetConsumers() []*CdcConsumerStatus {
 }
 
 type CdcConsumerStatus struct {
-	state               protoimpl.MessageState `protogen:"open.v1"`
-	ConsumerName        string                 `protobuf:"bytes,1,opt,name=consumer_name,json=consumerName,proto3" json:"consumer_name,omitempty"`
-	TopicPattern        string                 `protobuf:"bytes,2,opt,name=topic_pattern,json=topicPattern,proto3" json:"topic_pattern,omitempty"`
-	LastEventId         string                 `protobuf:"bytes,3,opt,name=last_event_id,json=lastEventId,proto3" json:"last_event_id,omitempty"`
-	LagSeconds          float64                `protobuf:"fixed64,4,opt,name=lag_seconds,json=lagSeconds,proto3" json:"lag_seconds,omitempty"`
-	AckedAtUnix         int64                  `protobuf:"varint,5,opt,name=acked_at_unix,json=ackedAtUnix,proto3" json:"acked_at_unix,omitempty"`
-	LastPublishedAtUnix int64                  `protobuf:"varint,6,opt,name=last_published_at_unix,json=lastPublishedAtUnix,proto3" json:"last_published_at_unix,omitempty"`
-	TenantId            string                 `protobuf:"bytes,7,opt,name=tenant_id,json=tenantId,proto3" json:"tenant_id,omitempty"`
-	ProjectId           string                 `protobuf:"bytes,8,opt,name=project_id,json=projectId,proto3" json:"project_id,omitempty"`
-	OwnerIdentity       string                 `protobuf:"bytes,9,opt,name=owner_identity,json=ownerIdentity,proto3" json:"owner_identity,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// "group/<group_name>" for a consumer group (see ClaimCdcEventsRequest).
+	ConsumerName        string  `protobuf:"bytes,1,opt,name=consumer_name,json=consumerName,proto3" json:"consumer_name,omitempty"`
+	TopicPattern        string  `protobuf:"bytes,2,opt,name=topic_pattern,json=topicPattern,proto3" json:"topic_pattern,omitempty"`
+	LastEventId         string  `protobuf:"bytes,3,opt,name=last_event_id,json=lastEventId,proto3" json:"last_event_id,omitempty"`
+	LagSeconds          float64 `protobuf:"fixed64,4,opt,name=lag_seconds,json=lagSeconds,proto3" json:"lag_seconds,omitempty"`
+	AckedAtUnix         int64   `protobuf:"varint,5,opt,name=acked_at_unix,json=ackedAtUnix,proto3" json:"acked_at_unix,omitempty"`
+	LastPublishedAtUnix int64   `protobuf:"varint,6,opt,name=last_published_at_unix,json=lastPublishedAtUnix,proto3" json:"last_published_at_unix,omitempty"`
+	TenantId            string  `protobuf:"bytes,7,opt,name=tenant_id,json=tenantId,proto3" json:"tenant_id,omitempty"`
+	ProjectId           string  `protobuf:"bytes,8,opt,name=project_id,json=projectId,proto3" json:"project_id,omitempty"`
+	OwnerIdentity       string  `protobuf:"bytes,9,opt,name=owner_identity,json=ownerIdentity,proto3" json:"owner_identity,omitempty"`
 	// A legacy cursor has no verified owner; migrate it before resuming delivery.
 	OwnerMigrationRequired bool `protobuf:"varint,10,opt,name=owner_migration_required,json=ownerMigrationRequired,proto3" json:"owner_migration_required,omitempty"`
 	unknownFields          protoimpl.UnknownFields
@@ -599,7 +1118,7 @@ type CdcConsumerStatus struct {
 
 func (x *CdcConsumerStatus) Reset() {
 	*x = CdcConsumerStatus{}
-	mi := &file_udb_entity_v1_cdc_proto_msgTypes[6]
+	mi := &file_udb_entity_v1_cdc_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -611,7 +1130,7 @@ func (x *CdcConsumerStatus) String() string {
 func (*CdcConsumerStatus) ProtoMessage() {}
 
 func (x *CdcConsumerStatus) ProtoReflect() protoreflect.Message {
-	mi := &file_udb_entity_v1_cdc_proto_msgTypes[6]
+	mi := &file_udb_entity_v1_cdc_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -624,7 +1143,7 @@ func (x *CdcConsumerStatus) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CdcConsumerStatus.ProtoReflect.Descriptor instead.
 func (*CdcConsumerStatus) Descriptor() ([]byte, []int) {
-	return file_udb_entity_v1_cdc_proto_rawDescGZIP(), []int{6}
+	return file_udb_entity_v1_cdc_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *CdcConsumerStatus) GetConsumerName() string {
@@ -701,7 +1220,7 @@ var File_udb_entity_v1_cdc_proto protoreflect.FileDescriptor
 
 const file_udb_entity_v1_cdc_proto_rawDesc = "" +
 	"\n" +
-	"\x17udb/entity/v1/cdc.proto\x12\rudb.entity.v1\x1a\x1budb/entity/v1/context.proto\"\xa3\x02\n" +
+	"\x17udb/entity/v1/cdc.proto\x12\rudb.entity.v1\x1a\x1budb/entity/v1/context.proto\x1a\x1eudb/events/v1/udb_events.proto\"\xa3\x02\n" +
 	"\x16CDCSubscriptionRequest\x127\n" +
 	"\acontext\x18\x01 \x01(\v2\x1d.udb.entity.v1.RequestContextR\acontext\x12#\n" +
 	"\rtopic_pattern\x18\x02 \x01(\tR\ftopicPattern\x12$\n" +
@@ -725,7 +1244,49 @@ const file_udb_entity_v1_cdc_proto_rawDesc = "" +
 	"\rtopic_pattern\x18\x03 \x01(\tR\ftopicPattern\x12\x19\n" +
 	"\bevent_id\x18\x04 \x01(\tR\aeventId\x12\x1a\n" +
 	"\battempts\x18\x05 \x01(\rR\battempts\x12%\n" +
-	"\x0efailure_reason\x18\x06 \x01(\tR\rfailureReason\"\x81\x01\n" +
+	"\x0efailure_reason\x18\x06 \x01(\tR\rfailureReason\"\xfd\x02\n" +
+	"\x15ClaimCdcEventsRequest\x127\n" +
+	"\acontext\x18\x01 \x01(\v2\x1d.udb.entity.v1.RequestContextR\acontext\x12\x1d\n" +
+	"\n" +
+	"group_name\x18\x02 \x01(\tR\tgroupName\x12\x1f\n" +
+	"\vmember_name\x18\x03 \x01(\tR\n" +
+	"memberName\x12#\n" +
+	"\rtopic_pattern\x18\x04 \x01(\tR\ftopicPattern\x125\n" +
+	"\x05start\x18\x05 \x01(\x0e2\x1f.udb.entity.v1.CdcConsumerStartR\x05start\x12\x1d\n" +
+	"\n" +
+	"max_events\x18\x06 \x01(\rR\tmaxEvents\x12#\n" +
+	"\rlease_seconds\x18\a \x01(\rR\fleaseSeconds\x122\n" +
+	"\x15max_delivery_attempts\x18\b \x01(\rR\x13maxDeliveryAttempts\x12\x17\n" +
+	"\await_ms\x18\t \x01(\rR\x06waitMs\"\x82\x01\n" +
+	"\x0fClaimedCdcEvent\x120\n" +
+	"\x05event\x18\x01 \x01(\v2\x1a.udb.events.v1.CDCEnvelopeR\x05event\x12\x12\n" +
+	"\x04slot\x18\x02 \x01(\x05R\x04slot\x12)\n" +
+	"\x10delivery_attempt\x18\x03 \x01(\rR\x0fdeliveryAttempt\"\xe7\x01\n" +
+	"\x16ClaimCdcEventsResponse\x12\x19\n" +
+	"\blease_id\x18\x01 \x01(\tR\aleaseId\x126\n" +
+	"\x06events\x18\x02 \x03(\v2\x1e.udb.entity.v1.ClaimedCdcEventR\x06events\x12#\n" +
+	"\rlease_seconds\x18\x03 \x01(\rR\fleaseSeconds\x120\n" +
+	"\x14dead_lettered_events\x18\x04 \x01(\rR\x12deadLetteredEvents\x12#\n" +
+	"\rpruned_events\x18\x05 \x01(\rR\fprunedEvents\"T\n" +
+	"\x0fCdcEventFailure\x12)\n" +
+	"\x10journal_position\x18\x01 \x01(\x03R\x0fjournalPosition\x12\x16\n" +
+	"\x06reason\x18\x02 \x01(\tR\x06reason\"\xdf\x02\n" +
+	"\x16SettleCdcEventsRequest\x127\n" +
+	"\acontext\x18\x01 \x01(\v2\x1d.udb.entity.v1.RequestContextR\acontext\x12\x1d\n" +
+	"\n" +
+	"group_name\x18\x02 \x01(\tR\tgroupName\x12#\n" +
+	"\rtopic_pattern\x18\x03 \x01(\tR\ftopicPattern\x12\x19\n" +
+	"\blease_id\x18\x04 \x01(\tR\aleaseId\x12'\n" +
+	"\x0facked_positions\x18\x05 \x03(\x03R\x0eackedPositions\x12:\n" +
+	"\bfailures\x18\x06 \x03(\v2\x1e.udb.entity.v1.CdcEventFailureR\bfailures\x12.\n" +
+	"\x13renew_lease_seconds\x18\a \x01(\rR\x11renewLeaseSeconds\x12\x18\n" +
+	"\arelease\x18\b \x01(\bR\arelease\"\xbe\x01\n" +
+	"\x17SettleCdcEventsResponse\x12-\n" +
+	"\x12rejected_positions\x18\x01 \x03(\x03R\x11rejectedPositions\x120\n" +
+	"\x14dead_lettered_events\x18\x02 \x01(\rR\x12deadLetteredEvents\x12\x1d\n" +
+	"\n" +
+	"lease_held\x18\x03 \x01(\bR\tleaseHeld\x12#\n" +
+	"\rpruned_events\x18\x04 \x01(\rR\fprunedEvents\"\x81\x01\n" +
 	"\x11CdcControlRequest\x127\n" +
 	"\acontext\x18\x01 \x01(\v2\x1d.udb.entity.v1.RequestContextR\acontext\x12\x1b\n" +
 	"\tslot_name\x18\x02 \x01(\tR\bslotName\x12\x16\n" +
@@ -774,30 +1335,43 @@ func file_udb_entity_v1_cdc_proto_rawDescGZIP() []byte {
 }
 
 var file_udb_entity_v1_cdc_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_udb_entity_v1_cdc_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
+var file_udb_entity_v1_cdc_proto_msgTypes = make([]protoimpl.MessageInfo, 13)
 var file_udb_entity_v1_cdc_proto_goTypes = []any{
-	(CdcConsumerStart)(0),          // 0: udb.entity.v1.CdcConsumerStart
-	(*CDCSubscriptionRequest)(nil), // 1: udb.entity.v1.CDCSubscriptionRequest
-	(*AckCdcEventsRequest)(nil),    // 2: udb.entity.v1.AckCdcEventsRequest
-	(*AckCdcEventsResponse)(nil),   // 3: udb.entity.v1.AckCdcEventsResponse
-	(*NackCdcEventsRequest)(nil),   // 4: udb.entity.v1.NackCdcEventsRequest
-	(*CdcControlRequest)(nil),      // 5: udb.entity.v1.CdcControlRequest
-	(*CdcStatusResponse)(nil),      // 6: udb.entity.v1.CdcStatusResponse
-	(*CdcConsumerStatus)(nil),      // 7: udb.entity.v1.CdcConsumerStatus
-	(*RequestContext)(nil),         // 8: udb.entity.v1.RequestContext
+	(CdcConsumerStart)(0),           // 0: udb.entity.v1.CdcConsumerStart
+	(*CDCSubscriptionRequest)(nil),  // 1: udb.entity.v1.CDCSubscriptionRequest
+	(*AckCdcEventsRequest)(nil),     // 2: udb.entity.v1.AckCdcEventsRequest
+	(*AckCdcEventsResponse)(nil),    // 3: udb.entity.v1.AckCdcEventsResponse
+	(*NackCdcEventsRequest)(nil),    // 4: udb.entity.v1.NackCdcEventsRequest
+	(*ClaimCdcEventsRequest)(nil),   // 5: udb.entity.v1.ClaimCdcEventsRequest
+	(*ClaimedCdcEvent)(nil),         // 6: udb.entity.v1.ClaimedCdcEvent
+	(*ClaimCdcEventsResponse)(nil),  // 7: udb.entity.v1.ClaimCdcEventsResponse
+	(*CdcEventFailure)(nil),         // 8: udb.entity.v1.CdcEventFailure
+	(*SettleCdcEventsRequest)(nil),  // 9: udb.entity.v1.SettleCdcEventsRequest
+	(*SettleCdcEventsResponse)(nil), // 10: udb.entity.v1.SettleCdcEventsResponse
+	(*CdcControlRequest)(nil),       // 11: udb.entity.v1.CdcControlRequest
+	(*CdcStatusResponse)(nil),       // 12: udb.entity.v1.CdcStatusResponse
+	(*CdcConsumerStatus)(nil),       // 13: udb.entity.v1.CdcConsumerStatus
+	(*RequestContext)(nil),          // 14: udb.entity.v1.RequestContext
+	(*v1.CDCEnvelope)(nil),          // 15: udb.events.v1.CDCEnvelope
 }
 var file_udb_entity_v1_cdc_proto_depIdxs = []int32{
-	8, // 0: udb.entity.v1.CDCSubscriptionRequest.context:type_name -> udb.entity.v1.RequestContext
-	0, // 1: udb.entity.v1.CDCSubscriptionRequest.start:type_name -> udb.entity.v1.CdcConsumerStart
-	8, // 2: udb.entity.v1.AckCdcEventsRequest.context:type_name -> udb.entity.v1.RequestContext
-	8, // 3: udb.entity.v1.NackCdcEventsRequest.context:type_name -> udb.entity.v1.RequestContext
-	8, // 4: udb.entity.v1.CdcControlRequest.context:type_name -> udb.entity.v1.RequestContext
-	7, // 5: udb.entity.v1.CdcStatusResponse.consumers:type_name -> udb.entity.v1.CdcConsumerStatus
-	6, // [6:6] is the sub-list for method output_type
-	6, // [6:6] is the sub-list for method input_type
-	6, // [6:6] is the sub-list for extension type_name
-	6, // [6:6] is the sub-list for extension extendee
-	0, // [0:6] is the sub-list for field type_name
+	14, // 0: udb.entity.v1.CDCSubscriptionRequest.context:type_name -> udb.entity.v1.RequestContext
+	0,  // 1: udb.entity.v1.CDCSubscriptionRequest.start:type_name -> udb.entity.v1.CdcConsumerStart
+	14, // 2: udb.entity.v1.AckCdcEventsRequest.context:type_name -> udb.entity.v1.RequestContext
+	14, // 3: udb.entity.v1.NackCdcEventsRequest.context:type_name -> udb.entity.v1.RequestContext
+	14, // 4: udb.entity.v1.ClaimCdcEventsRequest.context:type_name -> udb.entity.v1.RequestContext
+	0,  // 5: udb.entity.v1.ClaimCdcEventsRequest.start:type_name -> udb.entity.v1.CdcConsumerStart
+	15, // 6: udb.entity.v1.ClaimedCdcEvent.event:type_name -> udb.events.v1.CDCEnvelope
+	6,  // 7: udb.entity.v1.ClaimCdcEventsResponse.events:type_name -> udb.entity.v1.ClaimedCdcEvent
+	14, // 8: udb.entity.v1.SettleCdcEventsRequest.context:type_name -> udb.entity.v1.RequestContext
+	8,  // 9: udb.entity.v1.SettleCdcEventsRequest.failures:type_name -> udb.entity.v1.CdcEventFailure
+	14, // 10: udb.entity.v1.CdcControlRequest.context:type_name -> udb.entity.v1.RequestContext
+	13, // 11: udb.entity.v1.CdcStatusResponse.consumers:type_name -> udb.entity.v1.CdcConsumerStatus
+	12, // [12:12] is the sub-list for method output_type
+	12, // [12:12] is the sub-list for method input_type
+	12, // [12:12] is the sub-list for extension type_name
+	12, // [12:12] is the sub-list for extension extendee
+	0,  // [0:12] is the sub-list for field type_name
 }
 
 func init() { file_udb_entity_v1_cdc_proto_init() }
@@ -812,7 +1386,7 @@ func file_udb_entity_v1_cdc_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_udb_entity_v1_cdc_proto_rawDesc), len(file_udb_entity_v1_cdc_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   7,
+			NumMessages:   13,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

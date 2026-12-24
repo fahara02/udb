@@ -175,4 +175,10 @@ message User {
   // `password_change_required` and the user calls CompleteRequiredPasswordChange
   // with the temporary password, which clears it.
   google.protobuf.Timestamp password_change_required_at = 29 [(udb.core.common.v1.pg_column) = { column_name: "password_change_required_at" sql_type: "TIMESTAMPTZ" comment: "Set while the account holds an admin-issued temporary password; sign-in issues no token until the user changes it" }];
+
+  // When the account's SMS second factor was confirmed (EnrollMFA with SMS_OTP,
+  // then ConfirmMFAEnrollment). Unset = no SMS factor. Cleared when the phone
+  // changes, and it counts only while the phone it was confirmed for is still
+  // the verified one.
+  google.protobuf.Timestamp sms_mfa_enrolled_at = 30 [(udb.core.common.v1.pg_column) = { column_name: "sms_mfa_enrolled_at" sql_type: "TIMESTAMPTZ" comment: "Set while the verified phone is enrolled as an SMS second factor; cleared when the phone changes" }];
 }

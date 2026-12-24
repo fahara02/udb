@@ -44,6 +44,7 @@ private static final long serialVersionUID = 0L;
             com.udb.core.authn.services.v1.GetMfaPolicyResponse.class, com.udb.core.authn.services.v1.GetMfaPolicyResponse.Builder.class);
   }
 
+  private int bitField0_;
   public static final int TENANT_ID_FIELD_NUMBER = 1;
   @SuppressWarnings("serial")
   private volatile java.lang.Object tenantId_ = "";
@@ -94,6 +95,33 @@ private static final long serialVersionUID = 0L;
     return requireMfa_;
   }
 
+  public static final int ALLOW_SMS_FIELD_NUMBER = 3;
+  private boolean allowSms_ = false;
+  /**
+   * <pre>
+   * unset = the tenant never decided (SMS not allowed)
+   * </pre>
+   *
+   * <code>optional bool allow_sms = 3 [json_name = "allowSms"];</code>
+   * @return Whether the allowSms field is set.
+   */
+  @java.lang.Override
+  public boolean hasAllowSms() {
+    return ((bitField0_ & 0x00000001) != 0);
+  }
+  /**
+   * <pre>
+   * unset = the tenant never decided (SMS not allowed)
+   * </pre>
+   *
+   * <code>optional bool allow_sms = 3 [json_name = "allowSms"];</code>
+   * @return The allowSms.
+   */
+  @java.lang.Override
+  public boolean getAllowSms() {
+    return allowSms_;
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -114,6 +142,9 @@ private static final long serialVersionUID = 0L;
     if (requireMfa_ != false) {
       output.writeBool(2, requireMfa_);
     }
+    if (((bitField0_ & 0x00000001) != 0)) {
+      output.writeBool(3, allowSms_);
+    }
     getUnknownFields().writeTo(output);
   }
 
@@ -129,6 +160,10 @@ private static final long serialVersionUID = 0L;
     if (requireMfa_ != false) {
       size += com.google.protobuf.CodedOutputStream
         .computeBoolSize(2, requireMfa_);
+    }
+    if (((bitField0_ & 0x00000001) != 0)) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeBoolSize(3, allowSms_);
     }
     size += getUnknownFields().getSerializedSize();
     memoizedSize = size;
@@ -149,6 +184,11 @@ private static final long serialVersionUID = 0L;
         .equals(other.getTenantId())) return false;
     if (getRequireMfa()
         != other.getRequireMfa()) return false;
+    if (hasAllowSms() != other.hasAllowSms()) return false;
+    if (hasAllowSms()) {
+      if (getAllowSms()
+          != other.getAllowSms()) return false;
+    }
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -165,6 +205,11 @@ private static final long serialVersionUID = 0L;
     hash = (37 * hash) + REQUIRE_MFA_FIELD_NUMBER;
     hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
         getRequireMfa());
+    if (hasAllowSms()) {
+      hash = (37 * hash) + ALLOW_SMS_FIELD_NUMBER;
+      hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
+          getAllowSms());
+    }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -298,6 +343,7 @@ private static final long serialVersionUID = 0L;
       bitField0_ = 0;
       tenantId_ = "";
       requireMfa_ = false;
+      allowSms_ = false;
       return this;
     }
 
@@ -337,6 +383,12 @@ private static final long serialVersionUID = 0L;
       if (((from_bitField0_ & 0x00000002) != 0)) {
         result.requireMfa_ = requireMfa_;
       }
+      int to_bitField0_ = 0;
+      if (((from_bitField0_ & 0x00000004) != 0)) {
+        result.allowSms_ = allowSms_;
+        to_bitField0_ |= 0x00000001;
+      }
+      result.bitField0_ |= to_bitField0_;
     }
 
     @java.lang.Override
@@ -358,6 +410,9 @@ private static final long serialVersionUID = 0L;
       }
       if (other.getRequireMfa() != false) {
         setRequireMfa(other.getRequireMfa());
+      }
+      if (other.hasAllowSms()) {
+        setAllowSms(other.getAllowSms());
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -395,6 +450,11 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000002;
               break;
             } // case 16
+            case 24: {
+              allowSms_ = input.readBool();
+              bitField0_ |= 0x00000004;
+              break;
+            } // case 24
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -512,6 +572,62 @@ private static final long serialVersionUID = 0L;
     public Builder clearRequireMfa() {
       bitField0_ = (bitField0_ & ~0x00000002);
       requireMfa_ = false;
+      onChanged();
+      return this;
+    }
+
+    private boolean allowSms_ ;
+    /**
+     * <pre>
+     * unset = the tenant never decided (SMS not allowed)
+     * </pre>
+     *
+     * <code>optional bool allow_sms = 3 [json_name = "allowSms"];</code>
+     * @return Whether the allowSms field is set.
+     */
+    @java.lang.Override
+    public boolean hasAllowSms() {
+      return ((bitField0_ & 0x00000004) != 0);
+    }
+    /**
+     * <pre>
+     * unset = the tenant never decided (SMS not allowed)
+     * </pre>
+     *
+     * <code>optional bool allow_sms = 3 [json_name = "allowSms"];</code>
+     * @return The allowSms.
+     */
+    @java.lang.Override
+    public boolean getAllowSms() {
+      return allowSms_;
+    }
+    /**
+     * <pre>
+     * unset = the tenant never decided (SMS not allowed)
+     * </pre>
+     *
+     * <code>optional bool allow_sms = 3 [json_name = "allowSms"];</code>
+     * @param value The allowSms to set.
+     * @return This builder for chaining.
+     */
+    public Builder setAllowSms(boolean value) {
+
+      allowSms_ = value;
+      bitField0_ |= 0x00000004;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * unset = the tenant never decided (SMS not allowed)
+     * </pre>
+     *
+     * <code>optional bool allow_sms = 3 [json_name = "allowSms"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearAllowSms() {
+      bitField0_ = (bitField0_ & ~0x00000004);
+      allowSms_ = false;
       onChanged();
       return this;
     }

@@ -81,6 +81,14 @@ class VectorStoreOptions extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>string projection_filter = 11 [json_name = "projectionFilter"];</code>
      */
     protected $projection_filter = '';
+    /**
+     * Comma list of fields or columns copied into each point's payload (plus the
+     * row identity and scope stamps). Empty: the WHOLE row is copied, the embedding
+     * and personal data included. Same as data_store's payload_fields.
+     *
+     * Generated from protobuf field <code>string payload_fields = 12 [json_name = "payloadFields"];</code>
+     */
+    protected $payload_fields = '';
 
     /**
      * Constructor.
@@ -113,6 +121,10 @@ class VectorStoreOptions extends \Google\Protobuf\Internal\Message
      *           literals: =, <>, <, <=, >, >=, IS [NOT] NULL, [NOT] IN (...), AND/OR/NOT,
      *           parentheses. Example: "state = 'PUBLISHED' AND superseded_at IS NULL".
      *           Validated when the catalog is built.
+     *     @type string $payload_fields
+     *           Comma list of fields or columns copied into each point's payload (plus the
+     *           row identity and scope stamps). Empty: the WHOLE row is copied, the embedding
+     *           and personal data included. Same as data_store's payload_fields.
      * }
      */
     public function __construct($data = NULL) {
@@ -404,6 +416,36 @@ class VectorStoreOptions extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkString($var, True);
         $this->projection_filter = $var;
+
+        return $this;
+    }
+
+    /**
+     * Comma list of fields or columns copied into each point's payload (plus the
+     * row identity and scope stamps). Empty: the WHOLE row is copied, the embedding
+     * and personal data included. Same as data_store's payload_fields.
+     *
+     * Generated from protobuf field <code>string payload_fields = 12 [json_name = "payloadFields"];</code>
+     * @return string
+     */
+    public function getPayloadFields()
+    {
+        return $this->payload_fields;
+    }
+
+    /**
+     * Comma list of fields or columns copied into each point's payload (plus the
+     * row identity and scope stamps). Empty: the WHOLE row is copied, the embedding
+     * and personal data included. Same as data_store's payload_fields.
+     *
+     * Generated from protobuf field <code>string payload_fields = 12 [json_name = "payloadFields"];</code>
+     * @param string $var
+     * @return $this
+     */
+    public function setPayloadFields($var)
+    {
+        GPBUtil::checkString($var, True);
+        $this->payload_fields = $var;
 
         return $this;
     }

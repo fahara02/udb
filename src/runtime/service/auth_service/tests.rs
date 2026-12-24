@@ -27,6 +27,7 @@ mod authz_rebac_live;
 #[cfg(feature = "kafka")]
 mod cdc_live;
 mod delegated_token_live;
+mod device_sign_in_live;
 mod events_audit_tx_live;
 #[cfg(feature = "kafka")]
 mod events_live;
@@ -52,6 +53,9 @@ mod passkeys_live;
 mod passwordless_live;
 mod service_caller_conformance_live;
 mod service_tenant_exchange_live;
+// The SMS gateway is reached over the notification HTTP client.
+#[cfg(feature = "http-client")]
+mod sms_mfa_live;
 mod step_up_live;
 mod support;
 mod tenant_live;

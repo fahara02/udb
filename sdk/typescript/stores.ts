@@ -6,6 +6,7 @@
 // `InMemoryDataPlane` instead of a broker.
 
 import { createHash, randomUUID } from "node:crypto";
+import { hostname } from "node:os";
 import * as grpc from "@grpc/grpc-js";
 import { SessionFence, receiptFromProto } from "./consistency";
 import { UdbConflictError, UdbNotFoundError, parseRecordJson } from "./entity";
@@ -1886,6 +1887,348 @@ export async function consume<P = Record<string, unknown>>(
     opts.onError?.(new Error(`udb: consumer ${name} reconnecting: ${errorText(inner)}`, { cause: inner }));
     await sleep(delay, opts.signal);
     if (opts.signal?.aborted) return finish();
+    delay = Math.min(delay * 2, MAX_BACKOFF_MS);
+  }
+}
+
+// ── Consumer groups ─────────────────────────────────────────────────────────
+
+/** Options of {@link consumeGroup}. Every default suits most services. */
+export interface ConsumeGroupOptions {
+  signal?: AbortSignal;
+  /** Names this instance for operators (1-120 characters of [A-Za-z0-9_.:-]). The
+   *  default is the host name, process id and a random suffix. */
+  member?: string;
+  /** The most events one claim takes (default 100, maximum 1000). They are handled one
+   *  after another, so a smaller claim leaves more for the other members. */
+  maxEvents?: number;
+  /** How long the broker waits for a member that stopped before it delivers its events
+   *  again (default 30, 1 to 3600). It is renewed while a handler runs. */
+  leaseSeconds?: number;
+  /** How often an event is delivered before the broker dead-letters it (default 5, 2 to
+   *  1000). A failing handler and a member that disappeared both count. */
+  maxDeliveryAttempts?: number;
+  /** The first delay after a failed call, doubled up to 30s (default 500ms). */
+  backoffMs?: number;
+  /** Bound on each settlement, the one at shutdown included (default 5s, maximum 30s). */
+  ackTimeoutMs?: number;
+  /** Make a group that does not exist yet replay the retained journal. By default it
+   *  starts at the journal head, or at the position of a `consume` consumer with the same
+   *  name, pattern and credential. */
+  fromEarliest?: boolean;
+  /** Observes handler failures, failed calls, ended leases and events the broker
+   *  dead-lettered. */
+  onError?: (err: unknown) => void;
+  /** The bearer to use, asked before every claim. Without it the client's own credential
+   *  is used. */
+  token?: () => string | Promise<string>;
+  /** Handles a BulkUpsert batch summary; see {@link ConsumeOptions.onBatch}. */
+  onBatch?: (batch: ConsumedEvent, signal: AbortSignal) => Promise<void> | void;
+  /** The event's message type; see {@link ConsumeOptions.messageType}. */
+  messageType?: string;
+  schemas?: ProtoSchemas;
+}
+
+const MAX_GROUP_CLAIM = 1000;
+/** The longest the broker holds a claim open for an event. */
+const GROUP_CLAIM_WAIT_MS = 5_000;
+/** The time a claim may take beyond its wait. */
+const GROUP_CLAIM_GRACE_MS = 15_000;
+
+interface NormalizedGroup {
+  member: string;
+  maxEvents: number;
+  leaseSeconds: number;
+  maxDeliveryAttempts: number;
+  backoffMs: number;
+  ackTimeoutMs: number;
+}
+
+function normalizeGroup(o: ConsumeGroupOptions): NormalizedGroup {
+  const positive = (value: number | undefined, fallback: number) => (value && value > 0 ? value : fallback);
+  const whole = (value: number | undefined, fallback: number, low: number, high: number) =>
+    Math.min(Math.max(Math.trunc(positive(value, fallback)), low), high);
+  return {
+    member: o.member?.trim() || defaultGroupMember(),
+    maxEvents: whole(o.maxEvents, 100, 1, MAX_GROUP_CLAIM),
+    leaseSeconds: whole(o.leaseSeconds, 30, 1, 3600),
+    maxDeliveryAttempts: whole(o.maxDeliveryAttempts, 5, 2, MAX_CONSUMER_ATTEMPTS),
+    backoffMs: Math.min(positive(o.backoffMs, 500), MAX_BACKOFF_MS),
+    ackTimeoutMs: Math.min(positive(o.ackTimeoutMs, SETTLEMENT_TIMEOUT_MS), MAX_BACKOFF_MS),
+  };
+}
+
+function defaultGroupMember(): string {
+  const host = hostname().replace(/[^A-Za-z0-9.-]/g, "-").slice(0, 80);
+  return `${host}:${process.pid}:${Math.floor(Math.random() * 0x1_0000_0000).toString(16).padStart(8, "0")}`;
+}
+
+/** One claim while its events are handled. Its calls run one after another, so the
+ *  renewal and the settlements of the handler loop never overlap. */
+class GroupBatch {
+  private acked: string[] = [];
+  private queue: Promise<unknown> = Promise.resolve();
+  private until: number;
+  /** Aborts the running handler when the lease was lost or the member stops. */
+  readonly handler = new AbortController();
+
+  constructor(
+    private readonly plane: StorePlane,
+    private readonly group: string,
+    private readonly pattern: string,
+    private readonly lease: string,
+    private readonly o: NormalizedGroup,
+    private readonly opts: ConsumeGroupOptions,
+    private readonly headers: Record<string, string> | undefined,
+  ) {
+    // Later than the broker's end by the reply's travel time; the first renewal
+    // corrects it, and the broker decides every settlement.
+    this.until = Date.now() + o.leaseSeconds * 1000;
+  }
+
+  done(position: string): void {
+    this.acked.push(position);
+  }
+
+  /** The lease ran out without a renewal the broker confirmed. */
+  get ended(): boolean {
+    return Date.now() >= this.until;
+  }
+
+  renew(): Promise<void> {
+    return this.inTurn(async () => {
+      const sent = Date.now();
+      try {
+        if (await this.settle({ renew_lease_seconds: this.o.leaseSeconds })) {
+          this.until = sent + this.o.leaseSeconds * 1000;
+          return;
+        }
+        this.until = 0;
+      } catch (err) {
+        this.opts.onError?.(new Error(`udb: consumer group ${this.group} renew: ${errorText(unwrapConsumeError(err))}`, { cause: unwrapConsumeError(err) }));
+      }
+      if (this.ended) this.handler.abort();
+    });
+  }
+
+  /** Return the event's slot to the broker now, so its retry delay starts and another
+   *  member can take the slot's other keys. */
+  fail(position: string, reason: string): Promise<void> {
+    return this.settleUntilEnd({ failures: [{ journal_position: position, reason }] });
+  }
+
+  /** Acknowledge what is handled and give everything else back. */
+  finish(): Promise<void> {
+    return this.settleUntilEnd({ release: true });
+  }
+
+  /** Retry a settlement while the lease lasts: after that the broker delivers the events
+   *  again anyway. A stopping member tries once. */
+  private async settleUntilEnd(request: Record<string, unknown>): Promise<void> {
+    let delay = this.o.backoffMs;
+    for (;;) {
+      try {
+        await this.inTurn(() => this.settle(request));
+        return;
+      } catch (err) {
+        if (err instanceof ConsumeFatal || this.opts.signal?.aborted || this.until - Date.now() <= delay) throw err;
+        this.opts.onError?.(err);
+      }
+      await sleep(delay, this.opts.signal);
+      delay = Math.min(delay * 2, MAX_BACKOFF_MS);
+    }
+  }
+
+  private inTurn<R>(call: () => Promise<R>): Promise<R> {
+    const result = this.queue.then(call);
+    this.queue = result.catch(() => undefined);
+    return result;
+  }
+
+  /** Send `request` with every unsent acknowledgement; whether the lease still holds. */
+  private async settle(request: Record<string, unknown>): Promise<boolean> {
+    const acked = this.acked;
+    this.acked = [];
+    let reply: any;
+    try {
+      reply = await this.plane.unary(
+        DATABROKER,
+        "SettleCdcEvents",
+        { ...request, group_name: this.group, topic_pattern: this.pattern, lease_id: this.lease, acked_positions: acked },
+        { deadlineMs: this.o.ackTimeoutMs, noRetry: true, ...(this.headers ? { headers: this.headers } : {}) },
+      );
+    } catch (err) {
+      this.acked = [...acked, ...this.acked];
+      throw consumeAttemptError(err);
+    }
+    const report = (count: number, what: string) => {
+      if (count > 0) this.opts.onError?.(new Error(`udb: consumer group ${this.group}: ${count} ${what}`));
+    };
+    report(reply?.rejected_positions?.length ?? 0, "event(s) were settled after their lease ended or twice; they may be delivered again");
+    report(Number(reply?.dead_lettered_events ?? 0), "event(s) dead-lettered after their last delivery failed");
+    report(Number(reply?.pruned_events ?? 0), "failed event(s) were removed by journal retention before they could be dead-lettered");
+    return Boolean(reply?.lease_held);
+  }
+}
+
+/** Claim once and settle what was claimed. Resolves to the failure, if any, and whether
+ *  the broker answered the claim. */
+async function consumeGroupOnce<P>(
+  plane: StorePlane,
+  group: string,
+  topicPattern: string,
+  handle: (event: ConsumedEvent<P>, signal: AbortSignal) => Promise<void> | void,
+  opts: ConsumeGroupOptions,
+  o: NormalizedGroup,
+  handled: ConsumerProgress,
+  schemas: ProtoSchemas,
+): Promise<{ claimed: boolean; failure?: unknown }> {
+  let headers: Record<string, string> | undefined;
+  if (opts.token) {
+    let token = "";
+    try {
+      token = String((await opts.token()) ?? "").trim().replace(/^Bearer /, "");
+    } catch (err) {
+      return { claimed: false, failure: new Error(`udb: consumer group ${group} token: ${errorText(err)}`, { cause: err }) };
+    }
+    if (!token) return { claimed: false, failure: new Error(`udb: consumer group ${group} token: the token source returned no bearer`) };
+    headers = { authorization: `Bearer ${token}` };
+  }
+  let claim: any;
+  try {
+    claim = await plane.unary(
+      DATABROKER,
+      "ClaimCdcEvents",
+      {
+        group_name: group,
+        member_name: o.member,
+        topic_pattern: topicPattern,
+        start: opts.fromEarliest ? "CDC_CONSUMER_START_EARLIEST" : "CDC_CONSUMER_START_LATEST",
+        max_events: o.maxEvents,
+        lease_seconds: o.leaseSeconds,
+        max_delivery_attempts: o.maxDeliveryAttempts,
+        wait_ms: GROUP_CLAIM_WAIT_MS,
+      },
+      { deadlineMs: GROUP_CLAIM_WAIT_MS + GROUP_CLAIM_GRACE_MS, noRetry: true, signal: opts.signal, ...(headers ? { headers } : {}) },
+    );
+  } catch (err) {
+    return { claimed: false, failure: opts.signal?.aborted ? undefined : consumeAttemptError(err) };
+  }
+  const deadLettered = Number(claim?.dead_lettered_events ?? 0);
+  if (deadLettered > 0) opts.onError?.(new Error(`udb: consumer group ${group}: ${deadLettered} event(s) dead-lettered after their last lease ended`));
+  const pruned = Number(claim?.pruned_events ?? 0);
+  if (pruned > 0) opts.onError?.(new Error(`udb: consumer group ${group}: ${pruned} unacknowledged event(s) were removed by journal retention`));
+  const events: any[] = claim?.events ?? [];
+  if (events.length === 0) return { claimed: true };
+
+  const batch = new GroupBatch(plane, group, topicPattern, String(claim.lease_id), o, opts, headers);
+  const signal = batch.handler.signal;
+  const stop = () => batch.handler.abort();
+  if (opts.signal?.aborted) stop();
+  opts.signal?.addEventListener("abort", stop, { once: true });
+  const heartbeat = setInterval(() => void batch.renew(), (o.leaseSeconds * 1000) / 3);
+  let failure: unknown;
+  try {
+    const returned = new Set<number>();
+    for (const item of events) {
+      const id = String(item.event?.event_id ?? "");
+      const position = String(item.event?.journal_position ?? "0");
+      const slot = Number(item.slot ?? 0);
+      if (returned.has(slot)) continue;
+      if (signal.aborted || batch.ended) break;
+      // A redelivery after a lost acknowledgement is acknowledged without running the
+      // handler again.
+      if (!handled.has(id)) {
+        let event: ConsumedEvent<P>;
+        let deliver = handle;
+        try {
+          ({ event, deliver } = deliveryOf(id, item.event, handle, opts, schemas));
+        } catch (err) {
+          const message = `udb: consumer group ${group}: event ${id}: ${errorText(err)}`;
+          failure = new ConsumeFatal(err instanceof EnvelopeVersionError ? new EnvelopeVersionError(message) : new Error(message, { cause: err }));
+          break;
+        }
+        try {
+          await deliver(event, signal);
+        } catch (err) {
+          if (signal.aborted) break; // Stopped, not failed: the event is given back.
+          const cause = err ?? new Error("udb: consumer handler failed");
+          opts.onError?.(new Error(`event ${id} delivery ${Number(item.delivery_attempt ?? 1)}: ${errorText(cause)}`, { cause }));
+          returned.add(slot);
+          await batch.fail(position, consumerFailureReason(cause));
+          continue;
+        }
+        handled.add(id);
+      }
+      batch.done(position);
+    }
+  } catch (err) {
+    failure = err;
+  } finally {
+    clearInterval(heartbeat);
+    opts.signal?.removeEventListener("abort", stop);
+  }
+  try {
+    await batch.finish();
+  } catch (err) {
+    failure ??= err;
+  }
+  return { claimed: true, failure };
+}
+
+/** The decoded event and the handler it goes to. */
+function deliveryOf<P>(
+  id: string,
+  envelope: any,
+  handle: (event: ConsumedEvent<P>, signal: AbortSignal) => Promise<void> | void,
+  opts: Pick<ConsumeGroupOptions, "messageType" | "onBatch">,
+  schemas: ProtoSchemas,
+): { event: ConsumedEvent<P>; deliver: typeof handle } {
+  const untyped = decodeConsumedEvent<P>(id, envelope, undefined, schemas);
+  if (!opts.messageType) return { event: untyped, deliver: handle };
+  if (untyped.envelope.operation !== "bulk_upsert") {
+    return { event: decodeConsumedEvent<P>(id, envelope, opts.messageType, schemas), deliver: handle };
+  }
+  if (!opts.onBatch) {
+    throw new Error("a BulkUpsert batch event carries no rows; have the writer set rowEvents, or set onBatch");
+  }
+  return { event: untyped, deliver: opts.onBatch as unknown as typeof handle };
+}
+
+/** `consume` for several instances of one service: each event on `topicPattern` goes to
+ *  one member of `group`. Events with the same partition key reach one member at a time,
+ *  in order.
+ *
+ *  Delivery is at-least-once: `handle` must be idempotent. An event whose handler fails is
+ *  delivered again after a delay the broker keeps (1s, doubled up to 1 minute), to any
+ *  member, and later events of its slot wait for it; after `maxDeliveryAttempts` it goes
+ *  to the broker's dead-letter queue. The signal `handle` receives aborts when the lease
+ *  was lost, because another member then has the event. An envelope newer than this SDK
+ *  understands stops the member.
+ *
+ *  Resolves when `signal` aborts, after acknowledging handled events and giving the rest
+ *  back. Rejects on a refusal trying again cannot fix, or when that last settlement fails. */
+export async function consumeGroup<P = Record<string, unknown>>(
+  plane: StorePlane,
+  group: string,
+  topicPattern: string,
+  handle: (event: ConsumedEvent<P>, signal: AbortSignal) => Promise<void> | void,
+  opts: ConsumeGroupOptions = {},
+): Promise<void> {
+  const o = normalizeGroup(opts);
+  const handled = new ConsumerProgress();
+  const schemas = schemasOf(plane, opts.schemas);
+  let delay = o.backoffMs;
+  while (!opts.signal?.aborted) {
+    const { claimed, failure } = await consumeGroupOnce(plane, group, topicPattern, handle, opts, o, handled, schemas);
+    if (failure === undefined) {
+      delay = o.backoffMs;
+      continue;
+    }
+    if (failure instanceof ConsumeFatal || opts.signal?.aborted) throw unwrapConsumeError(failure);
+    if (claimed) delay = o.backoffMs;
+    opts.onError?.(new Error(`udb: consumer group ${group} retrying: ${errorText(failure)}`, { cause: failure }));
+    await sleep(delay, opts.signal);
     delay = Math.min(delay * 2, MAX_BACKOFF_MS);
   }
 }

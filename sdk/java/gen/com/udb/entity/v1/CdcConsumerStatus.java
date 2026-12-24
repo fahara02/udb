@@ -53,6 +53,10 @@ private static final long serialVersionUID = 0L;
   @SuppressWarnings("serial")
   private volatile java.lang.Object consumerName_ = "";
   /**
+   * <pre>
+   * "group/&lt;group_name&gt;" for a consumer group (see ClaimCdcEventsRequest).
+   * </pre>
+   *
    * <code>string consumer_name = 1 [json_name = "consumerName"];</code>
    * @return The consumerName.
    */
@@ -70,6 +74,10 @@ private static final long serialVersionUID = 0L;
     }
   }
   /**
+   * <pre>
+   * "group/&lt;group_name&gt;" for a consumer group (see ClaimCdcEventsRequest).
+   * </pre>
+   *
    * <code>string consumer_name = 1 [json_name = "consumerName"];</code>
    * @return The bytes for consumerName.
    */
@@ -844,6 +852,10 @@ private static final long serialVersionUID = 0L;
 
     private java.lang.Object consumerName_ = "";
     /**
+     * <pre>
+     * "group/&lt;group_name&gt;" for a consumer group (see ClaimCdcEventsRequest).
+     * </pre>
+     *
      * <code>string consumer_name = 1 [json_name = "consumerName"];</code>
      * @return The consumerName.
      */
@@ -860,6 +872,10 @@ private static final long serialVersionUID = 0L;
       }
     }
     /**
+     * <pre>
+     * "group/&lt;group_name&gt;" for a consumer group (see ClaimCdcEventsRequest).
+     * </pre>
+     *
      * <code>string consumer_name = 1 [json_name = "consumerName"];</code>
      * @return The bytes for consumerName.
      */
@@ -877,6 +893,10 @@ private static final long serialVersionUID = 0L;
       }
     }
     /**
+     * <pre>
+     * "group/&lt;group_name&gt;" for a consumer group (see ClaimCdcEventsRequest).
+     * </pre>
+     *
      * <code>string consumer_name = 1 [json_name = "consumerName"];</code>
      * @param value The consumerName to set.
      * @return This builder for chaining.
@@ -890,6 +910,10 @@ private static final long serialVersionUID = 0L;
       return this;
     }
     /**
+     * <pre>
+     * "group/&lt;group_name&gt;" for a consumer group (see ClaimCdcEventsRequest).
+     * </pre>
+     *
      * <code>string consumer_name = 1 [json_name = "consumerName"];</code>
      * @return This builder for chaining.
      */
@@ -900,6 +924,10 @@ private static final long serialVersionUID = 0L;
       return this;
     }
     /**
+     * <pre>
+     * "group/&lt;group_name&gt;" for a consumer group (see ClaimCdcEventsRequest).
+     * </pre>
+     *
      * <code>string consumer_name = 1 [json_name = "consumerName"];</code>
      * @param value The bytes for consumerName to set.
      * @return This builder for chaining.

@@ -51,7 +51,7 @@ type CdcEngineResponseStream = Pin<
 >;
 
 const CDC_MAX_HANDLER_ATTEMPTS: u32 = 1000;
-const CDC_FAILURE_REASON_MAX_BYTES: usize = 2048;
+pub(super) const CDC_FAILURE_REASON_MAX_BYTES: usize = 2048;
 
 struct CdcConsumerFailure {
     attempts: u32,
@@ -81,7 +81,7 @@ impl CdcConsumerFailure {
 /// again.
 const CDC_AUTHORIZATION_RECHECK_INTERVAL: Duration = Duration::from_secs(5);
 
-fn cdc_consumer_owner(
+pub(super) fn cdc_consumer_owner(
     principal: Option<&crate::runtime::credential_layer::VerifiedPrincipal>,
 ) -> Result<String, Status> {
     let principal = principal
@@ -281,6 +281,11 @@ fn guard_cdc_response_stream(
 
 /// A durable consumer name: 1-120 characters of `[A-Za-z0-9_.:-]`.
 fn validate_cdc_consumer_name(name: &str) -> Result<(), Status> {
+    validate_cdc_name("consumer_name", name)
+}
+
+/// The same rule for any name a CDC consumer supplies.
+pub(super) fn validate_cdc_name(field: &'static str, name: &str) -> Result<(), Status> {
     let name = name.trim();
     let valid = !name.is_empty()
         && name.len() <= 120
@@ -291,11 +296,8 @@ fn validate_cdc_consumer_name(name: &str) -> Result<(), Status> {
         Ok(())
     } else {
         Err(crate::runtime::executor_utils::invalid_argument_fields(
-            "consumer_name must be 1-120 characters of letters, digits, '_', '.', ':' or '-'",
-            [(
-                "consumer_name",
-                "must be 1-120 characters of [A-Za-z0-9_.:-]",
-            )],
+            format!("{field} must be 1-120 characters of letters, digits, '_', '.', ':' or '-'"),
+            [(field, "must be 1-120 characters of [A-Za-z0-9_.:-]")],
         ))
     }
 }
@@ -861,47 +863,25 @@ impl DataBrokerService {
                     .map_err(|err| crate::runtime::executor_utils::sqlx_error_to_status("CDC consumer cursor write failed", &err))?;
                 let Some(acked_at_unix) = acked_at else { return Err(cdc_consumer_owner_refusal()); };
                 if let (Some(failure), Some((topic, payload))) = (&failure, &settled_event) {
-                    use sha2::{Digest, Sha256};
-                    // An event can fail for several independent named consumers.
-                    // The existing DLQ's unique(event_id) is kept; record each
-                    // failure under an unambiguous, bounded identity key.
-                    let mut hasher = Sha256::new();
-                    for part in [&owner, &consumer, &topic_pattern] {
-                        hasher.update((part.len() as u64).to_be_bytes());
-                        hasher.update(part.as_bytes());
-                    }
-                    let failure_key = format!("{:x}", hasher.finalize());
-                    let now = chrono::Utc::now();
-                    let mut dlq_payload = serde_json::json!({
-                        "failed_event": payload,
-                        "failure_metadata": {
-                            "service": "udb-cdc-consumer", "error_type": "CONSUMER_HANDLER_FAILED",
-                            "error_message": failure.reason, "failed_at": now, "retry_count": 0,
+                    let retained = crate::runtime::cdc::consumer_dlq::retain(
+                        &mut tx,
+                        &config,
+                        &crate::runtime::cdc::consumer_dlq::ConsumerFailure {
+                            event_id,
+                            topic: topic.as_str(),
+                            payload,
+                            tenant_id: &ctx.tenant_id,
+                            project_id: &ctx.project_id,
+                            owner: &owner,
+                            consumer: &consumer,
+                            topic_pattern: &topic_pattern,
+                            attempts: failure.attempts,
+                            reason: &failure.reason,
                         },
-                        "consumer_failures": {},
-                    });
-                    dlq_payload["consumer_failures"][&failure_key] = serde_json::json!({
-                        "owner_identity": owner, "consumer_name": consumer,
-                        "topic_pattern": topic_pattern, "attempts": failure.attempts,
-                        "failure_reason": failure.reason, "failed_at": now,
-                    });
-                    let dlq = config.dlq_relation();
-                    let dlq_id: Option<uuid::Uuid> = sqlx::query_scalar(&format!(
-                        "INSERT INTO {dlq} AS current_dlq (event_id, topic, tenant_id, project_id, payload, error_type, error_message, status, next_retry_at) \
-                         VALUES ($1, $2, $3, $4, $5, 'CONSUMER_HANDLER_FAILED', $6, 'QUARANTINED', NULL) \
-                         ON CONFLICT (event_id) DO UPDATE SET \
-                           payload = CASE WHEN COALESCE(current_dlq.payload->'consumer_failures', '{{}}'::jsonb) ? $7 THEN current_dlq.payload ELSE (CASE WHEN current_dlq.payload ? 'failed_event' THEN current_dlq.payload ELSE jsonb_build_object('failed_event', current_dlq.payload, 'failure_metadata', EXCLUDED.payload->'failure_metadata') END) || jsonb_build_object('consumer_failures', COALESCE(current_dlq.payload->'consumer_failures', '{{}}'::jsonb) || (EXCLUDED.payload->'consumer_failures')) END, \
-                           status = CASE WHEN COALESCE(current_dlq.payload->'consumer_failures', '{{}}'::jsonb) ? $7 THEN current_dlq.status ELSE 'QUARANTINED' END, \
-                           next_retry_at = CASE WHEN COALESCE(current_dlq.payload->'consumer_failures', '{{}}'::jsonb) ? $7 THEN current_dlq.next_retry_at ELSE NULL END, \
-                           updated_at = CASE WHEN COALESCE(current_dlq.payload->'consumer_failures', '{{}}'::jsonb) ? $7 THEN current_dlq.updated_at ELSE NOW() END \
-                         WHERE current_dlq.tenant_id = EXCLUDED.tenant_id AND current_dlq.project_id = EXCLUDED.project_id AND current_dlq.topic = EXCLUDED.topic \
-                         RETURNING dlq_id"
-                    ))
-                    .bind(event_id).bind(topic.as_str()).bind(&ctx.tenant_id).bind(&ctx.project_id)
-                    .bind(dlq_payload).bind(&failure.reason).bind(&failure_key)
-                    .fetch_optional(&mut *tx).await
+                    )
+                    .await
                     .map_err(|err| crate::runtime::executor_utils::sqlx_error_to_status("CDC consumer dead-letter write failed", &err))?;
-                    if dlq_id.is_none() {
+                    if !retained {
                         return Err(crate::runtime::executor_utils::policy_status_with_code(
                             Code::PermissionDenied, method, "cdc_ack_event_scope_mismatch",
                             "existing dead-letter event belongs to another scope",

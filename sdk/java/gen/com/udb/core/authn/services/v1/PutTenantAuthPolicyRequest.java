@@ -326,6 +326,37 @@ private static final long serialVersionUID = 0L;
     return context_ == null ? com.udb.core.common.v1.RequestContext.getDefaultInstance() : context_;
   }
 
+  public static final int DEVICE_SIGN_IN_ENABLED_FIELD_NUMBER = 8;
+  private boolean deviceSignInEnabled_ = false;
+  /**
+   * <pre>
+   * Put replaces the whole policy. Unset means false: devices cannot ask to be
+   * signed in. true lets people of the tenant approve device sign-ins
+   * (StartDeviceAuthorization).
+   * </pre>
+   *
+   * <code>optional bool device_sign_in_enabled = 8 [json_name = "deviceSignInEnabled"];</code>
+   * @return Whether the deviceSignInEnabled field is set.
+   */
+  @java.lang.Override
+  public boolean hasDeviceSignInEnabled() {
+    return ((bitField0_ & 0x00000004) != 0);
+  }
+  /**
+   * <pre>
+   * Put replaces the whole policy. Unset means false: devices cannot ask to be
+   * signed in. true lets people of the tenant approve device sign-ins
+   * (StartDeviceAuthorization).
+   * </pre>
+   *
+   * <code>optional bool device_sign_in_enabled = 8 [json_name = "deviceSignInEnabled"];</code>
+   * @return The deviceSignInEnabled.
+   */
+  @java.lang.Override
+  public boolean getDeviceSignInEnabled() {
+    return deviceSignInEnabled_;
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -360,6 +391,9 @@ private static final long serialVersionUID = 0L;
     }
     if (((bitField0_ & 0x00000002) != 0)) {
       output.writeMessage(7, getContext());
+    }
+    if (((bitField0_ & 0x00000004) != 0)) {
+      output.writeBool(8, deviceSignInEnabled_);
     }
     getUnknownFields().writeTo(output);
   }
@@ -399,6 +433,10 @@ private static final long serialVersionUID = 0L;
       size += com.google.protobuf.CodedOutputStream
         .computeMessageSize(7, getContext());
     }
+    if (((bitField0_ & 0x00000004) != 0)) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeBoolSize(8, deviceSignInEnabled_);
+    }
     size += getUnknownFields().getSerializedSize();
     memoizedSize = size;
     return size;
@@ -434,6 +472,11 @@ private static final long serialVersionUID = 0L;
       if (!getContext()
           .equals(other.getContext())) return false;
     }
+    if (hasDeviceSignInEnabled() != other.hasDeviceSignInEnabled()) return false;
+    if (hasDeviceSignInEnabled()) {
+      if (getDeviceSignInEnabled()
+          != other.getDeviceSignInEnabled()) return false;
+    }
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -466,6 +509,11 @@ private static final long serialVersionUID = 0L;
     if (hasContext()) {
       hash = (37 * hash) + CONTEXT_FIELD_NUMBER;
       hash = (53 * hash) + getContext().hashCode();
+    }
+    if (hasDeviceSignInEnabled()) {
+      hash = (37 * hash) + DEVICE_SIGN_IN_ENABLED_FIELD_NUMBER;
+      hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
+          getDeviceSignInEnabled());
     }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
@@ -616,6 +664,7 @@ private static final long serialVersionUID = 0L;
         contextBuilder_.dispose();
         contextBuilder_ = null;
       }
+      deviceSignInEnabled_ = false;
       return this;
     }
 
@@ -676,6 +725,10 @@ private static final long serialVersionUID = 0L;
             : contextBuilder_.build();
         to_bitField0_ |= 0x00000002;
       }
+      if (((from_bitField0_ & 0x00000080) != 0)) {
+        result.deviceSignInEnabled_ = deviceSignInEnabled_;
+        to_bitField0_ |= 0x00000004;
+      }
       result.bitField0_ |= to_bitField0_;
     }
 
@@ -724,6 +777,9 @@ private static final long serialVersionUID = 0L;
       }
       if (other.hasContext()) {
         mergeContext(other.getContext());
+      }
+      if (other.hasDeviceSignInEnabled()) {
+        setDeviceSignInEnabled(other.getDeviceSignInEnabled());
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -789,6 +845,11 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000040;
               break;
             } // case 58
+            case 64: {
+              deviceSignInEnabled_ = input.readBool();
+              bitField0_ |= 0x00000080;
+              break;
+            } // case 64
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -1484,6 +1545,70 @@ private static final long serialVersionUID = 0L;
         context_ = null;
       }
       return contextBuilder_;
+    }
+
+    private boolean deviceSignInEnabled_ ;
+    /**
+     * <pre>
+     * Put replaces the whole policy. Unset means false: devices cannot ask to be
+     * signed in. true lets people of the tenant approve device sign-ins
+     * (StartDeviceAuthorization).
+     * </pre>
+     *
+     * <code>optional bool device_sign_in_enabled = 8 [json_name = "deviceSignInEnabled"];</code>
+     * @return Whether the deviceSignInEnabled field is set.
+     */
+    @java.lang.Override
+    public boolean hasDeviceSignInEnabled() {
+      return ((bitField0_ & 0x00000080) != 0);
+    }
+    /**
+     * <pre>
+     * Put replaces the whole policy. Unset means false: devices cannot ask to be
+     * signed in. true lets people of the tenant approve device sign-ins
+     * (StartDeviceAuthorization).
+     * </pre>
+     *
+     * <code>optional bool device_sign_in_enabled = 8 [json_name = "deviceSignInEnabled"];</code>
+     * @return The deviceSignInEnabled.
+     */
+    @java.lang.Override
+    public boolean getDeviceSignInEnabled() {
+      return deviceSignInEnabled_;
+    }
+    /**
+     * <pre>
+     * Put replaces the whole policy. Unset means false: devices cannot ask to be
+     * signed in. true lets people of the tenant approve device sign-ins
+     * (StartDeviceAuthorization).
+     * </pre>
+     *
+     * <code>optional bool device_sign_in_enabled = 8 [json_name = "deviceSignInEnabled"];</code>
+     * @param value The deviceSignInEnabled to set.
+     * @return This builder for chaining.
+     */
+    public Builder setDeviceSignInEnabled(boolean value) {
+
+      deviceSignInEnabled_ = value;
+      bitField0_ |= 0x00000080;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Put replaces the whole policy. Unset means false: devices cannot ask to be
+     * signed in. true lets people of the tenant approve device sign-ins
+     * (StartDeviceAuthorization).
+     * </pre>
+     *
+     * <code>optional bool device_sign_in_enabled = 8 [json_name = "deviceSignInEnabled"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearDeviceSignInEnabled() {
+      bitField0_ = (bitField0_ & ~0x00000080);
+      deviceSignInEnabled_ = false;
+      onChanged();
+      return this;
     }
 
     // @@protoc_insertion_point(builder_scope:udb.core.authn.services.v1.PutTenantAuthPolicyRequest)

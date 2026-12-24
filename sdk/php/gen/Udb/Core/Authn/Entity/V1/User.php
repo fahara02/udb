@@ -154,6 +154,15 @@ class User extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>.google.protobuf.Timestamp password_change_required_at = 29 [json_name = "passwordChangeRequiredAt", (.udb.core.common.v1.pg_column) = {</code>
      */
     protected $password_change_required_at = null;
+    /**
+     * When the account's SMS second factor was confirmed (EnrollMFA with SMS_OTP,
+     * then ConfirmMFAEnrollment). Unset = no SMS factor. Cleared when the phone
+     * changes, and it counts only while the phone it was confirmed for is still
+     * the verified one.
+     *
+     * Generated from protobuf field <code>.google.protobuf.Timestamp sms_mfa_enrolled_at = 30 [json_name = "smsMfaEnrolledAt", (.udb.core.common.v1.pg_column) = {</code>
+     */
+    protected $sms_mfa_enrolled_at = null;
 
     /**
      * Constructor.
@@ -203,6 +212,11 @@ class User extends \Google\Protobuf\Internal\Message
      *           While set, no sign-in issues a token: Login answers FAILED_PRECONDITION
      *           `password_change_required` and the user calls CompleteRequiredPasswordChange
      *           with the temporary password, which clears it.
+     *     @type \Google\Protobuf\Timestamp $sms_mfa_enrolled_at
+     *           When the account's SMS second factor was confirmed (EnrollMFA with SMS_OTP,
+     *           then ConfirmMFAEnrollment). Unset = no SMS factor. Cleared when the phone
+     *           changes, and it counts only while the phone it was confirmed for is still
+     *           the verified one.
      * }
      */
     public function __construct($data = NULL) {
@@ -958,6 +972,48 @@ class User extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkMessage($var, \Google\Protobuf\Timestamp::class);
         $this->password_change_required_at = $var;
+
+        return $this;
+    }
+
+    /**
+     * When the account's SMS second factor was confirmed (EnrollMFA with SMS_OTP,
+     * then ConfirmMFAEnrollment). Unset = no SMS factor. Cleared when the phone
+     * changes, and it counts only while the phone it was confirmed for is still
+     * the verified one.
+     *
+     * Generated from protobuf field <code>.google.protobuf.Timestamp sms_mfa_enrolled_at = 30 [json_name = "smsMfaEnrolledAt", (.udb.core.common.v1.pg_column) = {</code>
+     * @return \Google\Protobuf\Timestamp|null
+     */
+    public function getSmsMfaEnrolledAt()
+    {
+        return $this->sms_mfa_enrolled_at;
+    }
+
+    public function hasSmsMfaEnrolledAt()
+    {
+        return isset($this->sms_mfa_enrolled_at);
+    }
+
+    public function clearSmsMfaEnrolledAt()
+    {
+        unset($this->sms_mfa_enrolled_at);
+    }
+
+    /**
+     * When the account's SMS second factor was confirmed (EnrollMFA with SMS_OTP,
+     * then ConfirmMFAEnrollment). Unset = no SMS factor. Cleared when the phone
+     * changes, and it counts only while the phone it was confirmed for is still
+     * the verified one.
+     *
+     * Generated from protobuf field <code>.google.protobuf.Timestamp sms_mfa_enrolled_at = 30 [json_name = "smsMfaEnrolledAt", (.udb.core.common.v1.pg_column) = {</code>
+     * @param \Google\Protobuf\Timestamp $var
+     * @return $this
+     */
+    public function setSmsMfaEnrolledAt($var)
+    {
+        GPBUtil::checkMessage($var, \Google\Protobuf\Timestamp::class);
+        $this->sms_mfa_enrolled_at = $var;
 
         return $this;
     }

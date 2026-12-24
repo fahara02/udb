@@ -2075,8 +2075,14 @@ type LoginRequest struct {
 	// issued for this same user and is single use.
 	WebauthnChallengeId   string `protobuf:"bytes,14,opt,name=webauthn_challenge_id,json=webauthnChallengeId,proto3" json:"webauthn_challenge_id,omitempty"`       // challenge_id from StartWebAuthnAuthentication
 	WebauthnAssertionJson string `protobuf:"bytes,15,opt,name=webauthn_assertion_json,json=webauthnAssertionJson,proto3" json:"webauthn_assertion_json,omitempty"` // the PublicKeyCredential assertion JSON from navigator.credentials.get()
-	unknownFields         protoimpl.UnknownFields
-	sizeCache             protoimpl.SizeCache
+	// SMS second factor. Set AUTH_FACTOR_KIND_SMS_OTP on the first call (no code
+	// yet) to have a code sent to the user's enrolled, verified phone. The answer
+	// carries mfa_required=true and mfa_otp_id; re-call Login with username +
+	// password + mfa_otp_id + the code in totp_code. Leave unset otherwise: a user
+	// whose only second factor is SMS gets the code without asking.
+	MfaFactor     v11.AuthFactorKind `protobuf:"varint,16,opt,name=mfa_factor,json=mfaFactor,proto3,enum=udb.core.authn.entity.v1.AuthFactorKind" json:"mfa_factor,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *LoginRequest) Reset() {
@@ -2214,6 +2220,13 @@ func (x *LoginRequest) GetWebauthnAssertionJson() string {
 	return ""
 }
 
+func (x *LoginRequest) GetMfaFactor() v11.AuthFactorKind {
+	if x != nil {
+		return x.MfaFactor
+	}
+	return v11.AuthFactorKind(0)
+}
+
 type LoginResponse struct {
 	state     protoimpl.MessageState `protogen:"open.v1"`
 	UserId    string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
@@ -2227,7 +2240,7 @@ type LoginResponse struct {
 	SessionToken string `protobuf:"bytes,6,opt,name=session_token,json=sessionToken,proto3" json:"session_token,omitempty"`
 	CsrfToken    string `protobuf:"bytes,7,opt,name=csrf_token,json=csrfToken,proto3" json:"csrf_token,omitempty"`        // injected into a readable cookie
 	MfaRequired  bool   `protobuf:"varint,8,opt,name=mfa_required,json=mfaRequired,proto3" json:"mfa_required,omitempty"` // true = client must re-call Login with password + second factor
-	MfaOtpId     string `protobuf:"bytes,9,opt,name=mfa_otp_id,json=mfaOtpId,proto3" json:"mfa_otp_id,omitempty"`         // reserved for a future server-issued MFA challenge id (currently empty)
+	MfaOtpId     string `protobuf:"bytes,9,opt,name=mfa_otp_id,json=mfaOtpId,proto3" json:"mfa_otp_id,omitempty"`         // id of the SMS code just sent (send it back as LoginRequest.mfa_otp_id); empty when no code was sent
 	// Absolute lifetime (seconds) of the rotating refresh token (field 4). The
 	// refresh token is a token-family credential (rt_<family>.<jti>), rotated on
 	// every RefreshToken call; reuse of a superseded value revokes the family.
@@ -2237,8 +2250,16 @@ type LoginResponse struct {
 	// log, and ValidateToken / RefreshToken report the same value for every token
 	// of this session — use it to recognise "this device's" session.
 	SessionPublicId string `protobuf:"bytes,11,opt,name=session_public_id,json=sessionPublicId,proto3" json:"session_public_id,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	// With mfa_required=true: the second factors this user holds and can finish
+	// with (a recovery code works too). SMS_OTP is listed only while the tenant
+	// allows it.
+	MfaFactors []v11.AuthFactorKind `protobuf:"varint,12,rep,packed,name=mfa_factors,json=mfaFactors,proto3,enum=udb.core.authn.entity.v1.AuthFactorKind" json:"mfa_factors,omitempty"`
+	// Where the SMS code went, masked (`+88017******21`). Set with mfa_otp_id.
+	MfaOtpDestinationMasked string `protobuf:"bytes,13,opt,name=mfa_otp_destination_masked,json=mfaOtpDestinationMasked,proto3" json:"mfa_otp_destination_masked,omitempty"`
+	// Lifetime (seconds) of the SMS code. Set with mfa_otp_id.
+	MfaOtpExpiresInSeconds int32 `protobuf:"varint,14,opt,name=mfa_otp_expires_in_seconds,json=mfaOtpExpiresInSeconds,proto3" json:"mfa_otp_expires_in_seconds,omitempty"`
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
 }
 
 func (x *LoginResponse) Reset() {
@@ -2346,6 +2367,27 @@ func (x *LoginResponse) GetSessionPublicId() string {
 		return x.SessionPublicId
 	}
 	return ""
+}
+
+func (x *LoginResponse) GetMfaFactors() []v11.AuthFactorKind {
+	if x != nil {
+		return x.MfaFactors
+	}
+	return nil
+}
+
+func (x *LoginResponse) GetMfaOtpDestinationMasked() string {
+	if x != nil {
+		return x.MfaOtpDestinationMasked
+	}
+	return ""
+}
+
+func (x *LoginResponse) GetMfaOtpExpiresInSeconds() int32 {
+	if x != nil {
+		return x.MfaOtpExpiresInSeconds
+	}
+	return 0
 }
 
 type RefreshTokenRequest struct {
@@ -3717,9 +3759,11 @@ func (x *EnrollMFARequest) GetContext() *v1.RequestContext {
 type EnrollMFAResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// For TOTP: base32 secret + QR code URI so user can scan with authenticator app
-	TotpSecret    string `protobuf:"bytes,1,opt,name=totp_secret,json=totpSecret,proto3" json:"totp_secret,omitempty"`      // base32 raw secret (shown once, not stored in plaintext)
-	TotpQrUri     string `protobuf:"bytes,2,opt,name=totp_qr_uri,json=totpQrUri,proto3" json:"totp_qr_uri,omitempty"`       // otpauth:// URI for QR rendering
-	VerifyOtpId   string `protobuf:"bytes,3,opt,name=verify_otp_id,json=verifyOtpId,proto3" json:"verify_otp_id,omitempty"` // OTP ID to confirm enrollment
+	TotpSecret string `protobuf:"bytes,1,opt,name=totp_secret,json=totpSecret,proto3" json:"totp_secret,omitempty"` // base32 raw secret (shown once, not stored in plaintext)
+	TotpQrUri  string `protobuf:"bytes,2,opt,name=totp_qr_uri,json=totpQrUri,proto3" json:"totp_qr_uri,omitempty"`  // otpauth:// URI for QR rendering
+	// For SMS_OTP: id of the code sent to the user's verified phone. Pass it to
+	// ConfirmMFAEnrollment with the code. Empty for TOTP.
+	VerifyOtpId   string `protobuf:"bytes,3,opt,name=verify_otp_id,json=verifyOtpId,proto3" json:"verify_otp_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3778,8 +3822,8 @@ func (x *EnrollMFAResponse) GetVerifyOtpId() string {
 type ConfirmMFAEnrollmentRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
-	OtpId         string                 `protobuf:"bytes,2,opt,name=otp_id,json=otpId,proto3" json:"otp_id,omitempty"`
-	Code          string                 `protobuf:"bytes,3,opt,name=code,proto3" json:"code,omitempty"` // TOTP code or email OTP code to confirm
+	OtpId         string                 `protobuf:"bytes,2,opt,name=otp_id,json=otpId,proto3" json:"otp_id,omitempty"` // SMS enrolment: EnrollMFAResponse.verify_otp_id. Empty for TOTP.
+	Code          string                 `protobuf:"bytes,3,opt,name=code,proto3" json:"code,omitempty"`                // the authenticator app's code, or the SMS code
 	Context       *v1.RequestContext     `protobuf:"bytes,4,opt,name=context,proto3" json:"context,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -4002,10 +4046,15 @@ func (x *GenerateRecoveryCodesResponse) GetGenerated() int32 {
 }
 
 type PutMfaPolicyRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	TenantId      string                 `protobuf:"bytes,1,opt,name=tenant_id,json=tenantId,proto3" json:"tenant_id,omitempty"`
-	RequireMfa    bool                   `protobuf:"varint,2,opt,name=require_mfa,json=requireMfa,proto3" json:"require_mfa,omitempty"`
-	Context       *v1.RequestContext     `protobuf:"bytes,3,opt,name=context,proto3" json:"context,omitempty"`
+	state      protoimpl.MessageState `protogen:"open.v1"`
+	TenantId   string                 `protobuf:"bytes,1,opt,name=tenant_id,json=tenantId,proto3" json:"tenant_id,omitempty"`
+	RequireMfa bool                   `protobuf:"varint,2,opt,name=require_mfa,json=requireMfa,proto3" json:"require_mfa,omitempty"`
+	Context    *v1.RequestContext     `protobuf:"bytes,3,opt,name=context,proto3" json:"context,omitempty"`
+	// Whether SMS codes are accepted as a second factor. SMS is weaker than an
+	// authenticator app or a passkey (numbers can be taken over), so it is off
+	// until a tenant sets true. false also refuses SMS step-up challenges. Unset
+	// keeps the stored choice.
+	AllowSms      *bool `protobuf:"varint,4,opt,name=allow_sms,json=allowSms,proto3,oneof" json:"allow_sms,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -4061,10 +4110,18 @@ func (x *PutMfaPolicyRequest) GetContext() *v1.RequestContext {
 	return nil
 }
 
+func (x *PutMfaPolicyRequest) GetAllowSms() bool {
+	if x != nil && x.AllowSms != nil {
+		return *x.AllowSms
+	}
+	return false
+}
+
 type PutMfaPolicyResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	TenantId      string                 `protobuf:"bytes,1,opt,name=tenant_id,json=tenantId,proto3" json:"tenant_id,omitempty"`
 	RequireMfa    bool                   `protobuf:"varint,2,opt,name=require_mfa,json=requireMfa,proto3" json:"require_mfa,omitempty"`
+	AllowSms      *bool                  `protobuf:"varint,3,opt,name=allow_sms,json=allowSms,proto3,oneof" json:"allow_sms,omitempty"` // the stored choice; unset = the tenant never decided (SMS not allowed)
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -4109,6 +4166,13 @@ func (x *PutMfaPolicyResponse) GetTenantId() string {
 func (x *PutMfaPolicyResponse) GetRequireMfa() bool {
 	if x != nil {
 		return x.RequireMfa
+	}
+	return false
+}
+
+func (x *PutMfaPolicyResponse) GetAllowSms() bool {
+	if x != nil && x.AllowSms != nil {
+		return *x.AllowSms
 	}
 	return false
 }
@@ -4169,6 +4233,7 @@ type GetMfaPolicyResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	TenantId      string                 `protobuf:"bytes,1,opt,name=tenant_id,json=tenantId,proto3" json:"tenant_id,omitempty"`
 	RequireMfa    bool                   `protobuf:"varint,2,opt,name=require_mfa,json=requireMfa,proto3" json:"require_mfa,omitempty"`
+	AllowSms      *bool                  `protobuf:"varint,3,opt,name=allow_sms,json=allowSms,proto3,oneof" json:"allow_sms,omitempty"` // unset = the tenant never decided (SMS not allowed)
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -4213,6 +4278,13 @@ func (x *GetMfaPolicyResponse) GetTenantId() string {
 func (x *GetMfaPolicyResponse) GetRequireMfa() bool {
 	if x != nil {
 		return x.RequireMfa
+	}
+	return false
+}
+
+func (x *GetMfaPolicyResponse) GetAllowSms() bool {
+	if x != nil && x.AllowSms != nil {
+		return *x.AllowSms
 	}
 	return false
 }
@@ -7429,8 +7501,12 @@ type PutTenantAuthPolicyRequest struct {
 	// the stored policy's revision differs. 0 writes unconditionally.
 	ExpectedRevision int64              `protobuf:"varint,6,opt,name=expected_revision,json=expectedRevision,proto3" json:"expected_revision,omitempty"`
 	Context          *v1.RequestContext `protobuf:"bytes,7,opt,name=context,proto3" json:"context,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// Put replaces the whole policy. Unset means false: devices cannot ask to be
+	// signed in. true lets people of the tenant approve device sign-ins
+	// (StartDeviceAuthorization).
+	DeviceSignInEnabled *bool `protobuf:"varint,8,opt,name=device_sign_in_enabled,json=deviceSignInEnabled,proto3,oneof" json:"device_sign_in_enabled,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
 }
 
 func (x *PutTenantAuthPolicyRequest) Reset() {
@@ -7510,6 +7586,13 @@ func (x *PutTenantAuthPolicyRequest) GetContext() *v1.RequestContext {
 		return x.Context
 	}
 	return nil
+}
+
+func (x *PutTenantAuthPolicyRequest) GetDeviceSignInEnabled() bool {
+	if x != nil && x.DeviceSignInEnabled != nil {
+		return *x.DeviceSignInEnabled
+	}
+	return false
 }
 
 type PutTenantAuthPolicyResponse struct {
@@ -10259,11 +10342,845 @@ func (x *CheckStepUpResponse) GetMaxAgeSeconds() int64 {
 	return 0
 }
 
+type StartDeviceAuthorizationRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Tenant UUID or code the device wants to be signed in to.
+	TenantHint string `protobuf:"bytes,1,opt,name=tenant_hint,json=tenantHint,proto3" json:"tenant_hint,omitempty"`
+	// Optional: only a person signed in to this project can approve.
+	ProjectHint string `protobuf:"bytes,2,opt,name=project_hint,json=projectHint,proto3" json:"project_hint,omitempty"`
+	// What the approver is shown as asking, for example "Acme CLI". Required, at
+	// most 120 characters.
+	ClientName string `protobuf:"bytes,3,opt,name=client_name,json=clientName,proto3" json:"client_name,omitempty"`
+	// The device's own name, for example its hostname (at most 150 characters).
+	DeviceName    string             `protobuf:"bytes,4,opt,name=device_name,json=deviceName,proto3" json:"device_name,omitempty"`
+	DeviceId      string             `protobuf:"bytes,5,opt,name=device_id,json=deviceId,proto3" json:"device_id,omitempty"`    // client device fingerprint (optional; registers the device)
+	IpAddress     string             `protobuf:"bytes,6,opt,name=ip_address,json=ipAddress,proto3" json:"ip_address,omitempty"` // forwarded by gateway, shown to the approver
+	UserAgent     string             `protobuf:"bytes,7,opt,name=user_agent,json=userAgent,proto3" json:"user_agent,omitempty"`
+	Context       *v1.RequestContext `protobuf:"bytes,8,opt,name=context,proto3" json:"context,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *StartDeviceAuthorizationRequest) Reset() {
+	*x = StartDeviceAuthorizationRequest{}
+	mi := &file_udb_core_authn_services_v1_core_proto_msgTypes[140]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *StartDeviceAuthorizationRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*StartDeviceAuthorizationRequest) ProtoMessage() {}
+
+func (x *StartDeviceAuthorizationRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_udb_core_authn_services_v1_core_proto_msgTypes[140]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use StartDeviceAuthorizationRequest.ProtoReflect.Descriptor instead.
+func (*StartDeviceAuthorizationRequest) Descriptor() ([]byte, []int) {
+	return file_udb_core_authn_services_v1_core_proto_rawDescGZIP(), []int{140}
+}
+
+func (x *StartDeviceAuthorizationRequest) GetTenantHint() string {
+	if x != nil {
+		return x.TenantHint
+	}
+	return ""
+}
+
+func (x *StartDeviceAuthorizationRequest) GetProjectHint() string {
+	if x != nil {
+		return x.ProjectHint
+	}
+	return ""
+}
+
+func (x *StartDeviceAuthorizationRequest) GetClientName() string {
+	if x != nil {
+		return x.ClientName
+	}
+	return ""
+}
+
+func (x *StartDeviceAuthorizationRequest) GetDeviceName() string {
+	if x != nil {
+		return x.DeviceName
+	}
+	return ""
+}
+
+func (x *StartDeviceAuthorizationRequest) GetDeviceId() string {
+	if x != nil {
+		return x.DeviceId
+	}
+	return ""
+}
+
+func (x *StartDeviceAuthorizationRequest) GetIpAddress() string {
+	if x != nil {
+		return x.IpAddress
+	}
+	return ""
+}
+
+func (x *StartDeviceAuthorizationRequest) GetUserAgent() string {
+	if x != nil {
+		return x.UserAgent
+	}
+	return ""
+}
+
+func (x *StartDeviceAuthorizationRequest) GetContext() *v1.RequestContext {
+	if x != nil {
+		return x.Context
+	}
+	return nil
+}
+
+type StartDeviceAuthorizationResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// SECRET. The device keeps it and polls with it; never show or log it.
+	DeviceCode string `protobuf:"bytes,1,opt,name=device_code,json=deviceCode,proto3" json:"device_code,omitempty"`
+	// The code to show the person, for example "WDJB-MJHT". Case, spaces and the
+	// dash do not matter when it is typed.
+	UserCode string `protobuf:"bytes,2,opt,name=user_code,json=userCode,proto3" json:"user_code,omitempty"`
+	// `<magic_link_base_url>/device` of the tenant's sign-in policy: the page
+	// where the person types the code. Empty when the tenant set no base URL.
+	VerificationUri string `protobuf:"bytes,3,opt,name=verification_uri,json=verificationUri,proto3" json:"verification_uri,omitempty"`
+	// The same page with the code filled in (for a QR code). Empty like above.
+	VerificationUriComplete string `protobuf:"bytes,4,opt,name=verification_uri_complete,json=verificationUriComplete,proto3" json:"verification_uri_complete,omitempty"`
+	ExpiresIn               int32  `protobuf:"varint,5,opt,name=expires_in,json=expiresIn,proto3" json:"expires_in,omitempty"` // seconds until both codes stop working
+	ExpiresAtUnix           int64  `protobuf:"varint,6,opt,name=expires_at_unix,json=expiresAtUnix,proto3" json:"expires_at_unix,omitempty"`
+	IntervalSeconds         int32  `protobuf:"varint,7,opt,name=interval_seconds,json=intervalSeconds,proto3" json:"interval_seconds,omitempty"` // wait this long between polls
+	unknownFields           protoimpl.UnknownFields
+	sizeCache               protoimpl.SizeCache
+}
+
+func (x *StartDeviceAuthorizationResponse) Reset() {
+	*x = StartDeviceAuthorizationResponse{}
+	mi := &file_udb_core_authn_services_v1_core_proto_msgTypes[141]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *StartDeviceAuthorizationResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*StartDeviceAuthorizationResponse) ProtoMessage() {}
+
+func (x *StartDeviceAuthorizationResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_udb_core_authn_services_v1_core_proto_msgTypes[141]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use StartDeviceAuthorizationResponse.ProtoReflect.Descriptor instead.
+func (*StartDeviceAuthorizationResponse) Descriptor() ([]byte, []int) {
+	return file_udb_core_authn_services_v1_core_proto_rawDescGZIP(), []int{141}
+}
+
+func (x *StartDeviceAuthorizationResponse) GetDeviceCode() string {
+	if x != nil {
+		return x.DeviceCode
+	}
+	return ""
+}
+
+func (x *StartDeviceAuthorizationResponse) GetUserCode() string {
+	if x != nil {
+		return x.UserCode
+	}
+	return ""
+}
+
+func (x *StartDeviceAuthorizationResponse) GetVerificationUri() string {
+	if x != nil {
+		return x.VerificationUri
+	}
+	return ""
+}
+
+func (x *StartDeviceAuthorizationResponse) GetVerificationUriComplete() string {
+	if x != nil {
+		return x.VerificationUriComplete
+	}
+	return ""
+}
+
+func (x *StartDeviceAuthorizationResponse) GetExpiresIn() int32 {
+	if x != nil {
+		return x.ExpiresIn
+	}
+	return 0
+}
+
+func (x *StartDeviceAuthorizationResponse) GetExpiresAtUnix() int64 {
+	if x != nil {
+		return x.ExpiresAtUnix
+	}
+	return 0
+}
+
+func (x *StartDeviceAuthorizationResponse) GetIntervalSeconds() int32 {
+	if x != nil {
+		return x.IntervalSeconds
+	}
+	return 0
+}
+
+type GetDeviceAuthorizationRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The code shown by the device, as the person typed it.
+	UserCode      string             `protobuf:"bytes,1,opt,name=user_code,json=userCode,proto3" json:"user_code,omitempty"`
+	Context       *v1.RequestContext `protobuf:"bytes,2,opt,name=context,proto3" json:"context,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetDeviceAuthorizationRequest) Reset() {
+	*x = GetDeviceAuthorizationRequest{}
+	mi := &file_udb_core_authn_services_v1_core_proto_msgTypes[142]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetDeviceAuthorizationRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetDeviceAuthorizationRequest) ProtoMessage() {}
+
+func (x *GetDeviceAuthorizationRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_udb_core_authn_services_v1_core_proto_msgTypes[142]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetDeviceAuthorizationRequest.ProtoReflect.Descriptor instead.
+func (*GetDeviceAuthorizationRequest) Descriptor() ([]byte, []int) {
+	return file_udb_core_authn_services_v1_core_proto_rawDescGZIP(), []int{142}
+}
+
+func (x *GetDeviceAuthorizationRequest) GetUserCode() string {
+	if x != nil {
+		return x.UserCode
+	}
+	return ""
+}
+
+func (x *GetDeviceAuthorizationRequest) GetContext() *v1.RequestContext {
+	if x != nil {
+		return x.Context
+	}
+	return nil
+}
+
+type GetDeviceAuthorizationResponse struct {
+	state                 protoimpl.MessageState        `protogen:"open.v1"`
+	DeviceAuthorizationId string                        `protobuf:"bytes,1,opt,name=device_authorization_id,json=deviceAuthorizationId,proto3" json:"device_authorization_id,omitempty"` // not a credential
+	Status                v11.DeviceAuthorizationStatus `protobuf:"varint,2,opt,name=status,proto3,enum=udb.core.authn.entity.v1.DeviceAuthorizationStatus" json:"status,omitempty"`
+	// Who is asking. The device states these itself, so show them as claims.
+	ClientName string                 `protobuf:"bytes,3,opt,name=client_name,json=clientName,proto3" json:"client_name,omitempty"`
+	DeviceName string                 `protobuf:"bytes,4,opt,name=device_name,json=deviceName,proto3" json:"device_name,omitempty"`
+	IpAddress  string                 `protobuf:"bytes,5,opt,name=ip_address,json=ipAddress,proto3" json:"ip_address,omitempty"`
+	UserAgent  string                 `protobuf:"bytes,6,opt,name=user_agent,json=userAgent,proto3" json:"user_agent,omitempty"`
+	ProjectId  string                 `protobuf:"bytes,7,opt,name=project_id,json=projectId,proto3" json:"project_id,omitempty"`
+	CreatedAt  *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	ExpiresAt  *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	// True when the caller must send a step_up_token to approve: get one with
+	// IssueMfaChallenge + VerifyMfaChallenge for `step_up_action`.
+	StepUpRequired bool   `protobuf:"varint,10,opt,name=step_up_required,json=stepUpRequired,proto3" json:"step_up_required,omitempty"`
+	StepUpAction   string `protobuf:"bytes,11,opt,name=step_up_action,json=stepUpAction,proto3" json:"step_up_action,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *GetDeviceAuthorizationResponse) Reset() {
+	*x = GetDeviceAuthorizationResponse{}
+	mi := &file_udb_core_authn_services_v1_core_proto_msgTypes[143]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetDeviceAuthorizationResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetDeviceAuthorizationResponse) ProtoMessage() {}
+
+func (x *GetDeviceAuthorizationResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_udb_core_authn_services_v1_core_proto_msgTypes[143]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetDeviceAuthorizationResponse.ProtoReflect.Descriptor instead.
+func (*GetDeviceAuthorizationResponse) Descriptor() ([]byte, []int) {
+	return file_udb_core_authn_services_v1_core_proto_rawDescGZIP(), []int{143}
+}
+
+func (x *GetDeviceAuthorizationResponse) GetDeviceAuthorizationId() string {
+	if x != nil {
+		return x.DeviceAuthorizationId
+	}
+	return ""
+}
+
+func (x *GetDeviceAuthorizationResponse) GetStatus() v11.DeviceAuthorizationStatus {
+	if x != nil {
+		return x.Status
+	}
+	return v11.DeviceAuthorizationStatus(0)
+}
+
+func (x *GetDeviceAuthorizationResponse) GetClientName() string {
+	if x != nil {
+		return x.ClientName
+	}
+	return ""
+}
+
+func (x *GetDeviceAuthorizationResponse) GetDeviceName() string {
+	if x != nil {
+		return x.DeviceName
+	}
+	return ""
+}
+
+func (x *GetDeviceAuthorizationResponse) GetIpAddress() string {
+	if x != nil {
+		return x.IpAddress
+	}
+	return ""
+}
+
+func (x *GetDeviceAuthorizationResponse) GetUserAgent() string {
+	if x != nil {
+		return x.UserAgent
+	}
+	return ""
+}
+
+func (x *GetDeviceAuthorizationResponse) GetProjectId() string {
+	if x != nil {
+		return x.ProjectId
+	}
+	return ""
+}
+
+func (x *GetDeviceAuthorizationResponse) GetCreatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreatedAt
+	}
+	return nil
+}
+
+func (x *GetDeviceAuthorizationResponse) GetExpiresAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ExpiresAt
+	}
+	return nil
+}
+
+func (x *GetDeviceAuthorizationResponse) GetStepUpRequired() bool {
+	if x != nil {
+		return x.StepUpRequired
+	}
+	return false
+}
+
+func (x *GetDeviceAuthorizationResponse) GetStepUpAction() string {
+	if x != nil {
+		return x.StepUpAction
+	}
+	return ""
+}
+
+type ApproveDeviceAuthorizationRequest struct {
+	state    protoimpl.MessageState `protogen:"open.v1"`
+	UserCode string                 `protobuf:"bytes,1,opt,name=user_code,json=userCode,proto3" json:"user_code,omitempty"`
+	// VerifyMfaChallengeResponse.step_up_token for the action
+	// "authn.device_sign_in.approve"; needed when
+	// GetDeviceAuthorizationResponse.step_up_required is true.
+	StepUpToken   string             `protobuf:"bytes,2,opt,name=step_up_token,json=stepUpToken,proto3" json:"step_up_token,omitempty"`
+	Context       *v1.RequestContext `protobuf:"bytes,3,opt,name=context,proto3" json:"context,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ApproveDeviceAuthorizationRequest) Reset() {
+	*x = ApproveDeviceAuthorizationRequest{}
+	mi := &file_udb_core_authn_services_v1_core_proto_msgTypes[144]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ApproveDeviceAuthorizationRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ApproveDeviceAuthorizationRequest) ProtoMessage() {}
+
+func (x *ApproveDeviceAuthorizationRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_udb_core_authn_services_v1_core_proto_msgTypes[144]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ApproveDeviceAuthorizationRequest.ProtoReflect.Descriptor instead.
+func (*ApproveDeviceAuthorizationRequest) Descriptor() ([]byte, []int) {
+	return file_udb_core_authn_services_v1_core_proto_rawDescGZIP(), []int{144}
+}
+
+func (x *ApproveDeviceAuthorizationRequest) GetUserCode() string {
+	if x != nil {
+		return x.UserCode
+	}
+	return ""
+}
+
+func (x *ApproveDeviceAuthorizationRequest) GetStepUpToken() string {
+	if x != nil {
+		return x.StepUpToken
+	}
+	return ""
+}
+
+func (x *ApproveDeviceAuthorizationRequest) GetContext() *v1.RequestContext {
+	if x != nil {
+		return x.Context
+	}
+	return nil
+}
+
+type ApproveDeviceAuthorizationResponse struct {
+	state                 protoimpl.MessageState        `protogen:"open.v1"`
+	DeviceAuthorizationId string                        `protobuf:"bytes,1,opt,name=device_authorization_id,json=deviceAuthorizationId,proto3" json:"device_authorization_id,omitempty"` // not a credential
+	Status                v11.DeviceAuthorizationStatus `protobuf:"varint,2,opt,name=status,proto3,enum=udb.core.authn.entity.v1.DeviceAuthorizationStatus" json:"status,omitempty"`
+	DecidedAt             *timestamppb.Timestamp        `protobuf:"bytes,3,opt,name=decided_at,json=decidedAt,proto3" json:"decided_at,omitempty"`
+	unknownFields         protoimpl.UnknownFields
+	sizeCache             protoimpl.SizeCache
+}
+
+func (x *ApproveDeviceAuthorizationResponse) Reset() {
+	*x = ApproveDeviceAuthorizationResponse{}
+	mi := &file_udb_core_authn_services_v1_core_proto_msgTypes[145]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ApproveDeviceAuthorizationResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ApproveDeviceAuthorizationResponse) ProtoMessage() {}
+
+func (x *ApproveDeviceAuthorizationResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_udb_core_authn_services_v1_core_proto_msgTypes[145]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ApproveDeviceAuthorizationResponse.ProtoReflect.Descriptor instead.
+func (*ApproveDeviceAuthorizationResponse) Descriptor() ([]byte, []int) {
+	return file_udb_core_authn_services_v1_core_proto_rawDescGZIP(), []int{145}
+}
+
+func (x *ApproveDeviceAuthorizationResponse) GetDeviceAuthorizationId() string {
+	if x != nil {
+		return x.DeviceAuthorizationId
+	}
+	return ""
+}
+
+func (x *ApproveDeviceAuthorizationResponse) GetStatus() v11.DeviceAuthorizationStatus {
+	if x != nil {
+		return x.Status
+	}
+	return v11.DeviceAuthorizationStatus(0)
+}
+
+func (x *ApproveDeviceAuthorizationResponse) GetDecidedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.DecidedAt
+	}
+	return nil
+}
+
+type DenyDeviceAuthorizationRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UserCode      string                 `protobuf:"bytes,1,opt,name=user_code,json=userCode,proto3" json:"user_code,omitempty"`
+	Context       *v1.RequestContext     `protobuf:"bytes,2,opt,name=context,proto3" json:"context,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DenyDeviceAuthorizationRequest) Reset() {
+	*x = DenyDeviceAuthorizationRequest{}
+	mi := &file_udb_core_authn_services_v1_core_proto_msgTypes[146]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DenyDeviceAuthorizationRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DenyDeviceAuthorizationRequest) ProtoMessage() {}
+
+func (x *DenyDeviceAuthorizationRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_udb_core_authn_services_v1_core_proto_msgTypes[146]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DenyDeviceAuthorizationRequest.ProtoReflect.Descriptor instead.
+func (*DenyDeviceAuthorizationRequest) Descriptor() ([]byte, []int) {
+	return file_udb_core_authn_services_v1_core_proto_rawDescGZIP(), []int{146}
+}
+
+func (x *DenyDeviceAuthorizationRequest) GetUserCode() string {
+	if x != nil {
+		return x.UserCode
+	}
+	return ""
+}
+
+func (x *DenyDeviceAuthorizationRequest) GetContext() *v1.RequestContext {
+	if x != nil {
+		return x.Context
+	}
+	return nil
+}
+
+type DenyDeviceAuthorizationResponse struct {
+	state                 protoimpl.MessageState        `protogen:"open.v1"`
+	DeviceAuthorizationId string                        `protobuf:"bytes,1,opt,name=device_authorization_id,json=deviceAuthorizationId,proto3" json:"device_authorization_id,omitempty"` // not a credential
+	Status                v11.DeviceAuthorizationStatus `protobuf:"varint,2,opt,name=status,proto3,enum=udb.core.authn.entity.v1.DeviceAuthorizationStatus" json:"status,omitempty"`
+	DecidedAt             *timestamppb.Timestamp        `protobuf:"bytes,3,opt,name=decided_at,json=decidedAt,proto3" json:"decided_at,omitempty"`
+	unknownFields         protoimpl.UnknownFields
+	sizeCache             protoimpl.SizeCache
+}
+
+func (x *DenyDeviceAuthorizationResponse) Reset() {
+	*x = DenyDeviceAuthorizationResponse{}
+	mi := &file_udb_core_authn_services_v1_core_proto_msgTypes[147]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DenyDeviceAuthorizationResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DenyDeviceAuthorizationResponse) ProtoMessage() {}
+
+func (x *DenyDeviceAuthorizationResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_udb_core_authn_services_v1_core_proto_msgTypes[147]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DenyDeviceAuthorizationResponse.ProtoReflect.Descriptor instead.
+func (*DenyDeviceAuthorizationResponse) Descriptor() ([]byte, []int) {
+	return file_udb_core_authn_services_v1_core_proto_rawDescGZIP(), []int{147}
+}
+
+func (x *DenyDeviceAuthorizationResponse) GetDeviceAuthorizationId() string {
+	if x != nil {
+		return x.DeviceAuthorizationId
+	}
+	return ""
+}
+
+func (x *DenyDeviceAuthorizationResponse) GetStatus() v11.DeviceAuthorizationStatus {
+	if x != nil {
+		return x.Status
+	}
+	return v11.DeviceAuthorizationStatus(0)
+}
+
+func (x *DenyDeviceAuthorizationResponse) GetDecidedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.DecidedAt
+	}
+	return nil
+}
+
+type PollDeviceAuthorizationRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The device_code from StartDeviceAuthorizationResponse.
+	DeviceCode    string             `protobuf:"bytes,1,opt,name=device_code,json=deviceCode,proto3" json:"device_code,omitempty"`
+	IpAddress     string             `protobuf:"bytes,2,opt,name=ip_address,json=ipAddress,proto3" json:"ip_address,omitempty"` // forwarded by gateway; empty = the address at start
+	UserAgent     string             `protobuf:"bytes,3,opt,name=user_agent,json=userAgent,proto3" json:"user_agent,omitempty"` // empty = the user agent at start
+	Context       *v1.RequestContext `protobuf:"bytes,4,opt,name=context,proto3" json:"context,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PollDeviceAuthorizationRequest) Reset() {
+	*x = PollDeviceAuthorizationRequest{}
+	mi := &file_udb_core_authn_services_v1_core_proto_msgTypes[148]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PollDeviceAuthorizationRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PollDeviceAuthorizationRequest) ProtoMessage() {}
+
+func (x *PollDeviceAuthorizationRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_udb_core_authn_services_v1_core_proto_msgTypes[148]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PollDeviceAuthorizationRequest.ProtoReflect.Descriptor instead.
+func (*PollDeviceAuthorizationRequest) Descriptor() ([]byte, []int) {
+	return file_udb_core_authn_services_v1_core_proto_rawDescGZIP(), []int{148}
+}
+
+func (x *PollDeviceAuthorizationRequest) GetDeviceCode() string {
+	if x != nil {
+		return x.DeviceCode
+	}
+	return ""
+}
+
+func (x *PollDeviceAuthorizationRequest) GetIpAddress() string {
+	if x != nil {
+		return x.IpAddress
+	}
+	return ""
+}
+
+func (x *PollDeviceAuthorizationRequest) GetUserAgent() string {
+	if x != nil {
+		return x.UserAgent
+	}
+	return ""
+}
+
+func (x *PollDeviceAuthorizationRequest) GetContext() *v1.RequestContext {
+	if x != nil {
+		return x.Context
+	}
+	return nil
+}
+
+// Fields 1-11 are LoginResponse's, with the same names and numbers, and are set
+// only when `status` is APPROVED.
+type PollDeviceAuthorizationResponse struct {
+	state       protoimpl.MessageState `protogen:"open.v1"`
+	UserId      string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"` // the person who approved
+	SessionId   string                 `protobuf:"bytes,2,opt,name=session_id,json=sessionId,proto3" json:"session_id,omitempty"`
+	AccessToken string                 `protobuf:"bytes,3,opt,name=access_token,json=accessToken,proto3" json:"access_token,omitempty"`
+	// Rotating refresh token (rt_<family>.<jti>); reuse of a superseded value
+	// revokes the family.
+	RefreshToken         string `protobuf:"bytes,4,opt,name=refresh_token,json=refreshToken,proto3" json:"refresh_token,omitempty"`
+	AccessTokenExpiresIn int32  `protobuf:"varint,5,opt,name=access_token_expires_in,json=accessTokenExpiresIn,proto3" json:"access_token_expires_in,omitempty"` // seconds
+	SessionToken         string `protobuf:"bytes,6,opt,name=session_token,json=sessionToken,proto3" json:"session_token,omitempty"`
+	CsrfToken            string `protobuf:"bytes,7,opt,name=csrf_token,json=csrfToken,proto3" json:"csrf_token,omitempty"`
+	// Always false: the approver met the tenant's second-factor rule.
+	MfaRequired           bool   `protobuf:"varint,8,opt,name=mfa_required,json=mfaRequired,proto3" json:"mfa_required,omitempty"`
+	MfaOtpId              string `protobuf:"bytes,9,opt,name=mfa_otp_id,json=mfaOtpId,proto3" json:"mfa_otp_id,omitempty"`                                            // always empty
+	RefreshTokenExpiresIn int32  `protobuf:"varint,10,opt,name=refresh_token_expires_in,json=refreshTokenExpiresIn,proto3" json:"refresh_token_expires_in,omitempty"` // seconds
+	// Stable, non-secret public id of this session (`sesspub_…`), safe to log.
+	SessionPublicId string               `protobuf:"bytes,11,opt,name=session_public_id,json=sessionPublicId,proto3" json:"session_public_id,omitempty"`
+	Status          v11.DevicePollStatus `protobuf:"varint,12,opt,name=status,proto3,enum=udb.core.authn.entity.v1.DevicePollStatus" json:"status,omitempty"`
+	// Wait this long before the next poll (AUTHORIZATION_PENDING, SLOW_DOWN).
+	IntervalSeconds int32 `protobuf:"varint,13,opt,name=interval_seconds,json=intervalSeconds,proto3" json:"interval_seconds,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *PollDeviceAuthorizationResponse) Reset() {
+	*x = PollDeviceAuthorizationResponse{}
+	mi := &file_udb_core_authn_services_v1_core_proto_msgTypes[149]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PollDeviceAuthorizationResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PollDeviceAuthorizationResponse) ProtoMessage() {}
+
+func (x *PollDeviceAuthorizationResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_udb_core_authn_services_v1_core_proto_msgTypes[149]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PollDeviceAuthorizationResponse.ProtoReflect.Descriptor instead.
+func (*PollDeviceAuthorizationResponse) Descriptor() ([]byte, []int) {
+	return file_udb_core_authn_services_v1_core_proto_rawDescGZIP(), []int{149}
+}
+
+func (x *PollDeviceAuthorizationResponse) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+func (x *PollDeviceAuthorizationResponse) GetSessionId() string {
+	if x != nil {
+		return x.SessionId
+	}
+	return ""
+}
+
+func (x *PollDeviceAuthorizationResponse) GetAccessToken() string {
+	if x != nil {
+		return x.AccessToken
+	}
+	return ""
+}
+
+func (x *PollDeviceAuthorizationResponse) GetRefreshToken() string {
+	if x != nil {
+		return x.RefreshToken
+	}
+	return ""
+}
+
+func (x *PollDeviceAuthorizationResponse) GetAccessTokenExpiresIn() int32 {
+	if x != nil {
+		return x.AccessTokenExpiresIn
+	}
+	return 0
+}
+
+func (x *PollDeviceAuthorizationResponse) GetSessionToken() string {
+	if x != nil {
+		return x.SessionToken
+	}
+	return ""
+}
+
+func (x *PollDeviceAuthorizationResponse) GetCsrfToken() string {
+	if x != nil {
+		return x.CsrfToken
+	}
+	return ""
+}
+
+func (x *PollDeviceAuthorizationResponse) GetMfaRequired() bool {
+	if x != nil {
+		return x.MfaRequired
+	}
+	return false
+}
+
+func (x *PollDeviceAuthorizationResponse) GetMfaOtpId() string {
+	if x != nil {
+		return x.MfaOtpId
+	}
+	return ""
+}
+
+func (x *PollDeviceAuthorizationResponse) GetRefreshTokenExpiresIn() int32 {
+	if x != nil {
+		return x.RefreshTokenExpiresIn
+	}
+	return 0
+}
+
+func (x *PollDeviceAuthorizationResponse) GetSessionPublicId() string {
+	if x != nil {
+		return x.SessionPublicId
+	}
+	return ""
+}
+
+func (x *PollDeviceAuthorizationResponse) GetStatus() v11.DevicePollStatus {
+	if x != nil {
+		return x.Status
+	}
+	return v11.DevicePollStatus(0)
+}
+
+func (x *PollDeviceAuthorizationResponse) GetIntervalSeconds() int32 {
+	if x != nil {
+		return x.IntervalSeconds
+	}
+	return 0
+}
+
 var File_udb_core_authn_services_v1_core_proto protoreflect.FileDescriptor
 
 const file_udb_core_authn_services_v1_core_proto_rawDesc = "" +
 	"\n" +
-	"%udb/core/authn/services/v1/core.proto\x12\x1audb.core.authn.services.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a google/protobuf/field_mask.proto\x1a$udb/core/authn/entity/v1/enums.proto\x1a&udb/core/authn/entity/v1/session.proto\x1a#udb/core/authn/entity/v1/user.proto\x1a%udb/core/authn/entity/v1/device.proto\x1a1udb/core/authn/entity/v1/tenant_auth_policy.proto\x1a\x1cudb/core/common/v1/dto.proto\x1a\x1eudb/core/common/v1/types.proto\x1a!udb/core/common/v1/security.proto\"\xf2\x06\n" +
+	"%udb/core/authn/services/v1/core.proto\x12\x1audb.core.authn.services.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a google/protobuf/field_mask.proto\x1a$udb/core/authn/entity/v1/enums.proto\x1a&udb/core/authn/entity/v1/session.proto\x1a#udb/core/authn/entity/v1/user.proto\x1a%udb/core/authn/entity/v1/device.proto\x1a3udb/core/authn/entity/v1/device_authorization.proto\x1a1udb/core/authn/entity/v1/tenant_auth_policy.proto\x1a\x1cudb/core/common/v1/dto.proto\x1a\x1eudb/core/common/v1/types.proto\x1a!udb/core/common/v1/security.proto\"\xf2\x06\n" +
 	"\x11CreateUserRequest\x12\x1a\n" +
 	"\busername\x18\x01 \x01(\tR\busername\x12\x14\n" +
 	"\x05email\x18\x02 \x01(\tR\x05email\x12\x1a\n" +
@@ -10449,7 +11366,7 @@ const file_udb_core_authn_services_v1_core_proto_rawDesc = "" +
 	"\faccess_token\x18\x03 \x01(\tR\vaccessToken\x12&\n" +
 	"\x0fexpires_at_unix\x18\x04 \x01(\x03R\rexpiresAtUnix\x121\n" +
 	"\x14relationship_version\x18\x05 \x01(\tR\x13relationshipVersion\x12\x1a\n" +
-	"\bwarnings\x18\x06 \x03(\tR\bwarnings:\x1c\x9a\xb2\x19\x18\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x05authnP\x01\"\xde\x04\n" +
+	"\bwarnings\x18\x06 \x03(\tR\bwarnings:\x1c\x9a\xb2\x19\x18\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x05authnP\x01\"\xa7\x05\n" +
 	"\fLoginRequest\x12\x1a\n" +
 	"\busername\x18\x01 \x01(\tR\busername\x12\x1a\n" +
 	"\bpassword\x18\x02 \x01(\tR\bpassword\x12E\n" +
@@ -10472,7 +11389,9 @@ const file_udb_core_authn_services_v1_core_proto_rawDesc = "" +
 	"\x0eaccess_surface\x18\f \x01(\tR\raccessSurface\x12#\n" +
 	"\rrecovery_code\x18\r \x01(\tR\frecoveryCode\x122\n" +
 	"\x15webauthn_challenge_id\x18\x0e \x01(\tR\x13webauthnChallengeId\x126\n" +
-	"\x17webauthn_assertion_json\x18\x0f \x01(\tR\x15webauthnAssertionJson:\x1c\x9a\xb2\x19\x18\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x05authnP\x01\"\xce\x03\n" +
+	"\x17webauthn_assertion_json\x18\x0f \x01(\tR\x15webauthnAssertionJson\x12G\n" +
+	"\n" +
+	"mfa_factor\x18\x10 \x01(\x0e2(.udb.core.authn.entity.v1.AuthFactorKindR\tmfaFactor:\x1c\x9a\xb2\x19\x18\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x05authnP\x01\"\x92\x05\n" +
 	"\rLoginResponse\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x1d\n" +
 	"\n" +
@@ -10488,7 +11407,11 @@ const file_udb_core_authn_services_v1_core_proto_rawDesc = "" +
 	"mfa_otp_id\x18\t \x01(\tR\bmfaOtpId\x127\n" +
 	"\x18refresh_token_expires_in\x18\n" +
 	" \x01(\x05R\x15refreshTokenExpiresIn\x12*\n" +
-	"\x11session_public_id\x18\v \x01(\tR\x0fsessionPublicId:\x1c\x9a\xb2\x19\x18\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x05authnP\x01\"w\n" +
+	"\x11session_public_id\x18\v \x01(\tR\x0fsessionPublicId\x12I\n" +
+	"\vmfa_factors\x18\f \x03(\x0e2(.udb.core.authn.entity.v1.AuthFactorKindR\n" +
+	"mfaFactors\x12;\n" +
+	"\x1amfa_otp_destination_masked\x18\r \x01(\tR\x17mfaOtpDestinationMasked\x12:\n" +
+	"\x1amfa_otp_expires_in_seconds\x18\x0e \x01(\x05R\x16mfaOtpExpiresInSeconds:\x1c\x9a\xb2\x19\x18\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x05authnP\x01\"w\n" +
 	"\x13RefreshTokenRequest\x12#\n" +
 	"\rrefresh_token\x18\x01 \x01(\tR\frefreshToken\x12\x1d\n" +
 	"\n" +
@@ -10625,23 +11548,32 @@ const file_udb_core_authn_services_v1_core_proto_rawDesc = "" +
 	"\acontext\x18\x03 \x01(\v2\".udb.core.common.v1.RequestContextR\acontext:\x1c\x9a\xb2\x19\x18\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x05authnP\x01\"q\n" +
 	"\x1dGenerateRecoveryCodesResponse\x12\x14\n" +
 	"\x05codes\x18\x01 \x03(\tR\x05codes\x12\x1c\n" +
-	"\tgenerated\x18\x02 \x01(\x05R\tgenerated:\x1c\x9a\xb2\x19\x18\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x05authnP\x01\"\xaf\x01\n" +
+	"\tgenerated\x18\x02 \x01(\x05R\tgenerated:\x1c\x9a\xb2\x19\x18\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x05authnP\x01\"\xdf\x01\n" +
 	"\x13PutMfaPolicyRequest\x12\x1b\n" +
 	"\ttenant_id\x18\x01 \x01(\tR\btenantId\x12\x1f\n" +
 	"\vrequire_mfa\x18\x02 \x01(\bR\n" +
 	"requireMfa\x12<\n" +
-	"\acontext\x18\x03 \x01(\v2\".udb.core.common.v1.RequestContextR\acontext:\x1c\x9a\xb2\x19\x18\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x05authnP\x01\"r\n" +
+	"\acontext\x18\x03 \x01(\v2\".udb.core.common.v1.RequestContextR\acontext\x12 \n" +
+	"\tallow_sms\x18\x04 \x01(\bH\x00R\ballowSms\x88\x01\x01:\x1c\x9a\xb2\x19\x18\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x05authnP\x01B\f\n" +
+	"\n" +
+	"_allow_sms\"\xa2\x01\n" +
 	"\x14PutMfaPolicyResponse\x12\x1b\n" +
 	"\ttenant_id\x18\x01 \x01(\tR\btenantId\x12\x1f\n" +
 	"\vrequire_mfa\x18\x02 \x01(\bR\n" +
-	"requireMfa:\x1c\x9a\xb2\x19\x18\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x05authnP\x01\"\x8e\x01\n" +
+	"requireMfa\x12 \n" +
+	"\tallow_sms\x18\x03 \x01(\bH\x00R\ballowSms\x88\x01\x01:\x1c\x9a\xb2\x19\x18\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x05authnP\x01B\f\n" +
+	"\n" +
+	"_allow_sms\"\x8e\x01\n" +
 	"\x13GetMfaPolicyRequest\x12\x1b\n" +
 	"\ttenant_id\x18\x01 \x01(\tR\btenantId\x12<\n" +
-	"\acontext\x18\x02 \x01(\v2\".udb.core.common.v1.RequestContextR\acontext:\x1c\x9a\xb2\x19\x18\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x05authnP\x01\"r\n" +
+	"\acontext\x18\x02 \x01(\v2\".udb.core.common.v1.RequestContextR\acontext:\x1c\x9a\xb2\x19\x18\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x05authnP\x01\"\xa2\x01\n" +
 	"\x14GetMfaPolicyResponse\x12\x1b\n" +
 	"\ttenant_id\x18\x01 \x01(\tR\btenantId\x12\x1f\n" +
 	"\vrequire_mfa\x18\x02 \x01(\bR\n" +
-	"requireMfa:\x1c\x9a\xb2\x19\x18\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x05authnP\x01\"\x93\x01\n" +
+	"requireMfa\x12 \n" +
+	"\tallow_sms\x18\x03 \x01(\bH\x00R\ballowSms\x88\x01\x01:\x1c\x9a\xb2\x19\x18\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x05authnP\x01B\f\n" +
+	"\n" +
+	"_allow_sms\"\x93\x01\n" +
 	"\x15ForgotPasswordRequest\x12\x1e\n" +
 	"\n" +
 	"identifier\x18\x01 \x01(\tR\n" +
@@ -10883,7 +11815,7 @@ const file_udb_core_authn_services_v1_core_proto_rawDesc = "" +
 	"\rcredential_id\x18\x02 \x01(\tR\fcredentialId\x12<\n" +
 	"\acontext\x18\x03 \x01(\v2\".udb.core.common.v1.RequestContextR\acontext:\x1c\x9a\xb2\x19\x18\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x05authnP\x01\"Z\n" +
 	" DeleteWebAuthnCredentialResponse\x12\x18\n" +
-	"\adeleted\x18\x01 \x01(\bR\adeleted:\x1c\x9a\xb2\x19\x18\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x05authnP\x01\"\x9b\x03\n" +
+	"\adeleted\x18\x01 \x01(\bR\adeleted:\x1c\x9a\xb2\x19\x18\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x05authnP\x01\"\xf0\x03\n" +
 	"\x1aPutTenantAuthPolicyRequest\x12\x1b\n" +
 	"\ttenant_id\x18\x01 \x01(\tR\btenantId\x120\n" +
 	"\x11password_required\x18\x02 \x01(\bH\x00R\x10passwordRequired\x88\x01\x01\x123\n" +
@@ -10891,8 +11823,10 @@ const file_udb_core_authn_services_v1_core_proto_rawDesc = "" +
 	"\x13magic_link_base_url\x18\x04 \x01(\tR\x10magicLinkBaseUrl\x12+\n" +
 	"\x12step_up_rules_json\x18\x05 \x01(\tR\x0fstepUpRulesJson\x12+\n" +
 	"\x11expected_revision\x18\x06 \x01(\x03R\x10expectedRevision\x12<\n" +
-	"\acontext\x18\a \x01(\v2\".udb.core.common.v1.RequestContextR\acontext:\x1c\x9a\xb2\x19\x18\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x05authnP\x01B\x14\n" +
-	"\x12_password_required\"\x7f\n" +
+	"\acontext\x18\a \x01(\v2\".udb.core.common.v1.RequestContextR\acontext\x128\n" +
+	"\x16device_sign_in_enabled\x18\b \x01(\bH\x01R\x13deviceSignInEnabled\x88\x01\x01:\x1c\x9a\xb2\x19\x18\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x05authnP\x01B\x14\n" +
+	"\x12_password_requiredB\x19\n" +
+	"\x17_device_sign_in_enabled\"\x7f\n" +
 	"\x1bPutTenantAuthPolicyResponse\x12B\n" +
 	"\x06policy\x18\x01 \x01(\v2*.udb.core.authn.entity.v1.TenantAuthPolicyR\x06policy:\x1c\x9a\xb2\x19\x18\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x05authnP\x01\"\x95\x01\n" +
 	"\x1aGetTenantAuthPolicyRequest\x12\x1b\n" +
@@ -11179,7 +12113,97 @@ const file_udb_core_authn_services_v1_core_proto_rawDesc = "" +
 	"\auser_id\x18\x06 \x01(\tR\x06userId\x12I\n" +
 	"\vfactor_kind\x18\a \x01(\x0e2(.udb.core.authn.entity.v1.AuthFactorKindR\n" +
 	"factorKind\x12&\n" +
-	"\x0fmax_age_seconds\x18\b \x01(\x03R\rmaxAgeSeconds:\x1c\x9a\xb2\x19\x18\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x05authnP\x01B\x82\x02\n" +
+	"\x0fmax_age_seconds\x18\b \x01(\x03R\rmaxAgeSeconds:\x1c\x9a\xb2\x19\x18\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x05authnP\x01\"\xde\x02\n" +
+	"\x1fStartDeviceAuthorizationRequest\x12\x1f\n" +
+	"\vtenant_hint\x18\x01 \x01(\tR\n" +
+	"tenantHint\x12!\n" +
+	"\fproject_hint\x18\x02 \x01(\tR\vprojectHint\x12\x1f\n" +
+	"\vclient_name\x18\x03 \x01(\tR\n" +
+	"clientName\x12\x1f\n" +
+	"\vdevice_name\x18\x04 \x01(\tR\n" +
+	"deviceName\x12\x1b\n" +
+	"\tdevice_id\x18\x05 \x01(\tR\bdeviceId\x12\x1d\n" +
+	"\n" +
+	"ip_address\x18\x06 \x01(\tR\tipAddress\x12\x1d\n" +
+	"\n" +
+	"user_agent\x18\a \x01(\tR\tuserAgent\x12<\n" +
+	"\acontext\x18\b \x01(\v2\".udb.core.common.v1.RequestContextR\acontext:\x1c\x9a\xb2\x19\x18\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x05authnP\x01\"\xd7\x02\n" +
+	" StartDeviceAuthorizationResponse\x12\x1f\n" +
+	"\vdevice_code\x18\x01 \x01(\tR\n" +
+	"deviceCode\x12\x1b\n" +
+	"\tuser_code\x18\x02 \x01(\tR\buserCode\x12)\n" +
+	"\x10verification_uri\x18\x03 \x01(\tR\x0fverificationUri\x12:\n" +
+	"\x19verification_uri_complete\x18\x04 \x01(\tR\x17verificationUriComplete\x12\x1d\n" +
+	"\n" +
+	"expires_in\x18\x05 \x01(\x05R\texpiresIn\x12&\n" +
+	"\x0fexpires_at_unix\x18\x06 \x01(\x03R\rexpiresAtUnix\x12)\n" +
+	"\x10interval_seconds\x18\a \x01(\x05R\x0fintervalSeconds:\x1c\x9a\xb2\x19\x18\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x05authnP\x01\"\x98\x01\n" +
+	"\x1dGetDeviceAuthorizationRequest\x12\x1b\n" +
+	"\tuser_code\x18\x01 \x01(\tR\buserCode\x12<\n" +
+	"\acontext\x18\x02 \x01(\v2\".udb.core.common.v1.RequestContextR\acontext:\x1c\x9a\xb2\x19\x18\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x05authnP\x01\"\xa8\x04\n" +
+	"\x1eGetDeviceAuthorizationResponse\x126\n" +
+	"\x17device_authorization_id\x18\x01 \x01(\tR\x15deviceAuthorizationId\x12K\n" +
+	"\x06status\x18\x02 \x01(\x0e23.udb.core.authn.entity.v1.DeviceAuthorizationStatusR\x06status\x12\x1f\n" +
+	"\vclient_name\x18\x03 \x01(\tR\n" +
+	"clientName\x12\x1f\n" +
+	"\vdevice_name\x18\x04 \x01(\tR\n" +
+	"deviceName\x12\x1d\n" +
+	"\n" +
+	"ip_address\x18\x05 \x01(\tR\tipAddress\x12\x1d\n" +
+	"\n" +
+	"user_agent\x18\x06 \x01(\tR\tuserAgent\x12\x1d\n" +
+	"\n" +
+	"project_id\x18\a \x01(\tR\tprojectId\x129\n" +
+	"\n" +
+	"created_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x129\n" +
+	"\n" +
+	"expires_at\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\x12(\n" +
+	"\x10step_up_required\x18\n" +
+	" \x01(\bR\x0estepUpRequired\x12$\n" +
+	"\x0estep_up_action\x18\v \x01(\tR\fstepUpAction:\x1c\x9a\xb2\x19\x18\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x05authnP\x01\"\xc0\x01\n" +
+	"!ApproveDeviceAuthorizationRequest\x12\x1b\n" +
+	"\tuser_code\x18\x01 \x01(\tR\buserCode\x12\"\n" +
+	"\rstep_up_token\x18\x02 \x01(\tR\vstepUpToken\x12<\n" +
+	"\acontext\x18\x03 \x01(\v2\".udb.core.common.v1.RequestContextR\acontext:\x1c\x9a\xb2\x19\x18\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x05authnP\x01\"\x82\x02\n" +
+	"\"ApproveDeviceAuthorizationResponse\x126\n" +
+	"\x17device_authorization_id\x18\x01 \x01(\tR\x15deviceAuthorizationId\x12K\n" +
+	"\x06status\x18\x02 \x01(\x0e23.udb.core.authn.entity.v1.DeviceAuthorizationStatusR\x06status\x129\n" +
+	"\n" +
+	"decided_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\tdecidedAt:\x1c\x9a\xb2\x19\x18\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x05authnP\x01\"\x99\x01\n" +
+	"\x1eDenyDeviceAuthorizationRequest\x12\x1b\n" +
+	"\tuser_code\x18\x01 \x01(\tR\buserCode\x12<\n" +
+	"\acontext\x18\x02 \x01(\v2\".udb.core.common.v1.RequestContextR\acontext:\x1c\x9a\xb2\x19\x18\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x05authnP\x01\"\xff\x01\n" +
+	"\x1fDenyDeviceAuthorizationResponse\x126\n" +
+	"\x17device_authorization_id\x18\x01 \x01(\tR\x15deviceAuthorizationId\x12K\n" +
+	"\x06status\x18\x02 \x01(\x0e23.udb.core.authn.entity.v1.DeviceAuthorizationStatusR\x06status\x129\n" +
+	"\n" +
+	"decided_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\tdecidedAt:\x1c\x9a\xb2\x19\x18\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x05authnP\x01\"\xdb\x01\n" +
+	"\x1ePollDeviceAuthorizationRequest\x12\x1f\n" +
+	"\vdevice_code\x18\x01 \x01(\tR\n" +
+	"deviceCode\x12\x1d\n" +
+	"\n" +
+	"ip_address\x18\x02 \x01(\tR\tipAddress\x12\x1d\n" +
+	"\n" +
+	"user_agent\x18\x03 \x01(\tR\tuserAgent\x12<\n" +
+	"\acontext\x18\x04 \x01(\v2\".udb.core.common.v1.RequestContextR\acontext:\x1c\x9a\xb2\x19\x18\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x05authnP\x01\"\xcf\x04\n" +
+	"\x1fPollDeviceAuthorizationResponse\x12\x17\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x1d\n" +
+	"\n" +
+	"session_id\x18\x02 \x01(\tR\tsessionId\x12!\n" +
+	"\faccess_token\x18\x03 \x01(\tR\vaccessToken\x12#\n" +
+	"\rrefresh_token\x18\x04 \x01(\tR\frefreshToken\x125\n" +
+	"\x17access_token_expires_in\x18\x05 \x01(\x05R\x14accessTokenExpiresIn\x12#\n" +
+	"\rsession_token\x18\x06 \x01(\tR\fsessionToken\x12\x1d\n" +
+	"\n" +
+	"csrf_token\x18\a \x01(\tR\tcsrfToken\x12!\n" +
+	"\fmfa_required\x18\b \x01(\bR\vmfaRequired\x12\x1c\n" +
+	"\n" +
+	"mfa_otp_id\x18\t \x01(\tR\bmfaOtpId\x127\n" +
+	"\x18refresh_token_expires_in\x18\n" +
+	" \x01(\x05R\x15refreshTokenExpiresIn\x12*\n" +
+	"\x11session_public_id\x18\v \x01(\tR\x0fsessionPublicId\x12B\n" +
+	"\x06status\x18\f \x01(\x0e2*.udb.core.authn.entity.v1.DevicePollStatusR\x06status\x12)\n" +
+	"\x10interval_seconds\x18\r \x01(\x05R\x0fintervalSeconds:\x1c\x9a\xb2\x19\x18\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x05authnP\x01B\x82\x02\n" +
 	"\x1ecom.udb.core.authn.services.v1B\tCoreProtoP\x01ZHgithub.com/fahara02/udb/sdk/go/gen/udb/core/authn/services/v1;servicesv1\xa2\x02\x04UCAS\xaa\x02\x1aUdb.Core.Authn.Services.V1\xca\x02\x1aUdb\\Core\\Authn\\Services\\V1\xe2\x02&Udb\\GPBMetadata\\Core\\Authn\\Services\\V1\xea\x02\x1eUdb::Core::Authn::Services::V1b\x06proto3"
 
 var (
@@ -11194,7 +12218,7 @@ func file_udb_core_authn_services_v1_core_proto_rawDescGZIP() []byte {
 	return file_udb_core_authn_services_v1_core_proto_rawDescData
 }
 
-var file_udb_core_authn_services_v1_core_proto_msgTypes = make([]protoimpl.MessageInfo, 145)
+var file_udb_core_authn_services_v1_core_proto_msgTypes = make([]protoimpl.MessageInfo, 155)
 var file_udb_core_authn_services_v1_core_proto_goTypes = []any{
 	(*CreateUserRequest)(nil),                      // 0: udb.core.authn.services.v1.CreateUserRequest
 	(*CreateUserResponse)(nil),                     // 1: udb.core.authn.services.v1.CreateUserResponse
@@ -11336,145 +12360,172 @@ var file_udb_core_authn_services_v1_core_proto_goTypes = []any{
 	(*AcceptInvitationResponse)(nil),               // 137: udb.core.authn.services.v1.AcceptInvitationResponse
 	(*CheckStepUpRequest)(nil),                     // 138: udb.core.authn.services.v1.CheckStepUpRequest
 	(*CheckStepUpResponse)(nil),                    // 139: udb.core.authn.services.v1.CheckStepUpResponse
-	nil,                                            // 140: udb.core.authn.services.v1.CreateUserRequest.ProfileAttributesEntry
-	nil,                                            // 141: udb.core.authn.services.v1.UpdateUserRequest.ProfileAttributesEntry
-	nil,                                            // 142: udb.core.authn.services.v1.Principal.AttributesEntry
-	nil,                                            // 143: udb.core.authn.services.v1.AuthnRequest.AttributesEntry
-	nil,                                            // 144: udb.core.authn.services.v1.ValidateTokenResponse.AttributesEntry
-	(*v1.RequestContext)(nil),                      // 145: udb.core.common.v1.RequestContext
-	(v11.AccountKind)(0),                           // 146: udb.core.authn.entity.v1.AccountKind
-	(*v11.User)(nil),                               // 147: udb.core.authn.entity.v1.User
-	(v11.UserStatus)(0),                            // 148: udb.core.authn.entity.v1.UserStatus
-	(*v1.PageRequest)(nil),                         // 149: udb.core.common.v1.PageRequest
-	(*v1.PageResponse)(nil),                        // 150: udb.core.common.v1.PageResponse
-	(*fieldmaskpb.FieldMask)(nil),                  // 151: google.protobuf.FieldMask
-	(*timestamppb.Timestamp)(nil),                  // 152: google.protobuf.Timestamp
-	(v11.OTPType)(0),                               // 153: udb.core.authn.entity.v1.OTPType
-	(v11.AuthCredentialType)(0),                    // 154: udb.core.authn.entity.v1.AuthCredentialType
-	(v11.DeviceType)(0),                            // 155: udb.core.authn.entity.v1.DeviceType
-	(v11.TokenType)(0),                             // 156: udb.core.authn.entity.v1.TokenType
-	(v11.SessionType)(0),                           // 157: udb.core.authn.entity.v1.SessionType
-	(*v11.Session)(nil),                            // 158: udb.core.authn.entity.v1.Session
-	(v11.AuthFactorKind)(0),                        // 159: udb.core.authn.entity.v1.AuthFactorKind
-	(*v11.Device)(nil),                             // 160: udb.core.authn.entity.v1.Device
-	(v11.MfaChallengePurpose)(0),                   // 161: udb.core.authn.entity.v1.MfaChallengePurpose
-	(*v11.TenantAuthPolicy)(nil),                   // 162: udb.core.authn.entity.v1.TenantAuthPolicy
+	(*StartDeviceAuthorizationRequest)(nil),        // 140: udb.core.authn.services.v1.StartDeviceAuthorizationRequest
+	(*StartDeviceAuthorizationResponse)(nil),       // 141: udb.core.authn.services.v1.StartDeviceAuthorizationResponse
+	(*GetDeviceAuthorizationRequest)(nil),          // 142: udb.core.authn.services.v1.GetDeviceAuthorizationRequest
+	(*GetDeviceAuthorizationResponse)(nil),         // 143: udb.core.authn.services.v1.GetDeviceAuthorizationResponse
+	(*ApproveDeviceAuthorizationRequest)(nil),      // 144: udb.core.authn.services.v1.ApproveDeviceAuthorizationRequest
+	(*ApproveDeviceAuthorizationResponse)(nil),     // 145: udb.core.authn.services.v1.ApproveDeviceAuthorizationResponse
+	(*DenyDeviceAuthorizationRequest)(nil),         // 146: udb.core.authn.services.v1.DenyDeviceAuthorizationRequest
+	(*DenyDeviceAuthorizationResponse)(nil),        // 147: udb.core.authn.services.v1.DenyDeviceAuthorizationResponse
+	(*PollDeviceAuthorizationRequest)(nil),         // 148: udb.core.authn.services.v1.PollDeviceAuthorizationRequest
+	(*PollDeviceAuthorizationResponse)(nil),        // 149: udb.core.authn.services.v1.PollDeviceAuthorizationResponse
+	nil,                                            // 150: udb.core.authn.services.v1.CreateUserRequest.ProfileAttributesEntry
+	nil,                                            // 151: udb.core.authn.services.v1.UpdateUserRequest.ProfileAttributesEntry
+	nil,                                            // 152: udb.core.authn.services.v1.Principal.AttributesEntry
+	nil,                                            // 153: udb.core.authn.services.v1.AuthnRequest.AttributesEntry
+	nil,                                            // 154: udb.core.authn.services.v1.ValidateTokenResponse.AttributesEntry
+	(*v1.RequestContext)(nil),                      // 155: udb.core.common.v1.RequestContext
+	(v11.AccountKind)(0),                           // 156: udb.core.authn.entity.v1.AccountKind
+	(*v11.User)(nil),                               // 157: udb.core.authn.entity.v1.User
+	(v11.UserStatus)(0),                            // 158: udb.core.authn.entity.v1.UserStatus
+	(*v1.PageRequest)(nil),                         // 159: udb.core.common.v1.PageRequest
+	(*v1.PageResponse)(nil),                        // 160: udb.core.common.v1.PageResponse
+	(*fieldmaskpb.FieldMask)(nil),                  // 161: google.protobuf.FieldMask
+	(*timestamppb.Timestamp)(nil),                  // 162: google.protobuf.Timestamp
+	(v11.OTPType)(0),                               // 163: udb.core.authn.entity.v1.OTPType
+	(v11.AuthCredentialType)(0),                    // 164: udb.core.authn.entity.v1.AuthCredentialType
+	(v11.DeviceType)(0),                            // 165: udb.core.authn.entity.v1.DeviceType
+	(v11.AuthFactorKind)(0),                        // 166: udb.core.authn.entity.v1.AuthFactorKind
+	(v11.TokenType)(0),                             // 167: udb.core.authn.entity.v1.TokenType
+	(v11.SessionType)(0),                           // 168: udb.core.authn.entity.v1.SessionType
+	(*v11.Session)(nil),                            // 169: udb.core.authn.entity.v1.Session
+	(*v11.Device)(nil),                             // 170: udb.core.authn.entity.v1.Device
+	(v11.MfaChallengePurpose)(0),                   // 171: udb.core.authn.entity.v1.MfaChallengePurpose
+	(*v11.TenantAuthPolicy)(nil),                   // 172: udb.core.authn.entity.v1.TenantAuthPolicy
+	(v11.DeviceAuthorizationStatus)(0),             // 173: udb.core.authn.entity.v1.DeviceAuthorizationStatus
+	(v11.DevicePollStatus)(0),                      // 174: udb.core.authn.entity.v1.DevicePollStatus
 }
 var file_udb_core_authn_services_v1_core_proto_depIdxs = []int32{
-	145, // 0: udb.core.authn.services.v1.CreateUserRequest.context:type_name -> udb.core.common.v1.RequestContext
-	146, // 1: udb.core.authn.services.v1.CreateUserRequest.account_kind:type_name -> udb.core.authn.entity.v1.AccountKind
-	140, // 2: udb.core.authn.services.v1.CreateUserRequest.profile_attributes:type_name -> udb.core.authn.services.v1.CreateUserRequest.ProfileAttributesEntry
-	147, // 3: udb.core.authn.services.v1.CreateUserResponse.user:type_name -> udb.core.authn.entity.v1.User
-	147, // 4: udb.core.authn.services.v1.GetUserResponse.user:type_name -> udb.core.authn.entity.v1.User
-	146, // 5: udb.core.authn.services.v1.ListUsersRequest.account_kind:type_name -> udb.core.authn.entity.v1.AccountKind
-	148, // 6: udb.core.authn.services.v1.ListUsersRequest.status:type_name -> udb.core.authn.entity.v1.UserStatus
-	149, // 7: udb.core.authn.services.v1.ListUsersRequest.page:type_name -> udb.core.common.v1.PageRequest
-	147, // 8: udb.core.authn.services.v1.ListUsersResponse.users:type_name -> udb.core.authn.entity.v1.User
-	150, // 9: udb.core.authn.services.v1.ListUsersResponse.page:type_name -> udb.core.common.v1.PageResponse
-	145, // 10: udb.core.authn.services.v1.UpdateUserRequest.context:type_name -> udb.core.common.v1.RequestContext
-	146, // 11: udb.core.authn.services.v1.UpdateUserRequest.account_kind:type_name -> udb.core.authn.entity.v1.AccountKind
-	141, // 12: udb.core.authn.services.v1.UpdateUserRequest.profile_attributes:type_name -> udb.core.authn.services.v1.UpdateUserRequest.ProfileAttributesEntry
-	151, // 13: udb.core.authn.services.v1.UpdateUserRequest.update_mask:type_name -> google.protobuf.FieldMask
-	147, // 14: udb.core.authn.services.v1.UpdateUserResponse.user:type_name -> udb.core.authn.entity.v1.User
-	148, // 15: udb.core.authn.services.v1.ChangeUserStatusRequest.new_status:type_name -> udb.core.authn.entity.v1.UserStatus
-	145, // 16: udb.core.authn.services.v1.ChangeUserStatusRequest.context:type_name -> udb.core.common.v1.RequestContext
-	147, // 17: udb.core.authn.services.v1.ChangeUserStatusResponse.user:type_name -> udb.core.authn.entity.v1.User
-	145, // 18: udb.core.authn.services.v1.AdminResetPasswordRequest.context:type_name -> udb.core.common.v1.RequestContext
-	152, // 19: udb.core.authn.services.v1.SetServiceAccountPasswordResponse.changed_at:type_name -> google.protobuf.Timestamp
-	145, // 20: udb.core.authn.services.v1.AdminSetTemporaryPasswordRequest.context:type_name -> udb.core.common.v1.RequestContext
-	152, // 21: udb.core.authn.services.v1.AdminSetTemporaryPasswordResponse.password_change_required_at:type_name -> google.protobuf.Timestamp
-	152, // 22: udb.core.authn.services.v1.CompleteRequiredPasswordChangeResponse.changed_at:type_name -> google.protobuf.Timestamp
-	153, // 23: udb.core.authn.services.v1.SendOTPRequest.otp_type:type_name -> udb.core.authn.entity.v1.OTPType
-	145, // 24: udb.core.authn.services.v1.SendOTPRequest.context:type_name -> udb.core.common.v1.RequestContext
-	153, // 25: udb.core.authn.services.v1.VerifyOTPResponse.otp_type:type_name -> udb.core.authn.entity.v1.OTPType
-	146, // 26: udb.core.authn.services.v1.Principal.account_kind:type_name -> udb.core.authn.entity.v1.AccountKind
-	142, // 27: udb.core.authn.services.v1.Principal.attributes:type_name -> udb.core.authn.services.v1.Principal.AttributesEntry
-	143, // 28: udb.core.authn.services.v1.AuthnRequest.attributes:type_name -> udb.core.authn.services.v1.AuthnRequest.AttributesEntry
-	154, // 29: udb.core.authn.services.v1.AuthnRequest.credential_type:type_name -> udb.core.authn.entity.v1.AuthCredentialType
+	155, // 0: udb.core.authn.services.v1.CreateUserRequest.context:type_name -> udb.core.common.v1.RequestContext
+	156, // 1: udb.core.authn.services.v1.CreateUserRequest.account_kind:type_name -> udb.core.authn.entity.v1.AccountKind
+	150, // 2: udb.core.authn.services.v1.CreateUserRequest.profile_attributes:type_name -> udb.core.authn.services.v1.CreateUserRequest.ProfileAttributesEntry
+	157, // 3: udb.core.authn.services.v1.CreateUserResponse.user:type_name -> udb.core.authn.entity.v1.User
+	157, // 4: udb.core.authn.services.v1.GetUserResponse.user:type_name -> udb.core.authn.entity.v1.User
+	156, // 5: udb.core.authn.services.v1.ListUsersRequest.account_kind:type_name -> udb.core.authn.entity.v1.AccountKind
+	158, // 6: udb.core.authn.services.v1.ListUsersRequest.status:type_name -> udb.core.authn.entity.v1.UserStatus
+	159, // 7: udb.core.authn.services.v1.ListUsersRequest.page:type_name -> udb.core.common.v1.PageRequest
+	157, // 8: udb.core.authn.services.v1.ListUsersResponse.users:type_name -> udb.core.authn.entity.v1.User
+	160, // 9: udb.core.authn.services.v1.ListUsersResponse.page:type_name -> udb.core.common.v1.PageResponse
+	155, // 10: udb.core.authn.services.v1.UpdateUserRequest.context:type_name -> udb.core.common.v1.RequestContext
+	156, // 11: udb.core.authn.services.v1.UpdateUserRequest.account_kind:type_name -> udb.core.authn.entity.v1.AccountKind
+	151, // 12: udb.core.authn.services.v1.UpdateUserRequest.profile_attributes:type_name -> udb.core.authn.services.v1.UpdateUserRequest.ProfileAttributesEntry
+	161, // 13: udb.core.authn.services.v1.UpdateUserRequest.update_mask:type_name -> google.protobuf.FieldMask
+	157, // 14: udb.core.authn.services.v1.UpdateUserResponse.user:type_name -> udb.core.authn.entity.v1.User
+	158, // 15: udb.core.authn.services.v1.ChangeUserStatusRequest.new_status:type_name -> udb.core.authn.entity.v1.UserStatus
+	155, // 16: udb.core.authn.services.v1.ChangeUserStatusRequest.context:type_name -> udb.core.common.v1.RequestContext
+	157, // 17: udb.core.authn.services.v1.ChangeUserStatusResponse.user:type_name -> udb.core.authn.entity.v1.User
+	155, // 18: udb.core.authn.services.v1.AdminResetPasswordRequest.context:type_name -> udb.core.common.v1.RequestContext
+	162, // 19: udb.core.authn.services.v1.SetServiceAccountPasswordResponse.changed_at:type_name -> google.protobuf.Timestamp
+	155, // 20: udb.core.authn.services.v1.AdminSetTemporaryPasswordRequest.context:type_name -> udb.core.common.v1.RequestContext
+	162, // 21: udb.core.authn.services.v1.AdminSetTemporaryPasswordResponse.password_change_required_at:type_name -> google.protobuf.Timestamp
+	162, // 22: udb.core.authn.services.v1.CompleteRequiredPasswordChangeResponse.changed_at:type_name -> google.protobuf.Timestamp
+	163, // 23: udb.core.authn.services.v1.SendOTPRequest.otp_type:type_name -> udb.core.authn.entity.v1.OTPType
+	155, // 24: udb.core.authn.services.v1.SendOTPRequest.context:type_name -> udb.core.common.v1.RequestContext
+	163, // 25: udb.core.authn.services.v1.VerifyOTPResponse.otp_type:type_name -> udb.core.authn.entity.v1.OTPType
+	156, // 26: udb.core.authn.services.v1.Principal.account_kind:type_name -> udb.core.authn.entity.v1.AccountKind
+	152, // 27: udb.core.authn.services.v1.Principal.attributes:type_name -> udb.core.authn.services.v1.Principal.AttributesEntry
+	153, // 28: udb.core.authn.services.v1.AuthnRequest.attributes:type_name -> udb.core.authn.services.v1.AuthnRequest.AttributesEntry
+	164, // 29: udb.core.authn.services.v1.AuthnRequest.credential_type:type_name -> udb.core.authn.entity.v1.AuthCredentialType
 	24,  // 30: udb.core.authn.services.v1.AuthnResponse.principal:type_name -> udb.core.authn.services.v1.Principal
-	155, // 31: udb.core.authn.services.v1.LoginRequest.device_type:type_name -> udb.core.authn.entity.v1.DeviceType
-	145, // 32: udb.core.authn.services.v1.LogoutRequest.context:type_name -> udb.core.common.v1.RequestContext
-	145, // 33: udb.core.authn.services.v1.ChangePasswordRequest.context:type_name -> udb.core.common.v1.RequestContext
-	152, // 34: udb.core.authn.services.v1.ChangePasswordResponse.changed_at:type_name -> google.protobuf.Timestamp
-	156, // 35: udb.core.authn.services.v1.ValidateTokenRequest.token_type:type_name -> udb.core.authn.entity.v1.TokenType
-	146, // 36: udb.core.authn.services.v1.ValidateTokenResponse.account_kind:type_name -> udb.core.authn.entity.v1.AccountKind
-	152, // 37: udb.core.authn.services.v1.ValidateTokenResponse.expires_at:type_name -> google.protobuf.Timestamp
-	157, // 38: udb.core.authn.services.v1.ValidateTokenResponse.session_type:type_name -> udb.core.authn.entity.v1.SessionType
-	24,  // 39: udb.core.authn.services.v1.ValidateTokenResponse.principal:type_name -> udb.core.authn.services.v1.Principal
-	144, // 40: udb.core.authn.services.v1.ValidateTokenResponse.attributes:type_name -> udb.core.authn.services.v1.ValidateTokenResponse.AttributesEntry
-	24,  // 41: udb.core.authn.services.v1.CreateSessionRequest.principal:type_name -> udb.core.authn.services.v1.Principal
-	158, // 42: udb.core.authn.services.v1.GetSessionResponse.session:type_name -> udb.core.authn.entity.v1.Session
-	149, // 43: udb.core.authn.services.v1.ListSessionsRequest.page:type_name -> udb.core.common.v1.PageRequest
-	158, // 44: udb.core.authn.services.v1.ListSessionsResponse.sessions:type_name -> udb.core.authn.entity.v1.Session
-	150, // 45: udb.core.authn.services.v1.ListSessionsResponse.page:type_name -> udb.core.common.v1.PageResponse
-	145, // 46: udb.core.authn.services.v1.RevokeSessionRequest.context:type_name -> udb.core.common.v1.RequestContext
-	152, // 47: udb.core.authn.services.v1.RevokeSessionResponse.revoked_at:type_name -> google.protobuf.Timestamp
-	159, // 48: udb.core.authn.services.v1.EnrollMFARequest.mfa_type:type_name -> udb.core.authn.entity.v1.AuthFactorKind
-	145, // 49: udb.core.authn.services.v1.EnrollMFARequest.context:type_name -> udb.core.common.v1.RequestContext
-	145, // 50: udb.core.authn.services.v1.ConfirmMFAEnrollmentRequest.context:type_name -> udb.core.common.v1.RequestContext
-	145, // 51: udb.core.authn.services.v1.GenerateRecoveryCodesRequest.context:type_name -> udb.core.common.v1.RequestContext
-	145, // 52: udb.core.authn.services.v1.PutMfaPolicyRequest.context:type_name -> udb.core.common.v1.RequestContext
-	145, // 53: udb.core.authn.services.v1.GetMfaPolicyRequest.context:type_name -> udb.core.common.v1.RequestContext
-	145, // 54: udb.core.authn.services.v1.ForgotPasswordRequest.context:type_name -> udb.core.common.v1.RequestContext
-	145, // 55: udb.core.authn.services.v1.ResetPasswordRequest.context:type_name -> udb.core.common.v1.RequestContext
-	145, // 56: udb.core.authn.services.v1.IntrospectTokenRequest.context:type_name -> udb.core.common.v1.RequestContext
-	145, // 57: udb.core.authn.services.v1.GetJwksRequest.context:type_name -> udb.core.common.v1.RequestContext
-	145, // 58: udb.core.authn.services.v1.SendPhoneVerificationRequest.context:type_name -> udb.core.common.v1.RequestContext
-	145, // 59: udb.core.authn.services.v1.StartWebAuthnRegistrationRequest.context:type_name -> udb.core.common.v1.RequestContext
-	145, // 60: udb.core.authn.services.v1.FinishWebAuthnRegistrationRequest.context:type_name -> udb.core.common.v1.RequestContext
-	145, // 61: udb.core.authn.services.v1.StartWebAuthnAuthenticationRequest.context:type_name -> udb.core.common.v1.RequestContext
-	145, // 62: udb.core.authn.services.v1.FinishWebAuthnAuthenticationRequest.context:type_name -> udb.core.common.v1.RequestContext
-	24,  // 63: udb.core.authn.services.v1.FinishWebAuthnAuthenticationResponse.principal:type_name -> udb.core.authn.services.v1.Principal
-	149, // 64: udb.core.authn.services.v1.ListDevicesRequest.page:type_name -> udb.core.common.v1.PageRequest
-	145, // 65: udb.core.authn.services.v1.ListDevicesRequest.context:type_name -> udb.core.common.v1.RequestContext
-	160, // 66: udb.core.authn.services.v1.ListDevicesResponse.devices:type_name -> udb.core.authn.entity.v1.Device
-	150, // 67: udb.core.authn.services.v1.ListDevicesResponse.page:type_name -> udb.core.common.v1.PageResponse
-	145, // 68: udb.core.authn.services.v1.RevokeDeviceRequest.context:type_name -> udb.core.common.v1.RequestContext
-	145, // 69: udb.core.authn.services.v1.AdminRevokeSessionRequest.context:type_name -> udb.core.common.v1.RequestContext
-	145, // 70: udb.core.authn.services.v1.AdminRevokeAllUserSessionsRequest.context:type_name -> udb.core.common.v1.RequestContext
-	145, // 71: udb.core.authn.services.v1.AdminRevokeAllTenantSessionsRequest.context:type_name -> udb.core.common.v1.RequestContext
-	145, // 72: udb.core.authn.services.v1.EmergencyRevokeRequest.context:type_name -> udb.core.common.v1.RequestContext
-	159, // 73: udb.core.authn.services.v1.IssueMfaChallengeRequest.factor_kind:type_name -> udb.core.authn.entity.v1.AuthFactorKind
-	161, // 74: udb.core.authn.services.v1.IssueMfaChallengeRequest.purpose:type_name -> udb.core.authn.entity.v1.MfaChallengePurpose
-	145, // 75: udb.core.authn.services.v1.IssueMfaChallengeRequest.context:type_name -> udb.core.common.v1.RequestContext
-	159, // 76: udb.core.authn.services.v1.IssueMfaChallengeResponse.factor_kind:type_name -> udb.core.authn.entity.v1.AuthFactorKind
-	145, // 77: udb.core.authn.services.v1.VerifyMfaChallengeRequest.context:type_name -> udb.core.common.v1.RequestContext
-	159, // 78: udb.core.authn.services.v1.MfaFactorSummary.factor_kind:type_name -> udb.core.authn.entity.v1.AuthFactorKind
-	145, // 79: udb.core.authn.services.v1.ListMfaFactorsRequest.context:type_name -> udb.core.common.v1.RequestContext
-	93,  // 80: udb.core.authn.services.v1.ListMfaFactorsResponse.factors:type_name -> udb.core.authn.services.v1.MfaFactorSummary
-	159, // 81: udb.core.authn.services.v1.DisableMfaFactorRequest.factor_kind:type_name -> udb.core.authn.entity.v1.AuthFactorKind
-	145, // 82: udb.core.authn.services.v1.DisableMfaFactorRequest.context:type_name -> udb.core.common.v1.RequestContext
-	145, // 83: udb.core.authn.services.v1.RenamePasskeyRequest.context:type_name -> udb.core.common.v1.RequestContext
-	145, // 84: udb.core.authn.services.v1.RevokeRecoveryCodesRequest.context:type_name -> udb.core.common.v1.RequestContext
-	145, // 85: udb.core.authn.services.v1.AdminResetMfaRequest.context:type_name -> udb.core.common.v1.RequestContext
-	145, // 86: udb.core.authn.services.v1.ListWebAuthnCredentialsRequest.context:type_name -> udb.core.common.v1.RequestContext
-	104, // 87: udb.core.authn.services.v1.ListWebAuthnCredentialsResponse.credentials:type_name -> udb.core.authn.services.v1.WebAuthnCredentialSummary
-	145, // 88: udb.core.authn.services.v1.DeleteWebAuthnCredentialRequest.context:type_name -> udb.core.common.v1.RequestContext
-	145, // 89: udb.core.authn.services.v1.PutTenantAuthPolicyRequest.context:type_name -> udb.core.common.v1.RequestContext
-	162, // 90: udb.core.authn.services.v1.PutTenantAuthPolicyResponse.policy:type_name -> udb.core.authn.entity.v1.TenantAuthPolicy
-	145, // 91: udb.core.authn.services.v1.GetTenantAuthPolicyRequest.context:type_name -> udb.core.common.v1.RequestContext
-	162, // 92: udb.core.authn.services.v1.GetTenantAuthPolicyResponse.policy:type_name -> udb.core.authn.entity.v1.TenantAuthPolicy
-	145, // 93: udb.core.authn.services.v1.SendLoginOtpRequest.context:type_name -> udb.core.common.v1.RequestContext
-	155, // 94: udb.core.authn.services.v1.LoginWithOtpRequest.device_type:type_name -> udb.core.authn.entity.v1.DeviceType
-	155, // 95: udb.core.authn.services.v1.FinishOidcLoginRequest.device_type:type_name -> udb.core.authn.entity.v1.DeviceType
-	155, // 96: udb.core.authn.services.v1.LoginWithOidcIdTokenRequest.device_type:type_name -> udb.core.authn.entity.v1.DeviceType
-	152, // 97: udb.core.authn.services.v1.InvitationInfo.expires_at:type_name -> google.protobuf.Timestamp
-	152, // 98: udb.core.authn.services.v1.InvitationInfo.accepted_at:type_name -> google.protobuf.Timestamp
-	152, // 99: udb.core.authn.services.v1.InvitationInfo.last_sent_at:type_name -> google.protobuf.Timestamp
-	152, // 100: udb.core.authn.services.v1.InvitationInfo.created_at:type_name -> google.protobuf.Timestamp
-	152, // 101: udb.core.authn.services.v1.InvitationInfo.updated_at:type_name -> google.protobuf.Timestamp
-	123, // 102: udb.core.authn.services.v1.CreateInvitationResponse.invitation:type_name -> udb.core.authn.services.v1.InvitationInfo
-	123, // 103: udb.core.authn.services.v1.ListInvitationsResponse.invitations:type_name -> udb.core.authn.services.v1.InvitationInfo
-	123, // 104: udb.core.authn.services.v1.RevokeInvitationResponse.invitation:type_name -> udb.core.authn.services.v1.InvitationInfo
-	123, // 105: udb.core.authn.services.v1.ResendInvitationResponse.invitation:type_name -> udb.core.authn.services.v1.InvitationInfo
-	152, // 106: udb.core.authn.services.v1.GetInvitationResponse.expires_at:type_name -> google.protobuf.Timestamp
-	145, // 107: udb.core.authn.services.v1.CheckStepUpRequest.context:type_name -> udb.core.common.v1.RequestContext
-	159, // 108: udb.core.authn.services.v1.CheckStepUpResponse.factor_kind:type_name -> udb.core.authn.entity.v1.AuthFactorKind
-	109, // [109:109] is the sub-list for method output_type
-	109, // [109:109] is the sub-list for method input_type
-	109, // [109:109] is the sub-list for extension type_name
-	109, // [109:109] is the sub-list for extension extendee
-	0,   // [0:109] is the sub-list for field type_name
+	165, // 31: udb.core.authn.services.v1.LoginRequest.device_type:type_name -> udb.core.authn.entity.v1.DeviceType
+	166, // 32: udb.core.authn.services.v1.LoginRequest.mfa_factor:type_name -> udb.core.authn.entity.v1.AuthFactorKind
+	166, // 33: udb.core.authn.services.v1.LoginResponse.mfa_factors:type_name -> udb.core.authn.entity.v1.AuthFactorKind
+	155, // 34: udb.core.authn.services.v1.LogoutRequest.context:type_name -> udb.core.common.v1.RequestContext
+	155, // 35: udb.core.authn.services.v1.ChangePasswordRequest.context:type_name -> udb.core.common.v1.RequestContext
+	162, // 36: udb.core.authn.services.v1.ChangePasswordResponse.changed_at:type_name -> google.protobuf.Timestamp
+	167, // 37: udb.core.authn.services.v1.ValidateTokenRequest.token_type:type_name -> udb.core.authn.entity.v1.TokenType
+	156, // 38: udb.core.authn.services.v1.ValidateTokenResponse.account_kind:type_name -> udb.core.authn.entity.v1.AccountKind
+	162, // 39: udb.core.authn.services.v1.ValidateTokenResponse.expires_at:type_name -> google.protobuf.Timestamp
+	168, // 40: udb.core.authn.services.v1.ValidateTokenResponse.session_type:type_name -> udb.core.authn.entity.v1.SessionType
+	24,  // 41: udb.core.authn.services.v1.ValidateTokenResponse.principal:type_name -> udb.core.authn.services.v1.Principal
+	154, // 42: udb.core.authn.services.v1.ValidateTokenResponse.attributes:type_name -> udb.core.authn.services.v1.ValidateTokenResponse.AttributesEntry
+	24,  // 43: udb.core.authn.services.v1.CreateSessionRequest.principal:type_name -> udb.core.authn.services.v1.Principal
+	169, // 44: udb.core.authn.services.v1.GetSessionResponse.session:type_name -> udb.core.authn.entity.v1.Session
+	159, // 45: udb.core.authn.services.v1.ListSessionsRequest.page:type_name -> udb.core.common.v1.PageRequest
+	169, // 46: udb.core.authn.services.v1.ListSessionsResponse.sessions:type_name -> udb.core.authn.entity.v1.Session
+	160, // 47: udb.core.authn.services.v1.ListSessionsResponse.page:type_name -> udb.core.common.v1.PageResponse
+	155, // 48: udb.core.authn.services.v1.RevokeSessionRequest.context:type_name -> udb.core.common.v1.RequestContext
+	162, // 49: udb.core.authn.services.v1.RevokeSessionResponse.revoked_at:type_name -> google.protobuf.Timestamp
+	166, // 50: udb.core.authn.services.v1.EnrollMFARequest.mfa_type:type_name -> udb.core.authn.entity.v1.AuthFactorKind
+	155, // 51: udb.core.authn.services.v1.EnrollMFARequest.context:type_name -> udb.core.common.v1.RequestContext
+	155, // 52: udb.core.authn.services.v1.ConfirmMFAEnrollmentRequest.context:type_name -> udb.core.common.v1.RequestContext
+	155, // 53: udb.core.authn.services.v1.GenerateRecoveryCodesRequest.context:type_name -> udb.core.common.v1.RequestContext
+	155, // 54: udb.core.authn.services.v1.PutMfaPolicyRequest.context:type_name -> udb.core.common.v1.RequestContext
+	155, // 55: udb.core.authn.services.v1.GetMfaPolicyRequest.context:type_name -> udb.core.common.v1.RequestContext
+	155, // 56: udb.core.authn.services.v1.ForgotPasswordRequest.context:type_name -> udb.core.common.v1.RequestContext
+	155, // 57: udb.core.authn.services.v1.ResetPasswordRequest.context:type_name -> udb.core.common.v1.RequestContext
+	155, // 58: udb.core.authn.services.v1.IntrospectTokenRequest.context:type_name -> udb.core.common.v1.RequestContext
+	155, // 59: udb.core.authn.services.v1.GetJwksRequest.context:type_name -> udb.core.common.v1.RequestContext
+	155, // 60: udb.core.authn.services.v1.SendPhoneVerificationRequest.context:type_name -> udb.core.common.v1.RequestContext
+	155, // 61: udb.core.authn.services.v1.StartWebAuthnRegistrationRequest.context:type_name -> udb.core.common.v1.RequestContext
+	155, // 62: udb.core.authn.services.v1.FinishWebAuthnRegistrationRequest.context:type_name -> udb.core.common.v1.RequestContext
+	155, // 63: udb.core.authn.services.v1.StartWebAuthnAuthenticationRequest.context:type_name -> udb.core.common.v1.RequestContext
+	155, // 64: udb.core.authn.services.v1.FinishWebAuthnAuthenticationRequest.context:type_name -> udb.core.common.v1.RequestContext
+	24,  // 65: udb.core.authn.services.v1.FinishWebAuthnAuthenticationResponse.principal:type_name -> udb.core.authn.services.v1.Principal
+	159, // 66: udb.core.authn.services.v1.ListDevicesRequest.page:type_name -> udb.core.common.v1.PageRequest
+	155, // 67: udb.core.authn.services.v1.ListDevicesRequest.context:type_name -> udb.core.common.v1.RequestContext
+	170, // 68: udb.core.authn.services.v1.ListDevicesResponse.devices:type_name -> udb.core.authn.entity.v1.Device
+	160, // 69: udb.core.authn.services.v1.ListDevicesResponse.page:type_name -> udb.core.common.v1.PageResponse
+	155, // 70: udb.core.authn.services.v1.RevokeDeviceRequest.context:type_name -> udb.core.common.v1.RequestContext
+	155, // 71: udb.core.authn.services.v1.AdminRevokeSessionRequest.context:type_name -> udb.core.common.v1.RequestContext
+	155, // 72: udb.core.authn.services.v1.AdminRevokeAllUserSessionsRequest.context:type_name -> udb.core.common.v1.RequestContext
+	155, // 73: udb.core.authn.services.v1.AdminRevokeAllTenantSessionsRequest.context:type_name -> udb.core.common.v1.RequestContext
+	155, // 74: udb.core.authn.services.v1.EmergencyRevokeRequest.context:type_name -> udb.core.common.v1.RequestContext
+	166, // 75: udb.core.authn.services.v1.IssueMfaChallengeRequest.factor_kind:type_name -> udb.core.authn.entity.v1.AuthFactorKind
+	171, // 76: udb.core.authn.services.v1.IssueMfaChallengeRequest.purpose:type_name -> udb.core.authn.entity.v1.MfaChallengePurpose
+	155, // 77: udb.core.authn.services.v1.IssueMfaChallengeRequest.context:type_name -> udb.core.common.v1.RequestContext
+	166, // 78: udb.core.authn.services.v1.IssueMfaChallengeResponse.factor_kind:type_name -> udb.core.authn.entity.v1.AuthFactorKind
+	155, // 79: udb.core.authn.services.v1.VerifyMfaChallengeRequest.context:type_name -> udb.core.common.v1.RequestContext
+	166, // 80: udb.core.authn.services.v1.MfaFactorSummary.factor_kind:type_name -> udb.core.authn.entity.v1.AuthFactorKind
+	155, // 81: udb.core.authn.services.v1.ListMfaFactorsRequest.context:type_name -> udb.core.common.v1.RequestContext
+	93,  // 82: udb.core.authn.services.v1.ListMfaFactorsResponse.factors:type_name -> udb.core.authn.services.v1.MfaFactorSummary
+	166, // 83: udb.core.authn.services.v1.DisableMfaFactorRequest.factor_kind:type_name -> udb.core.authn.entity.v1.AuthFactorKind
+	155, // 84: udb.core.authn.services.v1.DisableMfaFactorRequest.context:type_name -> udb.core.common.v1.RequestContext
+	155, // 85: udb.core.authn.services.v1.RenamePasskeyRequest.context:type_name -> udb.core.common.v1.RequestContext
+	155, // 86: udb.core.authn.services.v1.RevokeRecoveryCodesRequest.context:type_name -> udb.core.common.v1.RequestContext
+	155, // 87: udb.core.authn.services.v1.AdminResetMfaRequest.context:type_name -> udb.core.common.v1.RequestContext
+	155, // 88: udb.core.authn.services.v1.ListWebAuthnCredentialsRequest.context:type_name -> udb.core.common.v1.RequestContext
+	104, // 89: udb.core.authn.services.v1.ListWebAuthnCredentialsResponse.credentials:type_name -> udb.core.authn.services.v1.WebAuthnCredentialSummary
+	155, // 90: udb.core.authn.services.v1.DeleteWebAuthnCredentialRequest.context:type_name -> udb.core.common.v1.RequestContext
+	155, // 91: udb.core.authn.services.v1.PutTenantAuthPolicyRequest.context:type_name -> udb.core.common.v1.RequestContext
+	172, // 92: udb.core.authn.services.v1.PutTenantAuthPolicyResponse.policy:type_name -> udb.core.authn.entity.v1.TenantAuthPolicy
+	155, // 93: udb.core.authn.services.v1.GetTenantAuthPolicyRequest.context:type_name -> udb.core.common.v1.RequestContext
+	172, // 94: udb.core.authn.services.v1.GetTenantAuthPolicyResponse.policy:type_name -> udb.core.authn.entity.v1.TenantAuthPolicy
+	155, // 95: udb.core.authn.services.v1.SendLoginOtpRequest.context:type_name -> udb.core.common.v1.RequestContext
+	165, // 96: udb.core.authn.services.v1.LoginWithOtpRequest.device_type:type_name -> udb.core.authn.entity.v1.DeviceType
+	165, // 97: udb.core.authn.services.v1.FinishOidcLoginRequest.device_type:type_name -> udb.core.authn.entity.v1.DeviceType
+	165, // 98: udb.core.authn.services.v1.LoginWithOidcIdTokenRequest.device_type:type_name -> udb.core.authn.entity.v1.DeviceType
+	162, // 99: udb.core.authn.services.v1.InvitationInfo.expires_at:type_name -> google.protobuf.Timestamp
+	162, // 100: udb.core.authn.services.v1.InvitationInfo.accepted_at:type_name -> google.protobuf.Timestamp
+	162, // 101: udb.core.authn.services.v1.InvitationInfo.last_sent_at:type_name -> google.protobuf.Timestamp
+	162, // 102: udb.core.authn.services.v1.InvitationInfo.created_at:type_name -> google.protobuf.Timestamp
+	162, // 103: udb.core.authn.services.v1.InvitationInfo.updated_at:type_name -> google.protobuf.Timestamp
+	123, // 104: udb.core.authn.services.v1.CreateInvitationResponse.invitation:type_name -> udb.core.authn.services.v1.InvitationInfo
+	123, // 105: udb.core.authn.services.v1.ListInvitationsResponse.invitations:type_name -> udb.core.authn.services.v1.InvitationInfo
+	123, // 106: udb.core.authn.services.v1.RevokeInvitationResponse.invitation:type_name -> udb.core.authn.services.v1.InvitationInfo
+	123, // 107: udb.core.authn.services.v1.ResendInvitationResponse.invitation:type_name -> udb.core.authn.services.v1.InvitationInfo
+	162, // 108: udb.core.authn.services.v1.GetInvitationResponse.expires_at:type_name -> google.protobuf.Timestamp
+	155, // 109: udb.core.authn.services.v1.CheckStepUpRequest.context:type_name -> udb.core.common.v1.RequestContext
+	166, // 110: udb.core.authn.services.v1.CheckStepUpResponse.factor_kind:type_name -> udb.core.authn.entity.v1.AuthFactorKind
+	155, // 111: udb.core.authn.services.v1.StartDeviceAuthorizationRequest.context:type_name -> udb.core.common.v1.RequestContext
+	155, // 112: udb.core.authn.services.v1.GetDeviceAuthorizationRequest.context:type_name -> udb.core.common.v1.RequestContext
+	173, // 113: udb.core.authn.services.v1.GetDeviceAuthorizationResponse.status:type_name -> udb.core.authn.entity.v1.DeviceAuthorizationStatus
+	162, // 114: udb.core.authn.services.v1.GetDeviceAuthorizationResponse.created_at:type_name -> google.protobuf.Timestamp
+	162, // 115: udb.core.authn.services.v1.GetDeviceAuthorizationResponse.expires_at:type_name -> google.protobuf.Timestamp
+	155, // 116: udb.core.authn.services.v1.ApproveDeviceAuthorizationRequest.context:type_name -> udb.core.common.v1.RequestContext
+	173, // 117: udb.core.authn.services.v1.ApproveDeviceAuthorizationResponse.status:type_name -> udb.core.authn.entity.v1.DeviceAuthorizationStatus
+	162, // 118: udb.core.authn.services.v1.ApproveDeviceAuthorizationResponse.decided_at:type_name -> google.protobuf.Timestamp
+	155, // 119: udb.core.authn.services.v1.DenyDeviceAuthorizationRequest.context:type_name -> udb.core.common.v1.RequestContext
+	173, // 120: udb.core.authn.services.v1.DenyDeviceAuthorizationResponse.status:type_name -> udb.core.authn.entity.v1.DeviceAuthorizationStatus
+	162, // 121: udb.core.authn.services.v1.DenyDeviceAuthorizationResponse.decided_at:type_name -> google.protobuf.Timestamp
+	155, // 122: udb.core.authn.services.v1.PollDeviceAuthorizationRequest.context:type_name -> udb.core.common.v1.RequestContext
+	174, // 123: udb.core.authn.services.v1.PollDeviceAuthorizationResponse.status:type_name -> udb.core.authn.entity.v1.DevicePollStatus
+	124, // [124:124] is the sub-list for method output_type
+	124, // [124:124] is the sub-list for method input_type
+	124, // [124:124] is the sub-list for extension type_name
+	124, // [124:124] is the sub-list for extension extendee
+	0,   // [0:124] is the sub-list for field type_name
 }
 
 func init() { file_udb_core_authn_services_v1_core_proto_init() }
@@ -11482,6 +12533,9 @@ func file_udb_core_authn_services_v1_core_proto_init() {
 	if File_udb_core_authn_services_v1_core_proto != nil {
 		return
 	}
+	file_udb_core_authn_services_v1_core_proto_msgTypes[55].OneofWrappers = []any{}
+	file_udb_core_authn_services_v1_core_proto_msgTypes[56].OneofWrappers = []any{}
+	file_udb_core_authn_services_v1_core_proto_msgTypes[58].OneofWrappers = []any{}
 	file_udb_core_authn_services_v1_core_proto_msgTypes[109].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
@@ -11489,7 +12543,7 @@ func file_udb_core_authn_services_v1_core_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_udb_core_authn_services_v1_core_proto_rawDesc), len(file_udb_core_authn_services_v1_core_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   145,
+			NumMessages:   155,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

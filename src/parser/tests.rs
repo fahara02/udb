@@ -613,7 +613,7 @@ message Concept {{
   option (udb.core.common.v1.pg_table) = {{ table_name: "concepts" schema_name: "terms" is_table: true }};
   option (udb.core.common.v1.vector_store) = {{
     backend: VECTOR_BACKEND_QDRANT collection_name: "concepts_vec" dimension: 4
-    projection_filter: "{filter}"
+    projection_filter: "{filter}" payload_fields: "id, state"
   }};
   option (udb.core.common.v1.data_store) = {{
     store_kind: "document" backend: "mongodb" resource_name: "concepts_doc"
@@ -647,6 +647,16 @@ message Concept {{
                 .iter()
                 .any(|option| option.key == "projection_filter"
                     && option.value == "state = 'PUBLISHED' AND to_seq IS NULL"),
+            "{resource}: {:?}",
+            projection.options
+        );
+        // The typed vector store names its payload like a data_store does.
+        assert_eq!(
+            projection
+                .options
+                .iter()
+                .any(|option| option.key == "payload_fields" && option.value == "id, state"),
+            resource == "concepts_vec",
             "{resource}: {:?}",
             projection.options
         );

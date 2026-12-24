@@ -1813,6 +1813,8 @@ impl fmt::Debug for CdcEngine {
 mod engine_dlq;
 mod engine_tail;
 pub(crate) use engine_tail::{CdcStreamOptions, JournalRetention, sweep_journal_now};
+pub(crate) mod consumer_dlq;
+pub(crate) mod consumer_group;
 pub(crate) mod journal;
 pub(crate) mod topic_filter;
 // U21: Kafka transactional exactly-once publish.

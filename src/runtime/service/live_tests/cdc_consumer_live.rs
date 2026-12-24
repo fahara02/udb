@@ -24,6 +24,8 @@ use std::time::Duration;
 use tonic::{Code, Request};
 use uuid::Uuid;
 
+mod groups;
+
 // Capture actual resolved evidence for deterministic lazy-stream polling below.
 // This transport adapter never manufactures a principal or revalidation handle.
 #[derive(Clone)]

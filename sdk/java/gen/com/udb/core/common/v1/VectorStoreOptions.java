@@ -33,6 +33,7 @@ private static final long serialVersionUID = 0L;
     distance_ = 0;
     payloadSchemaJson_ = "";
     projectionFilter_ = "";
+    payloadFields_ = "";
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -333,6 +334,57 @@ private static final long serialVersionUID = 0L;
     }
   }
 
+  public static final int PAYLOAD_FIELDS_FIELD_NUMBER = 12;
+  @SuppressWarnings("serial")
+  private volatile java.lang.Object payloadFields_ = "";
+  /**
+   * <pre>
+   * Comma list of fields or columns copied into each point's payload (plus the
+   * row identity and scope stamps). Empty: the WHOLE row is copied, the embedding
+   * and personal data included. Same as data_store's payload_fields.
+   * </pre>
+   *
+   * <code>string payload_fields = 12 [json_name = "payloadFields"];</code>
+   * @return The payloadFields.
+   */
+  @java.lang.Override
+  public java.lang.String getPayloadFields() {
+    java.lang.Object ref = payloadFields_;
+    if (ref instanceof java.lang.String) {
+      return (java.lang.String) ref;
+    } else {
+      com.google.protobuf.ByteString bs =
+          (com.google.protobuf.ByteString) ref;
+      java.lang.String s = bs.toStringUtf8();
+      payloadFields_ = s;
+      return s;
+    }
+  }
+  /**
+   * <pre>
+   * Comma list of fields or columns copied into each point's payload (plus the
+   * row identity and scope stamps). Empty: the WHOLE row is copied, the embedding
+   * and personal data included. Same as data_store's payload_fields.
+   * </pre>
+   *
+   * <code>string payload_fields = 12 [json_name = "payloadFields"];</code>
+   * @return The bytes for payloadFields.
+   */
+  @java.lang.Override
+  public com.google.protobuf.ByteString
+      getPayloadFieldsBytes() {
+    java.lang.Object ref = payloadFields_;
+    if (ref instanceof java.lang.String) {
+      com.google.protobuf.ByteString b =
+          com.google.protobuf.ByteString.copyFromUtf8(
+              (java.lang.String) ref);
+      payloadFields_ = b;
+      return b;
+    } else {
+      return (com.google.protobuf.ByteString) ref;
+    }
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -379,6 +431,9 @@ private static final long serialVersionUID = 0L;
     }
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(projectionFilter_)) {
       com.google.protobuf.GeneratedMessage.writeString(output, 11, projectionFilter_);
+    }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(payloadFields_)) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 12, payloadFields_);
     }
     getUnknownFields().writeTo(output);
   }
@@ -430,6 +485,9 @@ private static final long serialVersionUID = 0L;
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(projectionFilter_)) {
       size += com.google.protobuf.GeneratedMessage.computeStringSize(11, projectionFilter_);
     }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(payloadFields_)) {
+      size += com.google.protobuf.GeneratedMessage.computeStringSize(12, payloadFields_);
+    }
     size += getUnknownFields().getSerializedSize();
     memoizedSize = size;
     return size;
@@ -465,6 +523,8 @@ private static final long serialVersionUID = 0L;
         != other.getHnswEfConstruction()) return false;
     if (!getProjectionFilter()
         .equals(other.getProjectionFilter())) return false;
+    if (!getPayloadFields()
+        .equals(other.getPayloadFields())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -499,6 +559,8 @@ private static final long serialVersionUID = 0L;
     hash = (53 * hash) + getHnswEfConstruction();
     hash = (37 * hash) + PROJECTION_FILTER_FIELD_NUMBER;
     hash = (53 * hash) + getProjectionFilter().hashCode();
+    hash = (37 * hash) + PAYLOAD_FIELDS_FIELD_NUMBER;
+    hash = (53 * hash) + getPayloadFields().hashCode();
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -641,6 +703,7 @@ private static final long serialVersionUID = 0L;
       hnswM_ = 0;
       hnswEfConstruction_ = 0;
       projectionFilter_ = "";
+      payloadFields_ = "";
       return this;
     }
 
@@ -707,6 +770,9 @@ private static final long serialVersionUID = 0L;
       if (((from_bitField0_ & 0x00000400) != 0)) {
         result.projectionFilter_ = projectionFilter_;
       }
+      if (((from_bitField0_ & 0x00000800) != 0)) {
+        result.payloadFields_ = payloadFields_;
+      }
     }
 
     @java.lang.Override
@@ -758,6 +824,11 @@ private static final long serialVersionUID = 0L;
       if (!other.getProjectionFilter().isEmpty()) {
         projectionFilter_ = other.projectionFilter_;
         bitField0_ |= 0x00000400;
+        onChanged();
+      }
+      if (!other.getPayloadFields().isEmpty()) {
+        payloadFields_ = other.payloadFields_;
+        bitField0_ |= 0x00000800;
         onChanged();
       }
       this.mergeUnknownFields(other.getUnknownFields());
@@ -841,6 +912,11 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000400;
               break;
             } // case 90
+            case 98: {
+              payloadFields_ = input.readStringRequireUtf8();
+              bitField0_ |= 0x00000800;
+              break;
+            } // case 98
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -1537,6 +1613,108 @@ private static final long serialVersionUID = 0L;
       checkByteStringIsUtf8(value);
       projectionFilter_ = value;
       bitField0_ |= 0x00000400;
+      onChanged();
+      return this;
+    }
+
+    private java.lang.Object payloadFields_ = "";
+    /**
+     * <pre>
+     * Comma list of fields or columns copied into each point's payload (plus the
+     * row identity and scope stamps). Empty: the WHOLE row is copied, the embedding
+     * and personal data included. Same as data_store's payload_fields.
+     * </pre>
+     *
+     * <code>string payload_fields = 12 [json_name = "payloadFields"];</code>
+     * @return The payloadFields.
+     */
+    public java.lang.String getPayloadFields() {
+      java.lang.Object ref = payloadFields_;
+      if (!(ref instanceof java.lang.String)) {
+        com.google.protobuf.ByteString bs =
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        payloadFields_ = s;
+        return s;
+      } else {
+        return (java.lang.String) ref;
+      }
+    }
+    /**
+     * <pre>
+     * Comma list of fields or columns copied into each point's payload (plus the
+     * row identity and scope stamps). Empty: the WHOLE row is copied, the embedding
+     * and personal data included. Same as data_store's payload_fields.
+     * </pre>
+     *
+     * <code>string payload_fields = 12 [json_name = "payloadFields"];</code>
+     * @return The bytes for payloadFields.
+     */
+    public com.google.protobuf.ByteString
+        getPayloadFieldsBytes() {
+      java.lang.Object ref = payloadFields_;
+      if (ref instanceof String) {
+        com.google.protobuf.ByteString b =
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        payloadFields_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+    /**
+     * <pre>
+     * Comma list of fields or columns copied into each point's payload (plus the
+     * row identity and scope stamps). Empty: the WHOLE row is copied, the embedding
+     * and personal data included. Same as data_store's payload_fields.
+     * </pre>
+     *
+     * <code>string payload_fields = 12 [json_name = "payloadFields"];</code>
+     * @param value The payloadFields to set.
+     * @return This builder for chaining.
+     */
+    public Builder setPayloadFields(
+        java.lang.String value) {
+      if (value == null) { throw new NullPointerException(); }
+      payloadFields_ = value;
+      bitField0_ |= 0x00000800;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Comma list of fields or columns copied into each point's payload (plus the
+     * row identity and scope stamps). Empty: the WHOLE row is copied, the embedding
+     * and personal data included. Same as data_store's payload_fields.
+     * </pre>
+     *
+     * <code>string payload_fields = 12 [json_name = "payloadFields"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearPayloadFields() {
+      payloadFields_ = getDefaultInstance().getPayloadFields();
+      bitField0_ = (bitField0_ & ~0x00000800);
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Comma list of fields or columns copied into each point's payload (plus the
+     * row identity and scope stamps). Empty: the WHOLE row is copied, the embedding
+     * and personal data included. Same as data_store's payload_fields.
+     * </pre>
+     *
+     * <code>string payload_fields = 12 [json_name = "payloadFields"];</code>
+     * @param value The bytes for payloadFields to set.
+     * @return This builder for chaining.
+     */
+    public Builder setPayloadFieldsBytes(
+        com.google.protobuf.ByteString value) {
+      if (value == null) { throw new NullPointerException(); }
+      checkByteStringIsUtf8(value);
+      payloadFields_ = value;
+      bitField0_ |= 0x00000800;
       onChanged();
       return this;
     }

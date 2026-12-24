@@ -1,0 +1,149 @@
+syntax = "proto3";
+
+package udb.core.authn.entity.v1;
+
+import "google/protobuf/timestamp.proto";
+import "udb/core/common/v1/db.proto";
+import "udb/core/common/v1/security.proto";
+
+option csharp_namespace = "Udb.Core.Authn.Entity.V1";
+option go_package = "github.com/udb-project/udb/gen/go/udb/core/authn/entity/v1;authnv1";
+option java_package = "com.udb.core.authn.entity.v1";
+option php_metadata_namespace = "Udb\\GPBMetadata\\Core\\Authn\\Entity\\V1";
+option php_namespace = "Udb\\Core\\Authn\\Entity\\V1";
+
+// ---------------------------------------------------------------------------
+// DeviceAuthorization — one sign-in a device without a browser or keyboard
+// asked for (OAuth 2.0 device authorization grant, RFC 8628).
+// StartDeviceAuthorization writes a PENDING row and returns two codes: the
+// device keeps the secret device_code and shows the short user_code. A
+// signed-in person of the same tenant looks the user_code up and approves or
+// denies it. PollDeviceAuthorization then opens one session for the approver
+// and marks the row CONSUMED.
+// Only keyed hashes of both codes are stored. Rows live 10 minutes.
+// ---------------------------------------------------------------------------
+message DeviceAuthorization {
+  option (udb.core.common.v1.pg_table) = {
+    table_name: "device_authorizations"
+    schema_name: "udb_authn"
+    migration_order: 36
+    is_table: true
+    comment: "Pending device sign-ins (RFC 8628): hashed device and user codes, the decision and who made it; single use, 10 minute lifetime"
+    soft_delete: false
+    audit_fields: false
+    enable_rls: true
+    rls_policies: {
+      policy_name: "tenant_isolation"
+      using: "(tenant_id::text = current_setting('app.current_tenant_id', true)::text)"
+      permissive: true
+    }
+    indexes: {
+      index_name: "idx_device_authorizations_expires"
+      index_type: "BTREE"
+      columns: "expires_at"
+    }
+    cdc_topic: "udb.authn.device_authorizations.cdc"
+    required_scope: "authn:sessions:read"
+    replica_hint: "primary"
+  };
+  option (udb.core.common.v1.db_table_security) = {
+    tenant_isolation_mode: "tenant"
+    tenant_column: "tenant_id"
+    rls_policy_template: "tenant_id = current_setting('app.current_tenant_id')"
+    soft_delete_mode: "none"
+    retention_class: "authn.operational"
+    retention_days: 1
+    audit_mode: AUDIT_MODE_MUTATION
+    encryption_profile: "tenant"
+    pii_profile: "standard"
+    export_eligible: false
+    data_residency_policy_ref: "tenant.data_residency"
+  };
+
+  // Server-assigned UUID. Not a credential: events and logs name a device
+  // sign-in by this id, never by either code.
+  string device_authorization_id = 1 [(udb.core.common.v1.pg_column) = { column_name: "device_authorization_id" sql_type: "UUID" primary_key: true not_null: true default_value: "gen_random_uuid()" }];
+
+  // Keyed HMAC of the device_code the device polls with.
+  string device_code_hash = 2 [(udb.core.common.v1.pg_column) = { column_name: "device_code_hash" sql_type: "VARCHAR(128)" not_null: true unique: true comment: "Keyed HMAC digest of the device code" }, (udb.core.common.v1.sensitive) = true, (udb.core.common.v1.log_redacted) = true, (udb.core.common.v1.db_column_security) = { secret_classification: SECRET_CLASSIFICATION_TOKEN output_view: OUTPUT_VIEW_STORAGE_ONLY redaction_strategy: REDACTION_STRATEGY_REDACT hashing_algorithm: "hmac-sha256" encryption_key_class: "authn-token" uniqueness_scope: "global" }];
+
+  // Keyed HMAC of the normalized user_code the person types.
+  string user_code_hash = 3 [(udb.core.common.v1.pg_column) = { column_name: "user_code_hash" sql_type: "VARCHAR(128)" not_null: true unique: true comment: "Keyed HMAC digest of the user code" }, (udb.core.common.v1.sensitive) = true, (udb.core.common.v1.log_redacted) = true, (udb.core.common.v1.db_column_security) = { secret_classification: SECRET_CLASSIFICATION_TOKEN output_view: OUTPUT_VIEW_STORAGE_ONLY redaction_strategy: REDACTION_STRATEGY_REDACT hashing_algorithm: "hmac-sha256" encryption_key_class: "authn-token" uniqueness_scope: "global" }];
+
+  // Tenant the device asked to sign in to; only its people can approve.
+  string tenant_id = 4 [(udb.core.common.v1.pg_column) = { column_name: "tenant_id" sql_type: "VARCHAR(120)" tenant_column: true not_null: true index: { index_name: "idx_device_authorizations_tenant_id" index_type: "BTREE" } }];
+
+  // Project the device named at start, then the approver's own project once
+  // approved ('' = the device named none and nobody approved yet).
+  string project_id = 5 [(udb.core.common.v1.pg_column) = { column_name: "project_id" sql_type: "VARCHAR(120)" not_null: true default_value: "''" }];
+
+  // What the approver is shown: the client's name for itself and the device.
+  string client_name = 6 [(udb.core.common.v1.pg_column) = { column_name: "client_name" sql_type: "VARCHAR(120)" not_null: true }];
+  string device_name = 7 [(udb.core.common.v1.pg_column) = { column_name: "device_name" sql_type: "VARCHAR(150)" not_null: true default_value: "''" }];
+
+  // Client device fingerprint (registers the device when the session opens).
+  string device_id = 8 [(udb.core.common.v1.pg_column) = { column_name: "device_id" sql_type: "VARCHAR(255)" not_null: true default_value: "''" }];
+
+  // Where the sign-in was started from.
+  string ip_address = 9 [(udb.core.common.v1.pg_column) = { column_name: "ip_address" sql_type: "VARCHAR(64)" not_null: true default_value: "''" }, (udb.core.common.v1.pii) = true, (udb.core.common.v1.log_masked) = true, (udb.core.common.v1.data_purpose) = "Security audit trail"];
+  string user_agent = 10 [(udb.core.common.v1.pg_column) = { column_name: "user_agent" sql_type: "VARCHAR(1024)" not_null: true default_value: "''" }];
+
+  // PENDING, APPROVED, DENIED or CONSUMED.
+  string status = 11 [(udb.core.common.v1.pg_column) = { column_name: "status" sql_type: "VARCHAR(20)" not_null: true default_value: "'PENDING'" check_constraint: "status IN ('PENDING', 'APPROVED', 'DENIED', 'CONSUMED')" }];
+
+  // Seconds the device must leave between polls; grows by 5 on each poll that
+  // came too early.
+  int32 interval_seconds = 12 [(udb.core.common.v1.pg_column) = { column_name: "interval_seconds" sql_type: "INTEGER" not_null: true default_value: "5" }];
+  google.protobuf.Timestamp last_polled_at = 13 [(udb.core.common.v1.pg_column) = { column_name: "last_polled_at" sql_type: "TIMESTAMPTZ" }];
+
+  // The person who approved or denied, and when.
+  string decided_by_user_id = 14 [(udb.core.common.v1.pg_column) = { column_name: "decided_by_user_id" sql_type: "UUID" comment: "FK to udb_authn.users.user_id" foreign_key: { references_table: "users" references_column: "user_id" references_schema: "udb_authn" on_delete: REFERENTIAL_ACTION_CASCADE constraint_name: "fk_device_authorizations_decided_by_user_id" } }];
+  google.protobuf.Timestamp decided_at = 15 [(udb.core.common.v1.pg_column) = { column_name: "decided_at" sql_type: "TIMESTAMPTZ" }];
+
+  // How and when the approver signed in, read from the approver's verified
+  // token; the device's session states the same method and time. Time 0 =
+  // the token did not say.
+  string approver_auth_method = 16 [(udb.core.common.v1.pg_column) = { column_name: "approver_auth_method" sql_type: "VARCHAR(64)" not_null: true default_value: "''" }];
+  int64 approver_auth_time = 17 [(udb.core.common.v1.pg_column) = { column_name: "approver_auth_time" sql_type: "BIGINT" not_null: true default_value: "0" }];
+
+  // The approver met the two-factor requirement (a two-factor sign-in, or a
+  // step-up token for this approval).
+  bool approver_mfa_satisfied = 18 [(udb.core.common.v1.pg_column) = { column_name: "approver_mfa_satisfied" sql_type: "BOOLEAN" not_null: true default_value: "FALSE" }];
+
+  // The approver's session (keyed hash of the session, or the refresh-family
+  // id): ending it before the device collects its session cancels the approval.
+  string approver_session_ref = 19 [(udb.core.common.v1.pg_column) = { column_name: "approver_session_ref" sql_type: "VARCHAR(128)" not_null: true default_value: "''" }, (udb.core.common.v1.sensitive) = true, (udb.core.common.v1.log_redacted) = true, (udb.core.common.v1.db_column_security) = { secret_classification: SECRET_CLASSIFICATION_TOKEN output_view: OUTPUT_VIEW_STORAGE_ONLY redaction_strategy: REDACTION_STRATEGY_REDACT hashing_algorithm: "hmac-sha256" encryption_key_class: "authn-token" }];
+
+  // When both codes stop working (10 minutes after start).
+  google.protobuf.Timestamp expires_at = 20 [(udb.core.common.v1.pg_column) = { column_name: "expires_at" sql_type: "TIMESTAMPTZ" not_null: true }];
+
+  // Set when the device collected its session.
+  google.protobuf.Timestamp consumed_at = 21 [(udb.core.common.v1.pg_column) = { column_name: "consumed_at" sql_type: "TIMESTAMPTZ" comment: "Set on the single redemption" }];
+
+  google.protobuf.Timestamp created_at = 22 [(udb.core.common.v1.pg_column) = { column_name: "created_at" sql_type: "TIMESTAMPTZ" not_null: true default_value: "CURRENT_TIMESTAMP" exclude_from_insert: true exclude_from_update: true }];
+}
+
+// Where a device sign-in stands, as shown to the person deciding.
+enum DeviceAuthorizationStatus {
+  DEVICE_AUTHORIZATION_STATUS_UNSPECIFIED = 0;
+  DEVICE_AUTHORIZATION_STATUS_PENDING = 1;
+  DEVICE_AUTHORIZATION_STATUS_APPROVED = 2;
+  DEVICE_AUTHORIZATION_STATUS_DENIED = 3;
+  // The device already collected its session.
+  DEVICE_AUTHORIZATION_STATUS_CONSUMED = 4;
+}
+
+// The answer to one poll of the device.
+enum DevicePollStatus {
+  DEVICE_POLL_STATUS_UNSPECIFIED = 0;
+  // Nobody decided yet: poll again after interval_seconds.
+  DEVICE_POLL_STATUS_AUTHORIZATION_PENDING = 1;
+  // Polled too early: the interval grew, poll again after interval_seconds.
+  DEVICE_POLL_STATUS_SLOW_DOWN = 2;
+  // The person denied the sign-in. Stop polling.
+  DEVICE_POLL_STATUS_ACCESS_DENIED = 3;
+  // The codes ran out. Stop polling and start again.
+  DEVICE_POLL_STATUS_EXPIRED = 4;
+  // Signed in: this one answer carries the session.
+  DEVICE_POLL_STATUS_APPROVED = 5;
+}

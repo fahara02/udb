@@ -9,6 +9,7 @@ option php_namespace = "Udb\\Entity\\V1";
 option php_metadata_namespace = "Udb\\GPBMetadata\\Entity\\V1";
 
 import "udb/entity/v1/context.proto";
+import "udb/events/v1/udb_events.proto";
 
 // Where a durable consumer name starts the first time it subscribes.
 enum CdcConsumerStart {
@@ -84,6 +85,108 @@ message NackCdcEventsRequest {
   string failure_reason = 6;
 }
 
+// Consumer groups. Several instances (members) of one service read a topic
+// pattern under one group name and each event goes to one member.
+//
+// A group has a fixed number of slots, and an event belongs to the slot its
+// partition_key hashes to. A claim leases whole slots, so one key is only ever
+// with one member at a time and its events arrive in journal order. A slot is
+// free again when every event claimed from it is settled, or when its lease
+// ends. Delivery is at-least-once: an event whose lease ended before it was
+// acknowledged is delivered again, possibly while the first member still runs.
+//
+// The group belongs to the verified principal that first claimed it, within its
+// tenant and project, as a consumer_name does. A group name and a consumer_name
+// never collide.
+message ClaimCdcEventsRequest {
+  RequestContext context = 1;
+  // 1-120 characters of [A-Za-z0-9_.:-]. The group is identified by tenant,
+  // project, group_name and topic_pattern.
+  string group_name = 2;
+  // Names this member for operators (same characters). It carries no authority:
+  // the lease_id does.
+  string member_name = 3;
+  string topic_pattern = 4;
+  // Where a new group starts; ignored once it exists. If the same principal
+  // already has a stored consumer_name position with this name and pattern, the
+  // new group continues from that position instead.
+  CdcConsumerStart start = 5;
+  // Most events to return, up to 1000 (0 = 100). A claim also stops near 2 MiB
+  // of payload.
+  uint32 max_events = 6;
+  // How long the claimed slots stay with this member without a renewal, 1 to
+  // 3600 seconds (0 = 30).
+  uint32 lease_seconds = 7;
+  // Deliveries an event gets before the broker dead-letters it, 2 to 1000
+  // (0 = 5). A failure and an ended lease both count; a release does not.
+  uint32 max_delivery_attempts = 8;
+  // Wait up to this long for an event when none is ready, at most 5000 ms.
+  uint32 wait_ms = 9;
+}
+
+message ClaimedCdcEvent {
+  udb.events.v1.CDCEnvelope event = 1;
+  // Events of one slot arrive in journal order and must be handled in order.
+  // After a failure, skip the rest of the same slot: the broker takes it back.
+  int32 slot = 2;
+  // 1 for the first delivery.
+  uint32 delivery_attempt = 3;
+}
+
+message ClaimCdcEventsResponse {
+  // Settles these events. Empty when no event was ready.
+  string lease_id = 1;
+  repeated ClaimedCdcEvent events = 2;
+  uint32 lease_seconds = 3;
+  // Events this claim moved to the dead-letter queue because their lease ended
+  // on the last allowed delivery.
+  uint32 dead_lettered_events = 4;
+  // Events that were delivered before, never acknowledged, and have since been
+  // removed by journal retention. They cannot be delivered or dead-lettered.
+  uint32 pruned_events = 5;
+}
+
+// One failed event of a claim.
+message CdcEventFailure {
+  // CDCEnvelope.journal_position of the event.
+  int64 journal_position = 1;
+  // Operator diagnostic, at most 2048 UTF-8 bytes. Do not include credentials.
+  string reason = 2;
+}
+
+// Settle events of one claim, in any grouping. Everything in one call commits
+// together, dead-letter records included. Sending neither events nor release,
+// with renew_lease_seconds set, is a heartbeat.
+message SettleCdcEventsRequest {
+  RequestContext context = 1;
+  string group_name = 2;
+  string topic_pattern = 3;
+  string lease_id = 4;
+  // CDCEnvelope.journal_position of each handled event, at most 1000.
+  repeated int64 acked_positions = 5;
+  // Failed events, at most 1000. A failure gives its slot back: the slot is
+  // delivered again after a delay of 1 s, doubled per delivery up to 60 s, and
+  // the slot's other unsettled events are not charged an attempt. A failure on
+  // the last allowed delivery goes to the dead-letter queue instead.
+  repeated CdcEventFailure failures = 6;
+  // Extend the lease of the slots still held, 1 to 3600 seconds (0 = leave it).
+  uint32 renew_lease_seconds = 7;
+  // Give back every slot still held, without charging an attempt.
+  bool release = 8;
+}
+
+message SettleCdcEventsResponse {
+  // Positions this lease no longer holds: already settled (a repeated call), or
+  // their lease ended and they were or will be delivered again.
+  repeated int64 rejected_positions = 1;
+  uint32 dead_lettered_events = 2;
+  // Whether the lease still holds a slot after this call.
+  bool lease_held = 3;
+  // Failed events on their last delivery that journal retention had already
+  // removed, so there was nothing left to dead-letter.
+  uint32 pruned_events = 4;
+}
+
 // CDC control plane.
 
 message CdcControlRequest {
@@ -107,6 +210,7 @@ message CdcStatusResponse {
 }
 
 message CdcConsumerStatus {
+  // "group/<group_name>" for a consumer group (see ClaimCdcEventsRequest).
   string consumer_name = 1;
   string topic_pattern = 2;
   string last_event_id = 3;

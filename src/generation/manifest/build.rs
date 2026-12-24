@@ -1145,6 +1145,7 @@ pub(crate) fn stores_from_schema(schema: &ProtoSchema) -> Vec<ManifestStore> {
                     store.hnsw_ef_construction.to_string(),
                 ),
                 ("projection_filter", store.projection_filter.clone()),
+                ("payload_fields", store.payload_fields.clone()),
             ]),
             ..ManifestStore::default()
         });

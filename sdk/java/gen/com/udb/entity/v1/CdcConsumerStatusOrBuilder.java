@@ -11,11 +11,19 @@ public interface CdcConsumerStatusOrBuilder extends
     com.google.protobuf.MessageOrBuilder {
 
   /**
+   * <pre>
+   * "group/&lt;group_name&gt;" for a consumer group (see ClaimCdcEventsRequest).
+   * </pre>
+   *
    * <code>string consumer_name = 1 [json_name = "consumerName"];</code>
    * @return The consumerName.
    */
   java.lang.String getConsumerName();
   /**
+   * <pre>
+   * "group/&lt;group_name&gt;" for a consumer group (see ClaimCdcEventsRequest).
+   * </pre>
+   *
    * <code>string consumer_name = 1 [json_name = "consumerName"];</code>
    * @return The bytes for consumerName.
    */

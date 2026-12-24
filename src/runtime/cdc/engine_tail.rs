@@ -17,7 +17,7 @@ fn replay_scan_wants_page(collected: usize, scanned: i64, limit: i64, ceiling: i
     (collected as i64) < limit && scanned < ceiling
 }
 
-fn cdc_stream_privileged(scopes: &[String]) -> bool {
+pub(super) fn cdc_stream_privileged(scopes: &[String]) -> bool {
     scopes
         .iter()
         .any(|scope| matches!(scope.trim(), "udb:admin" | "udb:cdc:admin" | "udb:*" | "*"))
@@ -462,7 +462,7 @@ const CDC_STREAM_JOURNAL_POLL_ENV: &str = "UDB_CDC_STREAM_JOURNAL_POLL_MS";
 
 /// How often each live CDC stream polls the durable journal as its backstop
 /// (`UDB_CDC_STREAM_JOURNAL_POLL_MS`, default 500 ms). Resolved once per process.
-fn stream_journal_poll_interval() -> std::time::Duration {
+pub(super) fn stream_journal_poll_interval() -> std::time::Duration {
     static MS: std::sync::OnceLock<u64> = std::sync::OnceLock::new();
     std::time::Duration::from_millis(*MS.get_or_init(|| {
         super::resolve_poll_interval_ms(
@@ -513,6 +513,34 @@ fn cdc_dedup_admit(
         }
     }
     true
+}
+
+/// Whether a journal row may be delivered to a subscriber: its topic matches the
+/// pattern, a current topic policy allows it, and its payload is inside the
+/// subscriber's tenant and project. Shared by streams and consumer groups.
+#[allow(clippy::too_many_arguments)]
+pub(super) fn journal_row_in_scope(
+    matcher: &WildMatch,
+    topic: &str,
+    payload: &serde_json::Value,
+    tenant_scope: &str,
+    project_scope: &str,
+    privileged: bool,
+    policy_snapshot: &TopicPolicySnapshot,
+) -> bool {
+    matcher.matches(topic)
+        && (!policy_snapshot.configured()
+            || policy_snapshot
+                .active_policy_for(topic, tenant_scope, project_scope, privileged)
+                .is_some())
+        && payload_value_matches_stream_scope(
+            topic,
+            payload,
+            tenant_scope,
+            project_scope,
+            privileged,
+            policy_snapshot.active_topic_is_policy_owned(topic),
+        )
 }
 
 /// Poll the durable `cdc_journal` for rows after the cursor position, applying
@@ -585,23 +613,14 @@ pub(super) async fn cdc_journal_poll(
         // Decode every field before advancing, including foreign rows.
         *cursor_position = position;
         scanned += 1;
-        if !matcher.matches(&topic) {
-            continue;
-        }
-        if policy_snapshot.configured()
-            && policy_snapshot
-                .active_policy_for(&topic, tenant_scope, project_scope, privileged)
-                .is_none()
-        {
-            continue;
-        }
-        if !payload_value_matches_stream_scope(
+        if !journal_row_in_scope(
+            matcher,
             &topic,
             &payload,
             tenant_scope,
             project_scope,
             privileged,
-            policy_snapshot.active_topic_is_policy_owned(&topic),
+            policy_snapshot,
         ) {
             continue;
         }

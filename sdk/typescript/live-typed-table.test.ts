@@ -196,6 +196,29 @@ test("live generated typed table has the Go table surface", {
     });
     assert.equal(between.rows.length, 2);
 
+    // An empty text is a value and NULL is none: every operator tells the two
+    // apart. The Go and Python live tests assert the same table.
+    const [empty, none, text] = siblings;
+    await table.patch({ workflowId: empty }, { lastError: "" });
+    await table.patch({ workflowId: none }, { lastError: null });
+    for (const [condition, want] of [
+      [where.lastError.eq(""), [empty]],
+      [where.lastError.in("", "boom"), [empty, text]],
+      [where.lastError.in(""), [empty]],
+      [where.lastError.notIn(""), [text]],
+      [where.lastError.notIn("boom"), [empty]],
+      [where.lastError.between("", "a"), [empty]],
+      [where.lastError.isNull(), [none]],
+      [where.lastError.notNull(), [empty, text]],
+    ] as [Record<string, unknown>, string[]][]) {
+      const found = await table.select({ where: { ...where.workflowId.in(...siblings), ...condition } });
+      assert.deepEqual(
+        found.rows.map((r: any) => r.workflowId).sort(),
+        [...want].sort(),
+        JSON.stringify(condition),
+      );
+    }
+
     // The repository: null on absence, and guarded writes need a precondition.
     assert.equal((await repo.get({ workflowId })).workflowId, workflowId);
     assert.equal(await repo.get({ workflowId: randomUUID() }), null);

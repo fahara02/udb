@@ -2626,6 +2626,161 @@ public final class AuthnServiceGrpc {
     return getCheckStepUpMethod;
   }
 
+  private static volatile io.grpc.MethodDescriptor<com.udb.core.authn.services.v1.StartDeviceAuthorizationRequest,
+      com.udb.core.authn.services.v1.StartDeviceAuthorizationResponse> getStartDeviceAuthorizationMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "StartDeviceAuthorization",
+      requestType = com.udb.core.authn.services.v1.StartDeviceAuthorizationRequest.class,
+      responseType = com.udb.core.authn.services.v1.StartDeviceAuthorizationResponse.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<com.udb.core.authn.services.v1.StartDeviceAuthorizationRequest,
+      com.udb.core.authn.services.v1.StartDeviceAuthorizationResponse> getStartDeviceAuthorizationMethod() {
+    io.grpc.MethodDescriptor<com.udb.core.authn.services.v1.StartDeviceAuthorizationRequest, com.udb.core.authn.services.v1.StartDeviceAuthorizationResponse> getStartDeviceAuthorizationMethod;
+    if ((getStartDeviceAuthorizationMethod = AuthnServiceGrpc.getStartDeviceAuthorizationMethod) == null) {
+      synchronized (AuthnServiceGrpc.class) {
+        if ((getStartDeviceAuthorizationMethod = AuthnServiceGrpc.getStartDeviceAuthorizationMethod) == null) {
+          AuthnServiceGrpc.getStartDeviceAuthorizationMethod = getStartDeviceAuthorizationMethod =
+              io.grpc.MethodDescriptor.<com.udb.core.authn.services.v1.StartDeviceAuthorizationRequest, com.udb.core.authn.services.v1.StartDeviceAuthorizationResponse>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "StartDeviceAuthorization"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  com.udb.core.authn.services.v1.StartDeviceAuthorizationRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  com.udb.core.authn.services.v1.StartDeviceAuthorizationResponse.getDefaultInstance()))
+              .setSchemaDescriptor(new AuthnServiceMethodDescriptorSupplier("StartDeviceAuthorization"))
+              .build();
+        }
+      }
+    }
+    return getStartDeviceAuthorizationMethod;
+  }
+
+  private static volatile io.grpc.MethodDescriptor<com.udb.core.authn.services.v1.GetDeviceAuthorizationRequest,
+      com.udb.core.authn.services.v1.GetDeviceAuthorizationResponse> getGetDeviceAuthorizationMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "GetDeviceAuthorization",
+      requestType = com.udb.core.authn.services.v1.GetDeviceAuthorizationRequest.class,
+      responseType = com.udb.core.authn.services.v1.GetDeviceAuthorizationResponse.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<com.udb.core.authn.services.v1.GetDeviceAuthorizationRequest,
+      com.udb.core.authn.services.v1.GetDeviceAuthorizationResponse> getGetDeviceAuthorizationMethod() {
+    io.grpc.MethodDescriptor<com.udb.core.authn.services.v1.GetDeviceAuthorizationRequest, com.udb.core.authn.services.v1.GetDeviceAuthorizationResponse> getGetDeviceAuthorizationMethod;
+    if ((getGetDeviceAuthorizationMethod = AuthnServiceGrpc.getGetDeviceAuthorizationMethod) == null) {
+      synchronized (AuthnServiceGrpc.class) {
+        if ((getGetDeviceAuthorizationMethod = AuthnServiceGrpc.getGetDeviceAuthorizationMethod) == null) {
+          AuthnServiceGrpc.getGetDeviceAuthorizationMethod = getGetDeviceAuthorizationMethod =
+              io.grpc.MethodDescriptor.<com.udb.core.authn.services.v1.GetDeviceAuthorizationRequest, com.udb.core.authn.services.v1.GetDeviceAuthorizationResponse>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "GetDeviceAuthorization"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  com.udb.core.authn.services.v1.GetDeviceAuthorizationRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  com.udb.core.authn.services.v1.GetDeviceAuthorizationResponse.getDefaultInstance()))
+              .setSchemaDescriptor(new AuthnServiceMethodDescriptorSupplier("GetDeviceAuthorization"))
+              .build();
+        }
+      }
+    }
+    return getGetDeviceAuthorizationMethod;
+  }
+
+  private static volatile io.grpc.MethodDescriptor<com.udb.core.authn.services.v1.ApproveDeviceAuthorizationRequest,
+      com.udb.core.authn.services.v1.ApproveDeviceAuthorizationResponse> getApproveDeviceAuthorizationMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "ApproveDeviceAuthorization",
+      requestType = com.udb.core.authn.services.v1.ApproveDeviceAuthorizationRequest.class,
+      responseType = com.udb.core.authn.services.v1.ApproveDeviceAuthorizationResponse.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<com.udb.core.authn.services.v1.ApproveDeviceAuthorizationRequest,
+      com.udb.core.authn.services.v1.ApproveDeviceAuthorizationResponse> getApproveDeviceAuthorizationMethod() {
+    io.grpc.MethodDescriptor<com.udb.core.authn.services.v1.ApproveDeviceAuthorizationRequest, com.udb.core.authn.services.v1.ApproveDeviceAuthorizationResponse> getApproveDeviceAuthorizationMethod;
+    if ((getApproveDeviceAuthorizationMethod = AuthnServiceGrpc.getApproveDeviceAuthorizationMethod) == null) {
+      synchronized (AuthnServiceGrpc.class) {
+        if ((getApproveDeviceAuthorizationMethod = AuthnServiceGrpc.getApproveDeviceAuthorizationMethod) == null) {
+          AuthnServiceGrpc.getApproveDeviceAuthorizationMethod = getApproveDeviceAuthorizationMethod =
+              io.grpc.MethodDescriptor.<com.udb.core.authn.services.v1.ApproveDeviceAuthorizationRequest, com.udb.core.authn.services.v1.ApproveDeviceAuthorizationResponse>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "ApproveDeviceAuthorization"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  com.udb.core.authn.services.v1.ApproveDeviceAuthorizationRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  com.udb.core.authn.services.v1.ApproveDeviceAuthorizationResponse.getDefaultInstance()))
+              .setSchemaDescriptor(new AuthnServiceMethodDescriptorSupplier("ApproveDeviceAuthorization"))
+              .build();
+        }
+      }
+    }
+    return getApproveDeviceAuthorizationMethod;
+  }
+
+  private static volatile io.grpc.MethodDescriptor<com.udb.core.authn.services.v1.DenyDeviceAuthorizationRequest,
+      com.udb.core.authn.services.v1.DenyDeviceAuthorizationResponse> getDenyDeviceAuthorizationMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "DenyDeviceAuthorization",
+      requestType = com.udb.core.authn.services.v1.DenyDeviceAuthorizationRequest.class,
+      responseType = com.udb.core.authn.services.v1.DenyDeviceAuthorizationResponse.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<com.udb.core.authn.services.v1.DenyDeviceAuthorizationRequest,
+      com.udb.core.authn.services.v1.DenyDeviceAuthorizationResponse> getDenyDeviceAuthorizationMethod() {
+    io.grpc.MethodDescriptor<com.udb.core.authn.services.v1.DenyDeviceAuthorizationRequest, com.udb.core.authn.services.v1.DenyDeviceAuthorizationResponse> getDenyDeviceAuthorizationMethod;
+    if ((getDenyDeviceAuthorizationMethod = AuthnServiceGrpc.getDenyDeviceAuthorizationMethod) == null) {
+      synchronized (AuthnServiceGrpc.class) {
+        if ((getDenyDeviceAuthorizationMethod = AuthnServiceGrpc.getDenyDeviceAuthorizationMethod) == null) {
+          AuthnServiceGrpc.getDenyDeviceAuthorizationMethod = getDenyDeviceAuthorizationMethod =
+              io.grpc.MethodDescriptor.<com.udb.core.authn.services.v1.DenyDeviceAuthorizationRequest, com.udb.core.authn.services.v1.DenyDeviceAuthorizationResponse>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "DenyDeviceAuthorization"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  com.udb.core.authn.services.v1.DenyDeviceAuthorizationRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  com.udb.core.authn.services.v1.DenyDeviceAuthorizationResponse.getDefaultInstance()))
+              .setSchemaDescriptor(new AuthnServiceMethodDescriptorSupplier("DenyDeviceAuthorization"))
+              .build();
+        }
+      }
+    }
+    return getDenyDeviceAuthorizationMethod;
+  }
+
+  private static volatile io.grpc.MethodDescriptor<com.udb.core.authn.services.v1.PollDeviceAuthorizationRequest,
+      com.udb.core.authn.services.v1.PollDeviceAuthorizationResponse> getPollDeviceAuthorizationMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "PollDeviceAuthorization",
+      requestType = com.udb.core.authn.services.v1.PollDeviceAuthorizationRequest.class,
+      responseType = com.udb.core.authn.services.v1.PollDeviceAuthorizationResponse.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<com.udb.core.authn.services.v1.PollDeviceAuthorizationRequest,
+      com.udb.core.authn.services.v1.PollDeviceAuthorizationResponse> getPollDeviceAuthorizationMethod() {
+    io.grpc.MethodDescriptor<com.udb.core.authn.services.v1.PollDeviceAuthorizationRequest, com.udb.core.authn.services.v1.PollDeviceAuthorizationResponse> getPollDeviceAuthorizationMethod;
+    if ((getPollDeviceAuthorizationMethod = AuthnServiceGrpc.getPollDeviceAuthorizationMethod) == null) {
+      synchronized (AuthnServiceGrpc.class) {
+        if ((getPollDeviceAuthorizationMethod = AuthnServiceGrpc.getPollDeviceAuthorizationMethod) == null) {
+          AuthnServiceGrpc.getPollDeviceAuthorizationMethod = getPollDeviceAuthorizationMethod =
+              io.grpc.MethodDescriptor.<com.udb.core.authn.services.v1.PollDeviceAuthorizationRequest, com.udb.core.authn.services.v1.PollDeviceAuthorizationResponse>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "PollDeviceAuthorization"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  com.udb.core.authn.services.v1.PollDeviceAuthorizationRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  com.udb.core.authn.services.v1.PollDeviceAuthorizationResponse.getDefaultInstance()))
+              .setSchemaDescriptor(new AuthnServiceMethodDescriptorSupplier("PollDeviceAuthorization"))
+              .build();
+        }
+      }
+    }
+    return getPollDeviceAuthorizationMethod;
+  }
+
   /**
    * Creates a new async stub that supports all call types for the service
    */
@@ -2913,7 +3068,9 @@ public final class AuthnServiceGrpc {
     /**
      * <pre>
      * ── MFA enrollment ───────────────────────────────────────────────────────
-     * Step 1: initiate enrollment — returns TOTP secret / QR URI
+     * Step 1: initiate enrollment. TOTP returns the secret and QR URI; SMS_OTP
+     * sends a code to the user's verified phone and returns verify_otp_id. SMS
+     * needs a tenant MFA policy with allow_sms=true.
      * </pre>
      */
     default void enrollMFA(com.udb.core.authn.services.v1.EnrollMFARequest request,
@@ -2923,7 +3080,8 @@ public final class AuthnServiceGrpc {
 
     /**
      * <pre>
-     * Step 2: confirm with first TOTP code (or email OTP)
+     * Step 2: confirm with the first authenticator-app code, or the SMS code plus
+     * the verify_otp_id from step 1
      * </pre>
      */
     default void confirmMFAEnrollment(com.udb.core.authn.services.v1.ConfirmMFAEnrollmentRequest request,
@@ -3572,6 +3730,66 @@ public final class AuthnServiceGrpc {
         io.grpc.stub.StreamObserver<com.udb.core.authn.services.v1.CheckStepUpResponse> responseObserver) {
       io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getCheckStepUpMethod(), responseObserver);
     }
+
+    /**
+     * <pre>
+     * Start signing in a device that has no browser or keyboard (OAuth 2.0 device
+     * authorization grant, RFC 8628). Returns a secret device_code to poll with and
+     * a short user_code to show. Both stop working after 10 minutes. Refused unless
+     * the tenant's sign-in policy sets device_sign_in_enabled.
+     * </pre>
+     */
+    default void startDeviceAuthorization(com.udb.core.authn.services.v1.StartDeviceAuthorizationRequest request,
+        io.grpc.stub.StreamObserver<com.udb.core.authn.services.v1.StartDeviceAuthorizationResponse> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getStartDeviceAuthorizationMethod(), responseObserver);
+    }
+
+    /**
+     * <pre>
+     * Look up a user_code before deciding: which client and device asks, and from
+     * where. The caller must be a signed-in person of the same tenant; any other code
+     * is NOT_FOUND.
+     * </pre>
+     */
+    default void getDeviceAuthorization(com.udb.core.authn.services.v1.GetDeviceAuthorizationRequest request,
+        io.grpc.stub.StreamObserver<com.udb.core.authn.services.v1.GetDeviceAuthorizationResponse> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getGetDeviceAuthorizationMethod(), responseObserver);
+    }
+
+    /**
+     * <pre>
+     * Approve a device sign-in as the calling person. The device then gets one
+     * ordinary session of that person. An account or tenant that needs a second
+     * factor must have signed in with two factors or send a step-up token.
+     * </pre>
+     */
+    default void approveDeviceAuthorization(com.udb.core.authn.services.v1.ApproveDeviceAuthorizationRequest request,
+        io.grpc.stub.StreamObserver<com.udb.core.authn.services.v1.ApproveDeviceAuthorizationResponse> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getApproveDeviceAuthorizationMethod(), responseObserver);
+    }
+
+    /**
+     * <pre>
+     * Deny a device sign-in. The device's next poll answers ACCESS_DENIED.
+     * </pre>
+     */
+    default void denyDeviceAuthorization(com.udb.core.authn.services.v1.DenyDeviceAuthorizationRequest request,
+        io.grpc.stub.StreamObserver<com.udb.core.authn.services.v1.DenyDeviceAuthorizationResponse> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getDenyDeviceAuthorizationMethod(), responseObserver);
+    }
+
+    /**
+     * <pre>
+     * The device asks whether it was approved, no faster than interval_seconds.
+     * Pending, too fast, denied and expired are answers in `status`, not errors.
+     * APPROVED is answered once and carries the session; after that the device_code
+     * is refused like an unknown one.
+     * </pre>
+     */
+    default void pollDeviceAuthorization(com.udb.core.authn.services.v1.PollDeviceAuthorizationRequest request,
+        io.grpc.stub.StreamObserver<com.udb.core.authn.services.v1.PollDeviceAuthorizationResponse> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getPollDeviceAuthorizationMethod(), responseObserver);
+    }
   }
 
   /**
@@ -3859,7 +4077,9 @@ public final class AuthnServiceGrpc {
     /**
      * <pre>
      * ── MFA enrollment ───────────────────────────────────────────────────────
-     * Step 1: initiate enrollment — returns TOTP secret / QR URI
+     * Step 1: initiate enrollment. TOTP returns the secret and QR URI; SMS_OTP
+     * sends a code to the user's verified phone and returns verify_otp_id. SMS
+     * needs a tenant MFA policy with allow_sms=true.
      * </pre>
      */
     public void enrollMFA(com.udb.core.authn.services.v1.EnrollMFARequest request,
@@ -3870,7 +4090,8 @@ public final class AuthnServiceGrpc {
 
     /**
      * <pre>
-     * Step 2: confirm with first TOTP code (or email OTP)
+     * Step 2: confirm with the first authenticator-app code, or the SMS code plus
+     * the verify_otp_id from step 1
      * </pre>
      */
     public void confirmMFAEnrollment(com.udb.core.authn.services.v1.ConfirmMFAEnrollmentRequest request,
@@ -4578,6 +4799,71 @@ public final class AuthnServiceGrpc {
       io.grpc.stub.ClientCalls.asyncUnaryCall(
           getChannel().newCall(getCheckStepUpMethod(), getCallOptions()), request, responseObserver);
     }
+
+    /**
+     * <pre>
+     * Start signing in a device that has no browser or keyboard (OAuth 2.0 device
+     * authorization grant, RFC 8628). Returns a secret device_code to poll with and
+     * a short user_code to show. Both stop working after 10 minutes. Refused unless
+     * the tenant's sign-in policy sets device_sign_in_enabled.
+     * </pre>
+     */
+    public void startDeviceAuthorization(com.udb.core.authn.services.v1.StartDeviceAuthorizationRequest request,
+        io.grpc.stub.StreamObserver<com.udb.core.authn.services.v1.StartDeviceAuthorizationResponse> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getStartDeviceAuthorizationMethod(), getCallOptions()), request, responseObserver);
+    }
+
+    /**
+     * <pre>
+     * Look up a user_code before deciding: which client and device asks, and from
+     * where. The caller must be a signed-in person of the same tenant; any other code
+     * is NOT_FOUND.
+     * </pre>
+     */
+    public void getDeviceAuthorization(com.udb.core.authn.services.v1.GetDeviceAuthorizationRequest request,
+        io.grpc.stub.StreamObserver<com.udb.core.authn.services.v1.GetDeviceAuthorizationResponse> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getGetDeviceAuthorizationMethod(), getCallOptions()), request, responseObserver);
+    }
+
+    /**
+     * <pre>
+     * Approve a device sign-in as the calling person. The device then gets one
+     * ordinary session of that person. An account or tenant that needs a second
+     * factor must have signed in with two factors or send a step-up token.
+     * </pre>
+     */
+    public void approveDeviceAuthorization(com.udb.core.authn.services.v1.ApproveDeviceAuthorizationRequest request,
+        io.grpc.stub.StreamObserver<com.udb.core.authn.services.v1.ApproveDeviceAuthorizationResponse> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getApproveDeviceAuthorizationMethod(), getCallOptions()), request, responseObserver);
+    }
+
+    /**
+     * <pre>
+     * Deny a device sign-in. The device's next poll answers ACCESS_DENIED.
+     * </pre>
+     */
+    public void denyDeviceAuthorization(com.udb.core.authn.services.v1.DenyDeviceAuthorizationRequest request,
+        io.grpc.stub.StreamObserver<com.udb.core.authn.services.v1.DenyDeviceAuthorizationResponse> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getDenyDeviceAuthorizationMethod(), getCallOptions()), request, responseObserver);
+    }
+
+    /**
+     * <pre>
+     * The device asks whether it was approved, no faster than interval_seconds.
+     * Pending, too fast, denied and expired are answers in `status`, not errors.
+     * APPROVED is answered once and carries the session; after that the device_code
+     * is refused like an unknown one.
+     * </pre>
+     */
+    public void pollDeviceAuthorization(com.udb.core.authn.services.v1.PollDeviceAuthorizationRequest request,
+        io.grpc.stub.StreamObserver<com.udb.core.authn.services.v1.PollDeviceAuthorizationResponse> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getPollDeviceAuthorizationMethod(), getCallOptions()), request, responseObserver);
+    }
   }
 
   /**
@@ -4820,7 +5106,9 @@ public final class AuthnServiceGrpc {
     /**
      * <pre>
      * ── MFA enrollment ───────────────────────────────────────────────────────
-     * Step 1: initiate enrollment — returns TOTP secret / QR URI
+     * Step 1: initiate enrollment. TOTP returns the secret and QR URI; SMS_OTP
+     * sends a code to the user's verified phone and returns verify_otp_id. SMS
+     * needs a tenant MFA policy with allow_sms=true.
      * </pre>
      */
     public com.udb.core.authn.services.v1.EnrollMFAResponse enrollMFA(com.udb.core.authn.services.v1.EnrollMFARequest request) throws io.grpc.StatusException {
@@ -4830,7 +5118,8 @@ public final class AuthnServiceGrpc {
 
     /**
      * <pre>
-     * Step 2: confirm with first TOTP code (or email OTP)
+     * Step 2: confirm with the first authenticator-app code, or the SMS code plus
+     * the verify_otp_id from step 1
      * </pre>
      */
     public com.udb.core.authn.services.v1.ConfirmMFAEnrollmentResponse confirmMFAEnrollment(com.udb.core.authn.services.v1.ConfirmMFAEnrollmentRequest request) throws io.grpc.StatusException {
@@ -5479,6 +5768,66 @@ public final class AuthnServiceGrpc {
       return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
           getChannel(), getCheckStepUpMethod(), getCallOptions(), request);
     }
+
+    /**
+     * <pre>
+     * Start signing in a device that has no browser or keyboard (OAuth 2.0 device
+     * authorization grant, RFC 8628). Returns a secret device_code to poll with and
+     * a short user_code to show. Both stop working after 10 minutes. Refused unless
+     * the tenant's sign-in policy sets device_sign_in_enabled.
+     * </pre>
+     */
+    public com.udb.core.authn.services.v1.StartDeviceAuthorizationResponse startDeviceAuthorization(com.udb.core.authn.services.v1.StartDeviceAuthorizationRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getStartDeviceAuthorizationMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * Look up a user_code before deciding: which client and device asks, and from
+     * where. The caller must be a signed-in person of the same tenant; any other code
+     * is NOT_FOUND.
+     * </pre>
+     */
+    public com.udb.core.authn.services.v1.GetDeviceAuthorizationResponse getDeviceAuthorization(com.udb.core.authn.services.v1.GetDeviceAuthorizationRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getGetDeviceAuthorizationMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * Approve a device sign-in as the calling person. The device then gets one
+     * ordinary session of that person. An account or tenant that needs a second
+     * factor must have signed in with two factors or send a step-up token.
+     * </pre>
+     */
+    public com.udb.core.authn.services.v1.ApproveDeviceAuthorizationResponse approveDeviceAuthorization(com.udb.core.authn.services.v1.ApproveDeviceAuthorizationRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getApproveDeviceAuthorizationMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * Deny a device sign-in. The device's next poll answers ACCESS_DENIED.
+     * </pre>
+     */
+    public com.udb.core.authn.services.v1.DenyDeviceAuthorizationResponse denyDeviceAuthorization(com.udb.core.authn.services.v1.DenyDeviceAuthorizationRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getDenyDeviceAuthorizationMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * The device asks whether it was approved, no faster than interval_seconds.
+     * Pending, too fast, denied and expired are answers in `status`, not errors.
+     * APPROVED is answered once and carries the session; after that the device_code
+     * is refused like an unknown one.
+     * </pre>
+     */
+    public com.udb.core.authn.services.v1.PollDeviceAuthorizationResponse pollDeviceAuthorization(com.udb.core.authn.services.v1.PollDeviceAuthorizationRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getPollDeviceAuthorizationMethod(), getCallOptions(), request);
+    }
   }
 
   /**
@@ -5721,7 +6070,9 @@ public final class AuthnServiceGrpc {
     /**
      * <pre>
      * ── MFA enrollment ───────────────────────────────────────────────────────
-     * Step 1: initiate enrollment — returns TOTP secret / QR URI
+     * Step 1: initiate enrollment. TOTP returns the secret and QR URI; SMS_OTP
+     * sends a code to the user's verified phone and returns verify_otp_id. SMS
+     * needs a tenant MFA policy with allow_sms=true.
      * </pre>
      */
     public com.udb.core.authn.services.v1.EnrollMFAResponse enrollMFA(com.udb.core.authn.services.v1.EnrollMFARequest request) {
@@ -5731,7 +6082,8 @@ public final class AuthnServiceGrpc {
 
     /**
      * <pre>
-     * Step 2: confirm with first TOTP code (or email OTP)
+     * Step 2: confirm with the first authenticator-app code, or the SMS code plus
+     * the verify_otp_id from step 1
      * </pre>
      */
     public com.udb.core.authn.services.v1.ConfirmMFAEnrollmentResponse confirmMFAEnrollment(com.udb.core.authn.services.v1.ConfirmMFAEnrollmentRequest request) {
@@ -6380,6 +6732,66 @@ public final class AuthnServiceGrpc {
       return io.grpc.stub.ClientCalls.blockingUnaryCall(
           getChannel(), getCheckStepUpMethod(), getCallOptions(), request);
     }
+
+    /**
+     * <pre>
+     * Start signing in a device that has no browser or keyboard (OAuth 2.0 device
+     * authorization grant, RFC 8628). Returns a secret device_code to poll with and
+     * a short user_code to show. Both stop working after 10 minutes. Refused unless
+     * the tenant's sign-in policy sets device_sign_in_enabled.
+     * </pre>
+     */
+    public com.udb.core.authn.services.v1.StartDeviceAuthorizationResponse startDeviceAuthorization(com.udb.core.authn.services.v1.StartDeviceAuthorizationRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getStartDeviceAuthorizationMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * Look up a user_code before deciding: which client and device asks, and from
+     * where. The caller must be a signed-in person of the same tenant; any other code
+     * is NOT_FOUND.
+     * </pre>
+     */
+    public com.udb.core.authn.services.v1.GetDeviceAuthorizationResponse getDeviceAuthorization(com.udb.core.authn.services.v1.GetDeviceAuthorizationRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getGetDeviceAuthorizationMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * Approve a device sign-in as the calling person. The device then gets one
+     * ordinary session of that person. An account or tenant that needs a second
+     * factor must have signed in with two factors or send a step-up token.
+     * </pre>
+     */
+    public com.udb.core.authn.services.v1.ApproveDeviceAuthorizationResponse approveDeviceAuthorization(com.udb.core.authn.services.v1.ApproveDeviceAuthorizationRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getApproveDeviceAuthorizationMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * Deny a device sign-in. The device's next poll answers ACCESS_DENIED.
+     * </pre>
+     */
+    public com.udb.core.authn.services.v1.DenyDeviceAuthorizationResponse denyDeviceAuthorization(com.udb.core.authn.services.v1.DenyDeviceAuthorizationRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getDenyDeviceAuthorizationMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * The device asks whether it was approved, no faster than interval_seconds.
+     * Pending, too fast, denied and expired are answers in `status`, not errors.
+     * APPROVED is answered once and carries the session; after that the device_code
+     * is refused like an unknown one.
+     * </pre>
+     */
+    public com.udb.core.authn.services.v1.PollDeviceAuthorizationResponse pollDeviceAuthorization(com.udb.core.authn.services.v1.PollDeviceAuthorizationRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getPollDeviceAuthorizationMethod(), getCallOptions(), request);
+    }
   }
 
   /**
@@ -6646,7 +7058,9 @@ public final class AuthnServiceGrpc {
     /**
      * <pre>
      * ── MFA enrollment ───────────────────────────────────────────────────────
-     * Step 1: initiate enrollment — returns TOTP secret / QR URI
+     * Step 1: initiate enrollment. TOTP returns the secret and QR URI; SMS_OTP
+     * sends a code to the user's verified phone and returns verify_otp_id. SMS
+     * needs a tenant MFA policy with allow_sms=true.
      * </pre>
      */
     public com.google.common.util.concurrent.ListenableFuture<com.udb.core.authn.services.v1.EnrollMFAResponse> enrollMFA(
@@ -6657,7 +7071,8 @@ public final class AuthnServiceGrpc {
 
     /**
      * <pre>
-     * Step 2: confirm with first TOTP code (or email OTP)
+     * Step 2: confirm with the first authenticator-app code, or the SMS code plus
+     * the verify_otp_id from step 1
      * </pre>
      */
     public com.google.common.util.concurrent.ListenableFuture<com.udb.core.authn.services.v1.ConfirmMFAEnrollmentResponse> confirmMFAEnrollment(
@@ -7365,6 +7780,71 @@ public final class AuthnServiceGrpc {
       return io.grpc.stub.ClientCalls.futureUnaryCall(
           getChannel().newCall(getCheckStepUpMethod(), getCallOptions()), request);
     }
+
+    /**
+     * <pre>
+     * Start signing in a device that has no browser or keyboard (OAuth 2.0 device
+     * authorization grant, RFC 8628). Returns a secret device_code to poll with and
+     * a short user_code to show. Both stop working after 10 minutes. Refused unless
+     * the tenant's sign-in policy sets device_sign_in_enabled.
+     * </pre>
+     */
+    public com.google.common.util.concurrent.ListenableFuture<com.udb.core.authn.services.v1.StartDeviceAuthorizationResponse> startDeviceAuthorization(
+        com.udb.core.authn.services.v1.StartDeviceAuthorizationRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getStartDeviceAuthorizationMethod(), getCallOptions()), request);
+    }
+
+    /**
+     * <pre>
+     * Look up a user_code before deciding: which client and device asks, and from
+     * where. The caller must be a signed-in person of the same tenant; any other code
+     * is NOT_FOUND.
+     * </pre>
+     */
+    public com.google.common.util.concurrent.ListenableFuture<com.udb.core.authn.services.v1.GetDeviceAuthorizationResponse> getDeviceAuthorization(
+        com.udb.core.authn.services.v1.GetDeviceAuthorizationRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getGetDeviceAuthorizationMethod(), getCallOptions()), request);
+    }
+
+    /**
+     * <pre>
+     * Approve a device sign-in as the calling person. The device then gets one
+     * ordinary session of that person. An account or tenant that needs a second
+     * factor must have signed in with two factors or send a step-up token.
+     * </pre>
+     */
+    public com.google.common.util.concurrent.ListenableFuture<com.udb.core.authn.services.v1.ApproveDeviceAuthorizationResponse> approveDeviceAuthorization(
+        com.udb.core.authn.services.v1.ApproveDeviceAuthorizationRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getApproveDeviceAuthorizationMethod(), getCallOptions()), request);
+    }
+
+    /**
+     * <pre>
+     * Deny a device sign-in. The device's next poll answers ACCESS_DENIED.
+     * </pre>
+     */
+    public com.google.common.util.concurrent.ListenableFuture<com.udb.core.authn.services.v1.DenyDeviceAuthorizationResponse> denyDeviceAuthorization(
+        com.udb.core.authn.services.v1.DenyDeviceAuthorizationRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getDenyDeviceAuthorizationMethod(), getCallOptions()), request);
+    }
+
+    /**
+     * <pre>
+     * The device asks whether it was approved, no faster than interval_seconds.
+     * Pending, too fast, denied and expired are answers in `status`, not errors.
+     * APPROVED is answered once and carries the session; after that the device_code
+     * is refused like an unknown one.
+     * </pre>
+     */
+    public com.google.common.util.concurrent.ListenableFuture<com.udb.core.authn.services.v1.PollDeviceAuthorizationResponse> pollDeviceAuthorization(
+        com.udb.core.authn.services.v1.PollDeviceAuthorizationRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getPollDeviceAuthorizationMethod(), getCallOptions()), request);
+    }
   }
 
   private static final int METHODID_CREATE_USER = 0;
@@ -7451,6 +7931,11 @@ public final class AuthnServiceGrpc {
   private static final int METHODID_START_INVITATION_ACCEPTANCE = 81;
   private static final int METHODID_ACCEPT_INVITATION = 82;
   private static final int METHODID_CHECK_STEP_UP = 83;
+  private static final int METHODID_START_DEVICE_AUTHORIZATION = 84;
+  private static final int METHODID_GET_DEVICE_AUTHORIZATION = 85;
+  private static final int METHODID_APPROVE_DEVICE_AUTHORIZATION = 86;
+  private static final int METHODID_DENY_DEVICE_AUTHORIZATION = 87;
+  private static final int METHODID_POLL_DEVICE_AUTHORIZATION = 88;
 
   private static final class MethodHandlers<Req, Resp> implements
       io.grpc.stub.ServerCalls.UnaryMethod<Req, Resp>,
@@ -7804,6 +8289,26 @@ public final class AuthnServiceGrpc {
         case METHODID_CHECK_STEP_UP:
           serviceImpl.checkStepUp((com.udb.core.authn.services.v1.CheckStepUpRequest) request,
               (io.grpc.stub.StreamObserver<com.udb.core.authn.services.v1.CheckStepUpResponse>) responseObserver);
+          break;
+        case METHODID_START_DEVICE_AUTHORIZATION:
+          serviceImpl.startDeviceAuthorization((com.udb.core.authn.services.v1.StartDeviceAuthorizationRequest) request,
+              (io.grpc.stub.StreamObserver<com.udb.core.authn.services.v1.StartDeviceAuthorizationResponse>) responseObserver);
+          break;
+        case METHODID_GET_DEVICE_AUTHORIZATION:
+          serviceImpl.getDeviceAuthorization((com.udb.core.authn.services.v1.GetDeviceAuthorizationRequest) request,
+              (io.grpc.stub.StreamObserver<com.udb.core.authn.services.v1.GetDeviceAuthorizationResponse>) responseObserver);
+          break;
+        case METHODID_APPROVE_DEVICE_AUTHORIZATION:
+          serviceImpl.approveDeviceAuthorization((com.udb.core.authn.services.v1.ApproveDeviceAuthorizationRequest) request,
+              (io.grpc.stub.StreamObserver<com.udb.core.authn.services.v1.ApproveDeviceAuthorizationResponse>) responseObserver);
+          break;
+        case METHODID_DENY_DEVICE_AUTHORIZATION:
+          serviceImpl.denyDeviceAuthorization((com.udb.core.authn.services.v1.DenyDeviceAuthorizationRequest) request,
+              (io.grpc.stub.StreamObserver<com.udb.core.authn.services.v1.DenyDeviceAuthorizationResponse>) responseObserver);
+          break;
+        case METHODID_POLL_DEVICE_AUTHORIZATION:
+          serviceImpl.pollDeviceAuthorization((com.udb.core.authn.services.v1.PollDeviceAuthorizationRequest) request,
+              (io.grpc.stub.StreamObserver<com.udb.core.authn.services.v1.PollDeviceAuthorizationResponse>) responseObserver);
           break;
         default:
           throw new AssertionError();
@@ -8411,6 +8916,41 @@ public final class AuthnServiceGrpc {
               com.udb.core.authn.services.v1.CheckStepUpRequest,
               com.udb.core.authn.services.v1.CheckStepUpResponse>(
                 service, METHODID_CHECK_STEP_UP)))
+        .<com.udb.core.authn.services.v1.StartDeviceAuthorizationRequest, com.udb.core.authn.services.v1.StartDeviceAuthorizationResponse>addMethod(
+          getStartDeviceAuthorizationMethod(),
+          io.grpc.stub.ServerCalls.<com.udb.core.authn.services.v1.StartDeviceAuthorizationRequest, com.udb.core.authn.services.v1.StartDeviceAuthorizationResponse>asyncUnaryCall(
+            new MethodHandlers<
+              com.udb.core.authn.services.v1.StartDeviceAuthorizationRequest,
+              com.udb.core.authn.services.v1.StartDeviceAuthorizationResponse>(
+                service, METHODID_START_DEVICE_AUTHORIZATION)))
+        .<com.udb.core.authn.services.v1.GetDeviceAuthorizationRequest, com.udb.core.authn.services.v1.GetDeviceAuthorizationResponse>addMethod(
+          getGetDeviceAuthorizationMethod(),
+          io.grpc.stub.ServerCalls.<com.udb.core.authn.services.v1.GetDeviceAuthorizationRequest, com.udb.core.authn.services.v1.GetDeviceAuthorizationResponse>asyncUnaryCall(
+            new MethodHandlers<
+              com.udb.core.authn.services.v1.GetDeviceAuthorizationRequest,
+              com.udb.core.authn.services.v1.GetDeviceAuthorizationResponse>(
+                service, METHODID_GET_DEVICE_AUTHORIZATION)))
+        .<com.udb.core.authn.services.v1.ApproveDeviceAuthorizationRequest, com.udb.core.authn.services.v1.ApproveDeviceAuthorizationResponse>addMethod(
+          getApproveDeviceAuthorizationMethod(),
+          io.grpc.stub.ServerCalls.<com.udb.core.authn.services.v1.ApproveDeviceAuthorizationRequest, com.udb.core.authn.services.v1.ApproveDeviceAuthorizationResponse>asyncUnaryCall(
+            new MethodHandlers<
+              com.udb.core.authn.services.v1.ApproveDeviceAuthorizationRequest,
+              com.udb.core.authn.services.v1.ApproveDeviceAuthorizationResponse>(
+                service, METHODID_APPROVE_DEVICE_AUTHORIZATION)))
+        .<com.udb.core.authn.services.v1.DenyDeviceAuthorizationRequest, com.udb.core.authn.services.v1.DenyDeviceAuthorizationResponse>addMethod(
+          getDenyDeviceAuthorizationMethod(),
+          io.grpc.stub.ServerCalls.<com.udb.core.authn.services.v1.DenyDeviceAuthorizationRequest, com.udb.core.authn.services.v1.DenyDeviceAuthorizationResponse>asyncUnaryCall(
+            new MethodHandlers<
+              com.udb.core.authn.services.v1.DenyDeviceAuthorizationRequest,
+              com.udb.core.authn.services.v1.DenyDeviceAuthorizationResponse>(
+                service, METHODID_DENY_DEVICE_AUTHORIZATION)))
+        .<com.udb.core.authn.services.v1.PollDeviceAuthorizationRequest, com.udb.core.authn.services.v1.PollDeviceAuthorizationResponse>addMethod(
+          getPollDeviceAuthorizationMethod(),
+          io.grpc.stub.ServerCalls.<com.udb.core.authn.services.v1.PollDeviceAuthorizationRequest, com.udb.core.authn.services.v1.PollDeviceAuthorizationResponse>asyncUnaryCall(
+            new MethodHandlers<
+              com.udb.core.authn.services.v1.PollDeviceAuthorizationRequest,
+              com.udb.core.authn.services.v1.PollDeviceAuthorizationResponse>(
+                service, METHODID_POLL_DEVICE_AUTHORIZATION)))
         .build();
   }
 
@@ -8543,6 +9083,11 @@ public final class AuthnServiceGrpc {
               .addMethod(getStartInvitationAcceptanceMethod())
               .addMethod(getAcceptInvitationMethod())
               .addMethod(getCheckStepUpMethod())
+              .addMethod(getStartDeviceAuthorizationMethod())
+              .addMethod(getGetDeviceAuthorizationMethod())
+              .addMethod(getApproveDeviceAuthorizationMethod())
+              .addMethod(getDenyDeviceAuthorizationMethod())
+              .addMethod(getPollDeviceAuthorizationMethod())
               .build();
         }
       }

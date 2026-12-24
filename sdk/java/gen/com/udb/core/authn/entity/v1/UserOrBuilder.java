@@ -421,4 +421,40 @@ public interface UserOrBuilder extends
    * <code>.google.protobuf.Timestamp password_change_required_at = 29 [json_name = "passwordChangeRequiredAt", (.udb.core.common.v1.pg_column) = { ... }</code>
    */
   com.google.protobuf.TimestampOrBuilder getPasswordChangeRequiredAtOrBuilder();
+
+  /**
+   * <pre>
+   * When the account's SMS second factor was confirmed (EnrollMFA with SMS_OTP,
+   * then ConfirmMFAEnrollment). Unset = no SMS factor. Cleared when the phone
+   * changes, and it counts only while the phone it was confirmed for is still
+   * the verified one.
+   * </pre>
+   *
+   * <code>.google.protobuf.Timestamp sms_mfa_enrolled_at = 30 [json_name = "smsMfaEnrolledAt", (.udb.core.common.v1.pg_column) = { ... }</code>
+   * @return Whether the smsMfaEnrolledAt field is set.
+   */
+  boolean hasSmsMfaEnrolledAt();
+  /**
+   * <pre>
+   * When the account's SMS second factor was confirmed (EnrollMFA with SMS_OTP,
+   * then ConfirmMFAEnrollment). Unset = no SMS factor. Cleared when the phone
+   * changes, and it counts only while the phone it was confirmed for is still
+   * the verified one.
+   * </pre>
+   *
+   * <code>.google.protobuf.Timestamp sms_mfa_enrolled_at = 30 [json_name = "smsMfaEnrolledAt", (.udb.core.common.v1.pg_column) = { ... }</code>
+   * @return The smsMfaEnrolledAt.
+   */
+  com.google.protobuf.Timestamp getSmsMfaEnrolledAt();
+  /**
+   * <pre>
+   * When the account's SMS second factor was confirmed (EnrollMFA with SMS_OTP,
+   * then ConfirmMFAEnrollment). Unset = no SMS factor. Cleared when the phone
+   * changes, and it counts only while the phone it was confirmed for is still
+   * the verified one.
+   * </pre>
+   *
+   * <code>.google.protobuf.Timestamp sms_mfa_enrolled_at = 30 [json_name = "smsMfaEnrolledAt", (.udb.core.common.v1.pg_column) = { ... }</code>
+   */
+  com.google.protobuf.TimestampOrBuilder getSmsMfaEnrolledAtOrBuilder();
 }

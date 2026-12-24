@@ -27,7 +27,7 @@ namespace Udb.Core.Authn.Entity.V1 {
             "CjF1ZGIvY29yZS9hdXRobi9lbnRpdHkvdjEvdGVuYW50X2F1dGhfcG9saWN5",
             "LnByb3RvEhh1ZGIuY29yZS5hdXRobi5lbnRpdHkudjEaH2dvb2dsZS9wcm90",
             "b2J1Zi90aW1lc3RhbXAucHJvdG8aG3VkYi9jb3JlL2NvbW1vbi92MS9kYi5w",
-            "cm90bxohdWRiL2NvcmUvY29tbW9uL3YxL3NlY3VyaXR5LnByb3RvIu4JChBU",
+            "cm90bxohdWRiL2NvcmUvY29tbW9uL3YxL3NlY3VyaXR5LnByb3RvItMKChBU",
             "ZW5hbnRBdXRoUG9saWN5EkEKCXRlbmFudF9pZBgBIAEoCUIkgrcYIAoJdGVu",
             "YW50X2lkEgxWQVJDSEFSKDEyMCkYASgBmAIBUgh0ZW5hbnRJZBJVChFwYXNz",
             "d29yZF9yZXF1aXJlZBgCIAEoCEIogrcYJAoRcGFzc3dvcmRfcmVxdWlyZWQS",
@@ -45,27 +45,30 @@ namespace Udb.Core.Authn.Entity.V1 {
             "VGltZXN0YW1wQiaCtxgiCgpjcmVhdGVkX2F0EgtUSU1FU1RBTVBUWhgBOgVu",
             "b3coKVIJY3JlYXRlZEF0EmEKCnVwZGF0ZWRfYXQYCSABKAsyGi5nb29nbGUu",
             "cHJvdG9idWYuVGltZXN0YW1wQiaCtxgiCgp1cGRhdGVkX2F0EgtUSU1FU1RB",
-            "TVBUWhgBOgVub3coKVIJdXBkYXRlZEF0OtMD+rYYwQIKFHRlbmFudF9hdXRo",
-            "X3BvbGljaWVzEgl1ZGJfYXV0aG4YHSABKmpQZXItdGVuYW50IHNpZ24taW4g",
-            "cG9saWN5OiBwYXNzd29yZCByZXF1aXJlbWVudCwgcGFzc3dvcmRsZXNzIGNo",
-            "YW5uZWxzLCBtYWdpYy1saW5rIGJhc2UgVVJMLCBzdGVwLXVwIHJ1bGVzOAFA",
-            "AWJeChB0ZW5hbnRfaXNvbGF0aW9uGkgodGVuYW50X2lkOjp0ZXh0ID0gY3Vy",
-            "cmVudF9zZXR0aW5nKCdhcHAuY3VycmVudF90ZW5hbnRfaWQnLCB0cnVlKTo6",
-            "dGV4dCkoAeoBB3ByaW1hcnnyASJ1ZGIuYXV0aG4udGVuYW50X2F1dGhfcG9s",
-            "aWNpZXMuY2Rj+gEadWRiOmF1dGhuOnJlYWQtYXV0aC1wb2xpY3mKshmIAQoG",
-            "dGVuYW50Ggl0ZW5hbnRfaWQqNHRlbmFudF9pZCA9IGN1cnJlbnRfc2V0dGlu",
-            "ZygnYXBwLmN1cnJlbnRfdGVuYW50X2lkJykyBG5vbmU6DGF1dGhuLnBvbGlj",
-            "eUgCUgZ0ZW5hbnRaCHN0YW5kYXJkchV0ZW5hbnQuZGF0YV9yZXNpZGVuY3lC",
-            "gAIKHGNvbS51ZGIuY29yZS5hdXRobi5lbnRpdHkudjFCFVRlbmFudEF1dGhQ",
-            "b2xpY3lQcm90b1ABWkRnaXRodWIuY29tL2ZhaGFyYTAyL3VkYi9zZGsvZ28v",
-            "Z2VuL3VkYi9jb3JlL2F1dGhuL2VudGl0eS92MTtlbnRpdHl2MaICBFVDQUWq",
-            "AhhVZGIuQ29yZS5BdXRobi5FbnRpdHkuVjHKAhhVZGJcQ29yZVxBdXRoblxF",
-            "bnRpdHlcVjHiAiRVZGJcR1BCTWV0YWRhdGFcQ29yZVxBdXRoblxFbnRpdHlc",
-            "VjHqAhxVZGI6OkNvcmU6OkF1dGhuOjpFbnRpdHk6OlYxYgZwcm90bzM="));
+            "TVBUWhgBOgVub3coKVIJdXBkYXRlZEF0EmMKFmRldmljZV9zaWduX2luX2Vu",
+            "YWJsZWQYCiABKAhCLoK3GCoKFmRldmljZV9zaWduX2luX2VuYWJsZWQSB0JP",
+            "T0xFQU4YAToFRkFMU0VSE2RldmljZVNpZ25JbkVuYWJsZWQ60wP6thjBAgoU",
+            "dGVuYW50X2F1dGhfcG9saWNpZXMSCXVkYl9hdXRobhgdIAEqalBlci10ZW5h",
+            "bnQgc2lnbi1pbiBwb2xpY3k6IHBhc3N3b3JkIHJlcXVpcmVtZW50LCBwYXNz",
+            "d29yZGxlc3MgY2hhbm5lbHMsIG1hZ2ljLWxpbmsgYmFzZSBVUkwsIHN0ZXAt",
+            "dXAgcnVsZXM4AUABYl4KEHRlbmFudF9pc29sYXRpb24aSCh0ZW5hbnRfaWQ6",
+            "OnRleHQgPSBjdXJyZW50X3NldHRpbmcoJ2FwcC5jdXJyZW50X3RlbmFudF9p",
+            "ZCcsIHRydWUpOjp0ZXh0KSgB6gEHcHJpbWFyefIBInVkYi5hdXRobi50ZW5h",
+            "bnRfYXV0aF9wb2xpY2llcy5jZGP6ARp1ZGI6YXV0aG46cmVhZC1hdXRoLXBv",
+            "bGljeYqyGYgBCgZ0ZW5hbnQaCXRlbmFudF9pZCo0dGVuYW50X2lkID0gY3Vy",
+            "cmVudF9zZXR0aW5nKCdhcHAuY3VycmVudF90ZW5hbnRfaWQnKTIEbm9uZToM",
+            "YXV0aG4ucG9saWN5SAJSBnRlbmFudFoIc3RhbmRhcmRyFXRlbmFudC5kYXRh",
+            "X3Jlc2lkZW5jeUKAAgocY29tLnVkYi5jb3JlLmF1dGhuLmVudGl0eS52MUIV",
+            "VGVuYW50QXV0aFBvbGljeVByb3RvUAFaRGdpdGh1Yi5jb20vZmFoYXJhMDIv",
+            "dWRiL3Nkay9nby9nZW4vdWRiL2NvcmUvYXV0aG4vZW50aXR5L3YxO2VudGl0",
+            "eXYxogIEVUNBRaoCGFVkYi5Db3JlLkF1dGhuLkVudGl0eS5WMcoCGFVkYlxD",
+            "b3JlXEF1dGhuXEVudGl0eVxWMeICJFVkYlxHUEJNZXRhZGF0YVxDb3JlXEF1",
+            "dGhuXEVudGl0eVxWMeoCHFVkYjo6Q29yZTo6QXV0aG46OkVudGl0eTo6VjFi",
+            "BnByb3RvMw=="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::Google.Protobuf.WellKnownTypes.TimestampReflection.Descriptor, global::Udb.Core.Common.V1.DbReflection.Descriptor, global::Udb.Core.Common.V1.SecurityReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Core.Authn.Entity.V1.TenantAuthPolicy), global::Udb.Core.Authn.Entity.V1.TenantAuthPolicy.Parser, new[]{ "TenantId", "PasswordRequired", "PasswordlessChannelsJson", "MagicLinkBaseUrl", "StepUpRulesJson", "Revision", "UpdatedBy", "CreatedAt", "UpdatedAt" }, null, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Core.Authn.Entity.V1.TenantAuthPolicy), global::Udb.Core.Authn.Entity.V1.TenantAuthPolicy.Parser, new[]{ "TenantId", "PasswordRequired", "PasswordlessChannelsJson", "MagicLinkBaseUrl", "StepUpRulesJson", "Revision", "UpdatedBy", "CreatedAt", "UpdatedAt", "DeviceSignInEnabled" }, null, null, null, null)
           }));
     }
     #endregion
@@ -87,6 +90,8 @@ namespace Udb.Core.Authn.Entity.V1 {
   ///   (`&lt;base>?otp_id=&lt;id>&amp;code=&lt;code>`) and the base of invitation links.
   /// * `step_up_rules_json` lists the actions that need a fresh second factor
   ///   (`{action, max_age_seconds, factors}`), checked by CheckStepUp.
+  /// * `device_sign_in_enabled` lets devices without a browser ask a signed-in
+  ///   person of the tenant to sign them in (StartDeviceAuthorization).
   ///
   /// Written only by PutTenantAuthPolicy, by an administrator of the tenant.
   /// `revision` grows on every write so a writer can refuse to overwrite a change
@@ -137,6 +142,7 @@ namespace Udb.Core.Authn.Entity.V1 {
       updatedBy_ = other.updatedBy_;
       createdAt_ = other.createdAt_ != null ? other.createdAt_.Clone() : null;
       updatedAt_ = other.updatedAt_ != null ? other.updatedAt_.Clone() : null;
+      deviceSignInEnabled_ = other.deviceSignInEnabled_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -279,6 +285,22 @@ namespace Udb.Core.Authn.Entity.V1 {
       }
     }
 
+    /// <summary>Field number for the "device_sign_in_enabled" field.</summary>
+    public const int DeviceSignInEnabledFieldNumber = 10;
+    private bool deviceSignInEnabled_;
+    /// <summary>
+    /// true: people of the tenant can approve device sign-ins. false (default):
+    /// StartDeviceAuthorization is refused.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool DeviceSignInEnabled {
+      get { return deviceSignInEnabled_; }
+      set {
+        deviceSignInEnabled_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -303,6 +325,7 @@ namespace Udb.Core.Authn.Entity.V1 {
       if (UpdatedBy != other.UpdatedBy) return false;
       if (!object.Equals(CreatedAt, other.CreatedAt)) return false;
       if (!object.Equals(UpdatedAt, other.UpdatedAt)) return false;
+      if (DeviceSignInEnabled != other.DeviceSignInEnabled) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -319,6 +342,7 @@ namespace Udb.Core.Authn.Entity.V1 {
       if (UpdatedBy.Length != 0) hash ^= UpdatedBy.GetHashCode();
       if (createdAt_ != null) hash ^= CreatedAt.GetHashCode();
       if (updatedAt_ != null) hash ^= UpdatedAt.GetHashCode();
+      if (DeviceSignInEnabled != false) hash ^= DeviceSignInEnabled.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -373,6 +397,10 @@ namespace Udb.Core.Authn.Entity.V1 {
         output.WriteRawTag(74);
         output.WriteMessage(UpdatedAt);
       }
+      if (DeviceSignInEnabled != false) {
+        output.WriteRawTag(80);
+        output.WriteBool(DeviceSignInEnabled);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -419,6 +447,10 @@ namespace Udb.Core.Authn.Entity.V1 {
         output.WriteRawTag(74);
         output.WriteMessage(UpdatedAt);
       }
+      if (DeviceSignInEnabled != false) {
+        output.WriteRawTag(80);
+        output.WriteBool(DeviceSignInEnabled);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -455,6 +487,9 @@ namespace Udb.Core.Authn.Entity.V1 {
       }
       if (updatedAt_ != null) {
         size += 1 + pb::CodedOutputStream.ComputeMessageSize(UpdatedAt);
+      }
+      if (DeviceSignInEnabled != false) {
+        size += 1 + 1;
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -500,6 +535,9 @@ namespace Udb.Core.Authn.Entity.V1 {
           UpdatedAt = new global::Google.Protobuf.WellKnownTypes.Timestamp();
         }
         UpdatedAt.MergeFrom(other.UpdatedAt);
+      }
+      if (other.DeviceSignInEnabled != false) {
+        DeviceSignInEnabled = other.DeviceSignInEnabled;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -562,6 +600,10 @@ namespace Udb.Core.Authn.Entity.V1 {
             input.ReadMessage(UpdatedAt);
             break;
           }
+          case 80: {
+            DeviceSignInEnabled = input.ReadBool();
+            break;
+          }
         }
       }
     #endif
@@ -621,6 +663,10 @@ namespace Udb.Core.Authn.Entity.V1 {
               UpdatedAt = new global::Google.Protobuf.WellKnownTypes.Timestamp();
             }
             input.ReadMessage(UpdatedAt);
+            break;
+          }
+          case 80: {
+            DeviceSignInEnabled = input.ReadBool();
             break;
           }
         }

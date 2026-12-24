@@ -95,8 +95,24 @@ pub(crate) async fn send_notification_in_context(
         None,
     )
     .await?;
-    let runtime = svc.require_runtime()?;
     let (context, _pool) = svc.resolve_project_store(context, true, "send_notification")?;
+    let mut logs = render_notification_logs(svc, &context, &req, builtin_templates).await?;
+    persist_notification_logs(svc, &context, &logs).await?;
+    for log in &mut logs {
+        super::model::redact_secret_log(log);
+    }
+    Ok(logs)
+}
+
+/// Resolve the template and render one unsaved [`notif_entity_pb::NotificationLog`]
+/// per requested channel, in `context` (already pinned to the project's store).
+pub(crate) async fn render_notification_logs(
+    svc: &NotificationServiceImpl,
+    context: &crate::RequestContext,
+    req: &notif_pb::SendNotificationRequest,
+    builtin_templates: &[notif_entity_pb::NotificationTemplate],
+) -> Result<Vec<notif_entity_pb::NotificationLog>, Status> {
+    let runtime = svc.require_runtime()?;
     // Persist the project the authenticated request context actually resolved.
     // SDKs commonly carry project scope in x-udb-project-id while leaving the
     // duplicate body field empty; using req.project_id below silently erased
@@ -128,7 +144,7 @@ pub(crate) async fn send_notification_in_context(
             let template_rows = runtime
                 .native_entity_read_hybrid_tenant_for_service(
                     "notification",
-                    &context,
+                    context,
                     template_read(template_filter, 0, 1),
                 )
                 .await?;
@@ -191,7 +207,7 @@ pub(crate) async fn send_notification_in_context(
         let opted_out = !super::model::is_secret_bearing_event(&req.event_type)
             && is_notification_opted_out(
                 runtime,
-                &context,
+                context,
                 &req.recipient_id,
                 &req.tenant_id,
                 channel,
@@ -227,6 +243,16 @@ pub(crate) async fn send_notification_in_context(
         };
         logs.push(log);
     }
+    Ok(logs)
+}
+
+/// Store the rendered logs and their events as one commit.
+pub(crate) async fn persist_notification_logs(
+    svc: &NotificationServiceImpl,
+    context: &crate::RequestContext,
+    logs: &[notif_entity_pb::NotificationLog],
+) -> Result<(), Status> {
+    let runtime = svc.require_runtime()?;
     let records = logs
         .iter()
         .map(|log| notification_log_record(log, status_to_db(log.status)))
@@ -237,8 +263,10 @@ pub(crate) async fn send_notification_in_context(
         conflict: ConflictStrategy::Error,
         return_fields: Vec::new(),
     })];
-    for log in &logs {
-        let event_op = if log.status == notif_entity_pb::NotificationStatus::Pending as i32 {
+    for log in logs {
+        let event_op = if log.status == notif_entity_pb::NotificationStatus::Pending as i32
+            || log.status == notif_entity_pb::NotificationStatus::Sent as i32
+        {
             sent_event_transaction_op(svc.outbox_relation.as_deref(), log)
         } else if log.status == notif_entity_pb::NotificationStatus::Suppressed as i32 {
             suppressed_event_transaction_op(svc.outbox_relation.as_deref(), log)
@@ -259,12 +287,9 @@ pub(crate) async fn send_notification_in_context(
     // on the project-selected native store. A later channel or outbox failure can
     // no longer leave a partial customer request durable.
     runtime
-        .native_entity_transaction_for_service("notification", &context, transaction_ops)
+        .native_entity_transaction_for_service("notification", context, transaction_ops)
         .await?;
-    for log in &mut logs {
-        super::model::redact_secret_log(log);
-    }
-    Ok(logs)
+    Ok(())
 }
 
 pub(crate) async fn get_notification(

@@ -130,6 +130,8 @@ pub(super) fn user_record_to_pb(rec: &UserRecord) -> authn_entity_pb::User {
         // Read with the user; written only by the dedicated UPDATE that sets or
         // clears a temporary password, never by the user upsert.
         password_change_required_at: timestamp_from_unix(rec.password_change_required_at_unix),
+        // Read with the user; written only by the dedicated SMS-factor UPDATEs.
+        sms_mfa_enrolled_at: timestamp_from_unix(rec.sms_mfa_enrolled_at_unix),
     };
     // §7: structurally blank every OUTPUT_VIEW_STORAGE_ONLY field (descriptor-driven
     // codegen) — covers new sensitive fields automatically, not just the hand-listed ones.
@@ -212,6 +214,7 @@ mod tests {
             phone_verified_at_unix: 0,
             locale: String::new(),
             password_change_required_at_unix: 0,
+            sms_mfa_enrolled_at_unix: 0,
         }
     }
 
@@ -1103,23 +1106,18 @@ fn sms_delivery_unavailable_status() -> Status {
 }
 
 impl AuthnServiceImpl {
-    /// Whether an SMS code can leave the broker: through the mounted
-    /// NotificationService (its SMS templates, shipped or tenant-defined, need
-    /// the runtime it is wired with) or the operator OTP webhook.
     /// Whether an SMS code can actually reach the phone: the operator webhook,
     /// or the mounted NotificationService WITH a provider for the SMS channel.
     /// A mounted NotificationService alone only queues the code, which then
     /// fails after the no-provider grace window, so it does not count.
-    fn sms_code_delivery_available(&self) -> bool {
+    pub(super) fn sms_code_delivery_available(&self) -> bool {
         authn::otp_delivery_webhook_configured()
-            || (self
-                .system_notifier
-                .as_ref()
-                .is_some_and(|notifier| notifier.require_runtime().is_ok())
-                && crate::runtime::service::notification_service::delivery_provider_configured(
+            || self.system_notifier.as_ref().is_some_and(|notifier| {
+                notifier.can_deliver(
                     crate::proto::udb::core::notification::entity::v1::NotificationChannel::Sms
                         as i32,
-                ))
+                )
+            })
     }
 
     pub(super) async fn create_user_impl(
@@ -1337,6 +1335,7 @@ impl AuthnServiceImpl {
             phone_verified_at_unix: 0,
             locale: String::new(),
             password_change_required_at_unix: if temporary { now } else { 0 },
+            sms_mfa_enrolled_at_unix: 0,
         };
         // Prepare the verification OTP (record + plaintext code) WITHOUT
         // persisting or sending it yet, so the row can land inside the same

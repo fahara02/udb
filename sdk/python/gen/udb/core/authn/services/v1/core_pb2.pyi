@@ -6,6 +6,7 @@ from udb.core.authn.entity.v1 import enums_pb2 as _enums_pb2
 from udb.core.authn.entity.v1 import session_pb2 as _session_pb2
 from udb.core.authn.entity.v1 import user_pb2 as _user_pb2
 from udb.core.authn.entity.v1 import device_pb2 as _device_pb2
+from udb.core.authn.entity.v1 import device_authorization_pb2 as _device_authorization_pb2
 from udb.core.authn.entity.v1 import tenant_auth_policy_pb2 as _tenant_auth_policy_pb2
 from udb.core.common.v1 import dto_pb2 as _dto_pb2
 from udb.core.common.v1 import types_pb2 as _types_pb2
@@ -404,7 +405,7 @@ class AuthnResponse(_message.Message):
     def __init__(self, principal: _Optional[_Union[Principal, _Mapping]] = ..., session_id: _Optional[str] = ..., access_token: _Optional[str] = ..., expires_at_unix: _Optional[int] = ..., relationship_version: _Optional[str] = ..., warnings: _Optional[_Iterable[str]] = ...) -> None: ...
 
 class LoginRequest(_message.Message):
-    __slots__ = ("username", "password", "device_type", "device_name", "ip_address", "user_agent", "device_id", "mfa_otp_id", "totp_code", "tenant_hint", "project_hint", "access_surface", "recovery_code", "webauthn_challenge_id", "webauthn_assertion_json")
+    __slots__ = ("username", "password", "device_type", "device_name", "ip_address", "user_agent", "device_id", "mfa_otp_id", "totp_code", "tenant_hint", "project_hint", "access_surface", "recovery_code", "webauthn_challenge_id", "webauthn_assertion_json", "mfa_factor")
     USERNAME_FIELD_NUMBER: _ClassVar[int]
     PASSWORD_FIELD_NUMBER: _ClassVar[int]
     DEVICE_TYPE_FIELD_NUMBER: _ClassVar[int]
@@ -420,6 +421,7 @@ class LoginRequest(_message.Message):
     RECOVERY_CODE_FIELD_NUMBER: _ClassVar[int]
     WEBAUTHN_CHALLENGE_ID_FIELD_NUMBER: _ClassVar[int]
     WEBAUTHN_ASSERTION_JSON_FIELD_NUMBER: _ClassVar[int]
+    MFA_FACTOR_FIELD_NUMBER: _ClassVar[int]
     username: str
     password: str
     device_type: _enums_pb2.DeviceType
@@ -435,10 +437,11 @@ class LoginRequest(_message.Message):
     recovery_code: str
     webauthn_challenge_id: str
     webauthn_assertion_json: str
-    def __init__(self, username: _Optional[str] = ..., password: _Optional[str] = ..., device_type: _Optional[_Union[_enums_pb2.DeviceType, str]] = ..., device_name: _Optional[str] = ..., ip_address: _Optional[str] = ..., user_agent: _Optional[str] = ..., device_id: _Optional[str] = ..., mfa_otp_id: _Optional[str] = ..., totp_code: _Optional[str] = ..., tenant_hint: _Optional[str] = ..., project_hint: _Optional[str] = ..., access_surface: _Optional[str] = ..., recovery_code: _Optional[str] = ..., webauthn_challenge_id: _Optional[str] = ..., webauthn_assertion_json: _Optional[str] = ...) -> None: ...
+    mfa_factor: _enums_pb2.AuthFactorKind
+    def __init__(self, username: _Optional[str] = ..., password: _Optional[str] = ..., device_type: _Optional[_Union[_enums_pb2.DeviceType, str]] = ..., device_name: _Optional[str] = ..., ip_address: _Optional[str] = ..., user_agent: _Optional[str] = ..., device_id: _Optional[str] = ..., mfa_otp_id: _Optional[str] = ..., totp_code: _Optional[str] = ..., tenant_hint: _Optional[str] = ..., project_hint: _Optional[str] = ..., access_surface: _Optional[str] = ..., recovery_code: _Optional[str] = ..., webauthn_challenge_id: _Optional[str] = ..., webauthn_assertion_json: _Optional[str] = ..., mfa_factor: _Optional[_Union[_enums_pb2.AuthFactorKind, str]] = ...) -> None: ...
 
 class LoginResponse(_message.Message):
-    __slots__ = ("user_id", "session_id", "access_token", "refresh_token", "access_token_expires_in", "session_token", "csrf_token", "mfa_required", "mfa_otp_id", "refresh_token_expires_in", "session_public_id")
+    __slots__ = ("user_id", "session_id", "access_token", "refresh_token", "access_token_expires_in", "session_token", "csrf_token", "mfa_required", "mfa_otp_id", "refresh_token_expires_in", "session_public_id", "mfa_factors", "mfa_otp_destination_masked", "mfa_otp_expires_in_seconds")
     USER_ID_FIELD_NUMBER: _ClassVar[int]
     SESSION_ID_FIELD_NUMBER: _ClassVar[int]
     ACCESS_TOKEN_FIELD_NUMBER: _ClassVar[int]
@@ -450,6 +453,9 @@ class LoginResponse(_message.Message):
     MFA_OTP_ID_FIELD_NUMBER: _ClassVar[int]
     REFRESH_TOKEN_EXPIRES_IN_FIELD_NUMBER: _ClassVar[int]
     SESSION_PUBLIC_ID_FIELD_NUMBER: _ClassVar[int]
+    MFA_FACTORS_FIELD_NUMBER: _ClassVar[int]
+    MFA_OTP_DESTINATION_MASKED_FIELD_NUMBER: _ClassVar[int]
+    MFA_OTP_EXPIRES_IN_SECONDS_FIELD_NUMBER: _ClassVar[int]
     user_id: str
     session_id: str
     access_token: str
@@ -461,7 +467,10 @@ class LoginResponse(_message.Message):
     mfa_otp_id: str
     refresh_token_expires_in: int
     session_public_id: str
-    def __init__(self, user_id: _Optional[str] = ..., session_id: _Optional[str] = ..., access_token: _Optional[str] = ..., refresh_token: _Optional[str] = ..., access_token_expires_in: _Optional[int] = ..., session_token: _Optional[str] = ..., csrf_token: _Optional[str] = ..., mfa_required: bool = ..., mfa_otp_id: _Optional[str] = ..., refresh_token_expires_in: _Optional[int] = ..., session_public_id: _Optional[str] = ...) -> None: ...
+    mfa_factors: _containers.RepeatedScalarFieldContainer[_enums_pb2.AuthFactorKind]
+    mfa_otp_destination_masked: str
+    mfa_otp_expires_in_seconds: int
+    def __init__(self, user_id: _Optional[str] = ..., session_id: _Optional[str] = ..., access_token: _Optional[str] = ..., refresh_token: _Optional[str] = ..., access_token_expires_in: _Optional[int] = ..., session_token: _Optional[str] = ..., csrf_token: _Optional[str] = ..., mfa_required: bool = ..., mfa_otp_id: _Optional[str] = ..., refresh_token_expires_in: _Optional[int] = ..., session_public_id: _Optional[str] = ..., mfa_factors: _Optional[_Iterable[_Union[_enums_pb2.AuthFactorKind, str]]] = ..., mfa_otp_destination_masked: _Optional[str] = ..., mfa_otp_expires_in_seconds: _Optional[int] = ...) -> None: ...
 
 class RefreshTokenRequest(_message.Message):
     __slots__ = ("refresh_token", "session_id")
@@ -747,22 +756,26 @@ class GenerateRecoveryCodesResponse(_message.Message):
     def __init__(self, codes: _Optional[_Iterable[str]] = ..., generated: _Optional[int] = ...) -> None: ...
 
 class PutMfaPolicyRequest(_message.Message):
-    __slots__ = ("tenant_id", "require_mfa", "context")
+    __slots__ = ("tenant_id", "require_mfa", "context", "allow_sms")
     TENANT_ID_FIELD_NUMBER: _ClassVar[int]
     REQUIRE_MFA_FIELD_NUMBER: _ClassVar[int]
     CONTEXT_FIELD_NUMBER: _ClassVar[int]
+    ALLOW_SMS_FIELD_NUMBER: _ClassVar[int]
     tenant_id: str
     require_mfa: bool
     context: _types_pb2.RequestContext
-    def __init__(self, tenant_id: _Optional[str] = ..., require_mfa: bool = ..., context: _Optional[_Union[_types_pb2.RequestContext, _Mapping]] = ...) -> None: ...
+    allow_sms: bool
+    def __init__(self, tenant_id: _Optional[str] = ..., require_mfa: bool = ..., context: _Optional[_Union[_types_pb2.RequestContext, _Mapping]] = ..., allow_sms: bool = ...) -> None: ...
 
 class PutMfaPolicyResponse(_message.Message):
-    __slots__ = ("tenant_id", "require_mfa")
+    __slots__ = ("tenant_id", "require_mfa", "allow_sms")
     TENANT_ID_FIELD_NUMBER: _ClassVar[int]
     REQUIRE_MFA_FIELD_NUMBER: _ClassVar[int]
+    ALLOW_SMS_FIELD_NUMBER: _ClassVar[int]
     tenant_id: str
     require_mfa: bool
-    def __init__(self, tenant_id: _Optional[str] = ..., require_mfa: bool = ...) -> None: ...
+    allow_sms: bool
+    def __init__(self, tenant_id: _Optional[str] = ..., require_mfa: bool = ..., allow_sms: bool = ...) -> None: ...
 
 class GetMfaPolicyRequest(_message.Message):
     __slots__ = ("tenant_id", "context")
@@ -773,12 +786,14 @@ class GetMfaPolicyRequest(_message.Message):
     def __init__(self, tenant_id: _Optional[str] = ..., context: _Optional[_Union[_types_pb2.RequestContext, _Mapping]] = ...) -> None: ...
 
 class GetMfaPolicyResponse(_message.Message):
-    __slots__ = ("tenant_id", "require_mfa")
+    __slots__ = ("tenant_id", "require_mfa", "allow_sms")
     TENANT_ID_FIELD_NUMBER: _ClassVar[int]
     REQUIRE_MFA_FIELD_NUMBER: _ClassVar[int]
+    ALLOW_SMS_FIELD_NUMBER: _ClassVar[int]
     tenant_id: str
     require_mfa: bool
-    def __init__(self, tenant_id: _Optional[str] = ..., require_mfa: bool = ...) -> None: ...
+    allow_sms: bool
+    def __init__(self, tenant_id: _Optional[str] = ..., require_mfa: bool = ..., allow_sms: bool = ...) -> None: ...
 
 class ForgotPasswordRequest(_message.Message):
     __slots__ = ("identifier", "context")
@@ -1315,7 +1330,7 @@ class DeleteWebAuthnCredentialResponse(_message.Message):
     def __init__(self, deleted: bool = ...) -> None: ...
 
 class PutTenantAuthPolicyRequest(_message.Message):
-    __slots__ = ("tenant_id", "password_required", "passwordless_channels", "magic_link_base_url", "step_up_rules_json", "expected_revision", "context")
+    __slots__ = ("tenant_id", "password_required", "passwordless_channels", "magic_link_base_url", "step_up_rules_json", "expected_revision", "context", "device_sign_in_enabled")
     TENANT_ID_FIELD_NUMBER: _ClassVar[int]
     PASSWORD_REQUIRED_FIELD_NUMBER: _ClassVar[int]
     PASSWORDLESS_CHANNELS_FIELD_NUMBER: _ClassVar[int]
@@ -1323,6 +1338,7 @@ class PutTenantAuthPolicyRequest(_message.Message):
     STEP_UP_RULES_JSON_FIELD_NUMBER: _ClassVar[int]
     EXPECTED_REVISION_FIELD_NUMBER: _ClassVar[int]
     CONTEXT_FIELD_NUMBER: _ClassVar[int]
+    DEVICE_SIGN_IN_ENABLED_FIELD_NUMBER: _ClassVar[int]
     tenant_id: str
     password_required: bool
     passwordless_channels: _containers.RepeatedScalarFieldContainer[str]
@@ -1330,7 +1346,8 @@ class PutTenantAuthPolicyRequest(_message.Message):
     step_up_rules_json: str
     expected_revision: int
     context: _types_pb2.RequestContext
-    def __init__(self, tenant_id: _Optional[str] = ..., password_required: bool = ..., passwordless_channels: _Optional[_Iterable[str]] = ..., magic_link_base_url: _Optional[str] = ..., step_up_rules_json: _Optional[str] = ..., expected_revision: _Optional[int] = ..., context: _Optional[_Union[_types_pb2.RequestContext, _Mapping]] = ...) -> None: ...
+    device_sign_in_enabled: bool
+    def __init__(self, tenant_id: _Optional[str] = ..., password_required: bool = ..., passwordless_channels: _Optional[_Iterable[str]] = ..., magic_link_base_url: _Optional[str] = ..., step_up_rules_json: _Optional[str] = ..., expected_revision: _Optional[int] = ..., context: _Optional[_Union[_types_pb2.RequestContext, _Mapping]] = ..., device_sign_in_enabled: bool = ...) -> None: ...
 
 class PutTenantAuthPolicyResponse(_message.Message):
     __slots__ = ("policy",)
@@ -1829,3 +1846,155 @@ class CheckStepUpResponse(_message.Message):
     factor_kind: _enums_pb2.AuthFactorKind
     max_age_seconds: int
     def __init__(self, satisfied: bool = ..., reason: _Optional[str] = ..., acr: _Optional[str] = ..., amr: _Optional[_Iterable[str]] = ..., auth_time: _Optional[int] = ..., user_id: _Optional[str] = ..., factor_kind: _Optional[_Union[_enums_pb2.AuthFactorKind, str]] = ..., max_age_seconds: _Optional[int] = ...) -> None: ...
+
+class StartDeviceAuthorizationRequest(_message.Message):
+    __slots__ = ("tenant_hint", "project_hint", "client_name", "device_name", "device_id", "ip_address", "user_agent", "context")
+    TENANT_HINT_FIELD_NUMBER: _ClassVar[int]
+    PROJECT_HINT_FIELD_NUMBER: _ClassVar[int]
+    CLIENT_NAME_FIELD_NUMBER: _ClassVar[int]
+    DEVICE_NAME_FIELD_NUMBER: _ClassVar[int]
+    DEVICE_ID_FIELD_NUMBER: _ClassVar[int]
+    IP_ADDRESS_FIELD_NUMBER: _ClassVar[int]
+    USER_AGENT_FIELD_NUMBER: _ClassVar[int]
+    CONTEXT_FIELD_NUMBER: _ClassVar[int]
+    tenant_hint: str
+    project_hint: str
+    client_name: str
+    device_name: str
+    device_id: str
+    ip_address: str
+    user_agent: str
+    context: _types_pb2.RequestContext
+    def __init__(self, tenant_hint: _Optional[str] = ..., project_hint: _Optional[str] = ..., client_name: _Optional[str] = ..., device_name: _Optional[str] = ..., device_id: _Optional[str] = ..., ip_address: _Optional[str] = ..., user_agent: _Optional[str] = ..., context: _Optional[_Union[_types_pb2.RequestContext, _Mapping]] = ...) -> None: ...
+
+class StartDeviceAuthorizationResponse(_message.Message):
+    __slots__ = ("device_code", "user_code", "verification_uri", "verification_uri_complete", "expires_in", "expires_at_unix", "interval_seconds")
+    DEVICE_CODE_FIELD_NUMBER: _ClassVar[int]
+    USER_CODE_FIELD_NUMBER: _ClassVar[int]
+    VERIFICATION_URI_FIELD_NUMBER: _ClassVar[int]
+    VERIFICATION_URI_COMPLETE_FIELD_NUMBER: _ClassVar[int]
+    EXPIRES_IN_FIELD_NUMBER: _ClassVar[int]
+    EXPIRES_AT_UNIX_FIELD_NUMBER: _ClassVar[int]
+    INTERVAL_SECONDS_FIELD_NUMBER: _ClassVar[int]
+    device_code: str
+    user_code: str
+    verification_uri: str
+    verification_uri_complete: str
+    expires_in: int
+    expires_at_unix: int
+    interval_seconds: int
+    def __init__(self, device_code: _Optional[str] = ..., user_code: _Optional[str] = ..., verification_uri: _Optional[str] = ..., verification_uri_complete: _Optional[str] = ..., expires_in: _Optional[int] = ..., expires_at_unix: _Optional[int] = ..., interval_seconds: _Optional[int] = ...) -> None: ...
+
+class GetDeviceAuthorizationRequest(_message.Message):
+    __slots__ = ("user_code", "context")
+    USER_CODE_FIELD_NUMBER: _ClassVar[int]
+    CONTEXT_FIELD_NUMBER: _ClassVar[int]
+    user_code: str
+    context: _types_pb2.RequestContext
+    def __init__(self, user_code: _Optional[str] = ..., context: _Optional[_Union[_types_pb2.RequestContext, _Mapping]] = ...) -> None: ...
+
+class GetDeviceAuthorizationResponse(_message.Message):
+    __slots__ = ("device_authorization_id", "status", "client_name", "device_name", "ip_address", "user_agent", "project_id", "created_at", "expires_at", "step_up_required", "step_up_action")
+    DEVICE_AUTHORIZATION_ID_FIELD_NUMBER: _ClassVar[int]
+    STATUS_FIELD_NUMBER: _ClassVar[int]
+    CLIENT_NAME_FIELD_NUMBER: _ClassVar[int]
+    DEVICE_NAME_FIELD_NUMBER: _ClassVar[int]
+    IP_ADDRESS_FIELD_NUMBER: _ClassVar[int]
+    USER_AGENT_FIELD_NUMBER: _ClassVar[int]
+    PROJECT_ID_FIELD_NUMBER: _ClassVar[int]
+    CREATED_AT_FIELD_NUMBER: _ClassVar[int]
+    EXPIRES_AT_FIELD_NUMBER: _ClassVar[int]
+    STEP_UP_REQUIRED_FIELD_NUMBER: _ClassVar[int]
+    STEP_UP_ACTION_FIELD_NUMBER: _ClassVar[int]
+    device_authorization_id: str
+    status: _device_authorization_pb2.DeviceAuthorizationStatus
+    client_name: str
+    device_name: str
+    ip_address: str
+    user_agent: str
+    project_id: str
+    created_at: _timestamp_pb2.Timestamp
+    expires_at: _timestamp_pb2.Timestamp
+    step_up_required: bool
+    step_up_action: str
+    def __init__(self, device_authorization_id: _Optional[str] = ..., status: _Optional[_Union[_device_authorization_pb2.DeviceAuthorizationStatus, str]] = ..., client_name: _Optional[str] = ..., device_name: _Optional[str] = ..., ip_address: _Optional[str] = ..., user_agent: _Optional[str] = ..., project_id: _Optional[str] = ..., created_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., expires_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., step_up_required: bool = ..., step_up_action: _Optional[str] = ...) -> None: ...
+
+class ApproveDeviceAuthorizationRequest(_message.Message):
+    __slots__ = ("user_code", "step_up_token", "context")
+    USER_CODE_FIELD_NUMBER: _ClassVar[int]
+    STEP_UP_TOKEN_FIELD_NUMBER: _ClassVar[int]
+    CONTEXT_FIELD_NUMBER: _ClassVar[int]
+    user_code: str
+    step_up_token: str
+    context: _types_pb2.RequestContext
+    def __init__(self, user_code: _Optional[str] = ..., step_up_token: _Optional[str] = ..., context: _Optional[_Union[_types_pb2.RequestContext, _Mapping]] = ...) -> None: ...
+
+class ApproveDeviceAuthorizationResponse(_message.Message):
+    __slots__ = ("device_authorization_id", "status", "decided_at")
+    DEVICE_AUTHORIZATION_ID_FIELD_NUMBER: _ClassVar[int]
+    STATUS_FIELD_NUMBER: _ClassVar[int]
+    DECIDED_AT_FIELD_NUMBER: _ClassVar[int]
+    device_authorization_id: str
+    status: _device_authorization_pb2.DeviceAuthorizationStatus
+    decided_at: _timestamp_pb2.Timestamp
+    def __init__(self, device_authorization_id: _Optional[str] = ..., status: _Optional[_Union[_device_authorization_pb2.DeviceAuthorizationStatus, str]] = ..., decided_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ...) -> None: ...
+
+class DenyDeviceAuthorizationRequest(_message.Message):
+    __slots__ = ("user_code", "context")
+    USER_CODE_FIELD_NUMBER: _ClassVar[int]
+    CONTEXT_FIELD_NUMBER: _ClassVar[int]
+    user_code: str
+    context: _types_pb2.RequestContext
+    def __init__(self, user_code: _Optional[str] = ..., context: _Optional[_Union[_types_pb2.RequestContext, _Mapping]] = ...) -> None: ...
+
+class DenyDeviceAuthorizationResponse(_message.Message):
+    __slots__ = ("device_authorization_id", "status", "decided_at")
+    DEVICE_AUTHORIZATION_ID_FIELD_NUMBER: _ClassVar[int]
+    STATUS_FIELD_NUMBER: _ClassVar[int]
+    DECIDED_AT_FIELD_NUMBER: _ClassVar[int]
+    device_authorization_id: str
+    status: _device_authorization_pb2.DeviceAuthorizationStatus
+    decided_at: _timestamp_pb2.Timestamp
+    def __init__(self, device_authorization_id: _Optional[str] = ..., status: _Optional[_Union[_device_authorization_pb2.DeviceAuthorizationStatus, str]] = ..., decided_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ...) -> None: ...
+
+class PollDeviceAuthorizationRequest(_message.Message):
+    __slots__ = ("device_code", "ip_address", "user_agent", "context")
+    DEVICE_CODE_FIELD_NUMBER: _ClassVar[int]
+    IP_ADDRESS_FIELD_NUMBER: _ClassVar[int]
+    USER_AGENT_FIELD_NUMBER: _ClassVar[int]
+    CONTEXT_FIELD_NUMBER: _ClassVar[int]
+    device_code: str
+    ip_address: str
+    user_agent: str
+    context: _types_pb2.RequestContext
+    def __init__(self, device_code: _Optional[str] = ..., ip_address: _Optional[str] = ..., user_agent: _Optional[str] = ..., context: _Optional[_Union[_types_pb2.RequestContext, _Mapping]] = ...) -> None: ...
+
+class PollDeviceAuthorizationResponse(_message.Message):
+    __slots__ = ("user_id", "session_id", "access_token", "refresh_token", "access_token_expires_in", "session_token", "csrf_token", "mfa_required", "mfa_otp_id", "refresh_token_expires_in", "session_public_id", "status", "interval_seconds")
+    USER_ID_FIELD_NUMBER: _ClassVar[int]
+    SESSION_ID_FIELD_NUMBER: _ClassVar[int]
+    ACCESS_TOKEN_FIELD_NUMBER: _ClassVar[int]
+    REFRESH_TOKEN_FIELD_NUMBER: _ClassVar[int]
+    ACCESS_TOKEN_EXPIRES_IN_FIELD_NUMBER: _ClassVar[int]
+    SESSION_TOKEN_FIELD_NUMBER: _ClassVar[int]
+    CSRF_TOKEN_FIELD_NUMBER: _ClassVar[int]
+    MFA_REQUIRED_FIELD_NUMBER: _ClassVar[int]
+    MFA_OTP_ID_FIELD_NUMBER: _ClassVar[int]
+    REFRESH_TOKEN_EXPIRES_IN_FIELD_NUMBER: _ClassVar[int]
+    SESSION_PUBLIC_ID_FIELD_NUMBER: _ClassVar[int]
+    STATUS_FIELD_NUMBER: _ClassVar[int]
+    INTERVAL_SECONDS_FIELD_NUMBER: _ClassVar[int]
+    user_id: str
+    session_id: str
+    access_token: str
+    refresh_token: str
+    access_token_expires_in: int
+    session_token: str
+    csrf_token: str
+    mfa_required: bool
+    mfa_otp_id: str
+    refresh_token_expires_in: int
+    session_public_id: str
+    status: _device_authorization_pb2.DevicePollStatus
+    interval_seconds: int
+    def __init__(self, user_id: _Optional[str] = ..., session_id: _Optional[str] = ..., access_token: _Optional[str] = ..., refresh_token: _Optional[str] = ..., access_token_expires_in: _Optional[int] = ..., session_token: _Optional[str] = ..., csrf_token: _Optional[str] = ..., mfa_required: bool = ..., mfa_otp_id: _Optional[str] = ..., refresh_token_expires_in: _Optional[int] = ..., session_public_id: _Optional[str] = ..., status: _Optional[_Union[_device_authorization_pb2.DevicePollStatus, str]] = ..., interval_seconds: _Optional[int] = ...) -> None: ...

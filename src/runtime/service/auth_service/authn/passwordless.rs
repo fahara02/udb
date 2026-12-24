@@ -315,6 +315,7 @@ fn default_tenant_auth_policy(tenant_id: &str) -> authn_entity_pb::TenantAuthPol
         updated_by: String::new(),
         created_at: None,
         updated_at: None,
+        device_sign_in_enabled: false,
     }
 }
 
@@ -379,6 +380,7 @@ fn tenant_auth_policy_columns() -> Vec<&'static str> {
         "updated_by",
         "created_at",
         "updated_at",
+        "device_sign_in_enabled",
     ]
 }
 
@@ -394,12 +396,13 @@ fn tenant_auth_policy_select_clause() -> String {
         m.text_or_empty_as("updated_by", "updated_by"),
         m.timestamp_unix_as("created_at", "created_at_unix"),
         m.timestamp_unix_as("updated_at", "updated_at_unix"),
+        m.select_as("device_sign_in_enabled", "device_sign_in_enabled"),
     ]
     .join(", ")
 }
 
 /// A row that fails to decode degrades to the safe value: passwords required,
-/// no channel, no link, no rule.
+/// no channel, no link, no rule, no device sign-in.
 fn tenant_auth_policy_from_row(row: &sqlx::postgres::PgRow) -> authn_entity_pb::TenantAuthPolicy {
     authn_entity_pb::TenantAuthPolicy {
         tenant_id: row.try_get("tenant_id").unwrap_or_default(),
@@ -419,6 +422,7 @@ fn tenant_auth_policy_from_row(row: &sqlx::postgres::PgRow) -> authn_entity_pb::
         updated_at: timestamp_from_unix(
             row.try_get::<i64, _>("updated_at_unix").unwrap_or(0).max(0) as u64,
         ),
+        device_sign_in_enabled: row.try_get("device_sign_in_enabled").unwrap_or(false),
     }
 }
 
@@ -459,14 +463,15 @@ async fn upsert_tenant_auth_policy(
     let m = native_model(TENANT_AUTH_POLICY_MSG, &tenant_auth_policy_columns());
     let sql = format!(
         "INSERT INTO {rel} AS p \
-            ({tenant}, {password_required}, {channels}, {link}, {rules}, {revision}, {updated_by}) \
-         VALUES ($1, $2, $3::JSONB, $4, $5::JSONB, 1, $6) \
+            ({tenant}, {password_required}, {channels}, {link}, {rules}, {revision}, {updated_by}, {device}) \
+         VALUES ($1, $2, $3::JSONB, $4, $5::JSONB, 1, $6, $7) \
          ON CONFLICT ({tenant}) DO UPDATE SET \
             {password_required} = EXCLUDED.{password_required}, \
             {channels} = EXCLUDED.{channels}, \
             {link} = EXCLUDED.{link}, \
             {rules} = EXCLUDED.{rules}, \
             {updated_by} = EXCLUDED.{updated_by}, \
+            {device} = EXCLUDED.{device}, \
             {revision} = p.{revision} + 1, \
             {updated_at} = now() \
          RETURNING {cols}",
@@ -479,6 +484,7 @@ async fn upsert_tenant_auth_policy(
         revision = m.q("revision"),
         updated_by = m.q("updated_by"),
         updated_at = m.q("updated_at"),
+        device = m.q("device_sign_in_enabled"),
         cols = tenant_auth_policy_select_clause(),
     );
     let row = sqlx::query(&sql)
@@ -488,6 +494,7 @@ async fn upsert_tenant_auth_policy(
         .bind(&policy.magic_link_base_url)
         .bind(&policy.step_up_rules_json)
         .bind(&policy.updated_by)
+        .bind(policy.device_sign_in_enabled)
         .fetch_one(&mut *conn)
         .await
         .map_err(|err| {
@@ -518,6 +525,7 @@ fn build_tenant_auth_policy_event(
             "passwordless_channels": channels_from_json(&policy.passwordless_channels_json),
             "magic_link_enabled": !policy.magic_link_base_url.trim().is_empty(),
             "step_up_rule_count": step_up_rule_count,
+            "device_sign_in_enabled": policy.device_sign_in_enabled,
         }),
     )
     .with_correlation(format!(
@@ -584,6 +592,8 @@ impl AuthnServiceImpl {
             magic_link_base_url,
             step_up_rules_json,
             updated_by: actor.clone(),
+            // Unset turns device sign-in off, like every other unset field.
+            device_sign_in_enabled: req.device_sign_in_enabled.unwrap_or(false),
             ..default_tenant_auth_policy(&tenant_id)
         };
         // The revision check, the write and its audit event commit in ONE
@@ -1043,12 +1053,16 @@ impl AuthnServiceImpl {
                 }
                 let newly_verified = user.phone_verified_at_unix == 0;
                 if newly_verified {
-                    self.users
-                        .mark_phone_verified(&user.user_id, now)
+                    let still_current = self
+                        .users
+                        .mark_phone_verified(&user.user_id, &user.phone, now)
                         .await
                         .map_err(|err| {
                             passwordless_internal_status("otp_login_phone_verify", err.to_string())
                         })?;
+                    if !still_current {
+                        return Ok(());
+                    }
                     user.phone_verified_at_unix = now;
                 }
                 if pending && user.email.trim().is_empty() {
@@ -1293,6 +1307,7 @@ mod tests {
         assert_eq!(policy.revision, 0);
         assert_eq!(policy.passwordless_channels_json, "[]");
         assert_eq!(policy.step_up_rules_json, "[]");
+        assert!(!policy.device_sign_in_enabled);
         assert!(policy.magic_link_base_url.is_empty());
     }
 
@@ -1429,6 +1444,7 @@ mod tests {
             mfa_otp_id: String::new(),
             refresh_token_expires_in: 86_400,
             session_public_id: "sesspub_x".into(),
+            ..Default::default()
         });
         assert_eq!(mapped.user_id, "u");
         assert_eq!(mapped.session_id, "s");

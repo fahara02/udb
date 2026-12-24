@@ -299,6 +299,8 @@ def seed_identity_flows(channel, headers, tenant: str, project: str, subject: st
     - `login_otp_send_phone`: a person account SendLoginOtp sends a real code to;
     - `login_otp_id` / `login_otp_code`: a code already sent to a SECOND account
       (dev echo, `UDB_OTP_DEV_ECHO`), redeemed once by LoginWithOtp;
+    - `device_{get,approve,deny}_user_code` / `device_poll_code`: one started
+      device sign-in per row (10-minute codes);
     - `invitation_{get,start,accept,revoke,resend}_*`: one EMAIL invitation per
       row; the accept one has a started acceptance and its code. Resend needs
       the last send to be a minute old: the reset script backdates
@@ -321,7 +323,7 @@ def seed_identity_flows(channel, headers, tenant: str, project: str, subject: st
     try:
         authn.PutTenantAuthPolicy(authn_pb.PutTenantAuthPolicyRequest(
             tenant_id=tenant, passwordless_channels=list(AUTH_POLICY_CHANNELS),
-            magic_link_base_url=AUTH_POLICY_MAGIC_LINK_BASE_URL,
+            magic_link_base_url=AUTH_POLICY_MAGIC_LINK_BASE_URL, device_sign_in_enabled=True,
             step_up_rules_json=AUTH_POLICY_STEP_UP_RULES), metadata=headers, timeout=20.0)
     except grpc.RpcError as exc:
         if exc.code() != grpc.StatusCode.UNIMPLEMENTED:
@@ -363,6 +365,18 @@ def seed_identity_flows(channel, headers, tenant: str, project: str, subject: st
             raise RuntimeError("SendLoginOtp echoed no dev code (UDB_OTP_DEV_ECHO off?)")
         fixtures["login_otp_id"] = sent.otp_id
         fixtures["login_otp_code"] = sent.dev_otp_code
+
+    def device_sign_in() -> None:
+        # One started sign-in per measured row: an approval or a denial is final
+        # for its code, and no row reads the code another one decides.
+        def start(label: str):
+            return authn.StartDeviceAuthorization(authn_pb.StartDeviceAuthorizationRequest(
+                tenant_hint=tenant, project_hint=project, client_name=f"sdk-perf-device-{label}",
+                device_name=f"sdk-perf-device-{label}"), metadata=headers, timeout=20.0)
+
+        for label in ("get", "approve", "deny"):
+            fixtures[f"device_{label}_user_code"] = start(label).user_code
+        fixtures["device_poll_code"] = start("poll").device_code
 
     # Invitations: one disposable EMAIL invitation per measured row.
     def invite(label: str) -> tuple[str, str]:
@@ -443,6 +457,7 @@ def seed_identity_flows(channel, headers, tenant: str, project: str, subject: st
 
     prepare("passwordless", passwordless)
     prepare("temporary-password", temporary_password)
+    prepare("device-sign-in", device_sign_in)
     prepare("invitations", invitations)
     prepare("step-up", step_up)
     prepare("oidc", oidc)

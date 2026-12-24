@@ -27,7 +27,7 @@ namespace Udb.Core.Authn.Entity.V1 {
             "Cil1ZGIvY29yZS9hdXRobi9lbnRpdHkvdjEvbWZhX3BvbGljeS5wcm90bxIY",
             "dWRiLmNvcmUuYXV0aG4uZW50aXR5LnYxGh9nb29nbGUvcHJvdG9idWYvdGlt",
             "ZXN0YW1wLnByb3RvGht1ZGIvY29yZS9jb21tb24vdjEvZGIucHJvdG8aIXVk",
-            "Yi9jb3JlL2NvbW1vbi92MS9zZWN1cml0eS5wcm90byKXBgoJTWZhUG9saWN5",
+            "Yi9jb3JlL2NvbW1vbi92MS9zZWN1cml0eS5wcm90byLVBwoJTWZhUG9saWN5",
             "EkkKCXBvbGljeV9pZBgBIAEoCUIsgrcYKAoJcG9saWN5X2lkEgRVVUlEGAEo",
             "AToRZ2VuX3JhbmRvbV91dWlkKClSCHBvbGljeUlkEmMKCXRlbmFudF9pZBgC",
             "IAEoCUJGgrcYQgoJdGVuYW50X2lkEgxWQVJDSEFSKDEyMCkYAVIiChdpZHhf",
@@ -40,22 +40,26 @@ namespace Udb.Core.Authn.Entity.V1 {
             "OhFDVVJSRU5UX1RJTUVTVEFNUGABaAFSCWNyZWF0ZWRBdBJtCgp1cGRhdGVk",
             "X2F0GAUgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcEIygrcYLgoK",
             "dXBkYXRlZF9hdBILVElNRVNUQU1QVFoYAToRQ1VSUkVOVF9USU1FU1RBTVBS",
-            "CXVwZGF0ZWRBdDrjAfq2GEoKDG1mYV9wb2xpY2llcxIJdWRiX2F1dGhuGAcg",
-            "ASohUGVyLXRlbmFudCBNRkEgZW5mb3JjZW1lbnQgcG9saWN56gEHcHJpbWFy",
-            "eYqyGZABCgZ0ZW5hbnQaCXRlbmFudF9pZCo0dGVuYW50X2lkID0gY3VycmVu",
-            "dF9zZXR0aW5nKCdhcHAuY3VycmVudF90ZW5hbnRfaWQnKTIEbm9uZToRYXV0",
-            "aG4ub3BlcmF0aW9uYWxA+xNIAlIGdGVuYW50WghzdGFuZGFyZHIVdGVuYW50",
-            "LmRhdGFfcmVzaWRlbmN5QvkBChxjb20udWRiLmNvcmUuYXV0aG4uZW50aXR5",
-            "LnYxQg5NZmFQb2xpY3lQcm90b1ABWkRnaXRodWIuY29tL2ZhaGFyYTAyL3Vk",
-            "Yi9zZGsvZ28vZ2VuL3VkYi9jb3JlL2F1dGhuL2VudGl0eS92MTtlbnRpdHl2",
-            "MaICBFVDQUWqAhhVZGIuQ29yZS5BdXRobi5FbnRpdHkuVjHKAhhVZGJcQ29y",
-            "ZVxBdXRoblxFbnRpdHlcVjHiAiRVZGJcR1BCTWV0YWRhdGFcQ29yZVxBdXRo",
-            "blxFbnRpdHlcVjHqAhxVZGI6OkNvcmU6OkF1dGhuOjpFbnRpdHk6OlYxYgZw",
-            "cm90bzM="));
+            "CXVwZGF0ZWRBdBK7AQoJYWxsb3dfc21zGAYgASgIQp0BgrcYmAEKCWFsbG93",
+            "X3NtcxIHQk9PTEVBTlqBAVRSVUUgPSBTTVMgbWF5IGJlIGEgc2Vjb25kIGZh",
+            "Y3RvcjsgRkFMU0UgPSBTTVMgcmVmdXNlZCBhdCBzaWduLWluIGFuZCBzdGVw",
+            "LXVwOyBOVUxMID0gbmV2ZXIgZGVjaWRlZCAobm8gU01TIGVucm9sbWVudCBv",
+            "ciBzaWduLWluKVIIYWxsb3dTbXM64wH6thhKCgxtZmFfcG9saWNpZXMSCXVk",
+            "Yl9hdXRobhgHIAEqIVBlci10ZW5hbnQgTUZBIGVuZm9yY2VtZW50IHBvbGlj",
+            "eeoBB3ByaW1hcnmKshmQAQoGdGVuYW50Ggl0ZW5hbnRfaWQqNHRlbmFudF9p",
+            "ZCA9IGN1cnJlbnRfc2V0dGluZygnYXBwLmN1cnJlbnRfdGVuYW50X2lkJyky",
+            "BG5vbmU6EWF1dGhuLm9wZXJhdGlvbmFsQPsTSAJSBnRlbmFudFoIc3RhbmRh",
+            "cmRyFXRlbmFudC5kYXRhX3Jlc2lkZW5jeUL5AQocY29tLnVkYi5jb3JlLmF1",
+            "dGhuLmVudGl0eS52MUIOTWZhUG9saWN5UHJvdG9QAVpEZ2l0aHViLmNvbS9m",
+            "YWhhcmEwMi91ZGIvc2RrL2dvL2dlbi91ZGIvY29yZS9hdXRobi9lbnRpdHkv",
+            "djE7ZW50aXR5djGiAgRVQ0FFqgIYVWRiLkNvcmUuQXV0aG4uRW50aXR5LlYx",
+            "ygIYVWRiXENvcmVcQXV0aG5cRW50aXR5XFYx4gIkVWRiXEdQQk1ldGFkYXRh",
+            "XENvcmVcQXV0aG5cRW50aXR5XFYx6gIcVWRiOjpDb3JlOjpBdXRobjo6RW50",
+            "aXR5OjpWMWIGcHJvdG8z"));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::Google.Protobuf.WellKnownTypes.TimestampReflection.Descriptor, global::Udb.Core.Common.V1.DbReflection.Descriptor, global::Udb.Core.Common.V1.SecurityReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Core.Authn.Entity.V1.MfaPolicy), global::Udb.Core.Authn.Entity.V1.MfaPolicy.Parser, new[]{ "PolicyId", "TenantId", "RequireMfa", "CreatedAt", "UpdatedAt" }, null, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Core.Authn.Entity.V1.MfaPolicy), global::Udb.Core.Authn.Entity.V1.MfaPolicy.Parser, new[]{ "PolicyId", "TenantId", "RequireMfa", "CreatedAt", "UpdatedAt", "AllowSms" }, null, null, null, null)
           }));
     }
     #endregion
@@ -110,6 +114,7 @@ namespace Udb.Core.Authn.Entity.V1 {
       requireMfa_ = other.requireMfa_;
       createdAt_ = other.createdAt_ != null ? other.createdAt_.Clone() : null;
       updatedAt_ = other.updatedAt_ != null ? other.updatedAt_.Clone() : null;
+      allowSms_ = other.allowSms_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -179,6 +184,23 @@ namespace Udb.Core.Authn.Entity.V1 {
       }
     }
 
+    /// <summary>Field number for the "allow_sms" field.</summary>
+    public const int AllowSmsFieldNumber = 6;
+    private bool allowSms_;
+    /// <summary>
+    /// Whether the tenant accepts SMS codes as a second factor. NULL = the tenant
+    /// never decided: SMS cannot be enrolled or used at sign-in, and an SMS_OTP
+    /// step-up challenge to a verified phone keeps working.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool AllowSms {
+      get { return allowSms_; }
+      set {
+        allowSms_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -199,6 +221,7 @@ namespace Udb.Core.Authn.Entity.V1 {
       if (RequireMfa != other.RequireMfa) return false;
       if (!object.Equals(CreatedAt, other.CreatedAt)) return false;
       if (!object.Equals(UpdatedAt, other.UpdatedAt)) return false;
+      if (AllowSms != other.AllowSms) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -211,6 +234,7 @@ namespace Udb.Core.Authn.Entity.V1 {
       if (RequireMfa != false) hash ^= RequireMfa.GetHashCode();
       if (createdAt_ != null) hash ^= CreatedAt.GetHashCode();
       if (updatedAt_ != null) hash ^= UpdatedAt.GetHashCode();
+      if (AllowSms != false) hash ^= AllowSms.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -249,6 +273,10 @@ namespace Udb.Core.Authn.Entity.V1 {
         output.WriteRawTag(42);
         output.WriteMessage(UpdatedAt);
       }
+      if (AllowSms != false) {
+        output.WriteRawTag(48);
+        output.WriteBool(AllowSms);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -279,6 +307,10 @@ namespace Udb.Core.Authn.Entity.V1 {
         output.WriteRawTag(42);
         output.WriteMessage(UpdatedAt);
       }
+      if (AllowSms != false) {
+        output.WriteRawTag(48);
+        output.WriteBool(AllowSms);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -303,6 +335,9 @@ namespace Udb.Core.Authn.Entity.V1 {
       }
       if (updatedAt_ != null) {
         size += 1 + pb::CodedOutputStream.ComputeMessageSize(UpdatedAt);
+      }
+      if (AllowSms != false) {
+        size += 1 + 1;
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -336,6 +371,9 @@ namespace Udb.Core.Authn.Entity.V1 {
           UpdatedAt = new global::Google.Protobuf.WellKnownTypes.Timestamp();
         }
         UpdatedAt.MergeFrom(other.UpdatedAt);
+      }
+      if (other.AllowSms != false) {
+        AllowSms = other.AllowSms;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -382,6 +420,10 @@ namespace Udb.Core.Authn.Entity.V1 {
             input.ReadMessage(UpdatedAt);
             break;
           }
+          case 48: {
+            AllowSms = input.ReadBool();
+            break;
+          }
         }
       }
     #endif
@@ -425,6 +467,10 @@ namespace Udb.Core.Authn.Entity.V1 {
               UpdatedAt = new global::Google.Protobuf.WellKnownTypes.Timestamp();
             }
             input.ReadMessage(UpdatedAt);
+            break;
+          }
+          case 48: {
+            AllowSms = input.ReadBool();
             break;
           }
         }

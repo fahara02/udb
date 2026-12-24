@@ -23,6 +23,8 @@ use Google\Protobuf\RepeatedField;
  *   (`<base>?otp_id=<id>&code=<code>`) and the base of invitation links.
  * * `step_up_rules_json` lists the actions that need a fresh second factor
  *   (`{action, max_age_seconds, factors}`), checked by CheckStepUp.
+ * * `device_sign_in_enabled` lets devices without a browser ask a signed-in
+ *   person of the tenant to sign them in (StartDeviceAuthorization).
  * Written only by PutTenantAuthPolicy, by an administrator of the tenant.
  * `revision` grows on every write so a writer can refuse to overwrite a change
  * it has not seen.
@@ -86,6 +88,13 @@ class TenantAuthPolicy extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>.google.protobuf.Timestamp updated_at = 9 [json_name = "updatedAt", (.udb.core.common.v1.pg_column) = {</code>
      */
     protected $updated_at = null;
+    /**
+     * true: people of the tenant can approve device sign-ins. false (default):
+     * StartDeviceAuthorization is refused.
+     *
+     * Generated from protobuf field <code>bool device_sign_in_enabled = 10 [json_name = "deviceSignInEnabled", (.udb.core.common.v1.pg_column) = {</code>
+     */
+    protected $device_sign_in_enabled = false;
 
     /**
      * Constructor.
@@ -113,6 +122,9 @@ class TenantAuthPolicy extends \Google\Protobuf\Internal\Message
      *           The administrator who last wrote the policy.
      *     @type \Google\Protobuf\Timestamp $created_at
      *     @type \Google\Protobuf\Timestamp $updated_at
+     *     @type bool $device_sign_in_enabled
+     *           true: people of the tenant can approve device sign-ins. false (default):
+     *           StartDeviceAuthorization is refused.
      * }
      */
     public function __construct($data = NULL) {
@@ -370,6 +382,34 @@ class TenantAuthPolicy extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkMessage($var, \Google\Protobuf\Timestamp::class);
         $this->updated_at = $var;
+
+        return $this;
+    }
+
+    /**
+     * true: people of the tenant can approve device sign-ins. false (default):
+     * StartDeviceAuthorization is refused.
+     *
+     * Generated from protobuf field <code>bool device_sign_in_enabled = 10 [json_name = "deviceSignInEnabled", (.udb.core.common.v1.pg_column) = {</code>
+     * @return bool
+     */
+    public function getDeviceSignInEnabled()
+    {
+        return $this->device_sign_in_enabled;
+    }
+
+    /**
+     * true: people of the tenant can approve device sign-ins. false (default):
+     * StartDeviceAuthorization is refused.
+     *
+     * Generated from protobuf field <code>bool device_sign_in_enabled = 10 [json_name = "deviceSignInEnabled", (.udb.core.common.v1.pg_column) = {</code>
+     * @param bool $var
+     * @return $this
+     */
+    public function setDeviceSignInEnabled($var)
+    {
+        GPBUtil::checkBool($var);
+        $this->device_sign_in_enabled = $var;
 
         return $this;
     }

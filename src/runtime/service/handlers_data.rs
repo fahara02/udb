@@ -839,11 +839,7 @@ impl DataBrokerService {
                     .record_own_write(&metadata_context, &source_lsn);
                 let mut response =
                     self.with_catalog_response_headers(Response::new(res), &metadata_context);
-                insert_ascii_header(
-                    response.metadata_mut(),
-                    "x-udb-write-receipt",
-                    &receipt_json,
-                );
+                insert_write_receipt_header(response.metadata_mut(), &receipt_json);
                 self.record_grpc("BulkCas", started, Ok(response))
             }
             Err(err) => self.record_grpc("BulkCas", started, Err(err)),

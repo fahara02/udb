@@ -121,6 +121,39 @@ private static final long serialVersionUID = 0L;
     return context_ == null ? com.udb.core.common.v1.RequestContext.getDefaultInstance() : context_;
   }
 
+  public static final int ALLOW_SMS_FIELD_NUMBER = 4;
+  private boolean allowSms_ = false;
+  /**
+   * <pre>
+   * Whether SMS codes are accepted as a second factor. SMS is weaker than an
+   * authenticator app or a passkey (numbers can be taken over), so it is off
+   * until a tenant sets true. false also refuses SMS step-up challenges. Unset
+   * keeps the stored choice.
+   * </pre>
+   *
+   * <code>optional bool allow_sms = 4 [json_name = "allowSms"];</code>
+   * @return Whether the allowSms field is set.
+   */
+  @java.lang.Override
+  public boolean hasAllowSms() {
+    return ((bitField0_ & 0x00000002) != 0);
+  }
+  /**
+   * <pre>
+   * Whether SMS codes are accepted as a second factor. SMS is weaker than an
+   * authenticator app or a passkey (numbers can be taken over), so it is off
+   * until a tenant sets true. false also refuses SMS step-up challenges. Unset
+   * keeps the stored choice.
+   * </pre>
+   *
+   * <code>optional bool allow_sms = 4 [json_name = "allowSms"];</code>
+   * @return The allowSms.
+   */
+  @java.lang.Override
+  public boolean getAllowSms() {
+    return allowSms_;
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -144,6 +177,9 @@ private static final long serialVersionUID = 0L;
     if (((bitField0_ & 0x00000001) != 0)) {
       output.writeMessage(3, getContext());
     }
+    if (((bitField0_ & 0x00000002) != 0)) {
+      output.writeBool(4, allowSms_);
+    }
     getUnknownFields().writeTo(output);
   }
 
@@ -163,6 +199,10 @@ private static final long serialVersionUID = 0L;
     if (((bitField0_ & 0x00000001) != 0)) {
       size += com.google.protobuf.CodedOutputStream
         .computeMessageSize(3, getContext());
+    }
+    if (((bitField0_ & 0x00000002) != 0)) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeBoolSize(4, allowSms_);
     }
     size += getUnknownFields().getSerializedSize();
     memoizedSize = size;
@@ -188,6 +228,11 @@ private static final long serialVersionUID = 0L;
       if (!getContext()
           .equals(other.getContext())) return false;
     }
+    if (hasAllowSms() != other.hasAllowSms()) return false;
+    if (hasAllowSms()) {
+      if (getAllowSms()
+          != other.getAllowSms()) return false;
+    }
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -207,6 +252,11 @@ private static final long serialVersionUID = 0L;
     if (hasContext()) {
       hash = (37 * hash) + CONTEXT_FIELD_NUMBER;
       hash = (53 * hash) + getContext().hashCode();
+    }
+    if (hasAllowSms()) {
+      hash = (37 * hash) + ALLOW_SMS_FIELD_NUMBER;
+      hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
+          getAllowSms());
     }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
@@ -352,6 +402,7 @@ private static final long serialVersionUID = 0L;
         contextBuilder_.dispose();
         contextBuilder_ = null;
       }
+      allowSms_ = false;
       return this;
     }
 
@@ -398,6 +449,10 @@ private static final long serialVersionUID = 0L;
             : contextBuilder_.build();
         to_bitField0_ |= 0x00000001;
       }
+      if (((from_bitField0_ & 0x00000008) != 0)) {
+        result.allowSms_ = allowSms_;
+        to_bitField0_ |= 0x00000002;
+      }
       result.bitField0_ |= to_bitField0_;
     }
 
@@ -423,6 +478,9 @@ private static final long serialVersionUID = 0L;
       }
       if (other.hasContext()) {
         mergeContext(other.getContext());
+      }
+      if (other.hasAllowSms()) {
+        setAllowSms(other.getAllowSms());
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -467,6 +525,11 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000004;
               break;
             } // case 26
+            case 32: {
+              allowSms_ = input.readBool();
+              bitField0_ |= 0x00000008;
+              break;
+            } // case 32
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -707,6 +770,74 @@ private static final long serialVersionUID = 0L;
         context_ = null;
       }
       return contextBuilder_;
+    }
+
+    private boolean allowSms_ ;
+    /**
+     * <pre>
+     * Whether SMS codes are accepted as a second factor. SMS is weaker than an
+     * authenticator app or a passkey (numbers can be taken over), so it is off
+     * until a tenant sets true. false also refuses SMS step-up challenges. Unset
+     * keeps the stored choice.
+     * </pre>
+     *
+     * <code>optional bool allow_sms = 4 [json_name = "allowSms"];</code>
+     * @return Whether the allowSms field is set.
+     */
+    @java.lang.Override
+    public boolean hasAllowSms() {
+      return ((bitField0_ & 0x00000008) != 0);
+    }
+    /**
+     * <pre>
+     * Whether SMS codes are accepted as a second factor. SMS is weaker than an
+     * authenticator app or a passkey (numbers can be taken over), so it is off
+     * until a tenant sets true. false also refuses SMS step-up challenges. Unset
+     * keeps the stored choice.
+     * </pre>
+     *
+     * <code>optional bool allow_sms = 4 [json_name = "allowSms"];</code>
+     * @return The allowSms.
+     */
+    @java.lang.Override
+    public boolean getAllowSms() {
+      return allowSms_;
+    }
+    /**
+     * <pre>
+     * Whether SMS codes are accepted as a second factor. SMS is weaker than an
+     * authenticator app or a passkey (numbers can be taken over), so it is off
+     * until a tenant sets true. false also refuses SMS step-up challenges. Unset
+     * keeps the stored choice.
+     * </pre>
+     *
+     * <code>optional bool allow_sms = 4 [json_name = "allowSms"];</code>
+     * @param value The allowSms to set.
+     * @return This builder for chaining.
+     */
+    public Builder setAllowSms(boolean value) {
+
+      allowSms_ = value;
+      bitField0_ |= 0x00000008;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Whether SMS codes are accepted as a second factor. SMS is weaker than an
+     * authenticator app or a passkey (numbers can be taken over), so it is off
+     * until a tenant sets true. false also refuses SMS step-up challenges. Unset
+     * keeps the stored choice.
+     * </pre>
+     *
+     * <code>optional bool allow_sms = 4 [json_name = "allowSms"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearAllowSms() {
+      bitField0_ = (bitField0_ & ~0x00000008);
+      allowSms_ = false;
+      onChanged();
+      return this;
     }
 
     // @@protoc_insertion_point(builder_scope:udb.core.authn.services.v1.PutMfaPolicyRequest)

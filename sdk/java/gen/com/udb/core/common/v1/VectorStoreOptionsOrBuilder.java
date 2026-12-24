@@ -169,4 +169,28 @@ public interface VectorStoreOptionsOrBuilder extends
    */
   com.google.protobuf.ByteString
       getProjectionFilterBytes();
+
+  /**
+   * <pre>
+   * Comma list of fields or columns copied into each point's payload (plus the
+   * row identity and scope stamps). Empty: the WHOLE row is copied, the embedding
+   * and personal data included. Same as data_store's payload_fields.
+   * </pre>
+   *
+   * <code>string payload_fields = 12 [json_name = "payloadFields"];</code>
+   * @return The payloadFields.
+   */
+  java.lang.String getPayloadFields();
+  /**
+   * <pre>
+   * Comma list of fields or columns copied into each point's payload (plus the
+   * row identity and scope stamps). Empty: the WHOLE row is copied, the embedding
+   * and personal data included. Same as data_store's payload_fields.
+   * </pre>
+   *
+   * <code>string payload_fields = 12 [json_name = "payloadFields"];</code>
+   * @return The bytes for payloadFields.
+   */
+  com.google.protobuf.ByteString
+      getPayloadFieldsBytes();
 }

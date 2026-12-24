@@ -52,7 +52,8 @@ public interface EnrollMFAResponseOrBuilder extends
 
   /**
    * <pre>
-   * OTP ID to confirm enrollment
+   * For SMS_OTP: id of the code sent to the user's verified phone. Pass it to
+   * ConfirmMFAEnrollment with the code. Empty for TOTP.
    * </pre>
    *
    * <code>string verify_otp_id = 3 [json_name = "verifyOtpId"];</code>
@@ -61,7 +62,8 @@ public interface EnrollMFAResponseOrBuilder extends
   java.lang.String getVerifyOtpId();
   /**
    * <pre>
-   * OTP ID to confirm enrollment
+   * For SMS_OTP: id of the code sent to the user's verified phone. Pass it to
+   * ConfirmMFAEnrollment with the code. Empty for TOTP.
    * </pre>
    *
    * <code>string verify_otp_id = 3 [json_name = "verifyOtpId"];</code>

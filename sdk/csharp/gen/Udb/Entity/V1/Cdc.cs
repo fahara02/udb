@@ -25,60 +25,98 @@ namespace Udb.Entity.V1 {
       byte[] descriptorData = global::System.Convert.FromBase64String(
           string.Concat(
             "Chd1ZGIvZW50aXR5L3YxL2NkYy5wcm90bxINdWRiLmVudGl0eS52MRobdWRi",
-            "L2VudGl0eS92MS9jb250ZXh0LnByb3RvIqMCChZDRENTdWJzY3JpcHRpb25S",
-            "ZXF1ZXN0EjcKB2NvbnRleHQYASABKAsyHS51ZGIuZW50aXR5LnYxLlJlcXVl",
-            "c3RDb250ZXh0Ugdjb250ZXh0EiMKDXRvcGljX3BhdHRlcm4YAiABKAlSDHRv",
-            "cGljUGF0dGVybhIkCg5zaW5jZV9ldmVudF9pZBgDIAEoCVIMc2luY2VFdmVu",
-            "dElkEiMKDWNvbnN1bWVyX25hbWUYBCABKAlSDGNvbnN1bWVyTmFtZRIpChBw",
-            "cm9ncmVzc19tYXJrZXJzGAUgASgIUg9wcm9ncmVzc01hcmtlcnMSNQoFc3Rh",
-            "cnQYBiABKA4yHy51ZGIuZW50aXR5LnYxLkNkY0NvbnN1bWVyU3RhcnRSBXN0",
-            "YXJ0IrMBChNBY2tDZGNFdmVudHNSZXF1ZXN0EjcKB2NvbnRleHQYASABKAsy",
-            "HS51ZGIuZW50aXR5LnYxLlJlcXVlc3RDb250ZXh0Ugdjb250ZXh0EiMKDWNv",
-            "bnN1bWVyX25hbWUYAiABKAlSDGNvbnN1bWVyTmFtZRIjCg10b3BpY19wYXR0",
-            "ZXJuGAMgASgJUgx0b3BpY1BhdHRlcm4SGQoIZXZlbnRfaWQYBCABKAlSB2V2",
-            "ZW50SWQinwEKFEFja0NkY0V2ZW50c1Jlc3BvbnNlEiMKDWNvbnN1bWVyX25h",
-            "bWUYASABKAlSDGNvbnN1bWVyTmFtZRIjCg10b3BpY19wYXR0ZXJuGAIgASgJ",
-            "Ugx0b3BpY1BhdHRlcm4SGQoIZXZlbnRfaWQYAyABKAlSB2V2ZW50SWQSIgoN",
-            "YWNrZWRfYXRfdW5peBgEIAEoA1ILYWNrZWRBdFVuaXgi9wEKFE5hY2tDZGNF",
-            "dmVudHNSZXF1ZXN0EjcKB2NvbnRleHQYASABKAsyHS51ZGIuZW50aXR5LnYx",
-            "LlJlcXVlc3RDb250ZXh0Ugdjb250ZXh0EiMKDWNvbnN1bWVyX25hbWUYAiAB",
-            "KAlSDGNvbnN1bWVyTmFtZRIjCg10b3BpY19wYXR0ZXJuGAMgASgJUgx0b3Bp",
-            "Y1BhdHRlcm4SGQoIZXZlbnRfaWQYBCABKAlSB2V2ZW50SWQSGgoIYXR0ZW1w",
-            "dHMYBSABKA1SCGF0dGVtcHRzEiUKDmZhaWx1cmVfcmVhc29uGAYgASgJUg1m",
-            "YWlsdXJlUmVhc29uIoEBChFDZGNDb250cm9sUmVxdWVzdBI3Cgdjb250ZXh0",
-            "GAEgASgLMh0udWRiLmVudGl0eS52MS5SZXF1ZXN0Q29udGV4dFIHY29udGV4",
-            "dBIbCglzbG90X25hbWUYAiABKAlSCHNsb3ROYW1lEhYKBnJlYXNvbhgDIAEo",
-            "CVIGcmVhc29uItgCChFDZGNTdGF0dXNSZXNwb25zZRIbCglzbG90X25hbWUY",
-            "ASABKAlSCHNsb3ROYW1lEhsKCWlzX2xlYWRlchgCIAEoCFIIaXNMZWFkZXIS",
-            "FgoGcGF1c2VkGAMgASgIUgZwYXVzZWQSIQoMcGF1c2VfcmVhc29uGAQgASgJ",
-            "UgtwYXVzZVJlYXNvbhIiCg1sYXN0X2V2ZW50X2lkGAUgASgJUgtsYXN0RXZl",
-            "bnRJZBIfCgtsYWdfc2Vjb25kcxgGIAEoAVIKbGFnU2Vjb25kcxIhCgxvdXRi",
-            "b3hfZGVwdGgYByABKANSC291dGJveERlcHRoEiYKD3VwZGF0ZWRfYXRfdW5p",
-            "eBgIIAEoA1INdXBkYXRlZEF0VW5peBI+Cgljb25zdW1lcnMYCSADKAsyIC51",
-            "ZGIuZW50aXR5LnYxLkNkY0NvbnN1bWVyU3RhdHVzUgljb25zdW1lcnMimAMK",
-            "EUNkY0NvbnN1bWVyU3RhdHVzEiMKDWNvbnN1bWVyX25hbWUYASABKAlSDGNv",
-            "bnN1bWVyTmFtZRIjCg10b3BpY19wYXR0ZXJuGAIgASgJUgx0b3BpY1BhdHRl",
-            "cm4SIgoNbGFzdF9ldmVudF9pZBgDIAEoCVILbGFzdEV2ZW50SWQSHwoLbGFn",
-            "X3NlY29uZHMYBCABKAFSCmxhZ1NlY29uZHMSIgoNYWNrZWRfYXRfdW5peBgF",
-            "IAEoA1ILYWNrZWRBdFVuaXgSMwoWbGFzdF9wdWJsaXNoZWRfYXRfdW5peBgG",
-            "IAEoA1ITbGFzdFB1Ymxpc2hlZEF0VW5peBIbCgl0ZW5hbnRfaWQYByABKAlS",
-            "CHRlbmFudElkEh0KCnByb2plY3RfaWQYCCABKAlSCXByb2plY3RJZBIlCg5v",
-            "d25lcl9pZGVudGl0eRgJIAEoCVINb3duZXJJZGVudGl0eRI4Chhvd25lcl9t",
-            "aWdyYXRpb25fcmVxdWlyZWQYCiABKAhSFm93bmVyTWlncmF0aW9uUmVxdWly",
-            "ZWQqdgoQQ2RjQ29uc3VtZXJTdGFydBIiCh5DRENfQ09OU1VNRVJfU1RBUlRf",
-            "VU5TUEVDSUZJRUQQABIdChlDRENfQ09OU1VNRVJfU1RBUlRfTEFURVNUEAES",
-            "HwobQ0RDX0NPTlNVTUVSX1NUQVJUX0VBUkxJRVNUEAJCrgEKEWNvbS51ZGIu",
-            "ZW50aXR5LnYxQghDZGNQcm90b1ABWjlnaXRodWIuY29tL2ZhaGFyYTAyL3Vk",
-            "Yi9zZGsvZ28vZ2VuL3VkYi9lbnRpdHkvdjE7ZW50aXR5djGiAgNVRViqAg1V",
-            "ZGIuRW50aXR5LlYxygINVWRiXEVudGl0eVxWMeICGVVkYlxHUEJNZXRhZGF0",
-            "YVxFbnRpdHlcVjHqAg9VZGI6OkVudGl0eTo6VjFiBnByb3RvMw=="));
+            "L2VudGl0eS92MS9jb250ZXh0LnByb3RvGh51ZGIvZXZlbnRzL3YxL3VkYl9l",
+            "dmVudHMucHJvdG8iowIKFkNEQ1N1YnNjcmlwdGlvblJlcXVlc3QSNwoHY29u",
+            "dGV4dBgBIAEoCzIdLnVkYi5lbnRpdHkudjEuUmVxdWVzdENvbnRleHRSB2Nv",
+            "bnRleHQSIwoNdG9waWNfcGF0dGVybhgCIAEoCVIMdG9waWNQYXR0ZXJuEiQK",
+            "DnNpbmNlX2V2ZW50X2lkGAMgASgJUgxzaW5jZUV2ZW50SWQSIwoNY29uc3Vt",
+            "ZXJfbmFtZRgEIAEoCVIMY29uc3VtZXJOYW1lEikKEHByb2dyZXNzX21hcmtl",
+            "cnMYBSABKAhSD3Byb2dyZXNzTWFya2VycxI1CgVzdGFydBgGIAEoDjIfLnVk",
+            "Yi5lbnRpdHkudjEuQ2RjQ29uc3VtZXJTdGFydFIFc3RhcnQiswEKE0Fja0Nk",
+            "Y0V2ZW50c1JlcXVlc3QSNwoHY29udGV4dBgBIAEoCzIdLnVkYi5lbnRpdHku",
+            "djEuUmVxdWVzdENvbnRleHRSB2NvbnRleHQSIwoNY29uc3VtZXJfbmFtZRgC",
+            "IAEoCVIMY29uc3VtZXJOYW1lEiMKDXRvcGljX3BhdHRlcm4YAyABKAlSDHRv",
+            "cGljUGF0dGVybhIZCghldmVudF9pZBgEIAEoCVIHZXZlbnRJZCKfAQoUQWNr",
+            "Q2RjRXZlbnRzUmVzcG9uc2USIwoNY29uc3VtZXJfbmFtZRgBIAEoCVIMY29u",
+            "c3VtZXJOYW1lEiMKDXRvcGljX3BhdHRlcm4YAiABKAlSDHRvcGljUGF0dGVy",
+            "bhIZCghldmVudF9pZBgDIAEoCVIHZXZlbnRJZBIiCg1hY2tlZF9hdF91bml4",
+            "GAQgASgDUgthY2tlZEF0VW5peCL3AQoUTmFja0NkY0V2ZW50c1JlcXVlc3QS",
+            "NwoHY29udGV4dBgBIAEoCzIdLnVkYi5lbnRpdHkudjEuUmVxdWVzdENvbnRl",
+            "eHRSB2NvbnRleHQSIwoNY29uc3VtZXJfbmFtZRgCIAEoCVIMY29uc3VtZXJO",
+            "YW1lEiMKDXRvcGljX3BhdHRlcm4YAyABKAlSDHRvcGljUGF0dGVybhIZCghl",
+            "dmVudF9pZBgEIAEoCVIHZXZlbnRJZBIaCghhdHRlbXB0cxgFIAEoDVIIYXR0",
+            "ZW1wdHMSJQoOZmFpbHVyZV9yZWFzb24YBiABKAlSDWZhaWx1cmVSZWFzb24i",
+            "/QIKFUNsYWltQ2RjRXZlbnRzUmVxdWVzdBI3Cgdjb250ZXh0GAEgASgLMh0u",
+            "dWRiLmVudGl0eS52MS5SZXF1ZXN0Q29udGV4dFIHY29udGV4dBIdCgpncm91",
+            "cF9uYW1lGAIgASgJUglncm91cE5hbWUSHwoLbWVtYmVyX25hbWUYAyABKAlS",
+            "Cm1lbWJlck5hbWUSIwoNdG9waWNfcGF0dGVybhgEIAEoCVIMdG9waWNQYXR0",
+            "ZXJuEjUKBXN0YXJ0GAUgASgOMh8udWRiLmVudGl0eS52MS5DZGNDb25zdW1l",
+            "clN0YXJ0UgVzdGFydBIdCgptYXhfZXZlbnRzGAYgASgNUgltYXhFdmVudHMS",
+            "IwoNbGVhc2Vfc2Vjb25kcxgHIAEoDVIMbGVhc2VTZWNvbmRzEjIKFW1heF9k",
+            "ZWxpdmVyeV9hdHRlbXB0cxgIIAEoDVITbWF4RGVsaXZlcnlBdHRlbXB0cxIX",
+            "Cgd3YWl0X21zGAkgASgNUgZ3YWl0TXMiggEKD0NsYWltZWRDZGNFdmVudBIw",
+            "CgVldmVudBgBIAEoCzIaLnVkYi5ldmVudHMudjEuQ0RDRW52ZWxvcGVSBWV2",
+            "ZW50EhIKBHNsb3QYAiABKAVSBHNsb3QSKQoQZGVsaXZlcnlfYXR0ZW1wdBgD",
+            "IAEoDVIPZGVsaXZlcnlBdHRlbXB0IucBChZDbGFpbUNkY0V2ZW50c1Jlc3Bv",
+            "bnNlEhkKCGxlYXNlX2lkGAEgASgJUgdsZWFzZUlkEjYKBmV2ZW50cxgCIAMo",
+            "CzIeLnVkYi5lbnRpdHkudjEuQ2xhaW1lZENkY0V2ZW50UgZldmVudHMSIwoN",
+            "bGVhc2Vfc2Vjb25kcxgDIAEoDVIMbGVhc2VTZWNvbmRzEjAKFGRlYWRfbGV0",
+            "dGVyZWRfZXZlbnRzGAQgASgNUhJkZWFkTGV0dGVyZWRFdmVudHMSIwoNcHJ1",
+            "bmVkX2V2ZW50cxgFIAEoDVIMcHJ1bmVkRXZlbnRzIlQKD0NkY0V2ZW50RmFp",
+            "bHVyZRIpChBqb3VybmFsX3Bvc2l0aW9uGAEgASgDUg9qb3VybmFsUG9zaXRp",
+            "b24SFgoGcmVhc29uGAIgASgJUgZyZWFzb24i3wIKFlNldHRsZUNkY0V2ZW50",
+            "c1JlcXVlc3QSNwoHY29udGV4dBgBIAEoCzIdLnVkYi5lbnRpdHkudjEuUmVx",
+            "dWVzdENvbnRleHRSB2NvbnRleHQSHQoKZ3JvdXBfbmFtZRgCIAEoCVIJZ3Jv",
+            "dXBOYW1lEiMKDXRvcGljX3BhdHRlcm4YAyABKAlSDHRvcGljUGF0dGVybhIZ",
+            "CghsZWFzZV9pZBgEIAEoCVIHbGVhc2VJZBInCg9hY2tlZF9wb3NpdGlvbnMY",
+            "BSADKANSDmFja2VkUG9zaXRpb25zEjoKCGZhaWx1cmVzGAYgAygLMh4udWRi",
+            "LmVudGl0eS52MS5DZGNFdmVudEZhaWx1cmVSCGZhaWx1cmVzEi4KE3JlbmV3",
+            "X2xlYXNlX3NlY29uZHMYByABKA1SEXJlbmV3TGVhc2VTZWNvbmRzEhgKB3Jl",
+            "bGVhc2UYCCABKAhSB3JlbGVhc2UivgEKF1NldHRsZUNkY0V2ZW50c1Jlc3Bv",
+            "bnNlEi0KEnJlamVjdGVkX3Bvc2l0aW9ucxgBIAMoA1IRcmVqZWN0ZWRQb3Np",
+            "dGlvbnMSMAoUZGVhZF9sZXR0ZXJlZF9ldmVudHMYAiABKA1SEmRlYWRMZXR0",
+            "ZXJlZEV2ZW50cxIdCgpsZWFzZV9oZWxkGAMgASgIUglsZWFzZUhlbGQSIwoN",
+            "cHJ1bmVkX2V2ZW50cxgEIAEoDVIMcHJ1bmVkRXZlbnRzIoEBChFDZGNDb250",
+            "cm9sUmVxdWVzdBI3Cgdjb250ZXh0GAEgASgLMh0udWRiLmVudGl0eS52MS5S",
+            "ZXF1ZXN0Q29udGV4dFIHY29udGV4dBIbCglzbG90X25hbWUYAiABKAlSCHNs",
+            "b3ROYW1lEhYKBnJlYXNvbhgDIAEoCVIGcmVhc29uItgCChFDZGNTdGF0dXNS",
+            "ZXNwb25zZRIbCglzbG90X25hbWUYASABKAlSCHNsb3ROYW1lEhsKCWlzX2xl",
+            "YWRlchgCIAEoCFIIaXNMZWFkZXISFgoGcGF1c2VkGAMgASgIUgZwYXVzZWQS",
+            "IQoMcGF1c2VfcmVhc29uGAQgASgJUgtwYXVzZVJlYXNvbhIiCg1sYXN0X2V2",
+            "ZW50X2lkGAUgASgJUgtsYXN0RXZlbnRJZBIfCgtsYWdfc2Vjb25kcxgGIAEo",
+            "AVIKbGFnU2Vjb25kcxIhCgxvdXRib3hfZGVwdGgYByABKANSC291dGJveERl",
+            "cHRoEiYKD3VwZGF0ZWRfYXRfdW5peBgIIAEoA1INdXBkYXRlZEF0VW5peBI+",
+            "Cgljb25zdW1lcnMYCSADKAsyIC51ZGIuZW50aXR5LnYxLkNkY0NvbnN1bWVy",
+            "U3RhdHVzUgljb25zdW1lcnMimAMKEUNkY0NvbnN1bWVyU3RhdHVzEiMKDWNv",
+            "bnN1bWVyX25hbWUYASABKAlSDGNvbnN1bWVyTmFtZRIjCg10b3BpY19wYXR0",
+            "ZXJuGAIgASgJUgx0b3BpY1BhdHRlcm4SIgoNbGFzdF9ldmVudF9pZBgDIAEo",
+            "CVILbGFzdEV2ZW50SWQSHwoLbGFnX3NlY29uZHMYBCABKAFSCmxhZ1NlY29u",
+            "ZHMSIgoNYWNrZWRfYXRfdW5peBgFIAEoA1ILYWNrZWRBdFVuaXgSMwoWbGFz",
+            "dF9wdWJsaXNoZWRfYXRfdW5peBgGIAEoA1ITbGFzdFB1Ymxpc2hlZEF0VW5p",
+            "eBIbCgl0ZW5hbnRfaWQYByABKAlSCHRlbmFudElkEh0KCnByb2plY3RfaWQY",
+            "CCABKAlSCXByb2plY3RJZBIlCg5vd25lcl9pZGVudGl0eRgJIAEoCVINb3du",
+            "ZXJJZGVudGl0eRI4Chhvd25lcl9taWdyYXRpb25fcmVxdWlyZWQYCiABKAhS",
+            "Fm93bmVyTWlncmF0aW9uUmVxdWlyZWQqdgoQQ2RjQ29uc3VtZXJTdGFydBIi",
+            "Ch5DRENfQ09OU1VNRVJfU1RBUlRfVU5TUEVDSUZJRUQQABIdChlDRENfQ09O",
+            "U1VNRVJfU1RBUlRfTEFURVNUEAESHwobQ0RDX0NPTlNVTUVSX1NUQVJUX0VB",
+            "UkxJRVNUEAJCrgEKEWNvbS51ZGIuZW50aXR5LnYxQghDZGNQcm90b1ABWjln",
+            "aXRodWIuY29tL2ZhaGFyYTAyL3VkYi9zZGsvZ28vZ2VuL3VkYi9lbnRpdHkv",
+            "djE7ZW50aXR5djGiAgNVRViqAg1VZGIuRW50aXR5LlYxygINVWRiXEVudGl0",
+            "eVxWMeICGVVkYlxHUEJNZXRhZGF0YVxFbnRpdHlcVjHqAg9VZGI6OkVudGl0",
+            "eTo6VjFiBnByb3RvMw=="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
-          new pbr::FileDescriptor[] { global::Udb.Entity.V1.ContextReflection.Descriptor, },
+          new pbr::FileDescriptor[] { global::Udb.Entity.V1.ContextReflection.Descriptor, global::Udb.Events.V1.UdbEventsReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::Udb.Entity.V1.CdcConsumerStart), }, null, new pbr::GeneratedClrTypeInfo[] {
             new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Entity.V1.CDCSubscriptionRequest), global::Udb.Entity.V1.CDCSubscriptionRequest.Parser, new[]{ "Context", "TopicPattern", "SinceEventId", "ConsumerName", "ProgressMarkers", "Start" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Entity.V1.AckCdcEventsRequest), global::Udb.Entity.V1.AckCdcEventsRequest.Parser, new[]{ "Context", "ConsumerName", "TopicPattern", "EventId" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Entity.V1.AckCdcEventsResponse), global::Udb.Entity.V1.AckCdcEventsResponse.Parser, new[]{ "ConsumerName", "TopicPattern", "EventId", "AckedAtUnix" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Entity.V1.NackCdcEventsRequest), global::Udb.Entity.V1.NackCdcEventsRequest.Parser, new[]{ "Context", "ConsumerName", "TopicPattern", "EventId", "Attempts", "FailureReason" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Entity.V1.ClaimCdcEventsRequest), global::Udb.Entity.V1.ClaimCdcEventsRequest.Parser, new[]{ "Context", "GroupName", "MemberName", "TopicPattern", "Start", "MaxEvents", "LeaseSeconds", "MaxDeliveryAttempts", "WaitMs" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Entity.V1.ClaimedCdcEvent), global::Udb.Entity.V1.ClaimedCdcEvent.Parser, new[]{ "Event", "Slot", "DeliveryAttempt" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Entity.V1.ClaimCdcEventsResponse), global::Udb.Entity.V1.ClaimCdcEventsResponse.Parser, new[]{ "LeaseId", "Events", "LeaseSeconds", "DeadLetteredEvents", "PrunedEvents" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Entity.V1.CdcEventFailure), global::Udb.Entity.V1.CdcEventFailure.Parser, new[]{ "JournalPosition", "Reason" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Entity.V1.SettleCdcEventsRequest), global::Udb.Entity.V1.SettleCdcEventsRequest.Parser, new[]{ "Context", "GroupName", "TopicPattern", "LeaseId", "AckedPositions", "Failures", "RenewLeaseSeconds", "Release" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Entity.V1.SettleCdcEventsResponse), global::Udb.Entity.V1.SettleCdcEventsResponse.Parser, new[]{ "RejectedPositions", "DeadLetteredEvents", "LeaseHeld", "PrunedEvents" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Entity.V1.CdcControlRequest), global::Udb.Entity.V1.CdcControlRequest.Parser, new[]{ "Context", "SlotName", "Reason" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Entity.V1.CdcStatusResponse), global::Udb.Entity.V1.CdcStatusResponse.Parser, new[]{ "SlotName", "IsLeader", "Paused", "PauseReason", "LastEventId", "LagSeconds", "OutboxDepth", "UpdatedAtUnix", "Consumers" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Entity.V1.CdcConsumerStatus), global::Udb.Entity.V1.CdcConsumerStatus.Parser, new[]{ "ConsumerName", "TopicPattern", "LastEventId", "LagSeconds", "AckedAtUnix", "LastPublishedAtUnix", "TenantId", "ProjectId", "OwnerIdentity", "OwnerMigrationRequired" }, null, null, null, null)
@@ -1574,6 +1612,2207 @@ namespace Udb.Entity.V1 {
 
   }
 
+  /// <summary>
+  /// Consumer groups. Several instances (members) of one service read a topic
+  /// pattern under one group name and each event goes to one member.
+  ///
+  /// A group has a fixed number of slots, and an event belongs to the slot its
+  /// partition_key hashes to. A claim leases whole slots, so one key is only ever
+  /// with one member at a time and its events arrive in journal order. A slot is
+  /// free again when every event claimed from it is settled, or when its lease
+  /// ends. Delivery is at-least-once: an event whose lease ended before it was
+  /// acknowledged is delivered again, possibly while the first member still runs.
+  ///
+  /// The group belongs to the verified principal that first claimed it, within its
+  /// tenant and project, as a consumer_name does. A group name and a consumer_name
+  /// never collide.
+  /// </summary>
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class ClaimCdcEventsRequest : pb::IMessage<ClaimCdcEventsRequest>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<ClaimCdcEventsRequest> _parser = new pb::MessageParser<ClaimCdcEventsRequest>(() => new ClaimCdcEventsRequest());
+    private pb::UnknownFieldSet _unknownFields;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<ClaimCdcEventsRequest> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::Udb.Entity.V1.CdcReflection.Descriptor.MessageTypes[4]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public ClaimCdcEventsRequest() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public ClaimCdcEventsRequest(ClaimCdcEventsRequest other) : this() {
+      context_ = other.context_ != null ? other.context_.Clone() : null;
+      groupName_ = other.groupName_;
+      memberName_ = other.memberName_;
+      topicPattern_ = other.topicPattern_;
+      start_ = other.start_;
+      maxEvents_ = other.maxEvents_;
+      leaseSeconds_ = other.leaseSeconds_;
+      maxDeliveryAttempts_ = other.maxDeliveryAttempts_;
+      waitMs_ = other.waitMs_;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public ClaimCdcEventsRequest Clone() {
+      return new ClaimCdcEventsRequest(this);
+    }
+
+    /// <summary>Field number for the "context" field.</summary>
+    public const int ContextFieldNumber = 1;
+    private global::Udb.Entity.V1.RequestContext context_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Udb.Entity.V1.RequestContext Context {
+      get { return context_; }
+      set {
+        context_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "group_name" field.</summary>
+    public const int GroupNameFieldNumber = 2;
+    private string groupName_ = "";
+    /// <summary>
+    /// 1-120 characters of [A-Za-z0-9_.:-]. The group is identified by tenant,
+    /// project, group_name and topic_pattern.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string GroupName {
+      get { return groupName_; }
+      set {
+        groupName_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "member_name" field.</summary>
+    public const int MemberNameFieldNumber = 3;
+    private string memberName_ = "";
+    /// <summary>
+    /// Names this member for operators (same characters). It carries no authority:
+    /// the lease_id does.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string MemberName {
+      get { return memberName_; }
+      set {
+        memberName_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "topic_pattern" field.</summary>
+    public const int TopicPatternFieldNumber = 4;
+    private string topicPattern_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string TopicPattern {
+      get { return topicPattern_; }
+      set {
+        topicPattern_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "start" field.</summary>
+    public const int StartFieldNumber = 5;
+    private global::Udb.Entity.V1.CdcConsumerStart start_ = global::Udb.Entity.V1.CdcConsumerStart.Unspecified;
+    /// <summary>
+    /// Where a new group starts; ignored once it exists. If the same principal
+    /// already has a stored consumer_name position with this name and pattern, the
+    /// new group continues from that position instead.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Udb.Entity.V1.CdcConsumerStart Start {
+      get { return start_; }
+      set {
+        start_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "max_events" field.</summary>
+    public const int MaxEventsFieldNumber = 6;
+    private uint maxEvents_;
+    /// <summary>
+    /// Most events to return, up to 1000 (0 = 100). A claim also stops near 2 MiB
+    /// of payload.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public uint MaxEvents {
+      get { return maxEvents_; }
+      set {
+        maxEvents_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "lease_seconds" field.</summary>
+    public const int LeaseSecondsFieldNumber = 7;
+    private uint leaseSeconds_;
+    /// <summary>
+    /// How long the claimed slots stay with this member without a renewal, 1 to
+    /// 3600 seconds (0 = 30).
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public uint LeaseSeconds {
+      get { return leaseSeconds_; }
+      set {
+        leaseSeconds_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "max_delivery_attempts" field.</summary>
+    public const int MaxDeliveryAttemptsFieldNumber = 8;
+    private uint maxDeliveryAttempts_;
+    /// <summary>
+    /// Deliveries an event gets before the broker dead-letters it, 2 to 1000
+    /// (0 = 5). A failure and an ended lease both count; a release does not.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public uint MaxDeliveryAttempts {
+      get { return maxDeliveryAttempts_; }
+      set {
+        maxDeliveryAttempts_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "wait_ms" field.</summary>
+    public const int WaitMsFieldNumber = 9;
+    private uint waitMs_;
+    /// <summary>
+    /// Wait up to this long for an event when none is ready, at most 5000 ms.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public uint WaitMs {
+      get { return waitMs_; }
+      set {
+        waitMs_ = value;
+      }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as ClaimCdcEventsRequest);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(ClaimCdcEventsRequest other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (!object.Equals(Context, other.Context)) return false;
+      if (GroupName != other.GroupName) return false;
+      if (MemberName != other.MemberName) return false;
+      if (TopicPattern != other.TopicPattern) return false;
+      if (Start != other.Start) return false;
+      if (MaxEvents != other.MaxEvents) return false;
+      if (LeaseSeconds != other.LeaseSeconds) return false;
+      if (MaxDeliveryAttempts != other.MaxDeliveryAttempts) return false;
+      if (WaitMs != other.WaitMs) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (context_ != null) hash ^= Context.GetHashCode();
+      if (GroupName.Length != 0) hash ^= GroupName.GetHashCode();
+      if (MemberName.Length != 0) hash ^= MemberName.GetHashCode();
+      if (TopicPattern.Length != 0) hash ^= TopicPattern.GetHashCode();
+      if (Start != global::Udb.Entity.V1.CdcConsumerStart.Unspecified) hash ^= Start.GetHashCode();
+      if (MaxEvents != 0) hash ^= MaxEvents.GetHashCode();
+      if (LeaseSeconds != 0) hash ^= LeaseSeconds.GetHashCode();
+      if (MaxDeliveryAttempts != 0) hash ^= MaxDeliveryAttempts.GetHashCode();
+      if (WaitMs != 0) hash ^= WaitMs.GetHashCode();
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (context_ != null) {
+        output.WriteRawTag(10);
+        output.WriteMessage(Context);
+      }
+      if (GroupName.Length != 0) {
+        output.WriteRawTag(18);
+        output.WriteString(GroupName);
+      }
+      if (MemberName.Length != 0) {
+        output.WriteRawTag(26);
+        output.WriteString(MemberName);
+      }
+      if (TopicPattern.Length != 0) {
+        output.WriteRawTag(34);
+        output.WriteString(TopicPattern);
+      }
+      if (Start != global::Udb.Entity.V1.CdcConsumerStart.Unspecified) {
+        output.WriteRawTag(40);
+        output.WriteEnum((int) Start);
+      }
+      if (MaxEvents != 0) {
+        output.WriteRawTag(48);
+        output.WriteUInt32(MaxEvents);
+      }
+      if (LeaseSeconds != 0) {
+        output.WriteRawTag(56);
+        output.WriteUInt32(LeaseSeconds);
+      }
+      if (MaxDeliveryAttempts != 0) {
+        output.WriteRawTag(64);
+        output.WriteUInt32(MaxDeliveryAttempts);
+      }
+      if (WaitMs != 0) {
+        output.WriteRawTag(72);
+        output.WriteUInt32(WaitMs);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (context_ != null) {
+        output.WriteRawTag(10);
+        output.WriteMessage(Context);
+      }
+      if (GroupName.Length != 0) {
+        output.WriteRawTag(18);
+        output.WriteString(GroupName);
+      }
+      if (MemberName.Length != 0) {
+        output.WriteRawTag(26);
+        output.WriteString(MemberName);
+      }
+      if (TopicPattern.Length != 0) {
+        output.WriteRawTag(34);
+        output.WriteString(TopicPattern);
+      }
+      if (Start != global::Udb.Entity.V1.CdcConsumerStart.Unspecified) {
+        output.WriteRawTag(40);
+        output.WriteEnum((int) Start);
+      }
+      if (MaxEvents != 0) {
+        output.WriteRawTag(48);
+        output.WriteUInt32(MaxEvents);
+      }
+      if (LeaseSeconds != 0) {
+        output.WriteRawTag(56);
+        output.WriteUInt32(LeaseSeconds);
+      }
+      if (MaxDeliveryAttempts != 0) {
+        output.WriteRawTag(64);
+        output.WriteUInt32(MaxDeliveryAttempts);
+      }
+      if (WaitMs != 0) {
+        output.WriteRawTag(72);
+        output.WriteUInt32(WaitMs);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (context_ != null) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Context);
+      }
+      if (GroupName.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(GroupName);
+      }
+      if (MemberName.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(MemberName);
+      }
+      if (TopicPattern.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(TopicPattern);
+      }
+      if (Start != global::Udb.Entity.V1.CdcConsumerStart.Unspecified) {
+        size += 1 + pb::CodedOutputStream.ComputeEnumSize((int) Start);
+      }
+      if (MaxEvents != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt32Size(MaxEvents);
+      }
+      if (LeaseSeconds != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt32Size(LeaseSeconds);
+      }
+      if (MaxDeliveryAttempts != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt32Size(MaxDeliveryAttempts);
+      }
+      if (WaitMs != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt32Size(WaitMs);
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(ClaimCdcEventsRequest other) {
+      if (other == null) {
+        return;
+      }
+      if (other.context_ != null) {
+        if (context_ == null) {
+          Context = new global::Udb.Entity.V1.RequestContext();
+        }
+        Context.MergeFrom(other.Context);
+      }
+      if (other.GroupName.Length != 0) {
+        GroupName = other.GroupName;
+      }
+      if (other.MemberName.Length != 0) {
+        MemberName = other.MemberName;
+      }
+      if (other.TopicPattern.Length != 0) {
+        TopicPattern = other.TopicPattern;
+      }
+      if (other.Start != global::Udb.Entity.V1.CdcConsumerStart.Unspecified) {
+        Start = other.Start;
+      }
+      if (other.MaxEvents != 0) {
+        MaxEvents = other.MaxEvents;
+      }
+      if (other.LeaseSeconds != 0) {
+        LeaseSeconds = other.LeaseSeconds;
+      }
+      if (other.MaxDeliveryAttempts != 0) {
+        MaxDeliveryAttempts = other.MaxDeliveryAttempts;
+      }
+      if (other.WaitMs != 0) {
+        WaitMs = other.WaitMs;
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 10: {
+            if (context_ == null) {
+              Context = new global::Udb.Entity.V1.RequestContext();
+            }
+            input.ReadMessage(Context);
+            break;
+          }
+          case 18: {
+            GroupName = input.ReadString();
+            break;
+          }
+          case 26: {
+            MemberName = input.ReadString();
+            break;
+          }
+          case 34: {
+            TopicPattern = input.ReadString();
+            break;
+          }
+          case 40: {
+            Start = (global::Udb.Entity.V1.CdcConsumerStart) input.ReadEnum();
+            break;
+          }
+          case 48: {
+            MaxEvents = input.ReadUInt32();
+            break;
+          }
+          case 56: {
+            LeaseSeconds = input.ReadUInt32();
+            break;
+          }
+          case 64: {
+            MaxDeliveryAttempts = input.ReadUInt32();
+            break;
+          }
+          case 72: {
+            WaitMs = input.ReadUInt32();
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 10: {
+            if (context_ == null) {
+              Context = new global::Udb.Entity.V1.RequestContext();
+            }
+            input.ReadMessage(Context);
+            break;
+          }
+          case 18: {
+            GroupName = input.ReadString();
+            break;
+          }
+          case 26: {
+            MemberName = input.ReadString();
+            break;
+          }
+          case 34: {
+            TopicPattern = input.ReadString();
+            break;
+          }
+          case 40: {
+            Start = (global::Udb.Entity.V1.CdcConsumerStart) input.ReadEnum();
+            break;
+          }
+          case 48: {
+            MaxEvents = input.ReadUInt32();
+            break;
+          }
+          case 56: {
+            LeaseSeconds = input.ReadUInt32();
+            break;
+          }
+          case 64: {
+            MaxDeliveryAttempts = input.ReadUInt32();
+            break;
+          }
+          case 72: {
+            WaitMs = input.ReadUInt32();
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class ClaimedCdcEvent : pb::IMessage<ClaimedCdcEvent>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<ClaimedCdcEvent> _parser = new pb::MessageParser<ClaimedCdcEvent>(() => new ClaimedCdcEvent());
+    private pb::UnknownFieldSet _unknownFields;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<ClaimedCdcEvent> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::Udb.Entity.V1.CdcReflection.Descriptor.MessageTypes[5]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public ClaimedCdcEvent() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public ClaimedCdcEvent(ClaimedCdcEvent other) : this() {
+      event_ = other.event_ != null ? other.event_.Clone() : null;
+      slot_ = other.slot_;
+      deliveryAttempt_ = other.deliveryAttempt_;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public ClaimedCdcEvent Clone() {
+      return new ClaimedCdcEvent(this);
+    }
+
+    /// <summary>Field number for the "event" field.</summary>
+    public const int EventFieldNumber = 1;
+    private global::Udb.Events.V1.CDCEnvelope event_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Udb.Events.V1.CDCEnvelope Event {
+      get { return event_; }
+      set {
+        event_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "slot" field.</summary>
+    public const int SlotFieldNumber = 2;
+    private int slot_;
+    /// <summary>
+    /// Events of one slot arrive in journal order and must be handled in order.
+    /// After a failure, skip the rest of the same slot: the broker takes it back.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int Slot {
+      get { return slot_; }
+      set {
+        slot_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "delivery_attempt" field.</summary>
+    public const int DeliveryAttemptFieldNumber = 3;
+    private uint deliveryAttempt_;
+    /// <summary>
+    /// 1 for the first delivery.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public uint DeliveryAttempt {
+      get { return deliveryAttempt_; }
+      set {
+        deliveryAttempt_ = value;
+      }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as ClaimedCdcEvent);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(ClaimedCdcEvent other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (!object.Equals(Event, other.Event)) return false;
+      if (Slot != other.Slot) return false;
+      if (DeliveryAttempt != other.DeliveryAttempt) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (event_ != null) hash ^= Event.GetHashCode();
+      if (Slot != 0) hash ^= Slot.GetHashCode();
+      if (DeliveryAttempt != 0) hash ^= DeliveryAttempt.GetHashCode();
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (event_ != null) {
+        output.WriteRawTag(10);
+        output.WriteMessage(Event);
+      }
+      if (Slot != 0) {
+        output.WriteRawTag(16);
+        output.WriteInt32(Slot);
+      }
+      if (DeliveryAttempt != 0) {
+        output.WriteRawTag(24);
+        output.WriteUInt32(DeliveryAttempt);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (event_ != null) {
+        output.WriteRawTag(10);
+        output.WriteMessage(Event);
+      }
+      if (Slot != 0) {
+        output.WriteRawTag(16);
+        output.WriteInt32(Slot);
+      }
+      if (DeliveryAttempt != 0) {
+        output.WriteRawTag(24);
+        output.WriteUInt32(DeliveryAttempt);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (event_ != null) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Event);
+      }
+      if (Slot != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeInt32Size(Slot);
+      }
+      if (DeliveryAttempt != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt32Size(DeliveryAttempt);
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(ClaimedCdcEvent other) {
+      if (other == null) {
+        return;
+      }
+      if (other.event_ != null) {
+        if (event_ == null) {
+          Event = new global::Udb.Events.V1.CDCEnvelope();
+        }
+        Event.MergeFrom(other.Event);
+      }
+      if (other.Slot != 0) {
+        Slot = other.Slot;
+      }
+      if (other.DeliveryAttempt != 0) {
+        DeliveryAttempt = other.DeliveryAttempt;
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 10: {
+            if (event_ == null) {
+              Event = new global::Udb.Events.V1.CDCEnvelope();
+            }
+            input.ReadMessage(Event);
+            break;
+          }
+          case 16: {
+            Slot = input.ReadInt32();
+            break;
+          }
+          case 24: {
+            DeliveryAttempt = input.ReadUInt32();
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 10: {
+            if (event_ == null) {
+              Event = new global::Udb.Events.V1.CDCEnvelope();
+            }
+            input.ReadMessage(Event);
+            break;
+          }
+          case 16: {
+            Slot = input.ReadInt32();
+            break;
+          }
+          case 24: {
+            DeliveryAttempt = input.ReadUInt32();
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class ClaimCdcEventsResponse : pb::IMessage<ClaimCdcEventsResponse>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<ClaimCdcEventsResponse> _parser = new pb::MessageParser<ClaimCdcEventsResponse>(() => new ClaimCdcEventsResponse());
+    private pb::UnknownFieldSet _unknownFields;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<ClaimCdcEventsResponse> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::Udb.Entity.V1.CdcReflection.Descriptor.MessageTypes[6]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public ClaimCdcEventsResponse() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public ClaimCdcEventsResponse(ClaimCdcEventsResponse other) : this() {
+      leaseId_ = other.leaseId_;
+      events_ = other.events_.Clone();
+      leaseSeconds_ = other.leaseSeconds_;
+      deadLetteredEvents_ = other.deadLetteredEvents_;
+      prunedEvents_ = other.prunedEvents_;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public ClaimCdcEventsResponse Clone() {
+      return new ClaimCdcEventsResponse(this);
+    }
+
+    /// <summary>Field number for the "lease_id" field.</summary>
+    public const int LeaseIdFieldNumber = 1;
+    private string leaseId_ = "";
+    /// <summary>
+    /// Settles these events. Empty when no event was ready.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string LeaseId {
+      get { return leaseId_; }
+      set {
+        leaseId_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "events" field.</summary>
+    public const int EventsFieldNumber = 2;
+    private static readonly pb::FieldCodec<global::Udb.Entity.V1.ClaimedCdcEvent> _repeated_events_codec
+        = pb::FieldCodec.ForMessage(18, global::Udb.Entity.V1.ClaimedCdcEvent.Parser);
+    private readonly pbc::RepeatedField<global::Udb.Entity.V1.ClaimedCdcEvent> events_ = new pbc::RepeatedField<global::Udb.Entity.V1.ClaimedCdcEvent>();
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public pbc::RepeatedField<global::Udb.Entity.V1.ClaimedCdcEvent> Events {
+      get { return events_; }
+    }
+
+    /// <summary>Field number for the "lease_seconds" field.</summary>
+    public const int LeaseSecondsFieldNumber = 3;
+    private uint leaseSeconds_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public uint LeaseSeconds {
+      get { return leaseSeconds_; }
+      set {
+        leaseSeconds_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "dead_lettered_events" field.</summary>
+    public const int DeadLetteredEventsFieldNumber = 4;
+    private uint deadLetteredEvents_;
+    /// <summary>
+    /// Events this claim moved to the dead-letter queue because their lease ended
+    /// on the last allowed delivery.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public uint DeadLetteredEvents {
+      get { return deadLetteredEvents_; }
+      set {
+        deadLetteredEvents_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "pruned_events" field.</summary>
+    public const int PrunedEventsFieldNumber = 5;
+    private uint prunedEvents_;
+    /// <summary>
+    /// Events that were delivered before, never acknowledged, and have since been
+    /// removed by journal retention. They cannot be delivered or dead-lettered.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public uint PrunedEvents {
+      get { return prunedEvents_; }
+      set {
+        prunedEvents_ = value;
+      }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as ClaimCdcEventsResponse);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(ClaimCdcEventsResponse other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (LeaseId != other.LeaseId) return false;
+      if(!events_.Equals(other.events_)) return false;
+      if (LeaseSeconds != other.LeaseSeconds) return false;
+      if (DeadLetteredEvents != other.DeadLetteredEvents) return false;
+      if (PrunedEvents != other.PrunedEvents) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (LeaseId.Length != 0) hash ^= LeaseId.GetHashCode();
+      hash ^= events_.GetHashCode();
+      if (LeaseSeconds != 0) hash ^= LeaseSeconds.GetHashCode();
+      if (DeadLetteredEvents != 0) hash ^= DeadLetteredEvents.GetHashCode();
+      if (PrunedEvents != 0) hash ^= PrunedEvents.GetHashCode();
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (LeaseId.Length != 0) {
+        output.WriteRawTag(10);
+        output.WriteString(LeaseId);
+      }
+      events_.WriteTo(output, _repeated_events_codec);
+      if (LeaseSeconds != 0) {
+        output.WriteRawTag(24);
+        output.WriteUInt32(LeaseSeconds);
+      }
+      if (DeadLetteredEvents != 0) {
+        output.WriteRawTag(32);
+        output.WriteUInt32(DeadLetteredEvents);
+      }
+      if (PrunedEvents != 0) {
+        output.WriteRawTag(40);
+        output.WriteUInt32(PrunedEvents);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (LeaseId.Length != 0) {
+        output.WriteRawTag(10);
+        output.WriteString(LeaseId);
+      }
+      events_.WriteTo(ref output, _repeated_events_codec);
+      if (LeaseSeconds != 0) {
+        output.WriteRawTag(24);
+        output.WriteUInt32(LeaseSeconds);
+      }
+      if (DeadLetteredEvents != 0) {
+        output.WriteRawTag(32);
+        output.WriteUInt32(DeadLetteredEvents);
+      }
+      if (PrunedEvents != 0) {
+        output.WriteRawTag(40);
+        output.WriteUInt32(PrunedEvents);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (LeaseId.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(LeaseId);
+      }
+      size += events_.CalculateSize(_repeated_events_codec);
+      if (LeaseSeconds != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt32Size(LeaseSeconds);
+      }
+      if (DeadLetteredEvents != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt32Size(DeadLetteredEvents);
+      }
+      if (PrunedEvents != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt32Size(PrunedEvents);
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(ClaimCdcEventsResponse other) {
+      if (other == null) {
+        return;
+      }
+      if (other.LeaseId.Length != 0) {
+        LeaseId = other.LeaseId;
+      }
+      events_.Add(other.events_);
+      if (other.LeaseSeconds != 0) {
+        LeaseSeconds = other.LeaseSeconds;
+      }
+      if (other.DeadLetteredEvents != 0) {
+        DeadLetteredEvents = other.DeadLetteredEvents;
+      }
+      if (other.PrunedEvents != 0) {
+        PrunedEvents = other.PrunedEvents;
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 10: {
+            LeaseId = input.ReadString();
+            break;
+          }
+          case 18: {
+            events_.AddEntriesFrom(input, _repeated_events_codec);
+            break;
+          }
+          case 24: {
+            LeaseSeconds = input.ReadUInt32();
+            break;
+          }
+          case 32: {
+            DeadLetteredEvents = input.ReadUInt32();
+            break;
+          }
+          case 40: {
+            PrunedEvents = input.ReadUInt32();
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 10: {
+            LeaseId = input.ReadString();
+            break;
+          }
+          case 18: {
+            events_.AddEntriesFrom(ref input, _repeated_events_codec);
+            break;
+          }
+          case 24: {
+            LeaseSeconds = input.ReadUInt32();
+            break;
+          }
+          case 32: {
+            DeadLetteredEvents = input.ReadUInt32();
+            break;
+          }
+          case 40: {
+            PrunedEvents = input.ReadUInt32();
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
+  /// <summary>
+  /// One failed event of a claim.
+  /// </summary>
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class CdcEventFailure : pb::IMessage<CdcEventFailure>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<CdcEventFailure> _parser = new pb::MessageParser<CdcEventFailure>(() => new CdcEventFailure());
+    private pb::UnknownFieldSet _unknownFields;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<CdcEventFailure> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::Udb.Entity.V1.CdcReflection.Descriptor.MessageTypes[7]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public CdcEventFailure() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public CdcEventFailure(CdcEventFailure other) : this() {
+      journalPosition_ = other.journalPosition_;
+      reason_ = other.reason_;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public CdcEventFailure Clone() {
+      return new CdcEventFailure(this);
+    }
+
+    /// <summary>Field number for the "journal_position" field.</summary>
+    public const int JournalPositionFieldNumber = 1;
+    private long journalPosition_;
+    /// <summary>
+    /// CDCEnvelope.journal_position of the event.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public long JournalPosition {
+      get { return journalPosition_; }
+      set {
+        journalPosition_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "reason" field.</summary>
+    public const int ReasonFieldNumber = 2;
+    private string reason_ = "";
+    /// <summary>
+    /// Operator diagnostic, at most 2048 UTF-8 bytes. Do not include credentials.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string Reason {
+      get { return reason_; }
+      set {
+        reason_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as CdcEventFailure);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(CdcEventFailure other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (JournalPosition != other.JournalPosition) return false;
+      if (Reason != other.Reason) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (JournalPosition != 0L) hash ^= JournalPosition.GetHashCode();
+      if (Reason.Length != 0) hash ^= Reason.GetHashCode();
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (JournalPosition != 0L) {
+        output.WriteRawTag(8);
+        output.WriteInt64(JournalPosition);
+      }
+      if (Reason.Length != 0) {
+        output.WriteRawTag(18);
+        output.WriteString(Reason);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (JournalPosition != 0L) {
+        output.WriteRawTag(8);
+        output.WriteInt64(JournalPosition);
+      }
+      if (Reason.Length != 0) {
+        output.WriteRawTag(18);
+        output.WriteString(Reason);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (JournalPosition != 0L) {
+        size += 1 + pb::CodedOutputStream.ComputeInt64Size(JournalPosition);
+      }
+      if (Reason.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(Reason);
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(CdcEventFailure other) {
+      if (other == null) {
+        return;
+      }
+      if (other.JournalPosition != 0L) {
+        JournalPosition = other.JournalPosition;
+      }
+      if (other.Reason.Length != 0) {
+        Reason = other.Reason;
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 8: {
+            JournalPosition = input.ReadInt64();
+            break;
+          }
+          case 18: {
+            Reason = input.ReadString();
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 8: {
+            JournalPosition = input.ReadInt64();
+            break;
+          }
+          case 18: {
+            Reason = input.ReadString();
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
+  /// <summary>
+  /// Settle events of one claim, in any grouping. Everything in one call commits
+  /// together, dead-letter records included. Sending neither events nor release,
+  /// with renew_lease_seconds set, is a heartbeat.
+  /// </summary>
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class SettleCdcEventsRequest : pb::IMessage<SettleCdcEventsRequest>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<SettleCdcEventsRequest> _parser = new pb::MessageParser<SettleCdcEventsRequest>(() => new SettleCdcEventsRequest());
+    private pb::UnknownFieldSet _unknownFields;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<SettleCdcEventsRequest> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::Udb.Entity.V1.CdcReflection.Descriptor.MessageTypes[8]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public SettleCdcEventsRequest() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public SettleCdcEventsRequest(SettleCdcEventsRequest other) : this() {
+      context_ = other.context_ != null ? other.context_.Clone() : null;
+      groupName_ = other.groupName_;
+      topicPattern_ = other.topicPattern_;
+      leaseId_ = other.leaseId_;
+      ackedPositions_ = other.ackedPositions_.Clone();
+      failures_ = other.failures_.Clone();
+      renewLeaseSeconds_ = other.renewLeaseSeconds_;
+      release_ = other.release_;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public SettleCdcEventsRequest Clone() {
+      return new SettleCdcEventsRequest(this);
+    }
+
+    /// <summary>Field number for the "context" field.</summary>
+    public const int ContextFieldNumber = 1;
+    private global::Udb.Entity.V1.RequestContext context_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Udb.Entity.V1.RequestContext Context {
+      get { return context_; }
+      set {
+        context_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "group_name" field.</summary>
+    public const int GroupNameFieldNumber = 2;
+    private string groupName_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string GroupName {
+      get { return groupName_; }
+      set {
+        groupName_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "topic_pattern" field.</summary>
+    public const int TopicPatternFieldNumber = 3;
+    private string topicPattern_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string TopicPattern {
+      get { return topicPattern_; }
+      set {
+        topicPattern_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "lease_id" field.</summary>
+    public const int LeaseIdFieldNumber = 4;
+    private string leaseId_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string LeaseId {
+      get { return leaseId_; }
+      set {
+        leaseId_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "acked_positions" field.</summary>
+    public const int AckedPositionsFieldNumber = 5;
+    private static readonly pb::FieldCodec<long> _repeated_ackedPositions_codec
+        = pb::FieldCodec.ForInt64(42);
+    private readonly pbc::RepeatedField<long> ackedPositions_ = new pbc::RepeatedField<long>();
+    /// <summary>
+    /// CDCEnvelope.journal_position of each handled event, at most 1000.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public pbc::RepeatedField<long> AckedPositions {
+      get { return ackedPositions_; }
+    }
+
+    /// <summary>Field number for the "failures" field.</summary>
+    public const int FailuresFieldNumber = 6;
+    private static readonly pb::FieldCodec<global::Udb.Entity.V1.CdcEventFailure> _repeated_failures_codec
+        = pb::FieldCodec.ForMessage(50, global::Udb.Entity.V1.CdcEventFailure.Parser);
+    private readonly pbc::RepeatedField<global::Udb.Entity.V1.CdcEventFailure> failures_ = new pbc::RepeatedField<global::Udb.Entity.V1.CdcEventFailure>();
+    /// <summary>
+    /// Failed events, at most 1000. A failure gives its slot back: the slot is
+    /// delivered again after a delay of 1 s, doubled per delivery up to 60 s, and
+    /// the slot's other unsettled events are not charged an attempt. A failure on
+    /// the last allowed delivery goes to the dead-letter queue instead.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public pbc::RepeatedField<global::Udb.Entity.V1.CdcEventFailure> Failures {
+      get { return failures_; }
+    }
+
+    /// <summary>Field number for the "renew_lease_seconds" field.</summary>
+    public const int RenewLeaseSecondsFieldNumber = 7;
+    private uint renewLeaseSeconds_;
+    /// <summary>
+    /// Extend the lease of the slots still held, 1 to 3600 seconds (0 = leave it).
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public uint RenewLeaseSeconds {
+      get { return renewLeaseSeconds_; }
+      set {
+        renewLeaseSeconds_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "release" field.</summary>
+    public const int ReleaseFieldNumber = 8;
+    private bool release_;
+    /// <summary>
+    /// Give back every slot still held, without charging an attempt.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Release {
+      get { return release_; }
+      set {
+        release_ = value;
+      }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as SettleCdcEventsRequest);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(SettleCdcEventsRequest other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (!object.Equals(Context, other.Context)) return false;
+      if (GroupName != other.GroupName) return false;
+      if (TopicPattern != other.TopicPattern) return false;
+      if (LeaseId != other.LeaseId) return false;
+      if(!ackedPositions_.Equals(other.ackedPositions_)) return false;
+      if(!failures_.Equals(other.failures_)) return false;
+      if (RenewLeaseSeconds != other.RenewLeaseSeconds) return false;
+      if (Release != other.Release) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (context_ != null) hash ^= Context.GetHashCode();
+      if (GroupName.Length != 0) hash ^= GroupName.GetHashCode();
+      if (TopicPattern.Length != 0) hash ^= TopicPattern.GetHashCode();
+      if (LeaseId.Length != 0) hash ^= LeaseId.GetHashCode();
+      hash ^= ackedPositions_.GetHashCode();
+      hash ^= failures_.GetHashCode();
+      if (RenewLeaseSeconds != 0) hash ^= RenewLeaseSeconds.GetHashCode();
+      if (Release != false) hash ^= Release.GetHashCode();
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (context_ != null) {
+        output.WriteRawTag(10);
+        output.WriteMessage(Context);
+      }
+      if (GroupName.Length != 0) {
+        output.WriteRawTag(18);
+        output.WriteString(GroupName);
+      }
+      if (TopicPattern.Length != 0) {
+        output.WriteRawTag(26);
+        output.WriteString(TopicPattern);
+      }
+      if (LeaseId.Length != 0) {
+        output.WriteRawTag(34);
+        output.WriteString(LeaseId);
+      }
+      ackedPositions_.WriteTo(output, _repeated_ackedPositions_codec);
+      failures_.WriteTo(output, _repeated_failures_codec);
+      if (RenewLeaseSeconds != 0) {
+        output.WriteRawTag(56);
+        output.WriteUInt32(RenewLeaseSeconds);
+      }
+      if (Release != false) {
+        output.WriteRawTag(64);
+        output.WriteBool(Release);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (context_ != null) {
+        output.WriteRawTag(10);
+        output.WriteMessage(Context);
+      }
+      if (GroupName.Length != 0) {
+        output.WriteRawTag(18);
+        output.WriteString(GroupName);
+      }
+      if (TopicPattern.Length != 0) {
+        output.WriteRawTag(26);
+        output.WriteString(TopicPattern);
+      }
+      if (LeaseId.Length != 0) {
+        output.WriteRawTag(34);
+        output.WriteString(LeaseId);
+      }
+      ackedPositions_.WriteTo(ref output, _repeated_ackedPositions_codec);
+      failures_.WriteTo(ref output, _repeated_failures_codec);
+      if (RenewLeaseSeconds != 0) {
+        output.WriteRawTag(56);
+        output.WriteUInt32(RenewLeaseSeconds);
+      }
+      if (Release != false) {
+        output.WriteRawTag(64);
+        output.WriteBool(Release);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (context_ != null) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Context);
+      }
+      if (GroupName.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(GroupName);
+      }
+      if (TopicPattern.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(TopicPattern);
+      }
+      if (LeaseId.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(LeaseId);
+      }
+      size += ackedPositions_.CalculateSize(_repeated_ackedPositions_codec);
+      size += failures_.CalculateSize(_repeated_failures_codec);
+      if (RenewLeaseSeconds != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt32Size(RenewLeaseSeconds);
+      }
+      if (Release != false) {
+        size += 1 + 1;
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(SettleCdcEventsRequest other) {
+      if (other == null) {
+        return;
+      }
+      if (other.context_ != null) {
+        if (context_ == null) {
+          Context = new global::Udb.Entity.V1.RequestContext();
+        }
+        Context.MergeFrom(other.Context);
+      }
+      if (other.GroupName.Length != 0) {
+        GroupName = other.GroupName;
+      }
+      if (other.TopicPattern.Length != 0) {
+        TopicPattern = other.TopicPattern;
+      }
+      if (other.LeaseId.Length != 0) {
+        LeaseId = other.LeaseId;
+      }
+      ackedPositions_.Add(other.ackedPositions_);
+      failures_.Add(other.failures_);
+      if (other.RenewLeaseSeconds != 0) {
+        RenewLeaseSeconds = other.RenewLeaseSeconds;
+      }
+      if (other.Release != false) {
+        Release = other.Release;
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 10: {
+            if (context_ == null) {
+              Context = new global::Udb.Entity.V1.RequestContext();
+            }
+            input.ReadMessage(Context);
+            break;
+          }
+          case 18: {
+            GroupName = input.ReadString();
+            break;
+          }
+          case 26: {
+            TopicPattern = input.ReadString();
+            break;
+          }
+          case 34: {
+            LeaseId = input.ReadString();
+            break;
+          }
+          case 42:
+          case 40: {
+            ackedPositions_.AddEntriesFrom(input, _repeated_ackedPositions_codec);
+            break;
+          }
+          case 50: {
+            failures_.AddEntriesFrom(input, _repeated_failures_codec);
+            break;
+          }
+          case 56: {
+            RenewLeaseSeconds = input.ReadUInt32();
+            break;
+          }
+          case 64: {
+            Release = input.ReadBool();
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 10: {
+            if (context_ == null) {
+              Context = new global::Udb.Entity.V1.RequestContext();
+            }
+            input.ReadMessage(Context);
+            break;
+          }
+          case 18: {
+            GroupName = input.ReadString();
+            break;
+          }
+          case 26: {
+            TopicPattern = input.ReadString();
+            break;
+          }
+          case 34: {
+            LeaseId = input.ReadString();
+            break;
+          }
+          case 42:
+          case 40: {
+            ackedPositions_.AddEntriesFrom(ref input, _repeated_ackedPositions_codec);
+            break;
+          }
+          case 50: {
+            failures_.AddEntriesFrom(ref input, _repeated_failures_codec);
+            break;
+          }
+          case 56: {
+            RenewLeaseSeconds = input.ReadUInt32();
+            break;
+          }
+          case 64: {
+            Release = input.ReadBool();
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class SettleCdcEventsResponse : pb::IMessage<SettleCdcEventsResponse>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<SettleCdcEventsResponse> _parser = new pb::MessageParser<SettleCdcEventsResponse>(() => new SettleCdcEventsResponse());
+    private pb::UnknownFieldSet _unknownFields;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<SettleCdcEventsResponse> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::Udb.Entity.V1.CdcReflection.Descriptor.MessageTypes[9]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public SettleCdcEventsResponse() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public SettleCdcEventsResponse(SettleCdcEventsResponse other) : this() {
+      rejectedPositions_ = other.rejectedPositions_.Clone();
+      deadLetteredEvents_ = other.deadLetteredEvents_;
+      leaseHeld_ = other.leaseHeld_;
+      prunedEvents_ = other.prunedEvents_;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public SettleCdcEventsResponse Clone() {
+      return new SettleCdcEventsResponse(this);
+    }
+
+    /// <summary>Field number for the "rejected_positions" field.</summary>
+    public const int RejectedPositionsFieldNumber = 1;
+    private static readonly pb::FieldCodec<long> _repeated_rejectedPositions_codec
+        = pb::FieldCodec.ForInt64(10);
+    private readonly pbc::RepeatedField<long> rejectedPositions_ = new pbc::RepeatedField<long>();
+    /// <summary>
+    /// Positions this lease no longer holds: already settled (a repeated call), or
+    /// their lease ended and they were or will be delivered again.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public pbc::RepeatedField<long> RejectedPositions {
+      get { return rejectedPositions_; }
+    }
+
+    /// <summary>Field number for the "dead_lettered_events" field.</summary>
+    public const int DeadLetteredEventsFieldNumber = 2;
+    private uint deadLetteredEvents_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public uint DeadLetteredEvents {
+      get { return deadLetteredEvents_; }
+      set {
+        deadLetteredEvents_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "lease_held" field.</summary>
+    public const int LeaseHeldFieldNumber = 3;
+    private bool leaseHeld_;
+    /// <summary>
+    /// Whether the lease still holds a slot after this call.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool LeaseHeld {
+      get { return leaseHeld_; }
+      set {
+        leaseHeld_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "pruned_events" field.</summary>
+    public const int PrunedEventsFieldNumber = 4;
+    private uint prunedEvents_;
+    /// <summary>
+    /// Failed events on their last delivery that journal retention had already
+    /// removed, so there was nothing left to dead-letter.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public uint PrunedEvents {
+      get { return prunedEvents_; }
+      set {
+        prunedEvents_ = value;
+      }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as SettleCdcEventsResponse);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(SettleCdcEventsResponse other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if(!rejectedPositions_.Equals(other.rejectedPositions_)) return false;
+      if (DeadLetteredEvents != other.DeadLetteredEvents) return false;
+      if (LeaseHeld != other.LeaseHeld) return false;
+      if (PrunedEvents != other.PrunedEvents) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      hash ^= rejectedPositions_.GetHashCode();
+      if (DeadLetteredEvents != 0) hash ^= DeadLetteredEvents.GetHashCode();
+      if (LeaseHeld != false) hash ^= LeaseHeld.GetHashCode();
+      if (PrunedEvents != 0) hash ^= PrunedEvents.GetHashCode();
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      rejectedPositions_.WriteTo(output, _repeated_rejectedPositions_codec);
+      if (DeadLetteredEvents != 0) {
+        output.WriteRawTag(16);
+        output.WriteUInt32(DeadLetteredEvents);
+      }
+      if (LeaseHeld != false) {
+        output.WriteRawTag(24);
+        output.WriteBool(LeaseHeld);
+      }
+      if (PrunedEvents != 0) {
+        output.WriteRawTag(32);
+        output.WriteUInt32(PrunedEvents);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      rejectedPositions_.WriteTo(ref output, _repeated_rejectedPositions_codec);
+      if (DeadLetteredEvents != 0) {
+        output.WriteRawTag(16);
+        output.WriteUInt32(DeadLetteredEvents);
+      }
+      if (LeaseHeld != false) {
+        output.WriteRawTag(24);
+        output.WriteBool(LeaseHeld);
+      }
+      if (PrunedEvents != 0) {
+        output.WriteRawTag(32);
+        output.WriteUInt32(PrunedEvents);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      size += rejectedPositions_.CalculateSize(_repeated_rejectedPositions_codec);
+      if (DeadLetteredEvents != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt32Size(DeadLetteredEvents);
+      }
+      if (LeaseHeld != false) {
+        size += 1 + 1;
+      }
+      if (PrunedEvents != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt32Size(PrunedEvents);
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(SettleCdcEventsResponse other) {
+      if (other == null) {
+        return;
+      }
+      rejectedPositions_.Add(other.rejectedPositions_);
+      if (other.DeadLetteredEvents != 0) {
+        DeadLetteredEvents = other.DeadLetteredEvents;
+      }
+      if (other.LeaseHeld != false) {
+        LeaseHeld = other.LeaseHeld;
+      }
+      if (other.PrunedEvents != 0) {
+        PrunedEvents = other.PrunedEvents;
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 10:
+          case 8: {
+            rejectedPositions_.AddEntriesFrom(input, _repeated_rejectedPositions_codec);
+            break;
+          }
+          case 16: {
+            DeadLetteredEvents = input.ReadUInt32();
+            break;
+          }
+          case 24: {
+            LeaseHeld = input.ReadBool();
+            break;
+          }
+          case 32: {
+            PrunedEvents = input.ReadUInt32();
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 10:
+          case 8: {
+            rejectedPositions_.AddEntriesFrom(ref input, _repeated_rejectedPositions_codec);
+            break;
+          }
+          case 16: {
+            DeadLetteredEvents = input.ReadUInt32();
+            break;
+          }
+          case 24: {
+            LeaseHeld = input.ReadBool();
+            break;
+          }
+          case 32: {
+            PrunedEvents = input.ReadUInt32();
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class CdcControlRequest : pb::IMessage<CdcControlRequest>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -1589,7 +3828,7 @@ namespace Udb.Entity.V1 {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Udb.Entity.V1.CdcReflection.Descriptor.MessageTypes[4]; }
+      get { return global::Udb.Entity.V1.CdcReflection.Descriptor.MessageTypes[10]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -1870,7 +4109,7 @@ namespace Udb.Entity.V1 {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Udb.Entity.V1.CdcReflection.Descriptor.MessageTypes[5]; }
+      get { return global::Udb.Entity.V1.CdcReflection.Descriptor.MessageTypes[11]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -2357,7 +4596,7 @@ namespace Udb.Entity.V1 {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Udb.Entity.V1.CdcReflection.Descriptor.MessageTypes[6]; }
+      get { return global::Udb.Entity.V1.CdcReflection.Descriptor.MessageTypes[12]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -2399,6 +4638,9 @@ namespace Udb.Entity.V1 {
     /// <summary>Field number for the "consumer_name" field.</summary>
     public const int ConsumerNameFieldNumber = 1;
     private string consumerName_ = "";
+    /// <summary>
+    /// "group/&lt;group_name>" for a consumer group (see ClaimCdcEventsRequest).
+    /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public string ConsumerName {
