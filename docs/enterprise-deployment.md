@@ -250,14 +250,22 @@ otherwise the call is `PERMISSION_DENIED`
 cannot be used from another service's connection. It means:
 
 - An operator's bearer, or a person's, cannot be sent over a connection that
-  presents a service's certificate. For admin work, use a process or a client that
+  presents a service's certificate, unless that certificate may forward people's
+  bearers (below). For admin work, use a process or a client that
   does not present it. While certificates are optional, pass only `--tls-ca`.
 - Once `UDB_MTLS_REQUIRED=true`, every connection needs a certificate. Give the
   operator process its own service account, with a grant for the admin scopes it
   needs, and bind its certificate to that account. Broad admin scopes can never be
   granted to a service account.
-- A service that forwards people's bearers cannot do so over its own certificate.
-  Keep that connection in step 3 (TLS without a client certificate).
+- A delegated job token (`ExchangeTokenForJob`) goes over the certificate of the
+  service it was issued to, and no other.
+- A service that forwards the bearers of the people it serves needs the scope
+  `udb:authn:forward-person-bearer`. Add it to the service's grant, then create the
+  certificate binding with it: an existing binding does not gain a scope when the
+  grant does. Each forwarded call runs as the person, with the person's scopes
+  only, and the person must be in the same tenant and project as the service.
+  Give the scope only to services that sign people in or act as their API: with it,
+  a stolen person's bearer can also be used from that service's connection.
 
 **The tenant is the UUID on the certificate path.** A certificate resolves to its
 grant's tenant UUID. Set `UDB_TENANT_ID` (and `x-tenant-id`) to that UUID, not to the

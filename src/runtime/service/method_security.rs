@@ -457,6 +457,21 @@ fn bearer_is_service_account(claims: &SecurityClaims) -> bool {
         })
 }
 
+/// Whether a resolved credential is a person's own bearer: no service identity,
+/// no service account kind, and not an API key.
+pub(crate) fn is_person_bearer(
+    principal: &crate::runtime::credential_layer::VerifiedPrincipal,
+) -> bool {
+    let claims = crate::runtime::security::claims_from_verified_principal(principal);
+    principal.delegated_actor.is_none()
+        && principal.credential_type != CredentialType::ApiKey as i32
+        && !bearer_is_service_account(&claims)
+        && matches!(
+            credential_type_for_bearer_claims(&claims),
+            CredentialType::BearerJwt | CredentialType::Session
+        )
+}
+
 /// `udb.core.common.v1.CredentialType` value for verified bearer claims — the
 /// SAME classification [`enforce`] applies, exported so the credential layer
 /// records the type that was actually enforced.
@@ -1836,20 +1851,18 @@ fn enforce(
         (claims, principal)
     };
     // A verified client certificate remains transport identity when a bearer
-    // is also present. Both credentials must resolve to the exact same service,
-    // tenant, and project; otherwise this is a credential splice. This runs on
+    // is also present. Both credentials must belong together (same service,
+    // tenant and project, or a person's bearer the service may forward);
+    // otherwise this is a credential splice. This runs on
     // the native listener as well as DataBroker and consumes the same principal
     // extension, so neither listener can silently ignore a bound certificate.
     if token.is_some()
         && let Some(binding) =
             preresolved.and_then(|resolved| resolved.certificate_principal.as_ref())
     {
-        crate::runtime::security::enforce_certificate_credential_composition_for_home(
+        crate::runtime::security::enforce_certificate_matches_credential(
             binding,
-            claims.service_identity.as_deref().unwrap_or_default(),
-            claims.tenant_id.as_deref().unwrap_or_default(),
-            claims.project_id.as_deref().unwrap_or_default(),
-            claims.home_tenant_id.as_deref().unwrap_or_default(),
+            &verified_principal,
         )
         .map_err(|status| (status, deny_reason::CREDENTIAL_STATE))?;
     }

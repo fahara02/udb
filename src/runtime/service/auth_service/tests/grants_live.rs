@@ -1110,7 +1110,10 @@ async fn live_postgres_mtls_native_listener_is_binding_backed_and_revocable() {
         &authn,
         "served_mtls",
         password,
-        &["udb:authn:validate-token"],
+        &[
+            "udb:authn:validate-token",
+            "udb:authn:forward-person-bearer",
+        ],
     )
     .await;
     let (other_owner, _) = create_service_account_with_grant(
@@ -1152,6 +1155,12 @@ async fn live_postgres_mtls_native_listener_is_binding_backed_and_revocable() {
         .login(Request::new(login_request(&other_owner.email, password)))
         .await
         .expect("mint independently valid mismatched service bearer")
+        .into_inner();
+    let person = create_verified_user(&authn, "served_mtls_person", password).await;
+    let person_login = authn
+        .login(Request::new(login_request(&person.email, password)))
+        .await
+        .expect("sign the person in")
         .into_inner();
     let revoker = authn_service(pool.clone());
 
@@ -1230,6 +1239,39 @@ async fn live_postgres_mtls_native_listener_is_binding_backed_and_revocable() {
         .expect_err("a valid certificate and valid bearer for different services must not compose");
     assert_eq!(mismatch.code(), tonic::Code::PermissionDenied);
 
+    // A person's bearer over this service's certificate: refused while the
+    // binding does not carry the forwarding scope (the grant alone, which does,
+    // is not enough).
+    let person_logout = || {
+        let mut request = Request::new(authn_pb::LogoutRequest {
+            all_sessions: true,
+            revoke_reason: "forwarded by the service".to_string(),
+            ..Default::default()
+        });
+        request
+            .metadata_mut()
+            .insert("x-correlation-id", "mtls-forwarded".parse().unwrap());
+        request.metadata_mut().insert(
+            "authorization",
+            format!("Bearer {}", person_login.access_token)
+                .parse()
+                .expect("person bearer metadata"),
+        );
+        request
+    };
+    let not_approved = registered_client
+        .logout(person_logout())
+        .await
+        .expect_err("a binding without the scope must not forward people's bearers");
+    assert_eq!(not_approved.code(), tonic::Code::PermissionDenied);
+    assert!(
+        not_approved
+            .message()
+            .contains("udb:authn:forward-person-bearer"),
+        "{}",
+        not_approved.message()
+    );
+
     let mut unknown_client = connect_mtls_authn(
         address,
         &material.ca_pem,
@@ -1256,6 +1298,60 @@ async fn live_postgres_mtls_native_listener_is_binding_backed_and_revocable() {
         .await
         .expect_err("revoked certificate must stop authenticating immediately");
     assert_eq!(revoked.code(), tonic::Code::Unauthenticated);
+
+    // Bound again, now with the forwarding scope: the person's call goes
+    // through as the person, and another service's bearer is still refused.
+    revoker
+        .create_certificate_binding(Request::new(authn_pb::CreateCertificateBindingRequest {
+            tenant_id: "acme".to_string(),
+            user_id: owner.user_id.clone(),
+            selector_kind: "SPIFFE_URI".to_string(),
+            selector_value: registered_spiffe.to_string(),
+            scope_subset: vec![
+                "udb:authn:validate-token".to_string(),
+                "udb:authn:forward-person-bearer".to_string(),
+            ],
+            reason: "forward people's bearers".to_string(),
+            not_before: None,
+            not_after: None,
+        }))
+        .await
+        .expect("bind the certificate with the forwarding scope");
+    let mut spliced = validate_token_request(&login.access_token);
+    spliced.metadata_mut().insert(
+        "authorization",
+        format!("Bearer {}", other_login.access_token)
+            .parse()
+            .expect("mismatched bearer metadata"),
+    );
+    let spliced = registered_client
+        .validate_token(spliced)
+        .await
+        .expect_err("forwarding people must not open another service's bearer");
+    assert_eq!(spliced.code(), tonic::Code::PermissionDenied);
+    // The person holds no validate-token scope; the service's own scope must
+    // not leak into the forwarded call.
+    let mut borrowed = validate_token_request(&login.access_token);
+    borrowed.metadata_mut().insert(
+        "authorization",
+        format!("Bearer {}", person_login.access_token)
+            .parse()
+            .expect("person bearer metadata"),
+    );
+    let borrowed = registered_client
+        .validate_token(borrowed)
+        .await
+        .expect_err("a forwarded person must not gain the service's scopes");
+    assert_eq!(borrowed.code(), tonic::Code::PermissionDenied);
+    assert!(
+        borrowed.message().contains("requires scope"),
+        "{}",
+        borrowed.message()
+    );
+    registered_client
+        .logout(person_logout())
+        .await
+        .expect("an approved service forwards the person's own call");
 
     let _ = shutdown_tx.send(());
     server.await.expect("join mTLS native listener");

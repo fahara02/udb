@@ -31,6 +31,7 @@ impl AuthzServiceImpl {
     ) -> Result<Response<authz_pb::SimulatePolicyResponse>, Status> {
         let now = now_unix() as i64;
         let req = request.into_inner();
+        super::enforce_authz_body_scope(&req.tenant_id, &req.project_id)?;
         let actor = self
             .authorize_governance(
                 req.actor.as_ref(),
@@ -171,6 +172,7 @@ impl AuthzServiceImpl {
     ) -> Result<Response<authz_pb::ExplainPolicyResponse>, Status> {
         let now = now_unix() as i64;
         let req = request.into_inner();
+        super::enforce_authz_body_scope(&req.tenant_id, &req.project_id)?;
         self.authorize_governance(
             req.actor.as_ref(),
             "ExplainPolicy",
@@ -247,6 +249,7 @@ impl AuthzServiceImpl {
     ) -> Result<Response<authz_pb::ListPolicyVersionsResponse>, Status> {
         let now = now_unix() as i64;
         let req = request.into_inner();
+        super::enforce_authz_body_scope(&req.tenant_id, &req.project_id)?;
         self.authorize_governance(
             req.actor.as_ref(),
             "ListPolicyVersions",

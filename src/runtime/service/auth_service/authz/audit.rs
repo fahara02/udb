@@ -249,24 +249,30 @@ impl AuthzServiceImpl {
             .filter(|&n| n > 0)
             .unwrap_or(1) as i64;
         let offset = (page_num - 1).max(0) * page_size;
+        // Every filter is optional, so without this an empty request listed the
+        // decisions of every tenant.
+        let tenant_scope = super::authz_record_tenant_scope();
         let rows = sqlx::query(&format!(
             "SELECT {projection} \
              FROM {rel} \
              WHERE ($1::UUID IS NULL OR {user_id} = $1) \
                AND ($2 = '' OR {domain_col} = $2) \
                AND ($3 = '' OR {correlation_id} = $3) \
+               AND ($6::TEXT IS NULL OR {tenant_id} = $6) \
              ORDER BY {decided_at} DESC \
              LIMIT $4 OFFSET $5",
             user_id = audit_model.q("user_id"),
             domain_col = audit_model.q("domain"),
             correlation_id = audit_model.q("correlation_id"),
             decided_at = audit_model.q("decided_at"),
+            tenant_id = audit_model.q("tenant_id"),
         ))
         .bind(user_filter)
         .bind(&req.domain)
         .bind(&req.correlation_id)
         .bind(page_size)
         .bind(offset)
+        .bind(&tenant_scope)
         .fetch_all(pool)
         .await
         .map_err(|err| {
@@ -283,14 +289,17 @@ impl AuthzServiceImpl {
             "SELECT COUNT(*) FROM {rel} \
              WHERE ($1::UUID IS NULL OR {user_id} = $1) \
                AND ($2 = '' OR {domain_col} = $2) \
-               AND ($3 = '' OR {correlation_id} = $3)",
+               AND ($3 = '' OR {correlation_id} = $3) \
+               AND ($4::TEXT IS NULL OR {tenant_id} = $4)",
             user_id = audit_model.q("user_id"),
             domain_col = audit_model.q("domain"),
             correlation_id = audit_model.q("correlation_id"),
+            tenant_id = audit_model.q("tenant_id"),
         ))
         .bind(user_filter)
         .bind(&req.domain)
         .bind(&req.correlation_id)
+        .bind(&tenant_scope)
         .fetch_one(pool)
         .await
         .map_err(|err| {

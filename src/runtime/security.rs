@@ -2328,6 +2328,71 @@ fn reconcile_api_key_principal(
     Ok(principal)
 }
 
+/// The scope that lets a service send the bearers of the people it serves over
+/// a connection that presents the service's own certificate. It has to be on the
+/// certificate binding, so it is approved per certificate and only by somebody
+/// who may grant it.
+pub(crate) const FORWARD_PERSON_BEARER_SCOPE: &str = "udb:authn:forward-person-bearer";
+
+/// Whether a credential may be used over a connection that presents the
+/// certificate behind `binding`. The credential stays the authorization
+/// principal; the certificate never adds a scope to it.
+///
+/// - A service's own bearer or API key: same service, tenant and project
+///   ([`enforce_certificate_credential_composition_for_home`]).
+/// - A delegated job token: the certificate must be the acting service's.
+/// - A person's bearer: only when the binding carries
+///   [`FORWARD_PERSON_BEARER_SCOPE`]. The person has no service identity to
+///   compare, so this is the explicit approval that the service handles
+///   people's tokens; tenant and project still have to match.
+pub(crate) fn enforce_certificate_matches_credential(
+    binding: &crate::runtime::credential_layer::VerifiedPrincipal,
+    credential: &crate::runtime::credential_layer::VerifiedPrincipal,
+) -> Result<(), Status> {
+    if let Some(actor) = credential.delegated_actor.as_deref() {
+        // An actor-less delegation must not match a binding by both being blank.
+        let actor = if actor.trim().is_empty() {
+            "unnamed delegation actor"
+        } else {
+            actor
+        };
+        return enforce_certificate_credential_composition(
+            binding,
+            actor,
+            &credential.tenant_id,
+            &credential.project_id,
+        );
+    }
+    if crate::runtime::service::method_security::is_person_bearer(credential) {
+        if !binding.scopes.iter().any(|scope| {
+            scope
+                .trim()
+                .eq_ignore_ascii_case(FORWARD_PERSON_BEARER_SCOPE)
+        }) {
+            return Err(crate::runtime::executor_utils::policy_status_with_code(
+                tonic::Code::PermissionDenied,
+                "authenticate",
+                "certificate_credential_identity_mismatch",
+                "a person's bearer needs a client certificate whose binding has the scope \
+                 udb:authn:forward-person-bearer",
+            ));
+        }
+        return enforce_certificate_credential_composition(
+            binding,
+            &binding.service_identity,
+            &credential.tenant_id,
+            &credential.project_id,
+        );
+    }
+    enforce_certificate_credential_composition_for_home(
+        binding,
+        &credential.service_identity,
+        &credential.tenant_id,
+        &credential.project_id,
+        &credential.home_tenant_id,
+    )
+}
+
 pub(crate) fn enforce_certificate_credential_composition(
     binding: &crate::runtime::credential_layer::VerifiedPrincipal,
     credential_service_identity: &str,
@@ -2658,12 +2723,7 @@ fn resolve_request_security<T>(
                     .get::<crate::runtime::credential_layer::PreresolvedCredentials>()
                     .and_then(|pre| pre.certificate_principal.as_ref())
                 {
-                    enforce_certificate_credential_composition(
-                        binding,
-                        &principal.service_identity,
-                        &principal.tenant_id,
-                        &principal.project_id,
-                    )?;
+                    enforce_certificate_matches_credential(binding, &principal)?;
                 }
                 // Authz identity comes from the record: the owner is the request
                 // principal (`user_id`), so a subject-bound ABAC policy for the key
@@ -2816,13 +2876,7 @@ fn resolve_request_security<T>(
             .as_ref()
             .and_then(|pre| pre.certificate_principal.as_ref())
         {
-            enforce_certificate_credential_composition_for_home(
-                binding,
-                claims.service_identity.as_deref().unwrap_or_default(),
-                claims.tenant_id.as_deref().unwrap_or_default(),
-                claims.project_id.as_deref().unwrap_or_default(),
-                claims.home_tenant_id.as_deref().unwrap_or_default(),
-            )?;
+            enforce_certificate_matches_credential(binding, &bearer_lineage)?;
         }
         // Compute before the struct literal: the literal partially moves `claims`.
         let resolved_scopes = claims.resolved_scopes();
@@ -5976,6 +6030,8 @@ mod tests {
             account_kind: None,
             acr: None,
             purpose: None,
+            home_tenant_id: String::new(),
+            delegated_actor: None,
         }
     }
 
@@ -6348,6 +6404,118 @@ mod tests {
                     .expect_err("spliced certificate/application credentials must be denied");
             assert_eq!(error.code(), tonic::Code::PermissionDenied);
         }
+    }
+
+    #[test]
+    fn a_person_bearer_needs_a_binding_that_may_forward_it() {
+        use crate::runtime::credential_layer::VerifiedPrincipal;
+        let binding = |scopes: &[&str]| VerifiedPrincipal {
+            service_identity: "spiffe://test.udb/api".to_string(),
+            tenant_id: "tenant-a".to_string(),
+            project_id: "project-a".to_string(),
+            scopes: scopes.iter().map(|scope| (*scope).to_string()).collect(),
+            ..Default::default()
+        };
+        let forwarding = binding(&["udb:read", FORWARD_PERSON_BEARER_SCOPE]);
+        let person = VerifiedPrincipal {
+            credential_type: 1,
+            subject: "person-1".to_string(),
+            tenant_id: "tenant-a".to_string(),
+            project_id: "project-a".to_string(),
+            auth_method: "password".to_string(),
+            ..Default::default()
+        };
+        enforce_certificate_matches_credential(&forwarding, &person)
+            .expect("an approved service forwards a person's bearer");
+
+        let refused = enforce_certificate_matches_credential(&binding(&["udb:read"]), &person)
+            .expect_err("without the scope the pair is refused");
+        assert_eq!(refused.code(), tonic::Code::PermissionDenied);
+        assert!(refused.message().contains(FORWARD_PERSON_BEARER_SCOPE));
+
+        // The scope is about people only: it opens nothing across tenants or
+        // projects, and nothing for another service's credential.
+        let other = |change: &dyn Fn(&mut VerifiedPrincipal)| {
+            let mut credential = person.clone();
+            change(&mut credential);
+            enforce_certificate_matches_credential(&forwarding, &credential)
+        };
+        assert!(other(&|c| c.tenant_id = "tenant-b".to_string()).is_err());
+        assert!(other(&|c| c.project_id = "project-b".to_string()).is_err());
+        assert!(other(&|c| c.service_identity = "spiffe://test.udb/other".to_string()).is_err());
+        assert!(
+            other(&|c| {
+                c.account_kind = Some(
+                    crate::proto::udb::core::authn::entity::v1::AccountKind::ServiceAccount as i32,
+                )
+            })
+            .is_err()
+        );
+        assert!(other(&|c| c.auth_method = "api_key".to_string()).is_err());
+    }
+
+    #[test]
+    fn a_delegated_job_token_composes_only_with_the_acting_services_certificate() {
+        use crate::runtime::credential_layer::VerifiedPrincipal;
+        let binding = VerifiedPrincipal {
+            service_identity: "spiffe://test.udb/worker".to_string(),
+            tenant_id: "tenant-a".to_string(),
+            project_id: "project-a".to_string(),
+            // Forwarding people must not open somebody else's delegation.
+            scopes: vec![FORWARD_PERSON_BEARER_SCOPE.to_string()],
+            ..Default::default()
+        };
+        let job = |actor: &str| VerifiedPrincipal {
+            subject: "person-1".to_string(),
+            tenant_id: "tenant-a".to_string(),
+            project_id: "project-a".to_string(),
+            delegated_actor: Some(actor.to_string()),
+            ..Default::default()
+        };
+        enforce_certificate_matches_credential(&binding, &job("spiffe://test.udb/worker"))
+            .expect("the acting service uses its own certificate");
+        for actor in ["spiffe://test.udb/other", ""] {
+            assert!(enforce_certificate_matches_credential(&binding, &job(actor)).is_err());
+        }
+        let unnamed = VerifiedPrincipal {
+            service_identity: String::new(),
+            ..binding.clone()
+        };
+        assert!(enforce_certificate_matches_credential(&unnamed, &job("")).is_err());
+    }
+
+    #[test]
+    fn a_resolved_bearer_keeps_what_its_certificate_is_checked_against() {
+        use crate::runtime::credential_layer::VerifiedPrincipal;
+        let membership = VerifiedPrincipal::from_verified_bearer_claims(&SecurityClaims {
+            sub: Some("svc-1".to_string()),
+            service_identity: Some("spiffe://test.udb/worker".to_string()),
+            tenant_id: Some("target-tenant".to_string()),
+            project_id: Some("target-project".to_string()),
+            home_tenant_id: Some("home-tenant".to_string()),
+            ..Default::default()
+        });
+        let binding = VerifiedPrincipal {
+            service_identity: "spiffe://test.udb/worker".to_string(),
+            tenant_id: "home-tenant".to_string(),
+            project_id: "home-project".to_string(),
+            ..Default::default()
+        };
+        enforce_certificate_matches_credential(&binding, &membership)
+            .expect("a membership token composes with its home binding");
+
+        let job = VerifiedPrincipal::from_verified_bearer_claims(&SecurityClaims {
+            sub: Some("person-1".to_string()),
+            act: Some(ActorClaim {
+                sub: Some("spiffe://test.udb/worker".to_string()),
+                account_id: None,
+            }),
+            ..Default::default()
+        });
+        assert_eq!(
+            job.delegated_actor.as_deref(),
+            Some("spiffe://test.udb/worker")
+        );
     }
 
     #[test]

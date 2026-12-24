@@ -7,6 +7,48 @@ release line was tagged.
 
 ## [Unreleased]
 
+## [0.6.28] - 2026-12-24
+
+### Breaking for callers
+
+- **A caller of one tenant no longer sees or changes another tenant's authorization
+  records** (listed under Security). Only a caller that relied on reaching across
+  tenants notices: it now needs a platform administrator.
+  - detect: code: ListUserRoles|ListUserPermissions|ListAccessDecisionAudits|ListPolicyVersions|GetPolicyBundle|SimulatePolicy|ExplainPolicy
+  - fix: call with a credential of the tenant whose records you need.
+
+No table changes since 0.6.26: a broker can go from 0.6.26 or 0.6.27 to 0.6.28 and back.
+
+### Security
+
+- **Authorization records stay inside the caller's tenant.** These calls take ids or
+  optional filters and did not check the tenant, so a caller of one tenant who knew an
+  id could reach another tenant's records on a shared broker:
+  - `ListUserRoles`, `ListUserPermissions` and `ListAccessDecisionAudits` returned
+    records of every tenant. They now return the caller's tenant, plus the role
+    bindings and policies that apply to every tenant.
+  - Updating, diffing, submitting, approving or rejecting a policy draft, and reading
+    a canary, worked on another tenant's record. A foreign id now answers `NOT_FOUND`,
+    like an unknown one.
+  - `SimulatePolicy`, `ExplainPolicy`, `ListPolicyVersions` and `GetPolicyBundle`
+    accepted another tenant's id. That is now `PERMISSION_DENIED`.
+
+  Administrators of the whole platform still see every tenant. No scope changed.
+  Upgrade before two tenants that do not trust each other share a broker.
+
+### Added
+
+- **A service can forward the bearers of the people it serves over its own client
+  certificate.** Put `udb:authn:forward-person-bearer` on the service's grant and on
+  the certificate binding. The call runs as the person, in the same tenant and
+  project; the service's scopes are not added.
+
+### Fixed
+
+- A delegated job token is accepted over the certificate of the service it was issued
+  to, and a tenant-membership token over the certificate of the service's home
+  account. Both were refused as a mismatched pair.
+
 ## [0.6.27] - 2026-12-23
 
 ### Breaking for callers

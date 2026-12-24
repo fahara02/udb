@@ -74,6 +74,13 @@ pub struct VerifiedPrincipal {
     /// never lands here. `None` for API keys and certificates, which carry no
     /// purpose.
     pub purpose: Option<String>,
+    /// Tenant-membership bearers only: the service account's HOME tenant, the
+    /// one its certificate binding belongs to. Empty for everything else.
+    pub home_tenant_id: String,
+    /// Delegated job bearers only: the service identity acting for `subject`
+    /// (empty string when the token carries a delegation marker but names no
+    /// actor, which matches no certificate).
+    pub delegated_actor: Option<String>,
 }
 
 impl VerifiedPrincipal {
@@ -117,6 +124,14 @@ impl VerifiedPrincipal {
                 .purpose
                 .clone()
                 .filter(|purpose| !purpose.trim().is_empty()),
+            home_tenant_id: claims.home_tenant_id.clone().unwrap_or_default(),
+            delegated_actor: claims.is_delegated().then(|| {
+                claims
+                    .act
+                    .as_ref()
+                    .and_then(|actor| actor.sub.clone())
+                    .unwrap_or_default()
+            }),
         }
     }
 }
@@ -433,6 +448,8 @@ async fn resolve_credentials(
                         acr: None,
                         // An API key carries no signed purpose.
                         purpose: None,
+                        home_tenant_id: String::new(),
+                        delegated_actor: None,
                     })),
                     // Grant revoked / owner inactive / empty intersection —
                     // the key no longer authenticates (fail closed).
@@ -482,6 +499,8 @@ async fn resolve_credentials(
                             acr: None,
                             // A certificate binding carries no signed purpose.
                             purpose: None,
+                            home_tenant_id: String::new(),
+                            delegated_actor: None,
                         });
                     }
                     Ok(None) => {
@@ -670,12 +689,7 @@ impl CredentialRevalidator {
         if let Some(binding) = resolved.certificate_principal.as_ref()
             && (self.bearer.is_some() || self.api_key.is_some())
         {
-            crate::runtime::security::enforce_certificate_credential_composition(
-                binding,
-                &principal.service_identity,
-                &principal.tenant_id,
-                &principal.project_id,
-            )?;
+            crate::runtime::security::enforce_certificate_matches_credential(binding, &principal)?;
         }
 
         let service_identity = Self::effective_service_identity(&principal);

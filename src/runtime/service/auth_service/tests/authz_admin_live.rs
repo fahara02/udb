@@ -1247,3 +1247,368 @@ async fn live_postgres_create_policy_rule_stores_domain_normalized() {
 
     cleanup_native_auth_db(&pool).await;
 }
+
+/// Ids are globally unique, so a read or a governance call that takes only an
+/// id must still stay inside the caller's tenant. One tenant's administrator
+/// holds every scope here; only the tenant differs.
+#[tokio::test]
+#[ignore = "requires live Postgres; run with UDB_LIVE_AUTH_TESTS=1 cargo test --lib live_postgres_authz_records_stay_in_the_callers_tenant -- --ignored --nocapture"]
+async fn live_postgres_authz_records_stay_in_the_callers_tenant() {
+    use crate::runtime::service::method_security::{
+        scope_claim_context_for_test, test_claim_context,
+    };
+    let _guard = live_auth_db_lock().lock().await;
+    let pool = live_pg_pool().await;
+    migrate_native_auth_db(&pool).await;
+    let authn = authn_service(pool.clone());
+    let authz = authz_service(pool.clone()).await;
+    let user = create_verified_user(&authn, "two_tenants", "CorrectHorse1!").await;
+    let suffix = Uuid::new_v4().simple().to_string();
+
+    let role = authz
+        .create_role(Request::new(authz_pb::CreateRoleRequest {
+            name: format!("Reader {suffix}"),
+            created_by: user.user_id.clone(),
+            role_code: format!("reader_{suffix}"),
+            domain: "acme".to_string(),
+            tenant_id: "acme".to_string(),
+            project_id: "billing".to_string(),
+            ..Default::default()
+        }))
+        .await
+        .expect("create role")
+        .into_inner()
+        .role
+        .expect("role");
+    authz
+        .assign_role(Request::new(authz_pb::AssignRoleRequest {
+            user_id: user.user_id.clone(),
+            role_id: role.role_id.clone(),
+            domain: "acme".to_string(),
+            assigned_by: user.user_id.clone(),
+            tenant_id: "acme".to_string(),
+            project_id: "billing".to_string(),
+            ..Default::default()
+        }))
+        .await
+        .expect("assign role");
+    authz
+        .create_policy_rule(Request::new(authz_pb::CreatePolicyRuleRequest {
+            subject: user.user_id.clone(),
+            domain: "acme".to_string(),
+            object: "ledger".to_string(),
+            action: "data.read".to_string(),
+            effect: authz_entity_pb::PolicyEffect::Allow as i32,
+            created_by: user.user_id.clone(),
+            tenant_id: "acme".to_string(),
+            resource_type: "ledger".to_string(),
+            ..Default::default()
+        }))
+        .await
+        .expect("create policy rule");
+    authz
+        .check_access(Request::new(authz_pb::CheckAccessRequest {
+            user_id: user.user_id.clone(),
+            domain: "acme".to_string(),
+            tenant_id: "acme".to_string(),
+            object: "secret".to_string(),
+            action: "data.delete".to_string(),
+            ..Default::default()
+        }))
+        .await
+        .expect("audited access check");
+    let draft_id = authz
+        .create_policy_draft(Request::new(authz_pb::CreatePolicyDraftRequest {
+            actor: Some(live_governance_actor(&user.user_id)),
+            tenant_id: "acme".to_string(),
+            project_id: "billing".to_string(),
+            policy_set_name: format!("two-tenants-{suffix}"),
+            title: "Acme draft".to_string(),
+            document: Some(authz_pb::PolicyDocument::default()),
+            ..Default::default()
+        }))
+        .await
+        .expect("create draft")
+        .into_inner()
+        .draft
+        .expect("draft")
+        .draft_id;
+
+    let scopes = [
+        "authz:admin",
+        "udb:authz:policy:read",
+        "udb:authz:policy:write",
+        "udb:authz:policy:approve",
+    ];
+    let claim = |tenant: &str| test_claim_context("admin-1", tenant, "billing", &scopes, &[]);
+    let actor = || {
+        Some(authz_pb::GovernanceActor {
+            subject: "admin-1".to_string(),
+            ..Default::default()
+        })
+    };
+
+    // (role bindings, permissions, audits) that a caller of `tenant` can see
+    // when it knows the user id and leaves the optional domain out.
+    let visible = |tenant: &'static str| {
+        let (authz, user_id, claim) = (&authz, user.user_id.clone(), claim(tenant));
+        async move {
+            scope_claim_context_for_test(claim, async {
+                let roles = authz
+                    .list_user_roles(Request::new(authz_pb::ListUserRolesRequest {
+                        user_id: user_id.clone(),
+                        ..Default::default()
+                    }))
+                    .await
+                    .expect("list user roles")
+                    .into_inner();
+                let permissions = authz
+                    .list_user_permissions(Request::new(authz_pb::ListUserPermissionsRequest {
+                        user_id: user_id.clone(),
+                        ..Default::default()
+                    }))
+                    .await
+                    .expect("list user permissions")
+                    .into_inner();
+                let audits = authz
+                    .list_access_decision_audits(Request::new(
+                        authz_pb::ListAccessDecisionAuditsRequest {
+                            user_id: user_id.clone(),
+                            ..Default::default()
+                        },
+                    ))
+                    .await
+                    .expect("list audits")
+                    .into_inner();
+                (
+                    roles.user_roles.len(),
+                    permissions
+                        .permissions
+                        .iter()
+                        .filter(|permission| permission.object == "ledger")
+                        .count(),
+                    audits
+                        .audits
+                        .iter()
+                        .filter(|audit| audit.object == "secret")
+                        .count(),
+                )
+            })
+            .await
+        }
+    };
+    assert_eq!(visible("acme").await, (1, 1, 1), "the owner sees its own");
+    assert_eq!(
+        visible("globex").await,
+        (0, 0, 0),
+        "another tenant sees none of them"
+    );
+
+    // Every governance call that takes a draft id answers as if it did not
+    // exist, and reading another tenant's active policies is refused.
+    scope_claim_context_for_test(claim("globex"), async {
+        let refusals = [
+            authz
+                .update_policy_draft(Request::new(authz_pb::UpdatePolicyDraftRequest {
+                    actor: actor(),
+                    draft_id: draft_id.clone(),
+                    document: Some(authz_pb::PolicyDocument::default()),
+                    ..Default::default()
+                }))
+                .await
+                .expect_err("foreign draft update"),
+            authz
+                .diff_policy_draft(Request::new(authz_pb::DiffPolicyDraftRequest {
+                    actor: actor(),
+                    draft_id: draft_id.clone(),
+                    ..Default::default()
+                }))
+                .await
+                .expect_err("foreign draft diff"),
+            authz
+                .submit_policy_draft(Request::new(authz_pb::SubmitPolicyDraftRequest {
+                    actor: actor(),
+                    draft_id: draft_id.clone(),
+                    ..Default::default()
+                }))
+                .await
+                .expect_err("foreign draft submit"),
+            authz
+                .approve_policy_draft(Request::new(authz_pb::ApprovePolicyDraftRequest {
+                    actor: actor(),
+                    draft_id: draft_id.clone(),
+                    reason: "not mine".to_string(),
+                    ..Default::default()
+                }))
+                .await
+                .expect_err("foreign draft approval"),
+            authz
+                .reject_policy_draft(Request::new(authz_pb::RejectPolicyDraftRequest {
+                    actor: actor(),
+                    draft_id: draft_id.clone(),
+                    reason: "not mine".to_string(),
+                    ..Default::default()
+                }))
+                .await
+                .expect_err("foreign draft rejection"),
+        ];
+        for refusal in refusals {
+            assert_eq!(refusal.code(), tonic::Code::NotFound, "{refusal:?}");
+        }
+        let versions = authz
+            .list_policy_versions(Request::new(authz_pb::ListPolicyVersionsRequest {
+                actor: actor(),
+                tenant_id: "acme".to_string(),
+                ..Default::default()
+            }))
+            .await
+            .expect_err("foreign policy versions");
+        assert_eq!(versions.code(), tonic::Code::PermissionDenied);
+        let simulated = authz
+            .simulate_policy(Request::new(authz_pb::SimulatePolicyRequest {
+                actor: actor(),
+                tenant_id: "acme".to_string(),
+                ..Default::default()
+            }))
+            .await
+            .expect_err("simulation against a foreign tenant's active policies");
+        assert_eq!(simulated.code(), tonic::Code::PermissionDenied);
+        let explained = authz
+            .explain_policy(Request::new(authz_pb::ExplainPolicyRequest {
+                actor: actor(),
+                tenant_id: "acme".to_string(),
+                ..Default::default()
+            }))
+            .await
+            .expect_err("explanation from a foreign tenant's active policies");
+        assert_eq!(explained.code(), tonic::Code::PermissionDenied);
+        // Naming the own tenant does not open a foreign draft either.
+        for (label, code) in [
+            (
+                "simulate",
+                authz
+                    .simulate_policy(Request::new(authz_pb::SimulatePolicyRequest {
+                        actor: actor(),
+                        tenant_id: "globex".to_string(),
+                        draft_id: draft_id.clone(),
+                        ..Default::default()
+                    }))
+                    .await
+                    .expect_err("simulation of a foreign draft")
+                    .code(),
+            ),
+            (
+                "explain",
+                authz
+                    .explain_policy(Request::new(authz_pb::ExplainPolicyRequest {
+                        actor: actor(),
+                        tenant_id: "globex".to_string(),
+                        draft_id: draft_id.clone(),
+                        ..Default::default()
+                    }))
+                    .await
+                    .expect_err("explanation of a foreign draft")
+                    .code(),
+            ),
+        ] {
+            assert_eq!(code, tonic::Code::NotFound, "{label}");
+        }
+        let bundle = authz
+            .get_policy_bundle(Request::new(authz_pb::PolicyBundleRequest {
+                tenant_id: "acme".to_string(),
+                ..Default::default()
+            }))
+            .await
+            .expect_err("a foreign tenant's signed policy bundle");
+        assert_eq!(bundle.code(), tonic::Code::PermissionDenied);
+    })
+    .await;
+    // An administrator of the whole platform still reads across tenants.
+    let platform = test_claim_context("platform-1", "platform", "", &[], &["platform_admin"]);
+    assert!(platform.is_cross_tenant_admin(), "fixture role");
+    let seen = scope_claim_context_for_test(platform, async {
+        authz
+            .list_user_roles(Request::new(authz_pb::ListUserRolesRequest {
+                user_id: user.user_id.clone(),
+                ..Default::default()
+            }))
+            .await
+            .expect("cross-tenant administrator lists bindings")
+            .into_inner()
+            .user_roles
+            .len()
+    })
+    .await;
+    assert_eq!(seen, 1);
+
+    // The owner's identical call works, so the refusals above are the tenant's.
+    scope_claim_context_for_test(claim("acme"), async {
+        authz
+            .submit_policy_draft(Request::new(authz_pb::SubmitPolicyDraftRequest {
+                actor: actor(),
+                draft_id: draft_id.clone(),
+                ..Default::default()
+            }))
+            .await
+            .expect("the owner submits its own draft");
+    })
+    .await;
+
+    // A canary by id: approve the draft as somebody else, start a canary, read
+    // it from both tenants.
+    let version_id = scope_claim_context_for_test(
+        test_claim_context("reviewer-1", "acme", "billing", &scopes, &[]),
+        async {
+            authz
+                .approve_policy_draft(Request::new(authz_pb::ApprovePolicyDraftRequest {
+                    actor: Some(authz_pb::GovernanceActor {
+                        subject: "reviewer-1".to_string(),
+                        ..Default::default()
+                    }),
+                    draft_id: draft_id.clone(),
+                    reason: "looks right".to_string(),
+                    ..Default::default()
+                }))
+                .await
+                .expect("the owner's reviewer approves")
+                .into_inner()
+                .version
+                .expect("approved version")
+                .policy_version_id
+        },
+    )
+    .await;
+    let canary_id = scope_claim_context_for_test(claim("acme"), async {
+        authz
+            .activate_canary(Request::new(authz_pb::ActivateCanaryRequest {
+                actor: actor(),
+                policy_version_id: version_id.clone(),
+                scope_kind: authz_entity_pb::CanaryScopeKind::Tenant as i32,
+                scope_values: vec!["acme".to_string()],
+                success_window_secs: 60,
+                metric_threshold: 0.1,
+                min_samples: 1,
+                ..Default::default()
+            }))
+            .await
+            .expect("start a canary")
+            .into_inner()
+            .canary
+            .expect("canary")
+            .canary_id
+    })
+    .await;
+    for (tenant, expected) in [("acme", None), ("globex", Some(tonic::Code::NotFound))] {
+        let status = scope_claim_context_for_test(
+            claim(tenant),
+            authz.get_canary_status(Request::new(authz_pb::GetCanaryStatusRequest {
+                actor: actor(),
+                canary_id: canary_id.clone(),
+            })),
+        )
+        .await;
+        assert_eq!(status.err().map(|err| err.code()), expected, "{tenant}");
+    }
+
+    cleanup_native_auth_db(&pool).await;
+}

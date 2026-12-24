@@ -9,7 +9,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@udb_plus/sdk": "^0.6.27"
+    "@udb_plus/sdk": "^0.6.28"
   },
   "devDependencies": {
     "@types/node": "^22.10.1",

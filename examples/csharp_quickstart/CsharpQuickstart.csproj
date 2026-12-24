@@ -17,7 +17,7 @@
   </ItemGroup>
 
   <ItemGroup Condition="'$(UdbLocalSdk)' != 'true'">
-    <PackageReference Include="Udb.Client" Version="0.6.27" />
+    <PackageReference Include="Udb.Client" Version="0.6.28" />
   </ItemGroup>
 
   <!-- For work on UDB itself: dotnet run -p:UdbLocalSdk=true uses this checkout's SDK. -->

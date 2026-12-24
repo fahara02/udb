@@ -649,6 +649,22 @@ fn authz_record_tenant_scope() -> Option<String> {
     Some(ctx.tenant_id.trim().to_string())
 }
 
+/// Whether the caller may read a record stored under `tenant`, for records
+/// that are loaded first and checked after: governance rows addressed by id,
+/// and entries of the in-memory snapshot.
+pub(super) fn caller_owns_tenant_record(tenant: &str) -> bool {
+    match authz_record_tenant_scope() {
+        None => true,
+        Some(caller) => !caller.is_empty() && caller == tenant.trim(),
+    }
+}
+
+/// [`caller_owns_tenant_record`], plus records that apply to every tenant
+/// (stored under an empty or `*` tenant), which shape the caller's own access.
+fn caller_sees_tenant_record(tenant: &str) -> bool {
+    matches!(tenant.trim(), "" | "*") || caller_owns_tenant_record(tenant)
+}
+
 pub(super) fn enforce_authz_body_scope(tenant_id: &str, project_id: &str) -> Result<(), Status> {
     if !crate::runtime::service::method_security::claim_context_present() {
         return Ok(());
@@ -4036,6 +4052,7 @@ impl AuthzService for AuthzServiceImpl {
         let mut roles = Vec::new();
         for binding in &snap.role_bindings {
             if binding.subject == req.user_id
+                && caller_sees_tenant_record(&binding.tenant)
                 && (req.domain.trim().is_empty()
                     || binding.tenant == req.domain
                     || binding.project == req.domain)
@@ -4046,7 +4063,10 @@ impl AuthzService for AuthzServiceImpl {
         }
         let mut permissions = Vec::new();
         for policy in &snap.policies {
-            if !policy.enabled || policy.effect != Effect::Allow {
+            if !policy.enabled
+                || policy.effect != Effect::Allow
+                || !caller_sees_tenant_record(&policy.tenant)
+            {
                 continue;
             }
             let domain_matches = req.domain.trim().is_empty()
@@ -4268,14 +4288,19 @@ impl AuthzService for AuthzServiceImpl {
              FROM {rel} \
              WHERE {user_id} = $1::UUID \
                AND ($2 = '' OR {domain_col} = $2) \
-               AND (NOT $3 OR {expires_at} IS NULL OR {expires_at} > NOW())",
+               AND (NOT $3 OR {expires_at} IS NULL OR {expires_at} > NOW()) \
+               AND ($4::TEXT IS NULL OR ($4 <> '' AND {tenant_id} IN ($4, '*')))",
             user_id = user_role_model.q("user_id"),
             domain_col = user_role_model.q("domain"),
             expires_at = user_role_model.q("expires_at"),
+            tenant_id = user_role_model.q("tenant_id"),
         ))
         .bind(user_id)
         .bind(&req.domain)
         .bind(req.active_only)
+        // A user id is globally unique, so an id alone reached the bindings of
+        // any tenant. `*` bindings apply in every tenant and stay visible.
+        .bind(authz_record_tenant_scope())
         .fetch_all(pool)
         .await
         .map_err(|err| {
@@ -4878,7 +4903,7 @@ impl AuthzService for AuthzServiceImpl {
         let policy = snap
             .policies
             .iter()
-            .find(|p| p.id == req.policy_id)
+            .find(|p| p.id == req.policy_id && caller_owns_tenant_record(&p.tenant))
             .map(policy_to_rule_pb);
         Ok(Response::new(authz_pb::GetPolicyRuleResponse { policy }))
     }
@@ -4943,6 +4968,7 @@ impl AuthzService for AuthzServiceImpl {
         let policies: Vec<_> = snap
             .policies
             .iter()
+            .filter(|p| caller_owns_tenant_record(&p.tenant))
             .filter(|p| !req.active_only || p.enabled)
             .filter(|p| {
                 req.domain.trim().is_empty() || p.tenant == req.domain || p.project == req.domain
@@ -5315,6 +5341,7 @@ impl AuthzService for AuthzServiceImpl {
                 "must be a non-empty tenant id for a policy bundle",
             ));
         }
+        enforce_authz_body_scope(&req.tenant_id, &req.project_id)?;
         let cfg = PolicyBundleConfig::from_env();
         if !cfg.enabled() {
             return Err(policy_bundle_signing_not_configured_status());

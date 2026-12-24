@@ -13,7 +13,7 @@
 │    UNIVERSAL DATA BROKER                                                   │
 │    gRPC data plane | native control plane | tenant/project scope guard     │
 │                                                                            │
-│    crate v0.6.27 | protocol v1.0.0                                          │
+│    crate v0.6.28 | protocol v1.0.0                                          │
 └────────────────────────────────────────────────────────────────────────────┘
 ```
 This page explains how UDB keeps data safe: who a request is, what it's allowed
@@ -308,7 +308,9 @@ control-plane listener on an internal interface rather than a public one. mTLS
 without the certificates.
 
 Clients can move to certificates one at a time, and a request that carries both a
-client certificate and a bearer must name the same service identity in both. See
+client certificate and a bearer must name the same service identity in both. A
+service that forwards people's bearers needs `udb:authn:forward-person-bearer` on
+its certificate binding. See
 [Moving clients to TLS and certificates](enterprise-deployment.md#23-moving-clients-to-tls-and-certificates).
 
 ## Sensitive Data

@@ -1091,7 +1091,15 @@ impl AuthzServiceImpl {
                 "canary not found",
             )
         })?;
-        canary_from_row(&row)
+        let canary = canary_from_row(&row)?;
+        if !super::caller_owns_tenant_record(&canary.tenant_id) {
+            return Err(authz_not_found_status(
+                "load_canary",
+                "policy_canary_not_found",
+                "canary not found",
+            ));
+        }
+        Ok(canary)
     }
 
     /// Every ACTIVE canary (evaluator input).

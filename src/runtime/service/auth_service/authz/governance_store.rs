@@ -125,7 +125,7 @@ impl AuthzServiceImpl {
             )
         })?;
         let updated_unix: i64 = row.try_get("updated_at_unix").map_err(decode_err)?;
-        Ok(authz_entity_pb::PolicyDraft {
+        let draft = authz_entity_pb::PolicyDraft {
             draft_id: row.try_get("draft_id").map_err(decode_err)?,
             tenant_id: row.try_get("tenant_id").map_err(decode_err)?,
             project_id: row.try_get("project_id").map_err(decode_err)?,
@@ -141,7 +141,17 @@ impl AuthzServiceImpl {
             updated_at: crate::runtime::service::auth_service::mappings::timestamp_from_unix(
                 updated_unix.max(0) as u64,
             ),
-        })
+        };
+        // Checked in the loader so that no call that takes a draft id can read,
+        // edit or approve another tenant's draft. Same answer as a missing id.
+        if !super::caller_owns_tenant_record(&draft.tenant_id) {
+            return Err(authz_not_found_status(
+                "load_policy_draft",
+                "policy_draft_not_found",
+                "policy draft not found",
+            ));
+        }
+        Ok(draft)
     }
 
     /// Reconstruct the candidate document from a draft row.
@@ -200,6 +210,9 @@ impl AuthzServiceImpl {
             })
         })
         .transpose()
+        .map(|set: Option<authz_entity_pb::PolicySet>| {
+            set.filter(|set| super::caller_owns_tenant_record(&set.tenant_id))
+        })
     }
 
     /// Load a `PolicyVersion` row as the proto entity.
@@ -249,7 +262,15 @@ impl AuthzServiceImpl {
                 "policy version not found",
             )
         })?;
-        version_from_row(&row)
+        let version = version_from_row(&row)?;
+        if !super::caller_owns_tenant_record(&version.tenant_id) {
+            return Err(authz_not_found_status(
+                "load_policy_version",
+                "policy_version_not_found",
+                "policy version not found",
+            ));
+        }
+        Ok(version)
     }
 
     pub(super) async fn load_version_document(
