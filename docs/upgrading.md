@@ -164,6 +164,27 @@ udb verify --live --dsn "postgresql://localhost/upgrade_rehearsal"
 
 ---
 
+## 5. Know the way back
+
+Back up the database before an upgrade. When the new version only added tables and columns to
+UDB's own schema, you can go back without restoring that backup:
+
+```bash
+# every newer broker is stopped; run this with the NEWER binary
+udb upgrade step-back --dsn "$UDB_PG_DSN"         # reports what stays and what blocks it
+udb upgrade step-back --dsn "$UDB_PG_DSN" --yes   # then start the older broker
+```
+
+An older broker started without this step refuses with `blocked_schema_change` and changes
+nothing. The step makes the earlier recorded schema the current one again; the added tables
+and columns stay with their data, and the newer broker uses them again when it returns. It is
+refused (exit code 3) when the newer schema retyped, dropped, renamed or tightened something:
+then only the backup leads back. `--to <checksum>` picks an older entry from the `recorded`
+list when your own protos changed as well. The changelog says for each version with schema
+changes whether this way back is open.
+
+---
+
 ## Projects need a catalog before they can serve
 
 From 0.5.9 the data plane refuses any authenticated principal whose project has

@@ -1439,6 +1439,40 @@ impl DataBrokerRuntime {
         }
     }
 
+    /// The recorded schemas, newest first: `(checksum, applied_at)`. The first is
+    /// the one the next start is compared with.
+    pub async fn list_recorded_manifests(
+        &self,
+        limit: i64,
+    ) -> Result<Vec<(String, String)>, tonic::Status> {
+        if self
+            .load_last_manifest_checksum_if_exists()
+            .await?
+            .is_none()
+        {
+            return Ok(Vec::new());
+        }
+        let proto_schema_versions = ledger_relation(
+            &self.config.migration.ledger_schema,
+            "proto_schema_versions",
+        );
+        sqlx::query_as(&format!(
+            "SELECT manifest_checksum, COALESCE(applied_at::TEXT, '') \
+             FROM {proto_schema_versions} \
+             ORDER BY applied_at DESC NULLS LAST, id DESC \
+             LIMIT $1"
+        ))
+        .bind(limit)
+        .fetch_all(self.pg_pool()?)
+        .await
+        .map_err(|err| {
+            catalog_sql_internal_status(
+                "list_recorded_manifests",
+                format!("proto_schema_versions list query failed: {err}"),
+            )
+        })
+    }
+
     /// Load a specific manifest by checksum.
     pub async fn load_manifest_by_checksum(
         &self,

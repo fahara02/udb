@@ -1224,6 +1224,10 @@ pub fn run() {
                 }
             }
         }
+        Command::UpgradeStepBack { to, confirmed, dsn } => {
+            apply_setting_flags(&args);
+            process::exit(upgrade_cli::run_step_back_command(to, confirmed, dsn));
+        }
         Command::Upgrade {
             check,
             from,
@@ -2399,6 +2403,7 @@ pub fn run() {
         | Command::SelfUpdate(_)
         | Command::GenEdge { .. }
         | Command::Upgrade { .. }
+        | Command::UpgradeStepBack { .. }
         | Command::AdminReleaseLock
         | Command::AdminVerifyAudit { .. }
         | Command::AdminResetDb { .. }

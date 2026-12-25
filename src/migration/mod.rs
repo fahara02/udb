@@ -3,6 +3,7 @@ pub mod diff;
 pub mod diff_backends;
 pub mod phase_runner; // U14: online migration phase orchestrator
 pub mod plan;
+pub mod step_back; // `udb upgrade step-back`
 pub mod sync; // relocated from crate-root db_ops_sync.rs (Phase H)
 
 #[cfg(test)]

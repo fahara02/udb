@@ -687,6 +687,19 @@ const COMMANDS: &[CmdHelp] = &[
   Prints each change with where it hits and its fix; exits 1 when any applies.",
     },
     CmdHelp {
+        name: "upgrade step-back",
+        group: "Admin",
+        summary: "Let an older broker start again on a database a newer one migrated.",
+        usage: "udb upgrade step-back [--to <checksum>] [--yes] [--dsn <dsn>]",
+        details: "  Run it with the NEWER binary, with every newer broker stopped, before you start
+  the older one. Without --yes it only reports. It makes an earlier recorded
+  schema (default: the one before the current) the current one again, so the
+  older broker no longer reads the added tables and columns as things to drop.
+  They stay, with their data, and the newer broker picks them up when it returns.
+  Refused (exit 3) when the newer schema did more than add, for example retyped or
+  dropped a column; then only a backup leads back. Reads UDB_PG_DSN or --dsn.",
+    },
+    CmdHelp {
         name: "self verify",
         group: "Admin",
         summary: "Check a udb binary against its release's published sha256.",

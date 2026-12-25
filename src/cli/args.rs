@@ -260,6 +260,12 @@ pub(crate) enum Command {
         package: String,
         message: String,
     },
+    /// `udb upgrade step-back [--to <checksum>] [--yes] [--dsn <dsn>]`.
+    UpgradeStepBack {
+        to: String,
+        confirmed: bool,
+        dsn: String,
+    },
     /// `udb upgrade --check --from X [--to Y] [--repo <dir>] [--dsn <dsn>]`.
     Upgrade {
         check: bool,
@@ -2108,6 +2114,14 @@ pub(crate) fn parse_args(args: &[String]) -> (Command, String, String, String) {
                     .map(|w| w[1].clone())
                     .unwrap_or_default()
             };
+            if args.get(1).map(String::as_str) == Some("step-back") {
+                offset = 2;
+                Command::UpgradeStepBack {
+                    to: flag_value("--to"),
+                    confirmed: args.iter().any(|a| a == "--yes"),
+                    dsn: flag_value("--dsn"),
+                }
+            } else {
             offset = 1;
             Command::Upgrade {
                 check: args.iter().any(|a| a == "--check"),
@@ -2115,6 +2129,7 @@ pub(crate) fn parse_args(args: &[String]) -> (Command, String, String, String) {
                 to: flag_value("--to"),
                 repo: flag_value("--repo"),
                 dsn: flag_value("--dsn"),
+            }
             }
         }
         Some("policy") | Some("identity") | Some("data") | Some("projection") | Some("events")
@@ -2587,6 +2602,32 @@ pub fn setting_flag_values(args: &[String]) -> Vec<(&'static str, String)> {
         }
     }
     values
+}
+
+#[cfg(test)]
+mod upgrade_step_back_tests {
+    use super::*;
+
+    fn parse(words: &[&str]) -> Command {
+        let args: Vec<String> = words.iter().map(|word| word.to_string()).collect();
+        parse_args(&args).0
+    }
+
+    #[test]
+    fn step_back_only_reports_until_it_is_confirmed() {
+        assert!(matches!(
+            parse(&["upgrade", "step-back"]),
+            Command::UpgradeStepBack { confirmed: false, to, .. } if to.is_empty()
+        ));
+        assert!(matches!(
+            parse(&["upgrade", "step-back", "--to", "ab12", "--yes"]),
+            Command::UpgradeStepBack { confirmed: true, to, .. } if to == "ab12"
+        ));
+        assert!(matches!(
+            parse(&["upgrade", "--check", "--from", "0.6.0"]),
+            Command::Upgrade { check: true, .. }
+        ));
+    }
 }
 
 #[cfg(test)]

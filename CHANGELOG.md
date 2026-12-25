@@ -32,10 +32,13 @@ This release adds two tables (`udb_authn.device_authorizations` and
 `users.sms_mfa_enrolled_at`, and `tenant_auth_policies.device_sign_in_enabled`. Run the native
 migration before the new broker serves traffic.
 
-**There is no simple way back from this release.** Once a 0.6.30 broker has migrated a
+**Way back without a restore: yes, with one step.** Once a 0.6.30 broker has migrated a
 database, an older broker refuses to start on it (`blocked_schema_change`), because it reads
-the new columns as columns to drop. Back up the database before the upgrade; going back means
-restoring that backup.
+the new columns as columns to drop. Stop the 0.6.30 brokers, run
+`udb upgrade step-back --yes` with the 0.6.30 binary, then start the older broker. The new
+tables and columns stay. While the older broker runs, users whose only second factor is SMS
+cannot finish signing in, and device sign-in and consumer groups are not served. Back up the
+database before the upgrade all the same.
 
 ### Security
 
@@ -68,6 +71,9 @@ restoring that backup.
 
 ### Added
 
+- **`udb upgrade step-back`** lets an older broker start again on a database a newer one has
+  migrated, without restoring a backup. Without `--yes` it only reports. It refuses when the
+  newer schema did more than add tables, columns and indexes.
 - **Device sign-in (OAuth 2.0 device authorization grant, RFC 8628).** A client without a
   browser or keyboard asks a signed-in person to sign it in. `StartDeviceAuthorization`
   returns a secret `device_code` and a short `user_code`; the person checks who is asking

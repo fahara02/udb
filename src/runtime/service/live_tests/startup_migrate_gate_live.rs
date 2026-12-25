@@ -163,6 +163,41 @@ async fn migrate_disabled_holds_project_schema_on_start_live() {
         start(false, true)
             .await
             .expect("migration off starts once the change is applied");
+
+        // The way back: a start with the older schema reads `note` as a column to
+        // drop and refuses. After the step back it starts, and `note` stays.
+        let refused = start(true, false)
+            .await
+            .expect_err("an older schema is refused on a newer database");
+        assert!(
+            refused.contains("are blocked") && refused.contains("note"),
+            "{refused}"
+        );
+        let mut config = UdbConfig::from_env();
+        config.primary.direct_dsn = gate_dsn.clone();
+        let runtime = DataBrokerRuntime::from_config(config).await;
+        let step_back = async |apply: bool| {
+            crate::migration::step_back::step_back(&runtime, "", apply)
+                .await
+                .expect("step back answers")
+        };
+        let report = step_back(false).await;
+        assert!(!report.applied && report.blockers.is_empty(), "{report:?}");
+        assert!(report.kept.iter().any(|kept| kept.contains("note")));
+        start(true, false)
+            .await
+            .expect_err("a report alone changes nothing");
+        assert!(step_back(true).await.applied);
+        for _ in 0..2 {
+            start(true, false)
+                .await
+                .expect("the older schema starts after the step back");
+        }
+        assert!(note_exists().await, "the added column stays");
+        // Forward again, and the reverse direction is not a step back.
+        start(true, true).await.expect("the newer schema returns");
+        assert!(note_exists().await);
+        start(true, true).await.expect("and starts again");
     })
     .catch_unwind()
     .await;

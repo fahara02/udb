@@ -425,6 +425,40 @@ pub(crate) fn run_upgrade_command(
     if affected > 0 { 1 } else { 0 }
 }
 
+/// `udb upgrade step-back`: exit 0 done or safe to do, 3 refused, 1 failed.
+pub(crate) fn run_step_back_command(to: String, confirmed: bool, dsn: String) -> i32 {
+    with_catalog_runtime("upgrade step-back", Some(&dsn), |rt| async move {
+        let report = match udb::migration::step_back::step_back(&rt, &to, confirmed).await {
+            Ok(report) => report,
+            Err(err) => {
+                eprintln!("upgrade step-back: {err}");
+                return 1;
+            }
+        };
+        println!(
+            "{}",
+            serde_json::to_string_pretty(&report).unwrap_or_default()
+        );
+        if !report.blockers.is_empty() {
+            eprintln!(
+                "upgrade step-back: refused, nothing changed: the current schema did more than \
+                 add to {}. Restore a backup to go back.",
+                report.target
+            );
+            3
+        } else if report.applied {
+            eprintln!("upgrade step-back: done. Start the older broker now.");
+            0
+        } else {
+            eprintln!(
+                "upgrade step-back: safe, nothing changed yet. Stop every newer broker, then \
+                 repeat with --yes."
+            );
+            0
+        }
+    })
+}
+
 #[cfg(test)]
 mod upgrade_cli_tests {
     use super::{
