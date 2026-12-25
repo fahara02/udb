@@ -1336,13 +1336,29 @@ async fn run_startup_lifecycle_core(
             })
             .collect();
         if !blocked.is_empty() {
+            // Only drops in UDB's own tables: this broker is older than the one
+            // that migrated the database. Nothing should be dropped then.
+            let older_broker = canonical_changes
+                .iter()
+                .filter(|c| c.safety == ChangeSafety::Blocked)
+                .all(|c| {
+                    matches!(c.kind, ChangeKind::DropTable | ChangeKind::DropColumn)
+                        && (c.schema == "udb" || c.schema.starts_with("udb_"))
+                });
+            let way_back = if older_broker {
+                " A newer UDB version migrated this database. Do not drop anything: to start this \
+                 older broker, stop every newer one and run `udb upgrade step-back` with the \
+                 newer binary (0.6.30 or later)."
+            } else {
+                ""
+            };
             return Err(fail(
                 runtime,
                 &mut report,
                 "blocked_schema_change",
                 format!(
                     "{} migration change(s) are blocked and cannot be applied even with an approved plan: {}; \
-                     prior manifest: {ledger_identity} checksum={}",
+                     prior manifest: {ledger_identity} checksum={}.{way_back}",
                     blocked.len(),
                     blocked.join("; "),
                     prior_manifest

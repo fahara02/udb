@@ -318,7 +318,7 @@ impl DataBrokerService {
             }
         }
 
-        let init = self.runtime_snapshot().init_report().clone();
+        let init = self.runtime_snapshot().current_init_report();
         let mut errors = Vec::new();
         let mut warnings = init.warnings.clone();
 
@@ -915,7 +915,7 @@ pub async fn build_listener_health_service(
             &crate::runtime::security::SecurityConfig::current(),
         )
         .await;
-        crate::runtime::slo::build_readiness_facts(runtime.init_report(), &statuses, &auth_triples)
+        crate::runtime::slo::build_readiness_facts(&runtime.current_init_report(), &statuses, &auth_triples)
             .passed()
     } else {
         true

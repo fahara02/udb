@@ -58,6 +58,12 @@ database before the upgrade all the same.
   write receipt also travelled in the header `x-udb-write-receipt`, which grew with the rows
   past the size gRPC clients accept. A receipt over 4 KiB is now only in the response body,
   where the SDKs read it.
+- A broker whose system store could not be registered at the start of a first run registers it
+  once the system tables are provisioned, and does not serve when that fails too. It used to
+  serve and report healthy while every write with an idempotency key failed ("source_lsn must
+  be non-empty") and sagas were not recovered, until it was restarted.
+- An older broker that refuses a database migrated by a newer one names
+  `udb upgrade step-back` instead of only listing the columns it would have to drop.
 - Go: `Eq("")`, `In("")` and `NotIn("")` on a nullable text column ask for the empty text, as
   in TypeScript and Python. They were refused as "NULL or omitted". On a UUID, `CHAR(n)`,
   date or JSON column, where an empty text is no value, they are still refused.

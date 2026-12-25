@@ -11708,6 +11708,60 @@ mod setup_data_consistency_tests {
     }
 }
 
+/// Create the system-store tables if they are missing and register the primary
+/// Postgres pool as a full canonical store.
+#[cfg(feature = "postgres")]
+async fn register_postgres_canonical_store(
+    runtime: &DataBrokerRuntime,
+    pool: &PgPool,
+) -> Result<(), String> {
+    use crate::runtime::canonical_store::SystemStores;
+    use crate::runtime::canonical_store::postgres::PostgresCanonicalStore;
+    let outbox_relation = crate::runtime::cdc::CdcConfig::current().outbox_relation();
+    // The data plane (`saga_begin` / `saga_record_step` / `saga_set_status`)
+    // writes the configured system-catalog saga relation; the recovery worker +
+    // saga admin RPCs read through this store. Both MUST name the same relation
+    // or crash recovery never sees a single data-plane saga.
+    let store = PostgresCanonicalStore::new(pool.clone(), "primary", outbox_relation)
+        .with_saga_relation(crate::runtime::saga::data_plane_saga_relation());
+    // H4: under the startup advisory lock, so a second replica starting against
+    // the same cold database cannot race this DDL (`relation "outbox_events"
+    // already exists`), leave the canonical store unregistered and then trip the
+    // production outbox consistency assertion.
+    crate::runtime::system::with_startup_ddl_lock(pool, "system_store", || {
+        ensure_full_system_store_tables(&store)
+    })
+    .await?;
+    let store: std::sync::Arc<dyn SystemStores> = std::sync::Arc::new(store);
+    runtime.register_full_canonical_store(store);
+    Ok(())
+}
+
+impl DataBrokerRuntime {
+    /// Register the Postgres canonical store when the first attempt, made before
+    /// the system catalog was provisioned, failed. Without it a broker serves but
+    /// every write that carries an idempotency key fails and sagas are not
+    /// recovered, until somebody restarts it.
+    #[cfg(feature = "postgres")]
+    pub(crate) async fn ensure_postgres_canonical_store(&self) -> Result<(), String> {
+        let Some(pool) = self.pg_pool.clone() else {
+            return Ok(());
+        };
+        let registered = self
+            .canonical_stores
+            .lock()
+            .is_ok_and(|stores| stores.get_full("postgres", "primary").is_some());
+        if !registered {
+            register_postgres_canonical_store(self, &pool).await?;
+            if let Ok(mut stores) = self.canonical_stores.lock() {
+                let _ = stores.set_default("postgres", "primary");
+            }
+            tracing::info!("PostgreSQL canonical store registered after provisioning");
+        }
+        Ok(())
+    }
+}
+
 /// Wire the PostgreSQL primary pool (and any replicas) into the runtime.
 ///
 /// Mirrors the inline block previously at the head of `from_config`. No
@@ -11768,48 +11822,18 @@ pub(crate) async fn register_postgres(ctx: &mut RegisterCtx<'_>) {
                 // MigrationAuditStore methods off the same trait
                 // object.
                 #[cfg(feature = "postgres")]
-                {
-                    use crate::runtime::canonical_store::SystemStores;
-                    use crate::runtime::canonical_store::postgres::PostgresCanonicalStore;
-                    use crate::runtime::cdc::CdcConfig;
-                    let outbox_relation = CdcConfig::current().outbox_relation();
-                    // The data plane (`saga_begin` / `saga_record_step` /
-                    // `saga_set_status`) writes the configured system-catalog
-                    // saga relation; the recovery worker + saga admin RPCs read
-                    // through this store. Both MUST name the same relation or
-                    // crash recovery never sees a single data-plane saga.
-                    let store =
-                        PostgresCanonicalStore::new(pool.clone(), "primary", outbox_relation)
-                            .with_saga_relation(crate::runtime::saga::data_plane_saga_relation());
-                    // H4: under the startup advisory lock, so a second replica
-                    // starting against the same cold database cannot race this
-                    // DDL (`relation "outbox_events" already exists`), leave the
-                    // canonical store unregistered and then trip the production
-                    // outbox consistency assertion.
-                    let ddl = crate::runtime::system::with_startup_ddl_lock(
-                        &pool,
-                        "system_store",
-                        || ensure_full_system_store_tables(&store),
-                    )
-                    .await;
-                    match ddl {
-                        Ok(()) => {
-                            let store: std::sync::Arc<dyn SystemStores> =
-                                std::sync::Arc::new(store);
-                            runtime.register_full_canonical_store(store);
-                        }
-                        Err(err) => {
-                            tracing::error!(
-                                error = %err,
-                                "PostgreSQL canonical store not registered \
-                                 (ensure_full_system_store_tables failed)"
-                            );
-                            report.warnings.push(format!(
-                                "PostgreSQL canonical store not registered \
-                                 (ensure_full_system_store_tables failed): {err}"
-                            ));
-                        }
-                    }
+                if let Err(err) = register_postgres_canonical_store(runtime, &pool).await {
+                    // `serve` tries again once the system catalog is provisioned
+                    // (`ensure_postgres_canonical_store`).
+                    tracing::error!(
+                        error = %err,
+                        "PostgreSQL canonical store not registered \
+                         (ensure_full_system_store_tables failed)"
+                    );
+                    report.warnings.push(format!(
+                        "PostgreSQL canonical store not registered \
+                         (ensure_full_system_store_tables failed): {err}"
+                    ));
                 }
                 runtime.pg_pool = Some(pool);
             }

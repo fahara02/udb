@@ -386,6 +386,16 @@ impl DataBrokerRuntime {
         &self.report
     }
 
+    /// [`Self::init_report`] with what can change after construction read now:
+    /// the system store may be registered once the system catalog is provisioned.
+    /// Every readiness surface uses this one.
+    pub fn current_init_report(&self) -> RuntimeInitReport {
+        RuntimeInitReport {
+            full_system_store_registered: self.default_system_stores().is_some(),
+            ..self.report.clone()
+        }
+    }
+
     pub fn backend_instances(&self) -> &[RuntimeBackendInstance] {
         &self.backend_instances
     }

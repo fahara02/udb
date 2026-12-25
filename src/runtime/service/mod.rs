@@ -2462,6 +2462,17 @@ pub async fn serve(
                 return Err(err.into());
             }
         };
+    #[cfg(feature = "postgres")]
+    if let Err(err) = runtime.ensure_postgres_canonical_store().await {
+        let message = format!(
+            "the PostgreSQL system store could not be registered: {err}. Writes with an \
+             idempotency key and saga recovery need it, so the broker does not serve without it"
+        );
+        if !startup_dry_run {
+            return Err(message.into());
+        }
+        tracing::warn!("{message}");
+    }
     if runtime.pg_pool_clone().is_some() {
         runtime
             .upgrade_and_validate_catalog_provenance()
@@ -4703,7 +4714,7 @@ async fn metrics_readiness_response(
     refresh_native_service_degraded_metrics(runtime, metrics);
     let auth_triples = auth_readiness_triples(&SecurityConfig::current()).await;
     let readiness = crate::runtime::slo::build_readiness_facts(
-        runtime.init_report(),
+        &runtime.current_init_report(),
         &native_statuses,
         &auth_triples,
     );

@@ -65,6 +65,80 @@ message Item {{
     (manifest, report.schemas)
 }
 
+/// A first start on an empty database whose system store could not be created yet: the
+/// broker used to serve without it until a restart, and refused every keyed write.
+#[tokio::test]
+#[ignore = "requires actual Postgres/CREATE DATABASE; unfiltered native CI live lane"]
+async fn a_system_store_that_failed_at_start_is_registered_after_provisioning_live() {
+    let Some(dsn) = require_live_dsn_any(&[
+        "UDB_LIVE_NATIVE_PG_DSN",
+        "UDB_LIVE_AUTH_PG_DSN",
+        "UDB_INTEGRATION_PG_DSN",
+        "UDB_PG_DSN",
+    ]) else {
+        return;
+    };
+    let _lock = live_native_service_db_lock().lock().await;
+    let administration = pool(&dsn).await;
+    let database = format!("udb_first_start_{}", Uuid::new_v4().simple());
+    sqlx::query(&format!("CREATE DATABASE \"{database}\""))
+        .execute(&administration)
+        .await
+        .expect("create the empty database");
+    let first_dsn = database_dsn(&dsn, &database);
+    let first = pool(&first_dsn).await;
+    let outcome = std::panic::AssertUnwindSafe(async {
+        // The database refuses the first two CREATE TABLE commands. A sequence keeps
+        // its value when the refused command is rolled back, so it can count them.
+        for sql in [
+            "CREATE SEQUENCE public.refused_tables",
+            "CREATE FUNCTION public.refuse_tables() RETURNS event_trigger LANGUAGE plpgsql AS \
+             $$ BEGIN IF nextval('public.refused_tables') <= 2 THEN \
+             RAISE EXCEPTION 'not ready for tables yet'; END IF; END $$",
+            "CREATE EVENT TRIGGER refuse_tables ON ddl_command_start \
+             WHEN TAG IN ('CREATE TABLE') EXECUTE FUNCTION public.refuse_tables()",
+        ] {
+            sqlx::query(sql)
+                .execute(&first)
+                .await
+                .expect("make the first tables fail");
+        }
+        let mut config = UdbConfig::from_env();
+        config.primary.direct_dsn = first_dsn.clone();
+        let runtime = DataBrokerRuntime::from_config(config).await;
+        let registered = |runtime: &DataBrokerRuntime| {
+            runtime.default_system_stores().is_some_and(|store| {
+                crate::runtime::canonical_store::CanonicalStore::backend_label(store.as_ref())
+                    == "postgres"
+            })
+        };
+        assert!(!registered(&runtime), "the first attempt must have failed");
+        runtime
+            .ensure_postgres_canonical_store()
+            .await
+            .expect_err("still blocked: the broker must not serve");
+        for _ in 0..2 {
+            runtime
+                .ensure_postgres_canonical_store()
+                .await
+                .expect("registered without a restart");
+            assert!(registered(&runtime));
+            assert!(runtime.current_init_report().full_system_store_registered);
+        }
+    })
+    .catch_unwind()
+    .await;
+    first.close().await;
+    let _ = sqlx::query(&format!(
+        "DROP DATABASE IF EXISTS \"{database}\" WITH (FORCE)"
+    ))
+    .execute(&administration)
+    .await;
+    if let Err(panic) = outcome {
+        std::panic::resume_unwind(panic);
+    }
+}
+
 #[tokio::test]
 #[ignore = "requires actual Postgres/CREATE DATABASE; unfiltered native CI live lane"]
 async fn migrate_disabled_holds_project_schema_on_start_live() {
