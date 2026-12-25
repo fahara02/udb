@@ -594,10 +594,10 @@ pub(crate) enum TargetKind {
 pub(crate) enum RowGuard {
     /// Nothing: every expired row that meets `only_when` goes.
     Unguarded,
-    /// Another table whose rows point at this one's, as `(relation,
-    /// column)`: a row it points at is kept. That table may not exist yet (it
-    /// is created on first use); then no row is pointed at.
-    ReferencedBy(String, String),
+    /// Another table whose rows point at this one's, as `(relation, its
+    /// column, this table's key)`: a row it points at is kept. That table may
+    /// not exist yet (it is created on first use); then no row is pointed at.
+    ReferencedBy(String, String, String),
     /// The admin audit hash chain: rows go oldest first, always a contiguous
     /// prefix of the chain that stops before its head, and each delete
     /// records the prune anchor verification starts from, in the same
@@ -945,14 +945,29 @@ fn system_targets(keep_versions: u32) -> Vec<Target> {
         migration_runs_removable(&config.migration_runs_relation()),
         days(90),
     );
+    let transitions = format!(
+        "{}.{}",
+        qi(&schema),
+        qi(crate::runtime::core::REVIEWED_TRANSITIONS_TABLE)
+    );
     if let TargetKind::Rows { guard, .. } = &mut migration_runs.kind {
         *guard = RowGuard::ReferencedBy(
-            format!(
-                "{}.{}",
-                qi(&schema),
-                qi(crate::runtime::core::REVIEWED_TRANSITIONS_TABLE)
-            ),
+            transitions.clone(),
             "run_id".to_string(),
+            "run_id".to_string(),
+        );
+    }
+    let mut catalog_versions = target(
+        &config.catalog_versions_table,
+        "created_at",
+        catalog_versions_removable(&versions, &bindings, keep_versions),
+        days(30),
+    );
+    if let TargetKind::Rows { guard, .. } = &mut catalog_versions.kind {
+        *guard = RowGuard::ReferencedBy(
+            transitions,
+            "staged_catalog_id".to_string(),
+            "catalog_id".to_string(),
         );
     }
     // The admin audit log is pruned in chain order, never past its head, and
@@ -998,12 +1013,7 @@ fn system_targets(keep_versions: u32) -> Vec<Target> {
             "decision IN ('committed', 'rolled_back')".to_string(),
             days(30),
         ),
-        target(
-            &config.catalog_versions_table,
-            "created_at",
-            catalog_versions_removable(&versions, &bindings, keep_versions),
-            days(30),
-        ),
+        catalog_versions,
         target(
             &config.catalog_reload_log_table,
             "created_at",
@@ -1117,8 +1127,11 @@ async fn prune_admin_audit_chain(
     Ok(deleted)
 }
 
-/// A catalog version may go only when it is not active, no project binds it
-/// and it is not among its project's `keep` newest versions.
+/// A catalog version may go only when it is not active, no project binds it,
+/// it is not among its project's `keep` newest versions and no other version
+/// names it as the one it was validated against: a start proves every stored
+/// version against that baseline. So a chain goes from its newest end only, and
+/// whatever stays has its baseline.
 fn catalog_versions_removable(versions: &str, bindings: &str, keep: u32) -> String {
     format!(
         "status <> 'ACTIVE' \
@@ -1128,7 +1141,9 @@ fn catalog_versions_removable(versions: &str, bindings: &str, keep: u32) -> Stri
                SELECT v.catalog_id, row_number() OVER ( \
                       PARTITION BY v.project_id ORDER BY v.created_at DESC) AS position \
                FROM {versions} v) AS ranked \
-             WHERE ranked.position <= {keep})"
+             WHERE ranked.position <= {keep}) \
+         AND catalog_id NOT IN (SELECT n.validated_against_catalog_id FROM {versions} n \
+                                WHERE n.validated_against_catalog_id IS NOT NULL)"
     )
 }
 
@@ -1637,15 +1652,25 @@ async fn reclaim_space(pool: &PgPool, relation: &str, vacuum: &str) -> Result<()
     // for this statement and puts the pool's value back afterwards. `RESET`
     // would not: it returns to the connection's startup value, not the pool's.
     let mut conn = pool.acquire().await.map_err(|err| err.to_string())?;
-    let previous: String = sqlx::query_scalar("SELECT current_setting('statement_timeout')")
-        .fetch_one(&mut *conn)
-        .await
-        .map_err(|err| format!("read statement_timeout: {err}"))?;
-    sqlx::query("SELECT set_config('statement_timeout', $1, false)")
+    //
+    // Parallel index workers share memory through /dev/shm, which a container
+    // often limits to 64 MB ("could not resize shared memory segment"), so
+    // this background upkeep runs without them.
+    let (timeout, workers): (String, String) = sqlx::query_as(
+        "SELECT current_setting('statement_timeout'), \
+                current_setting('max_parallel_maintenance_workers')",
+    )
+    .fetch_one(&mut *conn)
+    .await
+    .map_err(|err| format!("read the session settings: {err}"))?;
+    let settings = "SELECT set_config('statement_timeout', $1, false), \
+                           set_config('max_parallel_maintenance_workers', $2, false)";
+    sqlx::query(settings)
         .bind(statement_timeout())
+        .bind("0")
         .execute(&mut *conn)
         .await
-        .map_err(|err| format!("set statement_timeout: {err}"))?;
+        .map_err(|err| format!("set the session settings: {err}"))?;
     let sql = format!("{vacuum} {relation}");
     let result = sqlx::Executor::execute(&mut *conn, sqlx::raw_sql(&sql))
         .await
@@ -1653,12 +1678,13 @@ async fn reclaim_space(pool: &PgPool, relation: &str, vacuum: &str) -> Result<()
             tracing::info!(table = %relation, statement = vacuum, "cleanup reclaimed space");
         })
         .map_err(|err| format!("{vacuum}: {err}"));
-    let restored = sqlx::query("SELECT set_config('statement_timeout', $1, false)")
-        .bind(&previous)
+    let restored = sqlx::query(settings)
+        .bind(&timeout)
+        .bind(&workers)
         .execute(&mut *conn)
         .await;
     if restored.is_err() {
-        // Never hand the pool a connection with cleanup's timeout on it.
+        // Never hand the pool a connection with cleanup's settings on it.
         conn.close_on_drop();
     }
     result
@@ -1795,7 +1821,7 @@ async fn upkeep_target(
                         prune_admin_audit_chain(pool, target, column, rows, mode).await?;
                     return Ok(outcome);
                 }
-                RowGuard::ReferencedBy(relation, key) => {
+                RowGuard::ReferencedBy(relation, column, key) => {
                     let present: bool = sqlx::query_scalar("SELECT to_regclass($1) IS NOT NULL")
                         .bind(relation.as_str())
                         .fetch_one(pool)
@@ -1803,7 +1829,7 @@ async fn upkeep_target(
                         .map_err(|err| format!("look up {relation}: {err}"))?;
                     unreferenced(
                         only_when.as_deref(),
-                        present.then_some((relation.as_str(), key.as_str())),
+                        present.then_some((relation.as_str(), column.as_str(), key.as_str())),
                     )
                 }
                 RowGuard::Unguarded => only_when.clone(),
@@ -1824,15 +1850,16 @@ async fn upkeep_target(
     }
 }
 
-/// `only_when` narrowed to the rows `reference` (`relation`, `column`) does
-/// not point at; `None` when the referencing table does not exist.
-fn unreferenced(only_when: Option<&str>, reference: Option<(&str, &str)>) -> Option<String> {
-    let Some((relation, key)) = reference else {
+/// `only_when` narrowed to the rows `reference` (`relation`, its column, this
+/// table's key) does not point at; `None` when the referencing table does not
+/// exist.
+fn unreferenced(only_when: Option<&str>, reference: Option<(&str, &str, &str)>) -> Option<String> {
+    let Some((relation, column, key)) = reference else {
         return only_when.map(str::to_string);
     };
-    let key = qi(key);
+    let (column, key) = (qi(column), qi(key));
     let unreferenced =
-        format!("{key} NOT IN (SELECT r.{key} FROM {relation} r WHERE r.{key} IS NOT NULL)");
+        format!("{key} NOT IN (SELECT r.{column} FROM {relation} r WHERE r.{column} IS NOT NULL)");
     Some(match only_when {
         Some(condition) => format!("({condition}) AND {unreferenced}"),
         None => unreferenced,
@@ -3542,7 +3569,8 @@ mod tests {
 
         run(format!(
             "CREATE TABLE {schema}.versions (catalog_id INT PRIMARY KEY, project_id TEXT NOT NULL, \
-             status TEXT NOT NULL, created_at TIMESTAMPTZ NOT NULL)"
+             status TEXT NOT NULL, created_at TIMESTAMPTZ NOT NULL, \
+             validated_against_catalog_id INT)"
         ))
         .await;
         run(format!(
@@ -3551,15 +3579,21 @@ mod tests {
         .await;
         // Project a: 1 (active, old), 2 (bound, old), 3 and 4 (old), 5 and 6
         // (old but the newest two). Project b: 7 (old, its only version).
+        // Project c: 8 is the baseline of 9, 9 of 11; nothing names 10.
         run(format!(
             "INSERT INTO {schema}.versions VALUES \
-             (1, 'a', 'ACTIVE', now() - interval '200 days'), \
-             (2, 'a', 'ROLLED_BACK', now() - interval '190 days'), \
-             (3, 'a', 'STAGED', now() - interval '180 days'), \
-             (4, 'a', 'REJECTED', now() - interval '170 days'), \
-             (5, 'a', 'STAGED', now() - interval '160 days'), \
-             (6, 'a', 'STAGED', now() - interval '150 days'), \
-             (7, 'b', 'STAGED', now() - interval '150 days')"
+             (1, 'a', 'ACTIVE', now() - interval '200 days', NULL), \
+             (2, 'a', 'ROLLED_BACK', now() - interval '190 days', NULL), \
+             (3, 'a', 'STAGED', now() - interval '180 days', NULL), \
+             (4, 'a', 'REJECTED', now() - interval '170 days', NULL), \
+             (5, 'a', 'STAGED', now() - interval '160 days', NULL), \
+             (6, 'a', 'STAGED', now() - interval '150 days', NULL), \
+             (7, 'b', 'STAGED', now() - interval '150 days', NULL), \
+             (8, 'c', 'ROLLED_BACK', now() - interval '190 days', NULL), \
+             (9, 'c', 'ROLLED_BACK', now() - interval '180 days', 8), \
+             (10, 'c', 'STAGED', now() - interval '170 days', 9), \
+             (11, 'c', 'ROLLED_BACK', now() - interval '160 days', 9), \
+             (12, 'c', 'ACTIVE', now() - interval '150 days', 11)"
         ))
         .await;
         run(format!("INSERT INTO {schema}.bindings VALUES ('a', 2)")).await;
@@ -3584,8 +3618,8 @@ mod tests {
                     .await
                     .unwrap()
             ),
-            2,
-            "versions 3 and 4"
+            3,
+            "versions 3, 4 and 10"
         );
         let left: Vec<i32> = sqlx::query_scalar(&format!(
             "SELECT catalog_id FROM {schema}.versions ORDER BY catalog_id"
@@ -3593,7 +3627,7 @@ mod tests {
         .fetch_all(&pool)
         .await
         .unwrap();
-        assert_eq!(left, vec![1, 2, 5, 6, 7]);
+        assert_eq!(left, vec![1, 2, 5, 6, 7, 8, 9, 11, 12]);
 
         // Migration runs lose only old completed and dry runs: never a run
         // still in flight or failed, a project's newest completed run, nor a
@@ -3628,6 +3662,7 @@ mod tests {
                 only_when: Some(migration_runs_removable(&format!("{schema}.runs"))),
                 guard: RowGuard::ReferencedBy(
                     format!("{schema}.transitions"),
+                    "run_id".to_string(),
                     "run_id".to_string(),
                 ),
                 monthly_partitions: false,
@@ -4135,11 +4170,24 @@ mod tests {
         }
         assert!(only_when.contains("DISTINCT ON (m.project_id)"));
         assert!(only_when.contains(&config.migration_runs_relation()));
-        let RowGuard::ReferencedBy(relation, key) = guard else {
+        let RowGuard::ReferencedBy(relation, _, key) = guard else {
             panic!("reviewed transitions keep runs");
         };
         assert!(relation.ends_with("\"udb_catalog_reviewed_transitions\""));
         assert_eq!(key, "run_id");
+        let versions = find_target(&settings.targets, &system(&config.catalog_versions_table));
+        let TargetKind::Rows {
+            guard: RowGuard::ReferencedBy(relation, column, key),
+            ..
+        } = &versions.kind
+        else {
+            panic!("reviewed transitions keep the version they staged");
+        };
+        assert!(relation.ends_with("\"udb_catalog_reviewed_transitions\""));
+        assert_eq!(
+            (column.as_str(), key.as_str()),
+            ("staged_catalog_id", "catalog_id")
+        );
 
         let log = find_target(&settings.targets, &system(&config.admin_audit_log_table));
         let TargetKind::Rows {
@@ -4219,16 +4267,16 @@ mod tests {
             Some("state = 'COMPLETED'")
         );
         assert_eq!(
-            unreferenced(Some("a OR b"), Some(("s.t", "run_id"))).as_deref(),
+            unreferenced(Some("a OR b"), Some(("s.t", "run_id", "run_id"))).as_deref(),
             Some(
                 "(a OR b) AND \"run_id\" NOT IN (SELECT r.\"run_id\" FROM s.t r \
                  WHERE r.\"run_id\" IS NOT NULL)"
             )
         );
         assert_eq!(
-            unreferenced(None, Some(("s.t", "run_id"))).as_deref(),
+            unreferenced(None, Some(("s.t", "staged_id", "id"))).as_deref(),
             Some(
-                "\"run_id\" NOT IN (SELECT r.\"run_id\" FROM s.t r WHERE r.\"run_id\" IS NOT NULL)"
+                "\"id\" NOT IN (SELECT r.\"staged_id\" FROM s.t r WHERE r.\"staged_id\" IS NOT NULL)"
             )
         );
     }

@@ -886,3 +886,140 @@ async fn live_postgres_catalog_rollback_leaves_an_additive_catalog() {
     assert_eq!(refused.code(), Code::FailedPrecondition);
     assert_eq!(durable_active(&pool, &project).await.0, changed);
 }
+
+/// The daily cleanup deleted old catalogs that newer ones still named as their
+/// baseline, and the next start refused the whole database. Cleanup keeps them now,
+/// and a baseline that is already lost stops a start only for the ACTIVE catalog.
+#[tokio::test]
+#[ignore = "requires live Postgres; covered by CI Native service live tests"]
+async fn live_postgres_a_broker_starts_after_cleanup_of_old_catalogs() {
+    use crate::runtime::cleanup::{CleanupSettings, Reclaim, run_cleanup_with};
+    let Some(dsn) = catalog_live_dsn() else {
+        eprintln!("catalog cleanup live test skipped: no live Postgres DSN");
+        return;
+    };
+    let _guard = super::support::live_native_service_db_lock().lock().await;
+    let pool = super::support::live_pg_pool().await;
+    super::support::migrate_native_service_db(&pool).await;
+    let runtime = DataBrokerRuntime::from_config(catalog_live_config(&dsn)).await;
+    let project = format!("catalog-cleanup-{}", Uuid::new_v4());
+    let manifest = serde_json::to_vec(native_catalog::native_manifest()).expect("manifest");
+    let versions = SystemCatalogConfig::default().catalog_versions_relation();
+
+    let stage = |number: usize| {
+        let (runtime, project, manifest) = (&runtime, &project, &manifest);
+        async move {
+            runtime
+                .stage_catalog(
+                    project,
+                    &format!("{number}.0.0"),
+                    manifest,
+                    "cleanup",
+                    "live-test",
+                    "none",
+                    &format!("stage-{number}"),
+                )
+                .await
+                .expect("stage catalog")
+                .catalog
+                .catalog_id
+        }
+    };
+    // 25 catalogs, each activated over the one before; and one never activated.
+    let mut chain = Vec::new();
+    let mut unused = String::new();
+    for number in 1..=25 {
+        let id = stage(number).await;
+        runtime
+            .activate_project_catalog(&project, &id, "cleanup", "live-test")
+            .await
+            .expect("activate catalog");
+        chain.push(id);
+        if number == 1 {
+            unused = stage(100).await;
+        }
+    }
+    sqlx::query(&format!(
+        "UPDATE {versions} SET created_at = created_at - interval '31 days' WHERE project_id = $1"
+    ))
+    .bind(&project)
+    .execute(&pool)
+    .await
+    .expect("age the catalogs");
+
+    let mut settings = CleanupSettings::from_env();
+    let table = SystemCatalogConfig::default().catalog_versions_table;
+    settings.targets.retain(|target| target.table == table);
+    assert_eq!(settings.targets.len(), 1);
+    settings.max_size = Ok(None);
+    run_cleanup_with(&runtime, &settings, Reclaim::Vacuum, true, false)
+        .await
+        .expect("cleanup runs");
+    let left: Vec<String> = sqlx::query_scalar(&format!(
+        "SELECT catalog_id::TEXT FROM {versions} WHERE project_id = $1 ORDER BY created_at"
+    ))
+    .bind(&project)
+    .fetch_all(&pool)
+    .await
+    .expect("read the catalogs");
+    assert!(
+        !left.contains(&unused),
+        "nothing names it, so it is removed"
+    );
+    assert_eq!(left, chain, "every catalog a kept one names stays");
+    runtime
+        .upgrade_and_validate_catalog_provenance()
+        .await
+        .expect("a restart after cleanup");
+
+    let lose = |id: String| {
+        let (pool, versions) = (&pool, &versions);
+        async move {
+            sqlx::query(&format!(
+                "DELETE FROM {versions} WHERE catalog_id::TEXT = $1"
+            ))
+            .bind(id)
+            .execute(pool)
+            .await
+            .expect("lose a catalog");
+        }
+    };
+    // What an earlier release left behind: the second names a catalog that is gone.
+    lose(chain[0].clone()).await;
+    for _ in 0..2 {
+        runtime
+            .upgrade_and_validate_catalog_provenance()
+            .await
+            .expect("an inactive catalog without its baseline does not stop a start");
+    }
+    let rejected: Vec<String> = sqlx::query_scalar(&format!(
+        "SELECT catalog_id::TEXT FROM {versions} WHERE project_id = $1 AND status = 'REJECTED'"
+    ))
+    .bind(&project)
+    .fetch_all(&pool)
+    .await
+    .expect("read the rejected catalogs");
+    assert_eq!(rejected, vec![chain[1].clone()]);
+    assert_eq!(durable_active(&pool, &project).await.0, chain[24]);
+    runtime
+        .rollback_project_catalog(&project, &chain[1], "cleanup", "live-test")
+        .await
+        .expect_err("a catalog that cannot be proven is not served again");
+    runtime
+        .rollback_project_catalog(&project, &chain[23], "cleanup", "live-test")
+        .await
+        .expect("the others still can be");
+
+    // The ACTIVE catalog stays strict, and says what to do.
+    lose(chain[22].clone()).await;
+    let refused = runtime
+        .upgrade_and_validate_catalog_provenance()
+        .await
+        .expect_err("the ACTIVE catalog must be provable");
+    cleanup_catalog_project(&pool, &project).await;
+    assert!(
+        refused.message().contains("from a backup") && refused.message().contains(&chain[22]),
+        "{}",
+        refused.message()
+    );
+}

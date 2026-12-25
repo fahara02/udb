@@ -869,11 +869,13 @@ impl DataBrokerRuntime {
         // backend registers before Postgres. The PG direct-outbox write path requires
         // the primary Postgres SystemStores to be the default so outbox write-receipts
         // read `outbox_max_seq` from the same store native services write to — promote
-        // postgres:primary explicitly before the consistency guard asserts it.
+        // postgres:primary explicitly before the consistency guard asserts it. When it
+        // could not be registered yet, no other store stands in for it: `serve`
+        // registers it after provisioning (`ensure_postgres_canonical_store`).
         if runtime.pg_pool.is_some()
             && let Ok(mut stores) = runtime.canonical_stores.lock()
         {
-            let _ = stores.set_default("postgres", "primary");
+            stores.require_default("postgres", "primary");
         }
         assert_pg_outbox_receipt_store_consistency(&runtime);
 
@@ -11742,8 +11744,14 @@ impl DataBrokerRuntime {
     /// the system catalog was provisioned, failed. Without it a broker serves but
     /// every write that carries an idempotency key fails and sagas are not
     /// recovered, until somebody restarts it.
-    #[cfg(feature = "postgres")]
     pub(crate) async fn ensure_postgres_canonical_store(&self) -> Result<(), String> {
+        #[cfg(feature = "postgres")]
+        self.register_missing_postgres_canonical_store().await?;
+        Ok(())
+    }
+
+    #[cfg(feature = "postgres")]
+    async fn register_missing_postgres_canonical_store(&self) -> Result<(), String> {
         let Some(pool) = self.pg_pool.clone() else {
             return Ok(());
         };
@@ -11754,7 +11762,7 @@ impl DataBrokerRuntime {
         if !registered {
             register_postgres_canonical_store(self, &pool).await?;
             if let Ok(mut stores) = self.canonical_stores.lock() {
-                let _ = stores.set_default("postgres", "primary");
+                stores.require_default("postgres", "primary");
             }
             tracing::info!("PostgreSQL canonical store registered after provisioning");
         }

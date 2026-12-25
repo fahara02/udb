@@ -2462,7 +2462,6 @@ pub async fn serve(
                 return Err(err.into());
             }
         };
-    #[cfg(feature = "postgres")]
     if let Err(err) = runtime.ensure_postgres_canonical_store().await {
         let message = format!(
             "the PostgreSQL system store could not be registered: {err}. Writes with an \

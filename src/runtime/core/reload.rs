@@ -99,6 +99,16 @@ impl DataBrokerRuntime {
         }
 
         let shadow = match DataBrokerRuntime::try_from_config(new_config).await {
+            Ok(runtime) => runtime
+                .ensure_postgres_canonical_store()
+                .await
+                .map(|()| runtime)
+                .map_err(|err| {
+                    format!("the PostgreSQL system store could not be registered: {err}")
+                }),
+            Err(err) => Err(err),
+        };
+        let shadow = match shadow {
             Ok(runtime) => runtime,
             Err(err) => {
                 return ConfigReloadReport {

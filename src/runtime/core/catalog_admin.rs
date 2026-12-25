@@ -3930,6 +3930,46 @@ impl DataBrokerRuntime {
                             format!("catalog compatibility baseline load failed: {err}"),
                         )
                     })?;
+                    let Some(baseline_row) = baseline_row else {
+                        if status == "ACTIVE" {
+                            return Err(catalog_admin_schema_status(
+                                "catalog_provenance_upgrade",
+                                "catalog_compatibility_baseline_missing",
+                                format!(
+                                    "the ACTIVE catalog {catalog_id} of project '{project_id}' \
+                                     references missing compatibility baseline {baseline_id}; \
+                                     restore that row of {cat_rel} from a backup"
+                                ),
+                            ));
+                        }
+                        // Nothing serves this version, so its lost baseline (a cleanup
+                        // before 0.6.30 could delete it) must not stop the broker. It
+                        // cannot be proven either: it is set aside, never activated.
+                        if status != "REJECTED" {
+                            tracing::warn!(
+                                %catalog_id,
+                                project_id = %project_id,
+                                version = %version,
+                                %baseline_id,
+                                "an inactive catalog's compatibility baseline is missing; the \
+                                 catalog is set to REJECTED and cannot be activated or rolled \
+                                 back to"
+                            );
+                            sqlx::query(&format!(
+                                "UPDATE {cat_rel} SET status = 'REJECTED' WHERE catalog_id = $1"
+                            ))
+                            .bind(catalog_id)
+                            .execute(&mut *tx)
+                            .await
+                            .map_err(|err| {
+                                catalog_admin_internal_status(
+                                    "catalog_provenance_update",
+                                    format!("catalog provenance update failed: {err}"),
+                                )
+                            })?;
+                        }
+                        continue;
+                    };
                     let (
                         baseline_version,
                         baseline_checksum,
@@ -3938,15 +3978,7 @@ impl DataBrokerRuntime {
                         baseline_stored_schema_checksum,
                         baseline_checksum_kind,
                         baseline_validation_checksum,
-                    ) = baseline_row.ok_or_else(|| {
-                        catalog_admin_schema_status(
-                            "catalog_provenance_upgrade",
-                            "catalog_compatibility_baseline_missing",
-                            format!(
-                                "catalog {catalog_id} references missing compatibility baseline {baseline_id}"
-                            ),
-                        )
-                    })?;
+                    ) = baseline_row;
                     let baseline_value: serde_json::Value = serde_json::from_str(&baseline_json)
                         .map_err(|err| {
                             catalog_admin_schema_status(

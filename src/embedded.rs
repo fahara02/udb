@@ -29,6 +29,7 @@ pub struct EmbeddedRuntime {
 impl EmbeddedRuntime {
     pub async fn from_config(manifest: CatalogManifest, config: UdbConfig) -> Result<Self, String> {
         let runtime = DataBrokerRuntime::try_from_config(config).await?;
+        runtime.ensure_postgres_canonical_store().await?;
         Ok(Self::from_runtime(manifest, runtime).await)
     }
 

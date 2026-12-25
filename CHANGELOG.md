@@ -61,7 +61,19 @@ database before the upgrade all the same.
 - A broker whose system store could not be registered at the start of a first run registers it
   once the system tables are provisioned, and does not serve when that fails too. It used to
   serve and report healthy while every write with an idempotency key failed ("source_lsn must
-  be non-empty") and sagas were not recovered, until it was restarted.
+  be non-empty") and sagas were not recovered, until it was restarted. With Redis or another
+  store configured it stopped at the start instead. A configuration reload is refused in this
+  state, so the running broker keeps its store.
+- **Cleanup deleted catalog versions that remaining ones still needed (0.6.21 to 0.6.29).** The
+  daily cleanup removed versions older than 30 days beyond the newest 20 of a project, also one
+  a remaining version was validated against. The running broker did not notice; its next start
+  failed with "references missing compatibility baseline". Cleanup now keeps every version a
+  remaining version or a reviewed transition names. A start sets an inactive version whose
+  baseline is already gone to `REJECTED` with a warning and goes on; for the active version it
+  still refuses, and says to restore the row from a backup. **On 0.6.21 to 0.6.29, set
+  `UDB_CLEANUP_KEEP_VERSIONS=1000` until you upgrade.**
+- Cleanup's `VACUUM` runs without parallel workers, which failed with "could not resize shared
+  memory segment" in containers with a small `/dev/shm`.
 - An older broker that refuses a database migrated by a newer one names
   `udb upgrade step-back` instead of only listing the columns it would have to drop.
 - Go: `Eq("")`, `In("")` and `NotIn("")` on a nullable text column ask for the empty text, as

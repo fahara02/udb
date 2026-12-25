@@ -577,6 +577,15 @@ impl CanonicalStoreRegistry {
         Ok(())
     }
 
+    /// Make a store the default, or leave no default at all when it is not
+    /// registered. For a deployment whose receipts must come from that one store,
+    /// "none yet" is refused loudly, while another store would answer wrongly.
+    pub fn require_default(&mut self, backend_label: &str, instance_name: &str) {
+        if self.set_default(backend_label, instance_name).is_err() {
+            self.default_key = None;
+        }
+    }
+
     pub fn get(&self, backend_label: &str, instance_name: &str) -> Option<Arc<dyn CanonicalStore>> {
         self.by_key
             .get(&(
