@@ -915,8 +915,12 @@ pub async fn build_listener_health_service(
             &crate::runtime::security::SecurityConfig::current(),
         )
         .await;
-        crate::runtime::slo::build_readiness_facts(&runtime.current_init_report(), &statuses, &auth_triples)
-            .passed()
+        crate::runtime::slo::build_readiness_facts(
+            &runtime.current_init_report(),
+            &statuses,
+            &auth_triples,
+        )
+        .passed()
     } else {
         true
     };
