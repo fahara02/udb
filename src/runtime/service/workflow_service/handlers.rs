@@ -53,6 +53,59 @@ fn resolved_workflow_project_scope(
     workflow_project_bind(&project_id)
 }
 
+/// The recovery worker runs a workflow's compensations with the broker's own
+/// credentials. For a caller confined to one tenant every step the broker itself
+/// can execute must therefore provably stay in that tenant: only an object under
+/// the tenant's own key prefix does. Steps of other names are the application's
+/// own and never reach a backend.
+pub(super) fn check_compensation_targets(
+    compensations: &str,
+    tenant_id: &str,
+) -> Result<(), Status> {
+    if crate::runtime::service::method_security::confined_tenant().is_none() {
+        return Ok(());
+    }
+    let steps = match serde_json::from_str::<serde_json::Value>(compensations) {
+        Ok(serde_json::Value::Array(steps)) => steps,
+        _ => {
+            return Err(crate::runtime::executor_utils::invalid_argument_fields(
+                "compensations must be a JSON array",
+                [("compensations", "must be a JSON array of steps")],
+            ));
+        }
+    };
+    let prefix = format!("__udb_t/{}/", tenant_id.trim());
+    for (index, step) in steps.iter().enumerate() {
+        let backend = step
+            .get("backend")
+            .and_then(serde_json::Value::as_str)
+            .unwrap_or_default();
+        let Some(kind) =
+            crate::backend::BackendKind::from_token(&backend.trim().to_ascii_lowercase())
+        else {
+            continue;
+        };
+        let own_object = matches!(
+            kind,
+            crate::backend::BackendKind::S3 | crate::backend::BackendKind::Minio
+        ) && crate::runtime::saga_compensators::object_key_of_step(step)
+            .is_some_and(|key| key.starts_with(&prefix));
+        if !own_object {
+            return Err(crate::runtime::executor_utils::policy_status_with_code(
+                tonic::Code::PermissionDenied,
+                "start_workflow",
+                "compensation_outside_tenant",
+                format!(
+                    "compensations[{index}] runs on {backend} with the broker's credentials and is \
+                     not provably inside the tenant; use an object key under {prefix}, or compensate \
+                     in your own worker"
+                ),
+            ));
+        }
+    }
+    Ok(())
+}
+
 pub(crate) async fn start_workflow(
     svc: &WorkflowServiceImpl,
     request: Request<workflow_pb::StartWorkflowRequest>,
@@ -99,6 +152,7 @@ pub(crate) async fn start_workflow(
     let total_steps = clamp_total_steps(req.total_steps);
     let payload = non_empty_json(&req.payload);
     let compensations = non_empty_json_array(&req.compensations);
+    check_compensation_targets(&compensations, &tenant_id)?;
     let correlation_id = if req.correlation_id.trim().is_empty() {
         workflow_id.clone()
     } else {

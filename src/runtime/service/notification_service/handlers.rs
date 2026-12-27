@@ -828,6 +828,19 @@ pub(crate) async fn upsert_template(
     let template_tenant = body_scope
         .map(|tenant| tenant.tenant_id.trim())
         .filter(|tenant| !tenant.is_empty());
+    // The project default is the text every tenant without an own template sends,
+    // sign-in codes included, so a tenant's administrator may not set it.
+    if template_tenant.is_none()
+        && crate::runtime::service::method_security::confined_tenant().is_some()
+    {
+        return Err(crate::runtime::executor_utils::policy_status_with_code(
+            tonic::Code::PermissionDenied,
+            "upsert_template",
+            "project_template_platform_admin",
+            "a template without context.tenant.tenant_id is the default of every tenant in the \
+             project and takes a platform admin; set context.tenant.tenant_id to change your own",
+        ));
+    }
     let _admit = native_admit_on(
         svc.channels.as_ref(),
         &svc.metrics,

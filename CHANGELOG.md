@@ -5,6 +5,129 @@ the package version in `Cargo.toml`; historical v0.3.2 audit material is folded
 into the v0.3.x entries because the codebase advanced to v0.3.7 before that
 release line was tagged.
 
+## [0.6.31] - 2026-12-28
+
+A security release. Update every broker that other people's tokens can reach.
+
+### Security
+
+- **A tenant's administrator can no longer act on accounts of another tenant.** The caller's
+  scope was checked, but in several methods not whose account the request named:
+  `StartWebAuthnRegistration`, `FinishWebAuthnRegistration`, `CreateSession`,
+  `ChangePassword`, `ResendOTP`, `RevokeSession`, `Logout`, `AdminRevokeSession`,
+  `AdminRevokeAllUserSessions` and `EmergencyRevoke`. An administrator of one tenant who
+  knew a user id could use them on a user of another tenant, including to sign in as that
+  user.
+- **A person can no longer act on a colleague's account with a method's own scope.** A role
+  that gives people `udb:authn:enroll-mfa`, so they can set up their own second factor, also
+  let them set up, replace or remove a colleague's. The same held for passkeys, recovery
+  codes, devices, sessions and phone verification.
+- **A tenant's administrator can no longer take over a platform admin who belongs to the
+  tenant**, by a passkey, a session, a temporary password, another email address, a linked
+  identity or an MFA reset.
+- **`CreateSession` decides itself what the session holds.** It stored the tenant, project,
+  scopes and roles the caller sent.
+- **Wrong second-factor codes count toward the account lock.** Only wrong passwords did. The
+  fifth wrong code in a row, at sign-in, in `VerifyMfaChallenge` or in
+  `ConfirmMFAEnrollment`, now locks sign-in for 15 minutes. So does the fifth wrong current
+  password in `ChangePassword`.
+- The audit entries of `EmergencyRevoke`, `RevokeDevice` and `ChangePassword` name the
+  verified caller. They named whoever the request said.
+- **A tenant's authorization rules stay in the tenant.** A policy draft could hold rules for
+  another tenant or for all tenants (`*`), and activating it made them live. Such a draft is
+  now refused, and so is the activation of one stored earlier. `MigrateLegacyPolicies`,
+  `LintAuthzPolicies` and `GetNativeAccess` also keep to the caller's tenant.
+- **A certificate cannot be taken over by another tenant.** Registering a stronger selector
+  of the same certificate, for example its SPIFFE URI, made it sign in as the later account.
+  The tenant with the oldest valid binding now keeps it.
+- **`LinkIdentity` links only accounts of the caller's tenant**, and only a platform admin
+  can link an identity to a platform admin.
+- **A tenant's administrator cannot set the message template that every tenant falls back
+  to**, for example the one for sign-in codes.
+- **A workflow's compensations cannot reach other tenants' data.** The broker runs them with
+  its own credentials and did not check what they delete.
+- **`EnqueueOutboxEvent` refuses an event in the name of another tenant or project.** Two
+  tenants with the same `idempotency_key` no longer suppress each other's events: the second
+  one was answered as a duplicate and never sent.
+- **Raw object requests to Azure Blob and Google Cloud Storage are kept under the tenant's
+  key prefix**, as they already were for S3 and MinIO.
+- **`VectorUpsert` cannot replace a point of another tenant** that has the same id, and an
+  embedding model cannot take over another tenant's collection alias.
+- `ListSagas`, `GetSaga`, `RetrySagaCompensation`, `MarkSagaReviewed`, `ListAdminAuditLogs`,
+  `ListPolicies`, `DeletePolicy` and `LintPolicies` cover the caller's tenant only, unless
+  the caller is a platform admin.
+
+After the update, look for passkeys and sessions your users do not recognise
+(`ListWebAuthnCredentials`, `ListSessions`), first for platform admins.
+
+### Breaking for callers
+
+- **Acting on another person's account takes `udb:admin` or `udb:auth:admin`, or a service
+  account.** A person whose role holds only the method's own scope now gets
+  `PERMISSION_DENIED` (`own_account_only`) for `EnrollMFA`, `ConfirmMFAEnrollment`,
+  `GenerateRecoveryCodes`, `RevokeRecoveryCodes`, `DisableMfaFactor`, `ListMfaFactors`,
+  `IssueMfaChallenge`, `SendOTP`, `ResendOTP`, `SendPhoneVerification`, `ListDevices`,
+  `ListSessions`, `CreateSession` and the passkey methods. `RevokeDevice` answers
+  `NOT_FOUND` for another person's device.
+  - detect: code: enroll_mfa|EnrollMFA|list_sessions|ListSessions|list_devices|ListDevices
+  - fix: call it with the person's own token, with a service account, or give support staff
+    `udb:auth:admin`. The admin methods (`AdminResetMfa`, `UpdateUser` and so on) still need
+    only their own scope.
+- **`CreateSession` refuses a principal that does not match the account**: another tenant or
+  project, a scope or role the account does not hold, or a service account other than the
+  caller.
+  - detect: code: CreateSession|create_session
+  - fix: send `principal.user_id` and only scopes and roles the account holds.
+- **`EmergencyRevoke` with `signing_key_id` takes a platform admin.** A signing key serves
+  every tenant.
+  - detect: code: EmergencyRevoke|emergency_revoke
+- **`UpsertTemplate` without `context.tenant.tenant_id` takes a platform admin.** It sets the
+  template of every tenant in the project.
+  - detect: code: UpsertTemplate|upsert_template
+  - fix: set `context.tenant.tenant_id` for the tenant's own template, or deploy the shared
+    templates with a platform admin's token.
+- **`StartWorkflow` refuses compensations the broker cannot keep in the tenant**: steps on
+  `qdrant`, `mongodb`, `neo4j` and other database backends, and S3 or MinIO objects whose key
+  is not under `__udb_t/<tenant>/`. Steps with a name of your own are not affected.
+  - detect: code: StartWorkflow|start_workflow
+  - fix: compensate in your own worker, on the `compensate` event.
+- **`EnqueueOutboxEvent` takes `tenant_id` and `project_id` of the credential**, and topics
+  under `udb.embedding.` are written by the broker only.
+  - detect: code: EnqueueOutboxEvent|enqueue_outbox_event
+  - fix: publish with a credential of the tenant, or as a platform admin.
+- **Raw Azure Blob and Google Cloud Storage requests find objects under
+  `__udb_t/<tenant>/` only.** Objects written by raw requests before this release have no
+  prefix.
+  - detect: code: GenericDispatch|generic_dispatch
+  - fix: copy those objects under the prefix, or read them as they are with your storage
+    provider's own tools.
+
+### Added
+
+- `UDB_SERVER_OPERATIONS_PLATFORM_ADMIN_ONLY=true` requires a platform admin for operations
+  that affect every tenant: `DropResource`, `ListResources`, `StageCatalog`,
+  `ActivateCatalog`, `RollbackCatalog`, `ApplyMigration`, `ApproveMigrationPlan`, `PauseCdc`,
+  `ResumeCdc` and `StepDownCdcLeader`. Without it the administrator of one tenant can still
+  run them, and the broker logs a warning each time. **0.6.32 will require it by default.**
+  If several customers share your broker, set it now and deploy with a platform admin's
+  token.
+- A signed-in person changes their own password without a scope. `ChangePassword` with an
+  empty `user_id` means the caller.
+- Before the first schema change of a start, the broker checks the rows that exist against
+  the new rules: foreign keys, `NOT NULL`, unique columns and indexes, checks and shorter
+  text columns. If rows break a rule, nothing is changed, and the error names the table, the
+  rule and the number of rows. It never shows a value.
+
+### Fixed
+
+- A new required column with `backfill_sql` is added to a table that has rows. The start
+  failed with `column ... contains null values`.
+- A schema change that fails half way reports which files were committed. It said none were.
+  The next start continues with the rest.
+
+**Way back without a restore: yes.** This release adds no table and no column of its own.
+Starting 0.6.30 again brings the security faults back.
+
 ## [0.6.30] - 2026-12-25
 
 ### Breaking for callers

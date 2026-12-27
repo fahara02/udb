@@ -1537,6 +1537,21 @@ pub(crate) async fn create_binding(
                 )],
             ));
         }
+        // A revoked selector stays with the tenant that held it: its certificates
+        // may still be in use there, and rebinding it elsewhere would sign them
+        // in as somebody else.
+        let platform = !crate::runtime::service::method_security::claim_context_present()
+            || crate::runtime::service::method_security::current_claim_context()
+                .is_cross_tenant_admin();
+        if existing.tenant_id.trim() != tenant_id.trim() && !platform {
+            return Err(grants_failed_precondition_fields(
+                "certificate selector is already bound",
+                [(
+                    "selector_value",
+                    "was bound before; only a platform admin may bind it to another tenant",
+                )],
+            ));
+        }
         // HIGH-3: supersede the REVOKED row in place — same binding_id, fresh
         // ownership/revision/subset/audit fields, revocation metadata cleared.
         let binding = parse_uuid(&existing.binding_id, "binding_id")?;
@@ -1755,37 +1770,39 @@ where
 // row plus its usability, which is why it replaced this one; the fail-open
 // shape is deleted rather than left available to call.
 
-/// Resolve a selector regardless of lifecycle state and report whether the row
-/// is usable at the database server's current time. Request-time certificate
-/// resolution uses this instead of filtering inactive rows out: once a strong
-/// selector (for example SPIFFE URI or fingerprint) has a known binding, an
-/// expired or revoked row must deny authentication rather than fall through to
-/// a weaker DNS/CN selector on the same certificate.
-async fn find_binding_candidate(
+/// The bindings of one certificate's selectors, in the order of `candidates`
+/// and regardless of lifecycle state; the flag says whether the row is usable at
+/// the database server's current time. Request-time resolution does not filter
+/// inactive rows out: once a strong selector (for example SPIFFE URI or
+/// fingerprint) has a known binding, an expired or revoked row must deny
+/// authentication rather than fall through to a weaker DNS/CN selector on the
+/// same certificate.
+///
+/// One certificate can match bindings of several tenants, because any tenant
+/// may bind any selector nobody holds. The tenant whose usable binding is the
+/// oldest keeps the certificate: a later, stronger selector registered elsewhere
+/// must not take over a workload that already signs in.
+async fn find_certificate_bindings(
     pool: &PgPool,
-    selector_kind: &str,
-    selector_value: &str,
-) -> Result<Option<(BindingRecord, bool)>, Status> {
-    let kind = canonical_selector_kind(selector_kind)?;
-    let selector_value = match canonical_selector_value(kind, selector_value) {
-        Ok(value) => value,
-        Err(_) => return Ok(None),
-    };
-    let m = native_model(
-        BINDING_MSG,
-        &[
-            "selector_kind",
-            "selector_value",
-            "status",
-            "not_before",
-            "not_after",
-        ],
-    );
+    candidates: &[(&'static str, String)],
+) -> Result<Vec<(BindingRecord, bool)>, Status> {
+    let mut kinds: Vec<String> = Vec::with_capacity(candidates.len());
+    let mut values: Vec<String> = Vec::with_capacity(candidates.len());
+    for (kind, value) in candidates {
+        let kind = canonical_selector_kind(kind)?;
+        if let Ok(value) = canonical_selector_value(kind, value) {
+            kinds.push(kind.to_string());
+            values.push(value);
+        }
+    }
+    let m = native_model(BINDING_MSG, &binding_select_columns());
     let sql = format!(
         "SELECT {cols}, \
            ({status} = $3 AND ({nbf} IS NULL OR {nbf} <= NOW()) \
              AND ({naf} IS NULL OR {naf} > NOW())) AS binding_usable \
-         FROM {rel} WHERE {skind} = $1 AND {svalue} = $2 LIMIT 1",
+         FROM {rel} \
+         WHERE ({skind}, {svalue}) IN (SELECT * FROM UNNEST($1::TEXT[], $2::TEXT[])) \
+         ORDER BY {created}, {bid}",
         cols = binding_select_clause(),
         rel = m.relation,
         skind = m.q("selector_kind"),
@@ -1793,18 +1810,44 @@ async fn find_binding_candidate(
         status = m.q("status"),
         nbf = m.q("not_before"),
         naf = m.q("not_after"),
+        created = m.q("created_at"),
+        bid = m.q("binding_id"),
     );
-    let row = sqlx::query(&sql)
-        .bind(kind)
-        .bind(&selector_value)
+    let mut bindings: Vec<(BindingRecord, bool)> = sqlx::query(&sql)
+        .bind(&kinds)
+        .bind(&values)
         .bind(STATUS_ACTIVE)
-        .fetch_optional(pool)
+        .fetch_all(pool)
         .await
-        .map_err(map_err("certificate binding lookup failed"))?;
-    Ok(row.map(|row| {
-        let usable = row.try_get::<bool, _>("binding_usable").unwrap_or(false);
-        (binding_row_from(&row), usable)
-    }))
+        .map_err(map_err("certificate binding lookup failed"))?
+        .iter()
+        .map(|row| {
+            let usable = row.try_get::<bool, _>("binding_usable").unwrap_or(false);
+            (binding_row_from(row), usable)
+        })
+        .collect();
+    let holder = bindings
+        .iter()
+        .find(|(_, usable)| *usable)
+        .map(|(binding, _)| binding.tenant_id.clone());
+    if let Some(holder) = holder {
+        let before = bindings.len();
+        bindings.retain(|(binding, _)| binding.tenant_id == holder);
+        if bindings.len() != before {
+            tracing::warn!(
+                target: "udb.audit.authz",
+                tenant_id = %holder,
+                "a certificate matches bindings of several tenants; the oldest one decides"
+            );
+        }
+    }
+    let rank = |binding: &BindingRecord| {
+        kinds.iter().zip(&values).position(|(kind, value)| {
+            *kind == binding.selector_kind && *value == binding.selector_value
+        })
+    };
+    bindings.sort_by_key(|(binding, _)| rank(binding).unwrap_or(usize::MAX));
+    Ok(bindings)
 }
 
 // ── Request-time certificate resolution (UDB-AUTH-007) ───────────────────────
@@ -1987,18 +2030,17 @@ pub(crate) async fn resolve_certificate_grant(
         candidates.push((SELECTOR_KIND_SUBJECT_CN, cn.clone()));
     }
 
-    for (kind, value) in candidates {
-        let binding = find_binding_candidate(pool, kind, &value)
-            .await
-            .map_err(|status| {
-                crate::runtime::executor_utils::store_string_from_status(
-                    "certificate binding lookup failed",
-                    &status,
-                )
-            })?;
-        let Some((binding, binding_usable)) = binding else {
-            continue;
-        };
+    let binding = find_certificate_bindings(pool, &candidates)
+        .await
+        .map_err(|status| {
+            crate::runtime::executor_utils::store_string_from_status(
+                "certificate binding lookup failed",
+                &status,
+            )
+        })?
+        .into_iter()
+        .next();
+    if let Some((binding, binding_usable)) = binding {
         if !binding_usable {
             return Ok(None);
         }

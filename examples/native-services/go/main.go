@@ -831,6 +831,9 @@ func (t *tour) notification() (string, error) {
 	if _, err := c.UpsertTemplate(ctx, &notifpb.UpsertTemplateRequest{
 		EventType: event, Channel: email, Locale: "en",
 		SubjectTemplate: "Native tour", BodyTemplate: "Hello {{name}}", IsActive: true,
+		// Your own tenant's template. Without a tenant it is the default of every tenant
+		// in the project, which only a platform admin may set.
+		Context: &commonpb.RequestContext{Tenant: &commonpb.TenantContext{TenantId: t.tenant, ProjectId: t.project}},
 	}); err != nil {
 		return "", err
 	}

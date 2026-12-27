@@ -553,6 +553,7 @@ impl AuthzServiceImpl {
             .await?;
         let tenant = req.tenant_id.clone();
         let project = req.project_id.clone();
+        super::enforce_authz_body_scope(&tenant, &project)?;
 
         // Convert the legacy ABAC seed (docs/abac_seed.json) into governed policy
         // records. Embedded so the migration is deterministic and host-independent.

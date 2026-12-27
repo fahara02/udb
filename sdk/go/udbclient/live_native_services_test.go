@@ -596,6 +596,7 @@ func runLiveNativeServiceE2E(t *testing.T, ctx context.Context, authConn grpc.Cl
 			SubjectTemplate: "SDK notify",
 			BodyTemplate:    body,
 			IsActive:        true,
+			Context:         &commonpb.RequestContext{Tenant: &commonpb.TenantContext{TenantId: tenant, ProjectId: project}},
 		}); err != nil {
 			t.Fatalf("UpsertTemplate: %v", err)
 		}

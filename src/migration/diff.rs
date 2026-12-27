@@ -2402,7 +2402,7 @@ fn trigger_key(trigger: &ManifestTrigger) -> String {
     )
 }
 
-fn check_name(check: &ManifestCheck) -> String {
+pub(crate) fn check_name(check: &ManifestCheck) -> String {
     if check.name.is_empty() {
         check.expression.clone()
     } else {

@@ -140,6 +140,9 @@ impl AuthzServiceImpl {
         // different security dimensions, so the tenant and project are checked as
         // they were supplied rather than after that fallback.
         super::enforce_authz_body_scope(&binding.tenant, &binding.project)?;
+        // The row is stored under `scope_tenant`, so that is checked as well.
+        super::enforce_authz_body_scope(&scope_tenant, &binding.project)?;
+        super::require_owner_claim_for_owner_role(&binding.role, "put_role_binding")?;
         let condition = serde_json::json!({
             "source": binding.source,
             "expires_at_unix": binding.expires_at_unix,
@@ -234,6 +237,7 @@ impl AuthzServiceImpl {
         // Bind the TUPLE's scope to the caller's claim: a relationship tuple is a
         // grant, so writing one into another tenant grants access there.
         super::enforce_authz_body_scope(&tuple.tenant, &tuple.project)?;
+        super::enforce_authz_body_scope(&scope_tenant, &tuple.project)?;
         let condition = serde_json::json!({
             "source": tuple.source,
             "version": tuple.version,

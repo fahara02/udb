@@ -186,6 +186,28 @@ async fn vector_tenant_iso_served_routes_filters_and_hybrid_live() {
             });
     }
 
+    // A point id is unique per collection, not per tenant: B may not replace A's.
+    let shared_id = Uuid::new_v4().to_string();
+    let write = |tenant: &str, owner: &str| {
+        replica2.vector_upsert(with_ctx(
+            VectorUpsertRequest {
+                collection: collection.clone(),
+                points: vec![point(&shared_id, vec_a, owner)],
+                ..Default::default()
+            },
+            tenant,
+            FULL_SCOPES,
+        ))
+    };
+    write(&tenant_a, "A").await.expect("first write of the id");
+    write(&tenant_a, "A")
+        .await
+        .expect("A rewrites its own point");
+    let err = write(&tenant_b, "B")
+        .await
+        .expect_err("B must not replace A's point");
+    assert_eq!(err.code(), Code::PermissionDenied, "{err:?}");
+
     let search = |filter: Option<serde_json::Value>| VectorSearchRequest {
         collection: collection.clone(),
         vector: vec_b.to_vec(),
@@ -201,7 +223,7 @@ async fn vector_tenant_iso_served_routes_filters_and_hybrid_live() {
         .into_inner();
     assert_eq!(
         owners(&a_hits),
-        vec!["A"],
+        vec!["A", "A"],
         "tenant A must see only its point"
     );
 
@@ -245,7 +267,7 @@ async fn vector_tenant_iso_served_routes_filters_and_hybrid_live() {
         .into_inner();
     assert_eq!(
         owners(&hybrid),
-        vec!["A"],
+        vec!["A", "A"],
         "hybrid must return tenant A's point only"
     );
     assert_eq!(

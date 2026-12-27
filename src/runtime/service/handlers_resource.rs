@@ -150,7 +150,7 @@ impl DataBrokerService {
         request: Request<ResourceAdminRequest>,
     ) -> Result<Response<MutationResponse>, Status> {
         let (started, security) = authorized_call!(self, request, "DropResource");
-        if let Err(err) = require_admin_scope(&security) {
+        if let Err(err) = require_server_operator(&security, "DropResource") {
             return self.record_grpc("DropResource", started, Err(err));
         }
         let req = request.into_inner();
@@ -257,7 +257,7 @@ impl DataBrokerService {
         request: Request<ResourceAdminRequest>,
     ) -> Result<Response<ResourceListResponse>, Status> {
         let (started, security) = authorized_call!(self, request, "ListResources");
-        if let Err(err) = require_admin_scope(&security) {
+        if let Err(err) = require_server_operator(&security, "ListResources") {
             return self.record_grpc("ListResources", started, Err(err));
         }
         let req = request.into_inner();

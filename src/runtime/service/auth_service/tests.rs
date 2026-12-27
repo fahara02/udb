@@ -6,6 +6,8 @@
 
 mod analytics_live;
 mod apikey_live;
+#[cfg(feature = "webauthn")]
+mod authn_account_access_live;
 mod authn_atomicity_live;
 mod authn_authenticate_live;
 mod authn_jwt_live;
@@ -58,6 +60,7 @@ mod service_tenant_exchange_live;
 mod sms_mfa_live;
 mod step_up_live;
 mod support;
+mod tenant_boundary_live;
 mod tenant_live;
 mod tenant_suspension_served_live;
 mod xa_recovery_idempotency_live;

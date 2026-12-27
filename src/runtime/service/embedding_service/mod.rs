@@ -221,12 +221,40 @@ impl EmbeddingServiceImpl {
         ))
     }
 
+    pub(crate) async fn refuse_alias_of_another_tenant(
+        &self,
+        tenant_id: &str,
+        alias: &str,
+        collection: &str,
+    ) -> Result<(), Status> {
+        let Some(pool) = self.pg_pool.as_ref() else {
+            return Ok(());
+        };
+        if store::alias_belongs_to_another_tenant(pool, tenant_id, alias.trim(), collection.trim())
+            .await?
+        {
+            return Err(errors::embedding_field_violation(
+                "collection_alias",
+                "is in use by another tenant; choose an alias and a collection of your own",
+                "collection_alias is in use",
+            ));
+        }
+        Ok(())
+    }
+
     pub(crate) async fn swap_model_collection_alias(
         &self,
+        tenant_id: &str,
         project_id: &str,
         model: &model::StoredModel,
     ) -> Result<(), Status> {
         use vector_store::VectorStore as _;
+        self.refuse_alias_of_another_tenant(
+            tenant_id,
+            &model.collection_alias,
+            &model.active_collection,
+        )
+        .await?;
         self.vector_store_for_model(project_id, model)?
             .swap_alias(&model.collection_alias, &model.active_collection)
             .await

@@ -26,8 +26,12 @@ impl PolicyDocument {
     /// (wildcard rows included). Used when branching a draft from the active
     /// snapshot.
     pub fn from_snapshot(snap: &AuthzSnapshot, tenant: &str, project: &str) -> Self {
+        // A `*` entry applies to every tenant and is no part of one tenant's
+        // document: activation leaves it in place, so a copy would only turn a
+        // tenant's draft into a rule for all of them.
+        let every_tenant = tenant.trim().is_empty() || tenant.trim() == "*";
         let scope = |t: &str, p: &str| {
-            (t.trim().is_empty() || t == "*" || t == tenant)
+            (t.trim().is_empty() || (t == "*" && every_tenant) || t == tenant)
                 && (p.trim().is_empty() || p == "*" || p == project)
         };
         Self {
@@ -58,6 +62,36 @@ impl PolicyDocument {
                 .cloned()
                 .collect(),
         }
+    }
+
+    /// The first entry that reaches outside `tenant`/`project`, as
+    /// `kind[index]`. A document is written into the live rules entry by entry,
+    /// each under its own tenant, so one stray entry would be a rule for another
+    /// tenant or, as `*`, for all. An empty entry field means the document's own.
+    /// A document of all tenants (`*` or empty) may name any tenant.
+    pub fn entry_outside(&self, tenant: &str, project: &str) -> Option<String> {
+        let (tenant, project) = (tenant.trim(), project.trim());
+        let any_tenant = tenant.is_empty() || tenant == "*";
+        let any_project = project.is_empty() || project == "*";
+        let outside = |t: &str, p: &str| {
+            let (t, p) = (t.trim(), p.trim());
+            (!any_tenant && !t.is_empty() && t != tenant)
+                || (!any_project && !p.is_empty() && p != project)
+        };
+        let policies = self.policies.iter().map(|e| (&e.tenant, &e.project));
+        let bindings = self.role_bindings.iter().map(|e| (&e.tenant, &e.project));
+        let tuples = self.tuples.iter().map(|e| (&e.tenant, &e.project));
+        policies
+            .enumerate()
+            .map(|(i, scope)| ("policies", i, scope))
+            .chain(
+                bindings
+                    .enumerate()
+                    .map(|(i, scope)| ("role_bindings", i, scope)),
+            )
+            .chain(tuples.enumerate().map(|(i, scope)| ("tuples", i, scope)))
+            .find(|(_, _, (t, p))| outside(t, p))
+            .map(|(kind, i, _)| format!("{kind}[{i}]"))
     }
 
     /// Materialize an in-memory snapshot from this document for simulation /

@@ -31,6 +31,46 @@ use super::tick::{
     signal_resumes, timed_out_workflows_claim_sql, timeout_target_status,
 };
 
+#[tokio::test]
+async fn a_tenant_cannot_store_compensations_that_leave_its_data() {
+    use crate::runtime::service::method_security::{
+        scope_claim_context_for_test, test_claim_context,
+    };
+    let check = |steps: serde_json::Value, scopes: &'static [&'static str]| {
+        scope_claim_context_for_test(
+            test_claim_context("u1", "t1", "p1", scopes, &[]),
+            async move { super::handlers::check_compensation_targets(&steps.to_string(), "t1") },
+        )
+    };
+    let step = |backend: &str, uri: &str| {
+        serde_json::json!([{ "backend": backend, "operation": "delete_object",
+            "resource_uri": uri, "payload": {} }])
+    };
+    for steps in [
+        step("s3", "s3://files/__udb_t/t2/a.pdf"),
+        step("MinIO", "s3://files/a.pdf"),
+        step("mongodb", "mongodb://orders"),
+        step("qdrant", "qdrant://docs"),
+        serde_json::json!([{ "backend": "s3", "operation": "delete_object",
+            "resource_uri": "s3://files/__udb_t/t1/a.pdf",
+            "payload": { "bucket": "files", "key": "__udb_t/t2/a.pdf" } }]),
+        serde_json::json!({ "backend": "s3" }),
+    ] {
+        check(steps.clone(), &["udb:admin"])
+            .await
+            .expect_err(&format!("must be refused: {steps}"));
+    }
+    check(step("s3", "s3://files/__udb_t/t1/a.pdf"), &["udb:admin"])
+        .await
+        .expect("the tenant's own object");
+    check(step("billing", "invoice/1"), &["udb:admin"])
+        .await
+        .expect("the application's own step");
+    check(step("mongodb", "mongodb://orders"), &["udb:platform_admin"])
+        .await
+        .expect("a platform admin");
+}
+
 fn decode_detail(status: &Status) -> ErrorDetail {
     let raw = status
         .metadata()

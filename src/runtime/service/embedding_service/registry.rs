@@ -352,6 +352,8 @@ pub(crate) async fn register_model(
     } else {
         req.collection_alias.trim().to_string()
     };
+    svc.refuse_alias_of_another_tenant(&tenant_id, &collection_alias, req.active_collection.trim())
+        .await?;
     let chunking_strategy = if req.chunking_strategy.trim().is_empty() {
         embedding_default_chunking_strategy()
     } else {
@@ -825,7 +827,7 @@ pub(crate) async fn cutover_model_alias(
             "model collection changed before cutover",
         ));
     }
-    svc.swap_model_collection_alias(&context.project_id, &model)
+    svc.swap_model_collection_alias(&tenant_id, &context.project_id, &model)
         .await?;
     svc.emit_source_event(TOPIC_MODEL_ALIAS_CUTOVER, &tenant_id, &context.project_id, &model.model_id,
         serde_json::json!({"model_id": model.model_id, "collection_alias": model.collection_alias, "active_collection": model.active_collection})).await;

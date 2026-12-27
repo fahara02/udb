@@ -3091,7 +3091,7 @@ async function seedPerfFixtures(
     // No "{{n}}" placeholder: the seed SendNotification below passes no variables,
     // so a placeholder subject would fail to render → no log_id → Get/Retry/Send
     // notification RPCs fail. Plain "SDK perf" renders with zero variables.
-    await gen.NotificationService.upsert_template({ event_type: event, channel: 1, locale: "en", subject_template: "SDK perf", body_template: "sdk-perf-body", is_active: true }, opts);
+    await gen.NotificationService.upsert_template({ event_type: event, channel: 1, locale: "en", subject_template: "SDK perf", body_template: "sdk-perf-body", is_active: true, context: { tenant: { tenant_id: tenantId, project_id: projectId } } }, opts);
   });
   fix.set("event_type", event);
   fix.set("locale", "en");
@@ -4453,7 +4453,7 @@ async function runLiveNativeServiceE2E(
   const event = `sdk.live.ts.${suffix}`;
   const body = `sdk-live-body-ts-${suffix}`;
   await gen.NotificationService.upsert_template(
-    { event_type: event, channel: 1, locale: "en", subject_template: "SDK notify", body_template: body, is_active: true }, opts);
+    { event_type: event, channel: 1, locale: "en", subject_template: "SDK notify", body_template: body, is_active: true, context: { tenant: { tenant_id: tenantId, project_id: projectId } } }, opts);
   const template = (await gen.NotificationService.get_template({ event_type: event, channel: 1, locale: "en" }, opts)).template;
   assert.equal(template.body_template, body);
   const sent = await gen.NotificationService.send_notification(

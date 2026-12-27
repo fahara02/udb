@@ -173,7 +173,32 @@ impl SessionRevokeAuthority {
                     "a signed-in user can only end their own sessions",
                 ))
             }
+            // An admin ends other people's sessions inside its own tenant only.
+            (Self::Any, Some(rec)) => {
+                use crate::runtime::service::method_security::{
+                    current_claim_context, enforce_body_tenant_matches_claim,
+                };
+                enforce_body_tenant_matches_claim(
+                    &current_claim_context(),
+                    &rec.tenant_id,
+                    &rec.project_id,
+                )
+            }
             _ => Ok(()),
+        }
+    }
+
+    /// Whether [`Self::check_session`] can refuse this caller, so the session
+    /// must be read first.
+    fn needs_session_record(&self) -> bool {
+        match self {
+            Self::OwnOnly(_) => true,
+            Self::Any => {
+                use crate::runtime::service::method_security::{
+                    claim_context_present, current_claim_context,
+                };
+                claim_context_present() && !current_claim_context().is_cross_tenant_admin()
+            }
         }
     }
 }
@@ -816,6 +841,7 @@ impl AuthnServiceImpl {
             );
             return Err(list_sessions_tenant_scope_required_status());
         }
+        self.authorize_target_user(user_id).await?;
         let target = self
             .users
             .get_user_by_id(user_id)
@@ -903,6 +929,7 @@ impl AuthnServiceImpl {
                 [("principal", "must include an authenticated principal")],
             )
         })?;
+        let p = self.authorize_session_principal(p).await?;
         let now = now_unix();
         let ttl = if req.ttl_seconds > 0 {
             req.ttl_seconds as u64
@@ -1063,6 +1090,28 @@ impl AuthnServiceImpl {
         Ok((hash, true))
     }
 
+    /// [`SessionRevokeAuthority::check_session`] for every session an
+    /// all-sessions request would end.
+    async fn check_principal_sessions(
+        &self,
+        authority: &SessionRevokeAuthority,
+        principal_id: &str,
+    ) -> Result<(), Status> {
+        if matches!(authority, SessionRevokeAuthority::OwnOnly(_))
+            || !authority.needs_session_record()
+        {
+            return Ok(());
+        }
+        let sessions = self
+            .sessions
+            .list_for_principal(principal_id, true, now_unix())
+            .await
+            .map_err(|err| session_internal_status("revoke_sessions_owner", err))?;
+        sessions
+            .iter()
+            .try_for_each(|session| authority.check_session(Some(session)))
+    }
+
     pub(super) async fn revoke_session_impl(
         &self,
         request: Request<authn_pb::RevokeSessionRequest>,
@@ -1074,6 +1123,8 @@ impl AuthnServiceImpl {
         if req.all_for_principal && !req.principal_id.trim().is_empty() {
             let principal_id = authority.principal_target(&req.principal_id)?;
             let propagation_started = std::time::Instant::now();
+            self.check_principal_sessions(&authority, &principal_id)
+                .await?;
             self.revoke_families_for_principal(&principal_id, &tenant_id, &project_id)
                 .await?;
             let n = self
@@ -1095,7 +1146,7 @@ impl AuthnServiceImpl {
             .session_target_hash(&req.session_id, &authority, &req.principal_id)
             .await?;
         let public_session_id = public_session_handle_from_hash(&hash);
-        if let SessionRevokeAuthority::OwnOnly(_) = authority {
+        if authority.needs_session_record() {
             let record = self
                 .sessions
                 .get(&hash)
@@ -1337,6 +1388,8 @@ impl AuthnServiceImpl {
             // Kill every refresh-token family for the principal too — otherwise a
             // refresh token survives the all-sessions logout and keeps minting
             // access tokens.
+            self.check_principal_sessions(&authority, &principal_id)
+                .await?;
             self.revoke_families_for_principal(&principal_id, &tenant_id, &project_id)
                 .await?;
             self.sessions
@@ -1358,7 +1411,7 @@ impl AuthnServiceImpl {
             let (hash, by_handle) = self
                 .session_target_hash(&req.session_id, &authority, &requested_principal)
                 .await?;
-            if let SessionRevokeAuthority::OwnOnly(_) = authority {
+            if authority.needs_session_record() {
                 let record = self
                     .sessions
                     .get(&hash)

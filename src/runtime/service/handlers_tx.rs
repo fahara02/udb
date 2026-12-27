@@ -408,6 +408,20 @@ fn enforce_tx_mutation_export_controls(
     Ok(())
 }
 
+/// The embedding workers act on `udb.embedding.` events with the broker's own
+/// credentials and trust every field, so only the broker writes them.
+fn refuse_broker_topic(security: &SecurityContext, topic: &str) -> Result<(), Status> {
+    if !topic.trim().starts_with("udb.embedding.") || security.confined_tenant().is_none() {
+        return Ok(());
+    }
+    Err(crate::runtime::executor_utils::policy_status_with_code(
+        tonic::Code::PermissionDenied,
+        "enqueue_outbox_event",
+        "broker_topic",
+        "topics under udb.embedding. are written by the broker only",
+    ))
+}
+
 async fn drain_and_authorize_tx_mutations(
     mut stream: tonic::Streaming<Mutation>,
     manifest: &crate::generation::CatalogManifest,
@@ -419,6 +433,17 @@ async fn drain_and_authorize_tx_mutations(
         mutations.push(item?);
     }
     authorize_tx_mutations(snapshot, security, &mutations).await?;
+    for mutation in &mutations {
+        if mutation
+            .operation
+            .trim()
+            .eq_ignore_ascii_case("enqueue_outbox_event")
+        {
+            // Either field may name the topic; see `begin_tx_buffered`.
+            refuse_broker_topic(security, &mutation.collection)?;
+            refuse_broker_topic(security, &mutation.message_type)?;
+        }
+    }
     enforce_tx_mutation_export_controls(manifest, security, &mutations)?;
     Ok(mutations)
 }
@@ -983,6 +1008,9 @@ impl DataBrokerService {
         {
             return self.record_grpc("EnqueueOutboxEvent", started, Err(err));
         }
+        if let Err(err) = refuse_broker_topic(&security, &request.topic) {
+            return self.record_grpc("EnqueueOutboxEvent", started, Err(err));
+        }
         let mut payload = request
             .payload
             .as_ref()
@@ -1021,16 +1049,24 @@ impl DataBrokerService {
                 .get("project_id")
                 .and_then(|v| v.as_str())
                 .unwrap_or_default();
-            if crate::runtime::service::method_security::claim_context_present() {
-                let ctx = crate::runtime::service::method_security::current_claim_context();
-                if let Err(err) =
-                    crate::runtime::service::method_security::enforce_body_tenant_matches_claim(
-                        &ctx,
-                        payload_tenant,
-                        payload_project,
-                    )
-                {
-                    return self.record_grpc("EnqueueOutboxEvent", started, Err(err));
+            // An empty tenant here is a development caller without a credential.
+            if let Some(own) = security.confined_tenant().filter(|own| !own.is_empty()) {
+                let foreign = |payload: &str, own: &str| {
+                    let (payload, own) = (payload.trim(), own.trim());
+                    !payload.is_empty() && !own.is_empty() && payload != own
+                };
+                if foreign(payload_tenant, &own) || foreign(payload_project, &security.project_id) {
+                    return self.record_grpc(
+                        "EnqueueOutboxEvent",
+                        started,
+                        Err(crate::runtime::executor_utils::policy_status_with_code(
+                            tonic::Code::PermissionDenied,
+                            "enqueue_outbox_event",
+                            "event_scope_mismatch",
+                            "payload tenant_id and project_id must be those of the credential; \
+                             only a platform admin may publish for another tenant or project",
+                        )),
+                    );
                 }
             }
         }

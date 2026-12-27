@@ -4254,7 +4254,7 @@ impl DataBrokerRuntime {
         request: VectorUpsertRequest,
         metadata_context: RequestContext,
     ) -> Result<MutationResponse, tonic::Status> {
-        self.vector_upsert_routed(manifest, request, metadata_context, None)
+        self.vector_upsert_checked(manifest, request, metadata_context, None, true)
             .await
     }
 
@@ -4267,9 +4267,30 @@ impl DataBrokerRuntime {
         metadata_context: RequestContext,
         route_override: Option<ResolvedBackendSelector>,
     ) -> Result<MutationResponse, tonic::Status> {
+        self.vector_upsert_checked(manifest, request, metadata_context, route_override, false)
+            .await
+    }
+
+    /// `check_owner` is for point ids a caller chose: an upsert replaces the point
+    /// of that id whoever it belongs to. The broker's own workers derive their ids
+    /// and skip the lookup.
+    async fn vector_upsert_checked(
+        &self,
+        manifest: &CatalogManifest,
+        request: VectorUpsertRequest,
+        metadata_context: RequestContext,
+        route_override: Option<ResolvedBackendSelector>,
+        check_owner: bool,
+    ) -> Result<MutationResponse, tonic::Status> {
         #[cfg(not(feature = "qdrant"))]
         {
-            let _ = (manifest, request, metadata_context, route_override);
+            let _ = (
+                manifest,
+                request,
+                metadata_context,
+                route_override,
+                check_owner,
+            );
             return Err(qdrant_vector_feature_status("vector_upsert"));
         }
         #[cfg(feature = "qdrant")]
@@ -4335,6 +4356,15 @@ impl DataBrokerRuntime {
                 &context.tenant_id,
                 &context.project_id,
             );
+            if check_owner && !context.tenant_id.trim().is_empty() {
+                self.refuse_points_of_another_tenant(
+                    &target.backend,
+                    target_instance,
+                    &context,
+                    &stamped,
+                )
+                .await?;
+            }
             if target.backend == "qdrant" {
                 let qdrant =
                     self.qdrant_for_instance_for_project(target_instance, &context.project_id)?;
@@ -4526,6 +4556,87 @@ impl DataBrokerRuntime {
         // Text arm: ES `_score` is BM25 relevance (no cosine offset), so it is
         // passed through unchanged.
         parse_vector_search_response(backend, &raw, false)
+    }
+
+    /// Refuses an upsert whose point id is already held by another tenant (or is
+    /// shared by all). A point without an owner predates the owner stamp and may be
+    /// claimed.
+    #[cfg(feature = "qdrant")]
+    async fn refuse_points_of_another_tenant(
+        &self,
+        backend: &str,
+        instance: Option<&str>,
+        context: &RequestContext,
+        request: &VectorUpsertRequest,
+    ) -> Result<(), tonic::Status> {
+        use crate::runtime::executors::QueryExecutor;
+        let own = context.tenant_id.trim();
+        let taken = || {
+            crate::runtime::executor_utils::policy_status_with_code(
+                tonic::Code::PermissionDenied,
+                "vector_upsert",
+                "vector_point_of_another_tenant",
+                "a point id in this request is already used by another tenant; choose ids that \
+                 are unique across tenants, for example by adding your tenant id",
+            )
+        };
+        if request.points.is_empty() {
+            return Ok(());
+        }
+        if backend == "qdrant" {
+            let ids: Vec<String> = request.points.iter().map(|p| p.id.clone()).collect();
+            let foreign = serde_json::json!({ "must_not": [
+                { "key": "_tenant_id", "match": { "value": own } },
+                { "is_empty": { "key": "_tenant_id" } }
+            ] });
+            let qdrant = self.qdrant_for_instance_for_project(instance, &context.project_id)?;
+            return match qdrant
+                .points_by_ids(&request.collection, &ids, foreign, false, false)
+                .await
+            {
+                Ok(points) if points.is_empty() => Ok(()),
+                Ok(_) => Err(taken()),
+                // No collection, no points; the upsert reports it itself.
+                Err(_)
+                    if qdrant
+                        .collection_exists(&request.collection)
+                        .await
+                        .is_err_and(|status| status.code() != tonic::Code::Unavailable) =>
+                {
+                    Ok(())
+                }
+                Err(status) => Err(status),
+            };
+        }
+        let executor = self.resolve_dispatch_executor(
+            backend,
+            instance,
+            false,
+            tonic::Code::FailedPrecondition,
+            None,
+        )?;
+        for spec in vector_owner_lookup_specs(
+            backend,
+            &request.collection,
+            &request.points,
+            &pinecone_namespace(&context.project_id),
+        ) {
+            let raw = match QueryExecutor::query(&executor, &spec).await {
+                Ok(raw) => raw,
+                Err(status) if status.code() == tonic::Code::NotFound => continue,
+                Err(status) => return Err(status),
+            };
+            let raw: JsonValue = serde_json::from_str(&raw).map_err(|err| {
+                setup_data_internal_status("vector_owner_lookup_decode", err.to_string())
+            })?;
+            if vector_owners(backend, &raw)
+                .iter()
+                .any(|owner| owner != own)
+            {
+                return Err(taken());
+            }
+        }
+        Ok(())
     }
 
     async fn vector_upsert_dispatch_target(
@@ -14643,6 +14754,131 @@ fn vector_upsert_dispatch_spec(
     point: &VectorPointMutation,
 ) -> Result<String, tonic::Status> {
     vector_upsert_dispatch_spec_scoped(backend, collection, point, "")
+}
+
+/// Requests that read the points of `points`' ids, addressed exactly as
+/// [`vector_upsert_dispatch_spec_scoped`] writes them.
+fn vector_owner_lookup_specs(
+    backend: &str,
+    collection: &str,
+    points: &[VectorPointMutation],
+    namespace: &str,
+) -> Vec<String> {
+    let get = |path: String| serde_json::json!({ "method": "GET", "path": path }).to_string();
+    match backend {
+        "elasticsearch" => {
+            let ids: Vec<&str> = points.iter().map(|p| p.id.as_str()).collect();
+            vec![
+                serde_json::json!({
+                    "method": "POST",
+                    "path": format!(
+                        "/{}/_mget?_source_includes=payload._tenant_id",
+                        collection.to_ascii_lowercase()
+                    ),
+                    "body": { "ids": ids }
+                })
+                .to_string(),
+            ]
+        }
+        "weaviate" => points
+            .iter()
+            .map(|p| {
+                get(format!(
+                    "/v1/objects/{}/{}",
+                    vector_weaviate_class_name(collection),
+                    vector_weaviate_object_id(&p.id)
+                ))
+            })
+            .collect(),
+        "pinecone" => points
+            .chunks(50)
+            .map(|chunk| {
+                let mut query: Vec<String> = chunk
+                    .iter()
+                    .map(|p| {
+                        let id = pinecone_vector_id(collection, &p.id);
+                        format!("ids={}", urlencoding::encode(&id))
+                    })
+                    .collect();
+                if !namespace.is_empty() {
+                    query.push(format!("namespace={}", urlencoding::encode(namespace)));
+                }
+                get(format!("/vectors/fetch?{}", query.join("&")))
+            })
+            .collect(),
+        // Any other backend is refused by the upsert itself.
+        _ => Vec::new(),
+    }
+}
+
+/// The tenants that own the points in a [`vector_owner_lookup_specs`] answer.
+fn vector_owners(backend: &str, raw: &JsonValue) -> Vec<String> {
+    let owner = |at: Option<&JsonValue>| {
+        at.and_then(|v| v.get("_tenant_id"))
+            .and_then(JsonValue::as_str)
+            .map(str::trim)
+            .filter(|owner| !owner.is_empty())
+            .map(str::to_string)
+    };
+    match backend {
+        "elasticsearch" => raw
+            .get("docs")
+            .and_then(JsonValue::as_array)
+            .into_iter()
+            .flatten()
+            .filter_map(|doc| owner(doc.pointer("/_source/payload")))
+            .collect(),
+        "weaviate" => owner(raw.get("properties")).into_iter().collect(),
+        "pinecone" => raw
+            .get("vectors")
+            .and_then(JsonValue::as_object)
+            .into_iter()
+            .flat_map(|vectors| vectors.values())
+            .filter_map(|vector| owner(vector.get("metadata")))
+            .collect(),
+        _ => Vec::new(),
+    }
+}
+
+#[cfg(test)]
+mod vector_owner_tests {
+    use super::*;
+
+    #[test]
+    fn owners_are_read_where_each_backend_keeps_them() {
+        let es = serde_json::json!({ "docs": [
+            { "_id": "a", "found": true, "_source": { "payload": { "_tenant_id": "t2" } } },
+            { "_id": "b", "found": false }
+        ] });
+        assert_eq!(vector_owners("elasticsearch", &es), ["t2"]);
+        let weaviate = serde_json::json!({ "properties": { "_tenant_id": "t2" } });
+        assert_eq!(vector_owners("weaviate", &weaviate), ["t2"]);
+        let pinecone = serde_json::json!({ "vectors": {
+            "docs::a": { "metadata": { "_tenant_id": "t2" } },
+            "docs::b": { "metadata": {} }
+        } });
+        assert_eq!(vector_owners("pinecone", &pinecone), ["t2"]);
+    }
+
+    #[test]
+    fn the_lookup_addresses_the_ids_the_upsert_writes() {
+        let point = VectorPointMutation {
+            id: "row 1".to_string(),
+            vector: vec![0.1],
+            ..Default::default()
+        };
+        let points = std::slice::from_ref(&point);
+        for (backend, id) in [
+            ("elasticsearch", "row 1".to_string()),
+            ("weaviate", vector_weaviate_object_id("row 1")),
+        ] {
+            let lookup = vector_owner_lookup_specs(backend, "docs", points, "").join("");
+            assert!(lookup.contains(&id), "{backend}: {lookup}");
+        }
+        let lookup = vector_owner_lookup_specs("pinecone", "docs", points, "p1").join("");
+        assert!(lookup.contains("ids=docs%3A%3Arow%201"), "{lookup}");
+        assert!(lookup.contains("namespace=p1"), "{lookup}");
+    }
 }
 
 /// [`vector_upsert_dispatch_spec`] with the Pinecone project namespace (an empty

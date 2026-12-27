@@ -246,6 +246,41 @@ pub(crate) fn model_read_by_collection(tenant_id: &str, collection: &str) -> Log
     }
 }
 
+/// Whether pointing `alias` at `collection` would touch another tenant's model: an
+/// alias it reads through now or a collection it stores in. Two tenants may share
+/// one collection under one alias, but then neither can move the alias alone.
+pub(crate) async fn alias_belongs_to_another_tenant(
+    pool: &sqlx::PgPool,
+    tenant_id: &str,
+    alias: &str,
+    collection: &str,
+) -> Result<bool, tonic::Status> {
+    let m = native_model(
+        EMBEDDING_MODEL_MSG,
+        &["tenant_id", "collection_alias", "active_collection"],
+    );
+    let sql = format!(
+        "SELECT EXISTS (SELECT 1 FROM {rel} WHERE {tenant}::TEXT <> $1 AND ( \
+           ({alias} = $2 AND {active} <> $3) OR {active} = $2 OR {alias} = $3))",
+        rel = m.relation,
+        tenant = m.q("tenant_id"),
+        alias = m.q("collection_alias"),
+        active = m.q("active_collection"),
+    );
+    sqlx::query_scalar(&sql)
+        .bind(tenant_id)
+        .bind(alias)
+        .bind(collection)
+        .fetch_one(pool)
+        .await
+        .map_err(|err| {
+            crate::runtime::executor_utils::sqlx_error_to_status(
+                "embedding alias owner lookup failed",
+                &err,
+            )
+        })
+}
+
 pub(crate) fn models_read(
     tenant_id: &str,
     status: Option<&str>,

@@ -331,6 +331,7 @@ fn webauthn_attestation_invalid_field_status(
 mod core;
 // Master-plan 3.4: signing-key source abstraction (env → KeyProvider trait,
 // optional KMS provider). Selected once by `UDB_SIGNING_KEY_PROVIDER`.
+mod account_access;
 mod auth_state;
 mod key_provider;
 mod lifecycle;
@@ -3573,6 +3574,9 @@ impl AuthnServiceImpl {
         if req.user_id.trim().is_empty() {
             return Err(Self::webauthn_user_id_required_status());
         }
+        // A passkey is a way to sign in: only the person, or an admin of their
+        // tenant, may add one.
+        self.authorize_credential_target(&req.user_id).await?;
         let user = self
             .users
             .get_user_by_id(&req.user_id)
@@ -3689,6 +3693,7 @@ impl AuthnServiceImpl {
         let challenge = self
             .load_webauthn_challenge(&req.challenge_id, "registration")
             .await?;
+        self.authorize_credential_target(&challenge.user_id).await?;
         let mut user = self
             .users
             .get_user_by_id(&challenge.user_id)

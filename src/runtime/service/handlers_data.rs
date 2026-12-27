@@ -1515,8 +1515,11 @@ fn harden_raw_dispatch_spec_with(
     use crate::backend::BackendKind;
     let kind = BackendKind::from_token(backend);
     let kv = matches!(kind, Some(BackendKind::Redis | BackendKind::Memcached));
-    let object = matches!(kind, Some(BackendKind::S3 | BackendKind::Minio))
-        && matches!(operation, "get_object" | "put_object" | "delete_object");
+    // Azure Blob and GCS take the verb from the spec, so every operation of
+    // theirs addresses an object.
+    let object = (matches!(kind, Some(BackendKind::S3 | BackendKind::Minio))
+        && matches!(operation, "get_object" | "put_object" | "delete_object"))
+        || matches!(kind, Some(BackendKind::AzureBlob | BackendKind::Gcs));
     // Always decode before deciding: a substring check on the raw text misses
     // JSON-escaped spellings of the marker (e.g. `compiler\u005fmediated`),
     // which serde decodes to the real key on the executor side.
@@ -1633,7 +1636,24 @@ fn harden_raw_dispatch_spec_with(
             }
         }
     } else {
-        for field in ["key", "object_key"] {
+        let names_an_object = ["key", "object_key", "blob", "object"].iter().any(|field| {
+            map.get(*field)
+                .and_then(serde_json::Value::as_str)
+                .is_some_and(|key| !key.trim().is_empty())
+        });
+        if !context.tenant_id.trim().is_empty()
+            && !names_an_object
+            && matches!(kind, Some(BackendKind::AzureBlob | BackendKind::Gcs))
+        {
+            // Without a key the request addresses the whole container.
+            return Err(handlers_data_invalid_field(
+                "spec_json",
+                "must name an object",
+                format!("raw {backend} dispatch must name an object key"),
+            ));
+        }
+        // `blob` (Azure) and `object` (GCS) are the names their executors read.
+        for field in ["key", "object_key", "blob", "object"] {
             if let Some(serde_json::Value::String(raw)) = map.get_mut(field) {
                 let scoped = crate::runtime::executor_utils::tenant_scoped_object_key(context, raw);
                 *raw = scoped;
@@ -3217,6 +3237,29 @@ mod tests {
             harden_raw_dispatch_spec_with("neo4j", "query", &ctx, true, untouched.into()).unwrap(),
             untouched
         );
+    }
+
+    #[test]
+    fn azure_and_gcs_objects_are_forced_under_the_tenant_prefix() {
+        let ctx = raw_ctx("t1", "p1");
+        for backend in ["azureblob", "gcs"] {
+            for field in ["key", "blob", "object"] {
+                let spec = serde_json::json!({ "op": "get", "container": "c", field: "a.pdf" });
+                let hardened = harden_raw_dispatch_spec_with(
+                    backend,
+                    "get_object",
+                    &ctx,
+                    true,
+                    spec.to_string(),
+                )
+                .unwrap();
+                let hardened: serde_json::Value = serde_json::from_str(&hardened).unwrap();
+                assert_eq!(hardened[field], "__udb_t/t1/a.pdf", "{backend} {field}");
+            }
+            let whole = serde_json::json!({ "op": "get", "container": "c" }).to_string();
+            harden_raw_dispatch_spec_with(backend, "get_object", &ctx, false, whole)
+                .expect_err("a request without an object key addresses the whole container");
+        }
     }
 
     #[test]

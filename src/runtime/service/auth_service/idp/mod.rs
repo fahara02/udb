@@ -403,6 +403,25 @@ fn idp_account_linking_explicit_required_status() -> Status {
     )
 }
 
+fn idp_link_target_not_found_status() -> Status {
+    crate::runtime::executor_utils::invalid_argument_fields(
+        "user_id is not a user of this tenant",
+        [(
+            "user_id",
+            "must be the id of an existing user of the tenant",
+        )],
+    )
+}
+
+fn idp_platform_account_status() -> Status {
+    crate::runtime::executor_utils::policy_status_with_code(
+        tonic::Code::PermissionDenied,
+        "idp_account_linking",
+        "platform_account_protected",
+        "this account holds platform authority; only a platform admin may link an identity to it",
+    )
+}
+
 /// Postgres-backed `IdentityProviderService` handler.
 pub struct IdentityProviderServiceImpl {
     pg_pool: Option<PgPool>,
@@ -1336,6 +1355,21 @@ impl IdentityProviderService for IdentityProviderServiceImpl {
         let _ = self
             .load_provider(pool, &req.tenant_id, &req.provider_id)
             .await?;
+        // A link is a way to sign in as `user_id`, through a provider the
+        // tenant's own administrator controls.
+        let target = store::link_target(pool, &req.user_id)
+            .await?
+            .ok_or_else(idp_link_target_not_found_status)?;
+        if target.tenant_id.trim() != req.tenant_id.trim() {
+            return Err(idp_link_target_not_found_status());
+        }
+        let caller = crate::runtime::service::method_security::current_claim_context();
+        if target.platform_authority
+            && crate::runtime::service::method_security::claim_context_present()
+            && !caller.is_cross_tenant_admin()
+        {
+            return Err(idp_platform_account_status());
+        }
         let row = self
             .link_external_identity(
                 pool,
@@ -2580,6 +2614,15 @@ impl IdentityProviderServiceImpl {
                         ));
                     }
                     AccountLinkDecision::LinkExisting => {
+                        // The provider's word for an email address is enough to
+                        // link an ordinary account, never one with platform
+                        // authority: the tenant chooses its provider.
+                        if store::link_target(pool, &user_id)
+                            .await?
+                            .is_some_and(|target| target.platform_authority)
+                        {
+                            return Err(idp_platform_account_status());
+                        }
                         let row = store::upsert_external_identity(
                             pool,
                             tenant_id,

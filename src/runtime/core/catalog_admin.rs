@@ -5770,8 +5770,10 @@ impl DataBrokerRuntime {
         })).collect())
     }
 
+    /// `tenant` limits the listing to one tenant's rules.
     pub async fn list_policies_page(
         &self,
+        tenant: Option<&str>,
         include_disabled: bool,
         limit: i64,
         offset: i64,
@@ -5781,19 +5783,20 @@ impl DataBrokerRuntime {
         let enabled_clause = if include_disabled {
             ""
         } else {
-            "WHERE enabled = TRUE"
+            "AND enabled = TRUE"
         };
         let rows = sqlx::query(&format!(
             "SELECT policy_id, effect, service_identity, tenant_id, purpose,
                     message_type, operation, required_scope, priority, enabled,
                     COUNT(*) OVER() AS total_count
              FROM {abac_table}
-             {enabled_clause}
+             WHERE ($3::TEXT IS NULL OR tenant_id = $3) {enabled_clause}
              ORDER BY priority DESC, policy_id ASC
              LIMIT $1 OFFSET $2"
         ))
         .bind(limit.max(1))
         .bind(offset.max(0))
+        .bind(tenant)
         .fetch_all(pool)
         .await
         .map_err(|err| {
@@ -5821,19 +5824,25 @@ impl DataBrokerRuntime {
     }
 
     /// Delete a policy by ID.
-    pub async fn delete_policy(&self, policy_id: i64) -> Result<(), tonic::Status> {
+    /// `tenant` limits the deletion to one tenant's rule; any other is not found.
+    pub async fn delete_policy(
+        &self,
+        tenant: Option<&str>,
+        policy_id: i64,
+    ) -> Result<(), tonic::Status> {
         let pool = self.pg_pool()?;
         let abac_table = self.abac_policy_relation();
-        let rows = sqlx::query(&format!("DELETE FROM {abac_table} WHERE policy_id = $1"))
-            .bind(policy_id)
-            .execute(pool)
-            .await
-            .map_err(|err| {
-                catalog_admin_internal_status(
-                    "delete_policy",
-                    format!("delete_policy failed: {err}"),
-                )
-            })?;
+        let rows = sqlx::query(&format!(
+            "DELETE FROM {abac_table} \
+             WHERE policy_id = $1 AND ($2::TEXT IS NULL OR tenant_id = $2)"
+        ))
+        .bind(policy_id)
+        .bind(tenant)
+        .execute(pool)
+        .await
+        .map_err(|err| {
+            catalog_admin_internal_status("delete_policy", format!("delete_policy failed: {err}"))
+        })?;
         if rows.rows_affected() == 0 {
             return Err(catalog_admin_policy_not_found_status(
                 "delete_policy",
@@ -5845,8 +5854,11 @@ impl DataBrokerRuntime {
     }
 
     /// Lint policies: detect obvious conflicts and dead rules.
-    pub async fn lint_policies(&self) -> Result<Vec<String>, tonic::Status> {
-        let policies = self.list_policies(true).await?;
+    pub async fn lint_policies(&self, tenant: Option<&str>) -> Result<Vec<String>, tonic::Status> {
+        let mut policies = self.list_policies(true).await?;
+        if let Some(tenant) = tenant {
+            policies.retain(|policy| policy["tenant_id"] == tenant);
+        }
         let mut findings = Vec::new();
         // Detect allow+deny pairs with identical selectors
         for (i, a) in policies.iter().enumerate() {

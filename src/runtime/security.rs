@@ -889,6 +889,19 @@ impl SecurityContext {
         ctx
     }
 
+    /// The tenant this caller is confined to, for DataBroker handlers whose store
+    /// is not tenant-scoped itself; `None` for a platform admin. The data listener
+    /// installs no claim context, so `method_security`'s helpers see nothing here.
+    pub(crate) fn confined_tenant(&self) -> Option<String> {
+        (!crate::runtime::service::method_security::has_cross_tenant_platform_authority(
+            &self.tenant_id,
+            &self.project_id,
+            &self.scopes,
+            &[],
+        ))
+        .then(|| self.tenant_id.trim().to_string())
+    }
+
     pub fn has_scope(&self, scope: &str) -> bool {
         self.scopes
             .iter()

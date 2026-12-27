@@ -24,6 +24,7 @@ mod data_plane_contract_live;
 mod data_plane_live;
 mod data_plane_seam_live;
 mod data_plane_tenant_rls_live;
+mod data_port_boundary_live;
 mod data_revision_live;
 mod include_deleted_live;
 mod journal_reader_gate_live;

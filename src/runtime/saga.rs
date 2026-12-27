@@ -129,7 +129,7 @@ fn saga_recompensation_not_retryable_status(saga_id: &str) -> tonic::Status {
     )
 }
 
-fn saga_not_found_status(operation: &'static str, saga_id: &str) -> tonic::Status {
+pub(crate) fn saga_not_found_status(operation: &'static str, saga_id: &str) -> tonic::Status {
     crate::runtime::executor_utils::schema_status(
         tonic::Code::NotFound,
         "saga",

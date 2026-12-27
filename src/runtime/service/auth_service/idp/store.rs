@@ -1066,6 +1066,67 @@ pub async fn get_external_identity_by_id(
     Ok(row.map(|r| external_row_from(&r)))
 }
 
+/// The account an external identity is about to be linked to.
+pub struct LinkTarget {
+    pub tenant_id: String,
+    /// A system role with platform authority is assigned to it, in any tenant.
+    pub platform_authority: bool,
+}
+
+pub async fn link_target(pool: &PgPool, user_id: &str) -> Result<Option<LinkTarget>, Status> {
+    let user = native_model(USER_MSG, &["user_id", "tenant_id", "deleted_at"]);
+    let binding = native_model(
+        "udb.core.authz.entity.v1.UserRole",
+        &["user_id", "role_id", "expires_at"],
+    );
+    let role = native_model(
+        "udb.core.authz.entity.v1.Role",
+        &["role_id", "role_code", "name", "deleted_at"],
+    );
+    let sql = format!(
+        "SELECT u.{tenant}::TEXT AS tenant_id, \
+            COALESCE(ARRAY(SELECT COALESCE(NULLIF(r.{code}, ''), r.{name}, '')::TEXT \
+              FROM {binding_rel} b JOIN {role_rel} r ON r.{role_id} = b.{binding_role} \
+              WHERE b.{binding_user}::TEXT = u.{uid}::TEXT AND r.{role_deleted} IS NULL \
+                AND (b.{expires} IS NULL OR b.{expires} > NOW())), ARRAY[]::TEXT[]) AS roles \
+         FROM {user_rel} u WHERE u.{uid} = $1::UUID AND u.{deleted} IS NULL",
+        tenant = user.q("tenant_id"),
+        uid = user.q("user_id"),
+        deleted = user.q("deleted_at"),
+        user_rel = user.relation,
+        binding_rel = binding.relation,
+        binding_user = binding.q("user_id"),
+        binding_role = binding.q("role_id"),
+        expires = binding.q("expires_at"),
+        role_rel = role.relation,
+        role_id = role.q("role_id"),
+        code = role.q("role_code"),
+        name = role.q("name"),
+        role_deleted = role.q("deleted_at"),
+    );
+    let uid = Uuid::parse_str(user_id.trim()).map_err(|_| uuid_field_status("user_id"))?;
+    let row = sqlx::query(&sql)
+        .bind(uid)
+        .fetch_optional(pool)
+        .await
+        .map_err(map_err("identity link target lookup failed"))?;
+    row.map(|row| {
+        let roles: Vec<String> = row
+            .try_get("roles")
+            .map_err(map_err("identity link target decode failed"))?;
+        Ok(LinkTarget {
+            tenant_id: row
+                .try_get::<Option<String>, _>("tenant_id")
+                .map_err(map_err("identity link target decode failed"))?
+                .unwrap_or_default(),
+            platform_authority: roles.iter().any(|role| {
+                crate::runtime::service::method_security::is_platform_authority_role(role)
+            }),
+        })
+    })
+    .transpose()
+}
+
 /// Insert (or upsert on the unique tenant+provider+subject) an external identity
 /// link. Returns the resolved row.
 #[allow(clippy::too_many_arguments)]
@@ -1402,7 +1463,11 @@ pub async fn hard_delete_scim_principal(
     })?;
 
     #[cfg(feature = "redis")]
-    let principal_denylisted = if let Some(denylist) = denylist {
+    // Only for an account this tenant really had: the cutoff is keyed by the user
+    // id alone and would sign out another tenant's user.
+    let principal_denylisted = if let Some(denylist) = denylist
+        && deleted_users > 0
+    {
         match denylist.deny_principal_after(user_id, now_unix).await {
             Ok(()) => true,
             Err(err) => {

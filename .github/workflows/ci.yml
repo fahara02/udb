@@ -2375,7 +2375,7 @@ jobs:
           # Build first: linking the webauthn test binary can go minutes without
           # output, which the live-test watchdog would read as a stalled test.
           cargo test --locked --lib --features webauthn --no-run
-          python3 scripts/run-live-tests.py -- cargo test --locked --lib --features webauthn passkeys_live -- --ignored --nocapture --test-threads=1 \
+          python3 scripts/run-live-tests.py -- cargo test --locked --lib --features webauthn -- passkeys_live authn_account_access_live --ignored --nocapture --test-threads=1 \
             | tee "$RUNNER_TEMP/passkeys-live-result.log"
           python3 - <<'PY'
           import os

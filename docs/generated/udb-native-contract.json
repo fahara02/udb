@@ -2,7 +2,7 @@
   "schema_version": "1",
   "descriptor_sha256": "4635332e12153553ca33d2827690b065b615f51222ec4b3b11c5e1d74fa5ca1c",
   "contract_version": "11.0.0",
-  "udb_version": "0.6.30",
+  "udb_version": "0.6.31",
   "protocol_version": "1.0.0",
   "service_count": 29,
   "services": [

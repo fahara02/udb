@@ -936,6 +936,7 @@ def run_native_service_e2e(auth_channel, meta: Metadata, platform_meta: Metadata
         notif_pb.UpsertTemplateRequest(
             event_type=event, channel=NOTIFICATION_CHANNEL_EMAIL, locale="en",
             subject_template="SDK notify", body_template=body, is_active=True,
+            context=common_pb.RequestContext(tenant=common_pb.TenantContext(tenant_id=meta.tenant_id, project_id=meta.project_id)),
         ),
         metadata=md, timeout=8.0,
     )
@@ -3676,7 +3677,7 @@ def perf_seed(
     event = f"sdk.perf.{suffix}"
     try:
         notif.UpsertTemplate(
-            notif_pb.UpsertTemplateRequest(event_type=event, channel=NOTIFICATION_CHANNEL_EMAIL, locale="en", subject_template="SDK perf", body_template="sdk-perf-body", is_active=True),
+            notif_pb.UpsertTemplateRequest(event_type=event, channel=NOTIFICATION_CHANNEL_EMAIL, locale="en", subject_template="SDK perf", body_template="sdk-perf-body", is_active=True, context=common_pb.RequestContext(tenant=common_pb.TenantContext(tenant_id=meta.tenant_id, project_id=meta.project_id))),
             metadata=md, timeout=8.0,
         )
     except grpc.RpcError:

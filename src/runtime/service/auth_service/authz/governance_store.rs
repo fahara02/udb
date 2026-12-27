@@ -235,7 +235,17 @@ impl AuthzServiceImpl {
         let v = self.load_version(version_id).await?;
         let value: serde_json::Value = serde_json::from_str(&v.payload_json)
             .map_err(|_| document_decode_status("payload_json"))?;
-        PolicyDocument::from_json(&value).map_err(|_| document_decode_status("payload_json"))
+        let document = PolicyDocument::from_json(&value)
+            .map_err(|_| document_decode_status("payload_json"))?;
+        // Every way to put a version into effect (activation, rollback, canary)
+        // loads it here, versions stored before drafts were checked included.
+        super::governance_drafts::reject_entries_outside_scope(
+            &document,
+            &v.tenant_id,
+            &v.project_id,
+            "load_policy_version",
+        )?;
+        Ok(document)
     }
 
     pub(super) async fn load_approval(

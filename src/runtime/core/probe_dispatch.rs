@@ -50,6 +50,16 @@ fn probe_dispatch_internal_status(
     crate::runtime::executor_utils::internal_status("probe_dispatch", operation, message)
 }
 
+/// The dedup key of a caller's `idempotency_key`. Two tenants may choose the same
+/// one, and the second tenant's event is not a duplicate of the first's.
+fn enqueue_dedup_key(context: &RequestContext, idempotency_key: &str) -> String {
+    format!(
+        "idempotency:udb-enqueue:{}:{}:{idempotency_key}",
+        context.tenant_id.trim(),
+        context.project_id.trim()
+    )
+}
+
 impl DataBrokerRuntime {
     pub fn configured_probe_backends(
         &self,
@@ -641,7 +651,7 @@ impl DataBrokerRuntime {
         if let Some(ikey) = idempotency_key
             && !ikey.is_empty()
         {
-            let redis_key = format!("idempotency:udb-enqueue:{ikey}");
+            let redis_key = enqueue_dedup_key(context, ikey);
             #[cfg(not(feature = "redis"))]
             let _ = &redis_key;
             #[cfg(feature = "redis")]
@@ -705,7 +715,7 @@ impl DataBrokerRuntime {
         if let Some(ikey) = idempotency_key
             && !ikey.is_empty()
         {
-            let redis_key = format!("idempotency:udb-enqueue:{ikey}");
+            let redis_key = enqueue_dedup_key(context, ikey);
             #[cfg(not(feature = "redis"))]
             let _ = &redis_key;
             #[cfg(feature = "redis")]

@@ -44,7 +44,7 @@ async fn validate_access_token(
     .into_inner()
 }
 
-fn certificate_der(spiffe_uri: &str, dns_name: &str) -> Vec<u8> {
+pub(super) fn certificate_der(spiffe_uri: &str, dns_name: &str) -> Vec<u8> {
     let mut params =
         rcgen::CertificateParams::new(vec![dns_name.to_string()]).expect("valid test DNS SAN");
     params.subject_alt_names.insert(

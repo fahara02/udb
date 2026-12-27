@@ -13,7 +13,7 @@
 │    UNIVERSAL DATA BROKER                                                   │
 │    gRPC data plane | native control plane | tenant/project scope guard     │
 │                                                                            │
-│    crate v0.6.30 | protocol v1.0.0                                          │
+│    crate v0.6.31 | protocol v1.0.0                                          │
 └────────────────────────────────────────────────────────────────────────────┘
 ```
 This page explains how UDB keeps data safe: who a request is, what it's allowed
@@ -75,7 +75,16 @@ For production, configure identity with these settings:
 | `UDB_JWT_PUBLIC_KEY` / `UDB_JWT_JWKS_URL` | JWT validation keys |
 | `UDB_JWT_PRIVATE_KEY` | UDB-issued token signing |
 | `UDB_DELEGATED_TOKEN_MAX_TTL` | Longest lifetime of a delegated job token (default `24h`) |
+| `UDB_SERVER_OPERATIONS_PLATFORM_ADMIN_ONLY` | Require a platform admin for operations that affect every tenant (default `false`, see below) |
 | `UDB_AUTH_GRPC_ADDR` | Native auth/control listener |
+
+Some operations are not limited to one tenant: `DropResource`, `ListResources`,
+`StageCatalog`, `ActivateCatalog`, `RollbackCatalog`, `ApplyMigration`,
+`ApproveMigrationPlan`, `PauseCdc`, `ResumeCdc` and `StepDownCdcLeader`. With
+`UDB_SERVER_OPERATIONS_PLATFORM_ADMIN_ONLY=true` they take a platform admin. Without
+it, the administrator of one tenant can run them, and the broker logs a warning each
+time. From 0.6.32 a platform admin is required by default, so give your deploy
+credential the platform admin role before you update.
 
 A few habits keep tokens safe: use short token TTLs (time-to-live) for
 privileged workflows, rotate keys through JWKS (JSON Web Key Set) where you can,

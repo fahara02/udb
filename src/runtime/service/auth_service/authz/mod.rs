@@ -3027,7 +3027,20 @@ impl AuthzService for AuthzServiceImpl {
         // linter covers the previous inline checks (empty/duplicate ids,
         // disabled rules, overly broad allows) plus shadowed allows, dangling
         // role refs, and duplicate relationship tuples.
-        let snap = self.current_snapshot().await?;
+        let mut snap = self.current_snapshot().await?;
+        // A tenant's caller sees findings about its own rules only.
+        if crate::runtime::service::method_security::claim_context_present() {
+            let ctx = crate::runtime::service::method_security::current_claim_context();
+            if !ctx.is_cross_tenant_admin() {
+                let own = |tenant: &str| tenant.trim() == ctx.tenant_id.trim();
+                let mut scoped = snap.as_ref().clone();
+                scoped.policies.retain(|entry| own(&entry.tenant));
+                scoped.role_bindings.retain(|entry| own(&entry.tenant));
+                scoped.tuples.retain(|entry| own(&entry.tenant));
+                scoped.role_token_scopes.retain(|entry| own(&entry.tenant));
+                snap = scoped.into();
+            }
+        }
         let findings = PolicyEngine::lint(snap.as_ref())
             .await
             .into_iter()
@@ -5155,12 +5168,9 @@ impl AuthzService for AuthzServiceImpl {
                 &req.project_id,
             )?;
             if !ctx.is_cross_tenant_admin() {
-                let base = ctx.to_principal();
-                principal.subject = base.subject;
-                principal.user_id = base.user_id;
-                principal.tenant_id = base.tenant_id;
-                principal.project_id = base.project_id;
-                principal.scopes = base.scopes;
+                // The whole principal: a role or an identity from the body
+                // would match rules the caller does not.
+                principal = ctx.to_principal();
             }
             // Intersect requested scopes with the claim scopes (narrow-only). When
             // the caller requests no specific scopes, keep the full claim set.

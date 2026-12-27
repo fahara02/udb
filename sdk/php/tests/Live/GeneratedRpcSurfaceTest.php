@@ -533,7 +533,8 @@ function run_native_service_e2e(GeneratedClient $authGenerated, GeneratedClient 
     $body = "sdk-live-body-php-$suffix";
     $authGenerated->upsert_template((new \Udb\Core\Notification\Services\V1\UpsertTemplateRequest())
         ->setEventType($event)->setChannel(1)->setLocale('en')
-        ->setSubjectTemplate('SDK notify')->setBodyTemplate($body)->setIsActive(true), $meta);
+        ->setSubjectTemplate('SDK notify')->setBodyTemplate($body)->setIsActive(true)
+        ->setContext((new \Udb\Core\Common\V1\RequestContext())->setTenant((new \Udb\Core\Common\V1\TenantContext())->setTenantId($tenant)->setProjectId($project))), $meta);
     $template = $authGenerated->get_template((new \Udb\Core\Notification\Services\V1\GetTemplateRequest())
         ->setEventType($event)->setChannel(1)->setLocale('en'), $meta)->getTemplate();
     expect($template->getBodyTemplate())->toBe($body);
@@ -4859,7 +4860,8 @@ function perfSeedPhp(array $s): array
     // which SendNotification below does not pass -> render fails -> no log_id ->
     // Get/Retry/Send notification RPCs fail. Use a literal subject.
     $try('UpsertTemplate', fn () => $authGen->upsert_template((new \Udb\Core\Notification\Services\V1\UpsertTemplateRequest())
-        ->setEventType($event)->setChannel(1)->setLocale('en')->setSubjectTemplate('SDK perf')->setBodyTemplate('sdk-perf-body')->setIsActive(true), $meta));
+        ->setEventType($event)->setChannel(1)->setLocale('en')->setSubjectTemplate('SDK perf')->setBodyTemplate('sdk-perf-body')->setIsActive(true)
+        ->setContext((new \Udb\Core\Common\V1\RequestContext())->setTenant((new \Udb\Core\Common\V1\TenantContext())->setTenantId($tenant)->setProjectId($project))), $meta));
     $fix->set('event_type', $event);
     if ($uid !== '') {
         $sent = $try('SendNotification', fn () => $authGen->send_notification((new \Udb\Core\Notification\Services\V1\SendNotificationRequest())

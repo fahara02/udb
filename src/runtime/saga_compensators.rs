@@ -480,7 +480,15 @@ impl BackendCompensator for ManualReviewCompensator {
     }
 }
 
-#[cfg(feature = "s3")]
+/// The object key a stored S3/MinIO step deletes, exactly as the compensator
+/// reads it.
+pub(crate) fn object_key_of_step(step: &serde_json::Value) -> Option<String> {
+    let payload = CompensationPayload::try_from_json(step)?;
+    parse_s3_target(&payload)
+        .ok()
+        .map(|(_, key)| key.to_string())
+}
+
 fn parse_s3_target(payload: &CompensationPayload) -> Result<(&str, &str), String> {
     let bucket = payload
         .payload

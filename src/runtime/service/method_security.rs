@@ -304,9 +304,13 @@ pub fn describe_rpc_admission(name: &str, credential: &str) -> Vec<RpcAdmission>
 /// Control-plane scopes that authorize any non-public native RPC.
 const ADMIN_SCOPES: [&str; 4] = ["*", "udb:*", "udb:admin", "udb:auth:admin"];
 
-/// The one RPC a signed-in person may call without a method scope: ending their
-/// own session. The Logout handler confines such a caller to their own sessions.
-const SELF_SERVICE_LOGOUT_PATH: &str = "/udb.core.authn.services.v1.AuthnService/Logout";
+/// The RPCs a signed-in person may call without a method scope: ending their own
+/// session and changing their own password. Both handlers confine a caller
+/// without an admin scope to the caller's own account.
+const SELF_SERVICE_PATHS: [&str; 2] = [
+    "/udb.core.authn.services.v1.AuthnService/Logout",
+    "/udb.core.authn.services.v1.AuthnService/ChangePassword",
+];
 
 /// Roles/scopes that explicitly carry platform authority even when the verified
 /// identity is tenant/project-bound. Broad control-plane scopes stay sufficient
@@ -1235,6 +1239,21 @@ impl VerifiedClaimContext {
             && self.credential_type == CredentialType::ServiceAccount as i32
             && !self.service_identity.trim().is_empty()
     }
+
+    /// Whether this caller is a service account, whichever of its own
+    /// credentials it used: the bearer exchanged from its key, the key itself,
+    /// or its bound certificate. All three resolve to the same live grant.
+    pub fn is_service_account(&self) -> bool {
+        self.authenticated
+            && !self.service_identity.trim().is_empty()
+            && [
+                CredentialType::ServiceAccount,
+                CredentialType::ApiKey,
+                CredentialType::Mtls,
+            ]
+            .iter()
+            .any(|kind| self.credential_type == *kind as i32)
+    }
 }
 
 tokio::task_local! {
@@ -1266,6 +1285,36 @@ pub fn current_claim_context() -> VerifiedClaimContext {
 /// keep direct in-process handler invocation working.
 pub fn claim_context_present() -> bool {
     CURRENT_CLAIM_CONTEXT.try_with(|_| ()).is_ok()
+}
+
+/// The tenant a served caller is confined to, for handlers whose store is not
+/// tenant-scoped itself. `None` is unconfined: a cross-tenant admin, or an
+/// in-process call. A confined caller without a tenant gets the empty string,
+/// which owns nothing.
+pub(crate) fn confined_tenant() -> Option<String> {
+    if !claim_context_present() {
+        return None;
+    }
+    let ctx = current_claim_context();
+    (!ctx.is_cross_tenant_admin()).then(|| ctx.tenant_id.trim().to_string())
+}
+
+/// The tenant filter of a listing for a caller confined to `own`: it may leave the
+/// filter empty or name its own tenant, and always gets its own.
+pub(crate) fn confined_tenant_filter(
+    own: Option<String>,
+    requested: &str,
+) -> Result<String, Status> {
+    let Some(own) = own else {
+        return Ok(requested.to_string());
+    };
+    if own.is_empty() || (!requested.trim().is_empty() && requested.trim() != own) {
+        return Err(method_security_policy_denied(
+            deny_reason::TENANT_MISMATCH,
+            "only a platform admin may list the records of another tenant",
+        ));
+    }
+    Ok(own)
 }
 
 /// Run `fut` with `ctx` installed as the current validated claim context.
@@ -1883,13 +1932,13 @@ fn enforce(
             .iter()
             .any(|declared| declared.eq_ignore_ascii_case(scope.trim()))
     });
-    // Ending your own session is not a privilege: a signed-in person may always
-    // call Logout. The handler limits a caller without an admin scope to the
-    // caller's own sessions, so this never reaches another principal.
-    let self_service_logout = path == SELF_SERVICE_LOGOUT_PATH
+    // Ending your own session or changing your own password is not a privilege.
+    // The handler limits a caller without an admin scope to the caller's own
+    // account, so this never reaches another principal.
+    let self_service = SELF_SERVICE_PATHS.contains(&path)
         && !bearer_is_service_account(&claims)
         && !claims.sub.as_deref().unwrap_or_default().trim().is_empty();
-    if !has_admin && !has_declared_scope && !self_service_logout {
+    if !has_admin && !has_declared_scope && !self_service {
         // Name the method's own scope(s) so a least-privilege service knows
         // exactly what to add to its grant (not only the admin scopes).
         let message = if method_scopes.is_empty() {

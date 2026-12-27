@@ -5602,7 +5602,6 @@ TOKEN_CHECKS: tuple[TokenCheck, ...] = (
         (
             "fn lifecycle_internal_status(",
             'crate::runtime::executor_utils::internal_status("authn", operation, message)',
-            '"authorize_target_user_load"',
             '"token_revocation_tx_begin"',
             '"token_revocation_insert"',
             '"token_revocation_commit"',
@@ -5788,6 +5787,16 @@ TOKEN_CHECKS: tuple[TokenCheck, ...] = (
         ),
     ),
     TokenCheck(
+        "authn account access internals use typed ErrorDetail",
+        "src/runtime/service/auth_service/authn/account_access.rs",
+        (
+            '"authorize_target_user_load"',
+            '"failed_proof_update"',
+            '"failed_proof_clear"',
+            "crate::runtime::executor_utils::policy_status_with_code(",
+        ),
+    ),
+    TokenCheck(
         "authn login/password internals use typed ErrorDetail",
         "src/runtime/service/auth_service/authn/login.rs",
         (
@@ -5797,7 +5806,6 @@ TOKEN_CHECKS: tuple[TokenCheck, ...] = (
             '"authenticate_session"',
             '"password_login_user_lookup"',
             '"password_login_email_lookup"',
-            '"password_login_failed_attempt_update"',
             '"password_login_success_update"',
             '"password_login_tenant_mfa_policy"',
             '"password_login_consume_recovery_code"',

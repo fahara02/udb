@@ -1650,6 +1650,80 @@ fn service_policy_denied(
 /// which honors the exact `udb:admin` scope as well as the `udb:*` and `*`
 /// wildcards. On failure returns a `permission_denied` `Status`; call sites map
 /// it through their own `record_grpc(...)` so per-method metrics stay accurate.
+/// Whether operations that change the server for every tenant take a platform admin
+/// (`UDB_SERVER_OPERATIONS_PLATFORM_ADMIN_ONLY`). Off by default in 0.6.31.
+fn server_operations_platform_admin_only() -> bool {
+    static ENABLED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *ENABLED.get_or_init(|| {
+        std::env::var("UDB_SERVER_OPERATIONS_PLATFORM_ADMIN_ONLY").is_ok_and(|value| {
+            matches!(
+                value.trim().to_ascii_lowercase().as_str(),
+                "1" | "true" | "yes" | "on"
+            )
+        })
+    })
+}
+
+/// [`require_admin_scope`] for an operation that is not limited to the caller's
+/// tenant: shared resources, the schema of a project, event delivery.
+fn require_server_operator(
+    security: &SecurityContext,
+    operation: &'static str,
+) -> Result<(), Status> {
+    require_admin_scope(security)?;
+    server_operator_decision(security, operation, server_operations_platform_admin_only())
+}
+
+fn server_operator_decision(
+    security: &SecurityContext,
+    operation: &'static str,
+    platform_admin_only: bool,
+) -> Result<(), Status> {
+    if security.confined_tenant().is_none() {
+        return Ok(());
+    }
+    if platform_admin_only {
+        return Err(service_policy_denied(
+            operation,
+            "server_operation_platform_admin",
+            "this operation affects every tenant and takes a platform admin \
+             (UDB_SERVER_OPERATIONS_PLATFORM_ADMIN_ONLY)",
+        ));
+    }
+    tracing::warn!(
+        target: "udb.audit.authz",
+        operation,
+        tenant_id = %security.tenant_id,
+        user_id = %security.user_id,
+        service_identity = %security.service_identity,
+        "an administrator of one tenant ran an operation that affects every tenant; this will \
+         take a platform admin from 0.6.32. Set UDB_SERVER_OPERATIONS_PLATFORM_ADMIN_ONLY=true \
+         to require it now"
+    );
+    Ok(())
+}
+
+#[cfg(test)]
+mod server_operator_tests {
+    use super::*;
+
+    #[test]
+    fn a_tenant_admin_is_refused_only_when_the_setting_is_on() {
+        let caller = |scope: &str| SecurityContext {
+            tenant_id: "acme".to_string(),
+            scopes: vec!["udb:admin".to_string(), scope.to_string()],
+            ..Default::default()
+        };
+        let tenant_admin = caller("udb:*");
+        assert!(server_operator_decision(&tenant_admin, "DropResource", false).is_ok());
+        let refused = server_operator_decision(&tenant_admin, "DropResource", true)
+            .expect_err("a tenant admin");
+        assert_eq!(refused.code(), tonic::Code::PermissionDenied);
+        let platform = caller("udb:platform_admin");
+        assert!(server_operator_decision(&platform, "DropResource", true).is_ok());
+    }
+}
+
 fn require_admin_scope(security: &SecurityContext) -> Result<(), Status> {
     if security.has_scope("udb:admin") {
         Ok(())

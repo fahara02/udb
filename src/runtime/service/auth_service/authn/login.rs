@@ -2,6 +2,7 @@
 //! interactive `Login` (password + MFA second factor), and the password
 //! change / forgot / reset flows.
 
+use super::account_access::{FailedProof, LOCKOUT_SECONDS, MAX_FAILED_LOGINS};
 use super::*;
 
 fn login_invalid_fields<I, F, D>(message: impl Into<String>, fields: I) -> Status
@@ -632,8 +633,6 @@ impl AuthnServiceImpl {
         // Brute-force lockout: reject while locked, using the same opaque
         // error as a bad password so the lock state is not an enumeration
         // oracle.
-        const MAX_FAILED_LOGINS: i32 = 5;
-        const LOCKOUT_SECONDS: u64 = 15 * 60;
         if user.locked_until_unix > now {
             self.metrics.record_auth_login(false);
             return Err(crate::runtime::executor_utils::unauthenticated_status(
@@ -665,78 +664,19 @@ impl AuthnServiceImpl {
         .await
         .map_err(|err| login_internal_status("password_login_verify", err))?
         {
-            user.failed_login_count += 1;
-            let now_locked = user.failed_login_count >= MAX_FAILED_LOGINS;
-            let attempt_count = user.failed_login_count;
-            if now_locked {
-                user.locked_until_unix = now + LOCKOUT_SECONDS;
-                user.failed_login_count = 0;
-            }
-            user.updated_at_unix = now;
-            let locked_until_unix = user.locked_until_unix;
-            let event_user_id = user.user_id.clone();
-            let event_tenant = user.tenant_id.clone();
-            let event_ip = req.ip_address.clone();
-            let event_ua = req.user_agent.clone();
-            self.users.put_user(user).await.map_err(|err| {
-                login_internal_status("password_login_failed_attempt_update", err.to_string())
-            })?;
-            // Audit the failed credential attempt (security-sensitive).
-            self.emit_event(
-                AuthEvent::new(
-                    topics::LOGIN_FAILED,
-                    event_user_id.clone(),
-                    event_tenant.clone(),
-                    serde_json::json!({
-                        "user_id": event_user_id.clone(),
-                        "attempt_count": attempt_count,
-                        "ip_address": event_ip.clone(),
-                        "locked": now_locked,
-                    }),
-                )
-                .with_correlation(format!("login_failed:{event_user_id}"))
-                .with_compliance(ComplianceEnvelope {
-                    actor: event_user_id.clone(),
-                    target_resource: event_user_id.clone(),
-                    operation: "login".to_string(),
-                    outcome: "failure".to_string(),
-                    reason_code: "invalid_password".to_string(),
-                    auth_method: "password".to_string(),
-                    source_ip: event_ip.clone(),
-                    user_agent: event_ua.clone(),
-                    ..ComplianceEnvelope::default()
-                }),
+            self.record_failed_proof(
+                user,
+                FailedProof {
+                    operation: "login",
+                    stage: "",
+                    reason_code: "invalid_password",
+                    auth_method: "password",
+                    ip_address: &req.ip_address,
+                    user_agent: &req.user_agent,
+                },
+                now,
             )
-            .await;
-            if now_locked {
-                self.metrics.record_auth_lockout();
-                self.emit_event(
-                    AuthEvent::new(
-                        topics::USER_LOCKED,
-                        event_user_id.clone(),
-                        event_tenant.clone(),
-                        serde_json::json!({
-                            "user_id": event_user_id.clone(),
-                            "attempt_count": attempt_count,
-                            "ip_address": event_ip.clone(),
-                            "locked_until_unix": locked_until_unix,
-                        }),
-                    )
-                    .with_correlation(format!("user_locked:{event_user_id}"))
-                    .with_compliance(ComplianceEnvelope {
-                        actor: event_user_id.clone(),
-                        target_resource: event_user_id.clone(),
-                        operation: "lock".to_string(),
-                        outcome: "success".to_string(),
-                        reason_code: "max_failed_logins".to_string(),
-                        auth_method: "password".to_string(),
-                        source_ip: event_ip.clone(),
-                        user_agent: event_ua.clone(),
-                        ..ComplianceEnvelope::default()
-                    }),
-                )
-                .await;
-            }
+            .await?;
             self.metrics.record_auth_login(false);
             return Err(crate::runtime::executor_utils::unauthenticated_status(
                 "invalid_login",
@@ -761,7 +701,11 @@ impl AuthnServiceImpl {
         let prior_last_login_at_unix = user.last_login_at_unix;
         let prior_updated_at_unix = user.updated_at_unix;
         let prior_password_hash = user.password_hash.clone();
-        user.failed_login_count = 0;
+        // With a second factor the sign-in is not proven yet: keep the count, or
+        // each correct password would grant a fresh set of code guesses.
+        if !user.mfa_enabled {
+            user.failed_login_count = 0;
+        }
         user.locked_until_unix = 0;
         user.last_login_at_unix = now;
         user.updated_at_unix = now;
@@ -876,36 +820,25 @@ impl AuthnServiceImpl {
             if !verified {
                 self.metrics.record_auth_mfa_failure();
                 self.metrics.record_auth_login(false);
-                self.emit_event(
-                    AuthEvent::new(
-                        topics::LOGIN_FAILED,
-                        user.user_id.clone(),
-                        user.tenant_id.clone(),
-                        serde_json::json!({
-                            "user_id": user.user_id.clone(),
-                            "ip_address": req.ip_address.clone(),
-                            "stage": "second_factor",
-                        }),
-                    )
-                    .with_correlation(format!("login_failed:{}", user.user_id))
-                    .with_compliance(ComplianceEnvelope {
-                        actor: user.user_id.clone(),
-                        target_resource: user.user_id.clone(),
-                        operation: "login".to_string(),
-                        outcome: "failure".to_string(),
-                        reason_code: "invalid_second_factor".to_string(),
-                        auth_method: "mfa".to_string(),
-                        source_ip: req.ip_address.clone(),
-                        user_agent: req.user_agent.clone(),
-                        ..ComplianceEnvelope::default()
-                    }),
+                self.record_failed_proof(
+                    user,
+                    FailedProof {
+                        operation: "login",
+                        stage: "second_factor",
+                        reason_code: "invalid_second_factor",
+                        auth_method: "mfa",
+                        ip_address: &req.ip_address,
+                        user_agent: &req.user_agent,
+                    },
+                    now,
                 )
-                .await;
+                .await?;
                 return Err(crate::runtime::executor_utils::unauthenticated_status(
                     "invalid_second_factor",
                     "invalid second factor",
                 ));
             }
+            self.clear_failed_proofs(&mut user, now).await?;
         }
         let response = self
             .complete_sign_in(
@@ -1164,7 +1097,14 @@ impl AuthnServiceImpl {
         &self,
         request: Request<authn_pb::ChangePasswordRequest>,
     ) -> Result<Response<authn_pb::ChangePasswordResponse>, Status> {
-        let req = request.into_inner();
+        let mut req = request.into_inner();
+        // Any signed-in person may call this without a scope, for their own
+        // account; an empty user_id means exactly that.
+        let claim = crate::runtime::service::method_security::current_claim_context();
+        if req.user_id.trim().is_empty() && claim.authenticated {
+            req.user_id = claim.subject.trim().to_string();
+        }
+        self.authorize_credential_target(&req.user_id).await?;
         authn::PasswordPolicy::from_env()
             .validate(&req.new_password)
             .map_err(|err| {
@@ -1182,6 +1122,17 @@ impl AuthnServiceImpl {
             .await
             .map_err(|err| login_internal_status("change_password_user_load", err.to_string()))?
             .ok_or_else(super::authn_user_not_found_status)?;
+        let now = now_unix();
+        let invalid = || {
+            crate::runtime::executor_utils::unauthenticated_status(
+                "invalid_current_password",
+                "invalid current password",
+            )
+        };
+        // Same answer as a wrong password, so the lock is not revealed.
+        if user.locked_until_unix > now {
+            return Err(invalid());
+        }
         if !authn::password_cpu::verify(
             &req.current_password,
             &self.password_hash_key(),
@@ -1190,10 +1141,20 @@ impl AuthnServiceImpl {
         .await
         .map_err(|err| login_internal_status("change_password_verify", err))?
         {
-            return Err(crate::runtime::executor_utils::unauthenticated_status(
-                "invalid_current_password",
-                "invalid current password",
-            ));
+            self.record_failed_proof(
+                user,
+                FailedProof {
+                    operation: "password_change",
+                    stage: "password_change",
+                    reason_code: "invalid_password",
+                    auth_method: "password",
+                    ip_address: "",
+                    user_agent: "",
+                },
+                now,
+            )
+            .await?;
+            return Err(invalid());
         }
         if !req.otp_id.trim().is_empty() {
             let otp = self
@@ -1214,7 +1175,13 @@ impl AuthnServiceImpl {
                 return Err(password_change_otp_verified_status());
             }
         }
-        let now = now_unix();
+        let actor = if claim.authenticated && !claim.subject.trim().is_empty() {
+            claim.subject.trim().to_string()
+        } else {
+            req.user_id.clone()
+        };
+        let self_service = actor == req.user_id;
+        user.failed_login_count = 0;
         let event_tenant = user.tenant_id.clone();
         user.password_hash =
             authn::password_cpu::hash(&req.new_password, &self.password_hash_key())
@@ -1233,16 +1200,21 @@ impl AuthnServiceImpl {
                 serde_json::json!({
                     "user_id": req.user_id.clone(),
                     "is_reset": false,
-                    "changed_by": req.user_id.clone(),
+                    "changed_by": actor.clone(),
                 }),
             )
             .with_correlation(format!("password_change:{}", req.user_id))
             .with_compliance(ComplianceEnvelope {
-                actor: req.user_id.clone(),
+                actor: actor.clone(),
                 target_resource: req.user_id.clone(),
                 operation: "password_change".to_string(),
                 outcome: "success".to_string(),
-                reason_code: "self_service_change".to_string(),
+                reason_code: if self_service {
+                    "self_service_change"
+                } else {
+                    "admin_change"
+                }
+                .to_string(),
                 auth_method: "password".to_string(),
                 ..ComplianceEnvelope::default()
             }),
@@ -1306,8 +1278,6 @@ impl AuthnServiceImpl {
                 .ok_or_else(invalid)?,
         };
         let now = now_unix();
-        const MAX_FAILED_LOGINS: i32 = 5;
-        const LOCKOUT_SECONDS: u64 = 15 * 60;
         if user.locked_until_unix > now {
             return Err(invalid());
         }

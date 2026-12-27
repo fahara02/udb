@@ -695,7 +695,7 @@ impl DataBrokerService {
             Ok(caller) => caller,
             Err(err) => return self.record_grpc("StageCatalog", started, Err(err)),
         };
-        if let Err(err) = require_admin_scope(&security) {
+        if let Err(err) = require_server_operator(&security, "StageCatalog") {
             return self.record_grpc("StageCatalog", started, Err(err));
         }
         let req = request.into_inner();
@@ -838,7 +838,7 @@ impl DataBrokerService {
             Ok(caller) => caller,
             Err(err) => return self.record_grpc("ActivateCatalog", started, Err(err)),
         };
-        if let Err(err) = require_admin_scope(&security) {
+        if let Err(err) = require_server_operator(&security, "ActivateCatalog") {
             return self.record_grpc("ActivateCatalog", started, Err(err));
         }
         let req = request.into_inner();
@@ -956,7 +956,7 @@ impl DataBrokerService {
         request: Request<CatalogVersionRequest>,
     ) -> Result<Response<CatalogVersionResponse>, Status> {
         let (started, security) = authorized_call!(self, request, "RollbackCatalog");
-        if let Err(err) = require_admin_scope(&security) {
+        if let Err(err) = require_server_operator(&security, "RollbackCatalog") {
             return self.record_grpc("RollbackCatalog", started, Err(err));
         }
         let req = request.into_inner();
@@ -1409,7 +1409,7 @@ impl DataBrokerService {
             Ok(caller) => caller,
             Err(err) => return self.record_grpc("ApplyMigration", started, Err(err)),
         };
-        if let Err(err) = require_admin_scope(&security) {
+        if let Err(err) = require_server_operator(&security, "ApplyMigration") {
             return self.record_grpc("ApplyMigration", started, Err(err));
         }
         let req = request.into_inner();
@@ -1606,7 +1606,7 @@ impl DataBrokerService {
             Ok(caller) => caller,
             Err(err) => return self.record_grpc("ApproveMigrationPlan", started, Err(err)),
         };
-        if let Err(err) = require_admin_scope(&security) {
+        if let Err(err) = require_server_operator(&security, "ApproveMigrationPlan") {
             return self.record_grpc("ApproveMigrationPlan", started, Err(err));
         }
         let req = request.into_inner();

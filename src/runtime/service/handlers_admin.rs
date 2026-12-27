@@ -372,7 +372,7 @@ impl DataBrokerService {
         request: Request<CdcControlRequest>,
     ) -> Result<Response<CdcStatusResponse>, Status> {
         let (started, security) = authorized_call!(self, request, "PauseCdc");
-        if let Err(err) = require_admin_scope(&security) {
+        if let Err(err) = require_server_operator(&security, "PauseCdc") {
             return self.record_grpc("PauseCdc", started, Err(err));
         }
         let req = request.into_inner();
@@ -423,7 +423,7 @@ impl DataBrokerService {
         request: Request<CdcControlRequest>,
     ) -> Result<Response<CdcStatusResponse>, Status> {
         let (started, security) = authorized_call!(self, request, "ResumeCdc");
-        if let Err(err) = require_admin_scope(&security) {
+        if let Err(err) = require_server_operator(&security, "ResumeCdc") {
             return self.record_grpc("ResumeCdc", started, Err(err));
         }
         let req = request.into_inner();
@@ -468,7 +468,7 @@ impl DataBrokerService {
         request: Request<CdcControlRequest>,
     ) -> Result<Response<CdcStatusResponse>, Status> {
         let (started, security) = authorized_call!(self, request, "StepDownCdcLeader");
-        if let Err(err) = require_admin_scope(&security) {
+        if let Err(err) = require_server_operator(&security, "StepDownCdcLeader") {
             return self.record_grpc("StepDownCdcLeader", started, Err(err));
         }
         let req = request.into_inner();
@@ -797,6 +797,22 @@ impl DataBrokerService {
         )
     }
 
+    /// The saga, if the caller may see it. Another tenant's saga is answered like
+    /// one that does not exist.
+    async fn saga_for_caller(
+        &self,
+        security: &SecurityContext,
+        saga_id: &str,
+    ) -> Result<crate::runtime::saga::SagaAdminRecord, Status> {
+        let record = self.runtime_snapshot().get_saga_admin(saga_id).await?;
+        match security.confined_tenant() {
+            Some(own) if own.is_empty() || record.tenant_id.trim() != own => Err(
+                crate::runtime::saga::saga_not_found_status("get_saga", saga_id),
+            ),
+            _ => Ok(record),
+        }
+    }
+
     pub(crate) async fn list_sagas_inner(
         &self,
         request: Request<SagaListRequest>,
@@ -805,7 +821,15 @@ impl DataBrokerService {
         if let Err(err) = require_admin_scope(&security) {
             return self.record_grpc("ListSagas", started, Err(err));
         }
-        let req = request.into_inner();
+        let mut req = request.into_inner();
+        req.tenant_id_filter =
+            match crate::runtime::service::method_security::confined_tenant_filter(
+                security.confined_tenant(),
+                &req.tenant_id_filter,
+            ) {
+                Ok(tenant) => tenant,
+                Err(err) => return self.record_grpc("ListSagas", started, Err(err)),
+            };
         let limit = bounded_list_limit(req.limit);
         let offset = page_offset(&req.page_token);
         let result = self
@@ -846,7 +870,7 @@ impl DataBrokerService {
             return self.record_grpc("GetSaga", started, Err(err));
         }
         let req = request.into_inner();
-        let result = self.runtime_snapshot().get_saga_admin(&req.saga_id).await;
+        let result = self.saga_for_caller(&security, &req.saga_id).await;
         match result {
             Ok(record) => self.record_grpc(
                 "GetSaga",
@@ -869,6 +893,9 @@ impl DataBrokerService {
             return self.record_grpc("RetrySagaCompensation", started, Err(err));
         }
         let req = request.into_inner();
+        if let Err(err) = self.saga_for_caller(&security, &req.saga_id).await {
+            return self.record_grpc("RetrySagaCompensation", started, Err(err));
+        }
         let result = self
             .runtime_snapshot()
             .retry_saga_compensation_admin(&req.saga_id)
@@ -910,6 +937,9 @@ impl DataBrokerService {
             return self.record_grpc("MarkSagaReviewed", started, Err(err));
         }
         let req = request.into_inner();
+        if let Err(err) = self.saga_for_caller(&security, &req.saga_id).await {
+            return self.record_grpc("MarkSagaReviewed", started, Err(err));
+        }
         let result = self
             .runtime_snapshot()
             .mark_saga_reviewed_admin(&req.saga_id)

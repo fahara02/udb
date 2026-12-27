@@ -70,6 +70,24 @@ pub(crate) fn is_concurrent_ddl_race(message: &str) -> bool {
     message.contains("tuple concurrently updated")
 }
 
+/// The files one apply committed, in commit order. It is filled while the apply runs, so
+/// it also tells what a failed one left in the database.
+#[derive(Debug, Default)]
+pub(crate) struct AppliedArtifacts(std::sync::Mutex<Vec<String>>);
+
+impl AppliedArtifacts {
+    /// Records one committed file and returns how many there are now.
+    fn record(&self, rel_path: &str) -> usize {
+        let mut paths = self.0.lock().unwrap_or_else(|err| err.into_inner());
+        paths.push(rel_path.to_string());
+        paths.len()
+    }
+
+    pub(crate) fn paths(&self) -> Vec<String> {
+        self.0.lock().unwrap_or_else(|err| err.into_inner()).clone()
+    }
+}
+
 impl DataBrokerRuntime {
     /// GAP 7: Execute SQL artifacts with bounded-parallel schema-level execution.
     ///
@@ -92,8 +110,13 @@ impl DataBrokerRuntime {
         artifacts: &[GeneratedArtifact],
         mode_label: &str,
     ) -> Result<(), tonic::Status> {
-        self.execute_sql_artifacts_internal(artifacts, true, mode_label)
-            .await
+        self.execute_sql_artifacts_internal(
+            artifacts,
+            true,
+            mode_label,
+            &AppliedArtifacts::default(),
+        )
+        .await
     }
 
     pub async fn execute_sql_artifacts_serial(
@@ -101,8 +124,13 @@ impl DataBrokerRuntime {
         artifacts: &[GeneratedArtifact],
         mode_label: &str,
     ) -> Result<(), tonic::Status> {
-        self.execute_sql_artifacts_internal(artifacts, false, mode_label)
-            .await
+        self.execute_sql_artifacts_internal(
+            artifacts,
+            false,
+            mode_label,
+            &AppliedArtifacts::default(),
+        )
+        .await
     }
 
     pub(crate) async fn execute_sql_artifacts_internal(
@@ -110,6 +138,7 @@ impl DataBrokerRuntime {
         artifacts: &[GeneratedArtifact],
         allow_parallel: bool,
         mode_label: &str,
+        applied: &AppliedArtifacts,
     ) -> Result<(), tonic::Status> {
         let pool = self.pg_pool()?;
         let ledger_schema = self.config.migration.ledger_schema.as_str();
@@ -184,7 +213,6 @@ impl DataBrokerRuntime {
         // progress into the queryable `migration_runtime_state` singleton row.
         let total = pending.len();
         let started = std::time::Instant::now();
-        let applied = std::sync::Arc::new(std::sync::atomic::AtomicUsize::new(0));
         let step = (total / 20).max(1);
         let mode = mode_label.to_string();
 
@@ -198,7 +226,7 @@ impl DataBrokerRuntime {
                     ledger_schema,
                 )
                 .await?;
-                let n = applied.fetch_add(1, std::sync::atomic::Ordering::Relaxed) + 1;
+                let n = applied.record(&artifact.rel_path);
                 if n == total || n % step == 0 {
                     migration_heartbeat(
                         pool,
@@ -234,7 +262,7 @@ impl DataBrokerRuntime {
                 ledger_schema,
             )
             .await?;
-            let n = applied.fetch_add(1, std::sync::atomic::Ordering::Relaxed) + 1;
+            let n = applied.record(&artifact.rel_path);
             if n == total || n % step == 0 {
                 migration_heartbeat(
                     pool,
@@ -255,6 +283,7 @@ impl DataBrokerRuntime {
         // Configured DDL concurrency defaults to 4; set 1 for serial execution.
         let concurrency: usize = self.config.ddl_concurrency.max(1);
         let sem = std::sync::Arc::new(tokio::sync::Semaphore::new(concurrency));
+        let stop = sem.clone();
 
         let mut futs: futures::stream::FuturesUnordered<_> = parallel
             .into_iter()
@@ -264,7 +293,6 @@ impl DataBrokerRuntime {
                 let force_reseed = self.config.migration.force_reseed;
                 let ledger_schema = ledger_schema.to_string();
                 let mode = mode.clone();
-                let applied = applied.clone();
                 // `started`/`total`/`step` are Copy — bind owned locals so the
                 // `async move` block captures copies, not borrows of the loop env.
                 let started = started;
@@ -273,10 +301,10 @@ impl DataBrokerRuntime {
                 let concurrency = concurrency;
                 async move {
                     // Hold the semaphore permit for the full duration of this DDL.
-                    let _permit = sem
-                        .acquire_owned()
-                        .await
-                        .expect("DDL semaphore unexpectedly closed");
+                    // It is closed once another file failed: this one is not started.
+                    let Ok(_permit) = sem.acquire_owned().await else {
+                        return Ok(());
+                    };
 
                     tracing::debug!(mode = %mode, artifact = %artifact.rel_path, "applying artifact");
                     let result = Self::apply_sql_artifact_resilient(
@@ -288,8 +316,7 @@ impl DataBrokerRuntime {
                     )
                     .await;
                     if result.is_ok() {
-                        let n =
-                            applied.fetch_add(1, std::sync::atomic::Ordering::Relaxed) + 1;
+                        let n = applied.record(&artifact.rel_path);
                         if n == total || n % step == 0 {
                             migration_heartbeat(
                                 &pool,
@@ -308,8 +335,17 @@ impl DataBrokerRuntime {
             })
             .collect();
 
+        // Files already running when one fails are waited for: dropping them would leave it
+        // unknown whether they committed.
+        let mut first_error = None;
         while let Some(result) = futures::StreamExt::next(&mut futs).await {
-            result?;
+            if let Err(err) = result {
+                stop.close();
+                first_error.get_or_insert(err);
+            }
+        }
+        if let Some(err) = first_error {
+            return Err(err);
         }
 
         // Serial pass: cross-schema FK constraints and other final artifacts.
@@ -323,7 +359,7 @@ impl DataBrokerRuntime {
                 concurrency,
             )
             .await?;
-            let n = applied.fetch_add(1, std::sync::atomic::Ordering::Relaxed) + 1;
+            let n = applied.record(&artifact.rel_path);
             if n == total || n % step == 0 {
                 migration_heartbeat(
                     pool,

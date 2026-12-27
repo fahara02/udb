@@ -481,6 +481,16 @@ pub(super) async fn create_service_account_with_grant(
     password: &str,
     approved_scopes: &[&str],
 ) -> (authn_entity_pb::User, authn_entity_pb::ServiceAccountGrant) {
+    create_service_account_with_grant_in(svc, prefix, password, approved_scopes, "acme").await
+}
+
+pub(super) async fn create_service_account_with_grant_in(
+    svc: &AuthnServiceImpl,
+    prefix: &str,
+    password: &str,
+    approved_scopes: &[&str],
+    tenant_id: &str,
+) -> (authn_entity_pb::User, authn_entity_pb::ServiceAccountGrant) {
     let suffix = Uuid::new_v4().simple().to_string();
     let created = svc
         .create_user(Request::new(authn_pb::CreateUserRequest {
@@ -488,7 +498,7 @@ pub(super) async fn create_service_account_with_grant(
             email: format!("{prefix}_{suffix}@example.com"),
             password: password.to_string(),
             account_kind: authn_entity_pb::AccountKind::ServiceAccount as i32,
-            tenant_id: "acme".to_string(),
+            tenant_id: tenant_id.to_string(),
             full_name: format!("{prefix} Service Account"),
             project_id: "billing".to_string(),
             ..Default::default()

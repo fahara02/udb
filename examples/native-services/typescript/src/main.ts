@@ -553,6 +553,9 @@ class Tour {
     await this.call(S.notification, "UpsertTemplate", {
       event_type: event, channel: "NOTIFICATION_CHANNEL_EMAIL", locale: "en",
       subject_template: "Native tour", body_template: "Hello {{name}}", is_active: true,
+      // Your own tenant's template. Without a tenant it is the default of every
+      // tenant in the project, which only a platform admin may set.
+      context: { tenant: { tenant_id: this.tenant, project_id: this.project } },
     });
     const sent = await this.call(S.notification, "SendNotification", {
       event_type: event, recipient_id: this.actor, recipient_address: "native-tour@example.com",

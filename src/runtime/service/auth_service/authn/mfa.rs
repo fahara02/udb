@@ -628,6 +628,7 @@ impl AuthnServiceImpl {
             .await
             .map_err(|err| mfa_internal_status("resend_otp_original_load", err.to_string()))?
             .ok_or_else(super::authn_otp_not_found_status)?;
+        self.authorize_target_user(&original.user_id).await?;
         let user = self
             .users
             .get_user_by_id(&original.user_id)
@@ -671,7 +672,7 @@ impl AuthnServiceImpl {
         // A2: bind the target user_id to the VALIDATED bearer claim — a tenant-A
         // bearer must not enroll MFA on (and receive the TOTP secret for) a
         // tenant-B user. No-op for in-process/trusted callers (no claim context).
-        self.authorize_target_user(&req.user_id).await?;
+        self.authorize_credential_target(&req.user_id).await?;
         let mut user = self
             .users
             .get_user_by_id(&req.user_id)
@@ -739,7 +740,7 @@ impl AuthnServiceImpl {
     ) -> Result<Response<authn_pb::ConfirmMfaEnrollmentResponse>, Status> {
         let req = request.into_inner();
         // A2: bind the target user_id to the validated claim (no-op in-process).
-        self.authorize_target_user(&req.user_id).await?;
+        self.authorize_credential_target(&req.user_id).await?;
         let now = now_unix();
         let mut user = self
             .users
@@ -747,6 +748,11 @@ impl AuthnServiceImpl {
             .await
             .map_err(|err| mfa_internal_status("confirm_mfa_user_load", err.to_string()))?
             .ok_or_else(super::authn_user_not_found_status)?;
+        if user.locked_until_unix > now {
+            return Ok(Response::new(authn_pb::ConfirmMfaEnrollmentResponse {
+                enrolled: false,
+            }));
+        }
         // `otp_id` names the SMS code EnrollMFA sent; without it this confirms
         // an authenticator app.
         if let Some(enrolled) = self
@@ -763,11 +769,27 @@ impl AuthnServiceImpl {
             .map(|secret| authn::totp::verify(&secret, &req.code, now))
             .unwrap_or(false);
         if !verified {
+            // Counted like any wrong code: the answer would otherwise confirm
+            // guesses of an authenticator code that is already in use.
+            self.record_failed_proof(
+                user,
+                super::account_access::FailedProof {
+                    operation: "mfa_enable",
+                    stage: "mfa_enrollment",
+                    reason_code: "invalid_second_factor",
+                    auth_method: "mfa_totp",
+                    ip_address: "",
+                    user_agent: "",
+                },
+                now,
+            )
+            .await?;
             return Ok(Response::new(authn_pb::ConfirmMfaEnrollmentResponse {
                 enrolled: false,
             }));
         }
         user.mfa_enabled = true;
+        user.failed_login_count = 0;
         user.updated_at_unix = now;
         let event_user_id = user.user_id.clone();
         let event_tenant = user.tenant_id.clone();
@@ -811,9 +833,8 @@ impl AuthnServiceImpl {
         let req = request.into_inner();
         // A1 (CRITICAL): bind the target user_id to the validated claim — this RPC
         // RETURNS the user's recovery codes, so a cross-tenant bearer must never
-        // reach another user's second factor. No-op in-process. (Same-tenant-peer
-        // vs self/admin-only tightening is a maintainer decision — see 0.5.0 todos A1.)
-        self.authorize_target_user(&req.user_id).await?;
+        // reach another user's second factor, and neither may a colleague.
+        self.authorize_credential_target(&req.user_id).await?;
         // The user must exist; recovery codes are an alternative MFA second factor.
         let user = self
             .users

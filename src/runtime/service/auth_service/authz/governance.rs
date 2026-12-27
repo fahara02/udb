@@ -585,11 +585,20 @@ impl AuthzServiceImpl {
         // `native.authz.governance` resources. When no governance policy exists,
         // the scope check above is authoritative (scopes are the floor).
         if let Ok(snap) = self.current_snapshot().await {
-            if snap
-                .policies
-                .iter()
-                .any(|p| p.resource.starts_with("native.authz.governance"))
-            {
+            let governed_tenant = if claim_present {
+                crate::runtime::service::method_security::current_claim_context().tenant_id
+            } else {
+                tenant.clone()
+            };
+            if snap.policies.iter().any(|p| {
+                // Another tenant's rule is no reason to switch this check
+                // on: it could never match the caller.
+                let rule_tenant = p.tenant.trim();
+                p.resource.starts_with("native.authz.governance")
+                    && (rule_tenant.is_empty()
+                        || rule_tenant == "*"
+                        || rule_tenant == governed_tenant.trim())
+            }) {
                 // Build the Casbin Principal from the VERIFIED claim when present
                 // (its subject/tenant/project/scopes/roles), so policy is evaluated
                 // against the authenticated identity — not request-supplied

@@ -1620,6 +1620,11 @@ impl AuthnServiceImpl {
                 &req.project_id,
             )?;
         }
+        let identity_before = (
+            rec.email.clone(),
+            rec.external_provider_id.clone(),
+            rec.external_subject.clone(),
+        );
         let update_mask = crate::runtime::service::native_helpers::update_mask_path_set(
             req.update_mask.as_ref(),
             &[
@@ -1700,6 +1705,14 @@ impl AuthnServiceImpl {
         } else {
             None
         };
+        // The address and the linked identity are ways into the account: a reset
+        // code goes to the one, a sign-in arrives through the other.
+        if rec.email != identity_before.0
+            || rec.external_provider_id != identity_before.1
+            || rec.external_subject != identity_before.2
+        {
+            self.refuse_platform_authority_target(&rec.user_id).await?;
+        }
         rec.updated_at_unix = now_unix();
         self.users
             .put_user(rec.clone())
@@ -1766,6 +1779,7 @@ impl AuthnServiceImpl {
             &rec.tenant_id,
             &rec.project_id,
         )?;
+        self.refuse_platform_authority_target(&rec.user_id).await?;
         let old_status = account_status_to_proto(rec.status);
         rec.status = account_status_from_proto(req.new_status);
         let now = now_unix();
@@ -2091,6 +2105,7 @@ impl AuthnServiceImpl {
             &user.tenant_id,
             &user.project_id,
         )?;
+        self.refuse_platform_authority_target(&user.user_id).await?;
         if user.account_kind != authn::AccountKind::Person {
             return Err(crate::runtime::executor_utils::failed_precondition_fields(
                 "AdminSetTemporaryPassword sets a person's temporary password; a service \

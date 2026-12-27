@@ -895,6 +895,7 @@ func perfSeed(t *testing.T, ctx context.Context, broker servicesv1.DataBrokerCli
 	_, _ = notif.UpsertTemplate(base, &notifpb.UpsertTemplateRequest{
 		EventType: event, Channel: notifentpb.NotificationChannel_NOTIFICATION_CHANNEL_EMAIL, Locale: "en",
 		SubjectTemplate: "SDK perf", BodyTemplate: "sdk-perf-body", IsActive: true,
+		Context: &commonpb.RequestContext{Tenant: &commonpb.TenantContext{TenantId: tenant, ProjectId: project}},
 	})
 	fix.set("event_type", event)
 	fix.set("locale", "en")

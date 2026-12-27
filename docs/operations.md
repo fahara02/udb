@@ -13,7 +13,7 @@
 │    UNIVERSAL DATA BROKER                                                   │
 │    gRPC data plane | native control plane | tenant/project scope guard     │
 │                                                                            │
-│    crate v0.6.30 | protocol v1.0.0                                          │
+│    crate v0.6.31 | protocol v1.0.0                                          │
 └────────────────────────────────────────────────────────────────────────────┘
 ```
 This is the guide for running UDB in production. If you operate a UDB
@@ -1109,7 +1109,7 @@ worth checking — not an exhaustive fix, but the fastest path to the cause.
 |---|---|
 | Broker not ready | `udb doctor --human`, listener env vars, backend reachability |
 | Backend operation rejected | `udb compat-matrix`, project catalog, operation capability |
-| A signing key leaked | `EmergencyRevoke{signing_key_id}`: every broker stops signing, verifying and publishing it (this one at once, the others within 5 seconds). If it was the only key, no token can be issued until you create one with `udb auth signing-key rotate` |
+| A signing key leaked | `EmergencyRevoke{signing_key_id}`, called by a platform admin: every broker stops signing, verifying and publishing it (this one at once, the others within 5 seconds). If it was the only key, no token can be issued until you create one with `udb auth signing-key rotate` |
 | Planned signing-key change | `udb auth signing-key rotate --reason <text>`, run with the broker's own environment. No restart: the new key signs after 10 seconds, the old one verifies for `--grace-seconds` more (default: the access-token lifetime). Replacing the `UDB_JWT_*` files alone rotates nothing while the registry holds an ACTIVE key. `udb auth signing-key list` shows which key signs |
 | An account is locked after failed sign-ins | `udb auth user enable --user <uuid>` (`ChangeUserStatus` to ACTIVE) clears the lock |
 | PostgreSQL refuses to start with `undefined symbol` from PostGIS | The PostGIS package was built for a newer PostgreSQL 16 minor than the image runs. Use matching versions (for example 16.16 with PostGIS 3.7.0): install PostGIS from the same apt source as the server, or start from the `postgis/postgis` image |
@@ -1236,7 +1236,7 @@ paths:
 python data/gen_bench_data.py --target-mb 512
 cargo bench --features bench-internals --bench hotpath_bench
 UDB_BENCH_LIVE=1 cargo bench --features bench-internals --bench live_backends_bench
-python scripts/bench_snapshot.py --label "release-0.6.30"
+python scripts/bench_snapshot.py --label "release-0.6.31"
 ```
 
 Once you record a snapshot, its history is kept under `bench-history/`, and the

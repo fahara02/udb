@@ -63,6 +63,31 @@ fn revoke_device_tenant_scope_required_status() -> Status {
     )
 }
 
+/// Who the audit trail names: the verified caller. The request may name an
+/// actor only for an in-process call, which has no verified one.
+fn audited_actor(context: Option<&crate::proto::udb::core::common::v1::RequestContext>) -> String {
+    let claim = crate::runtime::service::method_security::current_claim_context();
+    if claim.authenticated
+        && let Some(verified) = [&claim.subject, &claim.service_identity]
+            .into_iter()
+            .find(|value| !value.trim().is_empty())
+    {
+        return verified.clone();
+    }
+    context
+        .and_then(|c| {
+            [
+                c.user_id.as_str(),
+                c.principal_id.as_str(),
+                c.service_identity.as_str(),
+            ]
+            .into_iter()
+            .find(|value| !value.trim().is_empty())
+            .map(str::to_string)
+        })
+        .unwrap_or_else(crate::runtime::otel::current_actor)
+}
+
 fn device_model() -> NativeModel {
     native_model(
         "udb.core.authn.entity.v1.Device",
@@ -200,45 +225,6 @@ impl AuthnServiceImpl {
                 body_project,
             )?;
         Ok(self.authn_context(&tenant_id, &project_id))
-    }
-
-    /// D3 — authorize a per-user device/credential operation against the VALIDATED
-    /// bearer claim (never the request body): the caller may target `user_id` only
-    /// when the target user belongs to the caller's claim tenant, OR the caller IS
-    /// that user, OR the caller holds a genuine cross-tenant/platform-admin role.
-    /// Fails closed so a tenant-A admin token cannot list/revoke devices for a
-    /// tenant-B user by passing that user's id. The DENY is auditable (subject +
-    /// target tenant) via the shared body-tenant guard's tracing.
-    pub(super) async fn authorize_target_user(&self, user_id: &str) -> Result<(), Status> {
-        // No claim context (in-process / trusted caller, not over the wire): the
-        // shared guards bypass too, so there is nothing to enforce here.
-        if !crate::runtime::service::method_security::claim_context_present() {
-            return Ok(());
-        }
-        let ctx = crate::runtime::service::method_security::current_claim_context();
-        if ctx.is_cross_tenant_admin() {
-            return Ok(());
-        }
-        // The caller acting on their own account is always allowed.
-        if !ctx.subject.trim().is_empty() && ctx.subject.trim() == user_id.trim() {
-            return Ok(());
-        }
-        // Otherwise the target user must live in the caller's claim tenant. Resolve
-        // the user's tenant and compare it to the validated claim tenant via the
-        // shared D1 guard (which also denies a tenantless non-admin caller).
-        let target = self
-            .users
-            .get_user_by_id(user_id)
-            .await
-            .map_err(|err| {
-                lifecycle_internal_status("authorize_target_user_load", err.to_string())
-            })?
-            .ok_or_else(super::authn_user_not_found_status)?;
-        crate::runtime::service::method_security::enforce_body_tenant_matches_claim(
-            &ctx,
-            &target.tenant_id,
-            &target.project_id,
-        )
     }
 
     fn jti_hash(&self, jti: &str) -> String {
@@ -728,22 +714,22 @@ impl AuthnServiceImpl {
         if context_present && !cross_tenant_admin && claim_tenant.is_empty() {
             return Err(revoke_device_tenant_scope_required_status());
         }
+        // A person without an admin scope revokes only their own devices; another
+        // person's device matches no row, like an unknown one.
+        let own_devices_of = if !context_present
+            || claim_ctx.has_admin_scope()
+            || claim_ctx.is_cross_tenant_admin()
+            || claim_ctx.is_service_account()
+        {
+            String::new()
+        } else if claim_ctx.subject.trim().is_empty() {
+            return Err(revoke_device_tenant_scope_required_status());
+        } else {
+            claim_ctx.subject.trim().to_string()
+        };
         let pool = self.require_pool()?;
         let m = device_model();
-        let actor = req
-            .context
-            .as_ref()
-            .and_then(|c| {
-                [
-                    c.user_id.as_str(),
-                    c.principal_id.as_str(),
-                    c.service_identity.as_str(),
-                ]
-                .into_iter()
-                .find(|value| !value.trim().is_empty())
-                .map(str::to_string)
-            })
-            .unwrap_or_else(|| crate::runtime::otel::current_actor());
+        let actor = audited_actor(req.context.as_ref());
         let auth_method = crate::runtime::otel::current_auth_method();
         let trace = req
             .context
@@ -764,12 +750,14 @@ impl AuthnServiceImpl {
         let sql = format!(
             "UPDATE {rel} SET {revoked} = NOW(), {by} = $2 WHERE {id} = $1::UUID AND {revoked} IS NULL \
              AND ({tenant} = $3 OR $4) \
+             AND ($5 = '' OR {user}::TEXT = $5) \
              RETURNING {tenant}::TEXT AS tenant_id",
             rel = m.relation,
             revoked = m.q("revoked_at"),
             by = m.q("revoked_by"),
             id = m.q("device_id"),
             tenant = m.q("tenant_id"),
+            user = m.q("user_id"),
         );
         let mut tx = pool.begin().await.map_err(|err| {
             lifecycle_internal_status(
@@ -782,6 +770,7 @@ impl AuthnServiceImpl {
             .bind(&actor)
             .bind(&claim_tenant)
             .bind(cross_tenant_admin)
+            .bind(&own_devices_of)
             .fetch_optional(&mut *tx)
             .await
             .map_err(|err| {
@@ -896,6 +885,7 @@ impl AuthnServiceImpl {
                 [("user_id", "must be a non-empty user id")],
             ));
         }
+        self.authorize_tenant_account(&req.user_id).await?;
         let propagation_started = std::time::Instant::now();
         // Revoking by user id revokes the user's sessions (the public session
         // handle is one-way, so a specific-session revoke targets the principal).
@@ -949,6 +939,7 @@ impl AuthnServiceImpl {
                 [("user_id", "must be a non-empty user id")],
             ));
         }
+        self.authorize_tenant_account(&req.user_id).await?;
         let propagation_started = std::time::Instant::now();
         let now = now_unix();
         let event = AuthEvent::new(
@@ -1153,6 +1144,67 @@ impl AuthnServiceImpl {
         Ok(res.rows_affected())
     }
 
+    /// Every selector of an emergency revoke must stay inside the caller's
+    /// tenant. A signing key signs the tokens of every tenant, so only platform
+    /// authority may compromise one.
+    async fn authorize_emergency_revoke(
+        &self,
+        req: &authn_pb::EmergencyRevokeRequest,
+    ) -> Result<(), Status> {
+        use crate::runtime::service::method_security::{
+            claim_context_present, current_claim_context, enforce_body_tenant_matches_claim,
+        };
+        if !claim_context_present() {
+            return Ok(());
+        }
+        let ctx = current_claim_context();
+        if ctx.is_cross_tenant_admin() {
+            return Ok(());
+        }
+        if !req.signing_key_id.trim().is_empty() {
+            return Err(lifecycle_policy_status_with_code(
+                "emergency_revoke",
+                "signing_key_platform_admin",
+                "a signing key serves every tenant; revoking one takes a platform admin",
+            ));
+        }
+        if !req.tenant_id.trim().is_empty() {
+            enforce_body_tenant_matches_claim(&ctx, &req.tenant_id, "")?;
+        }
+        if !req.principal_id.trim().is_empty() {
+            self.authorize_tenant_account(req.principal_id.trim())
+                .await?;
+        }
+        if !req.token_family_id.trim().is_empty() {
+            Self::require_uuid_arg(req.token_family_id.trim(), "token_family_id")?;
+            let m = token_family_model();
+            let sql = format!(
+                "SELECT COALESCE({tenant}::TEXT, '') FROM {rel} WHERE {id} = $1::UUID",
+                rel = m.relation,
+                tenant = m.q("tenant_id"),
+                id = m.q("family_id"),
+            );
+            let owner: Option<String> = sqlx::query_scalar(&sql)
+                .bind(req.token_family_id.trim())
+                .fetch_optional(self.require_pool()?)
+                .await
+                .map_err(|err| {
+                    lifecycle_internal_status(
+                        "emergency_revoke_family_load",
+                        format!("load token family failed: {err}"),
+                    )
+                })?;
+            if owner.is_none_or(|tenant| tenant.trim() != ctx.tenant_id.trim()) {
+                return Err(lifecycle_policy_status_with_code(
+                    "emergency_revoke",
+                    "token_family_tenant",
+                    "token_family_id is not a token family of the caller's tenant",
+                ));
+            }
+        }
+        Ok(())
+    }
+
     pub(super) async fn emergency_revoke_impl(
         &self,
         request: Request<authn_pb::EmergencyRevokeRequest>,
@@ -1171,21 +1223,9 @@ impl AuthnServiceImpl {
                 )],
             ));
         }
+        self.authorize_emergency_revoke(&req).await?;
         let propagation_started = std::time::Instant::now();
-        let actor = req
-            .context
-            .as_ref()
-            .and_then(|c| {
-                [
-                    c.user_id.as_str(),
-                    c.principal_id.as_str(),
-                    c.service_identity.as_str(),
-                ]
-                .into_iter()
-                .find(|value| !value.trim().is_empty())
-                .map(str::to_string)
-            })
-            .unwrap_or_else(|| crate::runtime::otel::current_actor());
+        let actor = audited_actor(req.context.as_ref());
         let auth_method = crate::runtime::otel::current_auth_method();
         let trace = req
             .context
@@ -1868,6 +1908,9 @@ impl AuthnServiceImpl {
             .map(Response::new)
     }
 
+    /// Verify a second-factor proof for `user_id`. A wrong one counts toward the
+    /// account lock like a wrong password, so a stolen bearer cannot guess codes
+    /// by opening one challenge after another.
     async fn verify_mfa_proof(
         &self,
         user_id: &str,
@@ -1877,7 +1920,7 @@ impl AuthnServiceImpl {
         binding: &super::step_up::ChallengeBinding,
         now: u64,
     ) -> Result<bool, Status> {
-        let user = self
+        let mut user = self
             .users
             .get_user_by_id(user_id)
             .await
@@ -1886,9 +1929,48 @@ impl AuthnServiceImpl {
             })?
             .ok_or_else(super::authn_user_not_found_status)?;
         // A suspended, locked or deleted account proves nothing.
-        if !user.status.is_active() {
+        if !user.status.is_active() || user.locked_until_unix > now {
             return Ok(false);
         }
+        let verified = self
+            .check_mfa_proof(
+                &user,
+                factor_db,
+                code,
+                webauthn_assertion_json,
+                binding,
+                now,
+            )
+            .await?;
+        if verified {
+            self.clear_failed_proofs(&mut user, now).await?;
+        } else {
+            self.record_failed_proof(
+                user,
+                super::account_access::FailedProof {
+                    operation: "mfa_challenge",
+                    stage: "mfa_challenge",
+                    reason_code: "invalid_second_factor",
+                    auth_method: "mfa",
+                    ip_address: "",
+                    user_agent: "",
+                },
+                now,
+            )
+            .await?;
+        }
+        Ok(verified)
+    }
+
+    async fn check_mfa_proof(
+        &self,
+        user: &UserRecord,
+        factor_db: &str,
+        code: &str,
+        webauthn_assertion_json: &str,
+        binding: &super::step_up::ChallengeBinding,
+        now: u64,
+    ) -> Result<bool, Status> {
         let upper = factor_db.to_ascii_uppercase();
         if upper.contains("TOTP") {
             let ok = authn::totp::decrypt_secret(&user.totp_secret_hash, &self.otp_hash_key()?)
@@ -1900,7 +1982,7 @@ impl AuthnServiceImpl {
             let hash = authn::hash_recovery_code(code, &self.otp_hash_key()?);
             return self
                 .users
-                .consume_recovery_code(user_id, &hash, now)
+                .consume_recovery_code(&user.user_id, &hash, now)
                 .await
                 .map_err(|err| {
                     lifecycle_internal_status("verify_mfa_recovery_code", err.to_string())
@@ -1915,7 +1997,7 @@ impl AuthnServiceImpl {
             }
             let by_sms = upper.contains("SMS_OTP");
             if by_sms {
-                self.require_sms_step_up(&user, "verify_mfa_challenge")
+                self.require_sms_step_up(user, "verify_mfa_challenge")
                     .await?;
             }
             let record = self
@@ -2013,7 +2095,7 @@ impl AuthnServiceImpl {
         let req = request.into_inner();
         // A5: bind the target user_id to the validated claim — a bearer must not
         // strip another tenant's user's second factor (no-op in-process).
-        self.authorize_target_user(&req.user_id).await?;
+        self.authorize_credential_target(&req.user_id).await?;
         let mut user = self
             .users
             .get_user_by_id(&req.user_id)
@@ -2069,7 +2151,7 @@ impl AuthnServiceImpl {
     ) -> Result<Response<authn_pb::RevokeRecoveryCodesResponse>, Status> {
         let req = request.into_inner();
         // A7: bind the target user_id to the validated claim (no-op in-process).
-        self.authorize_target_user(&req.user_id).await?;
+        self.authorize_credential_target(&req.user_id).await?;
         let user = self
             .users
             .get_user_by_id(&req.user_id)
@@ -2097,7 +2179,8 @@ impl AuthnServiceImpl {
         let req = request.into_inner();
         // A5: bind the target user_id to the validated claim — cross-tenant admin
         // reset only for a genuine cross-tenant admin (no-op in-process).
-        self.authorize_target_user(&req.user_id).await?;
+        self.authorize_tenant_account(&req.user_id).await?;
+        self.refuse_platform_authority_target(&req.user_id).await?;
         let mut user = self
             .users
             .get_user_by_id(&req.user_id)
@@ -2314,7 +2397,7 @@ impl AuthnServiceImpl {
             ));
         }
         // A7: bind the target user_id to the validated claim (no-op in-process).
-        self.authorize_target_user(&req.user_id).await?;
+        self.authorize_credential_target(&req.user_id).await?;
         if let Ok(runtime) = self.authn_runtime() {
             let target = self
                 .users
@@ -2396,7 +2479,7 @@ impl AuthnServiceImpl {
             ));
         }
         // A7: bind the target user_id to the validated claim (no-op in-process).
-        self.authorize_target_user(&req.user_id).await?;
+        self.authorize_credential_target(&req.user_id).await?;
         if let Ok(runtime) = self.authn_runtime() {
             let target = self
                 .users

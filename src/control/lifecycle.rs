@@ -18,6 +18,7 @@ use crate::generation::{
 use crate::migration::diff::{ChangeKind, ChangeOperation, ChangeSafety, diff_manifests};
 use crate::provisioning::try_build_provisioning_plan;
 use crate::runtime::DataBrokerRuntime;
+use crate::runtime::core::AppliedArtifacts;
 use crate::tracker::all_tracker_ddl_sql_for_schema;
 use crate::{lint_catalog, schema_checksum};
 
@@ -31,7 +32,11 @@ pub struct StartupLifecycleReport {
     /// every artifact that *would* have been applied so operators can preview
     /// migrations before running against production.
     pub dry_run: bool,
+    /// Files this start committed. Files an earlier start had applied are not counted.
     pub applied_sql_artifacts: usize,
+    /// Their names, in commit order.
+    #[serde(default)]
+    pub committed_sql_files: Vec<String>,
     pub verified_tables: usize,
     pub verified_vector_collections: usize,
     pub verified_object_buckets: usize,
@@ -1508,6 +1513,8 @@ async fn run_startup_lifecycle_core(
         );
         report.applied_sql_artifacts = 0;
     } else {
+        check_rows_before_change(runtime, &mut report, manifest, &canonical_changes, dry_run)
+            .await?;
         let sql_artifacts = generate_bootstrap_sql(schemas, &SqlGenerationConfig::default())
             .map_err(|err| fail(runtime, &mut report, "generate_sql", err.to_string()))?;
         report.pending_migration_files = if dry_run {
@@ -1580,13 +1587,12 @@ async fn run_startup_lifecycle_core(
             // leave `udb_migration_runs` empty — no record of what an upgrade did
             // to the database, which is exactly when forensics matter.
             let audit_run = open_migration_run(runtime, &manifest.checksum_sha256).await;
-            let applied = runtime
-                .execute_sql_artifacts(&sql_artifacts, mode_label)
-                .await;
+            let applied =
+                apply_and_count(runtime, &mut report, &sql_artifacts, true, mode_label).await;
             if let Some((sink, run_id)) = audit_run.as_ref() {
                 let (state, detail) = match &applied {
                     Ok(()) => ("COMPLETED", String::new()),
-                    Err(err) => ("ERROR", err.to_string()),
+                    Err(err) => ("ERROR", err.clone()),
                 };
                 if let Err(err) =
                     crate::migration::MigrationAuditSink::finish_run(sink, run_id, state, &detail)
@@ -1595,9 +1601,8 @@ async fn run_startup_lifecycle_core(
                     tracing::warn!(error = %err, "migration audit: could not close the run record");
                 }
             }
-            applied.map_err(|err| fail(runtime, &mut report, "apply_sql", err.to_string()))?;
+            applied.map_err(|err| fail(runtime, &mut report, "apply_sql", err))?;
         }
-        report.applied_sql_artifacts = sql_artifacts.len();
     }
 
     if dry_run {
@@ -1883,13 +1888,9 @@ async fn run_startup_lifecycle_core(
                     reject_review_required_sql_artifacts(runtime, &mut report, &delta)?;
                 }
                 // Apply the delta (ALTER TABLE, ADD COLUMN, …) against the live DB.
-                runtime
-                    .execute_sql_artifacts(&delta, mode_label)
+                apply_and_count(runtime, &mut report, &delta, true, mode_label)
                     .await
-                    .map_err(|err| {
-                        fail(runtime, &mut report, "apply_delta_sql", err.to_string())
-                    })?;
-                report.applied_sql_artifacts += delta.len();
+                    .map_err(|err| fail(runtime, &mut report, "apply_delta_sql", err))?;
 
                 // Write the delta artifacts to db_ops/postgres/bootstrap/ so operators
                 // have a clear, committed audit trail of every schema change.
@@ -1982,10 +1983,9 @@ async fn run_startup_lifecycle_core(
                 .push(format!("-- seed artifact: {}", artifact.rel_path));
         }
     } else {
-        runtime
-            .execute_sql_artifacts_serial(&seed_artifacts, mode_label)
+        apply_and_count(runtime, &mut report, &seed_artifacts, false, mode_label)
             .await
-            .map_err(|err| fail(runtime, &mut report, "apply_seed_sql", err.to_string()))?;
+            .map_err(|err| fail(runtime, &mut report, "apply_seed_sql", err))?;
         report.step(
             FsmState::Applying,
             format!(
@@ -1994,7 +1994,6 @@ async fn run_startup_lifecycle_core(
                 seeders_dir.display()
             ),
         );
-        report.applied_sql_artifacts += seed_artifacts.len();
     }
 
     // Post-migrate hook: execute the operator's SQL file after all migrations
@@ -2310,13 +2309,9 @@ async fn run_startup_lifecycle_core(
                 })
                 .collect();
             if !artifacts.is_empty() {
-                runtime
-                    .execute_sql_artifacts(&artifacts, mode_label)
+                apply_and_count(runtime, &mut report, &artifacts, true, mode_label)
                     .await
-                    .map_err(|err| {
-                        fail(runtime, &mut report, "auto_alter_apply", err.to_string())
-                    })?;
-                report.applied_sql_artifacts += artifacts.len();
+                    .map_err(|err| fail(runtime, &mut report, "auto_alter_apply", err))?;
                 report.step(
                     FsmState::AutoAltering,
                     format!("applied {} auto-repair(s)", artifacts.len()),
@@ -2749,6 +2744,89 @@ async fn open_migration_run(
             None
         }
     }
+}
+
+/// Refuse before the first change when existing rows would make it fail halfway. A dry run
+/// lists the same rows as a warning. A check that cannot run is a warning: the apply itself
+/// still refuses wrong rows.
+async fn check_rows_before_change(
+    runtime: &DataBrokerRuntime,
+    report: &mut StartupLifecycleReport,
+    manifest: &CatalogManifest,
+    changes: &[ChangeOperation],
+    dry_run: bool,
+) -> Result<(), String> {
+    let checked = async {
+        let mut connection = runtime
+            .pg_pool()
+            .map_err(|err| err.message().to_string())?
+            .acquire()
+            .await
+            .map_err(|err| err.to_string())?;
+        crate::migration::row_check::check_existing_rows(&mut connection, manifest, changes)
+            .await
+            .map_err(|err| err.to_string())
+    }
+    .await;
+    match checked {
+        Err(err) => report.warnings.push(format!(
+            "existing rows were not checked before the change: {err}"
+        )),
+        Ok(rows) => {
+            report.warnings.extend(rows.notes.iter().cloned());
+            if let Some(refusal) = rows.refusal() {
+                if !dry_run {
+                    return Err(fail(runtime, report, "existing_rows", refusal));
+                }
+                report.warnings.push(refusal);
+            } else if rows.checked > 0 {
+                report.step(
+                    FsmState::Applying,
+                    format!(
+                        "existing rows allow the change ({} rule(s) checked)",
+                        rows.checked
+                    ),
+                );
+            }
+        }
+    }
+    Ok(())
+}
+
+/// Apply `artifacts` and add what was really committed to the report, also when one of them
+/// fails. The error then lists every file this start has committed: each is its own
+/// transaction, so the earlier ones stay.
+async fn apply_and_count(
+    runtime: &DataBrokerRuntime,
+    report: &mut StartupLifecycleReport,
+    artifacts: &[GeneratedArtifact],
+    allow_parallel: bool,
+    mode_label: &str,
+) -> Result<(), String> {
+    let applied = AppliedArtifacts::default();
+    let result = runtime
+        .execute_sql_artifacts_internal(artifacts, allow_parallel, mode_label, &applied)
+        .await;
+    report.committed_sql_files.extend(applied.paths());
+    report.applied_sql_artifacts = report.committed_sql_files.len();
+    result.map_err(|err| schema_apply_failure(err.message(), &report.committed_sql_files))
+}
+
+fn schema_apply_failure(cause: &str, committed: &[String]) -> String {
+    let left = if committed.is_empty() {
+        "This start changed nothing in the database before it.".to_string()
+    } else {
+        format!(
+            "Already committed by this start, and kept: {} file(s): {}.",
+            committed.len(),
+            committed.join(", ")
+        )
+    };
+    format!(
+        "{cause}. {left} The failed file was rolled back, unless it is one that cannot run in \
+         a transaction. Remove the cause and start again with the same protos: files already \
+         applied are skipped."
+    )
 }
 
 fn fail(

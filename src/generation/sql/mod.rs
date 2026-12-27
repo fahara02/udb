@@ -450,6 +450,9 @@ pub fn render_bootstrap_table(
         if column.generated || column.is_identity {
             continue;
         }
+        if needs_backfill(column) {
+            continue;
+        }
         let col_def = render_column(column);
         sql.push_str(&format!(
             "ALTER TABLE {}.{} ADD COLUMN IF NOT EXISTS {};\n",
@@ -457,6 +460,19 @@ pub fn render_bootstrap_table(
             qi(&table.table),
             col_def
         ));
+    }
+    // After every plain column, so a backfill can read one that is added with it.
+    for column in table
+        .columns
+        .iter()
+        .filter(|column| !column.generated && !column.is_identity && needs_backfill(column))
+    {
+        sql.push_str(&guarded_backfilled_column_sql(
+            &table.schema,
+            &table.table,
+            column,
+        ));
+        sql.push('\n');
     }
     sql.push('\n');
 
@@ -812,6 +828,36 @@ pub(crate) mod tests {
             }],
             ..Default::default()
         }
+    }
+
+    #[test]
+    fn a_backfilled_required_column_is_filled_before_it_is_required() {
+        let column = |name: &str, default: &str, backfill: &str| ManifestColumn {
+            field_name: name.into(),
+            column_name: name.into(),
+            sql_type: "TEXT".into(),
+            not_null: true,
+            default_value: default.into(),
+            backfill_sql: backfill.into(),
+            ..Default::default()
+        };
+        let table = ManifestTable {
+            schema: "shop".into(),
+            table: "orders".into(),
+            columns: vec![
+                column("label", "", "kind || '$udb_backfill$'"),
+                column("kind", "'x'", ""),
+            ],
+            ..Default::default()
+        };
+        let sql = render_bootstrap_table(&table, "fixture", &SqlGenerationConfig::default());
+        let at = |what: &str| sql.find(what).unwrap_or_else(|| panic!("{what}: {sql}"));
+        assert!(at("ADD COLUMN IF NOT EXISTS \"kind\"") < at("DO $_udb_backfill$"));
+        assert!(
+            at("ADD COLUMN \"label\" TEXT'") < at("SET \"label\" = kind || ''$udb_backfill$''")
+        );
+        assert!(at("SET \"label\" =") < at("ALTER COLUMN \"label\" SET NOT NULL"));
+        assert!(!sql.contains("ADD COLUMN IF NOT EXISTS \"label\""), "{sql}");
     }
 
     /// A rename on a table that already has rows: the bootstrap must rename the column in

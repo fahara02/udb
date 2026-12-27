@@ -651,6 +651,7 @@ pub mod delivery_health;
 pub(crate) mod native_store;
 pub mod pipelines;
 pub mod storage_layout;
+pub(crate) use catalog_sql::AppliedArtifacts;
 pub use catalog_sql::ManifestDrift;
 mod probe_dispatch;
 mod reload;

@@ -66,6 +66,26 @@ fn reject_reserved_platform_bindings(
     Ok(())
 }
 
+/// Refuse a document with an entry outside its own tenant or project.
+pub(super) fn reject_entries_outside_scope(
+    document: &PolicyDocument,
+    tenant: &str,
+    project: &str,
+    operation: &'static str,
+) -> Result<(), Status> {
+    let Some(entry) = document.entry_outside(tenant, project) else {
+        return Ok(());
+    };
+    Err(governance_policy_status(
+        operation,
+        "document_entry_outside_scope",
+        format!(
+            "{entry} names another tenant or project than the document; leave the field empty \
+             or use the document's own"
+        ),
+    ))
+}
+
 fn draft_not_editable_status(status: &str) -> Status {
     governance_policy_status(
         "policy_draft_update",
@@ -238,6 +258,7 @@ impl AuthzServiceImpl {
             document = PolicyDocument::from_snapshot(&snap, &tenant, &project);
         }
         reject_reserved_platform_bindings(&document, "create_policy_draft")?;
+        reject_entries_outside_scope(&document, &tenant, &project, "create_policy_draft")?;
 
         let policy_set_id = self
             .ensure_policy_set(&tenant, &project, &req.policy_set_name, &actor)
@@ -351,6 +372,12 @@ impl AuthzServiceImpl {
             .transpose()?
             .unwrap_or_default();
         reject_reserved_platform_bindings(&document, "update_policy_draft")?;
+        reject_entries_outside_scope(
+            &document,
+            &draft.tenant_id,
+            &draft.project_id,
+            "update_policy_draft",
+        )?;
         let pool = self.require_pool()?;
         let m = self.policy_drafts_model();
         let rel = m.relation.clone();

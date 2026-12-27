@@ -13,10 +13,10 @@
 │    UNIVERSAL DATA BROKER                                                   │
 │    gRPC data plane | native control plane | tenant/project scope guard     │
 │                                                                            │
-│    crate v0.6.30 | protocol v1.0.0                                          │
+│    crate v0.6.31 | protocol v1.0.0                                          │
 └────────────────────────────────────────────────────────────────────────────┘
 ```
-Alongside the data plane that reads and writes your app's tables, UDB 0.6.30 includes a native control plane
+Alongside the data plane that reads and writes your app's tables, UDB 0.6.31 includes a native control plane
 — a set of built-in gRPC services that handle the plumbing
 most applications end up building anyway. If you need login and access control, file
 storage, asset pipelines, realtime coordination, multi-tenancy, notifications,
@@ -363,6 +363,32 @@ Authz capabilities include:
 
 Native access is for trusted server-side use. Browser or mobile clients should
 call application APIs or the broker rather than receiving direct backend access.
+
+### Whose account a caller may act on
+
+A method's scope says that a caller may use the method. Whose account it may use it on is a
+separate check:
+
+| Caller | Own account | Another account in the tenant | Another tenant |
+|---|---|---|---|
+| Person | yes | no | no |
+| Person with `udb:admin` or `udb:auth:admin` | yes | yes | no |
+| Service account | yes | yes | no |
+| Platform admin | yes | yes | yes |
+
+- So you can give everybody `udb:authn:enroll-mfa` to set up their own second factor.
+- `Logout` and `ChangePassword` need no scope for the caller's own account.
+- For the admin methods (`UpdateUser`, `ChangeUserStatus`, `AdminResetMfa`,
+  `AdminResetPassword`, `AdminSetTemporaryPassword`, `AdminRevokeSession`), the method's own
+  scope is enough to act on other accounts in the tenant.
+- Only a platform admin can change how a platform admin signs in, and only a platform admin
+  can revoke a signing key.
+- A session from `CreateSession` holds only what its account holds.
+
+The same boundary holds for operator calls. An administrator of a tenant sees the sagas,
+audit entries and rules of that tenant, publishes events for that tenant, and sets that
+tenant's message templates. Records of other tenants, and the templates all tenants fall
+back to, take a platform admin.
 
 ## API Keys, Tenants, Notifications, And Analytics
 

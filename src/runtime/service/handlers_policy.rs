@@ -45,7 +45,12 @@ impl DataBrokerService {
         let offset = page_offset(&req.page_token);
         let result = self
             .runtime_snapshot()
-            .list_policies_page(req.include_disabled, limit as i64, offset as i64)
+            .list_policies_page(
+                security.confined_tenant().as_deref(),
+                req.include_disabled,
+                limit as i64,
+                offset as i64,
+            )
             .await;
         match result {
             Ok((entries, total_count)) => {
@@ -88,7 +93,10 @@ impl DataBrokerService {
             return self.record_grpc("DeletePolicy", started, Err(err));
         }
         let req = request.into_inner();
-        let result = self.runtime_snapshot().delete_policy(req.policy_id).await;
+        let result = self
+            .runtime_snapshot()
+            .delete_policy(security.confined_tenant().as_deref(), req.policy_id)
+            .await;
         match result {
             Ok(_) => {
                 let _ = self
@@ -168,7 +176,10 @@ impl DataBrokerService {
         if let Err(err) = require_admin_scope(&security) {
             return self.record_grpc("LintPolicies", started, Err(err));
         }
-        let result = self.runtime_snapshot().lint_policies().await;
+        let result = self
+            .runtime_snapshot()
+            .lint_policies(security.confined_tenant().as_deref())
+            .await;
         match result {
             Ok(findings) => {
                 let passed = findings.iter().any(|f| f.contains("lint passed"));
@@ -673,7 +684,15 @@ impl DataBrokerService {
         if let Err(err) = self.require_portal_permission(&security, "ListAdminAuditLogs", false) {
             return self.record_grpc("ListAdminAuditLogs", started, Err(err));
         }
-        let req = request.into_inner();
+        let mut req = request.into_inner();
+        req.tenant_id_filter =
+            match crate::runtime::service::method_security::confined_tenant_filter(
+                security.confined_tenant(),
+                &req.tenant_id_filter,
+            ) {
+                Ok(tenant) => tenant,
+                Err(err) => return self.record_grpc("ListAdminAuditLogs", started, Err(err)),
+            };
         let limit = bounded_list_limit(req.limit);
         let offset = page_offset(&req.page_token);
         let result = self

@@ -299,7 +299,7 @@ pub(crate) fn render_delta_operation(
             .and_then(|table| find_column(table, &op.column))
             .map(|column| {
                 let mut nullable = column.clone();
-                if column.not_null && column.default_value.is_empty() && !column.backfill_sql.is_empty() {
+                if needs_backfill(column) {
                     nullable.not_null = false;
                     format!(
                         "ALTER TABLE {}.{} ADD COLUMN IF NOT EXISTS {};\nUPDATE {}.{} SET {} = {} WHERE {} IS NULL;\nALTER TABLE {}.{} ALTER COLUMN {} SET NOT NULL;",
@@ -687,6 +687,47 @@ pub(crate) fn render_column(column: &ManifestColumn) -> String {
     // A column's CHECK is a named table constraint from the manifest. Writing it here too
     // would leave a second copy under a name Postgres chooses, which no migration tracks.
     parts.join(" ")
+}
+
+/// A required column whose existing rows get their value from `backfill_sql`: it cannot be
+/// added as NOT NULL while the table has rows.
+pub(crate) fn needs_backfill(column: &ManifestColumn) -> bool {
+    column.not_null && column.default_value.is_empty() && !column.backfill_sql.is_empty()
+}
+
+/// Add such a column to a table that lacks it: nullable, filled, then required. A table that
+/// has the column is left alone; tightening an existing column is the delta's work.
+pub(crate) fn guarded_backfilled_column_sql(
+    schema: &str,
+    table: &str,
+    column: &ManifestColumn,
+) -> String {
+    let relation = format!("{}.{}", qi(schema), qi(table));
+    let name = qi(&column.column_name);
+    let mut nullable = column.clone();
+    nullable.not_null = false;
+    // EXECUTE keeps the operator's expression out of PL/pgSQL name resolution.
+    let steps = [
+        format!(
+            "ALTER TABLE {relation} ADD COLUMN {}",
+            render_column(&nullable)
+        ),
+        format!("UPDATE {relation} SET {name} = {}", column.backfill_sql),
+        format!("ALTER TABLE {relation} ALTER COLUMN {name} SET NOT NULL"),
+    ]
+    .map(|step| format!("    EXECUTE {};\n", ql(&step)))
+    .concat();
+    let mut tag = "$udb_backfill$".to_string();
+    while steps.contains(&tag) {
+        tag.insert(1, '_');
+    }
+    format!(
+        "DO {tag}\nBEGIN\n  IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE \
+         table_schema = {} AND table_name = {} AND column_name = {}) THEN\n{steps}  END IF;\nEND{tag};",
+        ql(schema),
+        ql(table),
+        ql(&column.column_name),
+    )
 }
 
 pub(crate) fn render_create_extension(extension: &ManifestExtension) -> String {
