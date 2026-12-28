@@ -3562,6 +3562,93 @@ async fn receipts_survive_cleanup_and_restore(
     .fetch_one(&control)
     .await
     .expect("read the stored evidence");
+    // A plan another release made, with other words for the same change, still starts.
+    let (stored_plan, stored_integrity): (String, String) = sqlx::query_as(&format!(
+        "SELECT plan_json::TEXT, plan_integrity_sha256 FROM {evidence_relation} WHERE run_id = $1::UUID"
+    ))
+    .bind(&run_id)
+    .fetch_one(&control)
+    .await
+    .expect("read the stored plan");
+    restorer.reword_reviewed_plan(&run_id).await;
+    restorer
+        .upgrade_and_validate_catalog_provenance()
+        .await
+        .expect("a start accepts a plan an earlier release worded differently");
+    // Negative: a plan its integrity hash does not cover is refused.
+    let store_plan = async |plan: &str, integrity: &str| {
+        sqlx::query(&format!(
+            "UPDATE {evidence_relation} SET plan_json = $2::JSONB, plan_integrity_sha256 = $3 \
+             WHERE run_id = $1::UUID"
+        ))
+        .bind(&run_id)
+        .bind(plan)
+        .bind(integrity)
+        .execute(&control)
+        .await
+        .expect("store the plan");
+    };
+    store_plan(&stored_plan, "tampered").await;
+    restorer
+        .upgrade_and_validate_catalog_provenance()
+        .await
+        .expect_err("a start refuses a tampered plan");
+    store_plan(&stored_plan, &stored_integrity).await;
+    // The way back to an older broker is blocked by transitions made since its schema.
+    sqlx::raw_sql(crate::control::tracker::DDL_PROTO_SCHEMA_VERSIONS)
+        .execute(&control)
+        .await
+        .expect("the schema ledger");
+    let older = format!("sha256:older-{run_id}");
+    let newer = format!("sha256:newer-{run_id}");
+    for (first_used, blocks) in [("2000-01-01", true), ("2999-01-01", false)] {
+        // Dates no real record has, so only these two take part.
+        sqlx::query(
+            "INSERT INTO public.proto_schema_versions \
+                 (manifest_checksum,manifest_json,generated_at,applied_at) \
+             VALUES ($1,'{}'::JSONB,'2000-01-01','2999-01-01'), \
+                    ($2,'{}'::JSONB,$3::TIMESTAMPTZ,'2999-01-02') \
+             ON CONFLICT (manifest_checksum) DO UPDATE SET generated_at = EXCLUDED.generated_at",
+        )
+        .bind(&older)
+        .bind(&newer)
+        .bind(first_used)
+        .execute(&control)
+        .await
+        .expect("record two schemas");
+        let since = restorer
+            .reviewed_transitions_since_schema(&older)
+            .await
+            .expect("list the transitions");
+        assert_eq!(
+            since.iter().any(|run| run.starts_with(&run_id)),
+            blocks,
+            "{since:?}"
+        );
+    }
+    sqlx::query("DELETE FROM public.proto_schema_versions WHERE manifest_checksum IN ($1,$2)")
+        .bind(&older)
+        .bind(&newer)
+        .execute(&control)
+        .await
+        .expect("forget the two schemas");
+    // The approver can read the exact SQL of the plan; an unknown run is refused.
+    let sql = restorer
+        .reviewed_transition_sql(&run_id)
+        .await
+        .expect("print the stored plan");
+    assert!(
+        sql.starts_with(&format!("-- reviewed run {run_id}"))
+            && sql.contains("\n-- file ")
+            && sql.contains("\nCOMMIT;"),
+        "{sql}"
+    );
+    assert!(
+        restorer
+            .reviewed_transition_sql(&Uuid::new_v4().to_string())
+            .await
+            .is_err()
+    );
     // Negative: evidence the rebuilt receipts cannot reproduce writes nothing.
     delete_receipts().await;
     sqlx::query(&format!(

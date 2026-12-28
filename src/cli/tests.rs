@@ -2030,6 +2030,15 @@ fn broken_pipe_panic_messages_map_to_clean_exit() {
 }
 
 #[test]
+fn parse_args_reads_catalog_show_plan() {
+    let args = ["catalog", "show-plan", "--run", "run-1"].map(str::to_string);
+    assert!(matches!(
+        parse_args(&args).0,
+        Command::CatalogShowPlan { run, dsn: None } if run == "run-1"
+    ));
+}
+
+#[test]
 fn parse_args_reads_catalog_diff() {
     let args = [
         "catalog",

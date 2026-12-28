@@ -167,11 +167,13 @@ pub fn compare(older: &CatalogManifest, current: &CatalogManifest) -> (Vec<Strin
 
 /// Compare the last recorded schema with an earlier one (`to`, a checksum or
 /// its first characters; default: the one before), and with `apply` make that
-/// one current again when nothing blocks it.
+/// one current again when nothing blocks it. `rederives_plans`: the older broker is
+/// before 0.6.32, or unknown.
 pub async fn step_back(
     runtime: &DataBrokerRuntime,
     to: &str,
     apply: bool,
+    rederives_plans: bool,
 ) -> Result<StepBackReport, String> {
     let recorded: Vec<RecordedSchema> = runtime
         .list_recorded_manifests(20)
@@ -221,7 +223,23 @@ pub async fn step_back(
             .ok_or_else(|| format!("the recorded schema {checksum} is gone"))
     };
     let older = load(&target.checksum).await?;
-    let (kept, blockers) = compare(&older, &load(&current.checksum).await?);
+    let (kept, mut blockers) = compare(&older, &load(&current.checksum).await?);
+    if rederives_plans {
+        blockers.extend(
+            runtime
+                .reviewed_transitions_since_schema(&target.checksum)
+                .await
+                .map_err(|err| err.message().to_string())?
+                .into_iter()
+                .map(|run| {
+                    format!(
+                        "reviewed catalog transition {run}: a broker before 0.6.32 checks its plan \
+                         again at every start and may refuse it; if the older broker is 0.6.32 or \
+                         newer, say so with --older-version"
+                    )
+                }),
+        );
+    }
     let applied = apply && blockers.is_empty();
     if applied {
         // Fails when a broker recorded another schema in the meantime.

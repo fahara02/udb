@@ -2547,7 +2547,7 @@ async fn migration_heartbeat(
     }
 }
 
-fn ledger_relation(schema: &str, table: &str) -> String {
+pub(super) fn ledger_relation(schema: &str, table: &str) -> String {
     format!(
         "{}.{}",
         pg_ident(normalize_ledger_schema(schema)),

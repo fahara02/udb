@@ -32,6 +32,13 @@ straight to this release: read the notes of 0.6.31 first, above all "Before you 
   it: that release shortened the declared retention of `udb_authz.access_decision_audits`
   from 2555 to 30 days. The plan now names both numbers. The cleanup has used the 30 days
   since 0.6.18; to keep more, set `UDB_CLEANUP_RETENTION`.
+- **A start no longer derives an activated reviewed plan anew.** It did, and stopped the broker
+  when the result was not word for word the stored one. A release that words or classifies one
+  change differently could then not start on a project whose catalog an earlier release had
+  activated. The stored plan, its approval and its application evidence are checked as before.
+- **`udb upgrade step-back` refuses when a reviewed catalog transition stands in the way.** It
+  said "safe", and the older broker then did not start. A broker before 0.6.32 checks the
+  stored plan at every start and can refuse it. `--older-version` names a newer one.
 - **An upgrade no longer asks for an approved plan because of a hint.** With an approval plan
   configured, a warning about a table of the project counted as a change of that table.
 - **A rename that is already done needs no review.** A `previous_column_name` or
@@ -42,13 +49,21 @@ straight to this release: read the notes of 0.6.31 first, above all "Before you 
 - **A listener that cannot start says why**, for example that its address is already in use.
   The broker stopped with "transport error" only.
 
+### Added
+
+- **`udb catalog show-plan --run <id>`** prints every change and the exact SQL of a planned
+  reviewed transition, to read before you approve it. The plan file has only file names and
+  fingerprints. For a dropped row policy it names the policies the table keeps.
+
 ### Already in 0.6.31, not listed there
 
 - A materialized view without a usable unique index is refreshed in the ordinary way, which
   blocks its readers for that time. The refresh failed before.
 
-**Way back without a restore: yes.** To 0.6.31: start it. To 0.6.30: as described under
-0.6.31.
+**Way back without a restore: only until you apply and stage a reviewed catalog transition
+with 0.6.31 or 0.6.32.** Until then: to 0.6.31, start it; to 0.6.30, as described under 0.6.31.
+After that a broker before 0.6.32 can refuse to start on the new catalog, and the way back is
+the backup. Take one right before `udb catalog transition apply`.
 
 ## [0.6.31] - 2026-12-28
 

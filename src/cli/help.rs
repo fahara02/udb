@@ -189,7 +189,7 @@ const COMMANDS: &[CmdHelp] = &[
         --expected-active-manifest-integrity-sha256 <outer-integrity> --out <new-plan.json>\n\
         Use the stored catalog integrity, not the inner schema checksum.\n\
   approve: --plan <reviewed-plan.json> --out <new-approval.json>\n\
-        Review the native operations/fingerprints first. The broker records\n\
+        Review the SQL first (`udb catalog show-plan --run <id>`). The broker records\n\
         the verified approver and returns an opaque token; stdout omits it.\n\
   apply: --approval <approval.json>\n\
         The broker applies/verifies the actual target and records evidence.\n\
@@ -211,6 +211,15 @@ const COMMANDS: &[CmdHelp] = &[
         details: "  Prints the active catalog id, version, checksum and entity count as JSON.
   Exit code 3 means the project has no ACTIVE catalog, so every service in it
   is refused until one is bootstrapped or activated.",
+    },
+    CmdHelp {
+        name: "catalog show-plan",
+        group: "Core",
+        summary: "Print the changes and the exact SQL of a reviewed transition before you approve it.",
+        usage: "udb catalog show-plan --run <run id> [--dsn <dsn>]",
+        details: "  The run id is in the file `udb catalog transition plan --out` wrote. Every change
+  is a comment with its safety class; a dropped row policy also names the policies the
+  table keeps. The SQL of each file follows. Reads the stored plan and changes nothing.",
     },
     CmdHelp {
         name: "catalog restore-receipts",
@@ -708,14 +717,17 @@ const COMMANDS: &[CmdHelp] = &[
         name: "upgrade step-back",
         group: "Admin",
         summary: "Let an older broker start again on a database a newer one migrated.",
-        usage: "udb upgrade step-back [--to <checksum>] [--yes] [--dsn <dsn>]",
+        usage: "udb upgrade step-back [--to <checksum>] [--older-version <x.y.z>] [--yes] [--dsn <dsn>]",
         details: "  Run it with the NEWER binary, with every newer broker stopped, before you start
   the older one. Without --yes it only reports. It makes an earlier recorded
   schema (default: the one before the current) the current one again, so the
   older broker no longer reads the added tables and columns as things to drop.
   They stay, with their data, and the newer broker picks them up when it returns.
   Refused (exit 3) when the newer schema did more than add, for example retyped or
-  dropped a column; then only a backup leads back. Reads UDB_PG_DSN or --dsn.",
+  dropped a column; then only a backup leads back. Also refused when a reviewed catalog
+  transition was applied and staged since: a broker before 0.6.32 checks its plan again at every
+  start and may refuse it. --older-version 0.6.32 (or newer) says the older one does not.
+  Reads UDB_PG_DSN or --dsn.",
     },
     CmdHelp {
         name: "self verify",

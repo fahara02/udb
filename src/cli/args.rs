@@ -116,6 +116,12 @@ pub(crate) enum Command {
         project: String,
         dsn: Option<String>,
     },
+    /// `udb catalog show-plan --run <id>`: the changes and the exact SQL of a planned
+    /// reviewed transition, to read before approving it.
+    CatalogShowPlan {
+        run: String,
+        dsn: Option<String>,
+    },
     /// `udb catalog restore-receipts --run <id>`: rebuild a reviewed transition's cleared
     /// receipts, kept only when they reproduce its stored evidence.
     CatalogRestoreReceipts {
@@ -261,9 +267,10 @@ pub(crate) enum Command {
         package: String,
         message: String,
     },
-    /// `udb upgrade step-back [--to <checksum>] [--yes] [--dsn <dsn>]`.
+    /// `udb upgrade step-back [--to <checksum>] [--older-version <x.y.z>] [--yes] [--dsn <dsn>]`.
     UpgradeStepBack {
         to: String,
+        older_version: String,
         confirmed: bool,
         dsn: String,
     },
@@ -1880,6 +1887,13 @@ pub(crate) fn parse_args(args: &[String]) -> (Command, String, String, String) {
                 dsn: flag_value("--dsn"),
             }
         }
+        Some("catalog") if matches!(args.get(1).map(String::as_str), Some("show-plan")) => {
+            offset = 2;
+            Command::CatalogShowPlan {
+                run: flag_value("--run").unwrap_or_default(),
+                dsn: flag_value("--dsn"),
+            }
+        }
         Some("catalog") if matches!(args.get(1).map(String::as_str), Some("restore-receipts")) => {
             offset = 2;
             Command::CatalogRestoreReceipts {
@@ -2200,6 +2214,7 @@ pub(crate) fn parse_args(args: &[String]) -> (Command, String, String, String) {
                 offset = 2;
                 Command::UpgradeStepBack {
                     to: flag_value("--to"),
+                    older_version: flag_value("--older-version"),
                     confirmed: args.iter().any(|a| a == "--yes"),
                     dsn: flag_value("--dsn"),
                 }
@@ -2717,6 +2732,10 @@ mod upgrade_step_back_tests {
         assert!(matches!(
             parse(&["upgrade", "step-back", "--to", "ab12", "--yes"]),
             Command::UpgradeStepBack { confirmed: true, to, .. } if to == "ab12"
+        ));
+        assert!(matches!(
+            parse(&["upgrade", "step-back", "--older-version", "0.6.32"]),
+            Command::UpgradeStepBack { older_version, .. } if older_version == "0.6.32"
         ));
         assert!(matches!(
             parse(&["upgrade", "--check", "--from", "0.6.0"]),

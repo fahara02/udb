@@ -253,7 +253,7 @@ async fn migrate_disabled_holds_project_schema_on_start_live() {
         config.primary.direct_dsn = gate_dsn.clone();
         let runtime = DataBrokerRuntime::from_config(config).await;
         let step_back = async |apply: bool| {
-            crate::migration::step_back::step_back(&runtime, "", apply)
+            crate::migration::step_back::step_back(&runtime, "", apply, true)
                 .await
                 .expect("step back answers")
         };

@@ -179,7 +179,10 @@ An older broker started without this step refuses with `blocked_schema_change`, 
 nothing and exits 78 ([operations](operations.md#when-a-broker-refuses-to-start-on-the-schema)). The step makes the earlier recorded schema the current one again; the added tables
 and columns stay with their data, and the newer broker uses them again when it returns. It is
 refused (exit code 3) when the newer schema retyped, dropped, renamed or tightened something:
-then only the backup leads back. `--to <checksum>` picks an older entry from the `recorded`
+then only the backup leads back. It is also refused when a reviewed catalog transition was
+applied and staged since the newer schema came into use, unless `--older-version` names 0.6.32
+or newer: an earlier broker checks the stored plan again at every start and may refuse it. So
+rehearse, and take the backup, before `udb catalog transition apply`. `--to <checksum>` picks an older entry from the `recorded`
 list when your own protos changed as well. The changelog says for each version with schema
 changes whether this way back is open.
 

@@ -1501,6 +1501,7 @@ they need `UDB_AUTH_TARGET` (or `UDB_GRPC_TARGET`) and an admin bearer in
 |---|---|
 | `udb env [--profile dev\|enterprise] [--out .env]` / `udb env fill` | Write a working `.env` for the posture with freshly generated secrets / fill the missing keys in one. |
 | `udb up` + `udb policy diff\|apply` + `udb identity diff\|apply` | Declarative bring-up: catalog, data-plane policies, service-account grants (there is no `udb deploy`). |
+| `udb catalog show-plan --run <id>` | Print the changes and exact SQL of a planned reviewed transition before approving it. |
 | `udb catalog restore-receipts --run <id>` / `udb catalog rebind-target --run <id> --actor <who> --reason <why>` | Recover a reviewed transition after a restore or a database address change (see *Schema changes & migration control*). |
 | `udb admin force-sync \| release-lock \| verify-audit \| reset-db` | Operate a running deployment (release a stuck pooler advisory lock, force a migration, etc.). |
 | `udb compliance evidence \| verify-receipt` | Export a chain-hashed auth-audit evidence bundle / verify a signed receipt. |

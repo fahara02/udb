@@ -543,10 +543,40 @@ pub(crate) fn run_upgrade_command(
     if affected > 0 { 1 } else { 0 }
 }
 
+/// Whether the broker to go back to derives stored reviewed plans anew at its start: every
+/// release before 0.6.32, and one that was not named.
+fn rederives_reviewed_plans(older_version: &str) -> Result<bool, String> {
+    if older_version.trim().is_empty() {
+        return Ok(true);
+    }
+    parse_version(older_version)
+        .map(|version| version < (0, 6, 32))
+        .ok_or_else(|| format!("--older-version '{older_version}' is not a version"))
+}
+
 /// `udb upgrade step-back`: exit 0 done or safe to do, 3 refused, 1 failed.
-pub(crate) fn run_step_back_command(to: String, confirmed: bool, dsn: String) -> i32 {
+pub(crate) fn run_step_back_command(
+    to: String,
+    older_version: String,
+    confirmed: bool,
+    dsn: String,
+) -> i32 {
+    let rederives_plans = match rederives_reviewed_plans(&older_version) {
+        Ok(answer) => answer,
+        Err(err) => {
+            eprintln!("upgrade step-back: {err}");
+            return 1;
+        }
+    };
     with_catalog_runtime("upgrade step-back", Some(&dsn), |rt| async move {
-        let report = match udb::migration::step_back::step_back(&rt, &to, confirmed).await {
+        let report = match udb::migration::step_back::step_back(
+            &rt,
+            &to,
+            confirmed,
+            rederives_plans,
+        )
+        .await
+        {
             Ok(report) => report,
             Err(err) => {
                 eprintln!("upgrade step-back: {err}");
@@ -559,9 +589,8 @@ pub(crate) fn run_step_back_command(to: String, confirmed: bool, dsn: String) ->
         );
         if !report.blockers.is_empty() {
             eprintln!(
-                "upgrade step-back: refused, nothing changed: the current schema did more than \
-                 add to {}. Restore a backup to go back.",
-                report.target
+                "upgrade step-back: refused, nothing changed: an older broker could not start on \
+                 or work with this database (see \"blockers\"). Restore a backup to go back."
             );
             3
         } else if report.applied {
@@ -605,6 +634,14 @@ mod upgrade_cli_tests {
             ]
         );
         assert_eq!(first.fix, "send whole rows, or use Update.");
+    }
+
+    #[test]
+    fn only_a_named_newer_release_leaves_reviewed_plans_alone() {
+        for (version, rederives) in [("", true), ("0.6.30", true), ("v0.6.32", false)] {
+            assert_eq!(super::rederives_reviewed_plans(version), Ok(rederives));
+        }
+        assert!(super::rederives_reviewed_plans("latest").is_err());
     }
 
     #[test]

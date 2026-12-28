@@ -720,6 +720,51 @@ fn reviewed_artifacts(
     artifacts
 }
 
+/// A reviewed plan as SQL that can be read: the changes as comments, then each artifact.
+fn plan_text(id: Uuid, plan: &ReviewedCatalogPlan) -> String {
+    // A name or a reason may hold a line break; it must not end the comment.
+    let line = |text: String| format!("-- {}\n", text.replace(['\n', '\r'], " "));
+    let mut out = line(format!(
+        "reviewed run {id}, project {}, operations hash {}",
+        plan.project_id, plan.operations_hash
+    ));
+    out.push_str(&line(format!("{} change(s):", plan.changes.len())));
+    for change in &plan.changes {
+        let mut text = format!(
+            "{:?} {}.{} {} {} [{:?}] {}",
+            change.kind,
+            change.schema,
+            change.table,
+            change.column,
+            change.object_name,
+            change.safety,
+            change.reason
+        );
+        if change.kind == ChangeKind::DropPolicy {
+            let kept: Vec<&str> = plan
+                .target_manifest
+                .table(&change.schema, &change.table)
+                .into_iter()
+                .flat_map(|table| &table.rls_policies)
+                .map(|policy| policy.name.as_str())
+                .collect();
+            text.push_str(&if kept.is_empty() {
+                "; the table keeps NO policy".to_string()
+            } else {
+                format!("; the table keeps: {}", kept.join(", "))
+            });
+        }
+        out.push_str(&line(text.split_whitespace().collect::<Vec<_>>().join(" ")));
+    }
+    for artifact in &plan.artifacts {
+        out.push('\n');
+        out.push_str(&line(format!("file {}", artifact.rel_path)));
+        out.push_str(artifact.content.trim_end());
+        out.push('\n');
+    }
+    out
+}
+
 fn native_artifacts(run_id: Uuid, plan: &ReviewedCatalogPlan) -> Vec<GeneratedArtifact> {
     plan.artifacts
         .iter()
@@ -2488,6 +2533,90 @@ impl DataBrokerRuntime {
         ]))
     }
 
+    /// The reviewed transitions applied and staged since a schema recorded after `older` (its
+    /// checksum) first came into use, as `run (project)`. A release before 0.6.32 derives their plans anew at
+    /// every start and refuses what it does not know.
+    pub(crate) async fn reviewed_transitions_since_schema(
+        &self,
+        older: &str,
+    ) -> Result<Vec<String>, tonic::Status> {
+        let failed = |err: sqlx::Error| {
+            catalog_admin_internal_status("reviewed_transitions_since", err.to_string())
+        };
+        let pool = self.pg_pool()?;
+        let present: bool = sqlx::query_scalar("SELECT to_regclass($1) IS NOT NULL")
+            .bind(relation())
+            .fetch_one(pool)
+            .await
+            .map_err(failed)?;
+        if !present {
+            return Ok(Vec::new());
+        }
+        let ledger = super::catalog_sql::ledger_relation(
+            &self.config.migration.ledger_schema,
+            "proto_schema_versions",
+        );
+        sqlx::query_scalar(&format!(
+            "SELECT t.run_id::TEXT || ' (project ' || t.project_id || ')' FROM {} t \
+             WHERE t.staged_catalog_id IS NOT NULL AND t.applied_at >= \
+                (SELECT MIN(s.generated_at) FROM {ledger} s WHERE s.applied_at > \
+                    (SELECT o.applied_at FROM {ledger} o WHERE o.manifest_checksum = $1)) \
+             ORDER BY t.applied_at",
+            relation()
+        ))
+        .bind(older)
+        .fetch_all(pool)
+        .await
+        .map_err(failed)
+    }
+
+    /// Rewords the changes of a stored plan, as if another release had made it.
+    #[cfg(test)]
+    pub(crate) async fn reword_reviewed_plan(&self, run_id: &str) {
+        let id = parse_migration_run_id(run_id).expect("run id");
+        let mut tx = self.pg_pool().expect("pool").begin().await.expect("begin");
+        let mut plan = self
+            .load_reviewed_plan(&mut tx, id)
+            .await
+            .expect("load the plan")
+            .expect("the plan");
+        for change in &mut plan.changes {
+            change.reason.push_str(" (in other words)");
+        }
+        sqlx::query(&format!(
+            "UPDATE {} SET plan_json=$2::JSONB,plan_integrity_sha256=$3 WHERE run_id=$1",
+            relation()
+        ))
+        .bind(id)
+        .bind(serde_json::to_value(&plan).expect("encode"))
+        .bind(plan_integrity(&plan).expect("integrity"))
+        .execute(&mut *tx)
+        .await
+        .expect("store the reworded plan");
+        tx.commit().await.expect("commit");
+    }
+
+    /// What a planned reviewed transition would do, for the person who approves it: every
+    /// change with its safety class, and the exact SQL. A dropped row policy also names the
+    /// policies the table keeps. Reads the stored plan, changes nothing.
+    pub async fn reviewed_transition_sql(&self, run_id: &str) -> Result<String, tonic::Status> {
+        let id = parse_migration_run_id(run_id)?;
+        let mut tx =
+            self.pg_pool()?.begin().await.map_err(|err| {
+                catalog_admin_internal_status("reviewed_sql_begin", err.to_string())
+            })?;
+        let plan = self.load_reviewed_plan(&mut tx, id).await?.ok_or_else(|| {
+            refusal(
+                "reviewed_plan_missing",
+                "no reviewed transition has this run",
+            )
+        })?;
+        tx.rollback().await.map_err(|err| {
+            catalog_admin_internal_status("reviewed_sql_rollback", err.to_string())
+        })?;
+        Ok(plan_text(id, &plan))
+    }
+
     /// Rebuild the receipts of a completed reviewed transition whose rows were cleared from
     /// `public.schema_migrations`. Every start re-proves the active transition from them, so
     /// without them the broker refuses to start. Each receipt is regenerated from the stored
@@ -2839,12 +2968,21 @@ impl DataBrokerRuntime {
             }
             let base = base_manifest
                 .ok_or_else(|| refusal("reviewed_base_changed", "exact catalog base is absent"))?;
-            allowed_changes(base, target, &plan.changes)?;
-            if crate::migration::plan::canonical_change_set(Some(base), target) != plan.changes {
-                return Err(refusal(
-                    "reviewed_operation_coverage_mismatch",
-                    "reviewed canonical operation coverage changed",
-                ));
+            // A start re-proves transitions that were reviewed, applied and activated earlier,
+            // maybe by another release. What that release allowed and how it worded a change is
+            // settled: the stored plan is bound by its integrity hash, its approval and its
+            // application evidence, all checked here. Deriving it anew would refuse the start
+            // of every release that classifies or words one change differently.
+            if operation != "catalog_provenance_upgrade" {
+                allowed_changes(base, target, &plan.changes)?;
+                if crate::migration::plan::canonical_change_set(Some(base), target) != plan.changes
+                {
+                    return Err(refusal(
+                        "reviewed_operation_coverage_mismatch",
+                        "this release derives other changes from the reviewed plan than the \
+                         release that made it; plan the change again",
+                    ));
+                }
             }
         }
         let row:(String,String,String,String,Option<Uuid>,String,bool) = sqlx::query_as(&format!(
@@ -3310,6 +3448,55 @@ mod refusal_message_tests {
                 .contains("idx_api_keys_service_identity on udb_authn.api_keys"),
             "{}",
             refused.message()
+        );
+    }
+
+    #[test]
+    fn a_plan_can_be_read_and_names_the_policies_that_stay() {
+        use crate::generation::manifest::ManifestPolicy;
+        let policy = |name: &str| ManifestPolicy {
+            name: name.to_string(),
+            command: "ALL".to_string(),
+            using_expression: "form_name = 'x'".to_string(),
+            permissive: true,
+            ..ManifestPolicy::default()
+        };
+        let mut base = single_column_catalog("TEXT");
+        base.tables[0].enable_rls = true;
+        base.tables[0].rls_policies = vec![policy("declared"), policy("old\nDROP TABLE x;")];
+        let mut target = base.clone();
+        target.checksum_sha256 = "target".to_string();
+        target.tables[0].checksum_sha256 = "target-table".to_string();
+        target.tables[0].rls_policies.pop();
+        let changes = crate::migration::plan::canonical_change_set(Some(&base), &target);
+        let artifacts = reviewed_artifacts(&target, &changes);
+        let plan = ReviewedCatalogPlan {
+            tenant_id: String::new(),
+            project_id: "shop".to_string(),
+            expected_active_catalog_id: Uuid::nil(),
+            expected_active_catalog_version: String::new(),
+            expected_active_manifest_integrity_sha256: String::new(),
+            target_manifest_integrity_sha256: String::new(),
+            target_schema_checksum_sha256: String::new(),
+            target_manifest: target,
+            changes,
+            artifacts,
+            operations_hash: "hash".to_string(),
+            reviewed_operation_fingerprints: Vec::new(),
+            target_instance: String::new(),
+            target_provenance_sha256: String::new(),
+            planned_by: String::new(),
+            request_fingerprint: String::new(),
+        };
+        let text = plan_text(Uuid::nil(), &plan);
+        assert!(text.contains("the table keeps: declared"), "{text}");
+        assert!(text.contains("DROP POLICY IF EXISTS"), "{text}");
+        let comments = text.split("-- file ").next().expect("the changes");
+        assert!(
+            comments
+                .lines()
+                .all(|line| line.is_empty() || line.starts_with("-- ")),
+            "{comments}"
         );
     }
 

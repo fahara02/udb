@@ -1064,6 +1064,26 @@ pub fn run() {
             );
             process::exit(exit_code);
         }
+        Command::CatalogShowPlan { run, dsn } => {
+            if run.trim().is_empty() {
+                eprintln!("catalog show-plan: --run <reviewed transition run id> is required");
+                process::exit(2);
+            }
+            let exit_code =
+                with_catalog_runtime("catalog show-plan", dsn.as_deref(), |rt| async move {
+                    match rt.reviewed_transition_sql(&run).await {
+                        Ok(sql) => {
+                            print!("{sql}");
+                            0
+                        }
+                        Err(err) => {
+                            eprintln!("catalog show-plan: {}", err.message());
+                            1
+                        }
+                    }
+                });
+            process::exit(exit_code);
+        }
         Command::CatalogRestoreReceipts { run, dsn } => {
             if run.trim().is_empty() {
                 eprintln!(
@@ -1244,9 +1264,19 @@ pub fn run() {
                 }
             }
         }
-        Command::UpgradeStepBack { to, confirmed, dsn } => {
+        Command::UpgradeStepBack {
+            to,
+            older_version,
+            confirmed,
+            dsn,
+        } => {
             apply_setting_flags(&args);
-            process::exit(upgrade_cli::run_step_back_command(to, confirmed, dsn));
+            process::exit(upgrade_cli::run_step_back_command(
+                to,
+                older_version,
+                confirmed,
+                dsn,
+            ));
         }
         Command::Upgrade {
             check,
@@ -2440,6 +2470,7 @@ pub fn run() {
         | Command::CatalogRollback { .. }
         | Command::CatalogDiff { .. }
         | Command::CatalogStatus { .. }
+        | Command::CatalogShowPlan { .. }
         | Command::CatalogRestoreReceipts { .. }
         | Command::CatalogRebindTarget { .. }
         | Command::CatalogTransition(_)

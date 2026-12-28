@@ -1549,8 +1549,9 @@ stable `--idempotency-key`; retries of that same request reuse the same key.
    `udb catalog transition plan --project PROJECT --manifest candidate.json --expected-active-catalog-id ACTIVE_ID --expected-active-manifest-integrity-sha256 OUTER_HASH --idempotency-key PLAN_KEY --out plan.json`.
    The broker stores the candidate, original ACTIVE binding, complete operation
    hash and reviewed fingerprint set. It does not require a staged target.
-3. Review the actual operations, safety classifications and fingerprints in that
-   response. Then authorize that exact plan:
+3. Read what it does: `udb catalog show-plan --run RUN_ID` (on a host that reaches the
+   database) prints every change with its safety class and the exact SQL. For a dropped
+   row policy it names the policies the table keeps. Then authorize that exact plan:
    `udb catalog transition approve --project PROJECT --plan plan.json --idempotency-key APPROVAL_KEY --out approval.json`.
    The broker persists approval from the verified actor. The opaque approval
    token is written to a new file with Unix mode `0600`; stdout omits it.
