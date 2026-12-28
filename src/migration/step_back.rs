@@ -244,6 +244,7 @@ pub async fn step_back(
 mod tests {
     use super::*;
     use crate::generation::manifest::ManifestIndex;
+    use crate::migration::diff::{ChangeSafety, diff_manifests};
 
     fn col(name: &str, not_null: bool, default_value: &str) -> ManifestColumn {
         ManifestColumn {
@@ -346,5 +347,88 @@ mod tests {
             let (_, blockers) = compare(&older, &manifest(vec![("users", columns, indexes)]));
             assert!(!blockers.is_empty(), "{what} must block the step back");
         }
+    }
+
+    /// An upgrade that changes a policy of UDB's own table needs no approved plan; the
+    /// same change on a project's table, or to anything but the built-in policy, does.
+    #[test]
+    fn only_a_built_in_policy_of_an_own_table_replaces_an_older_one_without_review() {
+        let built_in = crate::runtime::native_catalog::native_manifest()
+            .table("udb_authn", "users")
+            .expect("own users table")
+            .clone();
+        // Equal checksums mean equal tables, and nothing is compared then.
+        let one = |table: &ManifestTable| {
+            let checksum = format!("{table:?}");
+            CatalogManifest {
+                checksum_sha256: checksum.clone(),
+                tables: vec![ManifestTable {
+                    checksum_sha256: checksum,
+                    ..table.clone()
+                }],
+                ..CatalogManifest::default()
+            }
+        };
+        let mut older = built_in.clone();
+        assert!(built_in.enable_rls && !built_in.rls_policies.is_empty());
+        older.rls_policies[0].using_expression = "tenant_id = 'older'".to_string();
+        let drop_safety = |old: &ManifestTable, new: &ManifestTable| {
+            let old = one(old);
+            let new = one(new);
+            let changes = diff_manifests(Some(&old), &new);
+            let drops = changes
+                .iter()
+                .filter(|change| change.kind == ChangeKind::DropPolicy)
+                .map(|change| change.safety.clone())
+                .collect::<Vec<_>>();
+            assert_eq!(drops.len(), 1, "{changes:?}");
+            drops[0].clone()
+        };
+        assert_eq!(drop_safety(&older, &built_in), ChangeSafety::SafeAuto);
+        // Also under another name, as when a release names its policies anew.
+        let mut renamed = older.clone();
+        renamed.rls_policies[0].name = "older_name".to_string();
+        assert_eq!(drop_safety(&renamed, &built_in), ChangeSafety::SafeAuto);
+        // Not the built-in policy.
+        assert_eq!(drop_safety(&built_in, &older), ChangeSafety::RequiresReview);
+        let enable_safety = |new: &ManifestTable| {
+            let mut off = new.clone();
+            off.enable_rls = false;
+            let off = one(&off);
+            let on = one(new);
+            diff_manifests(Some(&off), &on)
+                .into_iter()
+                .find(|change| change.kind == ChangeKind::EnableRls)
+                .expect("row security is enabled")
+                .safety
+        };
+        assert_eq!(enable_safety(&built_in), ChangeSafety::SafeAuto);
+        assert_eq!(enable_safety(&older), ChangeSafety::RequiresReview);
+        // Dropped, not replaced.
+        let mut without = built_in.clone();
+        without.rls_policies.remove(0);
+        assert_eq!(drop_safety(&older, &without), ChangeSafety::RequiresReview);
+        // A project's table that borrows the name.
+        let foreign = |table: &ManifestTable| ManifestTable {
+            proto_package: "acme.v1".to_string(),
+            ..table.clone()
+        };
+        assert_eq!(
+            drop_safety(&foreign(&older), &foreign(&built_in)),
+            ChangeSafety::RequiresReview
+        );
+
+        // The older broker owns the table and may run on the newer policies, unless they
+        // are newly forced on the owner.
+        let (kept, blockers) = compare(&one(&older), &one(&built_in));
+        assert!(blockers.is_empty() && !kept.is_empty(), "{blockers:?}");
+        let mut forced = built_in.clone();
+        forced.force_rls = true;
+        assert!(!compare(&one(&older), &one(&forced)).1.is_empty());
+        assert!(
+            !compare(&one(&foreign(&older)), &one(&foreign(&built_in)))
+                .1
+                .is_empty()
+        );
     }
 }

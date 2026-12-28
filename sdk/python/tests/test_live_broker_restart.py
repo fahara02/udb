@@ -154,6 +154,8 @@ def test_live_broker_restart_recovery() -> None:
                 pytest.fail(f"before restart, {name}: code={status_code(exc)} err={exc}")
 
         service_probe()
+        # Replacing the grant ends the service's bearer too, so it signs out first.
+        revoke_session(service)
         narrowed = ["udb:authz:check-access"]
         sess.auth.authn.ReplaceServiceAccountGrant(
             authn_service_pb.ReplaceServiceAccountGrantRequest(
@@ -167,7 +169,6 @@ def test_live_broker_restart_recovery() -> None:
             metadata=sess.native_metadata().to_grpc_metadata(),
             timeout=20,
         )
-        revoke_session(service)
         revoke_session(sess)
 
         subprocess.run(["sh", "-c", RESTART_CMD], check=True)

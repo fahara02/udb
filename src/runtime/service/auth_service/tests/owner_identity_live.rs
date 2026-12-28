@@ -23,6 +23,10 @@ const PASSWORD: &str = "CorrectHorse1!";
 #[ignore = "requires live Postgres with CREATE ROLE and CREATE DATABASE; unfiltered native CI live lane"]
 async fn live_forced_identity_tables_serve_sign_in_and_hide_from_the_data_plane() {
     let _guard = live_auth_db_lock().lock().await;
+    if std::env::var_os("UDB_PASSWORD_HASH_SECRET").is_none() {
+        // SAFETY: the live auth tests run one at a time under `live_auth_db_lock`.
+        unsafe { std::env::set_var("UDB_PASSWORD_HASH_SECRET", "live-owner-role-password-hash") };
+    }
     system_scope::forget_identity_pools();
     crate::runtime::service::tenant_service::register_tenant_status_store(None);
     let db = OwnerDatabase::create().await;

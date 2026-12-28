@@ -408,12 +408,22 @@ async fn count_through_policies(
         })
 }
 
+/// When a table's own SQL (`sql_artifacts`) runs, seen from the new rules.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum OwnSql {
+    /// A start runs it first: it may correct the rows, so a broken rule is only a note.
+    MayRunFirst,
+    /// A reviewed change adds the rules first: nothing corrects the rows in time.
+    RunsAfterRules,
+}
+
 /// Look at the rows `changes` would meet. Read only; an error means the check itself could
 /// not run, not that the rows are wrong.
 pub async fn check_existing_rows(
     connection: &mut PgConnection,
     manifest: &CatalogManifest,
     changes: &[ChangeOperation],
+    own_sql: OwnSql,
 ) -> Result<RowCheckReport, sqlx::Error> {
     let mut tx = connection.begin().await?;
     // With row security on, a policy would hide rows; off makes that an error, so a note.
@@ -463,7 +473,7 @@ pub async fn check_existing_rows(
             match counted {
                 Ok(0) => report.checked += 1,
                 // The project's own SQL may correct rows before the rule is added.
-                Ok(rows) if !table.sql_artifacts.is_empty() => report.notes.push(format!(
+                Ok(rows) if own_sql == OwnSql::MayRunFirst && !table.sql_artifacts.is_empty() => report.notes.push(format!(
                     "{name}: {rows} row(s) now break {}; the table's own SQL artifacts may correct them",
                     probe.rule
                 )),

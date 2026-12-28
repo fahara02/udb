@@ -37,7 +37,10 @@ TEST = "runtime::service::live_tests::catalog_reviewed_transition_live::live_cap
 START = b"// BEGIN CAPABILITIES_HISTORY_CI_PROFILE"
 END = b"// END CAPABILITIES_HISTORY_CI_PROFILE"
 # Filled only from the final private measurement-block bytes at freeze.
-BLOCK_SHA256 = "263eca3cbd125e4418b0a41c0a8faebdbb3999ddd57df2c099443ec640495f89"
+# Refrozen for 0.6.31: staging a catalog takes a platform admin, so the fixture's
+# callers hold that scope, and the stale-authority check repeats its mark until a
+# call meets it. What is measured, and how, is unchanged.
+BLOCK_SHA256 = "efc67f775d760da550a4bccdb233d3f8470126b7f26bb819e32263e4b4c6c4ca"
 POLICY_ENV = {
     "UDB_RATE_LIMIT_POLICY_AUTHN_LOGIN_PUBLIC": "20000",
     "UDB_ABUSE_POLICY_AUTHN_LOGIN_ABUSE": "20000",

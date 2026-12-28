@@ -151,8 +151,14 @@ pub(super) async fn cleanup_native_service_db(pool: &sqlx::PgPool) {
         );
         drop_within_lock_timeout(pool, &stmt).await;
     }
-    // A role without superuser rights cannot drop the extension an administrator
-    // installed for it. What earlier tests registered there is what must go.
+    remove_partman(pool).await;
+}
+
+/// Removes pg_partman with all it knows. A role without superuser rights cannot drop
+/// the extension an administrator installed for it; there, what earlier tests
+/// registered goes. Left behind, it keeps a table of the same name that is created
+/// again from getting partitions.
+pub(crate) async fn remove_partman(pool: &sqlx::PgPool) {
     let installed_by_another: bool = sqlx::query_scalar(
         "SELECT EXISTS (SELECT 1 FROM pg_extension \
          WHERE extname = 'pg_partman' AND NOT pg_has_role(extowner, 'USAGE'))",
@@ -160,21 +166,35 @@ pub(super) async fn cleanup_native_service_db(pool: &sqlx::PgPool) {
     .fetch_one(pool)
     .await
     .expect("read the pg_partman owner");
-    if installed_by_another {
-        sqlx::query("DELETE FROM partman.part_config")
-            .execute(pool)
-            .await
-            .expect("clear pg_partman registrations");
+    if !installed_by_another {
+        for statement in [
+            "DROP EXTENSION IF EXISTS pg_partman CASCADE",
+            "DROP SCHEMA IF EXISTS partman CASCADE",
+        ] {
+            sqlx::query(statement)
+                .execute(pool)
+                .await
+                .unwrap_or_else(|err| panic!("{statement}: {err}"));
+        }
         return;
     }
-    sqlx::query("DROP EXTENSION IF EXISTS pg_partman CASCADE")
+    sqlx::query("DELETE FROM partman.part_config")
         .execute(pool)
         .await
-        .expect("drop pg_partman extension");
-    sqlx::query("DROP SCHEMA IF EXISTS partman CASCADE")
-        .execute(pool)
-        .await
-        .expect("drop partman schema");
+        .expect("clear pg_partman registrations");
+    let templates: Vec<String> = sqlx::query_scalar(
+        "SELECT tablename::text FROM pg_tables \
+         WHERE schemaname = 'partman' AND tablename LIKE 'template%' AND tableowner = current_user",
+    )
+    .fetch_all(pool)
+    .await
+    .expect("list pg_partman templates");
+    for template in templates {
+        sqlx::query(&format!("DROP TABLE partman.{}", quote_ident(&template)))
+            .execute(pool)
+            .await
+            .expect("drop a pg_partman template");
+    }
 }
 
 /// Ends sessions left idle inside a transaction. A test whose runtime shuts

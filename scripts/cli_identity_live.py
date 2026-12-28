@@ -238,15 +238,21 @@ def main() -> int:
         assert state() == reviewed
         case("scopes-reviewed-and-replay-noop")
 
-        # Another verified operator can change this grant. The existing key then
-        # fails authentication until its scopes are explicitly re-reviewed under
-        # native operator authority; local receipts alone cannot restore it.
-        changed = auth.ReplaceServiceAccountGrant(grants.ReplaceServiceAccountGrantRequest(
-            tenant_id=tenant, user_id=owner, project_id=project,
-            approved_scopes=["data:read", "data:write", "profile:read"],
-            expected_revision=grant.revision, reason="owned external O4 grant change"),
-            metadata=metadata, timeout=30).grant
-        assert changed.revision > grant.revision
+        # Another verified operator can change this grant. A change that still
+        # approves the key's scopes leaves the key working; one that removes a
+        # scope it holds stops it until its scopes are explicitly re-reviewed
+        # under native operator authority. Local receipts alone cannot restore it.
+        def replace_grant(scopes: list[str], revision: int):
+            return auth.ReplaceServiceAccountGrant(grants.ReplaceServiceAccountGrantRequest(
+                tenant_id=tenant, user_id=owner, project_id=project, approved_scopes=scopes,
+                expected_revision=revision, reason="owned external O4 grant change"),
+                metadata=metadata, timeout=30).grant
+
+        widened = replace_grant(["data:read", "data:write", "profile:read"], grant.revision)
+        assert widened.revision > grant.revision
+        assert keys.ValidateApiKey(api.ValidateApiKeyRequest(plain_key=secret, required_scope="data:write"), metadata=metadata, timeout=30).valid
+        changed = replace_grant(["data:read"], widened.revision)
+        assert changed.revision > widened.revision
         assert not keys.ValidateApiKey(api.ValidateApiKeyRequest(plain_key=secret), metadata=metadata, timeout=30).valid
         stale = state()
         planned_review = cli(updated, False)

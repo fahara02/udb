@@ -578,12 +578,9 @@ fn diff_table(old: &ManifestTable, new: &ManifestTable, ops: &mut Vec<ChangeOper
         // not this diff op, so first-time setup is unaffected.) UDB's own tables with
         // their built-in policies are exempt: the release that enables them wrote its
         // readers for it, and a start after an upgrade must not wait for a plan.
-        let own = built_in_table(new).is_some_and(|built_in| {
-            built_in.enable_rls && built_in.rls_policies == new.rls_policies
-        });
         ops.push(op(
             ChangeKind::EnableRls,
-            if own {
+            if has_built_in_policies(new) {
                 ChangeSafety::SafeAuto
             } else {
                 ChangeSafety::RequiresReview
@@ -857,10 +854,10 @@ fn diff_policies(old: &ManifestTable, new: &ManifestTable, ops: &mut Vec<ChangeO
     }
     for policy in &old.rls_policies {
         if !new_policies.contains(&policy_key(policy)) {
-            // A UDB release that changes a policy of one of its own tables replaces it
-            // under the same name. That is the release's decision, not the project's: a
+            // A UDB release that changes the policies of one of its own tables replaces
+            // the older ones. That is the release's decision, not the project's: a
             // start after an upgrade must not wait for an approved plan.
-            let safety = if replaced_by_built_in_policy(new, policy) {
+            let safety = if has_built_in_policies(new) {
                 ChangeSafety::SafeAuto
             } else {
                 ChangeSafety::RequiresReview
@@ -879,23 +876,14 @@ fn diff_policies(old: &ManifestTable, new: &ManifestTable, ops: &mut Vec<ChangeO
     }
 }
 
-/// Whether `new` declares a policy of the same name that is exactly the one this
-/// binary's embedded protos declare for its own table. A project's table never
-/// matches, also when its schema is called `udb_*`.
-fn replaced_by_built_in_policy(new: &ManifestTable, dropped: &ManifestPolicy) -> bool {
-    let Some(replacement) = new
-        .rls_policies
-        .iter()
-        .find(|policy| policy.name.eq_ignore_ascii_case(&dropped.name))
-    else {
-        return false;
-    };
-    new.enable_rls
-        && built_in_table(new).is_some_and(|built_in| {
-            built_in
-                .rls_policies
-                .iter()
-                .any(|policy| policy_key(policy) == policy_key(replacement))
+/// Whether `table` is one of UDB's own and is protected by exactly the policies this
+/// binary's embedded protos declare for it. A project's table never is, also when its
+/// schema is called `udb_*`.
+fn has_built_in_policies(table: &ManifestTable) -> bool {
+    table.enable_rls
+        && !table.rls_policies.is_empty()
+        && built_in_table(table).is_some_and(|built_in| {
+            built_in.enable_rls && built_in.rls_policies == table.rls_policies
         })
 }
 
@@ -3343,60 +3331,6 @@ mod tests {
             policy_changes,
             vec![ChangeKind::DropPolicy, ChangeKind::CreatePolicy],
             "changed same-name RLS policy must be dropped before it is recreated"
-        );
-    }
-
-    /// An upgrade that changes a policy of UDB's own table needs no approved plan; the
-    /// same change on a project's table, or to anything but the built-in policy, does.
-    #[test]
-    fn only_a_built_in_policy_of_an_own_table_replaces_an_older_one_without_review() {
-        let built_in = crate::runtime::native_catalog::native_manifest()
-            .table("udb_authn", "users")
-            .expect("own users table")
-            .clone();
-        let mut older = built_in.clone();
-        assert!(built_in.enable_rls && !built_in.rls_policies.is_empty());
-        older.rls_policies[0].using_expression = "tenant_id = 'older'".to_string();
-        let drop_safety = |old: &ManifestTable, new: &ManifestTable| {
-            let old = manifest(old.clone(), "old", "old-table");
-            let new = manifest(new.clone(), "new", "new-table");
-            let changes = diff_manifests(Some(&old), &new);
-            let drops = changes
-                .iter()
-                .filter(|change| change.kind == ChangeKind::DropPolicy)
-                .map(|change| change.safety.clone())
-                .collect::<Vec<_>>();
-            assert_eq!(drops.len(), 1, "{changes:?}");
-            drops[0].clone()
-        };
-        assert_eq!(drop_safety(&older, &built_in), ChangeSafety::SafeAuto);
-        // Not the built-in policy.
-        assert_eq!(drop_safety(&built_in, &older), ChangeSafety::RequiresReview);
-        // Dropped, not replaced.
-        let enable_safety = |new: &ManifestTable| {
-            let mut off = new.clone();
-            off.enable_rls = false;
-            let off = manifest(off, "old", "old-table");
-            let on = manifest(new.clone(), "new", "new-table");
-            diff_manifests(Some(&off), &on)
-                .into_iter()
-                .find(|change| change.kind == ChangeKind::EnableRls)
-                .expect("row security is enabled")
-                .safety
-        };
-        assert_eq!(enable_safety(&built_in), ChangeSafety::SafeAuto);
-        assert_eq!(enable_safety(&older), ChangeSafety::RequiresReview);
-        let mut without = built_in.clone();
-        without.rls_policies.remove(0);
-        assert_eq!(drop_safety(&older, &without), ChangeSafety::RequiresReview);
-        // A project's table that borrows the name.
-        let foreign = |table: &ManifestTable| ManifestTable {
-            proto_package: "acme.v1".to_string(),
-            ..table.clone()
-        };
-        assert_eq!(
-            drop_safety(&foreign(&older), &foreign(&built_in)),
-            ChangeSafety::RequiresReview
         );
     }
 

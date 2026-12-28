@@ -582,12 +582,14 @@ async fn refuse_on_existing_rows(
     changes: &[ChangeOperation],
 ) -> Result<(), tonic::Status> {
     let checked = async {
-        use crate::migration::row_check::check_existing_rows;
+        use crate::migration::row_check::{OwnSql::RunsAfterRules, check_existing_rows};
         match held {
-            Some(connection) => check_existing_rows(connection, target, changes).await,
+            Some(connection) => {
+                check_existing_rows(connection, target, changes, RunsAfterRules).await
+            }
             None => {
                 let mut connection = pool.acquire().await?;
-                check_existing_rows(&mut connection, target, changes).await
+                check_existing_rows(&mut connection, target, changes, RunsAfterRules).await
             }
         }
     }

@@ -699,8 +699,13 @@ async fn carry_out<T: Transition>(
     if state.rows_before.is_none() {
         let checked = async {
             let mut connection = pool.acquire().await?;
-            udb::migration::row_check::check_existing_rows(&mut connection, change.target, &changes)
-                .await
+            udb::migration::row_check::check_existing_rows(
+                &mut connection,
+                change.target,
+                &changes,
+                udb::migration::row_check::OwnSql::RunsAfterRules,
+            )
+            .await
         }
         .await;
         match checked {

@@ -2905,9 +2905,14 @@ async fn check_rows_before_change(
             .acquire()
             .await
             .map_err(|err| err.to_string())?;
-        crate::migration::row_check::check_existing_rows(&mut connection, manifest, changes)
-            .await
-            .map_err(|err| err.to_string())
+        crate::migration::row_check::check_existing_rows(
+            &mut connection,
+            manifest,
+            changes,
+            crate::migration::row_check::OwnSql::MayRunFirst,
+        )
+        .await
+        .map_err(|err| err.to_string())
     }
     .await;
     match checked {

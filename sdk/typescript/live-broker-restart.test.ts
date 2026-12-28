@@ -128,6 +128,8 @@ test("live broker restart: the same session recovers on the data and native plan
     }
 
     await serviceProbe();
+    // Replacing the grant ends the service's bearer too, so it signs out first.
+    await revokeSession(svc);
     const narrowed = ["udb:authz:check-access"];
     await session.nativeCore.unary(AUTHN, "ReplaceServiceAccountGrant", {
       tenant_id: session.canonicalTenantId,
@@ -137,7 +139,6 @@ test("live broker restart: the same session recovers on the data and native plan
       expected_revision: service.revision,
       reason: "sdk live broker restart",
     });
-    await revokeSession(svc);
     await revokeSession(session);
 
     await runRestart(restartCommand);

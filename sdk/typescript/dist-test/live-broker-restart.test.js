@@ -152,6 +152,8 @@ async function expireBearer(udb) {
             }
         }
         await serviceProbe();
+        // Replacing the grant ends the service's bearer too, so it signs out first.
+        await revokeSession(svc);
         const narrowed = ["udb:authz:check-access"];
         await session.nativeCore.unary(AUTHN, "ReplaceServiceAccountGrant", {
             tenant_id: session.canonicalTenantId,
@@ -161,7 +163,6 @@ async function expireBearer(udb) {
             expected_revision: service.revision,
             reason: "sdk live broker restart",
         });
-        await revokeSession(svc);
         await revokeSession(session);
         await runRestart(restartCommand);
         await expireBearer(svc);

@@ -395,9 +395,14 @@ impl AppliedSchema {
                 .pg_pool_clone()
                 .ok_or("no database connection")?;
             let mut connection = pool.acquire().await.map_err(|err| err.to_string())?;
-            udb::migration::row_check::check_existing_rows(&mut connection, target, changes)
-                .await
-                .map_err(|err| err.to_string())
+            udb::migration::row_check::check_existing_rows(
+                &mut connection,
+                target,
+                changes,
+                udb::migration::row_check::OwnSql::MayRunFirst,
+            )
+            .await
+            .map_err(|err| err.to_string())
         });
         let report = checked.unwrap_or_else(|err: String| {
             eprintln!("error: the existing rows could not be checked: {err}");

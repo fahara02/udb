@@ -111,18 +111,7 @@ pub(super) async fn cleanup_native_auth_db(pool: &sqlx::PgPool) {
             .await
             .unwrap_or_else(|err| panic!("drop public table {table}: {err}"));
     }
-    // An owner role does not own the extension an administrator installed.
-    if identity_rls_forced() {
-        return;
-    }
-    sqlx::query("DROP EXTENSION IF EXISTS pg_partman CASCADE")
-        .execute(pool)
-        .await
-        .expect("drop pg_partman extension");
-    sqlx::query("DROP SCHEMA IF EXISTS partman CASCADE")
-        .execute(pool)
-        .await
-        .expect("drop partman schema");
+    crate::runtime::service::live_tests::support::remove_partman(pool).await;
 }
 
 fn quote_ident(value: &str) -> String {

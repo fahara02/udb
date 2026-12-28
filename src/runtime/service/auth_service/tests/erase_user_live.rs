@@ -107,8 +107,11 @@ async fn insert(pool: &sqlx::PgPool, relation: &str, values: &[(&str, &str)]) {
 /// Native tables with a row that contains `text` anywhere.
 async fn tables_with(pool: &sqlx::PgPool, text: &str) -> Vec<String> {
     let tables: Vec<String> = sqlx::query_scalar(
-        "SELECT format('%I.%I', table_schema, table_name) FROM information_schema.tables \
-         WHERE table_schema LIKE 'udb\\_%' AND table_type = 'BASE TABLE' ORDER BY 1",
+        // A partition's rows are read through its table.
+        "SELECT format('%I.%I', n.nspname, c.relname) FROM pg_class c \
+         JOIN pg_namespace n ON n.oid = c.relnamespace \
+         WHERE n.nspname LIKE 'udb\\_%' AND c.relkind IN ('r', 'p') AND NOT c.relispartition \
+         ORDER BY 1",
     )
     .fetch_all(pool)
     .await
