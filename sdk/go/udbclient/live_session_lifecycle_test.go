@@ -737,7 +737,7 @@ func TestLiveBrokerRestartRecovery(t *testing.T) {
 	svc, grant := liveGrantedServiceSession(ctx, t, sess, []string{"udb:authz:check-access", "udb:authz:check-access-for"})
 	defer svc.Close()
 	serviceProbe := func(ctx context.Context) error {
-		_, err := svc.Auth.Authz.CheckAccess(svc.NativeContext(ctx), &authzpb.CheckAccessRequest{Object: "sdk-live-restart", Action: "read"})
+		_, err := svc.Auth.Authz.CheckAccess(svc.NativeContext(ctx), &authzpb.CheckAccessRequest{UserId: grant.GetUserId(), Object: "sdk-live-restart", Action: "read"})
 		return err
 	}
 	if err := serviceProbe(ctx); err != nil {

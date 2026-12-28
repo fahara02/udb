@@ -2538,9 +2538,11 @@ jobs:
 
           binding="$(docker compose -f docker-compose.integration.yml port postgres 5432)"
           port="${binding##*:}"
-          printf 'UDB_OWNER_PG_DSN=postgres://udb_owner:udb_owner@127.0.0.1:%s/udb_owner\n' "$port" >> "$GITHUB_ENV"
-          printf 'UDB_LIVE_NATIVE_PG_DSN=postgres://udb:udb@127.0.0.1:%s/udb\n' "$port" >> "$GITHUB_ENV"
-          printf 'UDB_AUTH_OWNER_PG_DSN=postgres://udb_auth_owner:udb_auth_owner@127.0.0.1:%s/udb_auth_owner\n' "$port" >> "$GITHUB_ENV"
+          {
+            printf 'UDB_OWNER_PG_DSN=postgres://udb_owner:udb_owner@127.0.0.1:%s/udb_owner\n' "$port"
+            printf 'UDB_LIVE_NATIVE_PG_DSN=postgres://udb:udb@127.0.0.1:%s/udb\n' "$port"
+            printf 'UDB_AUTH_OWNER_PG_DSN=postgres://udb_auth_owner:udb_auth_owner@127.0.0.1:%s/udb_auth_owner\n' "$port"
+          } >> "$GITHUB_ENV"
 
       - name: The owner roles are subject to row security
         shell: bash
@@ -2550,7 +2552,7 @@ jobs:
             docker compose -f docker-compose.integration.yml exec -T postgres \
               psql "postgres://${role}:${role}@127.0.0.1:5432/${role}" -X -v ON_ERROR_STOP=1 -Atc \
               "SELECT NOT rolsuper AND NOT rolbypassrls FROM pg_roles WHERE rolname = current_user" \
-              | grep -Fxq t
+              | grep -Fx t
           done
 
       - name: Owner-role live tests
@@ -2601,7 +2603,7 @@ jobs:
         run: |
           set -euo pipefail
           cargo build --locked --bin udb
-          for attempt in 1 2; do
+          for _ in 1 2; do
             UDB_PG_DSN="$UDB_OWNER_PG_DSN" target/debug/udb auth bootstrap user \
               --username owner-admin --email owner-admin@example.invalid \
               --password 'OwnerRole#2026Pass' --tenant owner-ci --project default
@@ -2609,7 +2611,7 @@ jobs:
           docker compose -f docker-compose.integration.yml exec -T postgres \
             psql -X -v ON_ERROR_STOP=1 -U udb -d udb_owner -Atc \
             "SELECT (SELECT count(*) FROM udb_tenant.tenants) = 1 AND (SELECT count(*) FROM udb_authn.users) = 1" \
-            | grep -Fxq t
+            | grep -Fx t
 
       - name: Stop the services
         if: always()

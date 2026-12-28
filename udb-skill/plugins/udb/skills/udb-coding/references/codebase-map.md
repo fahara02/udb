@@ -211,7 +211,7 @@ graph LR
 
 ### crates/udb-portable  (2 files)
 
-- **crates/udb-portable/src/lib.rs** — `udb-portable` — the WASM/edge-safe subset of the UDB stack (U28). ## What's in here - [`ast`] — `ProtoSchema`, `ProtoColumn`, and every other AST type that the catalog manifest is built from. Pure serde structs, no I… · fns: `embedded_file_descriptor_set`, `parse_proto_source`, `parse_proto_schemas`, `parse_ast_source`, `dedupe_schemas`
+- **crates/udb-portable/src/lib.rs** — `udb-portable` — the WASM/edge-safe subset of the UDB stack (U28). ## What's in here - [`ast`] — `ProtoSchema`, `ProtoColumn`, and every other AST type that the catalog manifest is built from. Pure serde structs, no I… · fns: `embedded_file_descriptor_set`, `native_manifest`, `parse_proto_source`, `parse_proto_schemas`, `parse_ast_source`, `dedupe_schemas`
 - **crates/udb-portable/src/schema_cache.rs** — U13 step 2 — SDK-side schema cache. The server side of U13 added `LookupMessageSchema` / `ListMessageSchemas` RPCs plus `x-udb-catalog-version` and `x-udb-manifest-checksum` headers on every response. The pending foll… · types: `Negotiation`, `CatalogCompatibility`, `ProtocolSupport`, `SchemaCache` · fns: `supports_encoding`, `new`, `observe`, `last_observation`, `descriptor`, `insert_descriptor`, `descriptor_count`, `set_protocol_support`, `protocol_support`, `compatibility`, `compatibility_against_local`
 
 ### crates/udb-wasm  (1 files)

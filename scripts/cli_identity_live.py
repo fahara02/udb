@@ -149,7 +149,7 @@ def main() -> int:
         verified = auth.Authenticate(authn.AuthnRequest(bearer_token=login.access_token), timeout=30).principal
         actor = str(uuid.UUID(verified.subject))
         assert verified.subject == actor and verified.tenant_id == tenant and verified.project_id == project
-        metadata = (("authorization", "Bearer " + login.access_token), ("x-tenant-id", tenant), ("x-udb-project-id", project))
+        metadata = (("authorization", "Bearer " + login.access_token), ("x-tenant-id", tenant), ("x-udb-project-id", project), ("x-correlation-id", prefix))
         env.update(UDB_AUTH_TOKEN=login.access_token, UDB_TENANT_ID=tenant, UDB_PROJECT_ID=project, O4_SERVICE_PASSWORD=passwords[1])
         env.pop("UDB_USER_ID", None)
         env.pop("UDB_PRINCIPAL_ID", None)

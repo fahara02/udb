@@ -207,6 +207,14 @@ pub mod runtime {
         pub fn embedded_file_descriptor_set() -> &'static [u8] {
             &[]
         }
+
+        /// Stub: the portable target carries no tables of the broker's own, so no
+        /// table of a diff counts as one.
+        pub fn native_manifest() -> &'static crate::generation::manifest::CatalogManifest {
+            static EMPTY: std::sync::OnceLock<crate::generation::manifest::CatalogManifest> =
+                std::sync::OnceLock::new();
+            EMPTY.get_or_init(Default::default)
+        }
     }
 }
 

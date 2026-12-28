@@ -151,6 +151,22 @@ pub(super) async fn cleanup_native_service_db(pool: &sqlx::PgPool) {
         );
         drop_within_lock_timeout(pool, &stmt).await;
     }
+    // A role without superuser rights cannot drop the extension an administrator
+    // installed for it. What earlier tests registered there is what must go.
+    let installed_by_another: bool = sqlx::query_scalar(
+        "SELECT EXISTS (SELECT 1 FROM pg_extension \
+         WHERE extname = 'pg_partman' AND NOT pg_has_role(extowner, 'USAGE'))",
+    )
+    .fetch_one(pool)
+    .await
+    .expect("read the pg_partman owner");
+    if installed_by_another {
+        sqlx::query("DELETE FROM partman.part_config")
+            .execute(pool)
+            .await
+            .expect("clear pg_partman registrations");
+        return;
+    }
     sqlx::query("DROP EXTENSION IF EXISTS pg_partman CASCADE")
         .execute(pool)
         .await

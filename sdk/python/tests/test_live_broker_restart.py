@@ -135,7 +135,7 @@ def test_live_broker_restart_recovery() -> None:
         def service_probe() -> Any:
             stub = authz_grpc.AuthzServiceStub(service.native_channel)
             return stub.CheckAccess(
-                authz_pb.CheckAccessRequest(object="sdk-live-restart", action="read"),
+                authz_pb.CheckAccessRequest(user_id=grant.user_id, object="sdk-live-restart", action="read"),
                 metadata=service.native_metadata().to_grpc_metadata(),
                 timeout=5,
             )

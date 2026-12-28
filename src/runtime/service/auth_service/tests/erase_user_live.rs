@@ -52,10 +52,17 @@ async fn erase_as(
 /// Insert one row, filling every required column that `values` leaves out.
 async fn insert(pool: &sqlx::PgPool, relation: &str, values: &[(&str, &str)]) {
     let (schema, table) = relation.split_once('.').expect("schema.table");
-    let columns: Vec<(String, String, i32)> = sqlx::query_as(
-        "SELECT column_name::text, data_type::text, COALESCE(character_maximum_length, 36)::int \
-         FROM information_schema.columns \
-         WHERE table_schema = $1 AND table_name = $2 \
+    // A column with a list of allowed values takes the first of them.
+    let columns: Vec<(String, String, i32, Option<String>)> = sqlx::query_as(
+        r"SELECT column_name::text, data_type::text, COALESCE(character_maximum_length, 36)::int,
+                (SELECT substring(pg_get_constraintdef(c.oid) FROM 'ARRAY\[''([^'']+)''')
+                 FROM pg_constraint c JOIN pg_attribute a
+                   ON a.attrelid = c.conrelid AND c.conkey = ARRAY[a.attnum]
+                 WHERE c.contype = 'c' AND a.attname = column_name
+                   AND c.conrelid = format('%I.%I', table_schema, table_name)::regclass
+                 LIMIT 1)
+         FROM information_schema.columns
+         WHERE table_schema = $1 AND table_name = $2
            AND is_nullable = 'NO' AND column_default IS NULL",
     )
     .bind(schema)
@@ -65,8 +72,11 @@ async fn insert(pool: &sqlx::PgPool, relation: &str, values: &[(&str, &str)]) {
     .expect("read required columns");
     let mut row: BTreeMap<String, String> = columns
         .into_iter()
-        .map(|(name, kind, length)| {
-            let text = format!("left(gen_random_uuid()::text, {length})");
+        .map(|(name, kind, length, allowed)| {
+            let text = match allowed {
+                Some(value) => format!("'{value}'"),
+                None => format!("left(gen_random_uuid()::text, {length})"),
+            };
             let value = match kind.as_str() {
                 "uuid" => "gen_random_uuid()",
                 "jsonb" | "json" => "'{}'",

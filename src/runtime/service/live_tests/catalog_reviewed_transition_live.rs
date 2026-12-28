@@ -1059,7 +1059,7 @@ async fn run_reviewed_catalog_fixture(single_connection: bool, primary_as_target
             .await
             .unwrap_err()
             .code(),
-        Code::FailedPrecondition
+        Code::PermissionDenied
     );
     let bad_review = MigrationRunRequest {
         project_id: project.clone(),
@@ -1567,7 +1567,7 @@ async fn run_reviewed_catalog_fixture(single_connection: bool, primary_as_target
         .await
         .unwrap_err()
         .code(),
-        Code::FailedPrecondition
+        Code::PermissionDenied
     );
     assert_eq!(
         stage(
@@ -1631,7 +1631,7 @@ async fn run_reviewed_catalog_fixture(single_connection: bool, primary_as_target
         .await
         .unwrap_err()
         .code(),
-        Code::FailedPrecondition
+        Code::PermissionDenied
     );
 
     // A new ACTIVE base invalidates the old staged approval even when physical
@@ -3260,6 +3260,14 @@ async fn capabilities_history_correctness(
         &["udb:admin", "udb:platform_admin", "udb:read"],
     );
     let reader = capabilities_profile_bearer(security, namespace, &project, &actor, &["udb:read"]);
+    // A platform admin may read every project; an administrator of one may not.
+    let project_admin = capabilities_profile_bearer(
+        security,
+        namespace,
+        &project,
+        &actor,
+        &["udb:admin", "udb:read"],
+    );
     assert_eq!(
         served
             .client
@@ -3284,7 +3292,7 @@ async fn capabilities_history_correctness(
                     project_id: capabilities_profile_project(namespace, 8),
                     ..Default::default()
                 },
-                &owner
+                &project_admin
             ))
             .await
             .unwrap_err()

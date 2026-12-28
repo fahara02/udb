@@ -113,7 +113,8 @@ test("live broker restart: the same session recovers on the data and native plan
   try {
     service = await grantedServiceSession(session, ["udb:authz:check-access", "udb:authz:check-access-for"]);
     const svc = service.session;
-    const serviceProbe = () => svc.nativeCore.unary(AUTHZ, "CheckAccess", { object: "sdk-live-restart", action: "read" });
+    const serviceUserId = service.userId;
+    const serviceProbe = () => svc.nativeCore.unary(AUTHZ, "CheckAccess", { user_id: serviceUserId, object: "sdk-live-restart", action: "read" });
     const probes: Array<[string, () => Promise<unknown>]> = [
       ["data GetCapabilities", () => session.data.get_capabilities({})],
       ["native ValidateSession", () => session.validateSession(session.bearer())],
