@@ -744,19 +744,7 @@ func TestLiveBrokerRestartRecovery(t *testing.T) {
 		t.Fatalf("before restart, service CheckAccess: code=%s %v", status.Code(err), err)
 	}
 	// Lose both sessions, so the next call has to renew: a refresh the broker
-	// refuses, then a new sign-in. The service goes first: replacing its grant ends
-	// its bearer too.
-	revoke := func(s *EnterpriseSession) {
-		t.Helper()
-		tok, err := s.tm.store.Load(ctx)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if _, err := s.Auth.Authn.Logout(s.NativeContext(ctx), &authnv1.LogoutRequest{SessionId: tok.SessionID, RevokeReason: "sdk live broker restart"}); err != nil {
-			t.Fatalf("revoke the session: code=%s %v", status.Code(err), err)
-		}
-	}
-	revoke(svc)
+	// refuses, then a new sign-in. Replacing its grant ends the service's.
 	narrowed := []string{"udb:authz:check-access"}
 	if _, err := sess.Auth.Authn.ReplaceServiceAccountGrant(sess.NativeContext(ctx), &authnv1.ReplaceServiceAccountGrantRequest{
 		TenantId: sess.CanonicalTenantID, UserId: grant.GetUserId(), ProjectId: sess.CanonicalProjectID,
@@ -764,7 +752,13 @@ func TestLiveBrokerRestartRecovery(t *testing.T) {
 	}); err != nil {
 		t.Fatalf("replace the service grant: code=%s %v", status.Code(err), err)
 	}
-	revoke(sess)
+	tok, err := sess.tm.store.Load(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := sess.Auth.Authn.Logout(sess.NativeContext(ctx), &authnv1.LogoutRequest{SessionId: tok.SessionID, RevokeReason: "sdk live broker restart"}); err != nil {
+		t.Fatalf("revoke the session: code=%s %v", status.Code(err), err)
+	}
 
 	cmd := exec.CommandContext(ctx, "sh", "-c", restart)
 	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr

@@ -1294,6 +1294,14 @@ pub trait UserStore: Send + Sync {
         None
     }
     async fn get_user_by_id(&self, user_id: &str) -> Result<Option<UserRecord>, String>;
+    /// Like `get_user_by_id`, but also finds an account that was deleted: its row
+    /// still holds the person's data until an erasure replaces it.
+    async fn get_user_by_id_with_deleted(
+        &self,
+        user_id: &str,
+    ) -> Result<Option<UserRecord>, String> {
+        self.get_user_by_id(user_id).await
+    }
     async fn get_user_by_username(&self, username: &str) -> Result<Option<UserRecord>, String>;
     async fn get_user_by_email(&self, email: &str) -> Result<Option<UserRecord>, String>;
     async fn get_user_by_id_in_tenant(
@@ -3766,6 +3774,29 @@ impl UserStore for PostgresUserStore {
 
     async fn get_user_by_id(&self, user_id: &str) -> Result<Option<UserRecord>, String> {
         self.get_user_by("user_id", user_id).await
+    }
+
+    async fn get_user_by_id_with_deleted(
+        &self,
+        user_id: &str,
+    ) -> Result<Option<UserRecord>, String> {
+        if uuid::Uuid::parse_str(user_id.trim()).is_err() {
+            return Ok(None);
+        }
+        let row = sqlx::query(&format!(
+            "SELECT {} FROM {} WHERE {} = $1::UUID",
+            self.user_select_projection(),
+            self.users_relation(),
+            self.users_model.q("user_id"),
+        ))
+        .bind(user_id.trim())
+        .fetch_optional(&self.pool)
+        .await
+        .map_err(|err| format!("get user failed: {err}"))?;
+        row.as_ref()
+            .map(user_from_row)
+            .transpose()
+            .map_err(|err| format!("decode user failed: {err}"))
     }
 
     async fn get_user_by_username(&self, username: &str) -> Result<Option<UserRecord>, String> {

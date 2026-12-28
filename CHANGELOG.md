@@ -151,6 +151,7 @@ After the update, look for passkeys and sessions your users do not recognise
 - **`EraseUser` and `udb auth user erase` erase a person** and keep the account id. Passwords,
   sessions, roles, notifications, messages and the rules that name the person go; the
   username and email are free again. The reply lists what was removed and what remains.
+  It can be repeated, and it also erases an account that was only deleted before.
 - **The database owner no longer needs superuser rights.** Tenants, sign-in, backup, cleanup,
   workflows and the other services work when row-level security applies to the owner role,
   also with `FORCE ROW LEVEL SECURITY`. `udb db prepare-sql` prints what an administrator

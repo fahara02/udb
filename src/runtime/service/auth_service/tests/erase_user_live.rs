@@ -400,7 +400,7 @@ async fn an_erased_person_is_in_no_native_table_and_their_id_stays_live() {
     )
     .await
     .expect_err("an erased account is not reactivated");
-    assert_eq!(revived.code(), Code::FailedPrecondition);
+    assert_eq!(revived.code(), Code::NotFound);
 
     // One event, recorded with who did it and without personal data.
     let events: Vec<String> = sqlx::query_scalar(
@@ -427,6 +427,21 @@ async fn an_erased_person_is_in_no_native_table_and_their_id_stays_live() {
     .await
     .unwrap();
     assert_eq!(events, 1);
+
+    // Somebody whose account was only deleted before can still be erased.
+    let gone = create_verified_user_in(&setup, "gone", PASSWORD, &tenant, PROJECT).await;
+    let gone_marker = gone.username.trim_start_matches("gone_").to_string();
+    sqlx::query("UPDATE udb_authn.users SET deleted_at = now() WHERE user_id = $1::uuid")
+        .bind(&gone.user_id)
+        .execute(&pool)
+        .await
+        .expect("delete the account the old way");
+    assert!(!tables_with(&pool, &gone_marker).await.is_empty());
+    let erased = erase_as(&svc, &caller, erase(&gone.user_id))
+        .await
+        .expect("erase a deleted account");
+    assert!(!erased.already_erased);
+    assert_eq!(tables_with(&pool, &gone_marker).await, Vec::<String>::new());
 
     // The username and email are free, and nobody else was touched.
     setup

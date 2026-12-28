@@ -92,9 +92,11 @@ impl AuthnServiceImpl {
                 ));
             }
         }
+        // A deleted account too: its row still names the person, and an erasure can
+        // be repeated.
         let user = self
             .users
-            .get_user_by_id(user_id)
+            .get_user_by_id_with_deleted(user_id)
             .await
             .map_err(|err| erase_internal("erase_user_load", err))?
             .ok_or_else(authn_user_not_found_status)?;

@@ -6965,7 +6965,7 @@ mod catalog_incompatibility_message_tests {
 
     /// One UDB built-in table with row-level security and its policies, as the
     /// running UDB embeds it, plus an ACTIVE catalog recorded by an older UDB
-    /// that still carried one more (since removed) policy on it.
+    /// that still carried one more (since removed) index on it.
     fn native_pair() -> (CatalogManifest, CatalogManifest) {
         let table = crate::runtime::native_catalog::native_manifest()
             .tables
@@ -6980,9 +6980,11 @@ mod catalog_incompatibility_message_tests {
         };
         let mut old_table = table;
         old_table.checksum_sha256 = format!("{}-old", old_table.checksum_sha256);
-        let mut removed = old_table.rls_policies[0].clone();
-        removed.name = "table_security_isolation_retired".to_string();
-        old_table.rls_policies.push(removed);
+        old_table.indexes.push(ManifestIndex {
+            name: "idx_built_in_retired".to_string(),
+            columns: vec![old_table.columns[0].column_name.clone()],
+            ..ManifestIndex::default()
+        });
         let old = CatalogManifest {
             checksum_sha256: "old".to_string(),
             tables: vec![old_table],
@@ -7124,12 +7126,28 @@ mod catalog_incompatibility_message_tests {
         // The live database does not have the removal yet: refused.
         let refused = evidence(&active, &current, Some(&active)).expect_err("not applied");
         assert!(
-            refused
-                .message()
-                .contains("table_security_isolation_retired"),
+            refused.message().contains("idx_built_in_retired"),
             "{}",
             refused.message()
         );
+    }
+
+    #[test]
+    fn a_policy_the_running_udb_no_longer_declares_for_its_own_table_needs_no_review() {
+        let (_, current) = native_pair();
+        let mut active = current.clone();
+        active.checksum_sha256 = "active".to_string();
+        let table = &mut active.tables[0];
+        table.checksum_sha256.push_str("-active");
+        let mut retired = table.rls_policies[0].clone();
+        retired.name = "table_security_isolation_retired".to_string();
+        table.rls_policies.push(retired);
+        evidence(&active, &current, None).expect("the built-in policies replace the older ones");
+        let mut open = current.clone();
+        open.checksum_sha256 = "open".to_string();
+        open.tables[0].checksum_sha256 = "open".to_string();
+        open.tables[0].rls_policies.clear();
+        evidence(&active, &open, None).expect_err("isolation is never dropped without review");
     }
 
     #[test]
