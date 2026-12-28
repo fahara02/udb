@@ -24,7 +24,9 @@ struct ReviewedIndexShape {
     keys: Vec<String>,
     include_columns: Vec<String>,
     predicate: String,
-    plain_keys: bool,
+    /// Key positions that hold an expression, and PostgreSQL's own text of them.
+    expression_positions: Vec<i32>,
+    expressions: String,
     key_options: String,
     operator_classes: String,
     collations: String,
@@ -48,7 +50,8 @@ impl ReviewedIndexShape {
             && self.keys == expected.keys
             && self.include_columns == expected.include_columns
             && self.predicate == expected.predicate
-            && self.plain_keys == expected.plain_keys
+            && self.expression_positions == expected.expression_positions
+            && self.expressions == expected.expressions
             && self.key_options == expected.key_options
             && self.operator_classes == expected.operator_classes
             && self.collations == expected.collations
@@ -71,7 +74,11 @@ impl<'row> sqlx::FromRow<'row, sqlx::postgres::PgRow> for ReviewedIndexShape {
             keys: row.try_get("keys")?,
             include_columns: row.try_get("include_columns")?,
             predicate: row.try_get("predicate")?,
-            plain_keys: row.try_get("plain_keys")?,
+            expression_positions: row.try_get("expression_positions")?,
+            // A restored index can print the same expression differently.
+            expressions: crate::generation::manifest::canonical_check_expression(
+                row.try_get("expressions")?,
+            ),
             key_options: row.try_get("key_options")?,
             operator_classes: row.try_get("operator_classes")?,
             collations: row.try_get("collations")?,
@@ -273,6 +280,40 @@ fn is_sql_identifier(value: &str) -> bool {
 }
 
 /// `name` or `schema.name`, each part a bare SQL identifier.
+/// Whether an index key is one complete SQL expression, such as
+/// `(attributes->>'kind')` or `lower(email)`. It is written into the DDL as given, so
+/// it may not close the key list, add a key or start another statement.
+fn is_index_expression(value: &str) -> bool {
+    let (mut depth, mut in_literal, mut in_name, mut calls) = (0_i32, false, false, false);
+    let mut previous = ' ';
+    for ch in value.trim().chars() {
+        match ch {
+            '\'' if !in_name => in_literal = !in_literal,
+            '"' if !in_literal => in_name = !in_name,
+            // A backslash could hide the end of an E'' literal.
+            '\\' => return false,
+            _ if in_literal || in_name => {}
+            '(' => {
+                calls = true;
+                depth += 1;
+            }
+            ')' => {
+                depth -= 1;
+                if depth < 0 {
+                    return false;
+                }
+            }
+            ',' if depth == 0 => return false,
+            ';' | '$' => return false,
+            '-' if previous == '-' => return false,
+            '*' if previous == '/' => return false,
+            _ => {}
+        }
+        previous = ch;
+    }
+    calls && depth == 0 && !in_literal && !in_name
+}
+
 fn is_qualified_sql_identifier(value: &str) -> bool {
     let mut parts = value.split('.');
     match (parts.next(), parts.next(), parts.next()) {
@@ -492,10 +533,9 @@ fn allowed_changes(
                         && crate::generation::sql::derive_index_name(table, index)
                             == change.object_name
             }) {
+                // A unique index is always generated as a btree, whatever method it
+                // declares, and the comparison after apply uses that same form.
                 if index.concurrent
-                    || index.unique
-                        && !index.method.is_empty()
-                        && !index.method.eq_ignore_ascii_case("btree")
                     // An operator class is written into the DDL as given and
                     // its resolved OID is compared after apply, so it must be
                     // a plain (optionally schema-qualified) identifier.
@@ -503,15 +543,24 @@ fn allowed_changes(
                         && !is_qualified_sql_identifier(&index.operator_class)
                     || !index.index_params.is_empty()
                     || index.columns.iter().any(|name| {
-                        !table
-                            .columns
-                            .iter()
-                            .any(|column| column.column_name == *name)
+                        !is_index_expression(name)
+                            && !table
+                                .columns
+                                .iter()
+                                .any(|column| column.column_name == *name)
                     })
                 {
                     return Err(refusal(
                         "reviewed_index_verification_unsupported",
-                        "new or changed index requires unsupported nontransactional/expression/operator proof",
+                        format!(
+                            "index {} on {}.{} cannot be added by a reviewed change: it is built \
+                             CONCURRENTLY, has storage parameters or an operator class that is \
+                             not a plain name, or names neither a column nor one complete \
+                             expression",
+                            crate::generation::sql::derive_index_name(table, index),
+                            change.schema,
+                            change.table
+                        ),
                     ));
                 }
             }
@@ -1831,7 +1880,9 @@ impl DataBrokerRuntime {
                     JOIN pg_catalog.pg_attribute a ON a.attrelid=i.indrelid AND a.attnum=k.attnum
                     WHERE k.pos>i.indnkeyatts ORDER BY k.pos) AS include_columns,
                 COALESCE(pg_catalog.pg_get_expr(i.indpred,i.indrelid),'') AS predicate,
-                i.indexprs IS NULL AS plain_keys,i.indoption::TEXT AS key_options,
+                ARRAY(SELECT k.pos::INTEGER FROM unnest(i.indkey::SMALLINT[]) WITH ORDINALITY k(attnum,pos)
+                    WHERE k.attnum=0 ORDER BY k.pos) AS expression_positions,
+                COALESCE(pg_catalog.pg_get_expr(i.indexprs,i.indrelid),'') AS expressions,i.indoption::TEXT AS key_options,
                 i.indclass::TEXT AS operator_classes,i.indcollation::TEXT AS collations,
                 COALESCE(x.reloptions,ARRAY[]::TEXT[]) AS parameters,
                 COALESCE((to_jsonb(i)->>'indnullsnotdistinct')::BOOLEAN,false) AS nulls_not_distinct
@@ -1857,10 +1908,13 @@ impl DataBrokerRuntime {
                 return Ok(Some("the columns"));
             };
             // A serial column reads its own sequence, whose name differs between the two.
+            let serial = column.auto_increment
+                || matches!(
+                    column.sql_type.trim().to_ascii_uppercase().as_str(),
+                    "SERIAL" | "BIGSERIAL" | "SMALLSERIAL" | "SERIAL2" | "SERIAL4" | "SERIAL8"
+                );
             let same_default = expected.4 == actual.4
-                || column.auto_increment
-                    && expected.4.starts_with("nextval(")
-                    && actual.4.starts_with("nextval(");
+                || serial && expected.4.starts_with("nextval(") && actual.4.starts_with("nextval(");
             if !same_default
                 || (
                     expected.2.as_str(),
@@ -3160,6 +3214,142 @@ mod refusal_message_tests {
                 refused.message()
             );
         }
+    }
+
+    #[test]
+    fn an_index_key_is_one_complete_expression() {
+        for good in [
+            "(metadata_json->>'service_identity')",
+            "lower(email)",
+            "(a || '; )' || b)",
+            "coalesce(a, 'x''y')",
+            "(\"Odd)name\" + 1)",
+        ] {
+            assert!(is_index_expression(good), "{good}");
+        }
+        for bad in [
+            "email",
+            "",
+            "lower(email), id",
+            "lower(email)) WITH (fillfactor = 10",
+            "(a); DROP TABLE t; --(",
+            "(a -- )\n)",
+            "(a /* ) */)",
+            "('a)",
+            "(E'\\'' || a)",
+            "($$x$$ || a)",
+        ] {
+            assert!(!is_index_expression(bad), "{bad}");
+        }
+    }
+
+    /// A project whose ACTIVE catalog was recorded by an older UDB has to be able to
+    /// take every index UDB declares for its own tables.
+    #[test]
+    fn a_reviewed_change_takes_every_index_of_udbs_own_tables() {
+        let target = crate::runtime::native_catalog::native_manifest();
+        let mut base = target.clone();
+        base.checksum_sha256 = "base".to_string();
+        for table in base
+            .tables
+            .iter_mut()
+            .filter(|table| !table.indexes.is_empty())
+        {
+            table.indexes.clear();
+            table.checksum_sha256.push_str("-base");
+        }
+        let changes = crate::migration::plan::canonical_change_set(Some(&base), target);
+        assert!(changes.iter().any(|change| {
+            change.kind == ChangeKind::CreateIndex
+                && change.object_name == "idx_api_keys_service_identity"
+        }));
+        let refused: Vec<String> = changes
+            .iter()
+            .filter_map(|change| {
+                allowed_changes(&base, target, std::slice::from_ref(change))
+                    .err()
+                    .map(|err| format!("{}: {}", change.object_name, err.message()))
+            })
+            .collect();
+        assert!(refused.is_empty(), "{}", refused.join("\n"));
+        let mut wrong = target.clone();
+        let table = wrong
+            .tables
+            .iter_mut()
+            .find(|table| table.table == "api_keys")
+            .expect("own api key table");
+        let index = table
+            .indexes
+            .iter_mut()
+            .find(|index| index.name == "idx_api_keys_service_identity")
+            .expect("the expression index");
+        index.columns = vec!["no_such_column".to_string()];
+        let refused = allowed_changes(&base, &wrong, &changes).expect_err("not a column");
+        assert!(
+            refused
+                .message()
+                .contains("idx_api_keys_service_identity on udb_authn.api_keys"),
+            "{}",
+            refused.message()
+        );
+    }
+
+    /// The comparison after a reviewed change accepts every one of UDB's own tables as
+    /// UDB itself creates them, with all their columns, rules, policies and indexes.
+    #[tokio::test]
+    #[ignore = "requires live Postgres with CREATE DATABASE (UDB_LIVE_NATIVE_PG_DSN)"]
+    async fn every_own_table_passes_the_reviewed_comparison_live() {
+        let dsn = crate::runtime::service::live_tests::support::live_pg_dsn();
+        let options: sqlx::postgres::PgConnectOptions = dsn.parse().expect("dsn");
+        let admin = PgPool::connect(&dsn).await.expect("connect");
+        let name = format!("udb_own_tables_{}", Uuid::new_v4().simple());
+        sqlx::query(&format!("CREATE DATABASE {name}"))
+            .execute(&admin)
+            .await
+            .expect("create the database");
+        let pool = PgPool::connect_with(options.database(&name))
+            .await
+            .expect("connect to the new database");
+        for artifact in crate::generation::sql::generate_bootstrap_sql(
+            crate::runtime::native_catalog::native_schemas(),
+            &crate::generation::sql::SqlGenerationConfig::default(),
+        )
+        .expect("generate")
+        {
+            sqlx::Executor::execute(&pool, sqlx::raw_sql(&artifact.content))
+                .await
+                .unwrap_or_else(|err| panic!("{}: {err}", artifact.rel_path));
+        }
+        let runtime =
+            DataBrokerRuntime::from_config(crate::runtime::config::UdbConfig::default()).await;
+        let mut connection = pool.acquire().await.expect("acquire");
+        let mut different = Vec::new();
+        for table in &crate::runtime::native_catalog::native_manifest().tables {
+            let columns: Vec<_> = table.columns.iter().collect();
+            let indexes: Vec<_> = table.indexes.iter().collect();
+            match runtime
+                .reviewed_table_difference(&mut connection, table, &columns, true, &indexes)
+                .await
+            {
+                Ok(None) => {}
+                Ok(Some(part)) => {
+                    different.push(format!("{}.{}: {part}", table.schema, table.table));
+                }
+                Err(err) => different.push(format!(
+                    "{}.{}: {}",
+                    table.schema,
+                    table.table,
+                    err.message()
+                )),
+            }
+        }
+        drop(connection);
+        pool.close().await;
+        sqlx::query(&format!("DROP DATABASE {name} WITH (FORCE)"))
+            .execute(&admin)
+            .await
+            .expect("drop the database");
+        assert!(different.is_empty(), "{}", different.join("\n"));
     }
 
     /// An upgrade that stops generating a policy leaves the ACTIVE catalog behind the

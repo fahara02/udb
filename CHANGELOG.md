@@ -5,6 +5,37 @@ the package version in `Cargo.toml`; historical v0.3.2 audit material is folded
 into the v0.3.x entries because the codebase advanced to v0.3.7 before that
 release line was tagged.
 
+## [0.6.32] - 2026-12-28
+
+Fixes for upgrades and reviewed catalog changes. Servers still on 0.6.30 or older can go
+straight to this release: read the notes of 0.6.31 first, above all "Before you update".
+
+### Breaking for callers
+
+- None.
+
+### Fixed
+
+- **A reviewed catalog change takes an index on an expression**, such as
+  `(attributes->>'kind')` or `lower(email)`. `udb catalog transition plan` and
+  `udb schema change` refused every one, also the one UDB declares on its own table
+  `udb_authn.api_keys`, so a project whose ACTIVE catalog was older than that index could
+  not advance it. After the change PostgreSQL compares the expression of the real index
+  with the declared one. An index that is still refused is named with its table.
+- **A reviewed change takes two more of UDB's own declarations, and yours like them**: a
+  unique index that declares the `HASH` method, which UDB always builds as a btree, and a
+  changed table with a `SERIAL` or `BIGSERIAL` column. The first was refused, the second was
+  reported as different from the catalog. Every table UDB declares is now checked against
+  the comparison a reviewed change makes.
+- **An upgrade no longer asks for an approved plan because of a hint.** With an approval plan
+  configured, a warning about a table of the project counted as a change of that table.
+- **A rename that is already done needs no review.** A `previous_column_name` or
+  `previous_table_name` left in the protos asked for a review again at every upgrade. One
+  that matches neither the old nor the new name still does.
+
+**Way back without a restore: yes.** To 0.6.31: start it. To 0.6.30: as described under
+0.6.31.
+
 ## [0.6.31] - 2026-12-28
 
 A security release, and the largest one for changing a live schema. Update every broker that

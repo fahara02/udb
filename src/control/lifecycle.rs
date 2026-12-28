@@ -732,7 +732,10 @@ fn project_changes_held_on_start(changes: &[ChangeOperation]) -> Vec<String> {
         .collect();
     changes
         .iter()
-        .filter(|change| !owned.contains(change.schema.as_str()))
+        // A hint about a table changes nothing in it.
+        .filter(|change| {
+            change.kind != ChangeKind::HintWarning && !owned.contains(change.schema.as_str())
+        })
         .map(|change| {
             let mut name = format!("{:?} {}", change.kind, change.schema);
             if !change.table.is_empty() {
@@ -3262,6 +3265,12 @@ mod tests {
             !plan_has_nothing_to_approve(&upgrade, true),
             "a signed-plan policy approves every change"
         );
+        // A hint on a project table next to it changes nothing.
+        let mut hint = change("clinic", ChangeSafety::SafeAuto);
+        hint.kind = ChangeKind::HintWarning;
+        let with_hint = [change("udb_authn", ChangeSafety::SafeAuto), hint];
+        assert!(plan_has_nothing_to_approve(&with_hint, false));
+        assert!(project_changes_held_on_start(&with_hint).is_empty());
         for held in [
             change("clinic", ChangeSafety::SafeAuto),
             change("udb_authn", ChangeSafety::RequiresReview),

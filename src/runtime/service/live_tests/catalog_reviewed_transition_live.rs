@@ -718,7 +718,7 @@ async fn run_reviewed_catalog_fixture(single_connection: bool, primary_as_target
             "columns: \"lookup_key\"",
             "columns: \"lookup_key\" columns: \"record_id\"",
         )
-        .replacen("force_rls: true", &format!("force_rls: true\n    indexes: {{ index_name: \"idx_records_partial\" index_type: \"BTREE\" unique: true columns: \"lookup_key\" where_clause: \"round_item_id IS NULL\" }}\n    indexes: {{ index_name: \"idx_records_lookup_trgm\" index_type: \"GIN\" columns: \"lookup_key\" operator_class: \"gin_trgm_ops\" }}\n    extensions: {{ name: \"pg_trgm\" schema: \"public\" }}\n    foreign_keys: {{ columns: \"round_item_id\" references_table: \"rounds\" references_schema: \"{schema}\" references_column: \"round_item_id\" constraint_name: \"fk_records_round_item\" on_delete: REFERENTIAL_ACTION_RESTRICT on_update: REFERENTIAL_ACTION_CASCADE deferrable: true }}"), 1)
+        .replacen("force_rls: true", &format!("force_rls: true\n    indexes: {{ index_name: \"idx_records_partial\" index_type: \"BTREE\" unique: true columns: \"lookup_key\" where_clause: \"round_item_id IS NULL\" }}\n    indexes: {{ index_name: \"idx_records_expression\" index_type: \"BTREE\" columns: \"(lower(lookup_key))\" }}\n    indexes: {{ index_name: \"idx_records_lookup_trgm\" index_type: \"GIN\" columns: \"lookup_key\" operator_class: \"gin_trgm_ops\" }}\n    extensions: {{ name: \"pg_trgm\" schema: \"public\" }}\n    foreign_keys: {{ columns: \"round_item_id\" references_table: \"rounds\" references_schema: \"{schema}\" references_column: \"round_item_id\" constraint_name: \"fk_records_round_item\" on_delete: REFERENTIAL_ACTION_RESTRICT on_update: REFERENTIAL_ACTION_CASCADE deferrable: true }}"), 1)
         .replace("string round_item_id = 5 [(udb.core.common.v1.pg_column) = {sql_type:\"VARCHAR(80)\" not_null:true}];", "string round_item_id = 5 [(udb.core.common.v1.pg_column) = {sql_type:\"VARCHAR(80)\"}];");
     let (candidate, _) = parsed(&candidate_source);
     let partial_index = candidate.table(&schema, "records").unwrap().indexes.iter()
@@ -1218,12 +1218,12 @@ async fn run_reviewed_catalog_fixture(single_connection: bool, primary_as_target
         Code::FailedPrecondition
     );
     assert_active(&control, &project, &base.catalog_id).await;
-    sqlx::raw_sql(&format!("DROP INDEX \"{schema}\".idx_records_after; DROP INDEX IF EXISTS \"{schema}\".idx_records_partial; CREATE INDEX IF NOT EXISTS idx_records_before ON \"{schema}\".records (lookup_key); ALTER TABLE \"{schema}\".records DROP CONSTRAINT IF EXISTS fk_records_round_item; ALTER TABLE \"{schema}\".records ALTER COLUMN round_item_id SET NOT NULL"))
+    sqlx::raw_sql(&format!("DROP INDEX \"{schema}\".idx_records_after; DROP INDEX IF EXISTS \"{schema}\".idx_records_partial; DROP INDEX IF EXISTS \"{schema}\".idx_records_expression; CREATE INDEX IF NOT EXISTS idx_records_before ON \"{schema}\".records (lookup_key); ALTER TABLE \"{schema}\".records DROP CONSTRAINT IF EXISTS fk_records_round_item; ALTER TABLE \"{schema}\".records ALTER COLUMN round_item_id SET NOT NULL"))
         .execute(&target).await.expect("restore only fixture-owned base index shape");
 
     // External tooling has physically applied the exact reviewed index changes.
     // A receipt file alone cannot prove this; native apply must inspect target.
-    sqlx::raw_sql(&format!("DROP INDEX \"{schema}\".idx_records_before; CREATE INDEX idx_records_after ON \"{schema}\".records (lookup_key, record_id); CREATE UNIQUE INDEX idx_records_partial ON \"{schema}\".records (lookup_key) WHERE round_item_id IS NULL; ALTER TABLE \"{schema}\".records ALTER COLUMN round_item_id DROP NOT NULL; ALTER TABLE \"{schema}\".records ADD CONSTRAINT fk_records_round_item FOREIGN KEY (round_item_id) REFERENCES \"{schema}\".rounds (round_item_id) ON DELETE RESTRICT ON UPDATE CASCADE DEFERRABLE INITIALLY IMMEDIATE"))
+    sqlx::raw_sql(&format!("DROP INDEX \"{schema}\".idx_records_before; CREATE INDEX idx_records_after ON \"{schema}\".records (lookup_key, record_id); CREATE UNIQUE INDEX idx_records_partial ON \"{schema}\".records (lookup_key) WHERE round_item_id IS NULL; CREATE INDEX idx_records_expression ON \"{schema}\".records (lower(lookup_key)); ALTER TABLE \"{schema}\".records ALTER COLUMN round_item_id DROP NOT NULL; ALTER TABLE \"{schema}\".records ADD CONSTRAINT fk_records_round_item FOREIGN KEY (round_item_id) REFERENCES \"{schema}\".rounds (round_item_id) ON DELETE RESTRICT ON UPDATE CASCADE DEFERRABLE INITIALLY IMMEDIATE"))
         .execute(&target).await.expect("actually externally apply the reviewed physical transition");
     let primary_name: String = sqlx::query_scalar("SELECT p.conname::TEXT FROM pg_catalog.pg_constraint p JOIN pg_catalog.pg_class c ON c.oid=p.conrelid JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname::TEXT=$1 AND c.relname='records' AND p.contype='p'")
         .bind(&schema).fetch_one(&target).await.expect("discover actual producer primary constraint");
@@ -1291,6 +1291,8 @@ async fn run_reviewed_catalog_fixture(single_connection: bool, primary_as_target
             format!("ALTER TABLE \"{schema}\".records DROP CONSTRAINT fk_records_round_item; ALTER TABLE \"{schema}\".records ADD CONSTRAINT fk_records_round_item FOREIGN KEY (round_item_id) REFERENCES \"{schema}\".rounds (round_item_id) ON DELETE RESTRICT ON UPDATE CASCADE DEFERRABLE INITIALLY IMMEDIATE")),
         ("foreign-unvalidated", format!("ALTER TABLE \"{schema}\".records DROP CONSTRAINT fk_records_round_item; ALTER TABLE \"{schema}\".records ADD CONSTRAINT fk_records_round_item FOREIGN KEY (round_item_id) REFERENCES \"{schema}\".rounds (round_item_id) ON DELETE RESTRICT ON UPDATE CASCADE DEFERRABLE INITIALLY IMMEDIATE NOT VALID"),
             format!("ALTER TABLE \"{schema}\".records VALIDATE CONSTRAINT fk_records_round_item")),
+        ("index-expression", format!("DROP INDEX \"{schema}\".idx_records_expression; CREATE INDEX idx_records_expression ON \"{schema}\".records (upper(lookup_key))"),
+            format!("DROP INDEX \"{schema}\".idx_records_expression; CREATE INDEX idx_records_expression ON \"{schema}\".records (lower(lookup_key))")),
         ("partial-predicate", format!("DROP INDEX \"{schema}\".idx_records_partial; CREATE UNIQUE INDEX idx_records_partial ON \"{schema}\".records (lookup_key) WHERE round_item_id IS NOT NULL"),
             format!("DROP INDEX \"{schema}\".idx_records_partial; CREATE UNIQUE INDEX idx_records_partial ON \"{schema}\".records (lookup_key) WHERE round_item_id IS NULL")),
         (
@@ -1691,7 +1693,7 @@ async fn run_reviewed_catalog_fixture(single_connection: bool, primary_as_target
     // The renewed base can also take the ordinary broker-applied DDL path.
     // Restore actual physical base objects, so this new immutable run cannot
     // claim that an externally pre-applied receipt performed the migration.
-    sqlx::raw_sql(&format!("DROP INDEX \"{schema}\".idx_records_after; DROP INDEX \"{schema}\".idx_records_partial; CREATE INDEX idx_records_before ON \"{schema}\".records (lookup_key); ALTER TABLE \"{schema}\".records DROP CONSTRAINT fk_records_round_item; ALTER TABLE \"{schema}\".records ALTER COLUMN round_item_id SET NOT NULL"))
+    sqlx::raw_sql(&format!("DROP INDEX \"{schema}\".idx_records_after; DROP INDEX \"{schema}\".idx_records_partial; DROP INDEX \"{schema}\".idx_records_expression; CREATE INDEX idx_records_before ON \"{schema}\".records (lookup_key); ALTER TABLE \"{schema}\".records DROP CONSTRAINT fk_records_round_item; ALTER TABLE \"{schema}\".records ALTER COLUMN round_item_id SET NOT NULL"))
         .execute(&target).await.expect("restore owned base for actual native DDL application");
     let fresh_plan = plan(
         &mut served.client,
@@ -1898,7 +1900,7 @@ async fn run_reviewed_catalog_fixture(single_connection: bool, primary_as_target
 
     // Drop a declared column: real producer diff must remain blocked/destructive
     // even with an admin and an otherwise legitimate reviewed workflow.
-    let blocked_source = candidate_source.lines().filter(|line| !line.contains("string lookup_key = 4") && !line.contains("idx_records_partial")).collect::<Vec<_>>().join("\n")
+    let blocked_source = candidate_source.lines().filter(|line| !line.contains("string lookup_key = 4") && !line.contains("idx_records_partial") && !line.contains("idx_records_expression")).collect::<Vec<_>>().join("\n")
         .replace("indexes: { index_name: \"idx_records_after\" index_type: \"BTREE\" columns: \"lookup_key\" columns: \"record_id\" }", "");
     let report = parse_proto_source(
         blocked_source.as_bytes(),

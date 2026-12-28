@@ -490,15 +490,19 @@ fn lint_hints(
         if !table.previous_table_name.trim().is_empty() {
             let key = table_key(&table.schema, &table.previous_table_name);
             if !old_tables.contains_key(&key) {
+                let (safety, reason, blocked) = unmatched_rename_hint(
+                    old.table(&table.schema, &table.table).is_some(),
+                    "table",
+                );
                 ops.push(op(
                     ChangeKind::HintWarning,
-                    ChangeSafety::RequiresReview,
+                    safety,
                     &table.schema,
                     &table.table,
                     "",
                     &table.previous_table_name,
-                    "previous_table_name does not match the prior manifest",
-                    "stale or mistyped rename hints require review",
+                    reason,
+                    blocked,
                 ));
             }
         }
@@ -520,15 +524,22 @@ fn lint_hints(
                     })
                     .unwrap_or(false);
                 if !matched {
+                    let renamed_before = prior_table.is_some_and(|prior| {
+                        prior
+                            .columns
+                            .iter()
+                            .any(|old_col| old_col.column_name == column.column_name)
+                    });
+                    let (safety, reason, blocked) = unmatched_rename_hint(renamed_before, "column");
                     ops.push(op(
                         ChangeKind::HintWarning,
-                        ChangeSafety::RequiresReview,
+                        safety,
                         &table.schema,
                         &table.table,
                         &column.column_name,
                         &column.previous_column_name,
-                        "previous_column_name does not match the prior manifest",
-                        "stale or mistyped rename hints require review",
+                        reason,
+                        blocked,
                     ));
                 }
             }
@@ -885,6 +896,37 @@ fn has_built_in_policies(table: &ManifestTable) -> bool {
         && built_in_table(table).is_some_and(|built_in| {
             built_in.enable_rls && built_in.rls_policies == table.rls_policies
         })
+}
+
+/// A rename hint whose old name the prior manifest lacks. When the new name is already
+/// there, the rename was done earlier and the hint may stay in the protos; otherwise the
+/// old name may be mistyped, and the change would create an empty object beside the data.
+fn unmatched_rename_hint(
+    renamed_before: bool,
+    what: &str,
+) -> (ChangeSafety, &'static str, &'static str) {
+    match (renamed_before, what) {
+        (true, "table") => (
+            ChangeSafety::SafeAuto,
+            "previous_table_name names a rename that is already done; it can be removed",
+            "",
+        ),
+        (true, _) => (
+            ChangeSafety::SafeAuto,
+            "previous_column_name names a rename that is already done; it can be removed",
+            "",
+        ),
+        (false, "table") => (
+            ChangeSafety::RequiresReview,
+            "previous_table_name does not match the prior manifest",
+            "stale or mistyped rename hints require review",
+        ),
+        (false, _) => (
+            ChangeSafety::RequiresReview,
+            "previous_column_name does not match the prior manifest",
+            "stale or mistyped rename hints require review",
+        ),
+    }
 }
 
 /// The embedded declaration of one of UDB's own tables.
@@ -2624,6 +2666,52 @@ mod tests {
             tables: vec![table],
             ..CatalogManifest::default()
         }
+    }
+
+    /// A rename hint left in the protos after the rename must not ask for a review again
+    /// at every upgrade; a mistyped one still does.
+    #[test]
+    fn a_rename_hint_whose_rename_is_done_needs_no_review() {
+        let table = |column: &str, previous: &str, checksum: &str| ManifestTable {
+            schema: "shop".to_string(),
+            table: "orders".to_string(),
+            checksum_sha256: checksum.to_string(),
+            columns: vec![ManifestColumn {
+                column_name: column.to_string(),
+                field_name: column.to_string(),
+                field_number: 1,
+                sql_type: "TEXT".to_string(),
+                previous_column_name: previous.to_string(),
+                ..ManifestColumn::default()
+            }],
+            ..ManifestTable::default()
+        };
+        let hint = |old: ManifestTable, new: ManifestTable| {
+            diff_manifests(
+                Some(&manifest(old, "old", "old-table")),
+                &manifest(new, "new", "new-table"),
+            )
+            .into_iter()
+            .find(|change| change.kind == ChangeKind::HintWarning)
+            .expect("an unmatched rename hint is reported")
+            .safety
+        };
+        assert_eq!(
+            hint(table("total", "", "a"), table("total", "amount", "b")),
+            ChangeSafety::SafeAuto
+        );
+        assert_eq!(
+            hint(table("sum", "", "a"), table("total", "amuont", "b")),
+            ChangeSafety::RequiresReview
+        );
+        let renamed = |previous: &str, checksum: &str| ManifestTable {
+            previous_table_name: previous.to_string(),
+            ..table("total", "", checksum)
+        };
+        assert_eq!(
+            hint(renamed("", "a"), renamed("purchases", "b")),
+            ChangeSafety::SafeAuto
+        );
     }
 
     #[test]
