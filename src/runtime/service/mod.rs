@@ -4423,12 +4423,20 @@ fn listener_finished(
             Err(err.into())
         }
         Err(err) => {
+            // tonic says only "transport error"; the reason, such as an address that is
+            // already in use, is in the sources.
+            let mut reason = err.to_string();
+            let mut source = err.source();
+            while let Some(cause) = source {
+                reason.push_str(&format!(": {cause}"));
+                source = cause.source();
+            }
             tracing::error!(
                 listener,
-                error = %err,
+                error = %reason,
                 "gRPC listener failed; shutting down sibling listeners"
             );
-            Err(err)
+            Err(std::io::Error::other(format!("{listener} gRPC listener failed: {reason}")).into())
         }
     }
 }

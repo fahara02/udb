@@ -382,6 +382,13 @@ mod tests {
                 .map(|change| change.safety.clone())
                 .collect::<Vec<_>>();
             assert_eq!(drops.len(), 1, "{changes:?}");
+            // A change that needs no review must not say that it does.
+            for change in &changes {
+                assert!(
+                    change.safety != ChangeSafety::SafeAuto || change.blocked_reason.is_empty(),
+                    "{change:?}"
+                );
+            }
             drops[0].clone()
         };
         assert_eq!(drop_safety(&older, &built_in), ChangeSafety::SafeAuto);

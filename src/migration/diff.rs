@@ -589,19 +589,23 @@ fn diff_table(old: &ManifestTable, new: &ManifestTable, ops: &mut Vec<ChangeOper
         // not this diff op, so first-time setup is unaffected.) UDB's own tables with
         // their built-in policies are exempt: the release that enables them wrote its
         // readers for it, and a start after an upgrade must not wait for a plan.
+        let (safety, blocked) = if has_built_in_policies(new) {
+            (ChangeSafety::SafeAuto, "")
+        } else {
+            (
+                ChangeSafety::RequiresReview,
+                "enabling RLS changes row visibility on existing data and requires migration review",
+            )
+        };
         ops.push(op(
             ChangeKind::EnableRls,
-            if has_built_in_policies(new) {
-                ChangeSafety::SafeAuto
-            } else {
-                ChangeSafety::RequiresReview
-            },
+            safety,
             &new.schema,
             &new.table,
             "",
             &new.table,
             "desired proto AST enables row-level security on an existing table",
-            "enabling RLS changes row visibility on existing data and requires migration review",
+            blocked,
         ));
     } else if old.enable_rls && !new.enable_rls {
         ops.push(op(
@@ -820,8 +824,7 @@ fn diff_partitioning(old: &ManifestTable, new: &ManifestTable, ops: &mut Vec<Cha
         (true, true)
             if old.partition_interval != new.partition_interval
                 || old.partition_premake != new.partition_premake
-                || old.partition_default != new.partition_default
-                || old.retention_days != new.retention_days =>
+                || old.partition_default != new.partition_default =>
         {
             ops.push(op(
                 ChangeKind::AttachPartition,
@@ -832,6 +835,21 @@ fn diff_partitioning(old: &ManifestTable, new: &ManifestTable, ops: &mut Vec<Cha
                 "partitioning",
                 "desired proto AST changes partitioning options",
                 "partitioning option changes require a reviewed migration",
+            ));
+        }
+        (true, true) if old.retention_days != new.retention_days => {
+            ops.push(op(
+                ChangeKind::AttachPartition,
+                ChangeSafety::RequiresReview,
+                &new.schema,
+                &new.table,
+                &new.partition_column,
+                "retention",
+                &format!(
+                    "the declared retention changes from {} to {} day(s); no partition or column changes",
+                    old.retention_days, new.retention_days
+                ),
+                "with a shorter retention, rows that are older can be removed",
             ));
         }
         _ => {}
@@ -868,10 +886,13 @@ fn diff_policies(old: &ManifestTable, new: &ManifestTable, ops: &mut Vec<ChangeO
             // A UDB release that changes the policies of one of its own tables replaces
             // the older ones. That is the release's decision, not the project's: a
             // start after an upgrade must not wait for an approved plan.
-            let safety = if has_built_in_policies(new) {
-                ChangeSafety::SafeAuto
+            let (safety, blocked) = if has_built_in_policies(new) {
+                (ChangeSafety::SafeAuto, "")
             } else {
-                ChangeSafety::RequiresReview
+                (
+                    ChangeSafety::RequiresReview,
+                    "drop_policy requires explicit review",
+                )
             };
             ops.push(op(
                 ChangeKind::DropPolicy,
@@ -881,7 +902,7 @@ fn diff_policies(old: &ManifestTable, new: &ManifestTable, ops: &mut Vec<ChangeO
                 "",
                 &policy.name,
                 "RLS policy no longer exists in desired proto AST",
-                "drop_policy requires explicit review",
+                blocked,
             ));
         }
     }
@@ -4015,6 +4036,26 @@ mod tests {
                 && change.safety == ChangeSafety::RequiresReview
                 && change.object_name == "partitioning"
         }));
+    }
+
+    #[test]
+    fn a_retention_change_is_not_reported_as_a_partition_change() {
+        let mut old_table = table(vec![column("created_at", "TIMESTAMPTZ")]);
+        old_table.partition_strategy = "PARTITION_STRATEGY_RANGE_MONTH".to_string();
+        old_table.partition_column = "created_at".to_string();
+        old_table.retention_days = 2555;
+        let mut new_table = old_table.clone();
+        new_table.retention_days = 30;
+        let changes = diff_manifests(
+            Some(&manifest(old_table, "old", "old-table")),
+            &manifest(new_table, "new", "new-table"),
+        );
+        let [change] = changes.as_slice() else {
+            panic!("{changes:?}");
+        };
+        assert_eq!(change.object_name, "retention");
+        assert_eq!(change.safety, ChangeSafety::RequiresReview);
+        assert!(change.reason.contains("from 2555 to 30"), "{change:?}");
     }
 
     // ── UDB-MIG-001: allow_drop must survive the startup review gate ──────────

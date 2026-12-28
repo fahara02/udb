@@ -27,11 +27,25 @@ straight to this release: read the notes of 0.6.31 first, above all "Before you 
   changed table with a `SERIAL` or `BIGSERIAL` column. The first was refused, the second was
   reported as different from the catalog. Every table UDB declares is now checked against
   the comparison a reviewed change makes.
+- **A reviewed change takes a new `retention_days`.** It was reported as a partition change
+  and refused, so a project whose ACTIVE catalog came from before 0.6.18 could not advance
+  it: that release shortened the declared retention of `udb_authz.access_decision_audits`
+  from 2555 to 30 days. The plan now names both numbers. The cleanup has used the 30 days
+  since 0.6.18; to keep more, set `UDB_CLEANUP_RETENTION`.
 - **An upgrade no longer asks for an approved plan because of a hint.** With an approval plan
   configured, a warning about a table of the project counted as a change of that table.
 - **A rename that is already done needs no review.** A `previous_column_name` or
   `previous_table_name` left in the protos asked for a review again at every upgrade. One
   that matches neither the old nor the new name still does.
+- **A plan no longer contradicts itself.** Replacing a built-in row policy, or enabling row
+  security with one, was listed as `SafeAuto` with the text "requires explicit review".
+- **A listener that cannot start says why**, for example that its address is already in use.
+  The broker stopped with "transport error" only.
+
+### Already in 0.6.31, not listed there
+
+- A materialized view without a usable unique index is refreshed in the ordinary way, which
+  blocks its readers for that time. The refresh failed before.
 
 **Way back without a restore: yes.** To 0.6.31: start it. To 0.6.30: as described under
 0.6.31.

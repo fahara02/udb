@@ -262,10 +262,10 @@ fn security_change_refusal(
             .map(|(key, value)| format!("{key} {value} -> (unset)")),
     );
     format!(
-        "only retention_class changes are applied in a reviewed catalog transition; table \
+        "only retention changes are applied in a reviewed catalog transition; table \
          {schema}.{table} also changes {}. Those need the startup migration path (deploy the \
          protos with an approved plan from `udb plan --emit-approval-plan <path>`), or revert \
-         them in the candidate and transition the retention_class change alone",
+         them in the candidate and transition the retention change alone",
         changed.join(", ")
     )
 }
@@ -374,6 +374,22 @@ fn allowed_changes(
             && target
                 .table(&change.schema, &change.table)
                 .is_some_and(|table| table.force_rls);
+        // The declared retention is catalog data: the cleanup reads it, and its SQL only
+        // tells pg_partman, where that is installed. Other partition options stay out.
+        let changes_retention = change.kind == ChangeKind::AttachPartition
+            && match (
+                base.table(&change.schema, &change.table),
+                target.table(&change.schema, &change.table),
+            ) {
+                (Some(old), Some(new)) => {
+                    old.partition_strategy == new.partition_strategy
+                        && old.partition_column == new.partition_column
+                        && old.partition_interval == new.partition_interval
+                        && old.partition_premake == new.partition_premake
+                        && old.partition_default == new.partition_default
+                }
+                _ => false,
+            };
         if !matches!(
             change.kind,
             ChangeKind::HintWarning
@@ -405,6 +421,7 @@ fn allowed_changes(
                 | ChangeKind::AlterTableSecurity
                 | ChangeKind::CreateExtension
         ) && !forces_row_security
+            && !changes_retention
         {
             return Err(refusal(
                 "reviewed_operation_unsupported",
@@ -415,7 +432,7 @@ fn allowed_changes(
                      DropUnique, AddForeignKey, DropForeignKey, EnableRls, forcing row \
                      security, CreatePolicy, DropPolicy, CreateIndex, DropIndex, AddCheck, DropCheck, CreateEnum, \
                      AlterEnumAddValue, CreateTrigger, DropTrigger, ApplySqlArtifact, \
-                     CreateMaterializedView and retention_class changes",
+                     CreateMaterializedView and changes of the retention class or days",
                     change.kind, change.schema, change.table
                 ),
             ));
@@ -435,11 +452,13 @@ fn allowed_changes(
             })?;
             let mut old_security = old.table_security.clone();
             let mut new_security = new.table_security.clone();
-            // Retention class is catalog compliance metadata, not physical DDL.
+            // Retention is catalog compliance metadata, not physical DDL.
             // Other isolation/encryption changes cannot be recorded as applied
             // by the SQL renderer (which intentionally emits no SQL for them).
             old_security.retention_class.clear();
             new_security.retention_class.clear();
+            old_security.retention_days = 0;
+            new_security.retention_days = 0;
             if old_security != new_security {
                 return Err(refusal(
                     "reviewed_security_application_unsupported",
@@ -3294,6 +3313,40 @@ mod refusal_message_tests {
         );
     }
 
+    /// A changed `retention_days` attaches no partition. A changed interval does.
+    #[test]
+    fn a_reviewed_change_takes_a_new_retention_but_no_other_partition_option() {
+        let mut base = single_column_catalog("TIMESTAMPTZ");
+        let table = &mut base.tables[0];
+        table.partition_strategy = "PARTITION_STRATEGY_RANGE_MONTH".to_string();
+        table.partition_column = "form_name".to_string();
+        table.partition_interval = "MONTHLY".to_string();
+        table.retention_days = 2555;
+        table.table_security.retention_days = 2555;
+        let changed = |interval: &str| {
+            let mut target = base.clone();
+            target.checksum_sha256 = format!("target-{interval}");
+            let table = &mut target.tables[0];
+            table.checksum_sha256 = format!("target-table-{interval}");
+            table.partition_interval = interval.to_string();
+            table.retention_days = 30;
+            table.table_security.retention_days = 30;
+            target
+        };
+        let review = |target: &CatalogManifest| {
+            let changes = crate::migration::plan::canonical_change_set(Some(&base), target);
+            assert!(
+                changes
+                    .iter()
+                    .any(|change| change.kind == ChangeKind::AttachPartition)
+            );
+            allowed_changes(&base, target, &changes)
+        };
+        review(&changed("MONTHLY")).expect("a new retention");
+        let refused = review(&changed("WEEKLY")).expect_err("another interval");
+        assert!(refused.message().contains("AttachPartition"));
+    }
+
     /// The comparison after a reviewed change accepts every one of UDB's own tables as
     /// UDB itself creates them, with all their columns, rules, policies and indexes.
     #[tokio::test]
@@ -3448,7 +3501,7 @@ mod refusal_message_tests {
         let message =
             security_change_refusal("udb_evidence", "receipts", &old_cleared, &new_cleared);
         assert!(
-            message.starts_with("only retention_class changes are applied"),
+            message.starts_with("only retention changes are applied"),
             "{message}"
         );
         assert!(message.contains("udb_evidence.receipts"), "{message}");
