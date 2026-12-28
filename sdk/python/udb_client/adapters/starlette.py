@@ -66,7 +66,7 @@ class UdbContextMiddleware:
         self.app = app
         self._project = project
         self._project_factory = project_factory
-        self._defaults = dict(
+        self._defaults: dict[str, Any] = dict(
             default_purpose=default_purpose,
             default_service_identity=default_service_identity,
             default_project_id=default_project_id,

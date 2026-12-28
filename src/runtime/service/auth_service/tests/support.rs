@@ -26,14 +26,42 @@ pub(super) fn live_auth_db_lock() -> &'static tokio::sync::Mutex<()> {
     LOCK.get_or_init(|| tokio::sync::Mutex::new(()))
 }
 
+/// Whether this run forces row security on every identity table, to prove the
+/// identity services as a database owner that cannot bypass it.
+fn identity_rls_forced() -> bool {
+    std::env::var("UDB_LIVE_AUTH_FORCE_IDENTITY_RLS").is_ok_and(|value| value.trim() == "1")
+}
+
 pub(super) async fn live_pg_pool() -> sqlx::PgPool {
     let dsn = live_pg_dsn();
-    sqlx::postgres::PgPoolOptions::new()
+    crate::runtime::system_scope::forget_identity_pools();
+    let options = sqlx::postgres::PgPoolOptions::new()
         .max_connections(4)
-        .acquire_timeout(Duration::from_secs(10))
+        .acquire_timeout(Duration::from_secs(10));
+    // Services built directly on this pool stand in for the identity pool.
+    let options = if identity_rls_forced() {
+        options.after_connect(|conn, _| {
+            Box::pin(async move {
+                sqlx::Executor::execute(conn, "SET app.platform_admin = 'true'").await?;
+                Ok(())
+            })
+        })
+    } else {
+        options
+    };
+    options
         .connect(&dsn)
         .await
         .unwrap_or_else(|err| panic!("connect live auth postgres at {dsn}: {err}"))
+}
+
+/// What a starting broker does, for a runtime a test builds.
+async fn with_identity_pools(runtime: DataBrokerRuntime) -> DataBrokerRuntime {
+    runtime
+        .establish_identity_pools()
+        .await
+        .expect("establish the identity pool");
+    runtime
 }
 
 pub(super) async fn cleanup_native_auth_db(pool: &sqlx::PgPool) {
@@ -83,6 +111,10 @@ pub(super) async fn cleanup_native_auth_db(pool: &sqlx::PgPool) {
             .await
             .unwrap_or_else(|err| panic!("drop public table {table}: {err}"));
     }
+    // An owner role does not own the extension an administrator installed.
+    if identity_rls_forced() {
+        return;
+    }
     sqlx::query("DROP EXTENSION IF EXISTS pg_partman CASCADE")
         .execute(pool)
         .await
@@ -118,6 +150,21 @@ pub(super) async fn migrate_native_auth_db(pool: &sqlx::PgPool) {
     crate::runtime::system::ensure_system_catalog(pool)
         .await
         .expect("bootstrap udb_system catalog for native auth tests");
+    if identity_rls_forced() {
+        sqlx::raw_sql(
+            "DO $$ DECLARE target regclass; BEGIN \
+               FOR target IN SELECT c.oid FROM pg_class c \
+                 JOIN pg_namespace n ON n.oid = c.relnamespace \
+                 WHERE n.nspname IN ('udb_authn', 'udb_authz', 'udb_idp') \
+                   AND c.relkind IN ('r', 'p') AND c.relrowsecurity LOOP \
+                 EXECUTE format('ALTER TABLE %s FORCE ROW LEVEL SECURITY', target); \
+               END LOOP; \
+             END $$",
+        )
+        .execute(pool)
+        .await
+        .expect("force row security on the identity tables");
+    }
     // Each test owns a new Tokio runtime. Bind the durable request gate to its
     // live pool instead of retaining a pool from a runtime that has finished.
     crate::runtime::service::tenant_service::register_tenant_status_store(Some(pool.clone()));
@@ -268,7 +315,7 @@ pub(super) async fn keyed_live_runtime() -> Arc<DataBrokerRuntime> {
         ..UdbConfig::default()
     };
     config.encryption.keys.insert(1, B64.encode([0x5au8; 32]));
-    Arc::new(DataBrokerRuntime::from_config(config).await)
+    Arc::new(with_identity_pools(DataBrokerRuntime::from_config(config).await).await)
 }
 
 pub(super) async fn native_broker_service() -> DataBrokerService {
@@ -281,7 +328,7 @@ pub(super) async fn native_broker_service() -> DataBrokerService {
     };
     DataBrokerService::with_runtime(
         native_catalog::native_manifest().clone(),
-        DataBrokerRuntime::from_config(config).await,
+        with_identity_pools(DataBrokerRuntime::from_config(config).await).await,
     )
 }
 

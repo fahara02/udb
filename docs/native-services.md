@@ -390,6 +390,26 @@ audit entries and rules of that tenant, publishes events for that tenant, and se
 tenant's message templates. Records of other tenants, and the templates all tenants fall
 back to, take a platform admin.
 
+### Erasing a person
+
+`AuthnService.EraseUser` (scope `udb:authn:erase-user`) removes a person from the native
+services and keeps the account id, deactivated for good. `udb auth user erase --user <uuid>`
+does the same: without `--confirm` it only counts.
+
+| | |
+| --- | --- |
+| Removed | password, second factors, passkeys, devices, sessions, API keys, linked identities, roles, authorization rules that name the person, invitations, notifications and their logs, message devices and inbox |
+| Emptied | username, email, phone, name, profile and attributes of the account |
+| Kept | the account id, uploaded files (unless `delete_files`), published events and audit entries until their retention ends, backups |
+
+- The username and the email address can be used again.
+- The reply lists each store with its number of rows, and what remains.
+- It refuses a service account, the last active admin of the tenant, and, unless the caller
+  is a platform admin, an account of another tenant or a platform admin.
+- Repeat the call after an error: it continues, and a second erasure changes nothing.
+- Your own tables are not touched. `udb subject purge` erases a subject's rows there.
+- Deleting a user through SCIM removes the same data.
+
 ## API Keys, Tenants, Notifications, And Analytics
 
 `ApiKeyService` manages hashed API keys, scopes, validation, rotation,

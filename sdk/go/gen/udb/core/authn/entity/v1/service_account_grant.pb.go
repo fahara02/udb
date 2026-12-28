@@ -185,7 +185,7 @@ var File_udb_core_authn_entity_v1_service_account_grant_proto protoreflect.FileD
 
 const file_udb_core_authn_entity_v1_service_account_grant_proto_rawDesc = "" +
 	"\n" +
-	"4udb/core/authn/entity/v1/service_account_grant.proto\x12\x18udb.core.authn.entity.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1budb/core/common/v1/db.proto\x1a!udb/core/common/v1/security.proto\"\xa4\f\n" +
+	"4udb/core/authn/entity/v1/service_account_grant.proto\x12\x18udb.core.authn.entity.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1budb/core/common/v1/db.proto\x1a!udb/core/common/v1/security.proto\"\xe0\f\n" +
 	"\x13ServiceAccountGrant\x12F\n" +
 	"\bgrant_id\x18\x01 \x01(\tB+\x82\xb7\x18'\n" +
 	"\bgrant_id\x12\x04UUID\x18\x01(\x01:\x11gen_random_uuid()R\agrantId\x12l\n" +
@@ -222,9 +222,9 @@ const file_udb_core_authn_entity_v1_service_account_grant_proto_rawDesc = "" +
 	"\n" +
 	"updated_at\x18\f \x01(\v2\x1a.google.protobuf.TimestampB&\x82\xb7\x18\"\n" +
 	"\n" +
-	"updated_at\x12\vTIMESTAMPTZ\x18\x01:\x05now()R\tupdatedAt:\x88\x04\xfa\xb6\x18\xf6\x02\n" +
-	"\x16service_account_grants\x12\tudb_authn\x18\x1a \x01*9Typed operator-approved scope grants for service accounts8\x01@\x01b^\n" +
-	"\x10tenant_isolation\x1aH(tenant_id::text = current_setting('app.current_tenant_id', true)::text)(\x01\x8a\x019\n" +
+	"updated_at\x12\vTIMESTAMPTZ\x18\x01:\x05now()R\tupdatedAt:\xc4\x04\xfa\xb6\x18\xb2\x03\n" +
+	"\x16service_account_grants\x12\tudb_authn\x18\x1a \x01*9Typed operator-approved scope grants for service accounts8\x01@\x01b\x99\x01\n" +
+	"\x10tenant_isolation\x1a\x82\x01((tenant_id::text = current_setting('app.current_tenant_id', true)::text) OR current_setting('app.platform_admin', true) = 'true')(\x01\x8a\x019\n" +
 	"#idx_service_account_grants_identity\x18\x01Z\x10service_identity\x8a\x01,\n" +
 	"\x1fidx_service_account_grants_user\x18\x01Z\auser_id\xea\x01\aprimary\xf2\x01$udb.authn.service_account_grants.cdc\xfa\x01\x11authn:grants:read\x8a\xb2\x19\x88\x01\n" +
 	"\x06tenant\x1a\ttenant_id*4tenant_id = current_setting('app.current_tenant_id')2\x04none:\fauthn.policyH\x02R\x06tenantZ\bstandardr\x15tenant.data_residencyB\x83\x02\n" +

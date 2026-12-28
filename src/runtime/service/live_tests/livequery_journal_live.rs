@@ -232,7 +232,66 @@ message Task {{
     for row in &snapshot.rows_json {
         assert!(!row.contains("real@x"), "PII leaked: {row}");
     }
+    assert_eq!(
+        snapshot.omitted_fields,
+        vec!["email".to_string()],
+        "a snapshot says which fields it left out"
+    );
     drop(stream);
+
+    // Named fields are what the rows carry, with the key.
+    let subscribe = |fields: &[&str]| {
+        let mut request = Request::new(lq_pb::SubscribeRequest {
+            tenant_id: tenant.clone(),
+            message_type: "acme.lq.v1.Task".to_string(),
+            project_id: project.clone(),
+            fields: fields.iter().map(ToString::to_string).collect(),
+            ..Default::default()
+        });
+        let metadata = request.metadata_mut();
+        metadata.insert("x-tenant-id", tenant.parse().expect("tenant"));
+        metadata.insert("x-udb-project-id", project.parse().expect("project"));
+        metadata.insert(
+            "x-request-id",
+            Uuid::new_v4().to_string().parse().expect("request id"),
+        );
+        service.subscribe(request)
+    };
+    let mut stream = subscribe(&["status"])
+        .await
+        .expect("a subscriber names its fields")
+        .into_inner();
+    let first = tokio::time::timeout(Duration::from_secs(10), stream.next())
+        .await
+        .expect("the snapshot arrives")
+        .expect("the stream has a snapshot")
+        .expect("the snapshot is no error");
+    let Some(lq_pb::subscribe_response::Payload::Snapshot(snapshot)) = first.payload else {
+        panic!("the first frame is the snapshot");
+    };
+    assert!(snapshot.omitted_fields.is_empty() && !snapshot.rows_json.is_empty());
+    for row in &snapshot.rows_json {
+        let row: serde_json::Value = serde_json::from_str(row).expect("row is JSON");
+        let names: Vec<&str> = row
+            .as_object()
+            .expect("row is an object")
+            .keys()
+            .map(String::as_str)
+            .collect();
+        assert_eq!(names, vec!["id", "status"], "{row}");
+    }
+    drop(stream);
+    // A protected field needs its scope, and a wrong name is refused.
+    for (fields, code) in [
+        (["email"], tonic::Code::PermissionDenied),
+        (["emial"], tonic::Code::InvalidArgument),
+    ] {
+        let refused = subscribe(&fields)
+            .await
+            .err()
+            .unwrap_or_else(|| panic!("{fields:?} was accepted"));
+        assert_eq!(refused.code(), code, "{refused}");
+    }
     let _ = sqlx::raw_sql(&format!("DROP SCHEMA \"{schema}\" CASCADE"))
         .execute(&pool)
         .await;

@@ -45,7 +45,7 @@ public final class SigningKeyProto {
       "rotobuf/timestamp.proto\032$udb/core/authn/" +
       "entity/v1/enums.proto\032\033udb/core/common/v" +
       "1/db.proto\032!udb/core/common/v1/security." +
-      "proto\"\371\014\n\nSigningKey\0224\n\006key_id\030\001 \001(\tB\035\202\267" +
+      "proto\"\234\017\n\nSigningKey\0224\n\006key_id\030\001 \001(\tB\035\202\267" +
       "\030\031\n\006key_id\022\013VARCHAR(80)\030\001(\001R\005keyId\022j\n\tte" +
       "nant_id\030\002 \001(\tBM\202\267\030I\n\ttenant_id\022\013VARCHAR(" +
       "64)Z,Optional tenant boundary; empty = g" +
@@ -78,22 +78,29 @@ public final class SigningKeyProto {
       ")R\tcreatedBy\022=\n\nretired_by\030\r \001(\tB\036\202\267\030\032\n\n" +
       "retired_by\022\014VARCHAR(160)R\tretiredBy\022L\n\017r" +
       "otation_reason\030\016 \001(\tB#\202\267\030\037\n\017rotation_rea" +
-      "son\022\014VARCHAR(120)R\016rotationReason:\265\002\372\266\030\325" +
-      "\001\n\014signing_keys\022\tudb_authn\030\024 \001*;JWT sign" +
+      "son\022\014VARCHAR(120)R\016rotationReason:\330\004\372\266\030\370" +
+      "\003\n\014signing_keys\022\tudb_authn\030\024 \001*;JWT sign" +
       "ing-key registry for issuance and JWKS v" +
-      "erification\212\001&\n\026idx_signing_keys_state\022\005" +
-      "BTREEZ\005state\212\001+\n\027idx_signing_keys_tenant" +
-      "\022\005BTREEZ\ttenant_id\352\001\007primary\372\001\027authn:sig" +
-      "ning-keys:read\212\262\031W\n\006tenant\032\ttenant_id2\004n" +
-      "one:\016authn.security@\373\023H\002R\006tenantZ\010standa" +
-      "rdr\025tenant.data_residencyB\372\001\n\034com.udb.co" +
-      "re.authn.entity.v1B\017SigningKeyProtoP\001ZDg" +
-      "ithub.com/fahara02/udb/sdk/go/gen/udb/co" +
-      "re/authn/entity/v1;entityv1\242\002\004UCAE\252\002\030Udb" +
-      ".Core.Authn.Entity.V1\312\002\030Udb\\Core\\Authn\\E" +
-      "ntity\\V1\342\002$Udb\\GPBMetadata\\Core\\Authn\\En" +
-      "tity\\V1\352\002\034Udb::Core::Authn::Entity::V1b\006" +
-      "proto3"
+      "erification@\001b\236\002\n\020tenant_isolation\032\202\001((t" +
+      "enant_id = NULLIF(current_setting(\'app.c" +
+      "urrent_tenant_id\', true), \'\')) OR curren" +
+      "t_setting(\'app.platform_admin\', true) = " +
+      "\'true\')\"\202\001((tenant_id = NULLIF(current_s" +
+      "etting(\'app.current_tenant_id\', true), \'" +
+      "\')) OR current_setting(\'app.platform_adm" +
+      "in\', true) = \'true\')(\001\212\001&\n\026idx_signing_k" +
+      "eys_state\022\005BTREEZ\005state\212\001+\n\027idx_signing_" +
+      "keys_tenant\022\005BTREEZ\ttenant_id\352\001\007primary\372" +
+      "\001\027authn:signing-keys:read\212\262\031W\n\006tenant\032\tt" +
+      "enant_id2\004none:\016authn.security@\373\023H\002R\006ten" +
+      "antZ\010standardr\025tenant.data_residencyB\372\001\n" +
+      "\034com.udb.core.authn.entity.v1B\017SigningKe" +
+      "yProtoP\001ZDgithub.com/fahara02/udb/sdk/go" +
+      "/gen/udb/core/authn/entity/v1;entityv1\242\002" +
+      "\004UCAE\252\002\030Udb.Core.Authn.Entity.V1\312\002\030Udb\\C" +
+      "ore\\Authn\\Entity\\V1\342\002$Udb\\GPBMetadata\\Co" +
+      "re\\Authn\\Entity\\V1\352\002\034Udb::Core::Authn::E" +
+      "ntity::V1b\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,

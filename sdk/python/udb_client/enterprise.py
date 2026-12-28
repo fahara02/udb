@@ -139,6 +139,8 @@ class EnterpriseConfig:
     deadline: float | None = 30.0
     channel_options: Sequence[tuple[str, Any]] | None = None
     retry: Any = None
+    #: See :attr:`UdbConfig.strict_omitted_fields`.
+    strict_omitted_fields: bool = False
 
 
 @dataclass
@@ -199,6 +201,7 @@ class EnterpriseSession(UdbProject):
                 deadline=config.deadline,
                 channel_options=config.channel_options,
                 retry=config.retry,
+                strict_omitted_fields=config.strict_omitted_fields,
             )
         )
         self._enterprise = config
@@ -254,7 +257,7 @@ class EnterpriseSession(UdbProject):
         return True
 
     def _recovery_metadata(self) -> Metadata:
-        return without_credentials(self._metadata)
+        return replace(without_credentials(self._metadata), scopes=self._configured_scopes)
 
     def _login_and_verify(self) -> tuple[_Token, Any]:
         config = self._enterprise
@@ -309,6 +312,9 @@ class EnterpriseSession(UdbProject):
 
     def _check_renewed_principal(self, principal: Any) -> None:
         check_renewed_principal(principal, self._principal, self._pinned, self._metadata)
+        with self._state_lock:
+            self._principal = _copy_principal(principal)
+            self._adopt_scopes(principal.scopes)
 
     def _relogin(self) -> _Token:
         token, principal = self._login_and_verify()

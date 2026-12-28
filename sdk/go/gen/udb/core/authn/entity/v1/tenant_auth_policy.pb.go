@@ -177,8 +177,7 @@ var File_udb_core_authn_entity_v1_tenant_auth_policy_proto protoreflect.FileDesc
 
 const file_udb_core_authn_entity_v1_tenant_auth_policy_proto_rawDesc = "" +
 	"\n" +
-	"1udb/core/authn/entity/v1/tenant_auth_policy.proto\x12\x18udb.core.authn.entity.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1budb/core/common/v1/db.proto\x1a!udb/core/common/v1/security.proto\"\xd3\n" +
-	"\n" +
+	"1udb/core/authn/entity/v1/tenant_auth_policy.proto\x12\x18udb.core.authn.entity.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1budb/core/common/v1/db.proto\x1a!udb/core/common/v1/security.proto\"\x8f\v\n" +
 	"\x10TenantAuthPolicy\x12A\n" +
 	"\ttenant_id\x18\x01 \x01(\tB$\x82\xb7\x18 \n" +
 	"\ttenant_id\x12\fVARCHAR(120)\x18\x01(\x01\x98\x02\x01R\btenantId\x12U\n" +
@@ -206,9 +205,9 @@ const file_udb_core_authn_entity_v1_tenant_auth_policy_proto_rawDesc = "" +
 	"updated_at\x12\vTIMESTAMPTZ\x18\x01:\x05now()R\tupdatedAt\x12c\n" +
 	"\x16device_sign_in_enabled\x18\n" +
 	" \x01(\bB.\x82\xb7\x18*\n" +
-	"\x16device_sign_in_enabled\x12\aBOOLEAN\x18\x01:\x05FALSER\x13deviceSignInEnabled:\xd3\x03\xfa\xb6\x18\xc1\x02\n" +
-	"\x14tenant_auth_policies\x12\tudb_authn\x18\x1d \x01*jPer-tenant sign-in policy: password requirement, passwordless channels, magic-link base URL, step-up rules8\x01@\x01b^\n" +
-	"\x10tenant_isolation\x1aH(tenant_id::text = current_setting('app.current_tenant_id', true)::text)(\x01\xea\x01\aprimary\xf2\x01\"udb.authn.tenant_auth_policies.cdc\xfa\x01\x1audb:authn:read-auth-policy\x8a\xb2\x19\x88\x01\n" +
+	"\x16device_sign_in_enabled\x12\aBOOLEAN\x18\x01:\x05FALSER\x13deviceSignInEnabled:\x8f\x04\xfa\xb6\x18\xfd\x02\n" +
+	"\x14tenant_auth_policies\x12\tudb_authn\x18\x1d \x01*jPer-tenant sign-in policy: password requirement, passwordless channels, magic-link base URL, step-up rules8\x01@\x01b\x99\x01\n" +
+	"\x10tenant_isolation\x1a\x82\x01((tenant_id::text = current_setting('app.current_tenant_id', true)::text) OR current_setting('app.platform_admin', true) = 'true')(\x01\xea\x01\aprimary\xf2\x01\"udb.authn.tenant_auth_policies.cdc\xfa\x01\x1audb:authn:read-auth-policy\x8a\xb2\x19\x88\x01\n" +
 	"\x06tenant\x1a\ttenant_id*4tenant_id = current_setting('app.current_tenant_id')2\x04none:\fauthn.policyH\x02R\x06tenantZ\bstandardr\x15tenant.data_residencyB\x80\x02\n" +
 	"\x1ccom.udb.core.authn.entity.v1B\x15TenantAuthPolicyProtoP\x01ZDgithub.com/fahara02/udb/sdk/go/gen/udb/core/authn/entity/v1;entityv1\xa2\x02\x04UCAE\xaa\x02\x18Udb.Core.Authn.Entity.V1\xca\x02\x18Udb\\Core\\Authn\\Entity\\V1\xe2\x02$Udb\\GPBMetadata\\Core\\Authn\\Entity\\V1\xea\x02\x1cUdb::Core::Authn::Entity::V1b\x06proto3"
 

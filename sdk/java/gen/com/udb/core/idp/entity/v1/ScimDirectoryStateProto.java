@@ -45,7 +45,7 @@ public final class ScimDirectoryStateProto {
       "gle/protobuf/timestamp.proto\032\"udb/core/i" +
       "dp/entity/v1/enums.proto\032\033udb/core/commo" +
       "n/v1/db.proto\032!udb/core/common/v1/securi" +
-      "ty.proto\"\251\r\n\022ScimDirectoryState\022q\n\027scim_" +
+      "ty.proto\"\345\r\n\022ScimDirectoryState\022q\n\027scim_" +
       "directory_state_id\030\001 \001(\tB:\202\267\0306\n\027scim_dir" +
       "ectory_state_id\022\004UUID\030\001(\001:\021gen_random_uu" +
       "id()R\024scimDirectoryStateId\022?\n\ttenant_id\030" +
@@ -75,26 +75,27 @@ public final class ScimDirectoryStateProto {
       "RRENT_TIMESTAMP`\001h\001R\tcreatedAt\022o\n\nupdate" +
       "d_at\030\n \001(\0132\032.google.protobuf.TimestampB4" +
       "\202\267\0300\n\nupdated_at\022\013TIMESTAMPTZ\030\001:\021CURRENT" +
-      "_TIMESTAMP`\001R\tupdatedAt:\352\003\372\266\030\322\002\n\024scim_di" +
+      "_TIMESTAMP`\001R\tupdatedAt:\246\004\372\266\030\216\003\n\024scim_di" +
       "rectory_state\022\007udb_idp\030\014 \001*KSCIM 2.0 dir" +
       "ectory sync cursor, health, and deprovis" +
-      "ion policy per provider@\001b^\n\020tenant_isol" +
-      "ation\032H(tenant_id::text = current_settin" +
-      "g(\'app.current_tenant_id\', true)::text)(" +
-      "\001\212\001J\n\'uq_scim_directory_state_tenant_pro" +
-      "vider\022\005BTREE\030\001Z\ttenant_idZ\013provider_id\352\001" +
-      "\007primary\362\001\026udb.idp.scim_state.cdc\372\001\ridp:" +
-      "scim:read\212\262\031\216\001\n\006tenant\032\ttenant_id*4tenan" +
-      "t_id = current_setting(\'app.current_tena" +
-      "nt_id\')2\004none:\017idp.operational@\373\023H\002R\006ten" +
-      "antZ\010standardr\025tenant.data_residencyB\366\001\n" +
-      "\032com.udb.core.idp.entity.v1B\027ScimDirecto" +
-      "ryStateProtoP\001ZBgithub.com/fahara02/udb/" +
-      "sdk/go/gen/udb/core/idp/entity/v1;entity" +
-      "v1\242\002\004UCIE\252\002\026Udb.Core.Idp.Entity.V1\312\002\026Udb" +
-      "\\Core\\Idp\\Entity\\V1\342\002\"Udb\\GPBMetadata\\Co" +
-      "re\\Idp\\Entity\\V1\352\002\032Udb::Core::Idp::Entit" +
-      "y::V1b\006proto3"
+      "ion policy per provider@\001b\231\001\n\020tenant_iso" +
+      "lation\032\202\001((tenant_id::text = current_set" +
+      "ting(\'app.current_tenant_id\', true)::tex" +
+      "t) OR current_setting(\'app.platform_admi" +
+      "n\', true) = \'true\')(\001\212\001J\n\'uq_scim_direct" +
+      "ory_state_tenant_provider\022\005BTREE\030\001Z\ttena" +
+      "nt_idZ\013provider_id\352\001\007primary\362\001\026udb.idp.s" +
+      "cim_state.cdc\372\001\ridp:scim:read\212\262\031\216\001\n\006tena" +
+      "nt\032\ttenant_id*4tenant_id = current_setti" +
+      "ng(\'app.current_tenant_id\')2\004none:\017idp.o" +
+      "perational@\373\023H\002R\006tenantZ\010standardr\025tenan" +
+      "t.data_residencyB\366\001\n\032com.udb.core.idp.en" +
+      "tity.v1B\027ScimDirectoryStateProtoP\001ZBgith" +
+      "ub.com/fahara02/udb/sdk/go/gen/udb/core/" +
+      "idp/entity/v1;entityv1\242\002\004UCIE\252\002\026Udb.Core" +
+      ".Idp.Entity.V1\312\002\026Udb\\Core\\Idp\\Entity\\V1\342" +
+      "\002\"Udb\\GPBMetadata\\Core\\Idp\\Entity\\V1\352\002\032U" +
+      "db::Core::Idp::Entity::V1b\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,

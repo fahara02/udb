@@ -175,6 +175,16 @@ async fn compact_one(
 
 async fn compact_locked(conn: &mut PgConnection, shape: &Shape) -> Result<Compacted, String> {
     refuse_unmovable(conn, shape).await?;
+    // A copy that cannot see a row drops it at the swap, and the row count
+    // compared there is filtered the same way.
+    crate::runtime::system_scope::ensure_rows_visible(
+        conn,
+        &shape.qualified(),
+        crate::runtime::system_scope::Access::Read,
+        &[crate::runtime::system_scope::PLATFORM_ADMIN_SETTING],
+    )
+    .await
+    .map_err(|why| format!("online compaction refused: {why}"))?;
     drop_copy(conn, shape).await?;
     let indexes = create_copy(conn, shape).await?;
     copy_rows(conn, shape).await?;
@@ -1133,5 +1143,43 @@ mod tests {
         );
         assert_eq!(routed, 1, "a new row is routed to the compacted partition");
         run(&pool, &format!("DROP SCHEMA {schema} CASCADE")).await;
+    }
+
+    /// A forced table whose policy has no platform clause: the copy would see
+    /// no row and the swap would drop them all, so compaction refuses.
+    #[tokio::test]
+    #[ignore = "requires live Postgres with CREATE ROLE and CREATE DATABASE; unfiltered native CI live lane"]
+    async fn live_owner_role_compaction_refuses_hidden_rows() {
+        use crate::runtime::service::live_tests::owner_role_live::{OwnerDatabase, count};
+        let db = OwnerDatabase::create().await;
+        run(
+            &db.owner,
+            "CREATE TABLE public.compact_refused (id INT PRIMARY KEY, tenant_id TEXT, body TEXT)",
+        )
+        .await;
+        run(
+            &db.owner,
+            "INSERT INTO public.compact_refused \
+             SELECT g, 'a', repeat('x', 1200) FROM generate_series(1, 10000) g",
+        )
+        .await;
+        for sql in [
+            "ALTER TABLE public.compact_refused ENABLE ROW LEVEL SECURITY",
+            "ALTER TABLE public.compact_refused FORCE ROW LEVEL SECURITY",
+            "CREATE POLICY tenant_only ON public.compact_refused \
+             USING (tenant_id = current_setting('app.current_tenant_id', true))",
+        ] {
+            run(&db.owner, sql).await;
+        }
+        let refused = compact_online(&db.owner, "public.compact_refused", true).await;
+        assert!(
+            refused.as_ref().is_err_and(|why| why.contains("refused")),
+            "{refused:?}"
+        );
+        assert_eq!(
+            count(&db.admin, "SELECT count(*) FROM public.compact_refused").await,
+            10000
+        );
+        db.destroy().await;
     }
 }

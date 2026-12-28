@@ -2072,7 +2072,8 @@ fn system_catalog_statements(config: &SystemCatalogConfig) -> Vec<String> {
         // tenant you are already scoped to). `revision` is a monotonically
         // INCREASING counter bumped in the SAME transaction as every single-row
         // logical mutation, so an opaque token is ABA-safe (never reused/decreased).
-        // `row_key` is the canonical primary-key tuple, kept for diagnostics only.
+        // `row_key` stays empty: it once held the primary key values, which can name
+        // a person. The column remains for a broker of an older version.
         format!(
             "CREATE TABLE IF NOT EXISTS {} (
                 revision_key TEXT PRIMARY KEY,

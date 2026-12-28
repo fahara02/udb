@@ -130,6 +130,11 @@ class VaultServiceStub(object):
                 request_serializer=udb_dot_core_dot_vault_dot_services_dot_v1_dot_vault__service__pb2.GetTransitPublicKeyRequest.SerializeToString,
                 response_deserializer=udb_dot_core_dot_vault_dot_services_dot_v1_dot_vault__service__pb2.GetTransitPublicKeyResponse.FromString,
                 _registered_method=True)
+        self.GetTransitKey = channel.unary_unary(
+                '/udb.core.vault.services.v1.VaultService/GetTransitKey',
+                request_serializer=udb_dot_core_dot_vault_dot_services_dot_v1_dot_vault__service__pb2.GetTransitKeyRequest.SerializeToString,
+                response_deserializer=udb_dot_core_dot_vault_dot_services_dot_v1_dot_vault__service__pb2.GetTransitKeyResponse.FromString,
+                _registered_method=True)
         self.BatchEncrypt = channel.unary_unary(
                 '/udb.core.vault.services.v1.VaultService/BatchEncrypt',
                 request_serializer=udb_dot_core_dot_vault_dot_services_dot_v1_dot_vault__service__pb2.BatchEncryptRequest.SerializeToString,
@@ -355,6 +360,16 @@ class VaultServiceServicer(object):
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
 
+    def GetTransitKey(self, request, context):
+        """Does this tenant have a transit key of this name, and which version is
+        active? Works for signing and non-signing keys. It reads version numbers,
+        states and creation times only: no key material is unwrapped or returned.
+        A missing key is `exists = false`, not an error. READ-ONLY.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
     def BatchEncrypt(self, request, context):
         """Encrypt MANY plaintexts under one transit key in a single call: the key is
         unwrapped ONCE and each plaintext sealed with the active version, amortizing
@@ -479,6 +494,11 @@ def add_VaultServiceServicer_to_server(servicer, server):
                     servicer.GetTransitPublicKey,
                     request_deserializer=udb_dot_core_dot_vault_dot_services_dot_v1_dot_vault__service__pb2.GetTransitPublicKeyRequest.FromString,
                     response_serializer=udb_dot_core_dot_vault_dot_services_dot_v1_dot_vault__service__pb2.GetTransitPublicKeyResponse.SerializeToString,
+            ),
+            'GetTransitKey': grpc.unary_unary_rpc_method_handler(
+                    servicer.GetTransitKey,
+                    request_deserializer=udb_dot_core_dot_vault_dot_services_dot_v1_dot_vault__service__pb2.GetTransitKeyRequest.FromString,
+                    response_serializer=udb_dot_core_dot_vault_dot_services_dot_v1_dot_vault__service__pb2.GetTransitKeyResponse.SerializeToString,
             ),
             'BatchEncrypt': grpc.unary_unary_rpc_method_handler(
                     servicer.BatchEncrypt,
@@ -1069,6 +1089,33 @@ class VaultService(object):
             '/udb.core.vault.services.v1.VaultService/GetTransitPublicKey',
             udb_dot_core_dot_vault_dot_services_dot_v1_dot_vault__service__pb2.GetTransitPublicKeyRequest.SerializeToString,
             udb_dot_core_dot_vault_dot_services_dot_v1_dot_vault__service__pb2.GetTransitPublicKeyResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def GetTransitKey(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/udb.core.vault.services.v1.VaultService/GetTransitKey',
+            udb_dot_core_dot_vault_dot_services_dot_v1_dot_vault__service__pb2.GetTransitKeyRequest.SerializeToString,
+            udb_dot_core_dot_vault_dot_services_dot_v1_dot_vault__service__pb2.GetTransitKeyResponse.FromString,
             options,
             channel_credentials,
             insecure,

@@ -44,7 +44,7 @@ public final class TenantAuthPolicyProto {
       "olicy.proto\022\030udb.core.authn.entity.v1\032\037g" +
       "oogle/protobuf/timestamp.proto\032\033udb/core" +
       "/common/v1/db.proto\032!udb/core/common/v1/" +
-      "security.proto\"\323\n\n\020TenantAuthPolicy\022A\n\tt" +
+      "security.proto\"\217\013\n\020TenantAuthPolicy\022A\n\tt" +
       "enant_id\030\001 \001(\tB$\202\267\030 \n\ttenant_id\022\014VARCHAR" +
       "(120)\030\001(\001\230\002\001R\010tenantId\022U\n\021password_requi" +
       "red\030\002 \001(\010B(\202\267\030$\n\021password_required\022\007BOOL" +
@@ -66,26 +66,27 @@ public final class TenantAuthPolicyProto {
       "\202\267\030\"\n\nupdated_at\022\013TIMESTAMPTZ\030\001:\005now()R\t" +
       "updatedAt\022c\n\026device_sign_in_enabled\030\n \001(" +
       "\010B.\202\267\030*\n\026device_sign_in_enabled\022\007BOOLEAN" +
-      "\030\001:\005FALSER\023deviceSignInEnabled:\323\003\372\266\030\301\002\n\024" +
+      "\030\001:\005FALSER\023deviceSignInEnabled:\217\004\372\266\030\375\002\n\024" +
       "tenant_auth_policies\022\tudb_authn\030\035 \001*jPer" +
       "-tenant sign-in policy: password require" +
       "ment, passwordless channels, magic-link " +
-      "base URL, step-up rules8\001@\001b^\n\020tenant_is" +
-      "olation\032H(tenant_id::text = current_sett" +
-      "ing(\'app.current_tenant_id\', true)::text" +
-      ")(\001\352\001\007primary\362\001\"udb.authn.tenant_auth_po" +
-      "licies.cdc\372\001\032udb:authn:read-auth-policy\212" +
-      "\262\031\210\001\n\006tenant\032\ttenant_id*4tenant_id = cur" +
-      "rent_setting(\'app.current_tenant_id\')2\004n" +
-      "one:\014authn.policyH\002R\006tenantZ\010standardr\025t" +
-      "enant.data_residencyB\200\002\n\034com.udb.core.au" +
-      "thn.entity.v1B\025TenantAuthPolicyProtoP\001ZD" +
-      "github.com/fahara02/udb/sdk/go/gen/udb/c" +
-      "ore/authn/entity/v1;entityv1\242\002\004UCAE\252\002\030Ud" +
-      "b.Core.Authn.Entity.V1\312\002\030Udb\\Core\\Authn\\" +
-      "Entity\\V1\342\002$Udb\\GPBMetadata\\Core\\Authn\\E" +
-      "ntity\\V1\352\002\034Udb::Core::Authn::Entity::V1b" +
-      "\006proto3"
+      "base URL, step-up rules8\001@\001b\231\001\n\020tenant_i" +
+      "solation\032\202\001((tenant_id::text = current_s" +
+      "etting(\'app.current_tenant_id\', true)::t" +
+      "ext) OR current_setting(\'app.platform_ad" +
+      "min\', true) = \'true\')(\001\352\001\007primary\362\001\"udb." +
+      "authn.tenant_auth_policies.cdc\372\001\032udb:aut" +
+      "hn:read-auth-policy\212\262\031\210\001\n\006tenant\032\ttenant" +
+      "_id*4tenant_id = current_setting(\'app.cu" +
+      "rrent_tenant_id\')2\004none:\014authn.policyH\002R" +
+      "\006tenantZ\010standardr\025tenant.data_residency" +
+      "B\200\002\n\034com.udb.core.authn.entity.v1B\025Tenan" +
+      "tAuthPolicyProtoP\001ZDgithub.com/fahara02/" +
+      "udb/sdk/go/gen/udb/core/authn/entity/v1;" +
+      "entityv1\242\002\004UCAE\252\002\030Udb.Core.Authn.Entity." +
+      "V1\312\002\030Udb\\Core\\Authn\\Entity\\V1\342\002$Udb\\GPBM" +
+      "etadata\\Core\\Authn\\Entity\\V1\352\002\034Udb::Core" +
+      "::Authn::Entity::V1b\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,

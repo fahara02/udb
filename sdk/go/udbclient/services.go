@@ -36,7 +36,7 @@ type ApiKeyFacade struct {
 // Scopes default to the caller Metadata scopes when none are supplied.
 func (f *ApiKeyFacade) Create(ctx context.Context, name string, scopes []string) (*apikeyv1.CreateApiKeyResponse, error) {
 	if len(scopes) == 0 {
-		scopes = f.meta.Scopes
+		scopes = f.meta.currentScopes()
 	}
 	return f.Raw.CreateApiKey(ctx, &apikeyv1.CreateApiKeyRequest{
 		Name:   name,

@@ -45,7 +45,7 @@ public final class PolicyVersionProto {
       "e/protobuf/timestamp.proto\032/udb/core/aut" +
       "hz/entity/v1/governance_enums.proto\032\033udb" +
       "/core/common/v1/db.proto\032!udb/core/commo" +
-      "n/v1/security.proto\"\315\024\n\rPolicyVersion\022`\n" +
+      "n/v1/security.proto\"\211\025\n\rPolicyVersion\022`\n" +
       "\021policy_version_id\030\001 \001(\tB4\202\267\0300\n\021policy_v" +
       "ersion_id\022\004UUID\030\001(\001:\021gen_random_uuid()R\017" +
       "policyVersionId\022\307\001\n\rpolicy_set_id\030\002 \001(\tB" +
@@ -100,25 +100,26 @@ public final class PolicyVersionProto {
       "urce_draft_id\030\023 \001(\tBn\202\267\030j\n\017source_draft_" +
       "id\022\004UUIDR)\n idx_policy_versions_source_d" +
       "raft\022\005BTREEZ&PolicyDraft promoted into t" +
-      "his versionR\rsourceDraftId:\256\003\372\266\030\225\002\n\017poli" +
+      "his versionR\rsourceDraftId:\352\003\372\266\030\321\002\n\017poli" +
       "cy_versions\022\tudb_authz\030+ \001*EImmutable, n" +
       "umbered, reviewable policy documents pro" +
-      "moted from drafts8\001@\001b^\n\020tenant_isolatio" +
-      "n\032H(tenant_id::text = current_setting(\'a" +
-      "pp.current_tenant_id\', true)::text)(\001\212\001G" +
-      "\n\035uq_policy_versions_set_number\022\005BTREE\030\001" +
-      "Z\rpolicy_set_idZ\016version_number\212\262\031\217\001\n\006te" +
-      "nant\032\ttenant_id*4tenant_id = current_set" +
-      "ting(\'app.current_tenant_id\')2\004none:\020aut" +
-      "hz.governance@\373\023H\002R\006tenantZ\010standardr\025te" +
-      "nant.data_residencyB\375\001\n\034com.udb.core.aut" +
-      "hz.entity.v1B\022PolicyVersionProtoP\001ZDgith" +
-      "ub.com/fahara02/udb/sdk/go/gen/udb/core/" +
-      "authz/entity/v1;entityv1\242\002\004UCAE\252\002\030Udb.Co" +
-      "re.Authz.Entity.V1\312\002\030Udb\\Core\\Authz\\Enti" +
-      "ty\\V1\342\002$Udb\\GPBMetadata\\Core\\Authz\\Entit" +
-      "y\\V1\352\002\034Udb::Core::Authz::Entity::V1b\006pro" +
-      "to3"
+      "moted from drafts8\001@\001b\231\001\n\020tenant_isolati" +
+      "on\032\202\001((tenant_id::text = current_setting" +
+      "(\'app.current_tenant_id\', true)::text) O" +
+      "R current_setting(\'app.platform_admin\', " +
+      "true) = \'true\')(\001\212\001G\n\035uq_policy_versions" +
+      "_set_number\022\005BTREE\030\001Z\rpolicy_set_idZ\016ver" +
+      "sion_number\212\262\031\217\001\n\006tenant\032\ttenant_id*4ten" +
+      "ant_id = current_setting(\'app.current_te" +
+      "nant_id\')2\004none:\020authz.governance@\373\023H\002R\006" +
+      "tenantZ\010standardr\025tenant.data_residencyB" +
+      "\375\001\n\034com.udb.core.authz.entity.v1B\022Policy" +
+      "VersionProtoP\001ZDgithub.com/fahara02/udb/" +
+      "sdk/go/gen/udb/core/authz/entity/v1;enti" +
+      "tyv1\242\002\004UCAE\252\002\030Udb.Core.Authz.Entity.V1\312\002" +
+      "\030Udb\\Core\\Authz\\Entity\\V1\342\002$Udb\\GPBMetad" +
+      "ata\\Core\\Authz\\Entity\\V1\352\002\034Udb::Core::Au" +
+      "thz::Entity::V1b\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,

@@ -32,7 +32,13 @@ message SigningKey {
     comment: "JWT signing-key registry for issuance and JWKS verification"
     soft_delete: false
     audit_fields: false
-    enable_rls: false
+    enable_rls: true
+    rls_policies: {
+      policy_name: "tenant_isolation"
+      using: "((tenant_id = NULLIF(current_setting('app.current_tenant_id', true), '')) OR current_setting('app.platform_admin', true) = 'true')"
+      with_check: "((tenant_id = NULLIF(current_setting('app.current_tenant_id', true), '')) OR current_setting('app.platform_admin', true) = 'true')"
+      permissive: true
+    }
     indexes: {
       index_name: "idx_signing_keys_state"
       index_type: "BTREE"

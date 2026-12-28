@@ -290,7 +290,7 @@ var File_udb_core_authn_entity_v1_invitation_proto protoreflect.FileDescriptor
 
 const file_udb_core_authn_entity_v1_invitation_proto_rawDesc = "" +
 	"\n" +
-	")udb/core/authn/entity/v1/invitation.proto\x12\x18udb.core.authn.entity.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1budb/core/common/v1/db.proto\x1a!udb/core/common/v1/security.proto\"\x83\x16\n" +
+	")udb/core/authn/entity/v1/invitation.proto\x12\x18udb.core.authn.entity.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1budb/core/common/v1/db.proto\x1a!udb/core/common/v1/security.proto\"\xbf\x16\n" +
 	"\n" +
 	"Invitation\x12U\n" +
 	"\rinvitation_id\x18\x01 \x01(\tB0\x82\xb7\x18,\n" +
@@ -362,9 +362,9 @@ const file_udb_core_authn_entity_v1_invitation_proto_rawDesc = "" +
 	"\n" +
 	"updated_at\x12\vTIMESTAMPTZ\x18\x01:\x05now()R\tupdatedAt\x127\n" +
 	"\x06locale\x18\x17 \x01(\tB\x1f\x82\xb7\x18\x1b\n" +
-	"\x06locale\x12\vVARCHAR(35)\x18\x01:\x02''R\x06locale:\xf0\x04\xfa\xb6\x18\xd9\x03\n" +
-	"\vinvitations\x12\tudb_authn\x18\x1f \x01*]Invitations into a tenant: channel to prove, roles to bind on acceptance, hashed accept token8\x01@\x01b^\n" +
-	"\x10tenant_isolation\x1aH(tenant_id::text = current_setting('app.current_tenant_id', true)::text)(\x01\x8a\x01j\n" +
+	"\x06locale\x12\vVARCHAR(35)\x18\x01:\x02''R\x06locale:\xac\x05\xfa\xb6\x18\x95\x04\n" +
+	"\vinvitations\x12\tudb_authn\x18\x1f \x01*]Invitations into a tenant: channel to prove, roles to bind on acceptance, hashed accept token8\x01@\x01b\x99\x01\n" +
+	"\x10tenant_isolation\x1a\x82\x01((tenant_id::text = current_setting('app.current_tenant_id', true)::text) OR current_setting('app.platform_admin', true) = 'true')(\x01\x8a\x01j\n" +
 	"\x1cidx_invitations_open_address\x12\x05BTREE\x18\x01:$status = 'PENDING' AND address <> ''Z\ttenant_idZ\achannelZ\aaddress\x8a\x01E\n" +
 	"\x1didx_invitations_tenant_status\x12\x05BTREEZ\ttenant_idZ\x06statusZ\n" +
 	"created_at\xea\x01\aprimary\xf2\x01\x19udb.authn.invitations.cdc\xfa\x01\x1cudb:authn:manage-invitations\x8a\xb2\x19\x8d\x01\n" +

@@ -18,7 +18,8 @@ use super::config::{
 };
 use super::errors::livequery_required_field;
 use super::predicate::{
-    build_user_filter, parse_resume_cursor, resolve_source, row_object, snapshot_filter,
+    RowView, build_user_filter, parse_resume_cursor, resolve_source, row_object, snapshot_filter,
+    subscribed_columns,
 };
 use super::stream::{JournalTail, LiveQueryStream, run_delta_forward};
 
@@ -65,7 +66,8 @@ pub(super) fn resolve_resume_cursor(
     }
 }
 
-/// A subscription's predicates read the columns they name, for the snapshot and
+/// A subscription reads the columns it names. In `fields` they follow the rule of
+/// a Select that names them. Its predicates read theirs too, for the snapshot and
 /// for every delta matched afterwards: a predicate on a PII, encrypted or
 /// masked column answers the question the masked rows hide. It follows the
 /// Select filter rule, judged against the subscriber's context (whose rows are
@@ -74,7 +76,7 @@ pub(super) fn resolve_resume_cursor(
 /// `verified_purpose` is the purpose the subscriber's verified bearer token
 /// asserts (see [`verified_bearer_purpose`]); only that one may count as a
 /// privileged purpose. The context's own `purpose` is never verified.
-fn enforce_live_filter_export_controls(
+fn enforce_live_export_controls(
     manifest: &crate::generation::CatalogManifest,
     context: &crate::RequestContext,
     verified_purpose: Option<&str>,
@@ -104,6 +106,15 @@ fn enforce_live_filter_export_controls(
         message_type,
         None,
         &fields,
+    )?;
+    if req.fields.is_empty() {
+        return Ok(());
+    }
+    crate::runtime::security::enforce_select_export_controls(
+        manifest,
+        &security,
+        message_type,
+        &req.fields,
     )
 }
 
@@ -189,8 +200,13 @@ pub(crate) async fn subscribe(
         .as_ref()
         .map_or(native, |catalog| &catalog.manifest);
     let source = resolve_source(&message_type, source_manifest)?;
+    let table = crate::broker::resolve_table_for_message(source_manifest, &message_type).ok();
+    let subscribed = match table {
+        Some(table) => subscribed_columns(table, &req.fields)?,
+        None => Vec::new(),
+    };
     let user_filter = build_user_filter(&req.filters, &req.any_of)?;
-    enforce_live_filter_export_controls(
+    enforce_live_export_controls(
         source_manifest,
         &context,
         verified_purpose.as_deref(),
@@ -336,6 +352,7 @@ pub(crate) async fn subscribe(
     // tenant predicate injected server-side. Never a raw query. A catalog table reads
     // through Select, so masking, soft delete and RLS apply as on any other read.
     let mut matched_rows = None;
+    let mut omitted_fields = Vec::new();
     let rows = if project_catalog.is_some() {
         let filter = user_filter
             .as_ref()
@@ -357,6 +374,10 @@ pub(crate) async fn subscribe(
                 crate::proto::SelectRequest {
                     message_type: message_type.clone(),
                     filter: crate::runtime::executor_utils::json_to_struct(&filter),
+                    fields: subscribed
+                        .iter()
+                        .map(|column| column.column_name.clone())
+                        .collect(),
                     limit: i32::try_from(limit).unwrap_or(i32::MAX),
                     include_total: true,
                     ..Default::default()
@@ -365,6 +386,7 @@ pub(crate) async fn subscribe(
             )
             .await?;
         matched_rows = Some(records.exact_total);
+        omitted_fields = records.omitted_fields;
         records
             .records_json
             .iter()
@@ -414,11 +436,20 @@ pub(crate) async fn subscribe(
             })
             .unwrap_or_default()
     };
+    let view = RowView {
+        masked: masked_columns,
+        // A row image names its columns, a decoded row its fields.
+        keep: (!subscribed.is_empty()).then(|| {
+            subscribed
+                .iter()
+                .flat_map(|column| [column.column_name.clone(), column.field_name.clone()])
+                .collect()
+        }),
+    };
     let rows_json: Vec<String> = rows
         .iter()
         .map(|row| {
-            let masked = super::predicate::mask_row(row_object(row), &masked_columns);
-            serde_json::to_string(&masked).unwrap_or_else(|_| "{}".to_string())
+            serde_json::to_string(&view.apply(row_object(row))).unwrap_or_else(|_| "{}".to_string())
         })
         .collect();
     let snapshot = lq_pb::SubscribeResponse {
@@ -428,6 +459,7 @@ pub(crate) async fn subscribe(
                 // cut at its limit.
                 row_count: matched_rows.unwrap_or(rows_json.len() as i64),
                 rows_json,
+                omitted_fields,
             },
         )),
         error: None,
@@ -455,7 +487,7 @@ pub(crate) async fn subscribe(
             tenant_id,
             project_id,
             source.cdc_topic,
-            masked_columns,
+            view,
             user_filter,
             resume_replay,
             svc.metrics.clone(),
@@ -530,7 +562,7 @@ mod filter_export_control_tests {
             filters: vec![on("status")],
             ..Default::default()
         };
-        enforce_live_filter_export_controls(&manifest(), &subscriber, None, "Customer", &plain)
+        enforce_live_export_controls(&manifest(), &subscriber, None, "Customer", &plain)
             .expect("a predicate on an unmasked column");
         let probe = lq_pb::SubscribeRequest {
             any_of: vec![lq_pb::LiveQueryAnyOf {
@@ -538,15 +570,14 @@ mod filter_export_control_tests {
             }],
             ..Default::default()
         };
-        let err =
-            enforce_live_filter_export_controls(&manifest(), &subscriber, None, "Customer", &probe)
-                .expect_err("a predicate on a masked column needs the scope");
+        let err = enforce_live_export_controls(&manifest(), &subscriber, None, "Customer", &probe)
+            .expect_err("a predicate on a masked column needs the scope");
         assert_eq!(err.code(), tonic::Code::PermissionDenied);
         let scoped = crate::RequestContext {
             scopes: vec!["udb:pii:read".to_string()],
             ..subscriber
         };
-        enforce_live_filter_export_controls(&manifest(), &scoped, None, "Customer", &probe)
+        enforce_live_export_controls(&manifest(), &scoped, None, "Customer", &probe)
             .expect("udb:pii:read may filter on it");
 
         // A purpose the verified token asserts counts; the same purpose stated
@@ -555,9 +586,9 @@ mod filter_export_control_tests {
             purpose: "audit".to_string(),
             ..crate::RequestContext::default()
         };
-        enforce_live_filter_export_controls(&manifest(), &header_purpose, None, "Customer", &probe)
+        enforce_live_export_controls(&manifest(), &header_purpose, None, "Customer", &probe)
             .expect_err("a header purpose unlocks nothing");
-        enforce_live_filter_export_controls(
+        enforce_live_export_controls(
             &manifest(),
             &header_purpose,
             Some("audit"),
@@ -592,7 +623,7 @@ mod filter_export_control_tests {
         };
         let context = with_verified_scopes(native.clone(), &claim(&["udb:stream", "udb:pii:read"]));
         assert_eq!(context.scopes, vec!["udb:stream", "udb:pii:read"]);
-        enforce_live_filter_export_controls(&manifest(), &context, None, "Customer", &probe)
+        enforce_live_export_controls(&manifest(), &context, None, "Customer", &probe)
             .expect("the verified udb:pii:read scope is honoured");
 
         // No authenticated claim (in-process call): nothing is added.

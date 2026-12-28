@@ -132,7 +132,8 @@ var File_udb_core_authn_entity_v1_token_revocation_proto protoreflect.FileDescri
 
 const file_udb_core_authn_entity_v1_token_revocation_proto_rawDesc = "" +
 	"\n" +
-	"/udb/core/authn/entity/v1/token_revocation.proto\x12\x18udb.core.authn.entity.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a$udb/core/authn/entity/v1/enums.proto\x1a\x1budb/core/common/v1/db.proto\x1a!udb/core/common/v1/security.proto\"\xfb\a\n" +
+	"/udb/core/authn/entity/v1/token_revocation.proto\x12\x18udb.core.authn.entity.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a$udb/core/authn/entity/v1/enums.proto\x1a\x1budb/core/common/v1/db.proto\x1a!udb/core/common/v1/security.proto\"\x9e\n" +
+	"\n" +
 	"\x0fTokenRevocation\x12\x88\x01\n" +
 	"\bjti_hash\x18\x01 \x01(\tBm\xe8\xb5\x18\x01\xf0\xb5\x18\x01\x82\xb7\x18=\n" +
 	"\bjti_hash\x12\fVARCHAR(128)\x18\x01(\x01Z\x1fKeyed digest of the revoked jti\x8a\xb7\x18 \b\x04\x10\x01\x18\x032\vhmac-sha256:\vauthn-tokenR\ajtiHash\x12}\n" +
@@ -155,8 +156,9 @@ const file_udb_core_authn_entity_v1_token_revocation_proto_rawDesc = "" +
 	"\n" +
 	"revoked_by\x12\fVARCHAR(160)R\trevokedBy\x122\n" +
 	"\x06reason\x18\a \x01(\tB\x1a\x82\xb7\x18\x16\n" +
-	"\x06reason\x12\fVARCHAR(120)R\x06reason:\xdf\x02\xfa\xb6\x18\x97\x02\n" +
-	"\x11token_revocations\x12\tudb_authn\x18\x16 \x01*:Durable cluster-wide token revocation list (jti deny list)\x8a\x01+\n" +
+	"\x06reason\x12\fVARCHAR(120)R\x06reason:\x82\x05\xfa\xb6\x18\xba\x04\n" +
+	"\x11token_revocations\x12\tudb_authn\x18\x16 \x01*:Durable cluster-wide token revocation list (jti deny list)@\x01b\x9e\x02\n" +
+	"\x10tenant_isolation\x1a\x82\x01((tenant_id = NULLIF(current_setting('app.current_tenant_id', true), '')) OR current_setting('app.platform_admin', true) = 'true')\"\x82\x01((tenant_id = NULLIF(current_setting('app.current_tenant_id', true), '')) OR current_setting('app.platform_admin', true) = 'true')(\x01\x8a\x01+\n" +
 	"\x19idx_token_revocations_jti\x12\x04HASHZ\bjti_hash\x8a\x012\n" +
 	"\x1didx_token_revocations_expires\x12\x05BTREEZ\n" +
 	"expires_at\x8a\x010\n" +

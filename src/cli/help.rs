@@ -168,9 +168,12 @@ const COMMANDS: &[CmdHelp] = &[
         name: "catalog rollback",
         group: "Core",
         summary: "Make a catalog that was ACTIVE before the project's ACTIVE one again.",
-        usage: "udb catalog rollback --project <id> --catalog-id <id> --reason <text> [--dsn <dsn>]",
+        usage: "udb catalog rollback --project <id> --catalog-id <id> --reason <text> [--reviewed-run <run-id>] [--dsn <dsn>]",
         details: "  Works on a catalog that a later activation replaced. Running brokers reload
-  it without a restart. It changes which catalog is served, not the tables.",
+  it without a restart. It changes which catalog is served, not the tables.
+  A catalog that came from a reviewed migration needs --reviewed-run, the run it
+  came from (`udb catalog transition status`). The run's approval and receipts are
+  checked again, and the database must still hold everything the catalog declares.",
     },
     CmdHelp {
         name: "catalog transition",
@@ -343,8 +346,10 @@ const COMMANDS: &[CmdHelp] = &[
         name: "drift",
         group: "Schema & SQL",
         summary: "Diff the manifest against a prior one; flags destructive/blocked changes.",
-        usage: "udb drift [--prior <manifest.json>]",
-        details: "",
+        usage: "udb drift [--prior <manifest.json> | --dsn <dsn>]",
+        details: "With --dsn it compares with the schema UDB last applied to that database, and \
+                  counts the rows that would make the change fail (exit 1 when there are any). \
+                  It only reads.",
     },
     CmdHelp {
         name: "sql",
@@ -374,8 +379,11 @@ const COMMANDS: &[CmdHelp] = &[
         name: "plan",
         group: "Schema & SQL",
         summary: "Build a migration plan (optionally vs a prior manifest) as JSON.",
-        usage: "udb plan [--prior <manifest.json>] [--emit-approval-plan <path>] [--policies <policies.yaml>] [--tenant <uuid>]",
-        details: "--emit-approval-plan writes the exact approval-plan file serve accepts \
+        usage: "udb plan [--prior <manifest.json> | --dsn <dsn>] [--emit-approval-plan <path>] [--policies <policies.yaml>] [--tenant <uuid>]",
+        details: "--dsn compares with the schema UDB last applied to that database, and counts the \
+                  rows that would make the change fail; with any it exits 1 and writes no \
+                  approval plan. It only reads. \
+                  --emit-approval-plan writes the exact approval-plan file serve accepts \
                   (same canonical change set + operations_hash), so migration.require_approval_plan \
                   can point at it directly — no failed startup needed to discover the hash. \
                   With --policies (or UDB_ABAC_POLICY_FILE) it warns on stderr for every role \
@@ -476,8 +484,10 @@ const COMMANDS: &[CmdHelp] = &[
         name: "auth api-key create",
         group: "Auth & policy",
         summary: "Mint an API key (tenant-scoped).",
-        usage: "udb auth api-key create --owner <id> --name <n> --scope <s> [--scope <s>…]",
-        details: "",
+        usage: "udb auth api-key create --owner <id> --name <n> --scope <s> [--scope <s>…] --out <file>",
+        details: "  The one-time key goes to --out (a new owner-only file; an existing one is
+  never overwritten), or to stdout with UDB_SHOW_SECRET=1. With neither, no key
+  is created.",
     },
     CmdHelp {
         name: "auth api-key list/revoke",
@@ -509,8 +519,8 @@ const COMMANDS: &[CmdHelp] = &[
     CmdHelp {
         name: "auth user",
         group: "Auth & policy",
-        summary: "Disable, re-enable or deactivate a user without deleting it.",
-        usage: "udb auth user <disable|enable|deactivate> --user <uuid> [--reason <r>]",
+        summary: "Disable, re-enable, deactivate or erase a user.",
+        usage: "udb auth user <disable|enable|deactivate> --user <uuid> [--reason <r>] | udb auth user erase --user <uuid> [--confirm <uuid> --reason <r>] [--delete-files]",
         details: "\
   Needs UDB_AUTH_TARGET (or UDB_GRPC_TARGET) and UDB_AUTH_TOKEN with
   udb:authn:change-user-status (or an admin scope) in the user's tenant.
@@ -518,7 +528,15 @@ const COMMANDS: &[CmdHelp] = &[
               and refresh token of the user ends in the same transaction.
   deactivate: status DEACTIVATED, with the same effect, for a permanent removal.
   enable:     status ACTIVE. Also clears the failed-sign-in lock.
-  The user row, its roles and its audit history are kept, and no email is sent.",
+  With these three the user row, its roles and its audit history are kept, and no
+  email is sent.
+  erase:      removes the person and keeps the account id, deactivated for good.
+              Username, email, phone, name, attributes, credentials, sessions, roles,
+              rules naming the person, notifications and messages go; username and
+              email are free again. Without --confirm it only reports what it would
+              erase. --delete-files also deletes the files the person uploaded. It
+              needs udb:authn:erase-user, refuses a service account and the tenant's
+              last active admin, and lists what it does not reach. It cannot be undone.",
     },
     CmdHelp {
         name: "auth login",
@@ -731,11 +749,12 @@ const COMMANDS: &[CmdHelp] = &[
         name: "policy apply",
         group: "Auth & policy",
         summary: "Reconcile a tenant's policies to a policy file (one transaction).",
-        usage: "udb policy apply -f <policies.yaml|json> --tenant <uuid|*> [--overlay <file>]… [--dsn <dsn>] [--by <name>] [--allow-policy-removal | --additive]",
+        usage: "udb policy apply -f <policies.yaml|json> --tenant <uuid|*> [--overlay <file>]… [--dsn <dsn>] [--by <name>] [--allow-policy-removal <id>]… [--additive]",
         details: "  Adds the declared rules that are missing, for that tenant only, then appends
   an authz revision so every replica reloads. Applying the same file twice changes
   nothing. Active rules the file no longer declares stop the run with nothing changed;
-  --allow-policy-removal soft-deletes them. --additive only adds: it never removes or
+  --allow-policy-removal <id>, once for every rule, soft-deletes the named ones;
+  the refusal lists them. There is no blanket flag. --additive only adds: it never removes or
   changes another rule and lists the rules it kept (a partial file is safe).
   --tenant '*' reconciles the platform-wide rules (tenant '*', applied in every
   tenant) from their own file; it needs the database DSN (platform authority).
@@ -755,7 +774,7 @@ const COMMANDS: &[CmdHelp] = &[
         name: "identity diff",
         group: "Auth & policy",
         summary: "Show how service-account grants differ from an identities file.",
-        usage: "udb identity diff -f <identities.yaml> [--tenant <uuid>] [--allow-transfer]",
+        usage: "udb identity diff -f <identities.yaml> [--tenant <uuid>] [--allow-transfer] [--allow-binding-removal]",
         details: "  File: {tenant, service_accounts: [{account, identity, project, scopes, reason}]}.
   Plans create / rotate-identity / replace-scopes per account. An identity held
   by another account is refused (UDB_GRANT_OWNED_BY_OTHER) unless
@@ -767,9 +786,11 @@ const COMMANDS: &[CmdHelp] = &[
         name: "identity apply",
         group: "Auth & policy",
         summary: "Reconcile service-account grants to an identities file.",
-        usage: "udb identity apply -f <identities.yaml> [--tenant <uuid>] [--allow-transfer]",
+        usage: "udb identity apply -f <identities.yaml> [--tenant <uuid>] [--allow-transfer] [--allow-binding-removal]",
         details: "  Runs the `identity diff` plan through the authn API (UDB_AUTH_TARGET,
-  UDB_AUTH_TOKEN). Refuses to change anything if any account is refused.",
+  UDB_AUTH_TOKEN). Refuses to change anything if any account is refused. An
+  account's optional `roles:` and `cert_bindings:` are added; undeclared ones
+  stay unless --allow-binding-removal is given.",
     },
     CmdHelp {
         name: "projection status",
@@ -809,20 +830,27 @@ const COMMANDS: &[CmdHelp] = &[
         name: "up",
         group: "Admin",
         summary: "Take a project from its protos to a served catalog, then apply its udb.yaml.",
-        usage: "udb up [-f udb.yaml] [--project <id>] [--tenant <uuid>] [--dsn <dsn>] [--proto <dir>] [--dry-run] [--yes] [--approve <run-id>] [--allow-transfer] [--allow-policy-removal] [--json]",
+        usage: "udb up [-f udb.yaml] [--project <id>] [--tenant <uuid>] [--dsn <dsn>] [--proto <dir>] [--dry-run] [--yes] [--approve <run-id>] [--allow-transfer] [--allow-policy-removal <id>]… [--allow-binding-removal] [--overwrite-seed] [--json]",
         details: "  Steps, one stderr line each ([ok] [done] [skipped] [next] [failed]):
     inputs        project, tenant, DSN, protos (flags > udb.yaml > UDB_PROJECT_ID,
                   UDB_TENANT_ID, UDB_PG_DSN, UDB_PROTO_ROOT)
     manifest      the effective manifest `serve` stores
-    schema        the database against the protos (`udb verify --live`)
+    database-role warns when the role is a superuser or has BYPASSRLS
+    schema        the database against the protos (`udb verify --live`); an
+                  EMPTY database (no ACTIVE catalog and none of the tables) is
+                  created here
     catalog       none ACTIVE: bootstrap. Same protos: skipped. Different
                   protos: the reviewed transition through the broker
                   (UDB_AUTH_TOKEN, UDB_GRPC_TARGET or catalog.target); it stops
                   at the plan until --approve <run-id> names that run (or you
                   confirm at the terminal). Responses: .udb/transitions/
+    admin         the declared first administrator, created when missing;
+                  refused when the username belongs to another tenant
     policies      `udb policy apply`; rules the file dropped stop the run until
-                  --allow-policy-removal asks for their removal
+                  --allow-policy-removal <id> names each one
+                  (platform_policies_file is applied to tenant `*` first)
     identities    `udb identity apply`
+    vault         creates missing transit keys; never rotates one
     embedding     RegisterModel/RegisterSource (+ first backfill)
     seed          `udb data seed`
     check         `udb check` (report only)
@@ -834,9 +862,14 @@ const COMMANDS: &[CmdHelp] = &[
   change under UDB_ENV=production (which never prompts or migrates); it never
   approves a reviewed transition.
   udb.yaml: {tenant, project, proto_root, proto_namespace, catalog {target},
-  policies | policies_file, policy_overlays, service_accounts |
-  service_accounts_file, embedding {models, sources}, seed | seed_file}. Paths
-  are relative to the file. Running it twice changes nothing.",
+  admin {username, email, password_ref, tenant_code, platform_admin},
+  operator {username, password_ref}, policies | policies_file,
+  policy_overlays, platform_policies_file, service_accounts |
+  service_accounts_file, vault {transit_keys [{name, algorithm}]},
+  embedding {models, sources}, seed | seed_file}. Paths are relative to the
+  file. password_ref is {env} or {file, generate}. Without UDB_AUTH_TOKEN the
+  broker steps sign in as operator (else admin); with no broker running they
+  end in [next]. Running it twice changes nothing.",
     },
     CmdHelp {
         name: "migrate storage",
@@ -860,7 +893,8 @@ const COMMANDS: &[CmdHelp] = &[
   through the normal delete path (vectors, graph, search, caches and events
   follow), then soft-delete tombstones are removed. The receipt is signed with
   the broker's active key; check it with `udb compliance verify-receipt`.
-  Accounts and files have their own erasure RPCs; the reply lists them.",
+  It does not touch the sign-in account: `udb auth user erase` does. The reply
+  lists what else is not covered.",
     },
     CmdHelp {
         name: "compliance verify-receipt",
@@ -870,14 +904,49 @@ const COMMANDS: &[CmdHelp] = &[
         details: "  The public key defaults to UDB_JWT_PUBLIC_KEY (inline PEM or path).",
     },
     CmdHelp {
+        name: "schema change",
+        group: "Schema & SQL",
+        summary: "Plan, check, approve, apply, activate and verify one schema change.",
+        usage: "udb schema change [-f udb.yaml] [--project <id>] [--tenant <uuid>] [--dsn <dsn>] [--proto <dir>] [--target <broker>] [--yes] [--json] [--rehearse (--rehearse-dsn <dsn> | --copy --copy-server <dsn> [--copy-free-path <dir>] [--copy-without-space-check] [--drop-copy])]",
+        details: "  Without --yes it checks the existing rows, plans the reviewed transition and
+  stops (exit 3); --yes approves that run and carries it through. It needs a
+  serving broker and an operator bearer (UDB_AUTH_TOKEN, or `operator:` in
+  udb.yaml); --dsn (or UDB_PG_DSN) is a role that reads every row it counts.
+  Running it again after a failure continues the same run. It fails when a
+  touched table holds fewer rows than before although the change removes none,
+  and lists new tables no rule lets a service use.
+  --rehearse runs the change on a copy, without a broker: no event, webhook or
+  notification leaves it. The live database itself is refused. --copy makes the
+  copy with pg_dump | pg_restore after checking free space. Exit codes: 0 done,
+  3 waiting for --yes, 1 a step failed, 2 inputs missing.",
+    },
+    CmdHelp {
+        name: "schema drop-copy",
+        group: "Schema & SQL",
+        summary: "Drop a rehearsal copy that `udb schema change --copy` made.",
+        usage: "udb schema drop-copy --copy-server <dsn> --database <name>",
+        details: "  Refuses a database this command did not create.",
+    },
+    CmdHelp {
+        name: "db prepare-sql",
+        group: "Admin",
+        summary: "Print the SQL a database administrator runs before the first start.",
+        usage: "udb db prepare-sql [--proto <dir>] [--role <name>] [--database <name>]",
+        details: "  A role without SUPERUSER or BYPASSRLS, its database, and the extensions the
+  protos declare. It connects to nothing. Run with psql:
+  psql -v ON_ERROR_STOP=1 -v password='<choose>' -f prepare.sql",
+    },
+    CmdHelp {
         name: "data seed",
         group: "Admin",
-        summary: "Upsert seed rows from a file through the broker (idempotent).",
-        usage: "udb data seed -f <seed.yaml|json> [--tenant <uuid>] [--project <id>] [--dry-run]",
+        summary: "Add the missing seed rows from a file through the broker.",
+        usage: "udb data seed -f <seed.yaml|json> [--tenant <uuid>] [--project <id>] [--dry-run] [--overwrite]",
         details: "  File: {tenant, project, entities: [{message_type, conflict_fields, records: [...]}]}.
-  Each record is an Upsert on the data plane (UDB_GRPC_TARGET, bearer in
+  Each record is an Insert on the data plane (UDB_GRPC_TARGET, bearer in
   UDB_AUTH_TOKEN, purpose UDB_PURPOSE or \"seed\"), so policies, tenancy and
-  events apply exactly as for an application write.",
+  events apply exactly as for an application write. An existing row is left as
+  it is; --overwrite upserts the declared values over rows that differ
+  (compared by conflict_fields).",
     },
     CmdHelp {
         name: "authz explain",

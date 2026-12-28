@@ -24,6 +24,15 @@ class LiveQuerySnapshot extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>int64 row_count = 2 [json_name = "rowCount"];</code>
      */
     protected $row_count = 0;
+    /**
+     * Fields left out of every row because the subscription named no `fields`.
+     * They are not empty in the database, and later changes do carry them (masked
+     * without `udb:pii:read`). To have them here, name them in
+     * `SubscribeRequest.fields`.
+     *
+     * Generated from protobuf field <code>repeated string omitted_fields = 3 [json_name = "omittedFields"];</code>
+     */
+    private $omitted_fields;
 
     /**
      * Constructor.
@@ -34,6 +43,11 @@ class LiveQuerySnapshot extends \Google\Protobuf\Internal\Message
      *     @type string[] $rows_json
      *           Each matching row encoded as a JSON object string.
      *     @type int|string $row_count
+     *     @type string[] $omitted_fields
+     *           Fields left out of every row because the subscription named no `fields`.
+     *           They are not empty in the database, and later changes do carry them (masked
+     *           without `udb:pii:read`). To have them here, name them in
+     *           `SubscribeRequest.fields`.
      * }
      */
     public function __construct($data = NULL) {
@@ -85,6 +99,38 @@ class LiveQuerySnapshot extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkInt64($var);
         $this->row_count = $var;
+
+        return $this;
+    }
+
+    /**
+     * Fields left out of every row because the subscription named no `fields`.
+     * They are not empty in the database, and later changes do carry them (masked
+     * without `udb:pii:read`). To have them here, name them in
+     * `SubscribeRequest.fields`.
+     *
+     * Generated from protobuf field <code>repeated string omitted_fields = 3 [json_name = "omittedFields"];</code>
+     * @return RepeatedField<string>
+     */
+    public function getOmittedFields()
+    {
+        return $this->omitted_fields;
+    }
+
+    /**
+     * Fields left out of every row because the subscription named no `fields`.
+     * They are not empty in the database, and later changes do carry them (masked
+     * without `udb:pii:read`). To have them here, name them in
+     * `SubscribeRequest.fields`.
+     *
+     * Generated from protobuf field <code>repeated string omitted_fields = 3 [json_name = "omittedFields"];</code>
+     * @param string[] $var
+     * @return $this
+     */
+    public function setOmittedFields($var)
+    {
+        $arr = GPBUtil::checkRepeatedField($var, \Google\Protobuf\Internal\GPBType::STRING);
+        $this->omitted_fields = $arr;
 
         return $this;
     }

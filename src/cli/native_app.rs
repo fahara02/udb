@@ -501,12 +501,16 @@ pub(crate) fn run_remove(services: &[String], out_dir: &str) -> i32 {
 fn env_vars_for(
     manifest: &DescriptorContractManifest,
     services: &[String],
+    lang: &str,
 ) -> Vec<(String, String)> {
+    // The C# channel takes a URL; the Go, TypeScript and Python clients take
+    // `host:port`.
+    let endpoint = match normalize_lang(lang) {
+        Lang::Csharp => "http://localhost:50051",
+        Lang::Python | Lang::Go | Lang::TypeScript => "localhost:50051",
+    };
     let mut vars: Vec<(String, String)> = vec![
-        (
-            "UDB_ENDPOINT".to_string(),
-            "http://localhost:50051".to_string(),
-        ),
+        ("UDB_ENDPOINT".to_string(), endpoint.to_string()),
         ("UDB_AUTH_TOKEN".to_string(), "".to_string()),
     ];
     let mut deps: BTreeSet<&'static str> = BTreeSet::new();
@@ -590,7 +594,7 @@ fn build_generated_files(
         generator_version(),
         descriptor_version()
     );
-    let env_vars = env_vars_for(manifest, services);
+    let env_vars = env_vars_for(manifest, services, lang);
     let facades = facades_for(manifest, services);
 
     // udb.config.json
@@ -645,36 +649,38 @@ fn build_generated_files(
 /// Return `(relative_path, body)` for the client-factory file in `lang`.
 fn client_factory_snippet(lang: &str, facades: &[String], stamp: &str) -> (&'static str, String) {
     match normalize_lang(lang) {
+        // Not `udb_client.py`: that name would shadow the SDK package itself.
         Lang::Python => (
-            "udb_client.py",
+            "udb_project.py",
             format!(
-                "# {stamp}\nimport os\nfrom udb import create_udb  # from the generated Python SDK\n\n\
+                "# {stamp}\nimport os\n\nfrom udb_client import create_udb  # pip install udb-client\n\n\
                  def udb_project():\n    \"\"\"Construct the UdbProject facade for: {facades}.\"\"\"\n\
-                 \x20\x20\x20\x20return create_udb(\n        endpoint=os.environ[\"UDB_ENDPOINT\"],\n\
-                 \x20\x20\x20\x20\x20\x20\x20\x20token=os.environ.get(\"UDB_AUTH_TOKEN\"),\n\
-                 \x20\x20\x20\x20\x20\x20\x20\x20services={services:?},\n    )\n",
+                 \x20\x20\x20\x20return create_udb(\n\
+                 \x20\x20\x20\x20\x20\x20\x20\x20target=os.environ[\"UDB_ENDPOINT\"],\n\
+                 \x20\x20\x20\x20\x20\x20\x20\x20tenant_id=os.environ.get(\"UDB_TENANT_ID\", \"\"),\n\
+                 \x20\x20\x20\x20\x20\x20\x20\x20purpose=\"native-app\",\n\
+                 \x20\x20\x20\x20\x20\x20\x20\x20bearer_token=os.environ.get(\"UDB_AUTH_TOKEN\", \"\"),\n\
+                 \x20\x20\x20\x20)\n",
                 stamp = stamp,
                 facades = facades.join(", "),
-                services = facades,
             ),
         ),
         Lang::Csharp => (
             "UdbClient.cs",
             format!(
-                "// {stamp}\nusing Udb.Sdk;\n\npublic static class UdbClientFactory\n{{\n\
+                "// {stamp}\nusing System;\nusing Udb.Client; // dotnet add package Udb.Client\n\n\
+                 public static class UdbClientFactory\n{{\n\
                  \x20\x20\x20\x20// Facade for: {facades}\n\
                  \x20\x20\x20\x20public static UdbProject Project() =>\n\
-                 \x20\x20\x20\x20\x20\x20\x20\x20Udb.Project(\n\
-                 \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20Environment.GetEnvironmentVariable(\"UDB_ENDPOINT\")!,\n\
-                 \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20Environment.GetEnvironmentVariable(\"UDB_AUTH_TOKEN\"),\n\
-                 \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20new[] {{ {svc_csv} }});\n}}\n",
+                 \x20\x20\x20\x20\x20\x20\x20\x20UdbProject.Open(new UdbProjectConfig\n\
+                 \x20\x20\x20\x20\x20\x20\x20\x20{{\n\
+                 \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20Target = Environment.GetEnvironmentVariable(\"UDB_ENDPOINT\")!,\n\
+                 \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20TenantId = Environment.GetEnvironmentVariable(\"UDB_TENANT_ID\") ?? \"\",\n\
+                 \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20Purpose = \"native-app\",\n\
+                 \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20BearerToken = Environment.GetEnvironmentVariable(\"UDB_AUTH_TOKEN\") ?? \"\",\n\
+                 \x20\x20\x20\x20\x20\x20\x20\x20}});\n}}\n",
                 stamp = stamp,
                 facades = facades.join(", "),
-                svc_csv = facades
-                    .iter()
-                    .map(|f| format!("\"{f}\""))
-                    .collect::<Vec<_>>()
-                    .join(", "),
             ),
         ),
         Lang::Go => (
@@ -692,18 +698,16 @@ fn client_factory_snippet(lang: &str, facades: &[String], stamp: &str) -> (&'sta
         Lang::TypeScript => (
             "udb-client.ts",
             format!(
-                "// {stamp}\nimport {{ createUdb }} from \"@udb/sdk\";\n\n\
-                 // UdbProject facade for: {facades}\nexport const udb = createUdb({{\n\
-                 \x20\x20endpoint: process.env.UDB_ENDPOINT!,\n\
-                 \x20\x20token: process.env.UDB_AUTH_TOKEN,\n\
-                 \x20\x20services: [{svc_csv}],\n}});\n\nexport type Udb = typeof udb;\n",
+                "// {stamp}\nimport {{ UdbProject }} from \"@udb_plus/sdk\";\n\n\
+                 // UdbProject facade for: {facades}\n\
+                 export const udb: Promise<UdbProject> = UdbProject.connect({{\n\
+                 \x20\x20target: process.env.UDB_ENDPOINT!,\n\
+                 \x20\x20tenantId: process.env.UDB_TENANT_ID ?? \"\",\n\
+                 \x20\x20purpose: \"native-app\",\n\
+                 \x20\x20credentials: {{ bearerToken: process.env.UDB_AUTH_TOKEN }},\n\
+                 }});\n",
                 stamp = stamp,
                 facades = facades.join(", "),
-                svc_csv = facades
-                    .iter()
-                    .map(|f| format!("\"{f}\""))
-                    .collect::<Vec<_>>()
-                    .join(", "),
             ),
         ),
     }
@@ -724,7 +728,7 @@ fn smoke_artifact_body(lang: &str, facades: &[String], stamp: &str) -> String {
     match normalize_lang(lang) {
         Lang::Python => format!(
             "# {stamp}\n# Smoke test: construct the facade and ping the broker.\n\
-             from udb_client import udb_project\n\n\
+             from udb_project import udb_project\n\n\
              def test_udb_connects():\n    project = udb_project()\n\
              \x20\x20\x20\x20# Facades wired: {list}\n    assert project is not None\n"
         ),
@@ -775,6 +779,16 @@ fn write_generated(out_dir: &str, files: &[GenFile]) -> Result<(), String> {
         std::fs::write(&path, file.body.as_bytes())
             .map_err(|e| format!("write {}: {e}", path.display()))?;
         println!("  wrote {}", path.display());
+    }
+    // An earlier version wrote the Python factory under the SDK's own package name.
+    let old = Path::new(out_dir).join("udb_client.py");
+    if files.iter().any(|file| file.rel == "udb_project.py")
+        && std::fs::read_to_string(&old).is_ok_and(|body| body.starts_with("# Generated by udb"))
+    {
+        eprintln!(
+            "  warning: delete {}: it hides the `udb_client` package from udb_project.py",
+            old.display()
+        );
     }
     Ok(())
 }
@@ -912,7 +926,7 @@ pub(crate) fn run_doctor(out_dir: &str) -> i32 {
 
     // Expected env vars present.
     let manifest = descriptor_contract_manifest_static();
-    let env_vars = env_vars_for(manifest, &existing.services);
+    let env_vars = env_vars_for(manifest, &existing.services, &existing.lang);
     let mut missing = Vec::new();
     for (key, _) in &env_vars {
         if std::env::var(key).map(|v| v.is_empty()).unwrap_or(true) {
@@ -1353,7 +1367,18 @@ mod tests {
     #[test]
     fn env_vars_include_endpoint_and_native_enablement() {
         let manifest = descriptor_contract_manifest_static();
-        let vars = env_vars_for(manifest, &["authn".to_string()]);
+        let vars = env_vars_for(manifest, &["authn".to_string()], "go");
+        let endpoint = |lang| {
+            env_vars_for(manifest, &[], lang)
+                .into_iter()
+                .find(|(key, _)| key == "UDB_ENDPOINT")
+                .map(|(_, value)| value)
+                .unwrap_or_default()
+        };
+        for lang in ["go", "typescript", "python"] {
+            assert_eq!(endpoint(lang), "localhost:50051", "{lang}");
+        }
+        assert_eq!(endpoint("csharp"), "http://localhost:50051");
         assert!(vars.iter().any(|(k, _)| k == "UDB_ENDPOINT"));
         assert!(vars.iter().any(|(k, _)| k == "UDB_NATIVE_SERVICES_ENABLED"));
         assert!(vars.iter().any(|(k, _)| k == "UDB_NATIVE_AUTHN_ENABLED"));
@@ -1373,6 +1398,34 @@ mod tests {
             .find(|file| file.rel == "udb.config.json")
             .expect("config file");
         assert!(config.body.contains("UDB_NATIVE_SERVICES_ENABLED"));
+    }
+
+    #[test]
+    fn client_factories_import_the_published_packages() {
+        let facades = vec!["data".to_string()];
+        for (lang, rel, import) in [
+            (
+                "typescript",
+                "udb-client.ts",
+                "import { UdbProject } from \"@udb_plus/sdk\";",
+            ),
+            (
+                "python",
+                "udb_project.py",
+                "from udb_client import create_udb",
+            ),
+            ("csharp", "UdbClient.cs", "using Udb.Client;"),
+        ] {
+            let (got, body) = client_factory_snippet(lang, &facades, "test stamp");
+            assert_eq!(got, rel);
+            assert!(body.contains(import), "{lang}:\n{body}");
+            assert!(!body.contains("@udb/sdk"), "{lang}:\n{body}");
+        }
+        let smoke = smoke_artifact_body("python", &facades, "test stamp");
+        assert!(
+            smoke.contains("from udb_project import udb_project"),
+            "{smoke}"
+        );
     }
 
     #[test]

@@ -237,7 +237,6 @@ func TestEnterpriseSessionReloginRejectsChangedIdentityBeforeInstallation(t *tes
 		{"project", func(p *authnv1.Principal) { p.ProjectId = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb" }},
 		{"user", func(p *authnv1.Principal) { p.UserId = "cccccccc-cccc-4ccc-8ccc-cccccccccccc" }},
 		{"service identity", func(p *authnv1.Principal) { p.ServiceIdentity = "other-service" }},
-		{"scopes", func(p *authnv1.Principal) { p.Scopes = []string{"data:read"} }},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			authn := &sessionIdentityAuthn{principal: sessionTestPrincipal()}

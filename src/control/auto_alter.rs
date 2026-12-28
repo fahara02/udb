@@ -399,7 +399,7 @@ fn lint_to_repair(item: &LintInput) -> Option<RepairDecision> {
         "stale_materialized_view" => (
             RepairKind::RefreshMaterializedView,
             format!(
-                "REFRESH MATERIALIZED VIEW CONCURRENTLY {}.{};",
+                "REFRESH MATERIALIZED VIEW {}.{};",
                 qi(&item.schema),
                 qi(&item.table)
             ),

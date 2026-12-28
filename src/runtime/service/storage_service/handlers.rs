@@ -1460,6 +1460,140 @@ async fn delete_file_soft(
     }))
 }
 
+/// What an account erasure found among a person's uploads.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub(crate) struct UploadErasure {
+    pub found: i64,
+    /// Files whose record is gone but whose bytes the sweep still has to remove.
+    pub bytes_pending: i64,
+}
+
+/// Count the files `user_id` uploaded in the tenant and, with `delete`, delete
+/// each one the way DeleteFile HARD does, then blank the names their records
+/// keep. For a caller that already decided the person may be erased.
+pub(crate) async fn erase_uploads(
+    svc: &StorageServiceImpl,
+    tenant_id: &str,
+    user_id: uuid::Uuid,
+    delete: bool,
+) -> Result<UploadErasure, Status> {
+    // Files belong to a tenant UUID, so a tenant named any other way has none.
+    let (Ok(tenant), Some(pool)) = (uuid::Uuid::parse_str(tenant_id.trim()), &svc.pg_pool) else {
+        return Ok(UploadErasure::default());
+    };
+    let m = crate::runtime::native_catalog::native_model(
+        FILE_MSG,
+        &[
+            "file_id",
+            "tenant_id",
+            "uploaded_by",
+            "deleted_at",
+            "filename",
+        ],
+    );
+    let failed =
+        |err: sqlx::Error| storage_internal_status("erase_uploads", format!("file erasure: {err}"));
+    let mut tx = crate::runtime::system_scope::tenant(pool, &tenant.to_string())
+        .begin()
+        .await
+        .map_err(failed)?;
+    let exists: bool = sqlx::query_scalar("SELECT to_regclass($1) IS NOT NULL")
+        .bind(&m.relation)
+        .fetch_one(&mut *tx)
+        .await
+        .map_err(failed)?;
+    if !exists {
+        return Ok(UploadErasure::default());
+    }
+    let files: Vec<uuid::Uuid> = sqlx::query_scalar(&format!(
+        "SELECT {id} FROM {rel} WHERE {tenant} = $1 AND {owner} = $2 AND {deleted} IS NULL",
+        id = m.q("file_id"),
+        rel = m.relation,
+        tenant = m.q("tenant_id"),
+        owner = m.q("uploaded_by"),
+        deleted = m.q("deleted_at"),
+    ))
+    .bind(tenant)
+    .bind(user_id)
+    .fetch_all(&mut *tx)
+    .await
+    .map_err(failed)?;
+    tx.commit().await.map_err(failed)?;
+    let mut report = UploadErasure {
+        found: files.len() as i64,
+        bytes_pending: 0,
+    };
+    if !delete {
+        return Ok(report);
+    }
+    let runtime = svc.require_runtime()?;
+    let tenant_text = tenant.to_string();
+    let context =
+        tenant_only_native_service_context(&tonic::metadata::MetadataMap::new(), &tenant_text);
+    for file_id in files {
+        let file_id = file_id.to_string();
+        let req = storage_pb::DeleteFileRequest {
+            tenant_id: tenant_text.clone(),
+            file_id: file_id.clone(),
+            mode: storage_pb::DeleteMode::Hard as i32,
+            reason: "account erased".to_string(),
+            ..Default::default()
+        };
+        match delete_file_hard(svc, runtime, &context, &tenant_text, "", &file_id, &req).await {
+            Ok(_) => {}
+            // Deleted by somebody else since the list was read.
+            Err(status) if status.code() == tonic::Code::NotFound => {}
+            // The record is gone and the intent is durable: the sweep finishes
+            // it. Without the intent the file is still there, so stop.
+            Err(status) => {
+                if file_record_is_live(pool, &m, tenant, &file_id).await? {
+                    return Err(status);
+                }
+                report.bytes_pending += 1;
+            }
+        }
+    }
+    sqlx::query(&format!(
+        "UPDATE {rel} SET {name} = 'erased' \
+         WHERE {tenant} = $1 AND {owner} = $2 AND {deleted} IS NOT NULL AND {name} <> 'erased'",
+        rel = m.relation,
+        name = m.q("filename"),
+        tenant = m.q("tenant_id"),
+        owner = m.q("uploaded_by"),
+        deleted = m.q("deleted_at"),
+    ))
+    .bind(tenant)
+    .bind(user_id)
+    .execute(crate::runtime::system_scope::tenant(pool, &tenant_text))
+    .await
+    .map_err(failed)?;
+    Ok(report)
+}
+
+async fn file_record_is_live(
+    pool: &sqlx::PgPool,
+    m: &crate::runtime::native_catalog::NativeModel,
+    tenant: uuid::Uuid,
+    file_id: &str,
+) -> Result<bool, Status> {
+    sqlx::query_scalar(&format!(
+        "SELECT EXISTS (SELECT 1 FROM {rel} WHERE {tenant} = $1 AND {id} = $2::uuid \
+         AND {deleted} IS NULL)",
+        rel = m.relation,
+        tenant = m.q("tenant_id"),
+        id = m.q("file_id"),
+        deleted = m.q("deleted_at"),
+    ))
+    .bind(tenant)
+    .bind(file_id)
+    .fetch_one(crate::runtime::system_scope::tenant(
+        pool,
+        &tenant.to_string(),
+    ))
+    .await
+    .map_err(|err| storage_internal_status("erase_uploads", format!("file erasure: {err}")))
+}
+
 /// HARD delete: durably record an object-GC intent ATOMICALLY with the metadata
 /// tombstone, then drive object deletion to convergence. A byte-delete failure
 /// returns an error (never `success: true`) and leaves the PENDING intent for the

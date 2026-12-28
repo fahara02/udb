@@ -1214,6 +1214,7 @@ class UdbAsyncClient(_ClientBase):
         timeout: float | None = 30.0,
         channel: grpc.aio.Channel | None = None,
         retry: RetryPolicy | None = None,
+        interceptors: Sequence[Any] | None = None,
     ):
         if not target and channel is None:
             raise UdbConfigurationError("UDB target is required, e.g. '127.0.0.1:50051'")
@@ -1228,9 +1229,9 @@ class UdbAsyncClient(_ClientBase):
                 credentials = ssl_credentials(
                     root_certificates, client_private_key, client_certificate_chain
                 )
-                channel = grpc.aio.secure_channel(target, credentials, options=options)
+                channel = grpc.aio.secure_channel(target, credentials, options=options, interceptors=interceptors)
             else:
-                channel = grpc.aio.insecure_channel(target, options=options)
+                channel = grpc.aio.insecure_channel(target, options=options, interceptors=interceptors)
         self._channel = channel
         self._stub = data_broker_pb2_grpc.DataBrokerStub(channel)
 

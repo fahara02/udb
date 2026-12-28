@@ -1284,14 +1284,10 @@ TOKEN_CHECKS: tuple[TokenCheck, ...] = (
             '"typed_native_mutation_json"',
             '"typed_native_mutation_compile"',
             '"external_identity_upsert_verify"',
-            '"principal_hard_delete_tx_begin"',
-            '"principal_hard_delete_tx_commit"',
             '"idp secret encryption-at-rest failed: {err}"',
             '"typed native mutation JSON failed: {err}"',
             '"typed native mutation did not compile to SQL"',
             '"external identity vanished after upsert"',
-            '"principal hard delete tx begin failed: {err}"',
-            '"principal hard delete tx commit failed: {err}"',
             "idp_store_internal_status_carries_typed_detail",
             "fn assert_internal_detail(",
             "ErrorKind::Internal",
@@ -6195,19 +6191,15 @@ TOKEN_CHECKS: tuple[TokenCheck, ...] = (
             "fn uuid_field_status(",
             "fn invalid_json_field_value_status(",
             "fn named_json_field_status(",
-            "fn required_store_field_status(",
             "fn not_on_or_after_out_of_range_status(",
             '"{field} must be a UUID"',
             '"invalid JSON field value: {err}"',
             '"{field} must be valid JSON: {err}"',
-            '"{field} is required"',
             '"not_on_or_after_unix is out of range"',
             '"must be a valid UUID"',
             '"must decode as valid JSON"',
-            '"must be non-empty"',
             '"must be a valid Unix timestamp representable by chrono"',
             "uuid_value(\"not-a-uuid\", \"provider_id\")",
-            "required_store_field_status(\"tenant_id\")",
             "not_on_or_after_out_of_range_status()",
             "json_or_null(\"{not-json\")",
             "json_value(\"{not-json\", \"saml_idp_certs_json\")",
@@ -10523,8 +10515,10 @@ def authz_mutation_revision_cocommit_hits(root: Path) -> list[str]:
             hits.append(f"{prefix}/{file}: {function}: governance body scope must match the claim")
         if file == "mod.rs" and function in ("revoke_role", "delete_role", "delete_policy_rule"):
             context = f'let context = authz_tenant_mutation_context(&metadata, "{function}")?;'
-            scoped_read = "self.read_authz_mutation_row(&context.tenant_id,"
-            if not token_present(context, body) or not token_present(scoped_read, body):
+            # The tenant is the caller's own, or for a platform admin the record's.
+            record_tenant = "self.authz_record_tenant(&context.tenant_id,"
+            scoped_read = "self.read_authz_mutation_row(&record_tenant,"
+            if not all(token_present(token, body) for token in (context, record_tenant, scoped_read)):
                 hits.append(f"{prefix}/{file}: {function}: mutation scope reads must retain the resolved request tenant")
     text = read(root / prefix / "governance_sim.rs")
     methods = list(declarations.finditer(text))
@@ -10790,7 +10784,8 @@ def write_fixture(root: Path) -> None:
         if file == "mod.rs" and function in ("revoke_role", "delete_role", "delete_policy_rule"):
             body.extend([
                 f'let context = authz_tenant_mutation_context(&metadata, "{function}")?;',
-                "self.read_authz_mutation_row(&context.tenant_id, model, filter, fields).await?;",
+                "self.authz_record_tenant(&context.tenant_id, model, id_field, id).await?;",
+                "self.read_authz_mutation_row(&record_tenant, model, filter, fields).await?;",
             ])
         fixture_text_by_path.setdefault(path, []).append(
             f"    async fn {function}() {{ " + " ".join(body) + " }"
@@ -10922,7 +10917,7 @@ def run_selftest() -> None:
                 if missing == "context":
                     body = body.replace(f'let context = authz_tenant_mutation_context(&metadata, "{function}")?;', "")
                 else:
-                    body = body.replace("read_authz_mutation_row(&context.tenant_id,", 'read_authz_mutation_row("",')
+                    body = body.replace("read_authz_mutation_row(&record_tenant,", 'read_authz_mutation_row("",')
                 target.write_text(text[:start] + body + text[end:], encoding="utf-8")
                 failures = check_root(root)
                 assert any(function in failure and "scope reads must retain" in failure for failure in failures), (function, missing, failures)

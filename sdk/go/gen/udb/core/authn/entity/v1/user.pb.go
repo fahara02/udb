@@ -328,7 +328,7 @@ var File_udb_core_authn_entity_v1_user_proto protoreflect.FileDescriptor
 
 const file_udb_core_authn_entity_v1_user_proto_rawDesc = "" +
 	"\n" +
-	"#udb/core/authn/entity/v1/user.proto\x12\x18udb.core.authn.entity.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a$udb/core/authn/entity/v1/enums.proto\x1a\x1budb/core/common/v1/db.proto\x1a!udb/core/common/v1/security.proto\"\xfe'\n" +
+	"#udb/core/authn/entity/v1/user.proto\x12\x18udb.core.authn.entity.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a$udb/core/authn/entity/v1/enums.proto\x1a\x1budb/core/common/v1/db.proto\x1a!udb/core/common/v1/security.proto\"\xba(\n" +
 	"\x04User\x12C\n" +
 	"\auser_id\x18\x01 \x01(\tB*\x82\xb7\x18&\n" +
 	"\auser_id\x12\x04UUID\x18\x01(\x01:\x11gen_random_uuid()R\x06userId\x12\xbc\x01\n" +
@@ -411,9 +411,9 @@ const file_udb_core_authn_entity_v1_user_proto_rawDesc = "" +
 	"\x1bpassword_change_required_at\x18\x1d \x01(\v2\x1a.google.protobuf.TimestampB\xa2\x01\x82\xb7\x18\x9d\x01\n" +
 	"\x1bpassword_change_required_at\x12\vTIMESTAMPTZZqSet while the account holds an admin-issued temporary password; sign-in issues no token until the user changes itR\x18passwordChangeRequiredAt\x12\xd5\x01\n" +
 	"\x13sms_mfa_enrolled_at\x18\x1e \x01(\v2\x1a.google.protobuf.TimestampB\x89\x01\x82\xb7\x18\x84\x01\n" +
-	"\x13sms_mfa_enrolled_at\x12\vTIMESTAMPTZZ`Set while the verified phone is enrolled as an SMS second factor; cleared when the phone changesR\x10smsMfaEnrolledAt:\xc4\x06\xa2\xb5\x187\b\x01\x12\x12udb:user:{user_id}\x18\xac\x02 \x01(\x01:\x12REDIS_CLUSTER_ADDRB\x04user\xfa\xb6\x18\xe8\x04\n" +
-	"\x05users\x12\tudb_authn\x18\x01 \x01*HAccounts authenticated by UDB or mapped from external identity providers0\x018\x01@\x01b^\n" +
-	"\x10tenant_isolation\x1aH(tenant_id::text = current_setting('app.current_tenant_id', true)::text)(\x01\x8a\x01.\n" +
+	"\x13sms_mfa_enrolled_at\x12\vTIMESTAMPTZZ`Set while the verified phone is enrolled as an SMS second factor; cleared when the phone changesR\x10smsMfaEnrolledAt:\x80\a\xa2\xb5\x187\b\x01\x12\x12udb:user:{user_id}\x18\xac\x02 \x01(\x01:\x12REDIS_CLUSTER_ADDRB\x04user\xfa\xb6\x18\xa4\x05\n" +
+	"\x05users\x12\tudb_authn\x18\x01 \x01*HAccounts authenticated by UDB or mapped from external identity providers0\x018\x01@\x01b\x99\x01\n" +
+	"\x10tenant_isolation\x1a\x82\x01((tenant_id::text = current_setting('app.current_tenant_id', true)::text) OR current_setting('app.platform_admin', true) = 'true')(\x01\x8a\x01.\n" +
 	"\x0fidx_users_email\x12\x05BTREE\x18\x01:\vemail <> ''Z\x05email\x9a\x01\x12\n" +
 	"\bpgcrypto\x12\x06public\x9a\x01\x11\n" +
 	"\apg_trgm\x12\x06public\xaa\x01O\n" +

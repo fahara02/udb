@@ -205,4 +205,57 @@ public interface SubscribeRequestOrBuilder extends
    */
   com.google.protobuf.ByteString
       getSinceEventIdBytes();
+
+  /**
+   * <pre>
+   * The fields each row carries, in the snapshot and in every change; the primary
+   * key always comes along. A PII, encrypted or masked field needs the scope a
+   * read naming it needs. Empty = every field, except that the snapshot of an
+   * application table leaves out the ones in `LiveQuerySnapshot.omitted_fields`.
+   * </pre>
+   *
+   * <code>repeated string fields = 8 [json_name = "fields"];</code>
+   * @return A list containing the fields.
+   */
+  java.util.List<java.lang.String>
+      getFieldsList();
+  /**
+   * <pre>
+   * The fields each row carries, in the snapshot and in every change; the primary
+   * key always comes along. A PII, encrypted or masked field needs the scope a
+   * read naming it needs. Empty = every field, except that the snapshot of an
+   * application table leaves out the ones in `LiveQuerySnapshot.omitted_fields`.
+   * </pre>
+   *
+   * <code>repeated string fields = 8 [json_name = "fields"];</code>
+   * @return The count of fields.
+   */
+  int getFieldsCount();
+  /**
+   * <pre>
+   * The fields each row carries, in the snapshot and in every change; the primary
+   * key always comes along. A PII, encrypted or masked field needs the scope a
+   * read naming it needs. Empty = every field, except that the snapshot of an
+   * application table leaves out the ones in `LiveQuerySnapshot.omitted_fields`.
+   * </pre>
+   *
+   * <code>repeated string fields = 8 [json_name = "fields"];</code>
+   * @param index The index of the element to return.
+   * @return The fields at the given index.
+   */
+  java.lang.String getFields(int index);
+  /**
+   * <pre>
+   * The fields each row carries, in the snapshot and in every change; the primary
+   * key always comes along. A PII, encrypted or masked field needs the scope a
+   * read naming it needs. Empty = every field, except that the snapshot of an
+   * application table leaves out the ones in `LiveQuerySnapshot.omitted_fields`.
+   * </pre>
+   *
+   * <code>repeated string fields = 8 [json_name = "fields"];</code>
+   * @param index The index of the value to return.
+   * @return The bytes of the fields at the given index.
+   */
+  com.google.protobuf.ByteString
+      getFieldsBytes(int index);
 }

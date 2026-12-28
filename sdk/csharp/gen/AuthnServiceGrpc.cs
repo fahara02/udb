@@ -78,6 +78,10 @@ namespace Udb.Core.Authn.Services.V1 {
     [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
     static readonly grpc::Marshaller<global::Udb.Core.Authn.Services.V1.ChangeUserStatusResponse> __Marshaller_udb_core_authn_services_v1_ChangeUserStatusResponse = grpc::Marshallers.Create(__Helper_SerializeMessage, context => __Helper_DeserializeMessage(context, global::Udb.Core.Authn.Services.V1.ChangeUserStatusResponse.Parser));
     [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+    static readonly grpc::Marshaller<global::Udb.Core.Authn.Services.V1.EraseUserRequest> __Marshaller_udb_core_authn_services_v1_EraseUserRequest = grpc::Marshallers.Create(__Helper_SerializeMessage, context => __Helper_DeserializeMessage(context, global::Udb.Core.Authn.Services.V1.EraseUserRequest.Parser));
+    [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+    static readonly grpc::Marshaller<global::Udb.Core.Authn.Services.V1.EraseUserResponse> __Marshaller_udb_core_authn_services_v1_EraseUserResponse = grpc::Marshallers.Create(__Helper_SerializeMessage, context => __Helper_DeserializeMessage(context, global::Udb.Core.Authn.Services.V1.EraseUserResponse.Parser));
+    [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
     static readonly grpc::Marshaller<global::Udb.Core.Authn.Services.V1.AdminResetPasswordRequest> __Marshaller_udb_core_authn_services_v1_AdminResetPasswordRequest = grpc::Marshallers.Create(__Helper_SerializeMessage, context => __Helper_DeserializeMessage(context, global::Udb.Core.Authn.Services.V1.AdminResetPasswordRequest.Parser));
     [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
     static readonly grpc::Marshaller<global::Udb.Core.Authn.Services.V1.AdminResetPasswordResponse> __Marshaller_udb_core_authn_services_v1_AdminResetPasswordResponse = grpc::Marshallers.Create(__Helper_SerializeMessage, context => __Helper_DeserializeMessage(context, global::Udb.Core.Authn.Services.V1.AdminResetPasswordResponse.Parser));
@@ -453,6 +457,14 @@ namespace Udb.Core.Authn.Services.V1 {
         "ChangeUserStatus",
         __Marshaller_udb_core_authn_services_v1_ChangeUserStatusRequest,
         __Marshaller_udb_core_authn_services_v1_ChangeUserStatusResponse);
+
+    [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+    static readonly grpc::Method<global::Udb.Core.Authn.Services.V1.EraseUserRequest, global::Udb.Core.Authn.Services.V1.EraseUserResponse> __Method_EraseUser = new grpc::Method<global::Udb.Core.Authn.Services.V1.EraseUserRequest, global::Udb.Core.Authn.Services.V1.EraseUserResponse>(
+        grpc::MethodType.Unary,
+        __ServiceName,
+        "EraseUser",
+        __Marshaller_udb_core_authn_services_v1_EraseUserRequest,
+        __Marshaller_udb_core_authn_services_v1_EraseUserResponse);
 
     [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
     static readonly grpc::Method<global::Udb.Core.Authn.Services.V1.AdminResetPasswordRequest, global::Udb.Core.Authn.Services.V1.AdminResetPasswordResponse> __Method_AdminResetPassword = new grpc::Method<global::Udb.Core.Authn.Services.V1.AdminResetPasswordRequest, global::Udb.Core.Authn.Services.V1.AdminResetPasswordResponse>(
@@ -1168,6 +1180,25 @@ namespace Udb.Core.Authn.Services.V1 {
 
       [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
       public virtual global::System.Threading.Tasks.Task<global::Udb.Core.Authn.Services.V1.ChangeUserStatusResponse> ChangeUserStatus(global::Udb.Core.Authn.Services.V1.ChangeUserStatusRequest request, grpc::ServerCallContext context)
+      {
+        throw new grpc::RpcException(new grpc::Status(grpc::StatusCode.Unimplemented, ""));
+      }
+
+      /// <summary>
+      /// Erase a PERSON's account, as an admin of their tenant. In one transaction
+      /// the username, email, phone, name, attributes and credentials are replaced
+      /// or removed, every session and refresh family ends, roles and rules naming
+      /// the person go, and `udb.authn.user.erased.v1` is recorded. The account id
+      /// stays, deactivated for good, so records that name it remain valid; the
+      /// username and email are free again. Messages and, with delete_files, uploaded
+      /// files follow. The response lists what is left. Refused for a service account
+      /// and for the last active admin of the tenant. Repeating it is safe.
+      /// </summary>
+      /// <param name="request">The request received from the client.</param>
+      /// <param name="context">The context of the server-side call handler being invoked.</param>
+      /// <returns>The response to send back to the client (wrapped by a task).</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual global::System.Threading.Tasks.Task<global::Udb.Core.Authn.Services.V1.EraseUserResponse> EraseUser(global::Udb.Core.Authn.Services.V1.EraseUserRequest request, grpc::ServerCallContext context)
       {
         throw new grpc::RpcException(new grpc::Status(grpc::StatusCode.Unimplemented, ""));
       }
@@ -2311,6 +2342,82 @@ namespace Udb.Core.Authn.Services.V1 {
       public virtual grpc::AsyncUnaryCall<global::Udb.Core.Authn.Services.V1.ChangeUserStatusResponse> ChangeUserStatusAsync(global::Udb.Core.Authn.Services.V1.ChangeUserStatusRequest request, grpc::CallOptions options)
       {
         return CallInvoker.AsyncUnaryCall(__Method_ChangeUserStatus, null, options, request);
+      }
+      /// <summary>
+      /// Erase a PERSON's account, as an admin of their tenant. In one transaction
+      /// the username, email, phone, name, attributes and credentials are replaced
+      /// or removed, every session and refresh family ends, roles and rules naming
+      /// the person go, and `udb.authn.user.erased.v1` is recorded. The account id
+      /// stays, deactivated for good, so records that name it remain valid; the
+      /// username and email are free again. Messages and, with delete_files, uploaded
+      /// files follow. The response lists what is left. Refused for a service account
+      /// and for the last active admin of the tenant. Repeating it is safe.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
+      /// <param name="deadline">An optional deadline for the call. The call will be cancelled if deadline is hit.</param>
+      /// <param name="cancellationToken">An optional token for canceling the call.</param>
+      /// <returns>The response received from the server.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual global::Udb.Core.Authn.Services.V1.EraseUserResponse EraseUser(global::Udb.Core.Authn.Services.V1.EraseUserRequest request, grpc::Metadata headers = null, global::System.DateTime? deadline = null, global::System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken))
+      {
+        return EraseUser(request, new grpc::CallOptions(headers, deadline, cancellationToken));
+      }
+      /// <summary>
+      /// Erase a PERSON's account, as an admin of their tenant. In one transaction
+      /// the username, email, phone, name, attributes and credentials are replaced
+      /// or removed, every session and refresh family ends, roles and rules naming
+      /// the person go, and `udb.authn.user.erased.v1` is recorded. The account id
+      /// stays, deactivated for good, so records that name it remain valid; the
+      /// username and email are free again. Messages and, with delete_files, uploaded
+      /// files follow. The response lists what is left. Refused for a service account
+      /// and for the last active admin of the tenant. Repeating it is safe.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="options">The options for the call.</param>
+      /// <returns>The response received from the server.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual global::Udb.Core.Authn.Services.V1.EraseUserResponse EraseUser(global::Udb.Core.Authn.Services.V1.EraseUserRequest request, grpc::CallOptions options)
+      {
+        return CallInvoker.BlockingUnaryCall(__Method_EraseUser, null, options, request);
+      }
+      /// <summary>
+      /// Erase a PERSON's account, as an admin of their tenant. In one transaction
+      /// the username, email, phone, name, attributes and credentials are replaced
+      /// or removed, every session and refresh family ends, roles and rules naming
+      /// the person go, and `udb.authn.user.erased.v1` is recorded. The account id
+      /// stays, deactivated for good, so records that name it remain valid; the
+      /// username and email are free again. Messages and, with delete_files, uploaded
+      /// files follow. The response lists what is left. Refused for a service account
+      /// and for the last active admin of the tenant. Repeating it is safe.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
+      /// <param name="deadline">An optional deadline for the call. The call will be cancelled if deadline is hit.</param>
+      /// <param name="cancellationToken">An optional token for canceling the call.</param>
+      /// <returns>The call object.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual grpc::AsyncUnaryCall<global::Udb.Core.Authn.Services.V1.EraseUserResponse> EraseUserAsync(global::Udb.Core.Authn.Services.V1.EraseUserRequest request, grpc::Metadata headers = null, global::System.DateTime? deadline = null, global::System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken))
+      {
+        return EraseUserAsync(request, new grpc::CallOptions(headers, deadline, cancellationToken));
+      }
+      /// <summary>
+      /// Erase a PERSON's account, as an admin of their tenant. In one transaction
+      /// the username, email, phone, name, attributes and credentials are replaced
+      /// or removed, every session and refresh family ends, roles and rules naming
+      /// the person go, and `udb.authn.user.erased.v1` is recorded. The account id
+      /// stays, deactivated for good, so records that name it remain valid; the
+      /// username and email are free again. Messages and, with delete_files, uploaded
+      /// files follow. The response lists what is left. Refused for a service account
+      /// and for the last active admin of the tenant. Repeating it is safe.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="options">The options for the call.</param>
+      /// <returns>The call object.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual grpc::AsyncUnaryCall<global::Udb.Core.Authn.Services.V1.EraseUserResponse> EraseUserAsync(global::Udb.Core.Authn.Services.V1.EraseUserRequest request, grpc::CallOptions options)
+      {
+        return CallInvoker.AsyncUnaryCall(__Method_EraseUser, null, options, request);
       }
       /// <summary>
       /// Admin-triggered password reset — sends email OTP to complete flow
@@ -6151,6 +6258,7 @@ namespace Udb.Core.Authn.Services.V1 {
           .AddMethod(__Method_ListUsers, serviceImpl.ListUsers)
           .AddMethod(__Method_UpdateUser, serviceImpl.UpdateUser)
           .AddMethod(__Method_ChangeUserStatus, serviceImpl.ChangeUserStatus)
+          .AddMethod(__Method_EraseUser, serviceImpl.EraseUser)
           .AddMethod(__Method_AdminResetPassword, serviceImpl.AdminResetPassword)
           .AddMethod(__Method_SetServiceAccountPassword, serviceImpl.SetServiceAccountPassword)
           .AddMethod(__Method_AdminSetTemporaryPassword, serviceImpl.AdminSetTemporaryPassword)
@@ -6249,6 +6357,7 @@ namespace Udb.Core.Authn.Services.V1 {
       serviceBinder.AddMethod(__Method_ListUsers, serviceImpl == null ? null : new grpc::UnaryServerMethod<global::Udb.Core.Authn.Services.V1.ListUsersRequest, global::Udb.Core.Authn.Services.V1.ListUsersResponse>(serviceImpl.ListUsers));
       serviceBinder.AddMethod(__Method_UpdateUser, serviceImpl == null ? null : new grpc::UnaryServerMethod<global::Udb.Core.Authn.Services.V1.UpdateUserRequest, global::Udb.Core.Authn.Services.V1.UpdateUserResponse>(serviceImpl.UpdateUser));
       serviceBinder.AddMethod(__Method_ChangeUserStatus, serviceImpl == null ? null : new grpc::UnaryServerMethod<global::Udb.Core.Authn.Services.V1.ChangeUserStatusRequest, global::Udb.Core.Authn.Services.V1.ChangeUserStatusResponse>(serviceImpl.ChangeUserStatus));
+      serviceBinder.AddMethod(__Method_EraseUser, serviceImpl == null ? null : new grpc::UnaryServerMethod<global::Udb.Core.Authn.Services.V1.EraseUserRequest, global::Udb.Core.Authn.Services.V1.EraseUserResponse>(serviceImpl.EraseUser));
       serviceBinder.AddMethod(__Method_AdminResetPassword, serviceImpl == null ? null : new grpc::UnaryServerMethod<global::Udb.Core.Authn.Services.V1.AdminResetPasswordRequest, global::Udb.Core.Authn.Services.V1.AdminResetPasswordResponse>(serviceImpl.AdminResetPassword));
       serviceBinder.AddMethod(__Method_SetServiceAccountPassword, serviceImpl == null ? null : new grpc::UnaryServerMethod<global::Udb.Core.Authn.Services.V1.SetServiceAccountPasswordRequest, global::Udb.Core.Authn.Services.V1.SetServiceAccountPasswordResponse>(serviceImpl.SetServiceAccountPassword));
       serviceBinder.AddMethod(__Method_AdminSetTemporaryPassword, serviceImpl == null ? null : new grpc::UnaryServerMethod<global::Udb.Core.Authn.Services.V1.AdminSetTemporaryPasswordRequest, global::Udb.Core.Authn.Services.V1.AdminSetTemporaryPasswordResponse>(serviceImpl.AdminSetTemporaryPassword));

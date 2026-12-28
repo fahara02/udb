@@ -188,7 +188,7 @@ var File_udb_core_authn_entity_v1_token_family_proto protoreflect.FileDescriptor
 
 const file_udb_core_authn_entity_v1_token_family_proto_rawDesc = "" +
 	"\n" +
-	"+udb/core/authn/entity/v1/token_family.proto\x12\x18udb.core.authn.entity.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1budb/core/common/v1/db.proto\x1a!udb/core/common/v1/security.proto\"\xb7\x0f\n" +
+	"+udb/core/authn/entity/v1/token_family.proto\x12\x18udb.core.authn.entity.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1budb/core/common/v1/db.proto\x1a!udb/core/common/v1/security.proto\"\xf3\x0f\n" +
 	"\vTokenFamily\x12I\n" +
 	"\tfamily_id\x18\x01 \x01(\tB,\x82\xb7\x18(\n" +
 	"\tfamily_id\x12\x04UUID\x18\x01(\x01:\x11gen_random_uuid()R\bfamilyId\x12^\n" +
@@ -228,9 +228,9 @@ const file_udb_core_authn_entity_v1_token_family_proto_rawDesc = "" +
 	"\n" +
 	"updated_at\x18\x0e \x01(\v2\x1a.google.protobuf.TimestampB4\x82\xb7\x180\n" +
 	"\n" +
-	"updated_at\x12\vTIMESTAMPTZ\x18\x01:\x11CURRENT_TIMESTAMP`\x01R\tupdatedAt:\x91\x04\xfa\xb6\x18\x8f\x03\n" +
-	"\x0etoken_families\x12\tudb_authn\x18\x15 \x01*;Refresh-token family lineage for rotation + reuse detection@\x01b^\n" +
-	"\x10tenant_isolation\x1aH(tenant_id::text = current_setting('app.current_tenant_id', true)::text)(\x01\x8a\x01/\n" +
+	"updated_at\x12\vTIMESTAMPTZ\x18\x01:\x11CURRENT_TIMESTAMP`\x01R\tupdatedAt:\xcd\x04\xfa\xb6\x18\xcb\x03\n" +
+	"\x0etoken_families\x12\tudb_authn\x18\x15 \x01*;Refresh-token family lineage for rotation + reuse detection@\x01b\x99\x01\n" +
+	"\x10tenant_isolation\x1a\x82\x01((tenant_id::text = current_setting('app.current_tenant_id', true)::text) OR current_setting('app.platform_admin', true) = 'true')(\x01\x8a\x01/\n" +
 	"\x1aidx_token_families_session\x12\x05BTREEZ\n" +
 	"session_id\x8a\x013\n" +
 	"\x1cidx_token_families_principal\x12\x05BTREEZ\fprincipal_id\x8a\x01@\n" +

@@ -33,6 +33,9 @@ var ErrNoDeltaFeed = errors.New("udb: live query: the broker has no CDC change f
 type LiveQueryEvent[T proto.Message] struct {
 	// Snapshot is set on snapshot deliveries: the rows matching now.
 	Snapshot []T
+	// OmittedFields, on a snapshot, names the protected fields its rows leave out
+	// because LiveQueryOptions.Fields is empty. They are not empty in the database.
+	OmittedFields []string
 	// Resumed is true for a snapshot that follows a reconnect. Changes missed
 	// while disconnected are replayed after it, so a view that applies changes
 	// by key converges either way.
@@ -58,6 +61,10 @@ type LiveQueryOptions struct {
 	// AnyOf groups are each an OR of predicates, AND-ed with Where and with
 	// each other: status IN (open, held) AND (owner = me OR assignee = me).
 	AnyOf [][]*livequeryv1.LiveQueryPredicate
+	// Fields each row carries, in the snapshot and in every change; the primary key
+	// always comes along. Empty means every field (see LiveQueryEvent.OmittedFields).
+	// Brokers before 0.6.31 ignore it.
+	Fields []string
 	// SnapshotLimit caps the snapshot rows (the broker clamps it).
 	SnapshotLimit int32
 	// SinceEventID resumes after a change delivered by an earlier process.
@@ -146,6 +153,7 @@ func LiveQuery[T proto.Message](ctx context.Context, u *Udb, opts LiveQueryOptio
 		MessageType:   messageType,
 		Filters:       opts.Where,
 		SnapshotLimit: opts.SnapshotLimit,
+		Fields:        opts.Fields,
 	}
 	for _, group := range opts.AnyOf {
 		request.AnyOf = append(request.AnyOf, &livequeryv1.LiveQueryAnyOf{Predicates: group})
@@ -217,7 +225,7 @@ func liveQueryOnce[T proto.Message](ctx context.Context, client livequeryv1.Live
 				}
 				rows = append(rows, row)
 			}
-			if err := handle(ctx, LiveQueryEvent[T]{Snapshot: rows, Resumed: resumed}); err != nil {
+			if err := handle(ctx, LiveQueryEvent[T]{Snapshot: rows, OmittedFields: payload.Snapshot.GetOmittedFields(), Resumed: resumed}); err != nil {
 				return progressed, &consumeFatal{err: err}
 			}
 			progressed = true

@@ -84,7 +84,7 @@ udb auth bootstrap user --username admin --email admin@example.com \
 udb up --project billing --tenant "$TENANT_UUID"                 # catalog + udb.yaml policies
 # or: udb catalog bootstrap --project billing
 #     udb policy apply -f policies.yaml --tenant "$TENANT_UUID"
-udb auth api-key create --owner <service-account-id> --name billing-api --scope <scope>
+udb auth api-key create --owner <service-account-id> --name billing-api --scope <scope> --out billing-api.key
 ```
 
 See [security.md](security.md#seeding-data-plane-authorization-the-standard-path)

@@ -45,7 +45,7 @@ public final class MfaChallengeProto {
       "/protobuf/timestamp.proto\032$udb/core/auth" +
       "n/entity/v1/enums.proto\032\033udb/core/common" +
       "/v1/db.proto\032!udb/core/common/v1/securit" +
-      "y.proto\"\217\020\n\014MfaChallenge\022R\n\014challenge_id" +
+      "y.proto\"\313\020\n\014MfaChallenge\022R\n\014challenge_id" +
       "\030\001 \001(\tB/\202\267\030+\n\014challenge_id\022\004UUID\030\001(\001:\021ge" +
       "n_random_uuid()R\013challengeId\0226\n\007user_id\030" +
       "\002 \001(\tB\035\202\267\030\031\n\007user_id\022\014VARCHAR(160)\030\001R\006us" +
@@ -85,25 +85,26 @@ public final class MfaChallengeProto {
       "d\030\017 \001(\tBe\202\267\030a\n\025webauthn_challenge_id\022\013VA" +
       "RCHAR(64)\030\001:\002\'\'Z5WebAuthn assertion chal" +
       "lenge for a WEBAUTHN challengeR\023webauthn" +
-      "ChallengeId:\313\003\372\266\030\315\002\n\016mfa_challenges\022\tudb" +
+      "ChallengeId:\207\004\372\266\030\211\003\n\016mfa_challenges\022\tudb" +
       "_authn\030\030 \001*FFirst-class step-up MFA chal" +
       "lenge records (single-use, atomic consum" +
-      "e)@\001b^\n\020tenant_isolation\032H(tenant_id::te" +
-      "xt = current_setting(\'app.current_tenant" +
-      "_id\', true)::text)(\001\212\001)\n\027idx_mfa_challen" +
-      "ges_user\022\005BTREEZ\007user_id\212\001/\n\032idx_mfa_cha" +
-      "llenges_expires\022\005BTREEZ\nexpires_at\352\001\007pri" +
-      "mary\372\001\031authn:mfa-challenges:read\212\262\031u\n\006te" +
-      "nant\032\ttenant_id*4tenant_id = current_set" +
-      "ting(\'app.current_tenant_id\')2\004none:\016aut" +
-      "hn.security@\036H\002R\006tenantZ\010standardB\374\001\n\034co" +
-      "m.udb.core.authn.entity.v1B\021MfaChallenge" +
-      "ProtoP\001ZDgithub.com/fahara02/udb/sdk/go/" +
-      "gen/udb/core/authn/entity/v1;entityv1\242\002\004" +
-      "UCAE\252\002\030Udb.Core.Authn.Entity.V1\312\002\030Udb\\Co" +
-      "re\\Authn\\Entity\\V1\342\002$Udb\\GPBMetadata\\Cor" +
-      "e\\Authn\\Entity\\V1\352\002\034Udb::Core::Authn::En" +
-      "tity::V1b\006proto3"
+      "e)@\001b\231\001\n\020tenant_isolation\032\202\001((tenant_id:" +
+      ":text = current_setting(\'app.current_ten" +
+      "ant_id\', true)::text) OR current_setting" +
+      "(\'app.platform_admin\', true) = \'true\')(\001" +
+      "\212\001)\n\027idx_mfa_challenges_user\022\005BTREEZ\007use" +
+      "r_id\212\001/\n\032idx_mfa_challenges_expires\022\005BTR" +
+      "EEZ\nexpires_at\352\001\007primary\372\001\031authn:mfa-cha" +
+      "llenges:read\212\262\031u\n\006tenant\032\ttenant_id*4ten" +
+      "ant_id = current_setting(\'app.current_te" +
+      "nant_id\')2\004none:\016authn.security@\036H\002R\006ten" +
+      "antZ\010standardB\374\001\n\034com.udb.core.authn.ent" +
+      "ity.v1B\021MfaChallengeProtoP\001ZDgithub.com/" +
+      "fahara02/udb/sdk/go/gen/udb/core/authn/e" +
+      "ntity/v1;entityv1\242\002\004UCAE\252\002\030Udb.Core.Auth" +
+      "n.Entity.V1\312\002\030Udb\\Core\\Authn\\Entity\\V1\342\002" +
+      "$Udb\\GPBMetadata\\Core\\Authn\\Entity\\V1\352\002\034" +
+      "Udb::Core::Authn::Entity::V1b\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,

@@ -44,7 +44,7 @@ public final class TokenFamilyProto {
       "proto\022\030udb.core.authn.entity.v1\032\037google/" +
       "protobuf/timestamp.proto\032\033udb/core/commo" +
       "n/v1/db.proto\032!udb/core/common/v1/securi" +
-      "ty.proto\"\267\017\n\013TokenFamily\022I\n\tfamily_id\030\001 " +
+      "ty.proto\"\363\017\n\013TokenFamily\022I\n\tfamily_id\030\001 " +
       "\001(\tB,\202\267\030(\n\tfamily_id\022\004UUID\030\001(\001:\021gen_rand" +
       "om_uuid()R\010familyId\022^\n\nsession_id\030\002 \001(\tB" +
       "?\202\267\030;\n\nsession_id\022\014VARCHAR(128)Z\037Issuing" +
@@ -80,27 +80,28 @@ public final class TokenFamilyProto {
       "ESTAMP`\001h\001R\tcreatedAt\022o\n\nupdated_at\030\016 \001(" +
       "\0132\032.google.protobuf.TimestampB4\202\267\0300\n\nupd" +
       "ated_at\022\013TIMESTAMPTZ\030\001:\021CURRENT_TIMESTAM" +
-      "P`\001R\tupdatedAt:\221\004\372\266\030\217\003\n\016token_families\022\t" +
+      "P`\001R\tupdatedAt:\315\004\372\266\030\313\003\n\016token_families\022\t" +
       "udb_authn\030\025 \001*;Refresh-token family line" +
-      "age for rotation + reuse detection@\001b^\n\020" +
-      "tenant_isolation\032H(tenant_id::text = cur" +
-      "rent_setting(\'app.current_tenant_id\', tr" +
-      "ue)::text)(\001\212\001/\n\032idx_token_families_sess" +
-      "ion\022\005BTREEZ\nsession_id\212\0013\n\034idx_token_fam" +
-      "ilies_principal\022\005BTREEZ\014principal_id\212\001@\n" +
-      "\036idx_token_families_current_jti\022\004HASHZ\030c" +
-      "urrent_refresh_jti_hash\352\001\007primary\372\001\031auth" +
-      "n:token-families:read\212\262\031y\n\006tenant\032\ttenan" +
-      "t_id*4tenant_id = current_setting(\'app.c" +
-      "urrent_tenant_id\')2\004none:\021authn.operatio" +
-      "nal@\264\001H\002R\006tenantZ\010standardB\373\001\n\034com.udb.c" +
-      "ore.authn.entity.v1B\020TokenFamilyProtoP\001Z" +
-      "Dgithub.com/fahara02/udb/sdk/go/gen/udb/" +
-      "core/authn/entity/v1;entityv1\242\002\004UCAE\252\002\030U" +
-      "db.Core.Authn.Entity.V1\312\002\030Udb\\Core\\Authn" +
-      "\\Entity\\V1\342\002$Udb\\GPBMetadata\\Core\\Authn\\" +
-      "Entity\\V1\352\002\034Udb::Core::Authn::Entity::V1" +
-      "b\006proto3"
+      "age for rotation + reuse detection@\001b\231\001\n" +
+      "\020tenant_isolation\032\202\001((tenant_id::text = " +
+      "current_setting(\'app.current_tenant_id\'," +
+      " true)::text) OR current_setting(\'app.pl" +
+      "atform_admin\', true) = \'true\')(\001\212\001/\n\032idx" +
+      "_token_families_session\022\005BTREEZ\nsession_" +
+      "id\212\0013\n\034idx_token_families_principal\022\005BTR" +
+      "EEZ\014principal_id\212\001@\n\036idx_token_families_" +
+      "current_jti\022\004HASHZ\030current_refresh_jti_h" +
+      "ash\352\001\007primary\372\001\031authn:token-families:rea" +
+      "d\212\262\031y\n\006tenant\032\ttenant_id*4tenant_id = cu" +
+      "rrent_setting(\'app.current_tenant_id\')2\004" +
+      "none:\021authn.operational@\264\001H\002R\006tenantZ\010st" +
+      "andardB\373\001\n\034com.udb.core.authn.entity.v1B" +
+      "\020TokenFamilyProtoP\001ZDgithub.com/fahara02" +
+      "/udb/sdk/go/gen/udb/core/authn/entity/v1" +
+      ";entityv1\242\002\004UCAE\252\002\030Udb.Core.Authn.Entity" +
+      ".V1\312\002\030Udb\\Core\\Authn\\Entity\\V1\342\002$Udb\\GPB" +
+      "Metadata\\Core\\Authn\\Entity\\V1\352\002\034Udb::Cor" +
+      "e::Authn::Entity::V1b\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,

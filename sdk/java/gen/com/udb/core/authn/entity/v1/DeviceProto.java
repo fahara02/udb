@@ -45,7 +45,7 @@ public final class DeviceProto {
       "uf/timestamp.proto\032$udb/core/authn/entit" +
       "y/v1/enums.proto\032\033udb/core/common/v1/db." +
       "proto\032!udb/core/common/v1/security.proto" +
-      "\"\214\r\n\006Device\022I\n\tdevice_id\030\001 \001(\tB,\202\267\030(\n\tde" +
+      "\"\310\r\n\006Device\022I\n\tdevice_id\030\001 \001(\tB,\202\267\030(\n\tde" +
       "vice_id\022\004UUID\030\001(\001:\021gen_random_uuid()R\010de" +
       "viceId\0226\n\007user_id\030\002 \001(\tB\035\202\267\030\031\n\007user_id\022\014" +
       "VARCHAR(160)\030\001R\006userId\022>\n\ttenant_id\030\003 \001(" +
@@ -75,25 +75,26 @@ public final class DeviceProto {
       "dAt\022X\n\nrevoked_at\030\014 \001(\0132\032.google.protobu" +
       "f.TimestampB\035\202\267\030\031\n\nrevoked_at\022\013TIMESTAMP" +
       "TZR\trevokedAt\022=\n\nrevoked_by\030\r \001(\tB\036\202\267\030\032\n" +
-      "\nrevoked_by\022\014VARCHAR(160)R\trevokedBy:\270\003\372" +
-      "\266\030\266\002\n\007devices\022\tudb_authn\030\027 \001*BRegistered" +
+      "\nrevoked_by\022\014VARCHAR(160)R\trevokedBy:\364\003\372" +
+      "\266\030\362\002\n\007devices\022\tudb_authn\030\027 \001*BRegistered" +
       " user devices for session/refresh bindin" +
-      "g and revocation@\001b^\n\020tenant_isolation\032H" +
-      "(tenant_id::text = current_setting(\'app." +
-      "current_tenant_id\', true)::text)(\001\212\001\"\n\020i" +
-      "dx_devices_user\022\005BTREEZ\007user_id\212\0011\n\027idx_" +
-      "devices_fingerprint\022\004HASHZ\020fingerprint_h" +
-      "ash\352\001\007primary\372\001\022authn:devices:read\212\262\031y\n\006" +
-      "tenant\032\ttenant_id*4tenant_id = current_s" +
-      "etting(\'app.current_tenant_id\')2\004none:\021a" +
-      "uthn.operational@\355\002H\002R\006tenantZ\010standardB" +
-      "\366\001\n\034com.udb.core.authn.entity.v1B\013Device" +
-      "ProtoP\001ZDgithub.com/fahara02/udb/sdk/go/" +
-      "gen/udb/core/authn/entity/v1;entityv1\242\002\004" +
-      "UCAE\252\002\030Udb.Core.Authn.Entity.V1\312\002\030Udb\\Co" +
-      "re\\Authn\\Entity\\V1\342\002$Udb\\GPBMetadata\\Cor" +
-      "e\\Authn\\Entity\\V1\352\002\034Udb::Core::Authn::En" +
-      "tity::V1b\006proto3"
+      "g and revocation@\001b\231\001\n\020tenant_isolation\032" +
+      "\202\001((tenant_id::text = current_setting(\'a" +
+      "pp.current_tenant_id\', true)::text) OR c" +
+      "urrent_setting(\'app.platform_admin\', tru" +
+      "e) = \'true\')(\001\212\001\"\n\020idx_devices_user\022\005BTR" +
+      "EEZ\007user_id\212\0011\n\027idx_devices_fingerprint\022" +
+      "\004HASHZ\020fingerprint_hash\352\001\007primary\372\001\022auth" +
+      "n:devices:read\212\262\031y\n\006tenant\032\ttenant_id*4t" +
+      "enant_id = current_setting(\'app.current_" +
+      "tenant_id\')2\004none:\021authn.operational@\355\002H" +
+      "\002R\006tenantZ\010standardB\366\001\n\034com.udb.core.aut" +
+      "hn.entity.v1B\013DeviceProtoP\001ZDgithub.com/" +
+      "fahara02/udb/sdk/go/gen/udb/core/authn/e" +
+      "ntity/v1;entityv1\242\002\004UCAE\252\002\030Udb.Core.Auth" +
+      "n.Entity.V1\312\002\030Udb\\Core\\Authn\\Entity\\V1\342\002" +
+      "$Udb\\GPBMetadata\\Core\\Authn\\Entity\\V1\352\002\034" +
+      "Udb::Core::Authn::Entity::V1b\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,

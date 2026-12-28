@@ -44,7 +44,7 @@ public final class OidcLoginStateProto {
       "ate.proto\022\030udb.core.authn.entity.v1\032\037goo" +
       "gle/protobuf/timestamp.proto\032\033udb/core/c" +
       "ommon/v1/db.proto\032!udb/core/common/v1/se" +
-      "curity.proto\"\216\r\n\016OidcLoginState\022e\n\023oidc_" +
+      "curity.proto\"\312\r\n\016OidcLoginState\022e\n\023oidc_" +
       "login_state_id\030\001 \001(\tB6\202\267\0302\n\023oidc_login_s" +
       "tate_id\022\004UUID\030\001(\001:\021gen_random_uuid()R\020oi" +
       "dcLoginStateId\022\246\001\n\nstate_hash\030\002 \001(\tB\206\001\350\265" +
@@ -73,26 +73,28 @@ public final class OidcLoginStateProto {
       "ngle redemptionR\nconsumedAt\022q\n\ncreated_a" +
       "t\030\013 \001(\0132\032.google.protobuf.TimestampB6\202\267\030" +
       "2\n\ncreated_at\022\013TIMESTAMPTZ\030\001:\021CURRENT_TI" +
-      "MESTAMP`\001h\001R\tcreatedAt:\374\003\372\266\030\343\002\n\021oidc_log" +
+      "MESTAMP`\001h\001R\tcreatedAt:\270\004\372\266\030\237\003\n\021oidc_log" +
       "in_states\022\tudb_authn\030\036 \001*fPending OIDC a" +
       "uthorization-code sign-ins (state, PKCE " +
       "verifier, nonce); single use, 10 minute " +
-      "lifetime@\001b^\n\020tenant_isolation\032H(tenant_" +
-      "id::text = current_setting(\'app.current_" +
-      "tenant_id\', true)::text)(\001\212\0012\n\035idx_oidc_" +
-      "login_states_expires\022\005BTREEZ\nexpires_at\352" +
-      "\001\007primary\362\001\037udb.authn.oidc_login_states." +
-      "cdc\372\001\023authn:sessions:read\212\262\031\217\001\n\006tenant\032\t" +
-      "tenant_id*4tenant_id = current_setting(\'" +
-      "app.current_tenant_id\')2\004none:\021authn.ope" +
-      "rational@\001H\002R\006tenantZ\010standardr\025tenant.d" +
-      "ata_residencyB\376\001\n\034com.udb.core.authn.ent" +
-      "ity.v1B\023OidcLoginStateProtoP\001ZDgithub.co" +
-      "m/fahara02/udb/sdk/go/gen/udb/core/authn" +
-      "/entity/v1;entityv1\242\002\004UCAE\252\002\030Udb.Core.Au" +
-      "thn.Entity.V1\312\002\030Udb\\Core\\Authn\\Entity\\V1" +
-      "\342\002$Udb\\GPBMetadata\\Core\\Authn\\Entity\\V1\352" +
-      "\002\034Udb::Core::Authn::Entity::V1b\006proto3"
+      "lifetime@\001b\231\001\n\020tenant_isolation\032\202\001((tena" +
+      "nt_id::text = current_setting(\'app.curre" +
+      "nt_tenant_id\', true)::text) OR current_s" +
+      "etting(\'app.platform_admin\', true) = \'tr" +
+      "ue\')(\001\212\0012\n\035idx_oidc_login_states_expires" +
+      "\022\005BTREEZ\nexpires_at\352\001\007primary\362\001\037udb.auth" +
+      "n.oidc_login_states.cdc\372\001\023authn:sessions" +
+      ":read\212\262\031\217\001\n\006tenant\032\ttenant_id*4tenant_id" +
+      " = current_setting(\'app.current_tenant_i" +
+      "d\')2\004none:\021authn.operational@\001H\002R\006tenant" +
+      "Z\010standardr\025tenant.data_residencyB\376\001\n\034co" +
+      "m.udb.core.authn.entity.v1B\023OidcLoginSta" +
+      "teProtoP\001ZDgithub.com/fahara02/udb/sdk/g" +
+      "o/gen/udb/core/authn/entity/v1;entityv1\242" +
+      "\002\004UCAE\252\002\030Udb.Core.Authn.Entity.V1\312\002\030Udb\\" +
+      "Core\\Authn\\Entity\\V1\342\002$Udb\\GPBMetadata\\C" +
+      "ore\\Authn\\Entity\\V1\352\002\034Udb::Core::Authn::" +
+      "Entity::V1b\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,

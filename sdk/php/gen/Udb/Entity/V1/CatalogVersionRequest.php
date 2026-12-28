@@ -40,8 +40,9 @@ class CatalogVersionRequest extends \Google\Protobuf\Internal\Message
      */
     protected $idempotency_key = '';
     /**
-     * ActivateCatalog only: the same durable reviewed candidate run used at
+     * ActivateCatalog: the same durable reviewed candidate run used at
      * staging. The stored candidate and current ACTIVE base are checked again;
+     * RollbackCatalog: the run a reviewed catalog came from, required to return to it.
      * this reference cannot approve a foreign, stale or unapplied transition.
      *
      * Generated from protobuf field <code>string reviewed_migration_run_id = 6 [json_name = "reviewedMigrationRunId"];</code>
@@ -63,8 +64,9 @@ class CatalogVersionRequest extends \Google\Protobuf\Internal\Message
      *     @type string $idempotency_key
      *           Required for ActivateCatalog and RollbackCatalog retries.
      *     @type string $reviewed_migration_run_id
-     *           ActivateCatalog only: the same durable reviewed candidate run used at
+     *           ActivateCatalog: the same durable reviewed candidate run used at
      *           staging. The stored candidate and current ACTIVE base are checked again;
+     *           RollbackCatalog: the run a reviewed catalog came from, required to return to it.
      *           this reference cannot approve a foreign, stale or unapplied transition.
      * }
      */
@@ -204,8 +206,9 @@ class CatalogVersionRequest extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * ActivateCatalog only: the same durable reviewed candidate run used at
+     * ActivateCatalog: the same durable reviewed candidate run used at
      * staging. The stored candidate and current ACTIVE base are checked again;
+     * RollbackCatalog: the run a reviewed catalog came from, required to return to it.
      * this reference cannot approve a foreign, stale or unapplied transition.
      *
      * Generated from protobuf field <code>string reviewed_migration_run_id = 6 [json_name = "reviewedMigrationRunId"];</code>
@@ -217,8 +220,9 @@ class CatalogVersionRequest extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * ActivateCatalog only: the same durable reviewed candidate run used at
+     * ActivateCatalog: the same durable reviewed candidate run used at
      * staging. The stored candidate and current ACTIVE base are checked again;
+     * RollbackCatalog: the run a reviewed catalog came from, required to return to it.
      * this reference cannot approve a foreign, stale or unapplied transition.
      *
      * Generated from protobuf field <code>string reviewed_migration_run_id = 6 [json_name = "reviewedMigrationRunId"];</code>

@@ -93,7 +93,8 @@ async fn terminal_delivery_exists(
     .bind(event_id)
     .bind(STATUS_DELIVERED)
     .bind(STATUS_DEAD)
-    .fetch_one(pool)
+    // The delivery worker spans tenants: unscoped, row security hides every row.
+    .fetch_one(crate::runtime::system_scope::system(pool))
     .await
     .map_err(|err| format!("check webhook terminal delivery failed: {err}"))?;
     Ok(count > 0)
@@ -193,7 +194,7 @@ async fn load_webhook_delivery_jobs(
         .bind(limit)
         .bind(window.0)
         .bind(window.1)
-        .fetch_all(pool)
+        .fetch_all(crate::runtime::system_scope::system(pool))
         .await
         .map_err(|err| format!("load webhook delivery jobs failed: {err}"))?;
 
@@ -263,7 +264,9 @@ async fn write_delivery_record(
         crate::runtime::core::native_store::NativeOutboxTransactionWrite,
     )>,
 ) -> Result<(), sqlx::Error> {
-    let mut tx = pool.begin().await?;
+    let mut tx = crate::runtime::system_scope::tenant(pool, row.tenant_id)
+        .begin()
+        .await?;
     sqlx::query(sql)
         .bind(row.delivery_id)
         .bind(row.tenant_id)
@@ -496,6 +499,10 @@ pub(crate) async fn run_webhook_delivery_once(
             let mut attempts_observed: i32 = 0;
             for attempt in 1..=max_attempts {
                 attempts_observed = attempt as i32;
+                if !crate::runtime::security::outbound_delivery_enabled() {
+                    last_error = crate::runtime::security::OUTBOUND_DELIVERY_OFF.to_string();
+                    break;
+                }
                 // SSRF re-check AND address PIN at DELIVERY time: resolve+validate
                 // once here, then connect to exactly those addresses so reqwest
                 // never re-resolves the hostname (closing the DNS-rebinding TOCTOU).
@@ -770,7 +777,7 @@ pub(crate) async fn run_webhook_delivery_worker_once(
         active = endpoint.q("active"),
         deleted_at = endpoint.q("deleted_at"),
     ))
-    .fetch_one(pool)
+    .fetch_one(crate::runtime::system_scope::system(pool))
     .await
     .map_err(|err| format!("check active webhook endpoints failed: {err}"))?;
     if !any_endpoint {

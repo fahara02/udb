@@ -217,7 +217,7 @@ var File_udb_core_authn_entity_v1_certificate_binding_proto protoreflect.FileDes
 
 const file_udb_core_authn_entity_v1_certificate_binding_proto_rawDesc = "" +
 	"\n" +
-	"2udb/core/authn/entity/v1/certificate_binding.proto\x12\x18udb.core.authn.entity.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1budb/core/common/v1/db.proto\x1a!udb/core/common/v1/security.proto\"\x8c\x0f\n" +
+	"2udb/core/authn/entity/v1/certificate_binding.proto\x12\x18udb.core.authn.entity.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1budb/core/common/v1/db.proto\x1a!udb/core/common/v1/security.proto\"\xc8\x0f\n" +
 	"\x12CertificateBinding\x12L\n" +
 	"\n" +
 	"binding_id\x18\x01 \x01(\tB-\x82\xb7\x18)\n" +
@@ -267,9 +267,9 @@ const file_udb_core_authn_entity_v1_certificate_binding_proto_rawDesc = "" +
 	"\n" +
 	"updated_at\x18\x10 \x01(\v2\x1a.google.protobuf.TimestampB&\x82\xb7\x18\"\n" +
 	"\n" +
-	"updated_at\x12\vTIMESTAMPTZ\x18\x01:\x05now()R\tupdatedAt:\xe5\x03\xfa\xb6\x18\xd3\x02\n" +
-	"\x14certificate_bindings\x12\tudb_authn\x18\x1b \x01*>Server-controlled mTLS certificate-to-service-account bindings8\x01@\x01b^\n" +
-	"\x10tenant_isolation\x1aH(tenant_id::text = current_setting('app.current_tenant_id', true)::text)(\x01\x8a\x01D\n" +
+	"updated_at\x12\vTIMESTAMPTZ\x18\x01:\x05now()R\tupdatedAt:\xa1\x04\xfa\xb6\x18\x8f\x03\n" +
+	"\x14certificate_bindings\x12\tudb_authn\x18\x1b \x01*>Server-controlled mTLS certificate-to-service-account bindings8\x01@\x01b\x99\x01\n" +
+	"\x10tenant_isolation\x1a\x82\x01((tenant_id::text = current_setting('app.current_tenant_id', true)::text) OR current_setting('app.platform_admin', true) = 'true')(\x01\x8a\x01D\n" +
 	"!idx_certificate_bindings_selector\x18\x01Z\rselector_kindZ\x0eselector_value\xea\x01\aprimary\xf2\x01\"udb.authn.certificate_bindings.cdc\xfa\x01\x11authn:grants:read\x8a\xb2\x19\x88\x01\n" +
 	"\x06tenant\x1a\ttenant_id*4tenant_id = current_setting('app.current_tenant_id')2\x04none:\fauthn.policyH\x02R\x06tenantZ\bstandardr\x15tenant.data_residencyB\x82\x02\n" +
 	"\x1ccom.udb.core.authn.entity.v1B\x17CertificateBindingProtoP\x01ZDgithub.com/fahara02/udb/sdk/go/gen/udb/core/authn/entity/v1;entityv1\xa2\x02\x04UCAE\xaa\x02\x18Udb.Core.Authn.Entity.V1\xca\x02\x18Udb\\Core\\Authn\\Entity\\V1\xe2\x02$Udb\\GPBMetadata\\Core\\Authn\\Entity\\V1\xea\x02\x1cUdb::Core::Authn::Entity::V1b\x06proto3"

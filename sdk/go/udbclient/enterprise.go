@@ -179,6 +179,11 @@ func ConnectEnterprise(ctx context.Context, cfg EnterpriseConfig) (*EnterpriseSe
 		stopRefresh:        make(chan struct{}),
 		wakeRefresh:        make(chan struct{}, 1),
 	}
+	u.scopesChanged = func(changed *authnv1.Principal) {
+		sess.mu.Lock()
+		defer sess.mu.Unlock()
+		sess.Principal = changed
+	}
 	identity := u.Meta
 	identity.Scopes = append([]string(nil), identity.Scopes...)
 	principalBinding := principalCredentialBinding(principal)

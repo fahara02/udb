@@ -47,7 +47,7 @@ mod handlers;
 mod model;
 #[cfg(test)]
 mod project_store_live;
-mod store;
+pub(crate) mod store;
 #[cfg(test)]
 mod tests;
 

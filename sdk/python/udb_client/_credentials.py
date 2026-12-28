@@ -93,6 +93,10 @@ class OwnedMetadata(Metadata):
         bearer = self.owner._current_bearer()
         headers = [item for item in super().to_grpc_metadata() if item[0] != "authorization"]
         headers.append(("authorization", bearer))
+        # A copy taken before the grant changed still holds the former scopes.
+        if tuple(self.scopes) in getattr(self.owner, "_former_scopes", ()):
+            current = ",".join(self.owner._metadata.scopes)
+            headers = [(key, current if key == "x-scopes" else value) for key, value in headers]
         return tuple(headers)
 
 
@@ -115,7 +119,8 @@ def check_renewed_principal(principal: Any, bound: Any, *expected: Metadata) -> 
     """Raise :class:`UdbCredentialBindingError` when a renewal changed identity.
 
     A connected identity cannot change implicitly. ``bound`` is the principal first
-    verified, and ``expected`` the metadata the renewal must still match.
+    verified, and ``expected`` the metadata the renewal must still match. A changed
+    scope set is the same identity with a changed grant; the caller adopts it.
     """
     for name, actual, wanted in (
         ("principal_id", principal.principal_id, bound.principal_id),
@@ -133,9 +138,6 @@ def check_renewed_principal(principal: Any, bound: Any, *expected: Metadata) -> 
         ):
             if actual != wanted:
                 raise UdbCredentialBindingError(f"udb: renewed principal changed {name}")
-        # Order and duplicates carry no additional permissions.
-        if set(principal.scopes) != set(metadata.scopes):
-            raise UdbCredentialBindingError("udb: renewed principal changed scopes")
 
 
 def identity_from_principal(metadata: Metadata, principal: Any, bearer: str) -> Metadata:

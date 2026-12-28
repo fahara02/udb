@@ -468,6 +468,9 @@ pub(crate) async fn send_to_provider(
     message: &ProviderMessage<'_>,
     timeout: std::time::Duration,
 ) -> Result<String, String> {
+    if !crate::runtime::security::outbound_delivery_enabled() {
+        return Err(crate::runtime::security::OUTBOUND_DELIVERY_OFF.to_string());
+    }
     // SSRF guard at DELIVERY time (reuse the webhook resolver; defeats DNS
     // rebinding). A blocked target never becomes deliverable, so fail closed.
     validate_provider_target(&provider.endpoint_url)
@@ -1364,7 +1367,13 @@ pub(crate) async fn run_notification_delivery_once(
             && opt_out_applies
         {
             match recipient_opted_out_db(
-                pool,
+                // Preferences filter by tenant and project: without both, an
+                // opt-out is not found and the message goes out.
+                crate::runtime::system_scope::tenant_project(
+                    pool,
+                    &intent.tenant_id,
+                    &intent.project_id,
+                ),
                 recipient_uuid,
                 &intent.tenant_id,
                 &intent.project_id,

@@ -50,29 +50,75 @@ impl StorageServiceImpl {
     /// abandoned object bytes. Uses the auto-injected `created_at` audit column
     /// (`audit_fields: true` on the File table). Returns the number deleted.
     ///
-    /// Fully on the typed path (no raw SQL). This is a CROSS-TENANT maintenance
-    /// sweep, so it runs under a SYSTEM context (empty tenant) and supplies NO
-    /// tenant filter — it reaps every tenant's orphans. That is sound because the
-    /// broker's platform-admin pool bypasses the File table's `force_rls`
-    /// (per-tenant isolation for normal RPCs comes from each handler's tenant
-    /// filter, which this maintenance path deliberately omits). The reap is bounded
-    /// oldest-first via a `LogicalRead` (`ORDER BY created_at … LIMIT`), then exactly
-    /// that batch is hard-deleted by primary key (`file_id IN (…)`). The cutoff is
-    /// computed in Rust and bound as a timestamp, so no backend-specific `INTERVAL`
-    /// arithmetic leaks into the neutral IR.
+    /// The rows are read and deleted on the typed path, one tenant at a time
+    /// (see [`Self::orphan_tenants`]), oldest first and bounded: a `LogicalRead`
+    /// (`ORDER BY created_at … LIMIT`), then exactly that batch is hard-deleted
+    /// by primary key (`file_id IN (…)`). The cutoff is computed in Rust and
+    /// bound as a timestamp, so no backend-specific `INTERVAL` arithmetic leaks
+    /// into the neutral IR.
     pub(crate) async fn reap_orphans(
         &self,
         older_than_minutes: i64,
         batch_size: i64,
     ) -> Result<u64, Status> {
-        let runtime = self.require_runtime()?;
         let batch_size = batch_size.clamp(1, 10_000);
-        let context = crate::RequestContext {
-            correlation_id: "storage-orphan-reaper".to_string(),
-            ..crate::RequestContext::default()
-        };
         let cutoff = chrono::Utc::now() - chrono::Duration::minutes(older_than_minutes.max(0));
-        // 1) Bounded, oldest-first batch of PENDING orphans across all tenants.
+        let mut reaped = 0u64;
+        for tenant_id in self.orphan_tenants(cutoff, batch_size).await? {
+            let context = crate::RequestContext {
+                correlation_id: "storage-orphan-reaper".to_string(),
+                tenant_id,
+                ..crate::RequestContext::default()
+            };
+            let remaining = batch_size.saturating_sub(reaped as i64);
+            if remaining == 0 {
+                break;
+            }
+            reaped += self.reap_orphans_in(&context, cutoff, remaining).await?;
+        }
+        Ok(reaped)
+    }
+
+    /// The tenants holding orphans. A File table with row security shows a
+    /// tenant-less read nothing, so the sweep works tenant by tenant. A store
+    /// without a Postgres pool has no row security: one pass with no tenant.
+    async fn orphan_tenants(
+        &self,
+        cutoff: chrono::DateTime<chrono::Utc>,
+        batch_size: i64,
+    ) -> Result<Vec<String>, Status> {
+        let runtime = self.require_runtime()?;
+        let Ok(pool) = runtime.native_store_pool_for_service("storage", false, "") else {
+            return Ok(vec![String::new()]);
+        };
+        let file = crate::runtime::native_catalog::native_model(FILE_MSG, &["tenant_id", "status"]);
+        let sql = format!(
+            "SELECT DISTINCT oldest.tenant FROM ( \
+                 SELECT {tenant}::text AS tenant FROM {rel} \
+                 WHERE {status} = 'PENDING' AND created_at < $1 \
+                 ORDER BY created_at LIMIT $2) AS oldest",
+            rel = file.relation,
+            tenant = file.q("tenant_id"),
+            status = file.q("status"),
+        );
+        sqlx::query_scalar(&sql)
+            .bind(cutoff)
+            .bind(batch_size)
+            .fetch_all(crate::runtime::system_scope::system(&pool))
+            .await
+            .map_err(|err| {
+                crate::runtime::executor_utils::sqlx_error_to_status("storage_orphan_tenants", &err)
+            })
+    }
+
+    async fn reap_orphans_in(
+        &self,
+        context: &crate::RequestContext,
+        cutoff: chrono::DateTime<chrono::Utc>,
+        batch_size: i64,
+    ) -> Result<u64, Status> {
+        let runtime = self.require_runtime()?;
+        // 1) Bounded, oldest-first batch of PENDING orphans.
         let read = LogicalRead {
             message_type: FILE_MSG.to_string(),
             filter: Some(LogicalFilter::And(vec![
@@ -93,7 +139,7 @@ impl StorageServiceImpl {
             pagination: Some(LogicalPagination::limit(batch_size as u32)),
         };
         let doomed: Vec<storage_entity_pb::File> = runtime
-            .native_entity_read_for_service("storage", &context, read)
+            .native_entity_read_for_service("storage", context, read)
             .await?
             .iter()
             .map(file_from_json)
@@ -110,7 +156,7 @@ impl StorageServiceImpl {
         let deleted_rows = runtime
             .native_entity_delete_rows_for_service(
                 "storage",
-                &context,
+                context,
                 orphan_reap_delete(doomed.iter().map(|f| f.file_id.as_str()), cutoff),
             )
             .await?;

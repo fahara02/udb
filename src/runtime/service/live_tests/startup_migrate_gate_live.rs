@@ -244,7 +244,9 @@ async fn migrate_disabled_holds_project_schema_on_start_live() {
             .await
             .expect_err("an older schema is refused on a newer database");
         assert!(
-            refused.contains("are blocked") && refused.contains("note"),
+            refused.contains("protos are older")
+                && refused.contains("items.note")
+                && refused.contains("udb upgrade step-back"),
             "{refused}"
         );
         let mut config = UdbConfig::from_env();

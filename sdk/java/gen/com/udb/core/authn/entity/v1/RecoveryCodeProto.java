@@ -44,7 +44,7 @@ public final class RecoveryCodeProto {
       ".proto\022\030udb.core.authn.entity.v1\032\037google" +
       "/protobuf/timestamp.proto\032\033udb/core/comm" +
       "on/v1/db.proto\032!udb/core/common/v1/secur" +
-      "ity.proto\"\276\t\n\014RecoveryCode\022]\n\020recovery_c" +
+      "ity.proto\"\372\t\n\014RecoveryCode\022]\n\020recovery_c" +
       "ode_id\030\001 \001(\tB3\202\267\030/\n\020recovery_code_id\022\004UU" +
       "ID\030\001(\001:\021gen_random_uuid()R\016recoveryCodeI" +
       "d\022\264\001\n\007user_id\030\002 \001(\tB\232\001\202\267\030\225\001\n\007user_id\022\004UU" +
@@ -65,23 +65,24 @@ public final class RecoveryCodeProto {
       "id\030\006 \001(\tB|\202\267\030x\n\ttenant_id\022\014VARCHAR(120)R" +
       "%\n\034idx_recovery_codes_tenant_id\022\005BTREEZ3" +
       "Tenant boundary (denormalized from the o" +
-      "wning user)\230\002\001R\010tenantId:\347\002\372\266\030\315\001\n\016recove" +
+      "wning user)\230\002\001R\010tenantId:\243\003\372\266\030\211\002\n\016recove" +
       "ry_codes\022\tudb_authn\030\006 \001*+Hashed single-u" +
-      "se MFA recovery/backup codes@\001bs\n\020tenant" +
-      "_isolation\032](tenant_id IS NULL OR tenant" +
-      "_id::text = current_setting(\'app.current" +
-      "_tenant_id\', true)::text)(\001\352\001\007primary\212\262\031" +
-      "\220\001\n\006tenant\032\ttenant_id*4tenant_id = curre" +
-      "nt_setting(\'app.current_tenant_id\')2\004non" +
-      "e:\021authn.operational@\373\023H\002R\006tenantZ\010stand" +
-      "ardr\025tenant.data_residencyB\374\001\n\034com.udb.c" +
-      "ore.authn.entity.v1B\021RecoveryCodeProtoP\001" +
-      "ZDgithub.com/fahara02/udb/sdk/go/gen/udb" +
-      "/core/authn/entity/v1;entityv1\242\002\004UCAE\252\002\030" +
-      "Udb.Core.Authn.Entity.V1\312\002\030Udb\\Core\\Auth" +
-      "n\\Entity\\V1\342\002$Udb\\GPBMetadata\\Core\\Authn" +
-      "\\Entity\\V1\352\002\034Udb::Core::Authn::Entity::V" +
-      "1b\006proto3"
+      "se MFA recovery/backup codes@\001b\256\001\n\020tenan" +
+      "t_isolation\032\227\001((tenant_id IS NULL OR ten" +
+      "ant_id::text = current_setting(\'app.curr" +
+      "ent_tenant_id\', true)::text) OR current_" +
+      "setting(\'app.platform_admin\', true) = \'t" +
+      "rue\')(\001\352\001\007primary\212\262\031\220\001\n\006tenant\032\ttenant_i" +
+      "d*4tenant_id = current_setting(\'app.curr" +
+      "ent_tenant_id\')2\004none:\021authn.operational" +
+      "@\373\023H\002R\006tenantZ\010standardr\025tenant.data_res" +
+      "idencyB\374\001\n\034com.udb.core.authn.entity.v1B" +
+      "\021RecoveryCodeProtoP\001ZDgithub.com/fahara0" +
+      "2/udb/sdk/go/gen/udb/core/authn/entity/v" +
+      "1;entityv1\242\002\004UCAE\252\002\030Udb.Core.Authn.Entit" +
+      "y.V1\312\002\030Udb\\Core\\Authn\\Entity\\V1\342\002$Udb\\GP" +
+      "BMetadata\\Core\\Authn\\Entity\\V1\352\002\034Udb::Co" +
+      "re::Authn::Entity::V1b\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,

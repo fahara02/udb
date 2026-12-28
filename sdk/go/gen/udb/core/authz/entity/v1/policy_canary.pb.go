@@ -332,7 +332,7 @@ var File_udb_core_authz_entity_v1_policy_canary_proto protoreflect.FileDescripto
 
 const file_udb_core_authz_entity_v1_policy_canary_proto_rawDesc = "" +
 	"\n" +
-	",udb/core/authz/entity/v1/policy_canary.proto\x12\x18udb.core.authz.entity.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1budb/core/common/v1/db.proto\x1a!udb/core/common/v1/security.proto\"\xb1\x11\n" +
+	",udb/core/authz/entity/v1/policy_canary.proto\x12\x18udb.core.authz.entity.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1budb/core/common/v1/db.proto\x1a!udb/core/common/v1/security.proto\"\xed\x11\n" +
 	"\fPolicyCanary\x12I\n" +
 	"\tcanary_id\x18\x01 \x01(\tB,\x82\xb7\x18(\n" +
 	"\tcanary_id\x12\x04UUID\x18\x01(\x01:\x11gen_random_uuid()R\bcanaryId\x12\xa3\x01\n" +
@@ -378,9 +378,9 @@ const file_udb_core_authz_entity_v1_policy_canary_proto_rawDesc = "" +
 	"\x0eoutcome_reason\x18\x0f \x01(\tB \x82\xb7\x18\x1c\n" +
 	"\x0eoutcome_reason\x12\x04TEXT\x18\x01:\x02''R\routcomeReason\x12k\n" +
 	"\brevision\x18\x10 \x01(\x03BO\x82\xb7\x18K\n" +
-	"\brevision\x12\x06BIGINT\x18\x01:\x011Z2Optimistic-concurrency token for state transitionsR\brevision:\xd8\x03\xfa\xb6\x18\xbf\x02\n" +
-	"\x0fpolicy_canaries\x12\tudb_authz\x18, \x01*[Progressive-rollout canaries: subset-scoped policy versions with metric-based auto-rollback8\x01@\x01b^\n" +
-	"\x10tenant_isolation\x1aH(tenant_id::text = current_setting('app.current_tenant_id', true)::text)(\x01\x8a\x01/\n" +
+	"\brevision\x12\x06BIGINT\x18\x01:\x011Z2Optimistic-concurrency token for state transitionsR\brevision:\x94\x04\xfa\xb6\x18\xfb\x02\n" +
+	"\x0fpolicy_canaries\x12\tudb_authz\x18, \x01*[Progressive-rollout canaries: subset-scoped policy versions with metric-based auto-rollback8\x01@\x01b\x99\x01\n" +
+	"\x10tenant_isolation\x1a\x82\x01((tenant_id::text = current_setting('app.current_tenant_id', true)::text) OR current_setting('app.platform_admin', true) = 'true')(\x01\x8a\x01/\n" +
 	"\x17idx_policy_canaries_set\x12\x05BTREEZ\rpolicy_set_id\x8a\x01)\n" +
 	"\x19idx_policy_canaries_state\x12\x05BTREEZ\x05state\x8a\xb2\x19\x8f\x01\n" +
 	"\x06tenant\x1a\ttenant_id*4tenant_id = current_setting('app.current_tenant_id')2\x04none:\x10authz.governance@\xfb\x13H\x02R\x06tenantZ\bstandardr\x15tenant.data_residency*\x8d\x01\n" +

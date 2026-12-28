@@ -28,7 +28,7 @@ import re
 import secrets
 import threading
 import time
-from typing import Any, Callable, Iterable, Iterator, Mapping, Sequence
+from typing import Any, Callable, Iterable, Iterator, Mapping, Sequence, cast
 import unicodedata
 import uuid
 
@@ -184,7 +184,7 @@ def _violation(code: grpc.StatusCode, reason: str, message: str, kind: int, fiel
     return _Refusal(
         code, reason, message,
         error_pb2.ErrorDetail(
-            reason=reason, kind=kind, fix_hint=fix_hint,
+            reason=reason, kind=cast(Any, kind), fix_hint=fix_hint,
             field_violations=[error_pb2.ErrorFieldViolation(field=field_name, description=description)],
         ),
     )
@@ -589,7 +589,11 @@ def _unique_predicate(where: str, resolve: Callable[[str], str | None]) -> Calla
             if name is None:
                 raise unsupported
             want_null = null_term.group(2) is None
-            tests.append(lambda row, name=name, want_null=want_null: (row.get(name) is None) == want_null)
+
+            def null_test(row: Mapping[str, Any], column: str = cast(str, name), want_null: bool = want_null) -> bool:
+                return (row.get(column) is None) == want_null
+
+            tests.append(null_test)
             continue
         literal_term = _LITERAL_TERM.match(part)
         if literal_term:
@@ -599,8 +603,8 @@ def _unique_predicate(where: str, resolve: Callable[[str], str | None]) -> Calla
             equal_to = literal_term.group(2) == "="
             literal = literal_term.group(3).replace("''", "'")
 
-            def compare(row: Mapping[str, Any], name: str = name, equal_to: bool = equal_to, literal: str = literal) -> bool:
-                value = row.get(name)
+            def compare(row: Mapping[str, Any], column: str = cast(str, name), equal_to: bool = equal_to, literal: str = literal) -> bool:
+                value = row.get(column)
                 if value is None:
                     return False
                 return (_literal_text(value) == literal) == equal_to
@@ -725,7 +729,7 @@ def _join_field(field_name: str, names: Sequence[str]) -> tuple[int, str]:
 
 class _Entity:
     def __init__(self, message: Any):
-        self.message_class = message if isinstance(message, type) else type(message)
+        self.message_class = cast(Any, message if isinstance(message, type) else type(message))
         descriptor = self.message_class.DESCRIPTOR
         self.message_type = message_type(descriptor)
         self.primary_key = primary_keys(descriptor)
@@ -1059,12 +1063,12 @@ class _Entity:
                 selected.add(name)
             return selected
         for field_name in fields:
-            name = self.aliases.get(field_name.strip().lower())
-            if name is None:
+            column = self.aliases.get(field_name.strip().lower())
+            if column is None:
                 raise _invalid(f"unknown selected column {field_name}")
-            if self.pii_scope[name] and not can_read:
+            if self.pii_scope[column] and not can_read:
                 raise _missing_scope("udb:pii:read")
-            selected.add(name)
+            selected.add(column)
         return selected
 
     def wire_value(self, name: str, value: Any) -> Any:
@@ -1638,7 +1642,7 @@ class Fake:
     def _abort(self, context: grpc.ServicerContext, refusal: _Refusal) -> None:
         if refusal.reason or refusal.detail is not None:
             detail = refusal.detail or error_pb2.ErrorDetail(
-                reason=refusal.reason, kind=_error_kind(refusal.code, refusal.reason)
+                reason=refusal.reason, kind=cast(Any, _error_kind(refusal.code, refusal.reason))
             )
             context.set_trailing_metadata(((_DETAIL_TRAILER, detail.SerializeToString()),))
         context.abort(refusal.code, refusal.message)
@@ -1769,7 +1773,7 @@ class Fake:
                     fault.code, reason, f"injected {method} failure",
                     error_pb2.ErrorDetail(
                         reason=reason,
-                        kind=_error_kind(fault.code, reason),
+                        kind=cast(Any, _error_kind(fault.code, reason)),
                         retryable=fault.code in (grpc.StatusCode.UNAVAILABLE, grpc.StatusCode.RESOURCE_EXHAUSTED),
                         retry_after_ms=int(fault.retry_after * 1000),
                     ),
@@ -2266,10 +2270,10 @@ class Fake:
             for name, value in changes.items():
                 row[name] = copy.deepcopy(value)
             for item in request.increments:
-                name = entity.aliases.get(item.column.strip().lower())
-                if name is None:
+                column = entity.aliases.get(item.column.strip().lower())
+                if column is None:
                     raise _invalid("unknown increment column")
-                row[name] = _increment(row.get(name), item.delta, _integer_column(entity.options[name]))
+                row[column] = _increment(row.get(column), item.delta, _integer_column(entity.options[column]))
             new_key = entity.key_of(row)
             if new_key in candidate:
                 raise _unique_refusal(f"{entity.table_name}_pkey")

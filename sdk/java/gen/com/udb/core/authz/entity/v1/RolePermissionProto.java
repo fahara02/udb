@@ -44,7 +44,7 @@ public final class RolePermissionProto {
       "on.proto\022\030udb.core.authz.entity.v1\032\037goog" +
       "le/protobuf/timestamp.proto\032\033udb/core/co" +
       "mmon/v1/db.proto\032!udb/core/common/v1/sec" +
-      "urity.proto\"\220\n\n\016RolePermission\022c\n\022role_p" +
+      "urity.proto\"\314\n\n\016RolePermission\022c\n\022role_p" +
       "ermission_id\030\001 \001(\tB5\202\267\0301\n\022role_permissio" +
       "n_id\022\004UUID\030\001(\001:\021gen_random_uuid()R\020roleP" +
       "ermissionId\022.\n\007role_id\030\002 \001(\tB\025\202\267\030\021\n\007role" +
@@ -57,33 +57,34 @@ public final class RolePermissionProto {
       "RENT_TIMESTAMP`\001h\001R\tgrantedAt\022b\n\ttenant_" +
       "id\030\006 \001(\tBE\202\267\030A\n\ttenant_id\022\013VARCHAR(64)\030\001" +
       "R\"\n\031idx_rolepermission_tenant\022\005BTREE\230\002\001R" +
-      "\010tenantId:\212\006\372\266\030\360\004\n\020role_permissions\022\tudb" +
+      "\010tenantId:\306\006\372\266\030\254\005\n\020role_permissions\022\tudb" +
       "_authz\030\006 \001*QMany-to-many map from roles " +
       "to permission codes used by ABAC and UI " +
-      "authorization@\001b^\n\020tenant_isolation\032H(te" +
-      "nant_id::text = current_setting(\'app.cur" +
-      "rent_tenant_id\', true)::text)(\001\212\001@\n\033idx_" +
-      "role_permissions_unique\022\005BTREE\030\001Z\007role_i" +
-      "dZ\017permission_code\222\001C\n\007role_id\022\005roles\032\007r" +
-      "ole_id\"\tudb_authz(\003:\033fk_role_permissions" +
-      "_role_id\222\001I\n\ngranted_by\022\005users\032\007user_id\"" +
-      "\tudb_authn(\004:\036fk_role_permissions_grante" +
-      "d_by\242\001\301\001\n\030mv_effective_permissions\022\tudb_" +
-      "authz\032\227\001SELECT ur.user_id, ur.domain, ur" +
-      ".role_id, rp.permission_code FROM udb_au" +
-      "thz.user_roles ur JOIN udb_authz.role_pe" +
-      "rmissions rp ON rp.role_id = ur.role_id " +
-      "\001\212\262\031\220\001\n\006tenant\032\ttenant_id*4tenant_id = c" +
-      "urrent_setting(\'app.current_tenant_id\')2" +
-      "\004none:\021authz.operational@\373\023H\002R\006tenantZ\010s" +
-      "tandardr\025tenant.data_residencyB\376\001\n\034com.u" +
-      "db.core.authz.entity.v1B\023RolePermissionP" +
-      "rotoP\001ZDgithub.com/fahara02/udb/sdk/go/g" +
-      "en/udb/core/authz/entity/v1;entityv1\242\002\004U" +
-      "CAE\252\002\030Udb.Core.Authz.Entity.V1\312\002\030Udb\\Cor" +
-      "e\\Authz\\Entity\\V1\342\002$Udb\\GPBMetadata\\Core" +
-      "\\Authz\\Entity\\V1\352\002\034Udb::Core::Authz::Ent" +
-      "ity::V1b\006proto3"
+      "authorization@\001b\231\001\n\020tenant_isolation\032\202\001(" +
+      "(tenant_id::text = current_setting(\'app." +
+      "current_tenant_id\', true)::text) OR curr" +
+      "ent_setting(\'app.platform_admin\', true) " +
+      "= \'true\')(\001\212\001@\n\033idx_role_permissions_uni" +
+      "que\022\005BTREE\030\001Z\007role_idZ\017permission_code\222\001" +
+      "C\n\007role_id\022\005roles\032\007role_id\"\tudb_authz(\003:" +
+      "\033fk_role_permissions_role_id\222\001I\n\ngranted" +
+      "_by\022\005users\032\007user_id\"\tudb_authn(\004:\036fk_rol" +
+      "e_permissions_granted_by\242\001\301\001\n\030mv_effecti" +
+      "ve_permissions\022\tudb_authz\032\227\001SELECT ur.us" +
+      "er_id, ur.domain, ur.role_id, rp.permiss" +
+      "ion_code FROM udb_authz.user_roles ur JO" +
+      "IN udb_authz.role_permissions rp ON rp.r" +
+      "ole_id = ur.role_id \001\212\262\031\220\001\n\006tenant\032\ttena" +
+      "nt_id*4tenant_id = current_setting(\'app." +
+      "current_tenant_id\')2\004none:\021authz.operati" +
+      "onal@\373\023H\002R\006tenantZ\010standardr\025tenant.data" +
+      "_residencyB\376\001\n\034com.udb.core.authz.entity" +
+      ".v1B\023RolePermissionProtoP\001ZDgithub.com/f" +
+      "ahara02/udb/sdk/go/gen/udb/core/authz/en" +
+      "tity/v1;entityv1\242\002\004UCAE\252\002\030Udb.Core.Authz" +
+      ".Entity.V1\312\002\030Udb\\Core\\Authz\\Entity\\V1\342\002$" +
+      "Udb\\GPBMetadata\\Core\\Authz\\Entity\\V1\352\002\034U" +
+      "db::Core::Authz::Entity::V1b\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,

@@ -192,12 +192,15 @@ pub(crate) async fn start_workflow(
     // join this PG transaction; on any failure past it, the orphan saga is
     // settled terminal so the recovery queue never carries a saga whose
     // workflow row never became durable.
-    let mut tx = pool.begin().await.map_err(|err| {
-        workflow_internal_status(
-            "start_workflow_begin",
-            format!("start workflow begin failed: {err}"),
-        )
-    })?;
+    let mut tx = crate::runtime::system_scope::tenant(pool, &tenant_id)
+        .begin()
+        .await
+        .map_err(|err| {
+            workflow_internal_status(
+                "start_workflow_begin",
+                format!("start workflow begin failed: {err}"),
+            )
+        })?;
     if let Err(err) = sqlx::query(&format!(
         "INSERT INTO {rel} \
            ({workflow_id}, {tenant_id}, {project_id}, {workflow_type}, {status}, \
@@ -316,7 +319,7 @@ pub(crate) async fn get_workflow(
     .bind(&workflow_id)
     .bind(&tenant_id)
     .bind(&project_id)
-    .fetch_optional(pool)
+    .fetch_optional(crate::runtime::system_scope::tenant(pool, &tenant_id))
     .await
     .map_err(|err| {
         workflow_internal_status("get_workflow", format!("get workflow failed: {err}"))
@@ -368,7 +371,7 @@ pub(crate) async fn list_workflows(
         .bind(&tenant_id)
         .bind(&status_filter)
         .bind(&project_id)
-        .fetch_one(pool)
+        .fetch_one(crate::runtime::system_scope::tenant(pool, &tenant_id))
         .await
         .map_err(|err| {
             workflow_internal_status(
@@ -387,7 +390,7 @@ pub(crate) async fn list_workflows(
     .bind(&project_id)
     .bind(page_window.limit_i64())
     .bind(page_window.offset_i64())
-    .fetch_all(pool)
+    .fetch_all(crate::runtime::system_scope::tenant(pool, &tenant_id))
     .await
     .map_err(|err| {
         workflow_internal_status("list_workflows", format!("list workflows failed: {err}"))
@@ -451,7 +454,7 @@ pub(crate) async fn cancel_workflow(
     .bind(&workflow_id)
     .bind(&tenant_id)
     .bind(&project_id)
-    .fetch_optional(pool)
+    .fetch_optional(crate::runtime::system_scope::tenant(pool, &tenant_id))
     .await
     .map_err(|err| {
         workflow_internal_status(
@@ -524,12 +527,15 @@ pub(crate) async fn cancel_workflow(
 
     // 16.3.3 — the status flip and its outbox event commit in ONE transaction
     // (no dual-write window between the durable state and the event stream).
-    let mut tx = pool.begin().await.map_err(|err| {
-        workflow_internal_status(
-            "cancel_workflow_begin",
-            format!("cancel workflow begin failed: {err}"),
-        )
-    })?;
+    let mut tx = crate::runtime::system_scope::tenant(pool, &tenant_id)
+        .begin()
+        .await
+        .map_err(|err| {
+            workflow_internal_status(
+                "cancel_workflow_begin",
+                format!("cancel workflow begin failed: {err}"),
+            )
+        })?;
     sqlx::query(&format!(
         "UPDATE {rel} SET {status} = $4, {next_run_at} = NULL, {last_error} = $5, \
             {last_transition_at} = NOW() \
@@ -626,12 +632,15 @@ pub(crate) async fn signal_workflow(
     // appended payload and appends its own — no lost signal. Reading unlocked from
     // the pool and writing the whole JSON back in a separate tx is last-write-wins
     // and drops one of two concurrent signals.
-    let mut tx = pool.begin().await.map_err(|err| {
-        workflow_internal_status(
-            "signal_workflow_begin",
-            format!("signal workflow begin failed: {err}"),
-        )
-    })?;
+    let mut tx = crate::runtime::system_scope::tenant(pool, &tenant_id)
+        .begin()
+        .await
+        .map_err(|err| {
+            workflow_internal_status(
+                "signal_workflow_begin",
+                format!("signal workflow begin failed: {err}"),
+            )
+        })?;
     let row = sqlx::query(&format!(
         "SELECT {status} AS status, COALESCE({payload}::TEXT, '') AS payload, \
             COALESCE({pending_signal}, '') AS pending_signal, \
@@ -845,12 +854,15 @@ pub(crate) async fn ack_workflow_step(
 
     // Lock the row so a concurrent ack / signal / cancel / tick serializes on it
     // and two acks for the same step can never both advance.
-    let mut tx = pool.begin().await.map_err(|err| {
-        workflow_internal_status(
-            "ack_workflow_step_begin",
-            format!("ack workflow step begin failed: {err}"),
-        )
-    })?;
+    let mut tx = crate::runtime::system_scope::tenant(pool, &tenant_id)
+        .begin()
+        .await
+        .map_err(|err| {
+            workflow_internal_status(
+                "ack_workflow_step_begin",
+                format!("ack workflow step begin failed: {err}"),
+            )
+        })?;
     let row = sqlx::query(&format!(
         "SELECT {status} AS status, COALESCE({payload}::TEXT, '') AS payload, \
             COALESCE({project_id_column}::TEXT, '') AS project_id, \

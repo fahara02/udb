@@ -44,7 +44,7 @@ public final class OtpProto {
       "b.core.authn.entity.v1\032\037google/protobuf/" +
       "timestamp.proto\032$udb/core/authn/entity/v" +
       "1/enums.proto\032\033udb/core/common/v1/db.pro" +
-      "to\032!udb/core/common/v1/security.proto\"\312\021" +
+      "to\032!udb/core/common/v1/security.proto\"\206\022" +
       "\n\003OTP\022@\n\006otp_id\030\001 \001(\tB)\202\267\030%\n\006otp_id\022\004UUI" +
       "D\030\001(\001:\021gen_random_uuid()R\005otpId\022\252\001\n\007user" +
       "_id\030\002 \001(\tB\220\001\202\267\030\213\001\n\007user_id\022\004UUID\030\001J.\n\005us" +
@@ -91,23 +91,25 @@ public final class OtpProto {
       "enant_id\030\016 \001(\tBr\202\267\030n\n\ttenant_id\022\014VARCHAR" +
       "(120)R\033\n\022idx_otps_tenant_id\022\005BTREEZ3Tena" +
       "nt boundary (denormalized from the ownin" +
-      "g user)\230\002\001R\010tenantId:\203\003\372\266\030\351\001\n\004otps\022\tudb_" +
+      "g user)\230\002\001R\010tenantId:\277\003\372\266\030\245\002\n\004otps\022\tudb_" +
       "authn\030\003 \001*QEmail OTP records for 2FA, ve" +
       "rification, password reset, and sensitiv" +
-      "e operations@\001bs\n\020tenant_isolation\032](ten" +
-      "ant_id IS NULL OR tenant_id::text = curr" +
-      "ent_setting(\'app.current_tenant_id\', tru" +
-      "e)::text)(\001\352\001\007primary\212\262\031\220\001\n\006tenant\032\ttena" +
-      "nt_id*4tenant_id = current_setting(\'app." +
-      "current_tenant_id\')2\004none:\021authn.operati" +
-      "onal@\373\023H\002R\006tenantZ\010standardr\025tenant.data" +
-      "_residencyB\363\001\n\034com.udb.core.authn.entity" +
-      ".v1B\010OtpProtoP\001ZDgithub.com/fahara02/udb" +
-      "/sdk/go/gen/udb/core/authn/entity/v1;ent" +
-      "ityv1\242\002\004UCAE\252\002\030Udb.Core.Authn.Entity.V1\312" +
-      "\002\030Udb\\Core\\Authn\\Entity\\V1\342\002$Udb\\GPBMeta" +
-      "data\\Core\\Authn\\Entity\\V1\352\002\034Udb::Core::A" +
-      "uthn::Entity::V1b\006proto3"
+      "e operations@\001b\256\001\n\020tenant_isolation\032\227\001((" +
+      "tenant_id IS NULL OR tenant_id::text = c" +
+      "urrent_setting(\'app.current_tenant_id\', " +
+      "true)::text) OR current_setting(\'app.pla" +
+      "tform_admin\', true) = \'true\')(\001\352\001\007primar" +
+      "y\212\262\031\220\001\n\006tenant\032\ttenant_id*4tenant_id = c" +
+      "urrent_setting(\'app.current_tenant_id\')2" +
+      "\004none:\021authn.operational@\373\023H\002R\006tenantZ\010s" +
+      "tandardr\025tenant.data_residencyB\363\001\n\034com.u" +
+      "db.core.authn.entity.v1B\010OtpProtoP\001ZDgit" +
+      "hub.com/fahara02/udb/sdk/go/gen/udb/core" +
+      "/authn/entity/v1;entityv1\242\002\004UCAE\252\002\030Udb.C" +
+      "ore.Authn.Entity.V1\312\002\030Udb\\Core\\Authn\\Ent" +
+      "ity\\V1\342\002$Udb\\GPBMetadata\\Core\\Authn\\Enti" +
+      "ty\\V1\352\002\034Udb::Core::Authn::Entity::V1b\006pr" +
+      "oto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,

@@ -161,12 +161,15 @@ pub(crate) async fn create_job(
     // COUNT-then-INSERT is a TOCTOU race: concurrent creates at budget-1 each
     // read `count < budget` (their peers' inserts are invisible under READ
     // COMMITTED) and all land, blowing past `UDB_MAX_JOBS_PER_TENANT`.
-    let mut tx = pool.begin().await.map_err(|err| {
-        scheduler_internal_status(
-            "create_scheduled_job_begin",
-            format!("create scheduled job begin failed: {err}"),
-        )
-    })?;
+    let mut tx = crate::runtime::system_scope::tenant(pool, &tenant_id)
+        .begin()
+        .await
+        .map_err(|err| {
+            scheduler_internal_status(
+                "create_scheduled_job_begin",
+                format!("create scheduled job begin failed: {err}"),
+            )
+        })?;
     // Serialize THIS tenant's creates with a per-tenant advisory xact lock so
     // the count-gated INSERT below cannot race a sibling create; the lock
     // auto-releases on tx end. `hashtext()` folds the tenant UUID text into the
@@ -323,7 +326,7 @@ pub(crate) async fn get_job(
     .bind(&job_id)
     .bind(&tenant_id)
     .bind(&project_id)
-    .fetch_optional(pool)
+    .fetch_optional(crate::runtime::system_scope::tenant(pool, &tenant_id))
     .await
     .map_err(|err| {
         scheduler_internal_status(
@@ -380,7 +383,7 @@ pub(crate) async fn list_jobs(
         .bind(&tenant_id)
         .bind(&status_filter)
         .bind(&project_id)
-        .fetch_one(pool)
+        .fetch_one(crate::runtime::system_scope::tenant(pool, &tenant_id))
         .await
         .map_err(|err| {
             scheduler_internal_status(
@@ -398,7 +401,7 @@ pub(crate) async fn list_jobs(
     .bind(&project_id)
     .bind(page_window.limit_i64())
     .bind(page_window.offset_i64())
-    .fetch_all(pool)
+    .fetch_all(crate::runtime::system_scope::tenant(pool, &tenant_id))
     .await
     .map_err(|err| {
         scheduler_internal_status(
@@ -448,12 +451,15 @@ pub(crate) async fn delete_job(
     // the mutation (transactional outbox — no delete without its durable event,
     // no orphan event without the delete). The tick never claims a deleted row
     // (its claim filters `deleted_at IS NULL`).
-    let mut tx = pool.begin().await.map_err(|err| {
-        scheduler_internal_status(
-            "delete_scheduled_job_begin",
-            format!("delete scheduled job begin failed: {err}"),
-        )
-    })?;
+    let mut tx = crate::runtime::system_scope::tenant(pool, &tenant_id)
+        .begin()
+        .await
+        .map_err(|err| {
+            scheduler_internal_status(
+                "delete_scheduled_job_begin",
+                format!("delete scheduled job begin failed: {err}"),
+            )
+        })?;
     let project_scope = project_scope_predicate(&m, "$3");
     let event_project_id = sqlx::query_scalar::<_, String>(&format!(
         "UPDATE {rel} SET {deleted} = NOW() \
@@ -540,12 +546,15 @@ pub(crate) async fn pause_job(
     let m = scheduled_job_model();
     let rel = m.relation.clone();
     // Pause + PAUSED outbox event in ONE tx (transactional outbox).
-    let mut tx = pool.begin().await.map_err(|err| {
-        scheduler_internal_status(
-            "pause_scheduled_job_begin",
-            format!("pause scheduled job begin failed: {err}"),
-        )
-    })?;
+    let mut tx = crate::runtime::system_scope::tenant(pool, &tenant_id)
+        .begin()
+        .await
+        .map_err(|err| {
+            scheduler_internal_status(
+                "pause_scheduled_job_begin",
+                format!("pause scheduled job begin failed: {err}"),
+            )
+        })?;
     let project_scope = project_scope_predicate(&m, "$3");
     let event_project_id = sqlx::query_scalar::<_, String>(&format!(
         "UPDATE {rel} SET {status} = 'PAUSED' \
@@ -634,12 +643,15 @@ pub(crate) async fn resume_job(
     // Resume re-activates a paused job and re-arms attempt accounting. A job
     // with no future fire time (e.g. a completed one-shot) cannot be resumed.
     // The mutation and its RESUMED outbox event commit in ONE tx.
-    let mut tx = pool.begin().await.map_err(|err| {
-        scheduler_internal_status(
-            "resume_scheduled_job_begin",
-            format!("resume scheduled job begin failed: {err}"),
-        )
-    })?;
+    let mut tx = crate::runtime::system_scope::tenant(pool, &tenant_id)
+        .begin()
+        .await
+        .map_err(|err| {
+            scheduler_internal_status(
+                "resume_scheduled_job_begin",
+                format!("resume scheduled job begin failed: {err}"),
+            )
+        })?;
     let project_scope = project_scope_predicate(&m, "$3");
     let event_project_id = sqlx::query_scalar::<_, String>(&format!(
         "UPDATE {rel} SET {status} = 'ACTIVE', {attempt_count} = 0 \

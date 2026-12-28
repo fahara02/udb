@@ -558,7 +558,7 @@ impl AssetServiceImpl {
             rel = dm.relation,
             status = dm.q("status"),
         ))
-        .fetch_all(pool)
+        .fetch_all(crate::runtime::system_scope::system(pool))
         .await
         .map_err(|e| {
             asset_internal_status(

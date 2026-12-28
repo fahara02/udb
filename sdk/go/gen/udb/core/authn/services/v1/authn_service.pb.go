@@ -2502,7 +2502,7 @@ const file_udb_core_authn_services_v1_authn_service_proto_rawDesc = "" +
 	"project_id\x18\n" +
 	" \x01(\tR\tprojectId\x12\x18\n" +
 	"\amessage\x18\v \x01(\tR\amessage\x122\n" +
-	"\x05error\x18\f \x01(\v2\x1c.udb.core.common.v1.ApiErrorR\x05error:\x1c\x9a\xb2\x19\x18\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x05authnP\x012\xf8\xb3\x03\n" +
+	"\x05error\x18\f \x01(\v2\x1c.udb.core.common.v1.ApiErrorR\x05error:\x1c\x9a\xb2\x19\x18\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x05authnP\x012Ƹ\x03\n" +
 	"\fAuthnService\x12\xc5\x04\n" +
 	"\n" +
 	"CreateUser\x12-.udb.core.authn.services.v1.CreateUserRequest\x1a..udb.core.authn.services.v1.CreateUserResponse\"\xd7\x03\xca\xf3\x185\b\x02\x1a\x15udb:authn:create-user \x01J\x03\x01\x02\x04j\x10authn.CreateUser\x90\x01\x01\xd2\xf3\x18\x06\b\x01\x10\x01 \x01\xda\xf3\x180\b\x01\x12\vcreate_user\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x04authP\x01Z\n" +
@@ -2529,7 +2529,13 @@ const file_udb_core_authn_services_v1_authn_service_proto_rawDesc = "" +
 	"\x10ChangeUserStatus\x123.udb.core.authn.services.v1.ChangeUserStatusRequest\x1a4.udb.core.authn.services.v1.ChangeUserStatusResponse\"\x9c\x04\xca\xf3\x18B\b\x02\x1a\x1cudb:authn:change-user-status \x01J\x03\x01\x02\x04j\x16authn.ChangeUserStatus\x90\x01\x01\xd2\xf3\x18\x06\b\x01\x10\x01 \x01\xda\xf3\x18=\b\x01\x12\x12change_user_status\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x04authP\x01Z\x10changeUserStatus\xe2\xf3\x18\xb9\x01\n" +
 	"\x04auth\x12\x0fudb/native/auth\x1a\x1bUDB_NATIVE_SERVICES_ENABLED\x1a\x0fUDB_GRPC_TARGET\".udb.native.auth.change_user_status.boilerplate*\x12change_user_status2\budb_auth:\x05authnJ\vUDB_API_KEYZ\x10udb native smoke\xea\xf3\x18R\n" +
 	"\x16authn.ChangeUserStatus\x12\fauthn.events\x1a\ttenant_id\"\bstandard*\rat_least_once2\x06stable\xf2\xf3\x18?\n" +
-	"\x05authn\x1a\bpostgres2\x1bUDB_NATIVE_SERVICES_ENABLED2\x0fUDB_GRPC_TARGET\xf8\xf3\x18\x03\x82\xd3\xe4\x93\x02*:\x01*\"%/v1/auth/users/{user_id}:changeStatus\x12\xb2\x05\n" +
+	"\x05authn\x1a\bpostgres2\x1bUDB_NATIVE_SERVICES_ENABLED2\x0fUDB_GRPC_TARGET\xf8\xf3\x18\x03\x82\xd3\xe4\x93\x02*:\x01*\"%/v1/auth/users/{user_id}:changeStatus\x12\xcb\x04\n" +
+	"\tEraseUser\x12,.udb.core.authn.services.v1.EraseUserRequest\x1a-.udb.core.authn.services.v1.EraseUserResponse\"\xe0\x03\xca\xf3\x183\b\x02\x1a\x14udb:authn:erase-user \x01J\x03\x01\x02\x04j\x0fauthn.EraseUser\x90\x01\x01\xd2\xf3\x18\x06\b\x01\x10\x01 \x01\xda\xf3\x18.\b\x01\x12\n" +
+	"erase_user\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x04authP\x01Z\teraseUser\xe2\xf3\x18\xa9\x01\n" +
+	"\x04auth\x12\x0fudb/native/auth\x1a\x1bUDB_NATIVE_SERVICES_ENABLED\x1a\x0fUDB_GRPC_TARGET\"&udb.native.auth.erase_user.boilerplate*\n" +
+	"erase_user2\budb_auth:\x05authnJ\vUDB_API_KEYZ\x10udb native smoke\xea\xf3\x18K\n" +
+	"\x0fauthn.EraseUser\x12\fauthn.events\x1a\ttenant_id\"\bstandard*\rat_least_once2\x06stable\xf2\xf3\x18?\n" +
+	"\x05authn\x1a\bpostgres2\x1bUDB_NATIVE_SERVICES_ENABLED2\x0fUDB_GRPC_TARGET\xf8\xf3\x18\x03\x82\xd3\xe4\x93\x02#:\x01*\"\x1e/v1/auth/users/{user_id}/erase\x12\xb2\x05\n" +
 	"\x12AdminResetPassword\x125.udb.core.authn.services.v1.AdminResetPasswordRequest\x1a6.udb.core.authn.services.v1.AdminResetPasswordResponse\"\xac\x04\xca\xf3\x18E\b\x02\x1a\x1eudb:authn:admin-reset-password \x01J\x02\x01\x02j\x18authn.AdminResetPassword\x90\x01\x01\xd2\xf3\x18\x06\b\x01\x10\x01 \x01\xda\xf3\x18A\b\x01\x12\x14admin_reset_password\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x04authP\x01Z\x12adminResetPassword\xe2\xf3\x18\xbd\x01\n" +
 	"\x04auth\x12\x0fudb/native/auth\x1a\x1bUDB_NATIVE_SERVICES_ENABLED\x1a\x0fUDB_GRPC_TARGET\"0udb.native.auth.admin_reset_password.boilerplate*\x14admin_reset_password2\budb_auth:\x05authnJ\vUDB_API_KEYZ\x10udb native smoke\xea\xf3\x18T\n" +
 	"\x18authn.AdminResetPassword\x12\fauthn.events\x1a\ttenant_id\"\bstandard*\rat_least_once2\x06stable\xf2\xf3\x18?\n" +
@@ -2887,147 +2893,149 @@ var file_udb_core_authn_services_v1_authn_service_proto_goTypes = []any{
 	(*ListUsersRequest)(nil),                             // 39: udb.core.authn.services.v1.ListUsersRequest
 	(*UpdateUserRequest)(nil),                            // 40: udb.core.authn.services.v1.UpdateUserRequest
 	(*ChangeUserStatusRequest)(nil),                      // 41: udb.core.authn.services.v1.ChangeUserStatusRequest
-	(*AdminResetPasswordRequest)(nil),                    // 42: udb.core.authn.services.v1.AdminResetPasswordRequest
-	(*SetServiceAccountPasswordRequest)(nil),             // 43: udb.core.authn.services.v1.SetServiceAccountPasswordRequest
-	(*AdminSetTemporaryPasswordRequest)(nil),             // 44: udb.core.authn.services.v1.AdminSetTemporaryPasswordRequest
-	(*CompleteRequiredPasswordChangeRequest)(nil),        // 45: udb.core.authn.services.v1.CompleteRequiredPasswordChangeRequest
-	(*SendOTPRequest)(nil),                               // 46: udb.core.authn.services.v1.SendOTPRequest
-	(*VerifyOTPRequest)(nil),                             // 47: udb.core.authn.services.v1.VerifyOTPRequest
-	(*ResendOTPRequest)(nil),                             // 48: udb.core.authn.services.v1.ResendOTPRequest
-	(*AuthnRequest)(nil),                                 // 49: udb.core.authn.services.v1.AuthnRequest
-	(*LoginRequest)(nil),                                 // 50: udb.core.authn.services.v1.LoginRequest
-	(*RefreshTokenRequest)(nil),                          // 51: udb.core.authn.services.v1.RefreshTokenRequest
-	(*LogoutRequest)(nil),                                // 52: udb.core.authn.services.v1.LogoutRequest
-	(*ChangePasswordRequest)(nil),                        // 53: udb.core.authn.services.v1.ChangePasswordRequest
-	(*ValidateTokenRequest)(nil),                         // 54: udb.core.authn.services.v1.ValidateTokenRequest
-	(*CreateSessionRequest)(nil),                         // 55: udb.core.authn.services.v1.CreateSessionRequest
-	(*RefreshSessionRequest)(nil),                        // 56: udb.core.authn.services.v1.RefreshSessionRequest
-	(*GetSessionRequest)(nil),                            // 57: udb.core.authn.services.v1.GetSessionRequest
-	(*ListSessionsRequest)(nil),                          // 58: udb.core.authn.services.v1.ListSessionsRequest
-	(*RevokeSessionRequest)(nil),                         // 59: udb.core.authn.services.v1.RevokeSessionRequest
-	(*ValidateCSRFRequest)(nil),                          // 60: udb.core.authn.services.v1.ValidateCSRFRequest
-	(*EnrollMFARequest)(nil),                             // 61: udb.core.authn.services.v1.EnrollMFARequest
-	(*ConfirmMFAEnrollmentRequest)(nil),                  // 62: udb.core.authn.services.v1.ConfirmMFAEnrollmentRequest
-	(*GenerateRecoveryCodesRequest)(nil),                 // 63: udb.core.authn.services.v1.GenerateRecoveryCodesRequest
-	(*PutMfaPolicyRequest)(nil),                          // 64: udb.core.authn.services.v1.PutMfaPolicyRequest
-	(*GetMfaPolicyRequest)(nil),                          // 65: udb.core.authn.services.v1.GetMfaPolicyRequest
-	(*ForgotPasswordRequest)(nil),                        // 66: udb.core.authn.services.v1.ForgotPasswordRequest
-	(*ResetPasswordRequest)(nil),                         // 67: udb.core.authn.services.v1.ResetPasswordRequest
-	(*IntrospectTokenRequest)(nil),                       // 68: udb.core.authn.services.v1.IntrospectTokenRequest
-	(*SendPhoneVerificationRequest)(nil),                 // 69: udb.core.authn.services.v1.SendPhoneVerificationRequest
-	(*GetJwksRequest)(nil),                               // 70: udb.core.authn.services.v1.GetJwksRequest
-	(*StartWebAuthnRegistrationRequest)(nil),             // 71: udb.core.authn.services.v1.StartWebAuthnRegistrationRequest
-	(*FinishWebAuthnRegistrationRequest)(nil),            // 72: udb.core.authn.services.v1.FinishWebAuthnRegistrationRequest
-	(*StartWebAuthnAuthenticationRequest)(nil),           // 73: udb.core.authn.services.v1.StartWebAuthnAuthenticationRequest
-	(*FinishWebAuthnAuthenticationRequest)(nil),          // 74: udb.core.authn.services.v1.FinishWebAuthnAuthenticationRequest
-	(*ListDevicesRequest)(nil),                           // 75: udb.core.authn.services.v1.ListDevicesRequest
-	(*RevokeDeviceRequest)(nil),                          // 76: udb.core.authn.services.v1.RevokeDeviceRequest
-	(*AdminRevokeSessionRequest)(nil),                    // 77: udb.core.authn.services.v1.AdminRevokeSessionRequest
-	(*AdminRevokeAllUserSessionsRequest)(nil),            // 78: udb.core.authn.services.v1.AdminRevokeAllUserSessionsRequest
-	(*AdminRevokeAllTenantSessionsRequest)(nil),          // 79: udb.core.authn.services.v1.AdminRevokeAllTenantSessionsRequest
-	(*EmergencyRevokeRequest)(nil),                       // 80: udb.core.authn.services.v1.EmergencyRevokeRequest
-	(*IssueMfaChallengeRequest)(nil),                     // 81: udb.core.authn.services.v1.IssueMfaChallengeRequest
-	(*VerifyMfaChallengeRequest)(nil),                    // 82: udb.core.authn.services.v1.VerifyMfaChallengeRequest
-	(*ListMfaFactorsRequest)(nil),                        // 83: udb.core.authn.services.v1.ListMfaFactorsRequest
-	(*DisableMfaFactorRequest)(nil),                      // 84: udb.core.authn.services.v1.DisableMfaFactorRequest
-	(*RenamePasskeyRequest)(nil),                         // 85: udb.core.authn.services.v1.RenamePasskeyRequest
-	(*RevokeRecoveryCodesRequest)(nil),                   // 86: udb.core.authn.services.v1.RevokeRecoveryCodesRequest
-	(*AdminResetMfaRequest)(nil),                         // 87: udb.core.authn.services.v1.AdminResetMfaRequest
-	(*ListWebAuthnCredentialsRequest)(nil),               // 88: udb.core.authn.services.v1.ListWebAuthnCredentialsRequest
-	(*DeleteWebAuthnCredentialRequest)(nil),              // 89: udb.core.authn.services.v1.DeleteWebAuthnCredentialRequest
-	(*PutTenantAuthPolicyRequest)(nil),                   // 90: udb.core.authn.services.v1.PutTenantAuthPolicyRequest
-	(*GetTenantAuthPolicyRequest)(nil),                   // 91: udb.core.authn.services.v1.GetTenantAuthPolicyRequest
-	(*SendLoginOtpRequest)(nil),                          // 92: udb.core.authn.services.v1.SendLoginOtpRequest
-	(*LoginWithOtpRequest)(nil),                          // 93: udb.core.authn.services.v1.LoginWithOtpRequest
-	(*StartOidcLoginRequest)(nil),                        // 94: udb.core.authn.services.v1.StartOidcLoginRequest
-	(*FinishOidcLoginRequest)(nil),                       // 95: udb.core.authn.services.v1.FinishOidcLoginRequest
-	(*LoginWithOidcIdTokenRequest)(nil),                  // 96: udb.core.authn.services.v1.LoginWithOidcIdTokenRequest
-	(*CreateInvitationRequest)(nil),                      // 97: udb.core.authn.services.v1.CreateInvitationRequest
-	(*ListInvitationsRequest)(nil),                       // 98: udb.core.authn.services.v1.ListInvitationsRequest
-	(*RevokeInvitationRequest)(nil),                      // 99: udb.core.authn.services.v1.RevokeInvitationRequest
-	(*ResendInvitationRequest)(nil),                      // 100: udb.core.authn.services.v1.ResendInvitationRequest
-	(*GetInvitationRequest)(nil),                         // 101: udb.core.authn.services.v1.GetInvitationRequest
-	(*StartInvitationAcceptanceRequest)(nil),             // 102: udb.core.authn.services.v1.StartInvitationAcceptanceRequest
-	(*AcceptInvitationRequest)(nil),                      // 103: udb.core.authn.services.v1.AcceptInvitationRequest
-	(*CheckStepUpRequest)(nil),                           // 104: udb.core.authn.services.v1.CheckStepUpRequest
-	(*StartDeviceAuthorizationRequest)(nil),              // 105: udb.core.authn.services.v1.StartDeviceAuthorizationRequest
-	(*GetDeviceAuthorizationRequest)(nil),                // 106: udb.core.authn.services.v1.GetDeviceAuthorizationRequest
-	(*ApproveDeviceAuthorizationRequest)(nil),            // 107: udb.core.authn.services.v1.ApproveDeviceAuthorizationRequest
-	(*DenyDeviceAuthorizationRequest)(nil),               // 108: udb.core.authn.services.v1.DenyDeviceAuthorizationRequest
-	(*PollDeviceAuthorizationRequest)(nil),               // 109: udb.core.authn.services.v1.PollDeviceAuthorizationRequest
-	(*CreateUserResponse)(nil),                           // 110: udb.core.authn.services.v1.CreateUserResponse
-	(*GetUserResponse)(nil),                              // 111: udb.core.authn.services.v1.GetUserResponse
-	(*ListUsersResponse)(nil),                            // 112: udb.core.authn.services.v1.ListUsersResponse
-	(*UpdateUserResponse)(nil),                           // 113: udb.core.authn.services.v1.UpdateUserResponse
-	(*ChangeUserStatusResponse)(nil),                     // 114: udb.core.authn.services.v1.ChangeUserStatusResponse
-	(*AdminResetPasswordResponse)(nil),                   // 115: udb.core.authn.services.v1.AdminResetPasswordResponse
-	(*SetServiceAccountPasswordResponse)(nil),            // 116: udb.core.authn.services.v1.SetServiceAccountPasswordResponse
-	(*AdminSetTemporaryPasswordResponse)(nil),            // 117: udb.core.authn.services.v1.AdminSetTemporaryPasswordResponse
-	(*CompleteRequiredPasswordChangeResponse)(nil),       // 118: udb.core.authn.services.v1.CompleteRequiredPasswordChangeResponse
-	(*SendOTPResponse)(nil),                              // 119: udb.core.authn.services.v1.SendOTPResponse
-	(*VerifyOTPResponse)(nil),                            // 120: udb.core.authn.services.v1.VerifyOTPResponse
-	(*ResendOTPResponse)(nil),                            // 121: udb.core.authn.services.v1.ResendOTPResponse
-	(*AuthnResponse)(nil),                                // 122: udb.core.authn.services.v1.AuthnResponse
-	(*LoginResponse)(nil),                                // 123: udb.core.authn.services.v1.LoginResponse
-	(*RefreshTokenResponse)(nil),                         // 124: udb.core.authn.services.v1.RefreshTokenResponse
-	(*LogoutResponse)(nil),                               // 125: udb.core.authn.services.v1.LogoutResponse
-	(*ChangePasswordResponse)(nil),                       // 126: udb.core.authn.services.v1.ChangePasswordResponse
-	(*ValidateTokenResponse)(nil),                        // 127: udb.core.authn.services.v1.ValidateTokenResponse
-	(*CreateSessionResponse)(nil),                        // 128: udb.core.authn.services.v1.CreateSessionResponse
-	(*RefreshSessionResponse)(nil),                       // 129: udb.core.authn.services.v1.RefreshSessionResponse
-	(*GetSessionResponse)(nil),                           // 130: udb.core.authn.services.v1.GetSessionResponse
-	(*ListSessionsResponse)(nil),                         // 131: udb.core.authn.services.v1.ListSessionsResponse
-	(*RevokeSessionResponse)(nil),                        // 132: udb.core.authn.services.v1.RevokeSessionResponse
-	(*ValidateCSRFResponse)(nil),                         // 133: udb.core.authn.services.v1.ValidateCSRFResponse
-	(*EnrollMFAResponse)(nil),                            // 134: udb.core.authn.services.v1.EnrollMFAResponse
-	(*ConfirmMFAEnrollmentResponse)(nil),                 // 135: udb.core.authn.services.v1.ConfirmMFAEnrollmentResponse
-	(*GenerateRecoveryCodesResponse)(nil),                // 136: udb.core.authn.services.v1.GenerateRecoveryCodesResponse
-	(*PutMfaPolicyResponse)(nil),                         // 137: udb.core.authn.services.v1.PutMfaPolicyResponse
-	(*GetMfaPolicyResponse)(nil),                         // 138: udb.core.authn.services.v1.GetMfaPolicyResponse
-	(*ForgotPasswordResponse)(nil),                       // 139: udb.core.authn.services.v1.ForgotPasswordResponse
-	(*ResetPasswordResponse)(nil),                        // 140: udb.core.authn.services.v1.ResetPasswordResponse
-	(*IntrospectTokenResponse)(nil),                      // 141: udb.core.authn.services.v1.IntrospectTokenResponse
-	(*SendPhoneVerificationResponse)(nil),                // 142: udb.core.authn.services.v1.SendPhoneVerificationResponse
-	(*GetJwksResponse)(nil),                              // 143: udb.core.authn.services.v1.GetJwksResponse
-	(*StartWebAuthnRegistrationResponse)(nil),            // 144: udb.core.authn.services.v1.StartWebAuthnRegistrationResponse
-	(*FinishWebAuthnRegistrationResponse)(nil),           // 145: udb.core.authn.services.v1.FinishWebAuthnRegistrationResponse
-	(*StartWebAuthnAuthenticationResponse)(nil),          // 146: udb.core.authn.services.v1.StartWebAuthnAuthenticationResponse
-	(*FinishWebAuthnAuthenticationResponse)(nil),         // 147: udb.core.authn.services.v1.FinishWebAuthnAuthenticationResponse
-	(*ListDevicesResponse)(nil),                          // 148: udb.core.authn.services.v1.ListDevicesResponse
-	(*RevokeDeviceResponse)(nil),                         // 149: udb.core.authn.services.v1.RevokeDeviceResponse
-	(*AdminRevokeSessionResponse)(nil),                   // 150: udb.core.authn.services.v1.AdminRevokeSessionResponse
-	(*AdminRevokeAllUserSessionsResponse)(nil),           // 151: udb.core.authn.services.v1.AdminRevokeAllUserSessionsResponse
-	(*AdminRevokeAllTenantSessionsResponse)(nil),         // 152: udb.core.authn.services.v1.AdminRevokeAllTenantSessionsResponse
-	(*EmergencyRevokeResponse)(nil),                      // 153: udb.core.authn.services.v1.EmergencyRevokeResponse
-	(*IssueMfaChallengeResponse)(nil),                    // 154: udb.core.authn.services.v1.IssueMfaChallengeResponse
-	(*VerifyMfaChallengeResponse)(nil),                   // 155: udb.core.authn.services.v1.VerifyMfaChallengeResponse
-	(*ListMfaFactorsResponse)(nil),                       // 156: udb.core.authn.services.v1.ListMfaFactorsResponse
-	(*DisableMfaFactorResponse)(nil),                     // 157: udb.core.authn.services.v1.DisableMfaFactorResponse
-	(*RenamePasskeyResponse)(nil),                        // 158: udb.core.authn.services.v1.RenamePasskeyResponse
-	(*RevokeRecoveryCodesResponse)(nil),                  // 159: udb.core.authn.services.v1.RevokeRecoveryCodesResponse
-	(*AdminResetMfaResponse)(nil),                        // 160: udb.core.authn.services.v1.AdminResetMfaResponse
-	(*ListWebAuthnCredentialsResponse)(nil),              // 161: udb.core.authn.services.v1.ListWebAuthnCredentialsResponse
-	(*DeleteWebAuthnCredentialResponse)(nil),             // 162: udb.core.authn.services.v1.DeleteWebAuthnCredentialResponse
-	(*PutTenantAuthPolicyResponse)(nil),                  // 163: udb.core.authn.services.v1.PutTenantAuthPolicyResponse
-	(*GetTenantAuthPolicyResponse)(nil),                  // 164: udb.core.authn.services.v1.GetTenantAuthPolicyResponse
-	(*SendLoginOtpResponse)(nil),                         // 165: udb.core.authn.services.v1.SendLoginOtpResponse
-	(*LoginWithOtpResponse)(nil),                         // 166: udb.core.authn.services.v1.LoginWithOtpResponse
-	(*StartOidcLoginResponse)(nil),                       // 167: udb.core.authn.services.v1.StartOidcLoginResponse
-	(*FinishOidcLoginResponse)(nil),                      // 168: udb.core.authn.services.v1.FinishOidcLoginResponse
-	(*LoginWithOidcIdTokenResponse)(nil),                 // 169: udb.core.authn.services.v1.LoginWithOidcIdTokenResponse
-	(*CreateInvitationResponse)(nil),                     // 170: udb.core.authn.services.v1.CreateInvitationResponse
-	(*ListInvitationsResponse)(nil),                      // 171: udb.core.authn.services.v1.ListInvitationsResponse
-	(*RevokeInvitationResponse)(nil),                     // 172: udb.core.authn.services.v1.RevokeInvitationResponse
-	(*ResendInvitationResponse)(nil),                     // 173: udb.core.authn.services.v1.ResendInvitationResponse
-	(*GetInvitationResponse)(nil),                        // 174: udb.core.authn.services.v1.GetInvitationResponse
-	(*StartInvitationAcceptanceResponse)(nil),            // 175: udb.core.authn.services.v1.StartInvitationAcceptanceResponse
-	(*AcceptInvitationResponse)(nil),                     // 176: udb.core.authn.services.v1.AcceptInvitationResponse
-	(*CheckStepUpResponse)(nil),                          // 177: udb.core.authn.services.v1.CheckStepUpResponse
-	(*StartDeviceAuthorizationResponse)(nil),             // 178: udb.core.authn.services.v1.StartDeviceAuthorizationResponse
-	(*GetDeviceAuthorizationResponse)(nil),               // 179: udb.core.authn.services.v1.GetDeviceAuthorizationResponse
-	(*ApproveDeviceAuthorizationResponse)(nil),           // 180: udb.core.authn.services.v1.ApproveDeviceAuthorizationResponse
-	(*DenyDeviceAuthorizationResponse)(nil),              // 181: udb.core.authn.services.v1.DenyDeviceAuthorizationResponse
-	(*PollDeviceAuthorizationResponse)(nil),              // 182: udb.core.authn.services.v1.PollDeviceAuthorizationResponse
+	(*EraseUserRequest)(nil),                             // 42: udb.core.authn.services.v1.EraseUserRequest
+	(*AdminResetPasswordRequest)(nil),                    // 43: udb.core.authn.services.v1.AdminResetPasswordRequest
+	(*SetServiceAccountPasswordRequest)(nil),             // 44: udb.core.authn.services.v1.SetServiceAccountPasswordRequest
+	(*AdminSetTemporaryPasswordRequest)(nil),             // 45: udb.core.authn.services.v1.AdminSetTemporaryPasswordRequest
+	(*CompleteRequiredPasswordChangeRequest)(nil),        // 46: udb.core.authn.services.v1.CompleteRequiredPasswordChangeRequest
+	(*SendOTPRequest)(nil),                               // 47: udb.core.authn.services.v1.SendOTPRequest
+	(*VerifyOTPRequest)(nil),                             // 48: udb.core.authn.services.v1.VerifyOTPRequest
+	(*ResendOTPRequest)(nil),                             // 49: udb.core.authn.services.v1.ResendOTPRequest
+	(*AuthnRequest)(nil),                                 // 50: udb.core.authn.services.v1.AuthnRequest
+	(*LoginRequest)(nil),                                 // 51: udb.core.authn.services.v1.LoginRequest
+	(*RefreshTokenRequest)(nil),                          // 52: udb.core.authn.services.v1.RefreshTokenRequest
+	(*LogoutRequest)(nil),                                // 53: udb.core.authn.services.v1.LogoutRequest
+	(*ChangePasswordRequest)(nil),                        // 54: udb.core.authn.services.v1.ChangePasswordRequest
+	(*ValidateTokenRequest)(nil),                         // 55: udb.core.authn.services.v1.ValidateTokenRequest
+	(*CreateSessionRequest)(nil),                         // 56: udb.core.authn.services.v1.CreateSessionRequest
+	(*RefreshSessionRequest)(nil),                        // 57: udb.core.authn.services.v1.RefreshSessionRequest
+	(*GetSessionRequest)(nil),                            // 58: udb.core.authn.services.v1.GetSessionRequest
+	(*ListSessionsRequest)(nil),                          // 59: udb.core.authn.services.v1.ListSessionsRequest
+	(*RevokeSessionRequest)(nil),                         // 60: udb.core.authn.services.v1.RevokeSessionRequest
+	(*ValidateCSRFRequest)(nil),                          // 61: udb.core.authn.services.v1.ValidateCSRFRequest
+	(*EnrollMFARequest)(nil),                             // 62: udb.core.authn.services.v1.EnrollMFARequest
+	(*ConfirmMFAEnrollmentRequest)(nil),                  // 63: udb.core.authn.services.v1.ConfirmMFAEnrollmentRequest
+	(*GenerateRecoveryCodesRequest)(nil),                 // 64: udb.core.authn.services.v1.GenerateRecoveryCodesRequest
+	(*PutMfaPolicyRequest)(nil),                          // 65: udb.core.authn.services.v1.PutMfaPolicyRequest
+	(*GetMfaPolicyRequest)(nil),                          // 66: udb.core.authn.services.v1.GetMfaPolicyRequest
+	(*ForgotPasswordRequest)(nil),                        // 67: udb.core.authn.services.v1.ForgotPasswordRequest
+	(*ResetPasswordRequest)(nil),                         // 68: udb.core.authn.services.v1.ResetPasswordRequest
+	(*IntrospectTokenRequest)(nil),                       // 69: udb.core.authn.services.v1.IntrospectTokenRequest
+	(*SendPhoneVerificationRequest)(nil),                 // 70: udb.core.authn.services.v1.SendPhoneVerificationRequest
+	(*GetJwksRequest)(nil),                               // 71: udb.core.authn.services.v1.GetJwksRequest
+	(*StartWebAuthnRegistrationRequest)(nil),             // 72: udb.core.authn.services.v1.StartWebAuthnRegistrationRequest
+	(*FinishWebAuthnRegistrationRequest)(nil),            // 73: udb.core.authn.services.v1.FinishWebAuthnRegistrationRequest
+	(*StartWebAuthnAuthenticationRequest)(nil),           // 74: udb.core.authn.services.v1.StartWebAuthnAuthenticationRequest
+	(*FinishWebAuthnAuthenticationRequest)(nil),          // 75: udb.core.authn.services.v1.FinishWebAuthnAuthenticationRequest
+	(*ListDevicesRequest)(nil),                           // 76: udb.core.authn.services.v1.ListDevicesRequest
+	(*RevokeDeviceRequest)(nil),                          // 77: udb.core.authn.services.v1.RevokeDeviceRequest
+	(*AdminRevokeSessionRequest)(nil),                    // 78: udb.core.authn.services.v1.AdminRevokeSessionRequest
+	(*AdminRevokeAllUserSessionsRequest)(nil),            // 79: udb.core.authn.services.v1.AdminRevokeAllUserSessionsRequest
+	(*AdminRevokeAllTenantSessionsRequest)(nil),          // 80: udb.core.authn.services.v1.AdminRevokeAllTenantSessionsRequest
+	(*EmergencyRevokeRequest)(nil),                       // 81: udb.core.authn.services.v1.EmergencyRevokeRequest
+	(*IssueMfaChallengeRequest)(nil),                     // 82: udb.core.authn.services.v1.IssueMfaChallengeRequest
+	(*VerifyMfaChallengeRequest)(nil),                    // 83: udb.core.authn.services.v1.VerifyMfaChallengeRequest
+	(*ListMfaFactorsRequest)(nil),                        // 84: udb.core.authn.services.v1.ListMfaFactorsRequest
+	(*DisableMfaFactorRequest)(nil),                      // 85: udb.core.authn.services.v1.DisableMfaFactorRequest
+	(*RenamePasskeyRequest)(nil),                         // 86: udb.core.authn.services.v1.RenamePasskeyRequest
+	(*RevokeRecoveryCodesRequest)(nil),                   // 87: udb.core.authn.services.v1.RevokeRecoveryCodesRequest
+	(*AdminResetMfaRequest)(nil),                         // 88: udb.core.authn.services.v1.AdminResetMfaRequest
+	(*ListWebAuthnCredentialsRequest)(nil),               // 89: udb.core.authn.services.v1.ListWebAuthnCredentialsRequest
+	(*DeleteWebAuthnCredentialRequest)(nil),              // 90: udb.core.authn.services.v1.DeleteWebAuthnCredentialRequest
+	(*PutTenantAuthPolicyRequest)(nil),                   // 91: udb.core.authn.services.v1.PutTenantAuthPolicyRequest
+	(*GetTenantAuthPolicyRequest)(nil),                   // 92: udb.core.authn.services.v1.GetTenantAuthPolicyRequest
+	(*SendLoginOtpRequest)(nil),                          // 93: udb.core.authn.services.v1.SendLoginOtpRequest
+	(*LoginWithOtpRequest)(nil),                          // 94: udb.core.authn.services.v1.LoginWithOtpRequest
+	(*StartOidcLoginRequest)(nil),                        // 95: udb.core.authn.services.v1.StartOidcLoginRequest
+	(*FinishOidcLoginRequest)(nil),                       // 96: udb.core.authn.services.v1.FinishOidcLoginRequest
+	(*LoginWithOidcIdTokenRequest)(nil),                  // 97: udb.core.authn.services.v1.LoginWithOidcIdTokenRequest
+	(*CreateInvitationRequest)(nil),                      // 98: udb.core.authn.services.v1.CreateInvitationRequest
+	(*ListInvitationsRequest)(nil),                       // 99: udb.core.authn.services.v1.ListInvitationsRequest
+	(*RevokeInvitationRequest)(nil),                      // 100: udb.core.authn.services.v1.RevokeInvitationRequest
+	(*ResendInvitationRequest)(nil),                      // 101: udb.core.authn.services.v1.ResendInvitationRequest
+	(*GetInvitationRequest)(nil),                         // 102: udb.core.authn.services.v1.GetInvitationRequest
+	(*StartInvitationAcceptanceRequest)(nil),             // 103: udb.core.authn.services.v1.StartInvitationAcceptanceRequest
+	(*AcceptInvitationRequest)(nil),                      // 104: udb.core.authn.services.v1.AcceptInvitationRequest
+	(*CheckStepUpRequest)(nil),                           // 105: udb.core.authn.services.v1.CheckStepUpRequest
+	(*StartDeviceAuthorizationRequest)(nil),              // 106: udb.core.authn.services.v1.StartDeviceAuthorizationRequest
+	(*GetDeviceAuthorizationRequest)(nil),                // 107: udb.core.authn.services.v1.GetDeviceAuthorizationRequest
+	(*ApproveDeviceAuthorizationRequest)(nil),            // 108: udb.core.authn.services.v1.ApproveDeviceAuthorizationRequest
+	(*DenyDeviceAuthorizationRequest)(nil),               // 109: udb.core.authn.services.v1.DenyDeviceAuthorizationRequest
+	(*PollDeviceAuthorizationRequest)(nil),               // 110: udb.core.authn.services.v1.PollDeviceAuthorizationRequest
+	(*CreateUserResponse)(nil),                           // 111: udb.core.authn.services.v1.CreateUserResponse
+	(*GetUserResponse)(nil),                              // 112: udb.core.authn.services.v1.GetUserResponse
+	(*ListUsersResponse)(nil),                            // 113: udb.core.authn.services.v1.ListUsersResponse
+	(*UpdateUserResponse)(nil),                           // 114: udb.core.authn.services.v1.UpdateUserResponse
+	(*ChangeUserStatusResponse)(nil),                     // 115: udb.core.authn.services.v1.ChangeUserStatusResponse
+	(*EraseUserResponse)(nil),                            // 116: udb.core.authn.services.v1.EraseUserResponse
+	(*AdminResetPasswordResponse)(nil),                   // 117: udb.core.authn.services.v1.AdminResetPasswordResponse
+	(*SetServiceAccountPasswordResponse)(nil),            // 118: udb.core.authn.services.v1.SetServiceAccountPasswordResponse
+	(*AdminSetTemporaryPasswordResponse)(nil),            // 119: udb.core.authn.services.v1.AdminSetTemporaryPasswordResponse
+	(*CompleteRequiredPasswordChangeResponse)(nil),       // 120: udb.core.authn.services.v1.CompleteRequiredPasswordChangeResponse
+	(*SendOTPResponse)(nil),                              // 121: udb.core.authn.services.v1.SendOTPResponse
+	(*VerifyOTPResponse)(nil),                            // 122: udb.core.authn.services.v1.VerifyOTPResponse
+	(*ResendOTPResponse)(nil),                            // 123: udb.core.authn.services.v1.ResendOTPResponse
+	(*AuthnResponse)(nil),                                // 124: udb.core.authn.services.v1.AuthnResponse
+	(*LoginResponse)(nil),                                // 125: udb.core.authn.services.v1.LoginResponse
+	(*RefreshTokenResponse)(nil),                         // 126: udb.core.authn.services.v1.RefreshTokenResponse
+	(*LogoutResponse)(nil),                               // 127: udb.core.authn.services.v1.LogoutResponse
+	(*ChangePasswordResponse)(nil),                       // 128: udb.core.authn.services.v1.ChangePasswordResponse
+	(*ValidateTokenResponse)(nil),                        // 129: udb.core.authn.services.v1.ValidateTokenResponse
+	(*CreateSessionResponse)(nil),                        // 130: udb.core.authn.services.v1.CreateSessionResponse
+	(*RefreshSessionResponse)(nil),                       // 131: udb.core.authn.services.v1.RefreshSessionResponse
+	(*GetSessionResponse)(nil),                           // 132: udb.core.authn.services.v1.GetSessionResponse
+	(*ListSessionsResponse)(nil),                         // 133: udb.core.authn.services.v1.ListSessionsResponse
+	(*RevokeSessionResponse)(nil),                        // 134: udb.core.authn.services.v1.RevokeSessionResponse
+	(*ValidateCSRFResponse)(nil),                         // 135: udb.core.authn.services.v1.ValidateCSRFResponse
+	(*EnrollMFAResponse)(nil),                            // 136: udb.core.authn.services.v1.EnrollMFAResponse
+	(*ConfirmMFAEnrollmentResponse)(nil),                 // 137: udb.core.authn.services.v1.ConfirmMFAEnrollmentResponse
+	(*GenerateRecoveryCodesResponse)(nil),                // 138: udb.core.authn.services.v1.GenerateRecoveryCodesResponse
+	(*PutMfaPolicyResponse)(nil),                         // 139: udb.core.authn.services.v1.PutMfaPolicyResponse
+	(*GetMfaPolicyResponse)(nil),                         // 140: udb.core.authn.services.v1.GetMfaPolicyResponse
+	(*ForgotPasswordResponse)(nil),                       // 141: udb.core.authn.services.v1.ForgotPasswordResponse
+	(*ResetPasswordResponse)(nil),                        // 142: udb.core.authn.services.v1.ResetPasswordResponse
+	(*IntrospectTokenResponse)(nil),                      // 143: udb.core.authn.services.v1.IntrospectTokenResponse
+	(*SendPhoneVerificationResponse)(nil),                // 144: udb.core.authn.services.v1.SendPhoneVerificationResponse
+	(*GetJwksResponse)(nil),                              // 145: udb.core.authn.services.v1.GetJwksResponse
+	(*StartWebAuthnRegistrationResponse)(nil),            // 146: udb.core.authn.services.v1.StartWebAuthnRegistrationResponse
+	(*FinishWebAuthnRegistrationResponse)(nil),           // 147: udb.core.authn.services.v1.FinishWebAuthnRegistrationResponse
+	(*StartWebAuthnAuthenticationResponse)(nil),          // 148: udb.core.authn.services.v1.StartWebAuthnAuthenticationResponse
+	(*FinishWebAuthnAuthenticationResponse)(nil),         // 149: udb.core.authn.services.v1.FinishWebAuthnAuthenticationResponse
+	(*ListDevicesResponse)(nil),                          // 150: udb.core.authn.services.v1.ListDevicesResponse
+	(*RevokeDeviceResponse)(nil),                         // 151: udb.core.authn.services.v1.RevokeDeviceResponse
+	(*AdminRevokeSessionResponse)(nil),                   // 152: udb.core.authn.services.v1.AdminRevokeSessionResponse
+	(*AdminRevokeAllUserSessionsResponse)(nil),           // 153: udb.core.authn.services.v1.AdminRevokeAllUserSessionsResponse
+	(*AdminRevokeAllTenantSessionsResponse)(nil),         // 154: udb.core.authn.services.v1.AdminRevokeAllTenantSessionsResponse
+	(*EmergencyRevokeResponse)(nil),                      // 155: udb.core.authn.services.v1.EmergencyRevokeResponse
+	(*IssueMfaChallengeResponse)(nil),                    // 156: udb.core.authn.services.v1.IssueMfaChallengeResponse
+	(*VerifyMfaChallengeResponse)(nil),                   // 157: udb.core.authn.services.v1.VerifyMfaChallengeResponse
+	(*ListMfaFactorsResponse)(nil),                       // 158: udb.core.authn.services.v1.ListMfaFactorsResponse
+	(*DisableMfaFactorResponse)(nil),                     // 159: udb.core.authn.services.v1.DisableMfaFactorResponse
+	(*RenamePasskeyResponse)(nil),                        // 160: udb.core.authn.services.v1.RenamePasskeyResponse
+	(*RevokeRecoveryCodesResponse)(nil),                  // 161: udb.core.authn.services.v1.RevokeRecoveryCodesResponse
+	(*AdminResetMfaResponse)(nil),                        // 162: udb.core.authn.services.v1.AdminResetMfaResponse
+	(*ListWebAuthnCredentialsResponse)(nil),              // 163: udb.core.authn.services.v1.ListWebAuthnCredentialsResponse
+	(*DeleteWebAuthnCredentialResponse)(nil),             // 164: udb.core.authn.services.v1.DeleteWebAuthnCredentialResponse
+	(*PutTenantAuthPolicyResponse)(nil),                  // 165: udb.core.authn.services.v1.PutTenantAuthPolicyResponse
+	(*GetTenantAuthPolicyResponse)(nil),                  // 166: udb.core.authn.services.v1.GetTenantAuthPolicyResponse
+	(*SendLoginOtpResponse)(nil),                         // 167: udb.core.authn.services.v1.SendLoginOtpResponse
+	(*LoginWithOtpResponse)(nil),                         // 168: udb.core.authn.services.v1.LoginWithOtpResponse
+	(*StartOidcLoginResponse)(nil),                       // 169: udb.core.authn.services.v1.StartOidcLoginResponse
+	(*FinishOidcLoginResponse)(nil),                      // 170: udb.core.authn.services.v1.FinishOidcLoginResponse
+	(*LoginWithOidcIdTokenResponse)(nil),                 // 171: udb.core.authn.services.v1.LoginWithOidcIdTokenResponse
+	(*CreateInvitationResponse)(nil),                     // 172: udb.core.authn.services.v1.CreateInvitationResponse
+	(*ListInvitationsResponse)(nil),                      // 173: udb.core.authn.services.v1.ListInvitationsResponse
+	(*RevokeInvitationResponse)(nil),                     // 174: udb.core.authn.services.v1.RevokeInvitationResponse
+	(*ResendInvitationResponse)(nil),                     // 175: udb.core.authn.services.v1.ResendInvitationResponse
+	(*GetInvitationResponse)(nil),                        // 176: udb.core.authn.services.v1.GetInvitationResponse
+	(*StartInvitationAcceptanceResponse)(nil),            // 177: udb.core.authn.services.v1.StartInvitationAcceptanceResponse
+	(*AcceptInvitationResponse)(nil),                     // 178: udb.core.authn.services.v1.AcceptInvitationResponse
+	(*CheckStepUpResponse)(nil),                          // 179: udb.core.authn.services.v1.CheckStepUpResponse
+	(*StartDeviceAuthorizationResponse)(nil),             // 180: udb.core.authn.services.v1.StartDeviceAuthorizationResponse
+	(*GetDeviceAuthorizationResponse)(nil),               // 181: udb.core.authn.services.v1.GetDeviceAuthorizationResponse
+	(*ApproveDeviceAuthorizationResponse)(nil),           // 182: udb.core.authn.services.v1.ApproveDeviceAuthorizationResponse
+	(*DenyDeviceAuthorizationResponse)(nil),              // 183: udb.core.authn.services.v1.DenyDeviceAuthorizationResponse
+	(*PollDeviceAuthorizationResponse)(nil),              // 184: udb.core.authn.services.v1.PollDeviceAuthorizationResponse
 }
 var file_udb_core_authn_services_v1_authn_service_proto_depIdxs = []int32{
 	32,  // 0: udb.core.authn.services.v1.CreateServiceAccountGrantResponse.grant:type_name -> udb.core.authn.entity.v1.ServiceAccountGrant
@@ -3064,181 +3072,183 @@ var file_udb_core_authn_services_v1_authn_service_proto_depIdxs = []int32{
 	39,  // 31: udb.core.authn.services.v1.AuthnService.ListUsers:input_type -> udb.core.authn.services.v1.ListUsersRequest
 	40,  // 32: udb.core.authn.services.v1.AuthnService.UpdateUser:input_type -> udb.core.authn.services.v1.UpdateUserRequest
 	41,  // 33: udb.core.authn.services.v1.AuthnService.ChangeUserStatus:input_type -> udb.core.authn.services.v1.ChangeUserStatusRequest
-	42,  // 34: udb.core.authn.services.v1.AuthnService.AdminResetPassword:input_type -> udb.core.authn.services.v1.AdminResetPasswordRequest
-	43,  // 35: udb.core.authn.services.v1.AuthnService.SetServiceAccountPassword:input_type -> udb.core.authn.services.v1.SetServiceAccountPasswordRequest
-	44,  // 36: udb.core.authn.services.v1.AuthnService.AdminSetTemporaryPassword:input_type -> udb.core.authn.services.v1.AdminSetTemporaryPasswordRequest
-	45,  // 37: udb.core.authn.services.v1.AuthnService.CompleteRequiredPasswordChange:input_type -> udb.core.authn.services.v1.CompleteRequiredPasswordChangeRequest
-	46,  // 38: udb.core.authn.services.v1.AuthnService.SendOTP:input_type -> udb.core.authn.services.v1.SendOTPRequest
-	47,  // 39: udb.core.authn.services.v1.AuthnService.VerifyOTP:input_type -> udb.core.authn.services.v1.VerifyOTPRequest
-	48,  // 40: udb.core.authn.services.v1.AuthnService.ResendOTP:input_type -> udb.core.authn.services.v1.ResendOTPRequest
-	49,  // 41: udb.core.authn.services.v1.AuthnService.Authenticate:input_type -> udb.core.authn.services.v1.AuthnRequest
-	50,  // 42: udb.core.authn.services.v1.AuthnService.Login:input_type -> udb.core.authn.services.v1.LoginRequest
-	51,  // 43: udb.core.authn.services.v1.AuthnService.RefreshToken:input_type -> udb.core.authn.services.v1.RefreshTokenRequest
-	52,  // 44: udb.core.authn.services.v1.AuthnService.Logout:input_type -> udb.core.authn.services.v1.LogoutRequest
-	53,  // 45: udb.core.authn.services.v1.AuthnService.ChangePassword:input_type -> udb.core.authn.services.v1.ChangePasswordRequest
-	54,  // 46: udb.core.authn.services.v1.AuthnService.ValidateToken:input_type -> udb.core.authn.services.v1.ValidateTokenRequest
-	55,  // 47: udb.core.authn.services.v1.AuthnService.CreateSession:input_type -> udb.core.authn.services.v1.CreateSessionRequest
-	56,  // 48: udb.core.authn.services.v1.AuthnService.RefreshSession:input_type -> udb.core.authn.services.v1.RefreshSessionRequest
-	57,  // 49: udb.core.authn.services.v1.AuthnService.GetSession:input_type -> udb.core.authn.services.v1.GetSessionRequest
-	58,  // 50: udb.core.authn.services.v1.AuthnService.ListSessions:input_type -> udb.core.authn.services.v1.ListSessionsRequest
-	59,  // 51: udb.core.authn.services.v1.AuthnService.RevokeSession:input_type -> udb.core.authn.services.v1.RevokeSessionRequest
-	60,  // 52: udb.core.authn.services.v1.AuthnService.ValidateCSRF:input_type -> udb.core.authn.services.v1.ValidateCSRFRequest
-	61,  // 53: udb.core.authn.services.v1.AuthnService.EnrollMFA:input_type -> udb.core.authn.services.v1.EnrollMFARequest
-	62,  // 54: udb.core.authn.services.v1.AuthnService.ConfirmMFAEnrollment:input_type -> udb.core.authn.services.v1.ConfirmMFAEnrollmentRequest
-	63,  // 55: udb.core.authn.services.v1.AuthnService.GenerateRecoveryCodes:input_type -> udb.core.authn.services.v1.GenerateRecoveryCodesRequest
-	64,  // 56: udb.core.authn.services.v1.AuthnService.PutMfaPolicy:input_type -> udb.core.authn.services.v1.PutMfaPolicyRequest
-	65,  // 57: udb.core.authn.services.v1.AuthnService.GetMfaPolicy:input_type -> udb.core.authn.services.v1.GetMfaPolicyRequest
-	66,  // 58: udb.core.authn.services.v1.AuthnService.ForgotPassword:input_type -> udb.core.authn.services.v1.ForgotPasswordRequest
-	67,  // 59: udb.core.authn.services.v1.AuthnService.ResetPassword:input_type -> udb.core.authn.services.v1.ResetPasswordRequest
-	68,  // 60: udb.core.authn.services.v1.AuthnService.IntrospectToken:input_type -> udb.core.authn.services.v1.IntrospectTokenRequest
-	69,  // 61: udb.core.authn.services.v1.AuthnService.SendPhoneVerification:input_type -> udb.core.authn.services.v1.SendPhoneVerificationRequest
-	70,  // 62: udb.core.authn.services.v1.AuthnService.GetJwks:input_type -> udb.core.authn.services.v1.GetJwksRequest
-	71,  // 63: udb.core.authn.services.v1.AuthnService.StartWebAuthnRegistration:input_type -> udb.core.authn.services.v1.StartWebAuthnRegistrationRequest
-	72,  // 64: udb.core.authn.services.v1.AuthnService.FinishWebAuthnRegistration:input_type -> udb.core.authn.services.v1.FinishWebAuthnRegistrationRequest
-	73,  // 65: udb.core.authn.services.v1.AuthnService.StartWebAuthnAuthentication:input_type -> udb.core.authn.services.v1.StartWebAuthnAuthenticationRequest
-	74,  // 66: udb.core.authn.services.v1.AuthnService.FinishWebAuthnAuthentication:input_type -> udb.core.authn.services.v1.FinishWebAuthnAuthenticationRequest
-	75,  // 67: udb.core.authn.services.v1.AuthnService.ListDevices:input_type -> udb.core.authn.services.v1.ListDevicesRequest
-	76,  // 68: udb.core.authn.services.v1.AuthnService.RevokeDevice:input_type -> udb.core.authn.services.v1.RevokeDeviceRequest
-	77,  // 69: udb.core.authn.services.v1.AuthnService.AdminRevokeSession:input_type -> udb.core.authn.services.v1.AdminRevokeSessionRequest
-	78,  // 70: udb.core.authn.services.v1.AuthnService.AdminRevokeAllUserSessions:input_type -> udb.core.authn.services.v1.AdminRevokeAllUserSessionsRequest
-	79,  // 71: udb.core.authn.services.v1.AuthnService.AdminRevokeAllTenantSessions:input_type -> udb.core.authn.services.v1.AdminRevokeAllTenantSessionsRequest
-	80,  // 72: udb.core.authn.services.v1.AuthnService.EmergencyRevoke:input_type -> udb.core.authn.services.v1.EmergencyRevokeRequest
-	81,  // 73: udb.core.authn.services.v1.AuthnService.IssueMfaChallenge:input_type -> udb.core.authn.services.v1.IssueMfaChallengeRequest
-	82,  // 74: udb.core.authn.services.v1.AuthnService.VerifyMfaChallenge:input_type -> udb.core.authn.services.v1.VerifyMfaChallengeRequest
-	83,  // 75: udb.core.authn.services.v1.AuthnService.ListMfaFactors:input_type -> udb.core.authn.services.v1.ListMfaFactorsRequest
-	84,  // 76: udb.core.authn.services.v1.AuthnService.DisableMfaFactor:input_type -> udb.core.authn.services.v1.DisableMfaFactorRequest
-	85,  // 77: udb.core.authn.services.v1.AuthnService.RenamePasskey:input_type -> udb.core.authn.services.v1.RenamePasskeyRequest
-	86,  // 78: udb.core.authn.services.v1.AuthnService.RevokeRecoveryCodes:input_type -> udb.core.authn.services.v1.RevokeRecoveryCodesRequest
-	87,  // 79: udb.core.authn.services.v1.AuthnService.AdminResetMfa:input_type -> udb.core.authn.services.v1.AdminResetMfaRequest
-	88,  // 80: udb.core.authn.services.v1.AuthnService.ListWebAuthnCredentials:input_type -> udb.core.authn.services.v1.ListWebAuthnCredentialsRequest
-	89,  // 81: udb.core.authn.services.v1.AuthnService.DeleteWebAuthnCredential:input_type -> udb.core.authn.services.v1.DeleteWebAuthnCredentialRequest
-	0,   // 82: udb.core.authn.services.v1.AuthnService.CreateServiceAccountGrant:input_type -> udb.core.authn.services.v1.CreateServiceAccountGrantRequest
-	2,   // 83: udb.core.authn.services.v1.AuthnService.GetServiceAccountGrant:input_type -> udb.core.authn.services.v1.GetServiceAccountGrantRequest
-	4,   // 84: udb.core.authn.services.v1.AuthnService.ListServiceAccountGrants:input_type -> udb.core.authn.services.v1.ListServiceAccountGrantsRequest
-	6,   // 85: udb.core.authn.services.v1.AuthnService.ReplaceServiceAccountGrant:input_type -> udb.core.authn.services.v1.ReplaceServiceAccountGrantRequest
-	8,   // 86: udb.core.authn.services.v1.AuthnService.RotateServiceAccountIdentity:input_type -> udb.core.authn.services.v1.RotateServiceAccountIdentityRequest
-	10,  // 87: udb.core.authn.services.v1.AuthnService.TransferServiceAccountGrant:input_type -> udb.core.authn.services.v1.TransferServiceAccountGrantRequest
-	12,  // 88: udb.core.authn.services.v1.AuthnService.RevokeServiceAccountGrant:input_type -> udb.core.authn.services.v1.RevokeServiceAccountGrantRequest
-	14,  // 89: udb.core.authn.services.v1.AuthnService.CreateCertificateBinding:input_type -> udb.core.authn.services.v1.CreateCertificateBindingRequest
-	16,  // 90: udb.core.authn.services.v1.AuthnService.ListCertificateBindings:input_type -> udb.core.authn.services.v1.ListCertificateBindingsRequest
-	18,  // 91: udb.core.authn.services.v1.AuthnService.RevokeCertificateBinding:input_type -> udb.core.authn.services.v1.RevokeCertificateBindingRequest
-	20,  // 92: udb.core.authn.services.v1.AuthnService.CreateServiceAccountTenantMembership:input_type -> udb.core.authn.services.v1.CreateServiceAccountTenantMembershipRequest
-	22,  // 93: udb.core.authn.services.v1.AuthnService.ListServiceAccountTenantMemberships:input_type -> udb.core.authn.services.v1.ListServiceAccountTenantMembershipsRequest
-	26,  // 94: udb.core.authn.services.v1.AuthnService.RevokeServiceAccountTenantMembership:input_type -> udb.core.authn.services.v1.RevokeServiceAccountTenantMembershipRequest
-	24,  // 95: udb.core.authn.services.v1.AuthnService.ListOwnTenantMemberships:input_type -> udb.core.authn.services.v1.ListOwnTenantMembershipsRequest
-	28,  // 96: udb.core.authn.services.v1.AuthnService.ExchangeServiceTokenForTenant:input_type -> udb.core.authn.services.v1.ExchangeServiceTokenForTenantRequest
-	30,  // 97: udb.core.authn.services.v1.AuthnService.ExchangeTokenForJob:input_type -> udb.core.authn.services.v1.ExchangeTokenForJobRequest
-	90,  // 98: udb.core.authn.services.v1.AuthnService.PutTenantAuthPolicy:input_type -> udb.core.authn.services.v1.PutTenantAuthPolicyRequest
-	91,  // 99: udb.core.authn.services.v1.AuthnService.GetTenantAuthPolicy:input_type -> udb.core.authn.services.v1.GetTenantAuthPolicyRequest
-	92,  // 100: udb.core.authn.services.v1.AuthnService.SendLoginOtp:input_type -> udb.core.authn.services.v1.SendLoginOtpRequest
-	93,  // 101: udb.core.authn.services.v1.AuthnService.LoginWithOtp:input_type -> udb.core.authn.services.v1.LoginWithOtpRequest
-	94,  // 102: udb.core.authn.services.v1.AuthnService.StartOidcLogin:input_type -> udb.core.authn.services.v1.StartOidcLoginRequest
-	95,  // 103: udb.core.authn.services.v1.AuthnService.FinishOidcLogin:input_type -> udb.core.authn.services.v1.FinishOidcLoginRequest
-	96,  // 104: udb.core.authn.services.v1.AuthnService.LoginWithOidcIdToken:input_type -> udb.core.authn.services.v1.LoginWithOidcIdTokenRequest
-	97,  // 105: udb.core.authn.services.v1.AuthnService.CreateInvitation:input_type -> udb.core.authn.services.v1.CreateInvitationRequest
-	98,  // 106: udb.core.authn.services.v1.AuthnService.ListInvitations:input_type -> udb.core.authn.services.v1.ListInvitationsRequest
-	99,  // 107: udb.core.authn.services.v1.AuthnService.RevokeInvitation:input_type -> udb.core.authn.services.v1.RevokeInvitationRequest
-	100, // 108: udb.core.authn.services.v1.AuthnService.ResendInvitation:input_type -> udb.core.authn.services.v1.ResendInvitationRequest
-	101, // 109: udb.core.authn.services.v1.AuthnService.GetInvitation:input_type -> udb.core.authn.services.v1.GetInvitationRequest
-	102, // 110: udb.core.authn.services.v1.AuthnService.StartInvitationAcceptance:input_type -> udb.core.authn.services.v1.StartInvitationAcceptanceRequest
-	103, // 111: udb.core.authn.services.v1.AuthnService.AcceptInvitation:input_type -> udb.core.authn.services.v1.AcceptInvitationRequest
-	104, // 112: udb.core.authn.services.v1.AuthnService.CheckStepUp:input_type -> udb.core.authn.services.v1.CheckStepUpRequest
-	105, // 113: udb.core.authn.services.v1.AuthnService.StartDeviceAuthorization:input_type -> udb.core.authn.services.v1.StartDeviceAuthorizationRequest
-	106, // 114: udb.core.authn.services.v1.AuthnService.GetDeviceAuthorization:input_type -> udb.core.authn.services.v1.GetDeviceAuthorizationRequest
-	107, // 115: udb.core.authn.services.v1.AuthnService.ApproveDeviceAuthorization:input_type -> udb.core.authn.services.v1.ApproveDeviceAuthorizationRequest
-	108, // 116: udb.core.authn.services.v1.AuthnService.DenyDeviceAuthorization:input_type -> udb.core.authn.services.v1.DenyDeviceAuthorizationRequest
-	109, // 117: udb.core.authn.services.v1.AuthnService.PollDeviceAuthorization:input_type -> udb.core.authn.services.v1.PollDeviceAuthorizationRequest
-	110, // 118: udb.core.authn.services.v1.AuthnService.CreateUser:output_type -> udb.core.authn.services.v1.CreateUserResponse
-	111, // 119: udb.core.authn.services.v1.AuthnService.GetUser:output_type -> udb.core.authn.services.v1.GetUserResponse
-	112, // 120: udb.core.authn.services.v1.AuthnService.ListUsers:output_type -> udb.core.authn.services.v1.ListUsersResponse
-	113, // 121: udb.core.authn.services.v1.AuthnService.UpdateUser:output_type -> udb.core.authn.services.v1.UpdateUserResponse
-	114, // 122: udb.core.authn.services.v1.AuthnService.ChangeUserStatus:output_type -> udb.core.authn.services.v1.ChangeUserStatusResponse
-	115, // 123: udb.core.authn.services.v1.AuthnService.AdminResetPassword:output_type -> udb.core.authn.services.v1.AdminResetPasswordResponse
-	116, // 124: udb.core.authn.services.v1.AuthnService.SetServiceAccountPassword:output_type -> udb.core.authn.services.v1.SetServiceAccountPasswordResponse
-	117, // 125: udb.core.authn.services.v1.AuthnService.AdminSetTemporaryPassword:output_type -> udb.core.authn.services.v1.AdminSetTemporaryPasswordResponse
-	118, // 126: udb.core.authn.services.v1.AuthnService.CompleteRequiredPasswordChange:output_type -> udb.core.authn.services.v1.CompleteRequiredPasswordChangeResponse
-	119, // 127: udb.core.authn.services.v1.AuthnService.SendOTP:output_type -> udb.core.authn.services.v1.SendOTPResponse
-	120, // 128: udb.core.authn.services.v1.AuthnService.VerifyOTP:output_type -> udb.core.authn.services.v1.VerifyOTPResponse
-	121, // 129: udb.core.authn.services.v1.AuthnService.ResendOTP:output_type -> udb.core.authn.services.v1.ResendOTPResponse
-	122, // 130: udb.core.authn.services.v1.AuthnService.Authenticate:output_type -> udb.core.authn.services.v1.AuthnResponse
-	123, // 131: udb.core.authn.services.v1.AuthnService.Login:output_type -> udb.core.authn.services.v1.LoginResponse
-	124, // 132: udb.core.authn.services.v1.AuthnService.RefreshToken:output_type -> udb.core.authn.services.v1.RefreshTokenResponse
-	125, // 133: udb.core.authn.services.v1.AuthnService.Logout:output_type -> udb.core.authn.services.v1.LogoutResponse
-	126, // 134: udb.core.authn.services.v1.AuthnService.ChangePassword:output_type -> udb.core.authn.services.v1.ChangePasswordResponse
-	127, // 135: udb.core.authn.services.v1.AuthnService.ValidateToken:output_type -> udb.core.authn.services.v1.ValidateTokenResponse
-	128, // 136: udb.core.authn.services.v1.AuthnService.CreateSession:output_type -> udb.core.authn.services.v1.CreateSessionResponse
-	129, // 137: udb.core.authn.services.v1.AuthnService.RefreshSession:output_type -> udb.core.authn.services.v1.RefreshSessionResponse
-	130, // 138: udb.core.authn.services.v1.AuthnService.GetSession:output_type -> udb.core.authn.services.v1.GetSessionResponse
-	131, // 139: udb.core.authn.services.v1.AuthnService.ListSessions:output_type -> udb.core.authn.services.v1.ListSessionsResponse
-	132, // 140: udb.core.authn.services.v1.AuthnService.RevokeSession:output_type -> udb.core.authn.services.v1.RevokeSessionResponse
-	133, // 141: udb.core.authn.services.v1.AuthnService.ValidateCSRF:output_type -> udb.core.authn.services.v1.ValidateCSRFResponse
-	134, // 142: udb.core.authn.services.v1.AuthnService.EnrollMFA:output_type -> udb.core.authn.services.v1.EnrollMFAResponse
-	135, // 143: udb.core.authn.services.v1.AuthnService.ConfirmMFAEnrollment:output_type -> udb.core.authn.services.v1.ConfirmMFAEnrollmentResponse
-	136, // 144: udb.core.authn.services.v1.AuthnService.GenerateRecoveryCodes:output_type -> udb.core.authn.services.v1.GenerateRecoveryCodesResponse
-	137, // 145: udb.core.authn.services.v1.AuthnService.PutMfaPolicy:output_type -> udb.core.authn.services.v1.PutMfaPolicyResponse
-	138, // 146: udb.core.authn.services.v1.AuthnService.GetMfaPolicy:output_type -> udb.core.authn.services.v1.GetMfaPolicyResponse
-	139, // 147: udb.core.authn.services.v1.AuthnService.ForgotPassword:output_type -> udb.core.authn.services.v1.ForgotPasswordResponse
-	140, // 148: udb.core.authn.services.v1.AuthnService.ResetPassword:output_type -> udb.core.authn.services.v1.ResetPasswordResponse
-	141, // 149: udb.core.authn.services.v1.AuthnService.IntrospectToken:output_type -> udb.core.authn.services.v1.IntrospectTokenResponse
-	142, // 150: udb.core.authn.services.v1.AuthnService.SendPhoneVerification:output_type -> udb.core.authn.services.v1.SendPhoneVerificationResponse
-	143, // 151: udb.core.authn.services.v1.AuthnService.GetJwks:output_type -> udb.core.authn.services.v1.GetJwksResponse
-	144, // 152: udb.core.authn.services.v1.AuthnService.StartWebAuthnRegistration:output_type -> udb.core.authn.services.v1.StartWebAuthnRegistrationResponse
-	145, // 153: udb.core.authn.services.v1.AuthnService.FinishWebAuthnRegistration:output_type -> udb.core.authn.services.v1.FinishWebAuthnRegistrationResponse
-	146, // 154: udb.core.authn.services.v1.AuthnService.StartWebAuthnAuthentication:output_type -> udb.core.authn.services.v1.StartWebAuthnAuthenticationResponse
-	147, // 155: udb.core.authn.services.v1.AuthnService.FinishWebAuthnAuthentication:output_type -> udb.core.authn.services.v1.FinishWebAuthnAuthenticationResponse
-	148, // 156: udb.core.authn.services.v1.AuthnService.ListDevices:output_type -> udb.core.authn.services.v1.ListDevicesResponse
-	149, // 157: udb.core.authn.services.v1.AuthnService.RevokeDevice:output_type -> udb.core.authn.services.v1.RevokeDeviceResponse
-	150, // 158: udb.core.authn.services.v1.AuthnService.AdminRevokeSession:output_type -> udb.core.authn.services.v1.AdminRevokeSessionResponse
-	151, // 159: udb.core.authn.services.v1.AuthnService.AdminRevokeAllUserSessions:output_type -> udb.core.authn.services.v1.AdminRevokeAllUserSessionsResponse
-	152, // 160: udb.core.authn.services.v1.AuthnService.AdminRevokeAllTenantSessions:output_type -> udb.core.authn.services.v1.AdminRevokeAllTenantSessionsResponse
-	153, // 161: udb.core.authn.services.v1.AuthnService.EmergencyRevoke:output_type -> udb.core.authn.services.v1.EmergencyRevokeResponse
-	154, // 162: udb.core.authn.services.v1.AuthnService.IssueMfaChallenge:output_type -> udb.core.authn.services.v1.IssueMfaChallengeResponse
-	155, // 163: udb.core.authn.services.v1.AuthnService.VerifyMfaChallenge:output_type -> udb.core.authn.services.v1.VerifyMfaChallengeResponse
-	156, // 164: udb.core.authn.services.v1.AuthnService.ListMfaFactors:output_type -> udb.core.authn.services.v1.ListMfaFactorsResponse
-	157, // 165: udb.core.authn.services.v1.AuthnService.DisableMfaFactor:output_type -> udb.core.authn.services.v1.DisableMfaFactorResponse
-	158, // 166: udb.core.authn.services.v1.AuthnService.RenamePasskey:output_type -> udb.core.authn.services.v1.RenamePasskeyResponse
-	159, // 167: udb.core.authn.services.v1.AuthnService.RevokeRecoveryCodes:output_type -> udb.core.authn.services.v1.RevokeRecoveryCodesResponse
-	160, // 168: udb.core.authn.services.v1.AuthnService.AdminResetMfa:output_type -> udb.core.authn.services.v1.AdminResetMfaResponse
-	161, // 169: udb.core.authn.services.v1.AuthnService.ListWebAuthnCredentials:output_type -> udb.core.authn.services.v1.ListWebAuthnCredentialsResponse
-	162, // 170: udb.core.authn.services.v1.AuthnService.DeleteWebAuthnCredential:output_type -> udb.core.authn.services.v1.DeleteWebAuthnCredentialResponse
-	1,   // 171: udb.core.authn.services.v1.AuthnService.CreateServiceAccountGrant:output_type -> udb.core.authn.services.v1.CreateServiceAccountGrantResponse
-	3,   // 172: udb.core.authn.services.v1.AuthnService.GetServiceAccountGrant:output_type -> udb.core.authn.services.v1.GetServiceAccountGrantResponse
-	5,   // 173: udb.core.authn.services.v1.AuthnService.ListServiceAccountGrants:output_type -> udb.core.authn.services.v1.ListServiceAccountGrantsResponse
-	7,   // 174: udb.core.authn.services.v1.AuthnService.ReplaceServiceAccountGrant:output_type -> udb.core.authn.services.v1.ReplaceServiceAccountGrantResponse
-	9,   // 175: udb.core.authn.services.v1.AuthnService.RotateServiceAccountIdentity:output_type -> udb.core.authn.services.v1.RotateServiceAccountIdentityResponse
-	11,  // 176: udb.core.authn.services.v1.AuthnService.TransferServiceAccountGrant:output_type -> udb.core.authn.services.v1.TransferServiceAccountGrantResponse
-	13,  // 177: udb.core.authn.services.v1.AuthnService.RevokeServiceAccountGrant:output_type -> udb.core.authn.services.v1.RevokeServiceAccountGrantResponse
-	15,  // 178: udb.core.authn.services.v1.AuthnService.CreateCertificateBinding:output_type -> udb.core.authn.services.v1.CreateCertificateBindingResponse
-	17,  // 179: udb.core.authn.services.v1.AuthnService.ListCertificateBindings:output_type -> udb.core.authn.services.v1.ListCertificateBindingsResponse
-	19,  // 180: udb.core.authn.services.v1.AuthnService.RevokeCertificateBinding:output_type -> udb.core.authn.services.v1.RevokeCertificateBindingResponse
-	21,  // 181: udb.core.authn.services.v1.AuthnService.CreateServiceAccountTenantMembership:output_type -> udb.core.authn.services.v1.CreateServiceAccountTenantMembershipResponse
-	23,  // 182: udb.core.authn.services.v1.AuthnService.ListServiceAccountTenantMemberships:output_type -> udb.core.authn.services.v1.ListServiceAccountTenantMembershipsResponse
-	27,  // 183: udb.core.authn.services.v1.AuthnService.RevokeServiceAccountTenantMembership:output_type -> udb.core.authn.services.v1.RevokeServiceAccountTenantMembershipResponse
-	25,  // 184: udb.core.authn.services.v1.AuthnService.ListOwnTenantMemberships:output_type -> udb.core.authn.services.v1.ListOwnTenantMembershipsResponse
-	29,  // 185: udb.core.authn.services.v1.AuthnService.ExchangeServiceTokenForTenant:output_type -> udb.core.authn.services.v1.ExchangeServiceTokenForTenantResponse
-	31,  // 186: udb.core.authn.services.v1.AuthnService.ExchangeTokenForJob:output_type -> udb.core.authn.services.v1.ExchangeTokenForJobResponse
-	163, // 187: udb.core.authn.services.v1.AuthnService.PutTenantAuthPolicy:output_type -> udb.core.authn.services.v1.PutTenantAuthPolicyResponse
-	164, // 188: udb.core.authn.services.v1.AuthnService.GetTenantAuthPolicy:output_type -> udb.core.authn.services.v1.GetTenantAuthPolicyResponse
-	165, // 189: udb.core.authn.services.v1.AuthnService.SendLoginOtp:output_type -> udb.core.authn.services.v1.SendLoginOtpResponse
-	166, // 190: udb.core.authn.services.v1.AuthnService.LoginWithOtp:output_type -> udb.core.authn.services.v1.LoginWithOtpResponse
-	167, // 191: udb.core.authn.services.v1.AuthnService.StartOidcLogin:output_type -> udb.core.authn.services.v1.StartOidcLoginResponse
-	168, // 192: udb.core.authn.services.v1.AuthnService.FinishOidcLogin:output_type -> udb.core.authn.services.v1.FinishOidcLoginResponse
-	169, // 193: udb.core.authn.services.v1.AuthnService.LoginWithOidcIdToken:output_type -> udb.core.authn.services.v1.LoginWithOidcIdTokenResponse
-	170, // 194: udb.core.authn.services.v1.AuthnService.CreateInvitation:output_type -> udb.core.authn.services.v1.CreateInvitationResponse
-	171, // 195: udb.core.authn.services.v1.AuthnService.ListInvitations:output_type -> udb.core.authn.services.v1.ListInvitationsResponse
-	172, // 196: udb.core.authn.services.v1.AuthnService.RevokeInvitation:output_type -> udb.core.authn.services.v1.RevokeInvitationResponse
-	173, // 197: udb.core.authn.services.v1.AuthnService.ResendInvitation:output_type -> udb.core.authn.services.v1.ResendInvitationResponse
-	174, // 198: udb.core.authn.services.v1.AuthnService.GetInvitation:output_type -> udb.core.authn.services.v1.GetInvitationResponse
-	175, // 199: udb.core.authn.services.v1.AuthnService.StartInvitationAcceptance:output_type -> udb.core.authn.services.v1.StartInvitationAcceptanceResponse
-	176, // 200: udb.core.authn.services.v1.AuthnService.AcceptInvitation:output_type -> udb.core.authn.services.v1.AcceptInvitationResponse
-	177, // 201: udb.core.authn.services.v1.AuthnService.CheckStepUp:output_type -> udb.core.authn.services.v1.CheckStepUpResponse
-	178, // 202: udb.core.authn.services.v1.AuthnService.StartDeviceAuthorization:output_type -> udb.core.authn.services.v1.StartDeviceAuthorizationResponse
-	179, // 203: udb.core.authn.services.v1.AuthnService.GetDeviceAuthorization:output_type -> udb.core.authn.services.v1.GetDeviceAuthorizationResponse
-	180, // 204: udb.core.authn.services.v1.AuthnService.ApproveDeviceAuthorization:output_type -> udb.core.authn.services.v1.ApproveDeviceAuthorizationResponse
-	181, // 205: udb.core.authn.services.v1.AuthnService.DenyDeviceAuthorization:output_type -> udb.core.authn.services.v1.DenyDeviceAuthorizationResponse
-	182, // 206: udb.core.authn.services.v1.AuthnService.PollDeviceAuthorization:output_type -> udb.core.authn.services.v1.PollDeviceAuthorizationResponse
-	118, // [118:207] is the sub-list for method output_type
-	29,  // [29:118] is the sub-list for method input_type
+	42,  // 34: udb.core.authn.services.v1.AuthnService.EraseUser:input_type -> udb.core.authn.services.v1.EraseUserRequest
+	43,  // 35: udb.core.authn.services.v1.AuthnService.AdminResetPassword:input_type -> udb.core.authn.services.v1.AdminResetPasswordRequest
+	44,  // 36: udb.core.authn.services.v1.AuthnService.SetServiceAccountPassword:input_type -> udb.core.authn.services.v1.SetServiceAccountPasswordRequest
+	45,  // 37: udb.core.authn.services.v1.AuthnService.AdminSetTemporaryPassword:input_type -> udb.core.authn.services.v1.AdminSetTemporaryPasswordRequest
+	46,  // 38: udb.core.authn.services.v1.AuthnService.CompleteRequiredPasswordChange:input_type -> udb.core.authn.services.v1.CompleteRequiredPasswordChangeRequest
+	47,  // 39: udb.core.authn.services.v1.AuthnService.SendOTP:input_type -> udb.core.authn.services.v1.SendOTPRequest
+	48,  // 40: udb.core.authn.services.v1.AuthnService.VerifyOTP:input_type -> udb.core.authn.services.v1.VerifyOTPRequest
+	49,  // 41: udb.core.authn.services.v1.AuthnService.ResendOTP:input_type -> udb.core.authn.services.v1.ResendOTPRequest
+	50,  // 42: udb.core.authn.services.v1.AuthnService.Authenticate:input_type -> udb.core.authn.services.v1.AuthnRequest
+	51,  // 43: udb.core.authn.services.v1.AuthnService.Login:input_type -> udb.core.authn.services.v1.LoginRequest
+	52,  // 44: udb.core.authn.services.v1.AuthnService.RefreshToken:input_type -> udb.core.authn.services.v1.RefreshTokenRequest
+	53,  // 45: udb.core.authn.services.v1.AuthnService.Logout:input_type -> udb.core.authn.services.v1.LogoutRequest
+	54,  // 46: udb.core.authn.services.v1.AuthnService.ChangePassword:input_type -> udb.core.authn.services.v1.ChangePasswordRequest
+	55,  // 47: udb.core.authn.services.v1.AuthnService.ValidateToken:input_type -> udb.core.authn.services.v1.ValidateTokenRequest
+	56,  // 48: udb.core.authn.services.v1.AuthnService.CreateSession:input_type -> udb.core.authn.services.v1.CreateSessionRequest
+	57,  // 49: udb.core.authn.services.v1.AuthnService.RefreshSession:input_type -> udb.core.authn.services.v1.RefreshSessionRequest
+	58,  // 50: udb.core.authn.services.v1.AuthnService.GetSession:input_type -> udb.core.authn.services.v1.GetSessionRequest
+	59,  // 51: udb.core.authn.services.v1.AuthnService.ListSessions:input_type -> udb.core.authn.services.v1.ListSessionsRequest
+	60,  // 52: udb.core.authn.services.v1.AuthnService.RevokeSession:input_type -> udb.core.authn.services.v1.RevokeSessionRequest
+	61,  // 53: udb.core.authn.services.v1.AuthnService.ValidateCSRF:input_type -> udb.core.authn.services.v1.ValidateCSRFRequest
+	62,  // 54: udb.core.authn.services.v1.AuthnService.EnrollMFA:input_type -> udb.core.authn.services.v1.EnrollMFARequest
+	63,  // 55: udb.core.authn.services.v1.AuthnService.ConfirmMFAEnrollment:input_type -> udb.core.authn.services.v1.ConfirmMFAEnrollmentRequest
+	64,  // 56: udb.core.authn.services.v1.AuthnService.GenerateRecoveryCodes:input_type -> udb.core.authn.services.v1.GenerateRecoveryCodesRequest
+	65,  // 57: udb.core.authn.services.v1.AuthnService.PutMfaPolicy:input_type -> udb.core.authn.services.v1.PutMfaPolicyRequest
+	66,  // 58: udb.core.authn.services.v1.AuthnService.GetMfaPolicy:input_type -> udb.core.authn.services.v1.GetMfaPolicyRequest
+	67,  // 59: udb.core.authn.services.v1.AuthnService.ForgotPassword:input_type -> udb.core.authn.services.v1.ForgotPasswordRequest
+	68,  // 60: udb.core.authn.services.v1.AuthnService.ResetPassword:input_type -> udb.core.authn.services.v1.ResetPasswordRequest
+	69,  // 61: udb.core.authn.services.v1.AuthnService.IntrospectToken:input_type -> udb.core.authn.services.v1.IntrospectTokenRequest
+	70,  // 62: udb.core.authn.services.v1.AuthnService.SendPhoneVerification:input_type -> udb.core.authn.services.v1.SendPhoneVerificationRequest
+	71,  // 63: udb.core.authn.services.v1.AuthnService.GetJwks:input_type -> udb.core.authn.services.v1.GetJwksRequest
+	72,  // 64: udb.core.authn.services.v1.AuthnService.StartWebAuthnRegistration:input_type -> udb.core.authn.services.v1.StartWebAuthnRegistrationRequest
+	73,  // 65: udb.core.authn.services.v1.AuthnService.FinishWebAuthnRegistration:input_type -> udb.core.authn.services.v1.FinishWebAuthnRegistrationRequest
+	74,  // 66: udb.core.authn.services.v1.AuthnService.StartWebAuthnAuthentication:input_type -> udb.core.authn.services.v1.StartWebAuthnAuthenticationRequest
+	75,  // 67: udb.core.authn.services.v1.AuthnService.FinishWebAuthnAuthentication:input_type -> udb.core.authn.services.v1.FinishWebAuthnAuthenticationRequest
+	76,  // 68: udb.core.authn.services.v1.AuthnService.ListDevices:input_type -> udb.core.authn.services.v1.ListDevicesRequest
+	77,  // 69: udb.core.authn.services.v1.AuthnService.RevokeDevice:input_type -> udb.core.authn.services.v1.RevokeDeviceRequest
+	78,  // 70: udb.core.authn.services.v1.AuthnService.AdminRevokeSession:input_type -> udb.core.authn.services.v1.AdminRevokeSessionRequest
+	79,  // 71: udb.core.authn.services.v1.AuthnService.AdminRevokeAllUserSessions:input_type -> udb.core.authn.services.v1.AdminRevokeAllUserSessionsRequest
+	80,  // 72: udb.core.authn.services.v1.AuthnService.AdminRevokeAllTenantSessions:input_type -> udb.core.authn.services.v1.AdminRevokeAllTenantSessionsRequest
+	81,  // 73: udb.core.authn.services.v1.AuthnService.EmergencyRevoke:input_type -> udb.core.authn.services.v1.EmergencyRevokeRequest
+	82,  // 74: udb.core.authn.services.v1.AuthnService.IssueMfaChallenge:input_type -> udb.core.authn.services.v1.IssueMfaChallengeRequest
+	83,  // 75: udb.core.authn.services.v1.AuthnService.VerifyMfaChallenge:input_type -> udb.core.authn.services.v1.VerifyMfaChallengeRequest
+	84,  // 76: udb.core.authn.services.v1.AuthnService.ListMfaFactors:input_type -> udb.core.authn.services.v1.ListMfaFactorsRequest
+	85,  // 77: udb.core.authn.services.v1.AuthnService.DisableMfaFactor:input_type -> udb.core.authn.services.v1.DisableMfaFactorRequest
+	86,  // 78: udb.core.authn.services.v1.AuthnService.RenamePasskey:input_type -> udb.core.authn.services.v1.RenamePasskeyRequest
+	87,  // 79: udb.core.authn.services.v1.AuthnService.RevokeRecoveryCodes:input_type -> udb.core.authn.services.v1.RevokeRecoveryCodesRequest
+	88,  // 80: udb.core.authn.services.v1.AuthnService.AdminResetMfa:input_type -> udb.core.authn.services.v1.AdminResetMfaRequest
+	89,  // 81: udb.core.authn.services.v1.AuthnService.ListWebAuthnCredentials:input_type -> udb.core.authn.services.v1.ListWebAuthnCredentialsRequest
+	90,  // 82: udb.core.authn.services.v1.AuthnService.DeleteWebAuthnCredential:input_type -> udb.core.authn.services.v1.DeleteWebAuthnCredentialRequest
+	0,   // 83: udb.core.authn.services.v1.AuthnService.CreateServiceAccountGrant:input_type -> udb.core.authn.services.v1.CreateServiceAccountGrantRequest
+	2,   // 84: udb.core.authn.services.v1.AuthnService.GetServiceAccountGrant:input_type -> udb.core.authn.services.v1.GetServiceAccountGrantRequest
+	4,   // 85: udb.core.authn.services.v1.AuthnService.ListServiceAccountGrants:input_type -> udb.core.authn.services.v1.ListServiceAccountGrantsRequest
+	6,   // 86: udb.core.authn.services.v1.AuthnService.ReplaceServiceAccountGrant:input_type -> udb.core.authn.services.v1.ReplaceServiceAccountGrantRequest
+	8,   // 87: udb.core.authn.services.v1.AuthnService.RotateServiceAccountIdentity:input_type -> udb.core.authn.services.v1.RotateServiceAccountIdentityRequest
+	10,  // 88: udb.core.authn.services.v1.AuthnService.TransferServiceAccountGrant:input_type -> udb.core.authn.services.v1.TransferServiceAccountGrantRequest
+	12,  // 89: udb.core.authn.services.v1.AuthnService.RevokeServiceAccountGrant:input_type -> udb.core.authn.services.v1.RevokeServiceAccountGrantRequest
+	14,  // 90: udb.core.authn.services.v1.AuthnService.CreateCertificateBinding:input_type -> udb.core.authn.services.v1.CreateCertificateBindingRequest
+	16,  // 91: udb.core.authn.services.v1.AuthnService.ListCertificateBindings:input_type -> udb.core.authn.services.v1.ListCertificateBindingsRequest
+	18,  // 92: udb.core.authn.services.v1.AuthnService.RevokeCertificateBinding:input_type -> udb.core.authn.services.v1.RevokeCertificateBindingRequest
+	20,  // 93: udb.core.authn.services.v1.AuthnService.CreateServiceAccountTenantMembership:input_type -> udb.core.authn.services.v1.CreateServiceAccountTenantMembershipRequest
+	22,  // 94: udb.core.authn.services.v1.AuthnService.ListServiceAccountTenantMemberships:input_type -> udb.core.authn.services.v1.ListServiceAccountTenantMembershipsRequest
+	26,  // 95: udb.core.authn.services.v1.AuthnService.RevokeServiceAccountTenantMembership:input_type -> udb.core.authn.services.v1.RevokeServiceAccountTenantMembershipRequest
+	24,  // 96: udb.core.authn.services.v1.AuthnService.ListOwnTenantMemberships:input_type -> udb.core.authn.services.v1.ListOwnTenantMembershipsRequest
+	28,  // 97: udb.core.authn.services.v1.AuthnService.ExchangeServiceTokenForTenant:input_type -> udb.core.authn.services.v1.ExchangeServiceTokenForTenantRequest
+	30,  // 98: udb.core.authn.services.v1.AuthnService.ExchangeTokenForJob:input_type -> udb.core.authn.services.v1.ExchangeTokenForJobRequest
+	91,  // 99: udb.core.authn.services.v1.AuthnService.PutTenantAuthPolicy:input_type -> udb.core.authn.services.v1.PutTenantAuthPolicyRequest
+	92,  // 100: udb.core.authn.services.v1.AuthnService.GetTenantAuthPolicy:input_type -> udb.core.authn.services.v1.GetTenantAuthPolicyRequest
+	93,  // 101: udb.core.authn.services.v1.AuthnService.SendLoginOtp:input_type -> udb.core.authn.services.v1.SendLoginOtpRequest
+	94,  // 102: udb.core.authn.services.v1.AuthnService.LoginWithOtp:input_type -> udb.core.authn.services.v1.LoginWithOtpRequest
+	95,  // 103: udb.core.authn.services.v1.AuthnService.StartOidcLogin:input_type -> udb.core.authn.services.v1.StartOidcLoginRequest
+	96,  // 104: udb.core.authn.services.v1.AuthnService.FinishOidcLogin:input_type -> udb.core.authn.services.v1.FinishOidcLoginRequest
+	97,  // 105: udb.core.authn.services.v1.AuthnService.LoginWithOidcIdToken:input_type -> udb.core.authn.services.v1.LoginWithOidcIdTokenRequest
+	98,  // 106: udb.core.authn.services.v1.AuthnService.CreateInvitation:input_type -> udb.core.authn.services.v1.CreateInvitationRequest
+	99,  // 107: udb.core.authn.services.v1.AuthnService.ListInvitations:input_type -> udb.core.authn.services.v1.ListInvitationsRequest
+	100, // 108: udb.core.authn.services.v1.AuthnService.RevokeInvitation:input_type -> udb.core.authn.services.v1.RevokeInvitationRequest
+	101, // 109: udb.core.authn.services.v1.AuthnService.ResendInvitation:input_type -> udb.core.authn.services.v1.ResendInvitationRequest
+	102, // 110: udb.core.authn.services.v1.AuthnService.GetInvitation:input_type -> udb.core.authn.services.v1.GetInvitationRequest
+	103, // 111: udb.core.authn.services.v1.AuthnService.StartInvitationAcceptance:input_type -> udb.core.authn.services.v1.StartInvitationAcceptanceRequest
+	104, // 112: udb.core.authn.services.v1.AuthnService.AcceptInvitation:input_type -> udb.core.authn.services.v1.AcceptInvitationRequest
+	105, // 113: udb.core.authn.services.v1.AuthnService.CheckStepUp:input_type -> udb.core.authn.services.v1.CheckStepUpRequest
+	106, // 114: udb.core.authn.services.v1.AuthnService.StartDeviceAuthorization:input_type -> udb.core.authn.services.v1.StartDeviceAuthorizationRequest
+	107, // 115: udb.core.authn.services.v1.AuthnService.GetDeviceAuthorization:input_type -> udb.core.authn.services.v1.GetDeviceAuthorizationRequest
+	108, // 116: udb.core.authn.services.v1.AuthnService.ApproveDeviceAuthorization:input_type -> udb.core.authn.services.v1.ApproveDeviceAuthorizationRequest
+	109, // 117: udb.core.authn.services.v1.AuthnService.DenyDeviceAuthorization:input_type -> udb.core.authn.services.v1.DenyDeviceAuthorizationRequest
+	110, // 118: udb.core.authn.services.v1.AuthnService.PollDeviceAuthorization:input_type -> udb.core.authn.services.v1.PollDeviceAuthorizationRequest
+	111, // 119: udb.core.authn.services.v1.AuthnService.CreateUser:output_type -> udb.core.authn.services.v1.CreateUserResponse
+	112, // 120: udb.core.authn.services.v1.AuthnService.GetUser:output_type -> udb.core.authn.services.v1.GetUserResponse
+	113, // 121: udb.core.authn.services.v1.AuthnService.ListUsers:output_type -> udb.core.authn.services.v1.ListUsersResponse
+	114, // 122: udb.core.authn.services.v1.AuthnService.UpdateUser:output_type -> udb.core.authn.services.v1.UpdateUserResponse
+	115, // 123: udb.core.authn.services.v1.AuthnService.ChangeUserStatus:output_type -> udb.core.authn.services.v1.ChangeUserStatusResponse
+	116, // 124: udb.core.authn.services.v1.AuthnService.EraseUser:output_type -> udb.core.authn.services.v1.EraseUserResponse
+	117, // 125: udb.core.authn.services.v1.AuthnService.AdminResetPassword:output_type -> udb.core.authn.services.v1.AdminResetPasswordResponse
+	118, // 126: udb.core.authn.services.v1.AuthnService.SetServiceAccountPassword:output_type -> udb.core.authn.services.v1.SetServiceAccountPasswordResponse
+	119, // 127: udb.core.authn.services.v1.AuthnService.AdminSetTemporaryPassword:output_type -> udb.core.authn.services.v1.AdminSetTemporaryPasswordResponse
+	120, // 128: udb.core.authn.services.v1.AuthnService.CompleteRequiredPasswordChange:output_type -> udb.core.authn.services.v1.CompleteRequiredPasswordChangeResponse
+	121, // 129: udb.core.authn.services.v1.AuthnService.SendOTP:output_type -> udb.core.authn.services.v1.SendOTPResponse
+	122, // 130: udb.core.authn.services.v1.AuthnService.VerifyOTP:output_type -> udb.core.authn.services.v1.VerifyOTPResponse
+	123, // 131: udb.core.authn.services.v1.AuthnService.ResendOTP:output_type -> udb.core.authn.services.v1.ResendOTPResponse
+	124, // 132: udb.core.authn.services.v1.AuthnService.Authenticate:output_type -> udb.core.authn.services.v1.AuthnResponse
+	125, // 133: udb.core.authn.services.v1.AuthnService.Login:output_type -> udb.core.authn.services.v1.LoginResponse
+	126, // 134: udb.core.authn.services.v1.AuthnService.RefreshToken:output_type -> udb.core.authn.services.v1.RefreshTokenResponse
+	127, // 135: udb.core.authn.services.v1.AuthnService.Logout:output_type -> udb.core.authn.services.v1.LogoutResponse
+	128, // 136: udb.core.authn.services.v1.AuthnService.ChangePassword:output_type -> udb.core.authn.services.v1.ChangePasswordResponse
+	129, // 137: udb.core.authn.services.v1.AuthnService.ValidateToken:output_type -> udb.core.authn.services.v1.ValidateTokenResponse
+	130, // 138: udb.core.authn.services.v1.AuthnService.CreateSession:output_type -> udb.core.authn.services.v1.CreateSessionResponse
+	131, // 139: udb.core.authn.services.v1.AuthnService.RefreshSession:output_type -> udb.core.authn.services.v1.RefreshSessionResponse
+	132, // 140: udb.core.authn.services.v1.AuthnService.GetSession:output_type -> udb.core.authn.services.v1.GetSessionResponse
+	133, // 141: udb.core.authn.services.v1.AuthnService.ListSessions:output_type -> udb.core.authn.services.v1.ListSessionsResponse
+	134, // 142: udb.core.authn.services.v1.AuthnService.RevokeSession:output_type -> udb.core.authn.services.v1.RevokeSessionResponse
+	135, // 143: udb.core.authn.services.v1.AuthnService.ValidateCSRF:output_type -> udb.core.authn.services.v1.ValidateCSRFResponse
+	136, // 144: udb.core.authn.services.v1.AuthnService.EnrollMFA:output_type -> udb.core.authn.services.v1.EnrollMFAResponse
+	137, // 145: udb.core.authn.services.v1.AuthnService.ConfirmMFAEnrollment:output_type -> udb.core.authn.services.v1.ConfirmMFAEnrollmentResponse
+	138, // 146: udb.core.authn.services.v1.AuthnService.GenerateRecoveryCodes:output_type -> udb.core.authn.services.v1.GenerateRecoveryCodesResponse
+	139, // 147: udb.core.authn.services.v1.AuthnService.PutMfaPolicy:output_type -> udb.core.authn.services.v1.PutMfaPolicyResponse
+	140, // 148: udb.core.authn.services.v1.AuthnService.GetMfaPolicy:output_type -> udb.core.authn.services.v1.GetMfaPolicyResponse
+	141, // 149: udb.core.authn.services.v1.AuthnService.ForgotPassword:output_type -> udb.core.authn.services.v1.ForgotPasswordResponse
+	142, // 150: udb.core.authn.services.v1.AuthnService.ResetPassword:output_type -> udb.core.authn.services.v1.ResetPasswordResponse
+	143, // 151: udb.core.authn.services.v1.AuthnService.IntrospectToken:output_type -> udb.core.authn.services.v1.IntrospectTokenResponse
+	144, // 152: udb.core.authn.services.v1.AuthnService.SendPhoneVerification:output_type -> udb.core.authn.services.v1.SendPhoneVerificationResponse
+	145, // 153: udb.core.authn.services.v1.AuthnService.GetJwks:output_type -> udb.core.authn.services.v1.GetJwksResponse
+	146, // 154: udb.core.authn.services.v1.AuthnService.StartWebAuthnRegistration:output_type -> udb.core.authn.services.v1.StartWebAuthnRegistrationResponse
+	147, // 155: udb.core.authn.services.v1.AuthnService.FinishWebAuthnRegistration:output_type -> udb.core.authn.services.v1.FinishWebAuthnRegistrationResponse
+	148, // 156: udb.core.authn.services.v1.AuthnService.StartWebAuthnAuthentication:output_type -> udb.core.authn.services.v1.StartWebAuthnAuthenticationResponse
+	149, // 157: udb.core.authn.services.v1.AuthnService.FinishWebAuthnAuthentication:output_type -> udb.core.authn.services.v1.FinishWebAuthnAuthenticationResponse
+	150, // 158: udb.core.authn.services.v1.AuthnService.ListDevices:output_type -> udb.core.authn.services.v1.ListDevicesResponse
+	151, // 159: udb.core.authn.services.v1.AuthnService.RevokeDevice:output_type -> udb.core.authn.services.v1.RevokeDeviceResponse
+	152, // 160: udb.core.authn.services.v1.AuthnService.AdminRevokeSession:output_type -> udb.core.authn.services.v1.AdminRevokeSessionResponse
+	153, // 161: udb.core.authn.services.v1.AuthnService.AdminRevokeAllUserSessions:output_type -> udb.core.authn.services.v1.AdminRevokeAllUserSessionsResponse
+	154, // 162: udb.core.authn.services.v1.AuthnService.AdminRevokeAllTenantSessions:output_type -> udb.core.authn.services.v1.AdminRevokeAllTenantSessionsResponse
+	155, // 163: udb.core.authn.services.v1.AuthnService.EmergencyRevoke:output_type -> udb.core.authn.services.v1.EmergencyRevokeResponse
+	156, // 164: udb.core.authn.services.v1.AuthnService.IssueMfaChallenge:output_type -> udb.core.authn.services.v1.IssueMfaChallengeResponse
+	157, // 165: udb.core.authn.services.v1.AuthnService.VerifyMfaChallenge:output_type -> udb.core.authn.services.v1.VerifyMfaChallengeResponse
+	158, // 166: udb.core.authn.services.v1.AuthnService.ListMfaFactors:output_type -> udb.core.authn.services.v1.ListMfaFactorsResponse
+	159, // 167: udb.core.authn.services.v1.AuthnService.DisableMfaFactor:output_type -> udb.core.authn.services.v1.DisableMfaFactorResponse
+	160, // 168: udb.core.authn.services.v1.AuthnService.RenamePasskey:output_type -> udb.core.authn.services.v1.RenamePasskeyResponse
+	161, // 169: udb.core.authn.services.v1.AuthnService.RevokeRecoveryCodes:output_type -> udb.core.authn.services.v1.RevokeRecoveryCodesResponse
+	162, // 170: udb.core.authn.services.v1.AuthnService.AdminResetMfa:output_type -> udb.core.authn.services.v1.AdminResetMfaResponse
+	163, // 171: udb.core.authn.services.v1.AuthnService.ListWebAuthnCredentials:output_type -> udb.core.authn.services.v1.ListWebAuthnCredentialsResponse
+	164, // 172: udb.core.authn.services.v1.AuthnService.DeleteWebAuthnCredential:output_type -> udb.core.authn.services.v1.DeleteWebAuthnCredentialResponse
+	1,   // 173: udb.core.authn.services.v1.AuthnService.CreateServiceAccountGrant:output_type -> udb.core.authn.services.v1.CreateServiceAccountGrantResponse
+	3,   // 174: udb.core.authn.services.v1.AuthnService.GetServiceAccountGrant:output_type -> udb.core.authn.services.v1.GetServiceAccountGrantResponse
+	5,   // 175: udb.core.authn.services.v1.AuthnService.ListServiceAccountGrants:output_type -> udb.core.authn.services.v1.ListServiceAccountGrantsResponse
+	7,   // 176: udb.core.authn.services.v1.AuthnService.ReplaceServiceAccountGrant:output_type -> udb.core.authn.services.v1.ReplaceServiceAccountGrantResponse
+	9,   // 177: udb.core.authn.services.v1.AuthnService.RotateServiceAccountIdentity:output_type -> udb.core.authn.services.v1.RotateServiceAccountIdentityResponse
+	11,  // 178: udb.core.authn.services.v1.AuthnService.TransferServiceAccountGrant:output_type -> udb.core.authn.services.v1.TransferServiceAccountGrantResponse
+	13,  // 179: udb.core.authn.services.v1.AuthnService.RevokeServiceAccountGrant:output_type -> udb.core.authn.services.v1.RevokeServiceAccountGrantResponse
+	15,  // 180: udb.core.authn.services.v1.AuthnService.CreateCertificateBinding:output_type -> udb.core.authn.services.v1.CreateCertificateBindingResponse
+	17,  // 181: udb.core.authn.services.v1.AuthnService.ListCertificateBindings:output_type -> udb.core.authn.services.v1.ListCertificateBindingsResponse
+	19,  // 182: udb.core.authn.services.v1.AuthnService.RevokeCertificateBinding:output_type -> udb.core.authn.services.v1.RevokeCertificateBindingResponse
+	21,  // 183: udb.core.authn.services.v1.AuthnService.CreateServiceAccountTenantMembership:output_type -> udb.core.authn.services.v1.CreateServiceAccountTenantMembershipResponse
+	23,  // 184: udb.core.authn.services.v1.AuthnService.ListServiceAccountTenantMemberships:output_type -> udb.core.authn.services.v1.ListServiceAccountTenantMembershipsResponse
+	27,  // 185: udb.core.authn.services.v1.AuthnService.RevokeServiceAccountTenantMembership:output_type -> udb.core.authn.services.v1.RevokeServiceAccountTenantMembershipResponse
+	25,  // 186: udb.core.authn.services.v1.AuthnService.ListOwnTenantMemberships:output_type -> udb.core.authn.services.v1.ListOwnTenantMembershipsResponse
+	29,  // 187: udb.core.authn.services.v1.AuthnService.ExchangeServiceTokenForTenant:output_type -> udb.core.authn.services.v1.ExchangeServiceTokenForTenantResponse
+	31,  // 188: udb.core.authn.services.v1.AuthnService.ExchangeTokenForJob:output_type -> udb.core.authn.services.v1.ExchangeTokenForJobResponse
+	165, // 189: udb.core.authn.services.v1.AuthnService.PutTenantAuthPolicy:output_type -> udb.core.authn.services.v1.PutTenantAuthPolicyResponse
+	166, // 190: udb.core.authn.services.v1.AuthnService.GetTenantAuthPolicy:output_type -> udb.core.authn.services.v1.GetTenantAuthPolicyResponse
+	167, // 191: udb.core.authn.services.v1.AuthnService.SendLoginOtp:output_type -> udb.core.authn.services.v1.SendLoginOtpResponse
+	168, // 192: udb.core.authn.services.v1.AuthnService.LoginWithOtp:output_type -> udb.core.authn.services.v1.LoginWithOtpResponse
+	169, // 193: udb.core.authn.services.v1.AuthnService.StartOidcLogin:output_type -> udb.core.authn.services.v1.StartOidcLoginResponse
+	170, // 194: udb.core.authn.services.v1.AuthnService.FinishOidcLogin:output_type -> udb.core.authn.services.v1.FinishOidcLoginResponse
+	171, // 195: udb.core.authn.services.v1.AuthnService.LoginWithOidcIdToken:output_type -> udb.core.authn.services.v1.LoginWithOidcIdTokenResponse
+	172, // 196: udb.core.authn.services.v1.AuthnService.CreateInvitation:output_type -> udb.core.authn.services.v1.CreateInvitationResponse
+	173, // 197: udb.core.authn.services.v1.AuthnService.ListInvitations:output_type -> udb.core.authn.services.v1.ListInvitationsResponse
+	174, // 198: udb.core.authn.services.v1.AuthnService.RevokeInvitation:output_type -> udb.core.authn.services.v1.RevokeInvitationResponse
+	175, // 199: udb.core.authn.services.v1.AuthnService.ResendInvitation:output_type -> udb.core.authn.services.v1.ResendInvitationResponse
+	176, // 200: udb.core.authn.services.v1.AuthnService.GetInvitation:output_type -> udb.core.authn.services.v1.GetInvitationResponse
+	177, // 201: udb.core.authn.services.v1.AuthnService.StartInvitationAcceptance:output_type -> udb.core.authn.services.v1.StartInvitationAcceptanceResponse
+	178, // 202: udb.core.authn.services.v1.AuthnService.AcceptInvitation:output_type -> udb.core.authn.services.v1.AcceptInvitationResponse
+	179, // 203: udb.core.authn.services.v1.AuthnService.CheckStepUp:output_type -> udb.core.authn.services.v1.CheckStepUpResponse
+	180, // 204: udb.core.authn.services.v1.AuthnService.StartDeviceAuthorization:output_type -> udb.core.authn.services.v1.StartDeviceAuthorizationResponse
+	181, // 205: udb.core.authn.services.v1.AuthnService.GetDeviceAuthorization:output_type -> udb.core.authn.services.v1.GetDeviceAuthorizationResponse
+	182, // 206: udb.core.authn.services.v1.AuthnService.ApproveDeviceAuthorization:output_type -> udb.core.authn.services.v1.ApproveDeviceAuthorizationResponse
+	183, // 207: udb.core.authn.services.v1.AuthnService.DenyDeviceAuthorization:output_type -> udb.core.authn.services.v1.DenyDeviceAuthorizationResponse
+	184, // 208: udb.core.authn.services.v1.AuthnService.PollDeviceAuthorization:output_type -> udb.core.authn.services.v1.PollDeviceAuthorizationResponse
+	119, // [119:209] is the sub-list for method output_type
+	29,  // [29:119] is the sub-list for method input_type
 	29,  // [29:29] is the sub-list for extension type_name
 	29,  // [29:29] is the sub-list for extension extendee
 	0,   // [0:29] is the sub-list for field type_name

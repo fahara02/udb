@@ -20,8 +20,8 @@ use super::budget::{StreamSlot, active_stream_count};
 use super::config::livequery_keepalive_interval;
 use super::errors::livequery_backpressure_status;
 use super::predicate::{
-    change_frame, change_row, event_matches_tenant_scope, filter_matches_row, keepalive_frame,
-    topic_matches_source,
+    RowView, change_frame, change_row, event_matches_tenant_scope, filter_matches_row,
+    keepalive_frame, topic_matches_source,
 };
 use super::shared_tail::{FeedBatch, Watermark, envelope_watermark};
 
@@ -130,7 +130,7 @@ pub(crate) async fn run_delta_forward(
     cdc_topic: String,
     // Columns to mask in every forwarded row image (empty when the subscriber
     // holds udb:pii:read). Resolved once at subscribe time from the manifest.
-    masked_columns: Vec<String>,
+    view: RowView,
     user_filter: Option<LogicalFilter>,
     // Durable-resume backlog: change events the client missed while disconnected,
     // read from the CDC journal and already tenant re-checked at read time. Drained
@@ -186,10 +186,7 @@ pub(crate) async fn run_delta_forward(
                 continue;
             }
         }
-        match tx
-            .send(Ok(change_frame(&envelope, &payload, &masked_columns)))
-            .await
-        {
+        match tx.send(Ok(change_frame(&envelope, &payload, &view))).await {
             Ok(()) => metrics.record_livequery_delta_forwarded(&tenant_id),
             Err(_) => {
                 ended = true;
@@ -205,7 +202,7 @@ pub(crate) async fn run_delta_forward(
             &tenant_id,
             &project_id,
             &cdc_topic,
-            &masked_columns,
+            &view,
             user_filter.as_ref(),
             metrics.as_ref(),
             journal_tail,
@@ -232,7 +229,7 @@ async fn run_live_loop(
     tenant_id: &str,
     project_id: &str,
     cdc_topic: &str,
-    masked_columns: &[String],
+    view: &RowView,
     user_filter: Option<&LogicalFilter>,
     metrics: &dyn MetricsRecorder,
     mut journal_tail: Option<JournalTail>,
@@ -280,7 +277,7 @@ async fn run_live_loop(
                     tenant_id,
                     project_id,
                     cdc_topic,
-                    masked_columns,
+                    view,
                     user_filter,
                     metrics,
                 )
@@ -306,7 +303,7 @@ async fn run_live_loop(
                     tenant_id,
                     project_id,
                     cdc_topic,
-                    masked_columns,
+                    view,
                     user_filter,
                     metrics,
                 )
@@ -379,7 +376,7 @@ async fn apply_feed_batch(
     tenant_id: &str,
     project_id: &str,
     cdc_topic: &str,
-    masked_columns: &[String],
+    view: &RowView,
     user_filter: Option<&LogicalFilter>,
     metrics: &dyn MetricsRecorder,
 ) -> Forwarded {
@@ -448,7 +445,7 @@ async fn apply_feed_batch(
             tenant_id,
             project_id,
             cdc_topic,
-            masked_columns,
+            view,
             user_filter,
             metrics,
         )
@@ -469,7 +466,7 @@ async fn forward_event(
     tenant_id: &str,
     project_id: &str,
     cdc_topic: &str,
-    masked_columns: &[String],
+    view: &RowView,
     user_filter: Option<&LogicalFilter>,
     metrics: &dyn MetricsRecorder,
 ) -> Forwarded {
@@ -510,16 +507,14 @@ async fn forward_event(
             .is_some_and(serde_json::Value::is_object);
         if op == lq_pb::LiveQueryChangeOp::Update && has_row_image {
             frame = Some(super::predicate::left_filter_frame(
-                envelope,
-                &payload,
-                masked_columns,
+                envelope, &payload, view,
             ));
         } else {
             metrics.record_livequery_delta_dropped(tenant_id, "filter");
             return Forwarded::Continue;
         }
     }
-    let frame = frame.unwrap_or_else(|| change_frame(envelope, &payload, masked_columns));
+    let frame = frame.unwrap_or_else(|| change_frame(envelope, &payload, view));
     match tx.try_send(Ok(frame)) {
         Ok(()) => {
             metrics.record_livequery_delta_forwarded(tenant_id);

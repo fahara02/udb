@@ -24,6 +24,7 @@ const (
 	AuthnService_ListUsers_FullMethodName                            = "/udb.core.authn.services.v1.AuthnService/ListUsers"
 	AuthnService_UpdateUser_FullMethodName                           = "/udb.core.authn.services.v1.AuthnService/UpdateUser"
 	AuthnService_ChangeUserStatus_FullMethodName                     = "/udb.core.authn.services.v1.AuthnService/ChangeUserStatus"
+	AuthnService_EraseUser_FullMethodName                            = "/udb.core.authn.services.v1.AuthnService/EraseUser"
 	AuthnService_AdminResetPassword_FullMethodName                   = "/udb.core.authn.services.v1.AuthnService/AdminResetPassword"
 	AuthnService_SetServiceAccountPassword_FullMethodName            = "/udb.core.authn.services.v1.AuthnService/SetServiceAccountPassword"
 	AuthnService_AdminSetTemporaryPassword_FullMethodName            = "/udb.core.authn.services.v1.AuthnService/AdminSetTemporaryPassword"
@@ -171,6 +172,23 @@ type AuthnServiceClient interface {
 	// Idempotency fields: no declared method replay contract.
 	// End UDB contract.
 	ChangeUserStatus(ctx context.Context, in *ChangeUserStatusRequest, opts ...grpc.CallOption) (*ChangeUserStatusResponse, error)
+	// Erase a PERSON's account, as an admin of their tenant. In one transaction
+	// the username, email, phone, name, attributes and credentials are replaced
+	// or removed, every session and refresh family ends, roles and rules naming
+	// the person go, and `udb.authn.user.erased.v1` is recorded. The account id
+	// stays, deactivated for good, so records that name it remain valid; the
+	// username and email are free again. Messages and, with delete_files, uploaded
+	// files follow. The response lists what is left. Refused for a service account
+	// and for the last active admin of the tenant. Repeating it is safe.
+	// UDB contract: /udb.core.authn.services.v1.AuthnService/EraseUser
+	// Listener: control plane.
+	// Scopes: udb:authn:erase-user.
+	// Credential types: BEARER_JWT (1), SESSION (2), SERVICE_ACCOUNT (4).
+	// Operation kind: destructive.
+	// Idempotency: no automatic mutation replay; a server-generated key alone does not permit retry.
+	// Idempotency fields: no declared method replay contract.
+	// End UDB contract.
+	EraseUser(ctx context.Context, in *EraseUserRequest, opts ...grpc.CallOption) (*EraseUserResponse, error)
 	// Admin-triggered password reset — sends email OTP to complete flow
 	// UDB contract: /udb.core.authn.services.v1.AuthnService/AdminResetPassword
 	// Listener: control plane.
@@ -1186,6 +1204,16 @@ func (c *authnServiceClient) ChangeUserStatus(ctx context.Context, in *ChangeUse
 	return out, nil
 }
 
+func (c *authnServiceClient) EraseUser(ctx context.Context, in *EraseUserRequest, opts ...grpc.CallOption) (*EraseUserResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(EraseUserResponse)
+	err := c.cc.Invoke(ctx, AuthnService_EraseUser_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *authnServiceClient) AdminResetPassword(ctx context.Context, in *AdminResetPasswordRequest, opts ...grpc.CallOption) (*AdminResetPasswordResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(AdminResetPasswordResponse)
@@ -2047,6 +2075,15 @@ type AuthnServiceServer interface {
 	ListUsers(context.Context, *ListUsersRequest) (*ListUsersResponse, error)
 	UpdateUser(context.Context, *UpdateUserRequest) (*UpdateUserResponse, error)
 	ChangeUserStatus(context.Context, *ChangeUserStatusRequest) (*ChangeUserStatusResponse, error)
+	// Erase a PERSON's account, as an admin of their tenant. In one transaction
+	// the username, email, phone, name, attributes and credentials are replaced
+	// or removed, every session and refresh family ends, roles and rules naming
+	// the person go, and `udb.authn.user.erased.v1` is recorded. The account id
+	// stays, deactivated for good, so records that name it remain valid; the
+	// username and email are free again. Messages and, with delete_files, uploaded
+	// files follow. The response lists what is left. Refused for a service account
+	// and for the last active admin of the tenant. Repeating it is safe.
+	EraseUser(context.Context, *EraseUserRequest) (*EraseUserResponse, error)
 	// Admin-triggered password reset — sends email OTP to complete flow
 	AdminResetPassword(context.Context, *AdminResetPasswordRequest) (*AdminResetPasswordResponse, error)
 	// Set a SERVICE ACCOUNT's password, as an admin of its tenant. A service account has
@@ -2353,6 +2390,9 @@ func (UnimplementedAuthnServiceServer) UpdateUser(context.Context, *UpdateUserRe
 }
 func (UnimplementedAuthnServiceServer) ChangeUserStatus(context.Context, *ChangeUserStatusRequest) (*ChangeUserStatusResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ChangeUserStatus not implemented")
+}
+func (UnimplementedAuthnServiceServer) EraseUser(context.Context, *EraseUserRequest) (*EraseUserResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method EraseUser not implemented")
 }
 func (UnimplementedAuthnServiceServer) AdminResetPassword(context.Context, *AdminResetPasswordRequest) (*AdminResetPasswordResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method AdminResetPassword not implemented")
@@ -2712,6 +2752,24 @@ func _AuthnService_ChangeUserStatus_Handler(srv interface{}, ctx context.Context
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(AuthnServiceServer).ChangeUserStatus(ctx, req.(*ChangeUserStatusRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _AuthnService_EraseUser_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(EraseUserRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthnServiceServer).EraseUser(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AuthnService_EraseUser_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthnServiceServer).EraseUser(ctx, req.(*EraseUserRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -4254,6 +4312,10 @@ var AuthnService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ChangeUserStatus",
 			Handler:    _AuthnService_ChangeUserStatus_Handler,
+		},
+		{
+			MethodName: "EraseUser",
+			Handler:    _AuthnService_EraseUser_Handler,
 		},
 		{
 			MethodName: "AdminResetPassword",

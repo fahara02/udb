@@ -192,6 +192,11 @@ message SubscribeRequest {
   // live. Supersedes the `x-udb-livequery-resume` header (still honoured); when
   // both are set they must name the same event.
   string since_event_id = 7;
+  // The fields each row carries, in the snapshot and in every change; the primary
+  // key always comes along. A PII, encrypted or masked field needs the scope a
+  // read naming it needs. Empty = every field, except that the snapshot of an
+  // application table leaves out the ones in `LiveQuerySnapshot.omitted_fields`.
+  repeated string fields = 8;
 }
 
 // One streamed frame: the initial snapshot, a change delta, or an idle heartbeat.
@@ -218,6 +223,11 @@ message LiveQuerySnapshot {
   // Each matching row encoded as a JSON object string.
   repeated string rows_json = 1;
   int64 row_count = 2;
+  // Fields left out of every row because the subscription named no `fields`.
+  // They are not empty in the database, and later changes do carry them (masked
+  // without `udb:pii:read`). To have them here, name them in
+  // `SubscribeRequest.fields`.
+  repeated string omitted_fields = 3;
 }
 
 message LiveQueryChange {

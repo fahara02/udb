@@ -205,6 +205,40 @@ const STALE_PEER_TIMEOUT_SECS_DEFAULT: i64 = 120;
 /// Bounded batch per stale-peer reaper sweep.
 const STALE_PEER_REAP_BATCH_SIZE: i64 = 500;
 
+/// How often a filtered role writes a signaling peer's heartbeat; far below the
+/// stale timeout.
+const PEER_TOUCH_INTERVAL: std::time::Duration = std::time::Duration::from_secs(5);
+
+static PEER_TOUCHES: std::sync::LazyLock<
+    std::sync::Mutex<std::collections::HashMap<Uuid, std::time::Instant>>,
+> = std::sync::LazyLock::new(Default::default);
+
+fn peer_touched_recently(peer_id: Uuid) -> bool {
+    PEER_TOUCHES
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner())
+        .get(&peer_id)
+        .is_some_and(|at| at.elapsed() < PEER_TOUCH_INTERVAL)
+}
+
+fn remember_peer_touch(peer_id: Uuid) {
+    let mut touches = PEER_TOUCHES
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner());
+    // Entries past the interval say nothing: drop them before the map grows.
+    if touches.len() >= 4096 {
+        touches.retain(|_, at| at.elapsed() < PEER_TOUCH_INTERVAL);
+    }
+    touches.insert(peer_id, std::time::Instant::now());
+}
+
+fn forget_peer_touch(peer_id: Uuid) {
+    PEER_TOUCHES
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner())
+        .remove(&peer_id);
+}
+
 // ── Machine-readable failure reasons ─────────────────────────────────────────
 // Stable `reason` codes attached to the otherwise-opaque `Status` so SDK callers
 // can branch on the failure cause without string-matching the human message.
@@ -939,7 +973,10 @@ impl WebrtcServiceImpl {
         .bind(peer_id)
         .bind(room_id)
         .bind(tenant_id)
-        .fetch_optional(pool)
+        .fetch_optional(crate::runtime::system_scope::tenant(
+            pool,
+            &tenant_id.to_string(),
+        ))
         .await
         .map_err(|err| {
             webrtc_internal_status(
@@ -997,7 +1034,10 @@ impl WebrtcServiceImpl {
         ))
         .bind(room_id)
         .bind(tenant_id)
-        .execute(pool)
+        .execute(crate::runtime::system_scope::tenant(
+            pool,
+            &tenant_id.to_string(),
+        ))
         .await
         .map_err(|err| {
             webrtc_internal_status("join_room", format!("claim room slot failed: {err}"))
@@ -1026,7 +1066,7 @@ impl WebrtcServiceImpl {
         .bind(display_name)
         .bind(&metadata)
         .bind(user_agent)
-        .execute(pool)
+        .execute(crate::runtime::system_scope::tenant(pool, &tenant_id.to_string()))
         .await
         {
             let _ = sqlx::query(&format!(
@@ -1038,7 +1078,7 @@ impl WebrtcServiceImpl {
                 deleted = rm.q("deleted_at"),
             ))
             .bind(room_id)
-            .execute(pool)
+            .execute(crate::runtime::system_scope::tenant(pool, &tenant_id.to_string()))
             .await;
             return Err(webrtc_internal_status(
                 "join_room",
@@ -1053,7 +1093,10 @@ impl WebrtcServiceImpl {
             peer_id = m.q("peer_id"),
         ))
         .bind(parse_uuid("peer_id", &peer_id)?)
-        .fetch_one(pool)
+        .fetch_one(crate::runtime::system_scope::tenant(
+            pool,
+            &tenant_id.to_string(),
+        ))
         .await
         .map_err(|err| webrtc_internal_status("join_room", format!("reload peer failed: {err}")))?;
         let peer = peer_from_row(&self_row)?;
@@ -1071,7 +1114,10 @@ impl WebrtcServiceImpl {
         ))
         .bind(room_id)
         .bind(parse_uuid("peer_id", &peer_id)?)
-        .fetch_all(pool)
+        .fetch_all(crate::runtime::system_scope::tenant(
+            pool,
+            &tenant_id.to_string(),
+        ))
         .await
         .map_err(|err| {
             webrtc_internal_status("join_room", format!("list existing peers failed: {err}"))
@@ -1287,14 +1333,18 @@ impl WebrtcServiceImpl {
         peer_id: Uuid,
         reason: &str,
     ) -> Result<bool, Status> {
+        forget_peer_touch(peer_id);
         let pm = peer_model();
         let rm = room_model();
-        let mut tx = pool.begin().await.map_err(|err| {
-            webrtc_internal_status(
-                "disconnect_bound_peer",
-                format!("disconnect peer transaction failed: {err}"),
-            )
-        })?;
+        let mut tx = crate::runtime::system_scope::tenant(pool, &tenant_id.to_string())
+            .begin()
+            .await
+            .map_err(|err| {
+                webrtc_internal_status(
+                    "disconnect_bound_peer",
+                    format!("disconnect peer transaction failed: {err}"),
+                )
+            })?;
         let result = sqlx::query(&disconnect_peer_sql(&pm))
             .bind(peer_id)
             .bind(room_id)
@@ -1361,13 +1411,11 @@ impl WebrtcServiceImpl {
         room_id: Uuid,
         peer_id: Uuid,
     ) -> Result<bool, Status> {
-        let pm = peer_model();
-        let rm = room_model();
-        let result = sqlx::query(&touch_peer_membership_sql(&pm, &rm))
-            .bind(peer_id)
-            .bind(room_id)
-            .bind(tenant_id)
-            .execute(pool)
+        // For a role that row security filters, a scoped write costs three
+        // round trips and this runs on every signaling message: write at most
+        // once per interval per peer. Another replica's removal of the peer is
+        // then seen within that interval.
+        let throttle = crate::runtime::system_scope::role_is_filtered(pool)
             .await
             .map_err(|err| {
                 webrtc_internal_status(
@@ -1375,7 +1423,31 @@ impl WebrtcServiceImpl {
                     format!("refresh peer heartbeat failed: {err}"),
                 )
             })?;
-        Ok(result.rows_affected() > 0)
+        if throttle && peer_touched_recently(peer_id) {
+            return Ok(true);
+        }
+        let pm = peer_model();
+        let rm = room_model();
+        let result = sqlx::query(&touch_peer_membership_sql(&pm, &rm))
+            .bind(peer_id)
+            .bind(room_id)
+            .bind(tenant_id)
+            .execute(crate::runtime::system_scope::tenant(
+                pool,
+                &tenant_id.to_string(),
+            ))
+            .await
+            .map_err(|err| {
+                webrtc_internal_status(
+                    "touch_bound_peer_membership",
+                    format!("refresh peer heartbeat failed: {err}"),
+                )
+            })?;
+        let active = result.rows_affected() > 0;
+        if throttle && active {
+            remember_peer_touch(peer_id);
+        }
+        Ok(active)
     }
 
     async fn reap_stale_peers(
@@ -1389,12 +1461,15 @@ impl WebrtcServiceImpl {
         let pool = self.require_pool()?;
         let pm = peer_model();
         let rm = room_model();
-        let mut tx = pool.begin().await.map_err(|err| {
-            webrtc_internal_status(
-                "reap_stale_peers",
-                format!("stale peer reaper transaction failed: {err}"),
-            )
-        })?;
+        let mut tx = crate::runtime::system_scope::system(pool)
+            .begin()
+            .await
+            .map_err(|err| {
+                webrtc_internal_status(
+                    "reap_stale_peers",
+                    format!("stale peer reaper transaction failed: {err}"),
+                )
+            })?;
         let rows = sqlx::query(&stale_peer_reap_sql(&pm))
             .bind(stale_after_secs as f64)
             .bind(batch_size)
@@ -2262,7 +2337,10 @@ impl RoomService for WebrtcServiceImpl {
         .bind(&state)
         .bind(update_config)
         .bind(req.config.trim())
-        .execute(pool)
+        .execute(crate::runtime::system_scope::tenant(
+            pool,
+            &tenant_id.to_string(),
+        ))
         .await
         .map_err(|err| {
             webrtc_internal_status("update_room", format!("update room failed: {err}"))
@@ -2297,12 +2375,15 @@ impl RoomService for WebrtcServiceImpl {
         // Transitional P4 gate: close_room is a multi-entity transactional state
         // transition plus event fan-out. It must stay on a backend that can
         // express the room/peer/track updates atomically.
-        let mut tx = pool.begin().await.map_err(|err| {
-            webrtc_internal_status(
-                "close_room",
-                format!("close room transaction failed: {err}"),
-            )
-        })?;
+        let mut tx = crate::runtime::system_scope::tenant(pool, &tenant_id.to_string())
+            .begin()
+            .await
+            .map_err(|err| {
+                webrtc_internal_status(
+                    "close_room",
+                    format!("close room transaction failed: {err}"),
+                )
+            })?;
         let peer_rows = sqlx::query(&format!(
             "SELECT {peer_id}::TEXT AS peer_id FROM {rel} \
              WHERE {room_id} = $1::UUID AND {tenant_id} = $2::UUID \
@@ -2495,7 +2576,10 @@ impl RoomService for WebrtcServiceImpl {
         let total: i64 = sqlx::query_scalar(&format!("SELECT COUNT(*) FROM {rel} {where_clause}"))
             .bind(tenant_id)
             .bind(&state_filter)
-            .fetch_one(pool)
+            .fetch_one(crate::runtime::system_scope::tenant(
+                pool,
+                &tenant_id.to_string(),
+            ))
             .await
             .map_err(|err| {
                 webrtc_internal_status("list_rooms", format!("count rooms failed: {err}"))
@@ -2508,7 +2592,10 @@ impl RoomService for WebrtcServiceImpl {
         .bind(&state_filter)
         .bind(page_window.limit_i64())
         .bind(page_window.offset_i64())
-        .fetch_all(pool)
+        .fetch_all(crate::runtime::system_scope::tenant(
+            pool,
+            &tenant_id.to_string(),
+        ))
         .await
         .map_err(|err| webrtc_internal_status("list_rooms", format!("list rooms failed: {err}")))?;
         let mut rooms = Vec::with_capacity(rows.len());
@@ -2880,7 +2967,10 @@ impl PeerService for WebrtcServiceImpl {
         .bind(peer_id)
         .bind(room_id)
         .bind(tenant_id)
-        .execute(pool)
+        .execute(crate::runtime::system_scope::tenant(
+            pool,
+            &tenant_id.to_string(),
+        ))
         .await
         .map_err(|err| webrtc_internal_status("leave_room", format!("leave room failed: {err}")))?;
         if result.rows_affected() == 0 {
@@ -2899,7 +2989,10 @@ impl PeerService for WebrtcServiceImpl {
             rdeleted = rm.q("deleted_at"),
         ))
         .bind(room_id)
-        .execute(pool)
+        .execute(crate::runtime::system_scope::tenant(
+            pool,
+            &tenant_id.to_string(),
+        ))
         .await;
 
         emit_payload_event(
@@ -3119,7 +3212,10 @@ impl TrackService for WebrtcServiceImpl {
         ))
         .bind(track_id)
         .bind(tenant_id)
-        .execute(pool)
+        .execute(crate::runtime::system_scope::tenant(
+            pool,
+            &tenant_id.to_string(),
+        ))
         .await
         .map_err(|err| {
             webrtc_internal_status("unpublish_track", format!("unpublish track failed: {err}"))
@@ -3158,7 +3254,10 @@ impl TrackService for WebrtcServiceImpl {
         .bind(track_id)
         .bind(tenant_id)
         .bind(new_state)
-        .execute(pool)
+        .execute(crate::runtime::system_scope::tenant(
+            pool,
+            &tenant_id.to_string(),
+        ))
         .await
         .map_err(|err| webrtc_internal_status("mute_track", format!("mute track failed: {err}")))?;
         if result.rows_affected() == 0 {

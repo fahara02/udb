@@ -44,7 +44,7 @@ public final class ExternalIdentityProto {
       "ty.proto\022\026udb.core.idp.entity.v1\032\037google" +
       "/protobuf/timestamp.proto\032\033udb/core/comm" +
       "on/v1/db.proto\032!udb/core/common/v1/secur" +
-      "ity.proto\"\263\r\n\020ExternalIdentity\022i\n\024extern" +
+      "ity.proto\"\357\r\n\020ExternalIdentity\022i\n\024extern" +
       "al_identity_id\030\001 \001(\tB7\202\267\0303\n\024external_ide" +
       "ntity_id\022\004UUID\030\001(\001:\021gen_random_uuid()R\022e" +
       "xternalIdentityId\022?\n\ttenant_id\030\002 \001(\tB\"\202\267" +
@@ -72,28 +72,30 @@ public final class ExternalIdentityProto {
       "ated loginR\013lastLoginAt\022x\n\ndeleted_at\030\n " +
       "\001(\0132\032.google.protobuf.TimestampB=\202\267\0309\n\nd" +
       "eleted_at\022\013TIMESTAMPTZZ\036Soft-delete (unl" +
-      "ink) timestampR\tdeletedAt:\303\004\372\266\030\247\003\n\023exter" +
+      "ink) timestampR\tdeletedAt:\377\004\372\266\030\343\003\n\023exter" +
       "nal_identities\022\007udb_idp\030\013 \001*DLinks an Id" +
       "P subject to a UDB user (one per tenant+" +
-      "provider+subject)0\001@\001b^\n\020tenant_isolatio" +
-      "n\032H(tenant_id::text = current_setting(\'a" +
-      "pp.current_tenant_id\', true)::text)(\001\212\001Z" +
-      "\n.uq_external_identities_tenant_provider" +
-      "_subject\022\005BTREE\030\001Z\ttenant_idZ\013provider_i" +
-      "dZ\007subject\212\0019\n\034idx_external_identities_u" +
-      "ser\022\005BTREEZ\ttenant_idZ\007user_id\352\001\007primary" +
-      "\362\001\037udb.idp.external_identities.cdc\372\001\023idp" +
-      ":identities:read\212\262\031\222\001\n\006tenant\032\ttenant_id" +
-      "*4tenant_id = current_setting(\'app.curre" +
-      "nt_tenant_id\')2\013soft_delete:\014idp.identit" +
-      "y@\373\023H\002R\006tenantZ\010standardr\025tenant.data_re" +
-      "sidencyB\364\001\n\032com.udb.core.idp.entity.v1B\025" +
-      "ExternalIdentityProtoP\001ZBgithub.com/faha" +
-      "ra02/udb/sdk/go/gen/udb/core/idp/entity/" +
-      "v1;entityv1\242\002\004UCIE\252\002\026Udb.Core.Idp.Entity" +
-      ".V1\312\002\026Udb\\Core\\Idp\\Entity\\V1\342\002\"Udb\\GPBMe" +
-      "tadata\\Core\\Idp\\Entity\\V1\352\002\032Udb::Core::I" +
-      "dp::Entity::V1b\006proto3"
+      "provider+subject)0\001@\001b\231\001\n\020tenant_isolati" +
+      "on\032\202\001((tenant_id::text = current_setting" +
+      "(\'app.current_tenant_id\', true)::text) O" +
+      "R current_setting(\'app.platform_admin\', " +
+      "true) = \'true\')(\001\212\001Z\n.uq_external_identi" +
+      "ties_tenant_provider_subject\022\005BTREE\030\001Z\tt" +
+      "enant_idZ\013provider_idZ\007subject\212\0019\n\034idx_e" +
+      "xternal_identities_user\022\005BTREEZ\ttenant_i" +
+      "dZ\007user_id\352\001\007primary\362\001\037udb.idp.external_" +
+      "identities.cdc\372\001\023idp:identities:read\212\262\031\222" +
+      "\001\n\006tenant\032\ttenant_id*4tenant_id = curren" +
+      "t_setting(\'app.current_tenant_id\')2\013soft" +
+      "_delete:\014idp.identity@\373\023H\002R\006tenantZ\010stan" +
+      "dardr\025tenant.data_residencyB\364\001\n\032com.udb." +
+      "core.idp.entity.v1B\025ExternalIdentityProt" +
+      "oP\001ZBgithub.com/fahara02/udb/sdk/go/gen/" +
+      "udb/core/idp/entity/v1;entityv1\242\002\004UCIE\252\002" +
+      "\026Udb.Core.Idp.Entity.V1\312\002\026Udb\\Core\\Idp\\E" +
+      "ntity\\V1\342\002\"Udb\\GPBMetadata\\Core\\Idp\\Enti" +
+      "ty\\V1\352\002\032Udb::Core::Idp::Entity::V1b\006prot" +
+      "o3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,

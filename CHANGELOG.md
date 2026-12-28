@@ -7,7 +7,11 @@ release line was tagged.
 
 ## [0.6.31] - 2026-12-28
 
-A security release. Update every broker that other people's tokens can reach.
+A security release, and the largest one for changing a live schema. Update every broker that
+other people's tokens can reach.
+
+**Before you update:** make the account your deployment signs in with a platform admin (see
+the first point under "Breaking for callers").
 
 ### Security
 
@@ -62,6 +66,24 @@ After the update, look for passkeys and sessions your users do not recognise
 
 ### Breaking for callers
 
+- **Operations that affect every tenant take a platform admin**: `DropResource`,
+  `ListResources`, `StageCatalog`, `ActivateCatalog`, `RollbackCatalog`, `ApplyMigration`,
+  `ApproveMigrationPlan`, `PauseCdc`, `ResumeCdc` and `StepDownCdcLeader`. The administrator
+  of any one tenant could run them.
+  - detect: code: StageCatalog|ActivateCatalog|RollbackCatalog|ApplyMigration|PauseCdc|DropResource|catalog stage|catalog activate
+  - fix: create the deploy account with `udb auth bootstrap user --platform-admin`. If you
+    cannot do that first, set `UDB_SERVER_OPERATIONS_PLATFORM_ADMIN_ONLY=false` for now: the
+    old behaviour returns, with a warning in the log each time.
+- **`udb policy apply` and `udb up` remove a rule missing from the file only when it is named**
+  with `--allow-policy-removal <id>`, once for each rule. The flag without an id removes
+  nothing.
+  - detect: code: --allow-policy-removal
+- **`udb auth api-key create` creates no key unless it can hand it over**: give `--out <file>`,
+  or set `UDB_SHOW_SECRET=1` to print it.
+  - detect: code: api-key create
+- **`udb data seed` and the seed step of `udb up` only add missing rows.** Rows that exist stay
+  as they are unless you give `--overwrite` or `--overwrite-seed`.
+  - detect: code: udb data seed
 - **Acting on another person's account takes `udb:admin` or `udb:auth:admin`, or a service
   account.** A person whose role holds only the method's own scope now gets
   `PERMISSION_DENIED` (`own_account_only`) for `EnrollMFA`, `ConfirmMFAEnrollment`,
@@ -104,13 +126,47 @@ After the update, look for passkeys and sessions your users do not recognise
 
 ### Added
 
-- `UDB_SERVER_OPERATIONS_PLATFORM_ADMIN_ONLY=true` requires a platform admin for operations
-  that affect every tenant: `DropResource`, `ListResources`, `StageCatalog`,
-  `ActivateCatalog`, `RollbackCatalog`, `ApplyMigration`, `ApproveMigrationPlan`, `PauseCdc`,
-  `ResumeCdc` and `StepDownCdcLeader`. Without it the administrator of one tenant can still
-  run them, and the broker logs a warning each time. **0.6.32 will require it by default.**
-  If several customers share your broker, set it now and deploy with a platform admin's
-  token.
+- **`udb schema change` changes the tables of a live database in one command.** It plans,
+  checks the rows that exist, approves (`--yes`), applies, activates and verifies, and reports
+  the rows of each table before and after. If it stops half way, the same command continues.
+  `--rehearse` runs it on a copy, `--copy` makes the copy, `udb schema drop-copy` removes it.
+  The plan also lists new tables that no authorization rule lets anybody use.
+- **A project whose tables are ahead of its ACTIVE catalog can advance it.** After an upgrade
+  whose startup migration removed generated row policies, `udb catalog stage` said the
+  catalog is behind, and `udb catalog transition plan` refused `DropPolicy`. The transition
+  now takes added and removed policies, removed unique rules and foreign keys, and turning
+  row security on. It compares the real tables first and runs nothing where they already
+  match. It never turns row security off.
+- **`UDB_OUTBOUND_DELIVERY=false` makes a broker on a copy send nothing**: no message, code,
+  webhook, Kafka event, export or notice. It is for rehearsals on a copy of a real database.
+- When a reviewed change does not match the tables, the refusal names the table and what
+  differs.
+- **A reviewed catalog change accepts more**: a column that becomes `NOT NULL` or unique, a new
+  enum value and triggers. It no longer refuses a change because the table also has a
+  generated, identity, serial or collated column.
+- **`udb catalog rollback --reviewed-run <file>`** goes back to a catalog that a reviewed
+  change replaced.
+- `udb plan` and `udb drift` take `--dsn` and compare with the schema last applied to that
+  database. `udb plan --dsn` also checks the rows that exist.
+- **`EraseUser` and `udb auth user erase` erase a person** and keep the account id. Passwords,
+  sessions, roles, notifications, messages and the rules that name the person go; the
+  username and email are free again. The reply lists what was removed and what remains.
+- **The database owner no longer needs superuser rights.** Tenants, sign-in, backup, cleanup,
+  workflows and the other services work when row-level security applies to the owner role,
+  also with `FORCE ROW LEVEL SECURITY`. `udb db prepare-sql` prints what an administrator
+  runs once.
+- **`udb up` sets up an empty database**: it creates the declared `admin:`, signs in for the
+  broker steps, and accepts `operator:`, `platform_policies_file`, `vault.transit_keys` and
+  `password_ref` with `generate: true`. Service accounts accept `roles:` and
+  `cert_bindings:`. An example is in `examples/server_setup`.
+- `VaultService.GetTransitKey` (scope `udb:vault:read-key`) says whether a transit key exists
+  and which versions it has, without key material.
+- `ListExternalIdentities` and `UnlinkIdentity` admit a service account of the tenant.
+- A live query names its `fields`, and its snapshot says in `omitted_fields` which protected
+  fields it left out. In Go, TypeScript and Python too.
+- TypeScript `strictOmittedFields` and Python `strict_omitted_fields` turn on for the whole
+  client what Go already had.
+- Python: generated `Async<Name>Table` and `Async<Name>Repo`, and the package passes `mypy`.
 - A signed-in person changes their own password without a scope. `ChangePassword` with an
   empty `user_id` means the caller.
 - Before the first schema change of a start, the broker checks the rows that exist against
@@ -120,13 +176,39 @@ After the update, look for passkeys and sessions your users do not recognise
 
 ### Fixed
 
+- **Clients recover after a broker restart (Go, TypeScript, Python).** A live query or change
+  stream renews a refused token instead of retrying with it. A client made with `ForTenant`
+  renews the token it was made from. A service whose grant changed takes the new scopes; its
+  process had to be restarted.
+- **Deleting a user through SCIM ends their sessions kept in Redis**, removes the same data as
+  `EraseUser`, and is audited when the enterprise audit is on.
+- A platform admin can delete a rule, a role or a role assignment of another tenant by its id.
+  The answer was `deleted: false`.
+- The broker stored the primary key values of written rows beside its revision counters.
+  It no longer does, and `EraseUser` and `udb subject purge` clear the old ones.
+- A broker with older protos than the database says so, names the active catalog and what its
+  protos lack, and exits with code 78, as for every schema that refuses the start.
+- `udb sdk generate --lang go --out .../go` no longer nests `go/go`.
+- `udb proto export --out` outside the project leaves the project's `buf.yaml` alone, and
+  comments in it are kept.
+- `udb upgrade --check` is fast on large repositories and lists lint warnings that are new in
+  the target version.
+- `udb native generate` imports the published SDK packages and writes `UDB_ENDPOINT` as
+  `host:port` for Go, TypeScript and Python. The Python file is now `udb_project.py`.
+- The start no longer warns that writes will fail without `pg_partman`: the cleanup worker
+  keeps partitions ahead.
+- `udb up` answers `[next]` and not `[failed]` when no broker is reachable yet.
 - A new required column with `backfill_sql` is added to a table that has rows. The start
   failed with `column ... contains null values`.
 - A schema change that fails half way reports which files were committed. It said none were.
   The next start continues with the rest.
 
-**Way back without a restore: yes.** This release adds no table and no column of its own.
-Starting 0.6.30 again brings the security faults back.
+- When a start needs an approved plan, the refusal names the changes that need it.
+
+**Way back without a restore: yes, with `udb upgrade step-back`.** This release adds no table
+and no column of its own; it widens the row-security policies of its own tables. Stop every
+0.6.31 broker, run `udb upgrade step-back --yes` with the 0.6.31 binary, then start 0.6.30.
+That brings the security faults back.
 
 ## [0.6.30] - 2026-12-25
 

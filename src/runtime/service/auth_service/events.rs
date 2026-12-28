@@ -36,6 +36,8 @@ pub(crate) mod topics {
     pub const TEMPORARY_PASSWORD_SET: &str = "udb.authn.user.password.temporary.set.v1";
     pub const OTP_SENT: &str = "udb.authn.otp.sent.v1";
     pub const USER_STATUS_CHANGED: &str = "udb.authn.user.status.changed.v1";
+    /// An account's personal data was erased; its id stays.
+    pub const USER_ERASED: &str = "udb.authn.user.erased.v1";
     pub const EMAIL_VERIFIED: &str = "udb.authn.user.email.verified.v1";
     // authz
     pub const ROLE_CREATED: &str = "udb.authz.role.created.v1";

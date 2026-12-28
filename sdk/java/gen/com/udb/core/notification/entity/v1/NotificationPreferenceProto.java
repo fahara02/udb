@@ -45,8 +45,8 @@ public final class NotificationPreferenceProto {
       "cation.entity.v1\032\037google/protobuf/timest" +
       "amp.proto\032\033udb/core/common/v1/db.proto\032!" +
       "udb/core/common/v1/security.proto\032+udb/c" +
-      "ore/notification/entity/v1/enums.proto\"\333" +
-      "\017\n\026NotificationPreference\022U\n\rpreference_" +
+      "ore/notification/entity/v1/enums.proto\"\225" +
+      "\020\n\026NotificationPreference\022U\n\rpreference_" +
       "id\030\001 \001(\tB0\202\267\030,\n\rpreference_id\022\004UUID\030\001(\001:" +
       "\021gen_random_uuid()R\014preferenceId\022.\n\007user" +
       "_id\030\002 \001(\tB\025\202\267\030\021\n\007user_id\022\004UUID\030\001R\006userId" +
@@ -71,40 +71,41 @@ public final class NotificationPreferenceProto {
       "his record.R\tcreatedBy\022k\n\nproject_id\030\n \001" +
       "(\tBL\202\267\030H\n\nproject_id\022\014VARCHAR(120)\030\001:\002\'\'" +
       "R#\n\032idx_notif_prefs_project_id\022\005BTREE\240\002\001" +
-      "R\tprojectId:\346\007\372\266\030\365\005\n\030notification_prefer" +
+      "R\tprojectId:\240\010\372\266\030\257\006\n\030notification_prefer" +
       "ences\022\020udb_notification\030\003 \001*APer-project" +
       " user/channel/event-type notification op" +
-      "t-out settings8\001@\001b\264\001\n\030tenant_project_is" +
-      "olation\032\225\001(tenant_id::text = current_set" +
-      "ting(\'app.current_tenant_id\', true)::tex" +
-      "t AND project_id::text = current_setting" +
-      "(\'app.current_project_id\', true)::text)(" +
-      "\001h\001\212\001q\n1idx_notif_prefs_tenant_project_u" +
-      "ser_channel_event\022\005BTREE\030\001Z\ttenant_idZ\np" +
-      "roject_idZ\007user_idZ\007channelZ\nevent_type\252" +
-      "\001i\n-trg_notification_preferences_touch_u" +
-      "pdated_at\022\006BEFORE\032\006UPDATE\"#udb_notificat" +
-      "ion.touch_updated_at()*\003ROW\302\001\341\001\n\031touch_u" +
-      "pdated_at_function\022\010postgres\032\017before_tri" +
-      "ggers\"\250\001CREATE OR REPLACE FUNCTION udb_n" +
-      "otification.touch_updated_at()\nRETURNS t" +
-      "rigger\nLANGUAGE plpgsql\nAS $$\nBEGIN\n  NE" +
-      "W.updated_at = CURRENT_TIMESTAMP;\n  RETU" +
-      "RN NEW;\nEND;\n$$;\212\262\031\347\001\n\006tenant\022\007project\032\t" +
-      "tenant_id\"\nproject_id*otenant_id = curre" +
-      "nt_setting(\'app.current_tenant_id\') AND " +
-      "project_id = current_setting(\'app.curren" +
-      "t_project_id\')2\004none:\030notification.opera" +
-      "tional@\373\023H\002R\006tenantZ\010standardr\025tenant.da" +
-      "ta_residencyB\260\002\n#com.udb.core.notificati" +
-      "on.entity.v1B\033NotificationPreferenceProt" +
-      "oP\001ZKgithub.com/fahara02/udb/sdk/go/gen/" +
-      "udb/core/notification/entity/v1;entityv1" +
-      "\242\002\004UCNE\252\002\037Udb.Core.Notification.Entity.V" +
-      "1\312\002\037Udb\\Core\\Notification\\Entity\\V1\342\002+Ud" +
-      "b\\GPBMetadata\\Core\\Notification\\Entity\\V" +
-      "1\352\002#Udb::Core::Notification::Entity::V1b" +
-      "\006proto3"
+      "t-out settings8\001@\001b\356\001\n\030tenant_project_is" +
+      "olation\032\317\001((tenant_id::text = current_se" +
+      "tting(\'app.current_tenant_id\', true)::te" +
+      "xt AND project_id::text = current_settin" +
+      "g(\'app.current_project_id\', true)::text)" +
+      " OR current_setting(\'app.platform_admin\'" +
+      ", true) = \'true\')(\001h\001\212\001q\n1idx_notif_pref" +
+      "s_tenant_project_user_channel_event\022\005BTR" +
+      "EE\030\001Z\ttenant_idZ\nproject_idZ\007user_idZ\007ch" +
+      "annelZ\nevent_type\252\001i\n-trg_notification_p" +
+      "references_touch_updated_at\022\006BEFORE\032\006UPD" +
+      "ATE\"#udb_notification.touch_updated_at()" +
+      "*\003ROW\302\001\341\001\n\031touch_updated_at_function\022\010po" +
+      "stgres\032\017before_triggers\"\250\001CREATE OR REPL" +
+      "ACE FUNCTION udb_notification.touch_upda" +
+      "ted_at()\nRETURNS trigger\nLANGUAGE plpgsq" +
+      "l\nAS $$\nBEGIN\n  NEW.updated_at = CURRENT" +
+      "_TIMESTAMP;\n  RETURN NEW;\nEND;\n$$;\212\262\031\347\001\n" +
+      "\006tenant\022\007project\032\ttenant_id\"\nproject_id*" +
+      "otenant_id = current_setting(\'app.curren" +
+      "t_tenant_id\') AND project_id = current_s" +
+      "etting(\'app.current_project_id\')2\004none:\030" +
+      "notification.operational@\373\023H\002R\006tenantZ\010s" +
+      "tandardr\025tenant.data_residencyB\260\002\n#com.u" +
+      "db.core.notification.entity.v1B\033Notifica" +
+      "tionPreferenceProtoP\001ZKgithub.com/fahara" +
+      "02/udb/sdk/go/gen/udb/core/notification/" +
+      "entity/v1;entityv1\242\002\004UCNE\252\002\037Udb.Core.Not" +
+      "ification.Entity.V1\312\002\037Udb\\Core\\Notificat" +
+      "ion\\Entity\\V1\342\002+Udb\\GPBMetadata\\Core\\Not" +
+      "ification\\Entity\\V1\352\002#Udb::Core::Notific" +
+      "ation::Entity::V1b\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,

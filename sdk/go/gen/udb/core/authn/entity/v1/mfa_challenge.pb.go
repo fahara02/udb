@@ -205,7 +205,7 @@ var File_udb_core_authn_entity_v1_mfa_challenge_proto protoreflect.FileDescripto
 
 const file_udb_core_authn_entity_v1_mfa_challenge_proto_rawDesc = "" +
 	"\n" +
-	",udb/core/authn/entity/v1/mfa_challenge.proto\x12\x18udb.core.authn.entity.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a$udb/core/authn/entity/v1/enums.proto\x1a\x1budb/core/common/v1/db.proto\x1a!udb/core/common/v1/security.proto\"\x8f\x10\n" +
+	",udb/core/authn/entity/v1/mfa_challenge.proto\x12\x18udb.core.authn.entity.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a$udb/core/authn/entity/v1/enums.proto\x1a\x1budb/core/common/v1/db.proto\x1a!udb/core/common/v1/security.proto\"\xcb\x10\n" +
 	"\fMfaChallenge\x12R\n" +
 	"\fchallenge_id\x18\x01 \x01(\tB/\x82\xb7\x18+\n" +
 	"\fchallenge_id\x12\x04UUID\x18\x01(\x01:\x11gen_random_uuid()R\vchallengeId\x126\n" +
@@ -245,9 +245,9 @@ const file_udb_core_authn_entity_v1_mfa_challenge_proto_rawDesc = "" +
 	"\x06otp_id\x18\x0e \x01(\tBN\x82\xb7\x18J\n" +
 	"\x06otp_id\x12\vVARCHAR(64)\x18\x01:\x02''Z-OTP issued for an EMAIL_OTP/SMS_OTP challengeR\x05otpId\x12\x99\x01\n" +
 	"\x15webauthn_challenge_id\x18\x0f \x01(\tBe\x82\xb7\x18a\n" +
-	"\x15webauthn_challenge_id\x12\vVARCHAR(64)\x18\x01:\x02''Z5WebAuthn assertion challenge for a WEBAUTHN challengeR\x13webauthnChallengeId:\xcb\x03\xfa\xb6\x18\xcd\x02\n" +
-	"\x0emfa_challenges\x12\tudb_authn\x18\x18 \x01*FFirst-class step-up MFA challenge records (single-use, atomic consume)@\x01b^\n" +
-	"\x10tenant_isolation\x1aH(tenant_id::text = current_setting('app.current_tenant_id', true)::text)(\x01\x8a\x01)\n" +
+	"\x15webauthn_challenge_id\x12\vVARCHAR(64)\x18\x01:\x02''Z5WebAuthn assertion challenge for a WEBAUTHN challengeR\x13webauthnChallengeId:\x87\x04\xfa\xb6\x18\x89\x03\n" +
+	"\x0emfa_challenges\x12\tudb_authn\x18\x18 \x01*FFirst-class step-up MFA challenge records (single-use, atomic consume)@\x01b\x99\x01\n" +
+	"\x10tenant_isolation\x1a\x82\x01((tenant_id::text = current_setting('app.current_tenant_id', true)::text) OR current_setting('app.platform_admin', true) = 'true')(\x01\x8a\x01)\n" +
 	"\x17idx_mfa_challenges_user\x12\x05BTREEZ\auser_id\x8a\x01/\n" +
 	"\x1aidx_mfa_challenges_expires\x12\x05BTREEZ\n" +
 	"expires_at\xea\x01\aprimary\xfa\x01\x19authn:mfa-challenges:read\x8a\xb2\x19u\n" +

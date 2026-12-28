@@ -129,6 +129,57 @@ pub(crate) fn shared_scope_privilege_from_claim(
     ))
 }
 
+/// Scope a backup or restore transaction for a role that row security
+/// filters: the platform clause, plus the tenant and project for policies that
+/// test only those. Every statement in it still names its tenant and project,
+/// so the setting does not widen what is read. Returns the settings installed.
+pub(crate) async fn open_row_scope(
+    connection: &mut sqlx::PgConnection,
+    tenant_id: Option<&str>,
+    project_id: &str,
+) -> Result<Vec<&'static str>, sqlx::Error> {
+    use crate::runtime::system_scope::{PLATFORM_ADMIN_SETTING, PROJECT_SETTING, TENANT_SETTING};
+    let mut settings = vec![PLATFORM_ADMIN_SETTING];
+    if tenant_id.is_some() {
+        settings.push(TENANT_SETTING);
+    }
+    if !project_id.is_empty() {
+        settings.push(PROJECT_SETTING);
+    }
+    sqlx::query(
+        "SELECT set_config('app.platform_admin', 'true', true), \
+                set_config('app.current_tenant_id', $1, true), \
+                set_config('app.current_project_id', $2, true)",
+    )
+    .bind(tenant_id.unwrap_or_default())
+    .bind(project_id)
+    .execute(connection)
+    .await?;
+    Ok(settings)
+}
+
+/// Refuse a backup or restore over a table whose rows this role cannot see:
+/// an export would be empty and a freshness probe would pass over live data.
+pub(crate) async fn ensure_table_visible(
+    connection: &mut sqlx::PgConnection,
+    relation: &str,
+    settings: &[&str],
+) -> Result<(), tonic::Status> {
+    crate::runtime::system_scope::ensure_rows_visible(
+        connection,
+        relation,
+        crate::runtime::system_scope::Access::Read,
+        settings,
+    )
+    .await
+    .map_err(|why| {
+        crate::runtime::executor_utils::failed_precondition_fields(
+            format!("backup refused: {why}"),
+            [("row_level_security".to_string(), why.clone())],
+        )
+    })
+}
+
 /// The export read for one shared table: every row, narrowed to the project
 /// when the table carries a project column. There is no tenant predicate,
 /// because shared rows have no tenant.

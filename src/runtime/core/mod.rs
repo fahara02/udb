@@ -149,11 +149,15 @@ pub struct PostgresPrivilegeReport {
     pub create_schema: bool,
     /// Role has CREATE privilege on at least one relevant schema (for tables).
     pub create_table: bool,
-    /// Role has superuser, replication, or pg_publication_admin membership
-    /// (needed for CREATE PUBLICATION).
-    pub create_publication: bool,
-    /// Role has superuser or replication role (needed for logical replication slots).
-    pub replication_slot: bool,
+    /// Role is a superuser: PostgreSQL applies no row security to it.
+    pub role_superuser: bool,
+    /// Role carries BYPASSRLS: PostgreSQL applies no row security to it.
+    pub role_bypassrls: bool,
+    /// UDB identity and policy tables that force row security on this role.
+    pub forced_identity_tables: Vec<String>,
+    /// Row security filters the role on identity tables and the identity
+    /// services run on their own pool, so they still see their rows.
+    pub identity_pool: bool,
     /// Role can successfully acquire a session-level advisory lock.
     pub advisory_lock: bool,
     /// Non-fatal errors encountered during privilege checks.

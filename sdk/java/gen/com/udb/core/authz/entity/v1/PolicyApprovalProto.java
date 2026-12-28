@@ -44,7 +44,7 @@ public final class PolicyApprovalProto {
       "al.proto\022\030udb.core.authz.entity.v1\032\037goog" +
       "le/protobuf/timestamp.proto\032\033udb/core/co" +
       "mmon/v1/db.proto\032!udb/core/common/v1/sec" +
-      "urity.proto\"\343\t\n\016PolicyApproval\022O\n\013approv" +
+      "urity.proto\"\237\n\n\016PolicyApproval\022O\n\013approv" +
       "al_id\030\001 \001(\tB.\202\267\030*\n\013approval_id\022\004UUID\030\001(\001" +
       ":\021gen_random_uuid()R\napprovalId\022\306\001\n\010draf" +
       "t_id\030\002 \001(\tB\252\001\202\267\030\245\001\n\010draft_id\022\004UUID\030\001JD\n\r" +
@@ -65,24 +65,25 @@ public final class PolicyApprovalProto {
       "on for the decisionR\006reason\022q\n\ncreated_a" +
       "t\030\010 \001(\0132\032.google.protobuf.TimestampB6\202\267\030" +
       "2\n\ncreated_at\022\013TIMESTAMPTZ\030\001:\021CURRENT_TI" +
-      "MESTAMP`\001h\001R\tcreatedAt:\220\003\372\266\030\367\001\n\020policy_a" +
+      "MESTAMP`\001h\001R\tcreatedAt:\314\003\372\266\030\263\002\n\020policy_a" +
       "pprovals\022\tudb_authz\030  \001*.Reviewer/approv" +
-      "er decisions over policy drafts8\001@\001b^\n\020t" +
-      "enant_isolation\032H(tenant_id::text = curr" +
-      "ent_setting(\'app.current_tenant_id\', tru" +
-      "e)::text)(\001\212\001?\n!idx_policy_approvals_ten" +
-      "ant_draft\022\005BTREEZ\ttenant_idZ\010draft_id\212\262\031" +
-      "\217\001\n\006tenant\032\ttenant_id*4tenant_id = curre" +
-      "nt_setting(\'app.current_tenant_id\')2\004non" +
-      "e:\020authz.governance@\373\023H\002R\006tenantZ\010standa" +
-      "rdr\025tenant.data_residencyB\376\001\n\034com.udb.co" +
-      "re.authz.entity.v1B\023PolicyApprovalProtoP" +
-      "\001ZDgithub.com/fahara02/udb/sdk/go/gen/ud" +
-      "b/core/authz/entity/v1;entityv1\242\002\004UCAE\252\002" +
-      "\030Udb.Core.Authz.Entity.V1\312\002\030Udb\\Core\\Aut" +
-      "hz\\Entity\\V1\342\002$Udb\\GPBMetadata\\Core\\Auth" +
-      "z\\Entity\\V1\352\002\034Udb::Core::Authz::Entity::" +
-      "V1b\006proto3"
+      "er decisions over policy drafts8\001@\001b\231\001\n\020" +
+      "tenant_isolation\032\202\001((tenant_id::text = c" +
+      "urrent_setting(\'app.current_tenant_id\', " +
+      "true)::text) OR current_setting(\'app.pla" +
+      "tform_admin\', true) = \'true\')(\001\212\001?\n!idx_" +
+      "policy_approvals_tenant_draft\022\005BTREEZ\tte" +
+      "nant_idZ\010draft_id\212\262\031\217\001\n\006tenant\032\ttenant_i" +
+      "d*4tenant_id = current_setting(\'app.curr" +
+      "ent_tenant_id\')2\004none:\020authz.governance@" +
+      "\373\023H\002R\006tenantZ\010standardr\025tenant.data_resi" +
+      "dencyB\376\001\n\034com.udb.core.authz.entity.v1B\023" +
+      "PolicyApprovalProtoP\001ZDgithub.com/fahara" +
+      "02/udb/sdk/go/gen/udb/core/authz/entity/" +
+      "v1;entityv1\242\002\004UCAE\252\002\030Udb.Core.Authz.Enti" +
+      "ty.V1\312\002\030Udb\\Core\\Authz\\Entity\\V1\342\002$Udb\\G" +
+      "PBMetadata\\Core\\Authz\\Entity\\V1\352\002\034Udb::C" +
+      "ore::Authz::Entity::V1b\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,

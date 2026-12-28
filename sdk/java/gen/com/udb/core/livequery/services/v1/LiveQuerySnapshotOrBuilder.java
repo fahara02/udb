@@ -56,4 +56,57 @@ public interface LiveQuerySnapshotOrBuilder extends
    * @return The rowCount.
    */
   long getRowCount();
+
+  /**
+   * <pre>
+   * Fields left out of every row because the subscription named no `fields`.
+   * They are not empty in the database, and later changes do carry them (masked
+   * without `udb:pii:read`). To have them here, name them in
+   * `SubscribeRequest.fields`.
+   * </pre>
+   *
+   * <code>repeated string omitted_fields = 3 [json_name = "omittedFields"];</code>
+   * @return A list containing the omittedFields.
+   */
+  java.util.List<java.lang.String>
+      getOmittedFieldsList();
+  /**
+   * <pre>
+   * Fields left out of every row because the subscription named no `fields`.
+   * They are not empty in the database, and later changes do carry them (masked
+   * without `udb:pii:read`). To have them here, name them in
+   * `SubscribeRequest.fields`.
+   * </pre>
+   *
+   * <code>repeated string omitted_fields = 3 [json_name = "omittedFields"];</code>
+   * @return The count of omittedFields.
+   */
+  int getOmittedFieldsCount();
+  /**
+   * <pre>
+   * Fields left out of every row because the subscription named no `fields`.
+   * They are not empty in the database, and later changes do carry them (masked
+   * without `udb:pii:read`). To have them here, name them in
+   * `SubscribeRequest.fields`.
+   * </pre>
+   *
+   * <code>repeated string omitted_fields = 3 [json_name = "omittedFields"];</code>
+   * @param index The index of the element to return.
+   * @return The omittedFields at the given index.
+   */
+  java.lang.String getOmittedFields(int index);
+  /**
+   * <pre>
+   * Fields left out of every row because the subscription named no `fields`.
+   * They are not empty in the database, and later changes do carry them (masked
+   * without `udb:pii:read`). To have them here, name them in
+   * `SubscribeRequest.fields`.
+   * </pre>
+   *
+   * <code>repeated string omitted_fields = 3 [json_name = "omittedFields"];</code>
+   * @param index The index of the value to return.
+   * @return The bytes of the omittedFields at the given index.
+   */
+  com.google.protobuf.ByteString
+      getOmittedFieldsBytes(int index);
 }

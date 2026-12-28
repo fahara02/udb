@@ -175,7 +175,7 @@ var File_udb_core_authn_entity_v1_oidc_login_state_proto protoreflect.FileDescri
 
 const file_udb_core_authn_entity_v1_oidc_login_state_proto_rawDesc = "" +
 	"\n" +
-	"/udb/core/authn/entity/v1/oidc_login_state.proto\x12\x18udb.core.authn.entity.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1budb/core/common/v1/db.proto\x1a!udb/core/common/v1/security.proto\"\x8e\r\n" +
+	"/udb/core/authn/entity/v1/oidc_login_state.proto\x12\x18udb.core.authn.entity.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1budb/core/common/v1/db.proto\x1a!udb/core/common/v1/security.proto\"\xca\r\n" +
 	"\x0eOidcLoginState\x12e\n" +
 	"\x13oidc_login_state_id\x18\x01 \x01(\tB6\x82\xb7\x182\n" +
 	"\x13oidc_login_state_id\x12\x04UUID\x18\x01(\x01:\x11gen_random_uuid()R\x10oidcLoginStateId\x12\xa6\x01\n" +
@@ -208,9 +208,9 @@ const file_udb_core_authn_entity_v1_oidc_login_state_proto_rawDesc = "" +
 	"\n" +
 	"created_at\x18\v \x01(\v2\x1a.google.protobuf.TimestampB6\x82\xb7\x182\n" +
 	"\n" +
-	"created_at\x12\vTIMESTAMPTZ\x18\x01:\x11CURRENT_TIMESTAMP`\x01h\x01R\tcreatedAt:\xfc\x03\xfa\xb6\x18\xe3\x02\n" +
-	"\x11oidc_login_states\x12\tudb_authn\x18\x1e \x01*fPending OIDC authorization-code sign-ins (state, PKCE verifier, nonce); single use, 10 minute lifetime@\x01b^\n" +
-	"\x10tenant_isolation\x1aH(tenant_id::text = current_setting('app.current_tenant_id', true)::text)(\x01\x8a\x012\n" +
+	"created_at\x12\vTIMESTAMPTZ\x18\x01:\x11CURRENT_TIMESTAMP`\x01h\x01R\tcreatedAt:\xb8\x04\xfa\xb6\x18\x9f\x03\n" +
+	"\x11oidc_login_states\x12\tudb_authn\x18\x1e \x01*fPending OIDC authorization-code sign-ins (state, PKCE verifier, nonce); single use, 10 minute lifetime@\x01b\x99\x01\n" +
+	"\x10tenant_isolation\x1a\x82\x01((tenant_id::text = current_setting('app.current_tenant_id', true)::text) OR current_setting('app.platform_admin', true) = 'true')(\x01\x8a\x012\n" +
 	"\x1didx_oidc_login_states_expires\x12\x05BTREEZ\n" +
 	"expires_at\xea\x01\aprimary\xf2\x01\x1fudb.authn.oidc_login_states.cdc\xfa\x01\x13authn:sessions:read\x8a\xb2\x19\x8f\x01\n" +
 	"\x06tenant\x1a\ttenant_id*4tenant_id = current_setting('app.current_tenant_id')2\x04none:\x11authn.operational@\x01H\x02R\x06tenantZ\bstandardr\x15tenant.data_residencyB\xfe\x01\n" +

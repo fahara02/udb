@@ -1503,6 +1503,8 @@ jobs:
     # nothing else.
     env:
       UDB_LIVE_SDK_TESTS: "1"
+      # The parity suites activate a catalog as the tenant's administrator.
+      UDB_SERVER_OPERATIONS_PLATFORM_ADMIN_ONLY: "false"
       UDB_PG_DSN: postgres://udb:udb@localhost:5432/udb_ci
       UDB_GRPC_ADDR: 127.0.0.1:50051
       UDB_GRPC_TARGET: 127.0.0.1:50051
@@ -2249,6 +2251,12 @@ jobs:
           UDB_INTEGRATION_MINIO_SECRET_KEY: minio123
         run: cargo test --locked --lib ir::compile::live_tests -- --ignored --nocapture --test-threads=1
 
+      # These live in the `udb` binary, which `--lib` runs do not reach.
+      - name: Schema change command live tests
+        env:
+          UDB_PG_DSN: ${{ env.UDB_INTEGRATION_PG_DSN }}
+        run: cargo test --locked --bin udb cli::schema_change -- --ignored --nocapture --test-threads=1
+
       - name: Native service live tests
         id: native_live
         # A full pass takes ~43 minutes (it ran ~20 when this bound was set). Bound
@@ -2462,3 +2470,147 @@ jobs:
         run: |
           docker compose -f docker-compose.integration.yml down -v --remove-orphans
           docker compose -f docker-compose.canonical.yml down -v --remove-orphans
+
+  # The broker as an ordinary database owner: no superuser, no BYPASSRLS, so
+  # row security applies to it. Every other live lane connects as a superuser,
+  # which hides a statement that row security filters to nothing.
+  native-integration-owner-role:
+    name: Native services as a non-superuser owner (live)
+    if: github.event_name == 'push'
+    needs: quick-gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      UDB_INTEGRATION_PG_BINDING: "5432"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-rust
+        with:
+          cache-key: native-integration-owner-role
+
+      - name: Start PostgreSQL and the services the tests use
+        run: bash scripts/ci-retry.sh -- docker compose -f docker-compose.integration.yml up -d --wait postgres redis kafka minio qdrant
+
+      - name: Create the Kafka topics and the storage bucket
+        run: |
+          set -euo pipefail
+          for topic in udb.authn.user.registered.v1 udb.notification.sent.v1; do
+            docker compose -f docker-compose.integration.yml exec -T kafka \
+              /opt/kafka/bin/kafka-topics.sh --create --if-not-exists \
+              --bootstrap-server localhost:9092 \
+              --topic "$topic" --partitions 1 --replication-factor 1
+          done
+          docker compose -f docker-compose.integration.yml exec -T minio \
+            mc alias set local http://localhost:9000 minio minio123
+          docker compose -f docker-compose.integration.yml exec -T minio \
+            mc mb --ignore-existing local/udb-storage
+
+      # What an administrator runs before the broker starts: the role, its
+      # database and the extensions only a superuser may create.
+      - name: Create the owner role and its database
+        shell: bash
+        run: |
+          set -euo pipefail
+          psql_admin() {
+            docker compose -f docker-compose.integration.yml exec -T postgres \
+              psql -X -v ON_ERROR_STOP=1 -U udb "$@"
+          }
+          psql_admin -d udb <<'SQL'
+          CREATE ROLE udb_owner LOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE NOREPLICATION PASSWORD 'udb_owner';
+          CREATE DATABASE udb_owner OWNER udb_owner;
+          -- The auth tests create databases of their own.
+          CREATE ROLE udb_auth_owner LOGIN NOSUPERUSER NOBYPASSRLS CREATEDB NOCREATEROLE NOREPLICATION PASSWORD 'udb_auth_owner';
+          CREATE DATABASE udb_auth_owner OWNER udb_auth_owner;
+          SQL
+          for target in udb_owner udb_auth_owner; do
+          psql_admin -d "$target" -v owner="$target" <<'SQL'
+          CREATE EXTENSION IF NOT EXISTS pgcrypto;
+          CREATE EXTENSION IF NOT EXISTS pg_trgm;
+          CREATE EXTENSION IF NOT EXISTS btree_gin;
+          CREATE SCHEMA partman;
+          CREATE EXTENSION pg_partman SCHEMA partman;
+          GRANT USAGE, CREATE ON SCHEMA partman TO :"owner";
+          GRANT ALL ON ALL TABLES IN SCHEMA partman TO :"owner";
+          GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA partman TO :"owner";
+          GRANT EXECUTE ON ALL PROCEDURES IN SCHEMA partman TO :"owner";
+          SQL
+          done
+
+          binding="$(docker compose -f docker-compose.integration.yml port postgres 5432)"
+          port="${binding##*:}"
+          printf 'UDB_OWNER_PG_DSN=postgres://udb_owner:udb_owner@127.0.0.1:%s/udb_owner\n' "$port" >> "$GITHUB_ENV"
+          printf 'UDB_LIVE_NATIVE_PG_DSN=postgres://udb:udb@127.0.0.1:%s/udb\n' "$port" >> "$GITHUB_ENV"
+          printf 'UDB_AUTH_OWNER_PG_DSN=postgres://udb_auth_owner:udb_auth_owner@127.0.0.1:%s/udb_auth_owner\n' "$port" >> "$GITHUB_ENV"
+
+      - name: The owner roles are subject to row security
+        shell: bash
+        run: |
+          set -euo pipefail
+          for role in udb_owner udb_auth_owner; do
+            docker compose -f docker-compose.integration.yml exec -T postgres \
+              psql "postgres://${role}:${role}@127.0.0.1:5432/${role}" -X -v ON_ERROR_STOP=1 -Atc \
+              "SELECT NOT rolsuper AND NOT rolbypassrls FROM pg_roles WHERE rolname = current_user" \
+              | grep -Fxq t
+          done
+
+      - name: Owner-role live tests
+        shell: bash
+        env:
+          UDB_LIVE_REQUIRED: "1"
+          UDB_ENCRYPTION_KEY: QkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkI=
+          UDB_PASSWORD_HASH_SECRET: ci-owner-role-password-hash-secret
+          UDB_SESSION_HASH_SECRET: ci-owner-role-session-hash-secret
+          UDB_MINIO_ENDPOINT: http://localhost:59000
+          UDB_MINIO_ACCESS_KEY: minio
+          UDB_MINIO_SECRET_KEY: minio123
+        run: |
+          set -euo pipefail
+          python3 scripts/run-live-tests.py -- cargo test --locked --lib -- owner_role owner_identity \
+            --ignored --nocapture --test-threads=1 | tee "$RUNNER_TEMP/owner-role-live.log"
+          grep -Eq '^test result: ok\. [1-9][0-9]* passed' "$RUNNER_TEMP/owner-role-live.log"
+
+      # The auth live tests again, as an owner with every identity table forced.
+      - name: Auth live tests as the owner role, identity tables forced
+        timeout-minutes: 45
+        shell: bash
+        env:
+          UDB_LIVE_AUTH_TESTS: "1"
+          UDB_LIVE_AUTH_FORCE_IDENTITY_RLS: "1"
+          UDB_ENCRYPTION_KEY: QkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkI=
+          UDB_INTEGRATION_KAFKA_BROKERS: localhost:59192
+          UDB_INTEGRATION_REDIS_URL: redis://localhost:56379
+          UDB_QDRANT_URL: http://localhost:56333
+          UDB_MINIO_ENDPOINT: http://localhost:59000
+          UDB_MINIO_ACCESS_KEY: minio
+          UDB_MINIO_SECRET_KEY: minio123
+        run: |
+          set -euo pipefail
+          export UDB_LIVE_AUTH_PG_DSN="$UDB_AUTH_OWNER_PG_DSN"
+          export UDB_INTEGRATION_PG_DSN="$UDB_AUTH_OWNER_PG_DSN"
+          export UDB_PG_DSN="$UDB_AUTH_OWNER_PG_DSN"
+          python3 scripts/run-live-tests.py -- cargo test --locked --lib runtime::service::auth_service::tests:: \
+            -- --ignored --nocapture --test-threads=1 | tee "$RUNNER_TEMP/owner-auth-live.log"
+          grep -Eq '^test result: ok\. [1-9][0-9]* passed' "$RUNNER_TEMP/owner-auth-live.log"
+
+      - name: First bootstrap as the owner role, twice
+        shell: bash
+        env:
+          UDB_PASSWORD_HASH_SECRET: ci-owner-role-password-hash-secret
+          UDB_SESSION_HASH_SECRET: ci-owner-role-session-hash-secret
+          UDB_ENCRYPTION_KEY: QkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkI=
+        run: |
+          set -euo pipefail
+          cargo build --locked --bin udb
+          for attempt in 1 2; do
+            UDB_PG_DSN="$UDB_OWNER_PG_DSN" target/debug/udb auth bootstrap user \
+              --username owner-admin --email owner-admin@example.invalid \
+              --password 'OwnerRole#2026Pass' --tenant owner-ci --project default
+          done
+          docker compose -f docker-compose.integration.yml exec -T postgres \
+            psql -X -v ON_ERROR_STOP=1 -U udb -d udb_owner -Atc \
+            "SELECT (SELECT count(*) FROM udb_tenant.tenants) = 1 AND (SELECT count(*) FROM udb_authn.users) = 1" \
+            | grep -Fxq t
+
+      - name: Stop the services
+        if: always()
+        run: docker compose -f docker-compose.integration.yml down -v --remove-orphans

@@ -115,14 +115,20 @@ async fn live_postgres_cdc_control_preserves_slot_ownership() {
         request
             .metadata_mut()
             .insert("x-correlation-id", slot.parse().unwrap());
-        // CDC control is admin-only: the gate reads the request's scopes.
+        // CDC control takes a platform admin: the gate reads the request's scopes.
         request
             .metadata_mut()
-            .insert("x-scopes", "udb:admin".parse().unwrap());
+            .insert("x-scopes", "udb:admin,udb:platform_admin".parse().unwrap());
         request
     };
     let claim = |tenant: &str, project: &str| {
-        test_claim_context("cdc-operator", tenant, project, &["udb:admin"], &[])
+        test_claim_context(
+            "cdc-operator",
+            tenant,
+            project,
+            &["udb:admin", "udb:platform_admin"],
+            &[],
+        )
     };
     let paused = scope_claim_context_for_test(
         claim(&tenant, &project),
@@ -467,7 +473,7 @@ async fn live_postgres_catalog_authority_end_to_end() {
     );
     for target in [a, d, a, d] {
         runtime
-            .rollback_project_catalog(&project_id, target, "cli", "live-test")
+            .rollback_project_catalog(&project_id, target, "cli", "live-test", None)
             .await
             .expect("rollback to an earlier catalog");
         assert_eq!(&durable_active(&pool, &project_id).await.0, target);
@@ -868,7 +874,7 @@ async fn live_postgres_catalog_rollback_leaves_an_additive_catalog() {
     let wider = stage(&wider, "backward", "wider").await;
     for target in [&first, &wider, &first] {
         runtime
-            .rollback_project_catalog(&project, target, "rollback", "live-test")
+            .rollback_project_catalog(&project, target, "rollback", "live-test", None)
             .await
             .expect("rollback across an additive change");
         assert_eq!(&durable_active(&pool, &project).await.0, target);
@@ -880,7 +886,7 @@ async fn live_postgres_catalog_rollback_leaves_an_additive_catalog() {
 
     let changed = stage(&changed, "none", "changed").await;
     let refused = runtime
-        .rollback_project_catalog(&project, &wider, "rollback", "live-test")
+        .rollback_project_catalog(&project, &wider, "rollback", "live-test", None)
         .await
         .expect_err("the ACTIVE catalog changed a column the earlier one serves");
     assert_eq!(refused.code(), Code::FailedPrecondition);
@@ -1002,11 +1008,11 @@ async fn live_postgres_a_broker_starts_after_cleanup_of_old_catalogs() {
     assert_eq!(rejected, vec![chain[1].clone()]);
     assert_eq!(durable_active(&pool, &project).await.0, chain[24]);
     runtime
-        .rollback_project_catalog(&project, &chain[1], "cleanup", "live-test")
+        .rollback_project_catalog(&project, &chain[1], "cleanup", "live-test", None)
         .await
         .expect_err("a catalog that cannot be proven is not served again");
     runtime
-        .rollback_project_catalog(&project, &chain[23], "cleanup", "live-test")
+        .rollback_project_catalog(&project, &chain[23], "cleanup", "live-test", None)
         .await
         .expect("the others still can be");
 

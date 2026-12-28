@@ -300,7 +300,12 @@ type SubscribeRequest struct {
 	// The broker replays the changes after it from the CDC journal before going
 	// live. Supersedes the `x-udb-livequery-resume` header (still honoured); when
 	// both are set they must name the same event.
-	SinceEventId  string `protobuf:"bytes,7,opt,name=since_event_id,json=sinceEventId,proto3" json:"since_event_id,omitempty"`
+	SinceEventId string `protobuf:"bytes,7,opt,name=since_event_id,json=sinceEventId,proto3" json:"since_event_id,omitempty"`
+	// The fields each row carries, in the snapshot and in every change; the primary
+	// key always comes along. A PII, encrypted or masked field needs the scope a
+	// read naming it needs. Empty = every field, except that the snapshot of an
+	// application table leaves out the ones in `LiveQuerySnapshot.omitted_fields`.
+	Fields        []string `protobuf:"bytes,8,rep,name=fields,proto3" json:"fields,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -382,6 +387,13 @@ func (x *SubscribeRequest) GetSinceEventId() string {
 		return x.SinceEventId
 	}
 	return ""
+}
+
+func (x *SubscribeRequest) GetFields() []string {
+	if x != nil {
+		return x.Fields
+	}
+	return nil
 }
 
 // One streamed frame: the initial snapshot, a change delta, or an idle heartbeat.
@@ -495,8 +507,13 @@ func (*SubscribeResponse_Heartbeat) isSubscribeResponse_Payload() {}
 type LiveQuerySnapshot struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Each matching row encoded as a JSON object string.
-	RowsJson      []string `protobuf:"bytes,1,rep,name=rows_json,json=rowsJson,proto3" json:"rows_json,omitempty"`
-	RowCount      int64    `protobuf:"varint,2,opt,name=row_count,json=rowCount,proto3" json:"row_count,omitempty"`
+	RowsJson []string `protobuf:"bytes,1,rep,name=rows_json,json=rowsJson,proto3" json:"rows_json,omitempty"`
+	RowCount int64    `protobuf:"varint,2,opt,name=row_count,json=rowCount,proto3" json:"row_count,omitempty"`
+	// Fields left out of every row because the subscription named no `fields`.
+	// They are not empty in the database, and later changes do carry them (masked
+	// without `udb:pii:read`). To have them here, name them in
+	// `SubscribeRequest.fields`.
+	OmittedFields []string `protobuf:"bytes,3,rep,name=omitted_fields,json=omittedFields,proto3" json:"omitted_fields,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -543,6 +560,13 @@ func (x *LiveQuerySnapshot) GetRowCount() int64 {
 		return x.RowCount
 	}
 	return 0
+}
+
+func (x *LiveQuerySnapshot) GetOmittedFields() []string {
+	if x != nil {
+		return x.OmittedFields
+	}
+	return nil
 }
 
 type LiveQueryChange struct {
@@ -658,7 +682,7 @@ const file_udb_core_livequery_services_v1_livequery_service_proto_rawDesc = "" +
 	"\x0eLiveQueryAnyOf\x12R\n" +
 	"\n" +
 	"predicates\x18\x01 \x03(\v22.udb.core.livequery.services.v1.LiveQueryPredicateR\n" +
-	"predicates\"\xf5\x02\n" +
+	"predicates\"\x8d\x03\n" +
 	"\x10SubscribeRequest\x12\x1b\n" +
 	"\ttenant_id\x18\x01 \x01(\tR\btenantId\x12!\n" +
 	"\fmessage_type\x18\x02 \x01(\tR\vmessageType\x12L\n" +
@@ -667,16 +691,18 @@ const file_udb_core_livequery_services_v1_livequery_service_proto_rawDesc = "" +
 	"project_id\x18\x04 \x01(\tR\tprojectId\x12%\n" +
 	"\x0esnapshot_limit\x18\x05 \x01(\x05R\rsnapshotLimit\x12E\n" +
 	"\x06any_of\x18\x06 \x03(\v2..udb.core.livequery.services.v1.LiveQueryAnyOfR\x05anyOf\x12$\n" +
-	"\x0esince_event_id\x18\a \x01(\tR\fsinceEventId: \x9a\xb2\x19\x1c\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\tlivequeryP\x01\"\xe4\x02\n" +
+	"\x0esince_event_id\x18\a \x01(\tR\fsinceEventId\x12\x16\n" +
+	"\x06fields\x18\b \x03(\tR\x06fields: \x9a\xb2\x19\x1c\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\tlivequeryP\x01\"\xe4\x02\n" +
 	"\x11SubscribeResponse\x12O\n" +
 	"\bsnapshot\x18\x01 \x01(\v21.udb.core.livequery.services.v1.LiveQuerySnapshotH\x00R\bsnapshot\x12I\n" +
 	"\x06change\x18\x02 \x01(\v2/.udb.core.livequery.services.v1.LiveQueryChangeH\x00R\x06change\x12R\n" +
 	"\theartbeat\x18\x04 \x01(\v22.udb.core.livequery.services.v1.LiveQueryHeartbeatH\x00R\theartbeat\x122\n" +
 	"\x05error\x18\x03 \x01(\v2\x1c.udb.core.common.v1.ApiErrorR\x05error: \x9a\xb2\x19\x1c\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\tlivequeryP\x01B\t\n" +
-	"\apayload\"M\n" +
+	"\apayload\"t\n" +
 	"\x11LiveQuerySnapshot\x12\x1b\n" +
 	"\trows_json\x18\x01 \x03(\tR\browsJson\x12\x1b\n" +
-	"\trow_count\x18\x02 \x01(\x03R\browCount\"\x8a\x01\n" +
+	"\trow_count\x18\x02 \x01(\x03R\browCount\x12%\n" +
+	"\x0eomitted_fields\x18\x03 \x03(\tR\romittedFields\"\x8a\x01\n" +
 	"\x0fLiveQueryChange\x12A\n" +
 	"\x02op\x18\x01 \x01(\x0e21.udb.core.livequery.services.v1.LiveQueryChangeOpR\x02op\x12\x19\n" +
 	"\brow_json\x18\x02 \x01(\tR\arowJson\x12\x19\n" +

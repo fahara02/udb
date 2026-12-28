@@ -144,7 +144,7 @@ type IdentityProviderServiceClient interface {
 	// UDB contract: /udb.core.idp.services.v1.IdentityProviderService/ListExternalIdentities
 	// Listener: control plane.
 	// Scopes: udb:idp:list-external-identities.
-	// Credential types: BEARER_JWT (1), SESSION (2).
+	// Credential types: BEARER_JWT (1), SESSION (2), SERVICE_ACCOUNT (4).
 	// Operation kind: read_only.
 	// Idempotency: read-only unary calls may retry transient failures.
 	// Idempotency fields: no declared method replay contract.
@@ -162,7 +162,7 @@ type IdentityProviderServiceClient interface {
 	// UDB contract: /udb.core.idp.services.v1.IdentityProviderService/UnlinkIdentity
 	// Listener: control plane.
 	// Scopes: udb:idp:unlink-identity.
-	// Credential types: BEARER_JWT (1), SESSION (2).
+	// Credential types: BEARER_JWT (1), SESSION (2), SERVICE_ACCOUNT (4).
 	// Operation kind: mutation.
 	// Idempotency: no automatic mutation replay; a server-generated key alone does not permit retry.
 	// Idempotency fields: no declared method replay contract.

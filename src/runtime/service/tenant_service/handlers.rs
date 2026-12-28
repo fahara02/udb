@@ -103,7 +103,9 @@ pub(crate) async fn create_tenant(
             deleted_at = m.q("deleted_at"),
         ))
         .bind(&parent)
-        .fetch_one(pool)
+        // The parent is another row than any tenant scope would show; the
+        // ownership check above already decided the caller may name it.
+        .fetch_one(crate::runtime::system_scope::system(pool))
         .await
         .map_err(|err| {
             tenant_internal_status(
@@ -140,9 +142,13 @@ pub(crate) async fn create_tenant(
     // existed with no event ever enqueued and nothing to re-derive it, so a
     // downstream provisioning consumer silently never learned about it. The
     // outbox insert below runs through this same transaction.
-    let mut tx = pool.begin().await.map_err(|err| {
-        tenant_internal_status("create_tenant", format!("create tenant failed: {err}"))
-    })?;
+    // The new row satisfies its own policy under its own tenant setting.
+    let mut tx = crate::runtime::system_scope::tenant(pool, &tenant_id)
+        .begin()
+        .await
+        .map_err(|err| {
+            tenant_internal_status("create_tenant", format!("create tenant failed: {err}"))
+        })?;
     let inserted_id: Option<String> = sqlx::query_scalar(&format!(
         "INSERT INTO {rel} \
          ({tenant_id}, {code}, {name}, {type_col}, {status}, {parent}, {config}, {branding}) \
@@ -234,7 +240,9 @@ pub(crate) async fn create_tenant(
         deleted_at = m.q("deleted_at"),
     ))
     .bind(&req.code)
-    .fetch_optional(pool)
+    // By code, across tenants: the ownership check below decides what of it the
+    // caller may learn.
+    .fetch_optional(crate::runtime::system_scope::system(pool))
     .await
     .map_err(|err| {
         tenant_internal_status(
@@ -547,9 +555,12 @@ pub(crate) async fn list_tenants(
     if let Some(subtree) = scope.subtree_of.as_ref() {
         count_query = count_query.bind(subtree);
     }
-    let total: i64 = count_query.fetch_one(pool).await.map_err(|err| {
-        tenant_internal_status("list_tenants_count", format!("count tenants failed: {err}"))
-    })?;
+    let total: i64 = count_query
+        .fetch_one(crate::runtime::system_scope::system(pool))
+        .await
+        .map_err(|err| {
+            tenant_internal_status("list_tenants_count", format!("count tenants failed: {err}"))
+        })?;
     // The subtree bind shifts LIMIT/OFFSET one placeholder to the right.
     let (limit_bind, offset_bind) = if scope.subtree_of.is_some() {
         ("$4", "$5")
@@ -570,7 +581,7 @@ pub(crate) async fn list_tenants(
     let rows = list_query
         .bind(page_window.limit_i64())
         .bind(page_window.offset_i64())
-        .fetch_all(pool)
+        .fetch_all(crate::runtime::system_scope::system(pool))
         .await
         .map_err(|err| {
             tenant_internal_status("list_tenants", format!("list tenants failed: {err}"))
@@ -628,9 +639,12 @@ pub(crate) async fn update_tenant(
     // RETURNING the post-update code/status feeds the contract-declared event
     // below with the row's REAL values (no extra roundtrip, no guessed status).
     // Same transaction carries the UPDATE and its `tenant.updated` event.
-    let mut tx = pool.begin().await.map_err(|err| {
-        tenant_internal_status("update_tenant", format!("update tenant failed: {err}"))
-    })?;
+    let mut tx = crate::runtime::system_scope::tenant(pool, &tenant_id.to_string())
+        .begin()
+        .await
+        .map_err(|err| {
+            tenant_internal_status("update_tenant", format!("update tenant failed: {err}"))
+        })?;
     let updated = sqlx::query(&format!(
         "UPDATE {rel} SET \
            {name} = CASE WHEN $2 THEN $3 ELSE {name} END, \

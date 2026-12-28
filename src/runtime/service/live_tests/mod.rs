@@ -36,6 +36,7 @@ mod native_worker_seams_live;
 #[cfg(feature = "http-client")]
 pub(super) mod notification_http_live;
 pub(super) mod ops_seams_live;
+pub(crate) mod owner_role_live;
 mod pipeline_live;
 mod project_relation_claims_live;
 mod projection_drift_live;

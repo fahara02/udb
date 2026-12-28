@@ -168,6 +168,48 @@ class ChangeUserStatusResponse(_message.Message):
     user: _user_pb2.User
     def __init__(self, user: _Optional[_Union[_user_pb2.User, _Mapping]] = ...) -> None: ...
 
+class EraseUserRequest(_message.Message):
+    __slots__ = ("user_id", "confirm_user_id", "reason", "dry_run", "delete_files", "context")
+    USER_ID_FIELD_NUMBER: _ClassVar[int]
+    CONFIRM_USER_ID_FIELD_NUMBER: _ClassVar[int]
+    REASON_FIELD_NUMBER: _ClassVar[int]
+    DRY_RUN_FIELD_NUMBER: _ClassVar[int]
+    DELETE_FILES_FIELD_NUMBER: _ClassVar[int]
+    CONTEXT_FIELD_NUMBER: _ClassVar[int]
+    user_id: str
+    confirm_user_id: str
+    reason: str
+    dry_run: bool
+    delete_files: bool
+    context: _types_pb2.RequestContext
+    def __init__(self, user_id: _Optional[str] = ..., confirm_user_id: _Optional[str] = ..., reason: _Optional[str] = ..., dry_run: bool = ..., delete_files: bool = ..., context: _Optional[_Union[_types_pb2.RequestContext, _Mapping]] = ...) -> None: ...
+
+class ErasedStore(_message.Message):
+    __slots__ = ("store", "action", "rows")
+    STORE_FIELD_NUMBER: _ClassVar[int]
+    ACTION_FIELD_NUMBER: _ClassVar[int]
+    ROWS_FIELD_NUMBER: _ClassVar[int]
+    store: str
+    action: str
+    rows: int
+    def __init__(self, store: _Optional[str] = ..., action: _Optional[str] = ..., rows: _Optional[int] = ...) -> None: ...
+
+class EraseUserResponse(_message.Message):
+    __slots__ = ("user_id", "dry_run", "already_erased", "stores", "remaining", "erased_at")
+    USER_ID_FIELD_NUMBER: _ClassVar[int]
+    DRY_RUN_FIELD_NUMBER: _ClassVar[int]
+    ALREADY_ERASED_FIELD_NUMBER: _ClassVar[int]
+    STORES_FIELD_NUMBER: _ClassVar[int]
+    REMAINING_FIELD_NUMBER: _ClassVar[int]
+    ERASED_AT_FIELD_NUMBER: _ClassVar[int]
+    user_id: str
+    dry_run: bool
+    already_erased: bool
+    stores: _containers.RepeatedCompositeFieldContainer[ErasedStore]
+    remaining: _containers.RepeatedScalarFieldContainer[str]
+    erased_at: _timestamp_pb2.Timestamp
+    def __init__(self, user_id: _Optional[str] = ..., dry_run: bool = ..., already_erased: bool = ..., stores: _Optional[_Iterable[_Union[ErasedStore, _Mapping]]] = ..., remaining: _Optional[_Iterable[str]] = ..., erased_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ...) -> None: ...
+
 class AdminResetPasswordRequest(_message.Message):
     __slots__ = ("user_id", "context")
     USER_ID_FIELD_NUMBER: _ClassVar[int]

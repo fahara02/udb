@@ -44,7 +44,7 @@ public final class InvitationProto {
       "oto\022\030udb.core.authn.entity.v1\032\037google/pr" +
       "otobuf/timestamp.proto\032\033udb/core/common/" +
       "v1/db.proto\032!udb/core/common/v1/security" +
-      ".proto\"\203\026\n\nInvitation\022U\n\rinvitation_id\030\001" +
+      ".proto\"\277\026\n\nInvitation\022U\n\rinvitation_id\030\001" +
       " \001(\tB0\202\267\030,\n\rinvitation_id\022\004UUID\030\001(\001:\021gen" +
       "_random_uuid()R\014invitationId\022`\n\ttenant_i" +
       "d\030\002 \001(\tBC\202\267\030?\n\ttenant_id\022\014VARCHAR(120)\030\001" +
@@ -99,29 +99,30 @@ public final class InvitationProto {
       "buf.TimestampB&\202\267\030\"\n\nupdated_at\022\013TIMESTA" +
       "MPTZ\030\001:\005now()R\tupdatedAt\0227\n\006locale\030\027 \001(\t" +
       "B\037\202\267\030\033\n\006locale\022\013VARCHAR(35)\030\001:\002\'\'R\006local" +
-      "e:\360\004\372\266\030\331\003\n\013invitations\022\tudb_authn\030\037 \001*]I" +
+      "e:\254\005\372\266\030\225\004\n\013invitations\022\tudb_authn\030\037 \001*]I" +
       "nvitations into a tenant: channel to pro" +
       "ve, roles to bind on acceptance, hashed " +
-      "accept token8\001@\001b^\n\020tenant_isolation\032H(t" +
-      "enant_id::text = current_setting(\'app.cu" +
-      "rrent_tenant_id\', true)::text)(\001\212\001j\n\034idx" +
-      "_invitations_open_address\022\005BTREE\030\001:$stat" +
-      "us = \'PENDING\' AND address <> \'\'Z\ttenant" +
-      "_idZ\007channelZ\007address\212\001E\n\035idx_invitation" +
-      "s_tenant_status\022\005BTREEZ\ttenant_idZ\006statu" +
-      "sZ\ncreated_at\352\001\007primary\362\001\031udb.authn.invi" +
-      "tations.cdc\372\001\034udb:authn:manage-invitatio" +
-      "ns\212\262\031\215\001\n\006tenant\032\ttenant_id*4tenant_id = " +
-      "current_setting(\'app.current_tenant_id\')" +
-      "2\004none:\021authn.operationalH\002R\006tenantZ\010sta" +
-      "ndardr\025tenant.data_residencyB\372\001\n\034com.udb" +
-      ".core.authn.entity.v1B\017InvitationProtoP\001" +
-      "ZDgithub.com/fahara02/udb/sdk/go/gen/udb" +
-      "/core/authn/entity/v1;entityv1\242\002\004UCAE\252\002\030" +
-      "Udb.Core.Authn.Entity.V1\312\002\030Udb\\Core\\Auth" +
-      "n\\Entity\\V1\342\002$Udb\\GPBMetadata\\Core\\Authn" +
-      "\\Entity\\V1\352\002\034Udb::Core::Authn::Entity::V" +
-      "1b\006proto3"
+      "accept token8\001@\001b\231\001\n\020tenant_isolation\032\202\001" +
+      "((tenant_id::text = current_setting(\'app" +
+      ".current_tenant_id\', true)::text) OR cur" +
+      "rent_setting(\'app.platform_admin\', true)" +
+      " = \'true\')(\001\212\001j\n\034idx_invitations_open_ad" +
+      "dress\022\005BTREE\030\001:$status = \'PENDING\' AND a" +
+      "ddress <> \'\'Z\ttenant_idZ\007channelZ\007addres" +
+      "s\212\001E\n\035idx_invitations_tenant_status\022\005BTR" +
+      "EEZ\ttenant_idZ\006statusZ\ncreated_at\352\001\007prim" +
+      "ary\362\001\031udb.authn.invitations.cdc\372\001\034udb:au" +
+      "thn:manage-invitations\212\262\031\215\001\n\006tenant\032\tten" +
+      "ant_id*4tenant_id = current_setting(\'app" +
+      ".current_tenant_id\')2\004none:\021authn.operat" +
+      "ionalH\002R\006tenantZ\010standardr\025tenant.data_r" +
+      "esidencyB\372\001\n\034com.udb.core.authn.entity.v" +
+      "1B\017InvitationProtoP\001ZDgithub.com/fahara0" +
+      "2/udb/sdk/go/gen/udb/core/authn/entity/v" +
+      "1;entityv1\242\002\004UCAE\252\002\030Udb.Core.Authn.Entit" +
+      "y.V1\312\002\030Udb\\Core\\Authn\\Entity\\V1\342\002$Udb\\GP" +
+      "BMetadata\\Core\\Authn\\Entity\\V1\352\002\034Udb::Co" +
+      "re::Authn::Entity::V1b\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,

@@ -13,7 +13,9 @@
 //! Behaviour at each state (idempotent — safe to re-run):
 //!   * `BufYaml`          — at the project root, create `buf.yaml` if absent; if
 //!                          it exists, **merge** (add the proto module path + UDB
-//!                          deps) without clobbering the user's other config.
+//!                          deps) without clobbering the user's other config or
+//!                          comments. Left alone when `--out` is outside the
+//!                          project.
 //!   * `ProtoDir`         — ensure the proto root exists (create `proto/` if
 //!                          absent).
 //!   * `SyncProtos`       — write the entire embedded `udb/**` contract (the
@@ -30,7 +32,7 @@
 //!                          so the vendored copy stays *outside* the buf module to
 //!                          avoid a duplicate-import conflict.)
 
-use std::path::Path;
+use std::path::{Component, Path, PathBuf};
 
 /// UDB's own SDK conformance tables. They are embedded so UDB can test itself; in
 /// a project they would demand MinIO and Qdrant (`udb requirements` fails).
@@ -114,9 +116,18 @@ pub(crate) fn run(
         return 1;
     }
     if manage_buf_yaml {
-        match merge_buf_yaml(Path::new("buf.yaml"), &proto_dir, confirmed) {
-            Ok(status) => fsm.note(format!("buf.yaml {status} (module path `{proto_dir}`)")),
-            Err(err) => return fsm.fail(format!("buf.yaml: {err}")),
+        let project = match std::env::current_dir() {
+            Ok(project) => project,
+            Err(err) => return fsm.fail(format!("read the current directory: {err}")),
+        };
+        match module_path(&project, &proto_dir) {
+            Some(module) => match merge_buf_yaml(Path::new("buf.yaml"), &module, confirmed) {
+                Ok(status) => fsm.note(format!("buf.yaml {status} (module path `{module}`)")),
+                Err(err) => return fsm.fail(format!("buf.yaml: {err}")),
+            },
+            None => fsm.note(format!(
+                "buf.yaml left alone: `{proto_dir}` is outside this project"
+            )),
         }
     } else {
         fsm.note("buf.yaml management skipped (--no-buf-yaml)".to_string());
@@ -306,6 +317,87 @@ fn sync_file(dest: &Path, contents: &[u8]) -> Result<&'static str, String> {
     Ok("created")
 }
 
+/// `.` and `..` resolved by name, so a directory that does not exist yet can be
+/// compared.
+fn normalized(path: &Path) -> PathBuf {
+    let mut out = PathBuf::new();
+    for part in path.components() {
+        match part {
+            Component::CurDir => {}
+            Component::ParentDir => {
+                out.pop();
+            }
+            other => out.push(other),
+        }
+    }
+    out
+}
+
+/// The `modules[].path` of `proto_dir` in the `buf.yaml` of `project`: relative
+/// with `/`, or `None` when the directory is outside the project.
+fn module_path(project: &Path, proto_dir: &str) -> Option<String> {
+    let project = normalized(project);
+    let target = normalized(&project.join(proto_dir));
+    let relative = target.strip_prefix(&project).ok()?;
+    let parts: Vec<String> = relative
+        .components()
+        .map(|part| part.as_os_str().to_string_lossy().into_owned())
+        .collect();
+    Some(if parts.is_empty() {
+        ".".to_string()
+    } else {
+        parts.join("/")
+    })
+}
+
+/// Add `items` to the block list under the top-level `key` of `text`, keeping
+/// every existing line. A missing key is appended. `None` when the value is not
+/// a plain block list (an inline `[...]`, an anchor).
+fn append_list_items(text: &str, key: &str, items: &[String]) -> Option<String> {
+    let newline = if text.contains("\r\n") { "\r\n" } else { "\n" };
+    let mut lines: Vec<String> = text.lines().map(str::to_string).collect();
+    let is_comment = |line: &str| line.trim_start().starts_with('#');
+    let header = lines.iter().position(|line| {
+        line.strip_prefix(key)
+            .is_some_and(|rest| rest.starts_with(':'))
+    });
+    let (at, indent) = match header {
+        Some(header) => {
+            let rest = lines[header][key.len() + 1..].trim();
+            if !rest.is_empty() && !rest.starts_with('#') {
+                return None;
+            }
+            let mut last = header;
+            let mut indent = None;
+            for (index, line) in lines.iter().enumerate().skip(header + 1) {
+                let body = line.trim_start();
+                if body.is_empty() || is_comment(line) {
+                    continue;
+                }
+                let depth = line.len() - body.len();
+                let item = body == "-" || body.starts_with("- ");
+                if depth == 0 && !item {
+                    break;
+                }
+                if item && indent.is_none() {
+                    indent = Some(depth);
+                }
+                last = index;
+            }
+            (last + 1, indent.unwrap_or(2))
+        }
+        None => {
+            lines.push(format!("{key}:"));
+            (lines.len(), 2)
+        }
+    };
+    let pad = " ".repeat(indent);
+    for (offset, item) in items.iter().enumerate() {
+        lines.insert(at + offset, format!("{pad}- {item}"));
+    }
+    Some(lines.join(newline) + newline)
+}
+
 /// Create-or-merge a v2 `buf.yaml` so it includes the proto module path and the
 /// UDB broker-contract deps, without disturbing the user's existing config.
 /// Returns `"created"`, `"merged"`, or `"unchanged"`.
@@ -333,9 +425,14 @@ fn merge_buf_yaml(path: &Path, proto_dir: &str, confirmed: bool) -> Result<&'sta
         .as_mapping_mut()
         .ok_or_else(|| "existing buf.yaml is not a YAML mapping".to_string())?;
     let mut changed = false;
+    // What is added, to apply to the text itself.
+    let mut add_version = false;
+    let mut add_modules = Vec::new();
+    let mut add_deps = Vec::new();
 
     if !map.contains_key("version") {
         map.insert(Value::from("version"), Value::from("v2"));
+        add_version = true;
         changed = true;
     }
 
@@ -349,12 +446,13 @@ fn merge_buf_yaml(path: &Path, proto_dir: &str, confirmed: bool) -> Result<&'sta
             m.as_mapping()
                 .and_then(|mm| mm.get("path"))
                 .and_then(|p| p.as_str())
-                == Some(proto_dir)
+                .is_some_and(|p| normalized(Path::new(p)) == normalized(Path::new(proto_dir)))
         });
         if !has_path {
             let mut entry = serde_yaml::Mapping::new();
             entry.insert(Value::from("path"), Value::from(proto_dir));
             seq.push(Value::Mapping(entry));
+            add_modules.push(format!("path: {proto_dir}"));
             changed = true;
         }
     } else {
@@ -370,6 +468,7 @@ fn merge_buf_yaml(path: &Path, proto_dir: &str, confirmed: bool) -> Result<&'sta
         for dep in DEPS {
             if !seq.iter().any(|d| d.as_str() == Some(dep)) {
                 seq.push(Value::from(dep));
+                add_deps.push(dep.to_string());
                 changed = true;
             }
         }
@@ -380,11 +479,27 @@ fn merge_buf_yaml(path: &Path, proto_dir: &str, confirmed: bool) -> Result<&'sta
     if !changed {
         return Ok("unchanged");
     }
-    // Merging is done by parsing and re-serialising, which cannot preserve
-    // comments - a project that documented its own buf.yaml would silently lose
-    // that documentation. Creating an ABSENT buf.yaml destroys nothing and needs
-    // no consent; rewriting one the project already owns does. Say exactly what
-    // would be added and how to proceed, rather than doing it unannounced.
+    // Add the lines to the file itself, so comments and layout survive. The
+    // result is used only when it parses to exactly the merged document.
+    let edited = (|| -> Option<String> {
+        let mut out = text.clone();
+        if add_version {
+            out = format!("{}\nversion: v2\n", out.trim_end());
+        }
+        if !add_modules.is_empty() {
+            out = append_list_items(&out, "modules", &add_modules)?;
+        }
+        if !add_deps.is_empty() {
+            out = append_list_items(&out, "deps", &add_deps)?;
+        }
+        (serde_yaml::from_str::<Value>(&out).ok()? == doc).then_some(out)
+    })();
+    if let Some(out) = edited {
+        std::fs::write(path, out).map_err(|e| e.to_string())?;
+        return Ok("merged");
+    }
+    // A layout the line edit cannot handle: re-serialising drops comments, so
+    // that needs consent.
     if !confirmed && text.contains('#') {
         return Err(format!(
             "buf.yaml already exists and carries comments that a merge cannot preserve. \
@@ -428,5 +543,47 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn an_out_dir_outside_the_project_has_no_module_path() {
+        let project = std::env::temp_dir().join("udb-export-project");
+        assert_eq!(module_path(&project, "proto").as_deref(), Some("proto"));
+        assert_eq!(
+            module_path(&project, "./api/proto").as_deref(),
+            Some("api/proto")
+        );
+        assert_eq!(module_path(&project, ".").as_deref(), Some("."));
+        let inside = project.join("proto");
+        assert_eq!(
+            module_path(&project, &inside.to_string_lossy()).as_deref(),
+            Some("proto")
+        );
+        assert_eq!(module_path(&project, "../elsewhere"), None);
+        assert_eq!(module_path(&project, "proto/../../x"), None);
+        let outside = std::env::temp_dir().join("udb-export-elsewhere");
+        assert_eq!(module_path(&project, &outside.to_string_lossy()), None);
+    }
+
+    #[test]
+    fn merging_buf_yaml_keeps_comments() {
+        let path = std::env::temp_dir().join(format!("udb-buf-{}.yaml", uuid::Uuid::new_v4()));
+        let original = "# our module\nversion: v2\nmodules:\n  - path: api # ours\nlint:\n  use: [STANDARD]\n# end\n";
+        std::fs::write(&path, original).expect("write");
+        assert_eq!(merge_buf_yaml(&path, "proto", false), Ok("merged"));
+        let merged = std::fs::read_to_string(&path).expect("read");
+        assert_eq!(
+            merged,
+            "# our module\nversion: v2\nmodules:\n  - path: api # ours\n  - path: proto\nlint:\n  \
+             use: [STANDARD]\n# end\ndeps:\n  - buf.build/googleapis/googleapis\n  \
+             - buf.build/grpc-ecosystem/grpc-gateway\n"
+        );
+        assert_eq!(merge_buf_yaml(&path, "./proto", false), Ok("unchanged"));
+        // An inline list cannot be extended by lines: refused, not rewritten.
+        let inline = "# keep\nversion: v2\nmodules: []\n";
+        std::fs::write(&path, inline).expect("write");
+        assert!(merge_buf_yaml(&path, "proto", false).is_err());
+        assert_eq!(std::fs::read_to_string(&path).expect("read"), inline);
+        let _ = std::fs::remove_file(path);
     }
 }

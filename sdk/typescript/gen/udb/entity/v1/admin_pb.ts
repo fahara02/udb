@@ -1129,8 +1129,9 @@ export type CatalogVersionRequest = Message<"udb.entity.v1.CatalogVersionRequest
   idempotencyKey: string;
 
   /**
-   * ActivateCatalog only: the same durable reviewed candidate run used at
+   * ActivateCatalog: the same durable reviewed candidate run used at
    * staging. The stored candidate and current ACTIVE base are checked again;
+   * RollbackCatalog: the run a reviewed catalog came from, required to return to it.
    * this reference cannot approve a foreign, stale or unapplied transition.
    *
    * @generated from field: string reviewed_migration_run_id = 6;

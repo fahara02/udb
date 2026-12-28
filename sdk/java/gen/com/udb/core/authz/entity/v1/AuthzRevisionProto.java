@@ -45,7 +45,7 @@ public final class AuthzRevisionProto {
       "e/protobuf/timestamp.proto\032/udb/core/aut" +
       "hz/entity/v1/governance_enums.proto\032\033udb" +
       "/core/common/v1/db.proto\032!udb/core/commo" +
-      "n/v1/security.proto\"\274\013\n\rAuthzRevision\022O\n" +
+      "n/v1/security.proto\"\370\013\n\rAuthzRevision\022O\n" +
       "\013revision_id\030\001 \001(\tB.\202\267\030*\n\013revision_id\022\004U" +
       "UID\030\001(\001:\021gen_random_uuid()R\nrevisionId\022c" +
       "\n\ttenant_id\030\002 \001(\tBF\202\267\030B\n\ttenant_id\022\013VARC" +
@@ -71,24 +71,26 @@ public final class AuthzRevisionProto {
       "udb.core.authz.entity.v1.AuthzChangeType" +
       "BA\202\267\030=\n\013change_type\022\013VARCHAR(40)\030\001:\037\'AUT" +
       "HZ_CHANGE_TYPE_UNSPECIFIED\'R\nchangeType:" +
-      "\300\003\372\266\030\247\002\n\017authz_revisions\022\tudb_authz\030) \001*" +
+      "\374\003\372\266\030\343\002\n\017authz_revisions\022\tudb_authz\030) \001*" +
       "SDurable monotonic authz revisions spann" +
       "ing policies, roles, assignments, and tu" +
-      "ples@\001b^\n\020tenant_isolation\032H(tenant_id::" +
-      "text = current_setting(\'app.current_tena" +
-      "nt_id\', true)::text)(\001\212\001M\n!idx_authz_rev" +
-      "isions_scope_changed\022\005BTREEZ\ttenant_idZ\n" +
-      "project_idZ\nchanged_at\212\262\031\217\001\n\006tenant\032\tten" +
-      "ant_id*4tenant_id = current_setting(\'app" +
-      ".current_tenant_id\')2\004none:\020authz.govern" +
-      "ance@\373\023H\002R\006tenantZ\010standardr\025tenant.data" +
-      "_residencyB\375\001\n\034com.udb.core.authz.entity" +
-      ".v1B\022AuthzRevisionProtoP\001ZDgithub.com/fa" +
-      "hara02/udb/sdk/go/gen/udb/core/authz/ent" +
-      "ity/v1;entityv1\242\002\004UCAE\252\002\030Udb.Core.Authz." +
-      "Entity.V1\312\002\030Udb\\Core\\Authz\\Entity\\V1\342\002$U" +
-      "db\\GPBMetadata\\Core\\Authz\\Entity\\V1\352\002\034Ud" +
-      "b::Core::Authz::Entity::V1b\006proto3"
+      "ples@\001b\231\001\n\020tenant_isolation\032\202\001((tenant_i" +
+      "d::text = current_setting(\'app.current_t" +
+      "enant_id\', true)::text) OR current_setti" +
+      "ng(\'app.platform_admin\', true) = \'true\')" +
+      "(\001\212\001M\n!idx_authz_revisions_scope_changed" +
+      "\022\005BTREEZ\ttenant_idZ\nproject_idZ\nchanged_" +
+      "at\212\262\031\217\001\n\006tenant\032\ttenant_id*4tenant_id = " +
+      "current_setting(\'app.current_tenant_id\')" +
+      "2\004none:\020authz.governance@\373\023H\002R\006tenantZ\010s" +
+      "tandardr\025tenant.data_residencyB\375\001\n\034com.u" +
+      "db.core.authz.entity.v1B\022AuthzRevisionPr" +
+      "otoP\001ZDgithub.com/fahara02/udb/sdk/go/ge" +
+      "n/udb/core/authz/entity/v1;entityv1\242\002\004UC" +
+      "AE\252\002\030Udb.Core.Authz.Entity.V1\312\002\030Udb\\Core" +
+      "\\Authz\\Entity\\V1\342\002$Udb\\GPBMetadata\\Core\\" +
+      "Authz\\Entity\\V1\352\002\034Udb::Core::Authz::Enti" +
+      "ty::V1b\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,

@@ -143,6 +143,10 @@ namespace Udb.Core.Vault.Services.V1 {
     [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
     static readonly grpc::Marshaller<global::Udb.Core.Vault.Services.V1.GetTransitPublicKeyResponse> __Marshaller_udb_core_vault_services_v1_GetTransitPublicKeyResponse = grpc::Marshallers.Create(__Helper_SerializeMessage, context => __Helper_DeserializeMessage(context, global::Udb.Core.Vault.Services.V1.GetTransitPublicKeyResponse.Parser));
     [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+    static readonly grpc::Marshaller<global::Udb.Core.Vault.Services.V1.GetTransitKeyRequest> __Marshaller_udb_core_vault_services_v1_GetTransitKeyRequest = grpc::Marshallers.Create(__Helper_SerializeMessage, context => __Helper_DeserializeMessage(context, global::Udb.Core.Vault.Services.V1.GetTransitKeyRequest.Parser));
+    [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+    static readonly grpc::Marshaller<global::Udb.Core.Vault.Services.V1.GetTransitKeyResponse> __Marshaller_udb_core_vault_services_v1_GetTransitKeyResponse = grpc::Marshallers.Create(__Helper_SerializeMessage, context => __Helper_DeserializeMessage(context, global::Udb.Core.Vault.Services.V1.GetTransitKeyResponse.Parser));
+    [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
     static readonly grpc::Marshaller<global::Udb.Core.Vault.Services.V1.BatchEncryptRequest> __Marshaller_udb_core_vault_services_v1_BatchEncryptRequest = grpc::Marshallers.Create(__Helper_SerializeMessage, context => __Helper_DeserializeMessage(context, global::Udb.Core.Vault.Services.V1.BatchEncryptRequest.Parser));
     [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
     static readonly grpc::Marshaller<global::Udb.Core.Vault.Services.V1.BatchEncryptResponse> __Marshaller_udb_core_vault_services_v1_BatchEncryptResponse = grpc::Marshallers.Create(__Helper_SerializeMessage, context => __Helper_DeserializeMessage(context, global::Udb.Core.Vault.Services.V1.BatchEncryptResponse.Parser));
@@ -318,6 +322,14 @@ namespace Udb.Core.Vault.Services.V1 {
         "GetTransitPublicKey",
         __Marshaller_udb_core_vault_services_v1_GetTransitPublicKeyRequest,
         __Marshaller_udb_core_vault_services_v1_GetTransitPublicKeyResponse);
+
+    [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+    static readonly grpc::Method<global::Udb.Core.Vault.Services.V1.GetTransitKeyRequest, global::Udb.Core.Vault.Services.V1.GetTransitKeyResponse> __Method_GetTransitKey = new grpc::Method<global::Udb.Core.Vault.Services.V1.GetTransitKeyRequest, global::Udb.Core.Vault.Services.V1.GetTransitKeyResponse>(
+        grpc::MethodType.Unary,
+        __ServiceName,
+        "GetTransitKey",
+        __Marshaller_udb_core_vault_services_v1_GetTransitKeyRequest,
+        __Marshaller_udb_core_vault_services_v1_GetTransitKeyResponse);
 
     [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
     static readonly grpc::Method<global::Udb.Core.Vault.Services.V1.BatchEncryptRequest, global::Udb.Core.Vault.Services.V1.BatchEncryptResponse> __Method_BatchEncrypt = new grpc::Method<global::Udb.Core.Vault.Services.V1.BatchEncryptRequest, global::Udb.Core.Vault.Services.V1.BatchEncryptResponse>(
@@ -637,6 +649,21 @@ namespace Udb.Core.Vault.Services.V1 {
       /// <returns>The response to send back to the client (wrapped by a task).</returns>
       [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
       public virtual global::System.Threading.Tasks.Task<global::Udb.Core.Vault.Services.V1.GetTransitPublicKeyResponse> GetTransitPublicKey(global::Udb.Core.Vault.Services.V1.GetTransitPublicKeyRequest request, grpc::ServerCallContext context)
+      {
+        throw new grpc::RpcException(new grpc::Status(grpc::StatusCode.Unimplemented, ""));
+      }
+
+      /// <summary>
+      /// Does this tenant have a transit key of this name, and which version is
+      /// active? Works for signing and non-signing keys. It reads version numbers,
+      /// states and creation times only: no key material is unwrapped or returned.
+      /// A missing key is `exists = false`, not an error. READ-ONLY.
+      /// </summary>
+      /// <param name="request">The request received from the client.</param>
+      /// <param name="context">The context of the server-side call handler being invoked.</param>
+      /// <returns>The response to send back to the client (wrapped by a task).</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual global::System.Threading.Tasks.Task<global::Udb.Core.Vault.Services.V1.GetTransitKeyResponse> GetTransitKey(global::Udb.Core.Vault.Services.V1.GetTransitKeyRequest request, grpc::ServerCallContext context)
       {
         throw new grpc::RpcException(new grpc::Status(grpc::StatusCode.Unimplemented, ""));
       }
@@ -1882,6 +1909,66 @@ namespace Udb.Core.Vault.Services.V1 {
         return CallInvoker.AsyncUnaryCall(__Method_GetTransitPublicKey, null, options, request);
       }
       /// <summary>
+      /// Does this tenant have a transit key of this name, and which version is
+      /// active? Works for signing and non-signing keys. It reads version numbers,
+      /// states and creation times only: no key material is unwrapped or returned.
+      /// A missing key is `exists = false`, not an error. READ-ONLY.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
+      /// <param name="deadline">An optional deadline for the call. The call will be cancelled if deadline is hit.</param>
+      /// <param name="cancellationToken">An optional token for canceling the call.</param>
+      /// <returns>The response received from the server.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual global::Udb.Core.Vault.Services.V1.GetTransitKeyResponse GetTransitKey(global::Udb.Core.Vault.Services.V1.GetTransitKeyRequest request, grpc::Metadata headers = null, global::System.DateTime? deadline = null, global::System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken))
+      {
+        return GetTransitKey(request, new grpc::CallOptions(headers, deadline, cancellationToken));
+      }
+      /// <summary>
+      /// Does this tenant have a transit key of this name, and which version is
+      /// active? Works for signing and non-signing keys. It reads version numbers,
+      /// states and creation times only: no key material is unwrapped or returned.
+      /// A missing key is `exists = false`, not an error. READ-ONLY.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="options">The options for the call.</param>
+      /// <returns>The response received from the server.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual global::Udb.Core.Vault.Services.V1.GetTransitKeyResponse GetTransitKey(global::Udb.Core.Vault.Services.V1.GetTransitKeyRequest request, grpc::CallOptions options)
+      {
+        return CallInvoker.BlockingUnaryCall(__Method_GetTransitKey, null, options, request);
+      }
+      /// <summary>
+      /// Does this tenant have a transit key of this name, and which version is
+      /// active? Works for signing and non-signing keys. It reads version numbers,
+      /// states and creation times only: no key material is unwrapped or returned.
+      /// A missing key is `exists = false`, not an error. READ-ONLY.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
+      /// <param name="deadline">An optional deadline for the call. The call will be cancelled if deadline is hit.</param>
+      /// <param name="cancellationToken">An optional token for canceling the call.</param>
+      /// <returns>The call object.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual grpc::AsyncUnaryCall<global::Udb.Core.Vault.Services.V1.GetTransitKeyResponse> GetTransitKeyAsync(global::Udb.Core.Vault.Services.V1.GetTransitKeyRequest request, grpc::Metadata headers = null, global::System.DateTime? deadline = null, global::System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken))
+      {
+        return GetTransitKeyAsync(request, new grpc::CallOptions(headers, deadline, cancellationToken));
+      }
+      /// <summary>
+      /// Does this tenant have a transit key of this name, and which version is
+      /// active? Works for signing and non-signing keys. It reads version numbers,
+      /// states and creation times only: no key material is unwrapped or returned.
+      /// A missing key is `exists = false`, not an error. READ-ONLY.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="options">The options for the call.</param>
+      /// <returns>The call object.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual grpc::AsyncUnaryCall<global::Udb.Core.Vault.Services.V1.GetTransitKeyResponse> GetTransitKeyAsync(global::Udb.Core.Vault.Services.V1.GetTransitKeyRequest request, grpc::CallOptions options)
+      {
+        return CallInvoker.AsyncUnaryCall(__Method_GetTransitKey, null, options, request);
+      }
+      /// <summary>
       /// Encrypt MANY plaintexts under one transit key in a single call: the key is
       /// unwrapped ONCE and each plaintext sealed with the active version, amortizing
       /// the master-key unwrap over the batch. Order-preserving. AUDITED.
@@ -2024,6 +2111,7 @@ namespace Udb.Core.Vault.Services.V1 {
           .AddMethod(__Method_GenerateDataKey, serviceImpl.GenerateDataKey)
           .AddMethod(__Method_Rewrap, serviceImpl.Rewrap)
           .AddMethod(__Method_GetTransitPublicKey, serviceImpl.GetTransitPublicKey)
+          .AddMethod(__Method_GetTransitKey, serviceImpl.GetTransitKey)
           .AddMethod(__Method_BatchEncrypt, serviceImpl.BatchEncrypt)
           .AddMethod(__Method_BatchDecrypt, serviceImpl.BatchDecrypt).Build();
     }
@@ -2056,6 +2144,7 @@ namespace Udb.Core.Vault.Services.V1 {
       serviceBinder.AddMethod(__Method_GenerateDataKey, serviceImpl == null ? null : new grpc::UnaryServerMethod<global::Udb.Core.Vault.Services.V1.GenerateDataKeyRequest, global::Udb.Core.Vault.Services.V1.GenerateDataKeyResponse>(serviceImpl.GenerateDataKey));
       serviceBinder.AddMethod(__Method_Rewrap, serviceImpl == null ? null : new grpc::UnaryServerMethod<global::Udb.Core.Vault.Services.V1.RewrapRequest, global::Udb.Core.Vault.Services.V1.RewrapResponse>(serviceImpl.Rewrap));
       serviceBinder.AddMethod(__Method_GetTransitPublicKey, serviceImpl == null ? null : new grpc::UnaryServerMethod<global::Udb.Core.Vault.Services.V1.GetTransitPublicKeyRequest, global::Udb.Core.Vault.Services.V1.GetTransitPublicKeyResponse>(serviceImpl.GetTransitPublicKey));
+      serviceBinder.AddMethod(__Method_GetTransitKey, serviceImpl == null ? null : new grpc::UnaryServerMethod<global::Udb.Core.Vault.Services.V1.GetTransitKeyRequest, global::Udb.Core.Vault.Services.V1.GetTransitKeyResponse>(serviceImpl.GetTransitKey));
       serviceBinder.AddMethod(__Method_BatchEncrypt, serviceImpl == null ? null : new grpc::UnaryServerMethod<global::Udb.Core.Vault.Services.V1.BatchEncryptRequest, global::Udb.Core.Vault.Services.V1.BatchEncryptResponse>(serviceImpl.BatchEncrypt));
       serviceBinder.AddMethod(__Method_BatchDecrypt, serviceImpl == null ? null : new grpc::UnaryServerMethod<global::Udb.Core.Vault.Services.V1.BatchDecryptRequest, global::Udb.Core.Vault.Services.V1.BatchDecryptResponse>(serviceImpl.BatchDecrypt));
     }

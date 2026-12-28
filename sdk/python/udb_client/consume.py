@@ -21,7 +21,7 @@ import json
 import queue
 import threading
 import time
-from typing import Any, Callable
+from typing import TYPE_CHECKING, Any, Callable
 
 import grpc
 from google.protobuf import json_format
@@ -31,6 +31,9 @@ from udb.entity.v1 import types_pb2
 from .error_code import inspect, map_rpc_error
 from .exceptions import UdbError
 from .tx import EVENT_ENVELOPE_VERSION
+
+if TYPE_CHECKING:
+    from .consume_group import ConsumeGroupOptions
 
 _MAX_ATTEMPTS = 1000
 _MAX_ACK_BATCH = 1024
@@ -357,7 +360,7 @@ def _subscribe_request(
     )
 
 
-def _report(options: ConsumeOptions, error: Exception) -> None:
+def _report(options: ConsumeOptions | ConsumeGroupOptions, error: Exception) -> None:
     if options.on_error is not None:
         options.on_error(error)
 
@@ -436,7 +439,11 @@ def _decode_delivered(name: str, envelope: Any, message_type: Any) -> ConsumedEv
 
 
 def _delivery(
-    name: str, envelope: Any, message_type: Any, handle: Callable[[ConsumedEvent], Any], options: ConsumeOptions
+    name: str,
+    envelope: Any,
+    message_type: Any,
+    handle: Callable[[ConsumedEvent], Any],
+    options: ConsumeOptions | ConsumeGroupOptions,
 ) -> tuple[ConsumedEvent, Callable[[ConsumedEvent], Any]]:
     """One delivered event and the handler it goes to."""
     if message_type is not None:

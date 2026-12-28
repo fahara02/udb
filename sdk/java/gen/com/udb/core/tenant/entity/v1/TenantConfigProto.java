@@ -45,7 +45,7 @@ public final class TenantConfigProto {
       "core/common/v1/db.proto\032!udb/core/common" +
       "/v1/security.proto\032\036udb/core/common/v1/t" +
       "ypes.proto\032%udb/core/tenant/entity/v1/en" +
-      "ums.proto\"\305\013\n\014TenantConfig\022<\n\002id\030\001 \001(\tB," +
+      "ums.proto\"\376\013\n\014TenantConfig\022<\n\002id\030\001 \001(\tB," +
       "\202\267\030(\n\tconfig_id\022\004UUID\030\001(\001:\021gen_random_uu" +
       "id()R\002id\022\202\001\n\ttenant_id\030\002 \001(\tBe\202\267\030a\n\ttena" +
       "nt_id\022\004UUID\030\001J\"\n\007tenants\022\ttenant_id\032\nudb" +
@@ -61,34 +61,36 @@ public final class TenantConfigProto {
       "ption\022\202\001\n\naudit_info\030\007 \001(\0132\035.udb.core.co" +
       "mmon.v1.AuditInfoBD\202\267\030@\n\naudit_info\022\005JSO" +
       "NB\030\001:\013\'{}\'::jsonbZ\032Audit trail stored as" +
-      " JSONx\001R\tauditInfo:\274\006\372\266\030\241\005\n\016tenant_confi" +
+      " JSONx\001R\tauditInfo:\365\006\372\266\030\332\005\n\016tenant_confi" +
       "gs\022\nudb_tenant\030\002 \001*\036Tenant-specific conf" +
-      "igurations8\001@\001b\264\001\n\020tenant_isolation\032N(te" +
-      "nant_id = NULLIF(current_setting(\'app.cu" +
-      "rrent_tenant_id\', true), \'\')::uuid)\"N(te" +
-      "nant_id = NULLIF(current_setting(\'app.cu" +
-      "rrent_tenant_id\', true), \'\')::uuid)(\001h\001\212" +
-      "\0018\n\026idx_tenant_configs_key\022\005BTREE\030\001Z\tten" +
-      "ant_idZ\nconfig_key\252\001Y\n#trg_tenant_config" +
-      "s_touch_updated_at\022\006BEFORE\032\006UPDATE\"\035udb_" +
-      "tenant.touch_updated_at()*\003ROW\302\001\333\001\n\031touc" +
-      "h_updated_at_function\022\010postgres\032\017before_" +
-      "triggers\"\242\001CREATE OR REPLACE FUNCTION ud" +
-      "b_tenant.touch_updated_at()\nRETURNS trig" +
-      "ger\nLANGUAGE plpgsql\nAS $$\nBEGIN\n  NEW.u" +
-      "pdated_at = CURRENT_TIMESTAMP;\n  RETURN " +
-      "NEW;\nEND;\n$$;\362\001\026udb.tenant.configs.cdc\372\001" +
-      "\022tenant:config:read\212\262\031\221\001\n\006tenant\032\ttenant" +
-      "_id*4tenant_id = current_setting(\'app.cu" +
-      "rrent_tenant_id\')2\004none:\022tenant.operatio" +
-      "nal@\373\023H\002R\006tenantZ\010standardr\025tenant.data_" +
-      "residencyB\202\002\n\035com.udb.core.tenant.entity" +
-      ".v1B\021TenantConfigProtoP\001ZEgithub.com/fah" +
-      "ara02/udb/sdk/go/gen/udb/core/tenant/ent" +
-      "ity/v1;entityv1\242\002\004UCTE\252\002\031Udb.Core.Tenant" +
-      ".Entity.V1\312\002\031Udb\\Core\\Tenant\\Entity\\V1\342\002" +
-      "%Udb\\GPBMetadata\\Core\\Tenant\\Entity\\V1\352\002" +
-      "\035Udb::Core::Tenant::Entity::V1b\006proto3"
+      "igurations8\001@\001b\355\001\n\020tenant_isolation\032\206\001(t" +
+      "enant_id = NULLIF(current_setting(\'app.c" +
+      "urrent_tenant_id\', true), \'\')::uuid OR c" +
+      "urrent_setting(\'app.platform_admin\', tru" +
+      "e) = \'true\')\"N(tenant_id = NULLIF(curren" +
+      "t_setting(\'app.current_tenant_id\', true)" +
+      ", \'\')::uuid)(\001h\001\212\0018\n\026idx_tenant_configs_" +
+      "key\022\005BTREE\030\001Z\ttenant_idZ\nconfig_key\252\001Y\n#" +
+      "trg_tenant_configs_touch_updated_at\022\006BEF" +
+      "ORE\032\006UPDATE\"\035udb_tenant.touch_updated_at" +
+      "()*\003ROW\302\001\333\001\n\031touch_updated_at_function\022\010" +
+      "postgres\032\017before_triggers\"\242\001CREATE OR RE" +
+      "PLACE FUNCTION udb_tenant.touch_updated_" +
+      "at()\nRETURNS trigger\nLANGUAGE plpgsql\nAS" +
+      " $$\nBEGIN\n  NEW.updated_at = CURRENT_TIM" +
+      "ESTAMP;\n  RETURN NEW;\nEND;\n$$;\362\001\026udb.ten" +
+      "ant.configs.cdc\372\001\022tenant:config:read\212\262\031\221" +
+      "\001\n\006tenant\032\ttenant_id*4tenant_id = curren" +
+      "t_setting(\'app.current_tenant_id\')2\004none" +
+      ":\022tenant.operational@\373\023H\002R\006tenantZ\010stand" +
+      "ardr\025tenant.data_residencyB\202\002\n\035com.udb.c" +
+      "ore.tenant.entity.v1B\021TenantConfigProtoP" +
+      "\001ZEgithub.com/fahara02/udb/sdk/go/gen/ud" +
+      "b/core/tenant/entity/v1;entityv1\242\002\004UCTE\252" +
+      "\002\031Udb.Core.Tenant.Entity.V1\312\002\031Udb\\Core\\T" +
+      "enant\\Entity\\V1\342\002%Udb\\GPBMetadata\\Core\\T" +
+      "enant\\Entity\\V1\352\002\035Udb::Core::Tenant::Ent" +
+      "ity::V1b\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,

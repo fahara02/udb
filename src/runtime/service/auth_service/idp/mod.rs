@@ -47,7 +47,8 @@ use idp_pb::identity_provider_service_server::IdentityProviderService;
 pub use crate::proto::udb::core::idp::services::v1::identity_provider_service_server::IdentityProviderServiceServer;
 
 use super::DataBrokerService;
-use super::events::{AuthEventSink, noop_sink};
+use super::erasure::{self, Person};
+use super::events::{AuthEvent, AuthEventSink, ComplianceEnvelope, noop_sink, topics};
 use super::mappings::{bounded_page_response, bounded_page_window, timestamp_from_unix};
 #[cfg(any(feature = "oidc", test))]
 use crate::runtime::authz::Principal;
@@ -434,6 +435,21 @@ pub struct IdentityProviderServiceImpl {
     /// Redis-backed principal cutoff denylist for fast post-SCIM-delete token rejection.
     #[cfg(feature = "redis")]
     jti_denylist: Option<crate::runtime::authn::revocation::JtiDenylist>,
+    /// The session store the sign-in service uses, so a delete ends its sessions.
+    sessions: Option<Arc<dyn crate::runtime::authn::SessionStore>>,
+    person_data: Option<Arc<erasure::PersonData>>,
+}
+
+fn scim_delete_envelope(actor: &str, person: &Person, user_id: &str) -> ComplianceEnvelope {
+    ComplianceEnvelope {
+        actor: actor.to_string(),
+        target_resource: user_id.to_string(),
+        target_tenant: person.tenant_id.clone(),
+        operation: "scim_delete".to_string(),
+        outcome: "success".to_string(),
+        reason_code: "directory_delete".to_string(),
+        ..ComplianceEnvelope::default()
+    }
 }
 
 impl IdentityProviderServiceImpl {
@@ -448,7 +464,22 @@ impl IdentityProviderServiceImpl {
             metrics: Arc::new(crate::metrics::NoopMetrics),
             #[cfg(feature = "redis")]
             jti_denylist: None,
+            sessions: None,
+            person_data: None,
         }
+    }
+
+    pub(crate) fn with_sessions(
+        mut self,
+        sessions: Option<Arc<dyn crate::runtime::authn::SessionStore>>,
+    ) -> Self {
+        self.sessions = sessions;
+        self
+    }
+
+    pub(crate) fn with_person_data(mut self, data: erasure::PersonData) -> Self {
+        self.person_data = Some(Arc::new(data));
+        self
     }
 
     pub fn with_postgres(mut self, pool: Option<PgPool>) -> Self {
@@ -2114,57 +2145,127 @@ impl IdentityProviderService for IdentityProviderServiceImpl {
             .find_scim_identity(pool, &req.tenant_id, &req.provider_id, &req.scim_user_id)
             .await?
             .ok_or_else(idp_scim_user_not_found_status)?;
-        // SCIM DELETE is the principal-scoped right-to-be-forgotten bridge: the
-        // resolved external identity selects exactly one UDB principal, then the
-        // store removes that principal's auth/session/credential rows in one
-        // transaction and records the principal cutoff when Redis is available.
-        let now_unix = chrono::Utc::now().timestamp().max(0) as u64;
-        let report = {
-            #[cfg(feature = "redis")]
-            {
-                store::hard_delete_scim_principal(
-                    pool,
-                    &req.tenant_id,
-                    &row.user_id,
-                    self.jti_denylist.as_ref(),
-                    now_unix,
-                )
-                .await?
-            }
-            #[cfg(not(feature = "redis"))]
-            {
-                store::hard_delete_scim_principal(pool, &req.tenant_id, &row.user_id, now_unix)
-                    .await?
-            }
+        // A directory owns this account, so its delete removes the account row
+        // too. The rows, the end of the sessions, the audit record and the event
+        // commit together.
+        let user = store::load_account_contact(pool, &req.tenant_id, &row.user_id)
+            .await?
+            .unwrap_or_default();
+        let person = Person::new(&req.tenant_id, &row.user_id, &user.email, &user.phone)?;
+        let actor = crate::runtime::service::method_security::current_claim_context().subject;
+        let actor = if actor.trim().is_empty() {
+            format!("scim:{}", req.provider_id)
+        } else {
+            actor
         };
-        events::emit(
-            self.event_sink.as_ref(),
-            events::SCIM_USER_DEACTIVATED,
-            row.external_identity_id.clone(),
-            req.tenant_id.clone(),
-            json!({
-                "provider_id": req.provider_id,
-                "tenant_id": &report.tenant_id,
-                "user_id": &report.user_id,
-                "via": "scim_delete_hard",
-                "deleted_external_identities": report.deleted_external_identities,
-                "deleted_api_keys": report.deleted_api_keys,
-                "deleted_token_families": report.deleted_token_families,
-                "deleted_sessions": report.deleted_sessions,
-                "deleted_devices": report.deleted_devices,
-                "deleted_mfa_challenges": report.deleted_mfa_challenges,
-                "deleted_otps": report.deleted_otps,
-                "deleted_recovery_codes": report.deleted_recovery_codes,
-                "deleted_webauthn_credentials": report.deleted_webauthn_credentials,
-                "deleted_webauthn_challenges": report.deleted_webauthn_challenges,
-                "deleted_users": report.deleted_users,
-                "total_deleted": report.total_deleted(),
-                "principal_denylisted": report.principal_denylisted,
-            }),
-        )
-        .await;
+        let now_unix = chrono::Utc::now().timestamp().max(0) as u64;
+        let failed = |err: String| idp_internal_status("scim_delete_user", err);
+        let mut tx = crate::runtime::system_scope::system(pool)
+            .begin()
+            .await
+            .map_err(|err| failed(format!("SCIM delete begin failed: {err}")))?;
+        // Sessions kept in Redis have no row to delete. Only for an account this
+        // tenant really has: a session is found by the account id alone.
+        if user.found
+            && let Some(sessions) = &self.sessions
+        {
+            sessions
+                .revoke_all_for_principal_in_tx(&mut *tx, &row.user_id, now_unix)
+                .await
+                .map_err(|err| failed(format!("SCIM delete could not end sessions: {err}")))?;
+        }
+        let (mut stores, scopes) =
+            erasure::clear_person_rows(&mut tx, &person, false, &actor).await?;
+        if user.found {
+            // The status change tells every node to drop what it remembers.
+            erasure::scrub_account(&mut tx, &person, None).await?;
+        }
+        let deleted_users = erasure::delete_account_row(&mut tx, &person).await? as i64;
+        stores.push(erasure::StoreCount::new(
+            "users",
+            erasure::ACTION_DELETED,
+            deleted_users,
+        ));
+        let total_deleted: i64 = stores.iter().map(|store| store.rows).sum();
+        let mut body = super::authn::erase_user::deleted_counts(&stores);
+        for (key, value) in [
+            ("provider_id", json!(req.provider_id)),
+            ("tenant_id", json!(person.tenant_id)),
+            ("user_id", json!(row.user_id)),
+            ("via", json!("scim_delete_hard")),
+            ("total_deleted", json!(total_deleted)),
+        ] {
+            body.insert(key.to_string(), value);
+        }
+        super::authn::verdict_cache::invalidate();
+        for (tenant, project) in &scopes {
+            self.event_sink
+                .write_in_tx(
+                    &mut *tx,
+                    AuthEvent::new(
+                        topics::POLICY_BUNDLE_INVALIDATED,
+                        format!("{tenant}/{project}"),
+                        tenant.clone(),
+                        json!({ "tenant_id": tenant, "project_id": project,
+                                "reason": "account_erased", "changed_by": actor }),
+                    )
+                    .with_correlation(format!("scim_delete:{}", row.user_id))
+                    .with_compliance(scim_delete_envelope(
+                        &actor,
+                        &person,
+                        &row.user_id,
+                    )),
+                )
+                .await
+                .map_err(failed)?;
+        }
+        self.event_sink
+            .write_in_tx(
+                &mut *tx,
+                AuthEvent::new(
+                    events::SCIM_USER_DEACTIVATED,
+                    row.external_identity_id.clone(),
+                    person.tenant_id.clone(),
+                    serde_json::Value::Object(body),
+                )
+                .with_correlation(format!("scim_delete:{}", row.user_id))
+                .with_compliance(scim_delete_envelope(
+                    &actor,
+                    &person,
+                    &row.user_id,
+                )),
+            )
+            .await
+            .map_err(failed)?;
+        tx.commit()
+            .await
+            .map_err(|err| failed(format!("SCIM delete commit failed: {err}")))?;
+        #[cfg(feature = "redis")]
+        if deleted_users > 0
+            && let Some(denylist) = self.jti_denylist.as_ref()
+            && let Err(err) = denylist.deny_principal_after(&row.user_id, now_unix).await
+        {
+            tracing::warn!(user_id = %row.user_id, error = %err,
+                "SCIM delete committed, but the principal cutoff was not recorded");
+        }
+        if let Some(data) = &self.person_data {
+            let (mut other, mut remaining) = (Vec::new(), Vec::new());
+            // The directory cannot repeat a delete of an account that is gone, so
+            // a failure here is logged with what is left instead of returned.
+            if let Err(err) = data
+                .erase(&person, false, false, &mut other, &mut remaining)
+                .await
+            {
+                tracing::error!(user_id = %row.user_id, tenant_id = %person.tenant_id, error = %err,
+                    "SCIM delete: the account is gone, but its messages were not erased; run \
+                     PurgeSubject for this id");
+            }
+            for line in remaining {
+                tracing::info!(user_id = %row.user_id, "SCIM delete: {line}");
+            }
+        }
         Ok(Response::new(idp_pb::ScimDeleteUserResponse {
-            deactivated: report.total_deleted() > 0,
+            deactivated: total_deleted > 0,
         }))
     }
 
@@ -2967,7 +3068,16 @@ impl DataBrokerService {
             ),
             None => noop_sink(),
         };
+        let sessions = pg_pool.as_ref().map(|pool| {
+            super::session_store(
+                &runtime,
+                &crate::runtime::authn::AuthnConfig::from_env(),
+                pool,
+            )
+        });
         let service = IdentityProviderServiceImpl::new()
+            .with_sessions(sessions)
+            .with_person_data(self.person_data())
             .with_runtime(runtime)
             .with_postgres(pg_pool)
             .with_event_sink(event_sink)

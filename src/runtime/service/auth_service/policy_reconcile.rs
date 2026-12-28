@@ -33,13 +33,16 @@ use super::mappings::policy_from_pg_row;
 pub const PLATFORM_POLICY_DOMAIN: &str = "*";
 
 /// How a reconcile runs.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct PolicyReconcileOptions {
     /// Write the changes (`apply`); otherwise only report them (`diff`).
     pub apply: bool,
     /// Only add missing rules: never retire a row the file does not declare,
     /// nor an exact duplicate.
     pub additive: bool,
+    /// The ids of the rules an apply may remove because the file no longer
+    /// declares them. Every such rule must be named; there is no "all".
+    pub allowed_removals: Vec<String>,
 }
 
 /// What `udb policy diff|apply` found (and, when applied, changed).
@@ -61,6 +64,51 @@ pub struct PolicyReconcileReport {
     pub unchanged: usize,
     /// The policy revision appended per touched project (apply only).
     pub revisions: BTreeMap<String, i64>,
+}
+
+impl PolicyReconcileReport {
+    /// One line per rule this run would remove that `allowed` does not name.
+    pub fn undeclared_removals(&self, allowed: &[String]) -> Vec<String> {
+        self.removed
+            .iter()
+            .filter(|rule| !allowed.iter().any(|id| id.eq_ignore_ascii_case(&rule.id)))
+            .map(|rule| {
+                let holder = if rule.role.is_empty() {
+                    format!("subject {}", rule.subject)
+                } else {
+                    format!("role {}", rule.role)
+                };
+                let effect = if matches!(rule.effect, Effect::Deny) {
+                    "DENY"
+                } else {
+                    "ALLOW"
+                };
+                let purpose = if rule.purpose.is_empty() {
+                    String::new()
+                } else {
+                    format!(" (purpose {})", rule.purpose)
+                };
+                format!(
+                    "{}: {effect} {holder} {} on {}{purpose}",
+                    rule.id, rule.action, rule.resource
+                )
+            })
+            .collect()
+    }
+}
+
+/// Why an apply may not run: a rule would be removed that was not named.
+fn removal_refusal(report: &PolicyReconcileReport, allowed: &[String]) -> Option<String> {
+    let unnamed = report.undeclared_removals(allowed);
+    (!unnamed.is_empty()).then(|| {
+        format!(
+            "UDB_POLICY_REMOVAL_NOT_DECLARED: applying this file would remove {} active rule(s) \
+             it no longer declares, and nothing was changed. Check that the file is current; to \
+             remove a rule, name it with --allow-policy-removal <id>:\n  {}",
+            unnamed.len(),
+            unnamed.join("\n  ")
+        )
+    })
 }
 
 /// The comparison key: everything that changes what a policy decides. The row
@@ -181,6 +229,7 @@ pub async fn reconcile_authz_policies_offline(
         PolicyReconcileOptions {
             apply,
             additive: false,
+            allowed_removals: Vec::new(),
         },
         changed_by,
     )
@@ -257,12 +306,13 @@ fn exportable_policies(rows: Vec<AuthzPolicy>) -> Vec<AuthzPolicy> {
 }
 
 async fn connect_offline(dsn: &str) -> Result<sqlx::PgPool, String> {
-    sqlx::postgres::PgPoolOptions::new()
+    let pool = sqlx::postgres::PgPoolOptions::new()
         .max_connections(2)
         .acquire_timeout(std::time::Duration::from_secs(10))
         .connect(dsn)
         .await
-        .map_err(|err| format!("connect to Postgres failed: {err}"))
+        .map_err(|err| format!("connect to Postgres failed: {err}"))?;
+    crate::runtime::system_scope::identity_offline(pool).await
 }
 
 fn policy_rule_columns() -> crate::runtime::native_catalog::NativeModel {
@@ -392,7 +442,12 @@ async fn reconcile(
         .into_iter()
         .map(|policy| (policy_key(&policy), policy))
         .collect();
-    let mut report = plan_reconcile(tenant_id, live, &declared, options);
+    let mut report = plan_reconcile(tenant_id, live, &declared, options.clone());
+    if options.apply
+        && let Some(refusal) = removal_refusal(&report, &options.allowed_removals)
+    {
+        return Err(refusal);
+    }
     if !options.apply {
         return Ok(report);
     }
@@ -540,7 +595,7 @@ async fn reconcile(
 mod policy_reconcile_tests {
     use super::{
         PLATFORM_POLICY_DOMAIN, PolicyReconcileOptions, declared_policy_id, exportable_policies,
-        normalize_declared_policies, plan_reconcile, policy_key,
+        normalize_declared_policies, plan_reconcile, policy_key, removal_refusal,
     };
     use crate::runtime::authz::AuthzPolicy;
     use std::collections::BTreeMap;
@@ -611,6 +666,7 @@ mod policy_reconcile_tests {
             PolicyReconcileOptions {
                 apply: true,
                 additive: false,
+                allowed_removals: Vec::new(),
             },
         );
         assert_eq!(full.added.len(), 1);
@@ -629,6 +685,7 @@ mod policy_reconcile_tests {
             PolicyReconcileOptions {
                 apply: true,
                 additive: true,
+                allowed_removals: Vec::new(),
             },
         );
         assert_eq!(additive.added, full.added);
@@ -666,6 +723,7 @@ mod policy_reconcile_tests {
             PolicyReconcileOptions {
                 apply: true,
                 additive: false,
+                allowed_removals: Vec::new(),
             },
         );
         assert_eq!(plan.added.len(), 2);
@@ -719,5 +777,25 @@ mod policy_reconcile_tests {
             declared_policy_id(&policy_key(&a)),
             declared_policy_id(&policy_key(&b))
         );
+    }
+
+    /// An apply names every rule it removes; one that is not named refuses it.
+    #[test]
+    fn removal_needs_each_rule_by_id() {
+        let report = plan_reconcile(
+            "t-1",
+            vec![live("a", "t-1", "Select"), live("b", "t-1", "Upsert")],
+            &keyed(vec![]),
+            PolicyReconcileOptions::default(),
+        );
+        assert_eq!(report.removed.len(), 2);
+        let named = vec!["a".to_string()];
+        let refusal = removal_refusal(&report, &named).expect("b is not named");
+        assert!(
+            refusal.contains("b: ALLOW role app_rw Upsert on *"),
+            "{refusal}"
+        );
+        assert!(!refusal.contains("a: ALLOW"), "{refusal}");
+        assert!(removal_refusal(&report, &["a".to_string(), "b".to_string()]).is_none());
     }
 }

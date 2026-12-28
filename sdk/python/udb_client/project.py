@@ -39,6 +39,7 @@ import re
 import threading
 import time
 import urllib.request
+import weakref
 from dataclasses import dataclass, field, replace
 from typing import Any, Callable, Sequence
 
@@ -47,6 +48,7 @@ import grpc
 from ._channel import merge_channel_options, ssl_credentials
 from ._reconnect import (
     AUTHN_SERVICE_PREFIX,
+    TENANT_EXCHANGE_METHOD,
     REJECTED_RENEW_INTERVAL_S,
     OwnedBearerInterceptor,
     WakeableStop,
@@ -189,6 +191,11 @@ class UdbConfig:
 
     # A catalog version to pin. Blank sends no pin, and the broker skips the comparison.
     client_catalog_version: str = ""
+
+    # Make every typed-table read that names no ``fields`` raise UdbFieldsOmitted
+    # when the broker leaves protected columns out, instead of logging it once per
+    # entity. The left-out fields decode as empty, which is not what the database holds.
+    strict_omitted_fields: bool = False
 
     def metadata(self) -> Metadata:
         """Build the shared :class:`Metadata` from this config."""
@@ -1507,6 +1514,13 @@ class UdbProject(_ProjectSurface):
             )
         self.config = config
         self._metadata = config.metadata()
+        # Renewals ask for the configured scopes, not the ones last granted: the
+        # broker refuses a scope the account no longer has, and grants no more than
+        # asked. A changed grant leaves the former sets behind (see OwnedMetadata),
+        # and async projects made from this one are told (see from_project).
+        self._configured_scopes = tuple(config.scopes)
+        self._former_scopes: set[tuple[str, ...]] = set()
+        self._followers: weakref.WeakSet[Any] = weakref.WeakSet()
         # API-key bearer renewal state. The key is retained privately (never
         # logged, scrubbed from ``config``) so the short-lived bearer minted by
         # Authn.Authenticate can be re-exchanged before it expires.
@@ -1594,6 +1608,7 @@ class UdbProject(_ProjectSurface):
             channel=self._data_channel,
             retry=config.retry,
         )
+        self.data.strict_omitted_fields = config.strict_omitted_fields
         self.auth = UdbAuthClient(
             auth_target,
             self._metadata,
@@ -1765,7 +1780,7 @@ class UdbProject(_ProjectSurface):
         """
         # Authenticate is a public bootstrap RPC: never present a (possibly
         # expired) bearer alongside the key in the body.
-        exchange_meta = without_credentials(metadata or self._metadata)
+        exchange_meta = replace(without_credentials(metadata or self._metadata), scopes=self._configured_scopes)
         exchange = self._bearer_exchange
         if exchange is not None:
             authn = exchange(exchange_meta)
@@ -1805,6 +1820,7 @@ class UdbProject(_ProjectSurface):
             self._api_key_pinned = identity
         else:
             check_renewed_principal(principal, self._api_key_principal, self._api_key_pinned, self._metadata)
+            self._adopt_scopes(principal.scopes)
             identity = replace(self._metadata, bearer_token=token, api_key="")
         self._api_key_secret = key
         self.config.api_key = ""
@@ -1859,6 +1875,18 @@ class UdbProject(_ProjectSurface):
         if flight.error is not None:
             raise flight.error
 
+    def _adopt_scopes(self, scopes: Sequence[str]) -> None:
+        """Take over the scopes of a verified renewal of the same identity."""
+        granted = tuple(scopes)
+        if set(granted) == set(self._metadata.scopes):
+            return
+        self._former_scopes.add(tuple(self._metadata.scopes))
+        self.config.scopes = granted
+        self.bind_metadata(replace(self._metadata, scopes=granted))
+        for follower in list(self._followers):
+            follower.bind_metadata(replace(follower.metadata, scopes=granted))
+        self.authz.cache.invalidate()
+
     def _current_bearer(self) -> str:
         """The bearer for a call about to be made. Never returns a stale one."""
         refusal = self._credential_refusal()
@@ -1907,7 +1935,7 @@ class UdbProject(_ProjectSurface):
         ``as_user`` bearer) is never renewed, AuthnService calls are never repeated,
         and a bearer renewed moments ago that is refused again is not renewed again.
         """
-        if not sent or method.startswith(AUTHN_SERVICE_PREFIX):
+        if not sent or (method.startswith(AUTHN_SERVICE_PREFIX) and method != TENANT_EXCHANGE_METHOD):
             return False
         if self._api_key_stop.is_set() or not self._owns_credential():
             return False
@@ -2078,7 +2106,7 @@ class UdbProject(_ProjectSurface):
         presents an earlier credential. Returns the ``AuthnResponse`` (the verified
         principal). A login needing a second factor raises :class:`UdbError`.
         """
-        hints = metadata or without_credentials(self._metadata)
+        hints = metadata or replace(without_credentials(self._metadata), scopes=self._configured_scopes)
         login = self.auth.login(
             username,
             password,
@@ -2507,7 +2535,9 @@ class UdbAsyncProject(_AsyncProjectSurface):
             channel_options=config.channel_options,
             timeout=config.deadline,
             retry=config.retry,
+            interceptors=self._bearer_interceptors(),
         )
+        self.data.strict_omitted_fields = config.strict_omitted_fields
         self.storage = _StorageFacade(self.data)
 
     @property

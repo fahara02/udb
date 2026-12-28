@@ -40,6 +40,7 @@ const (
 	VaultService_GenerateDataKey_FullMethodName                    = "/udb.core.vault.services.v1.VaultService/GenerateDataKey"
 	VaultService_Rewrap_FullMethodName                             = "/udb.core.vault.services.v1.VaultService/Rewrap"
 	VaultService_GetTransitPublicKey_FullMethodName                = "/udb.core.vault.services.v1.VaultService/GetTransitPublicKey"
+	VaultService_GetTransitKey_FullMethodName                      = "/udb.core.vault.services.v1.VaultService/GetTransitKey"
 	VaultService_BatchEncrypt_FullMethodName                       = "/udb.core.vault.services.v1.VaultService/BatchEncrypt"
 	VaultService_BatchDecrypt_FullMethodName                       = "/udb.core.vault.services.v1.VaultService/BatchDecrypt"
 )
@@ -317,6 +318,19 @@ type VaultServiceClient interface {
 	// Idempotency fields: no declared method replay contract.
 	// End UDB contract.
 	GetTransitPublicKey(ctx context.Context, in *GetTransitPublicKeyRequest, opts ...grpc.CallOption) (*GetTransitPublicKeyResponse, error)
+	// Does this tenant have a transit key of this name, and which version is
+	// active? Works for signing and non-signing keys. It reads version numbers,
+	// states and creation times only: no key material is unwrapped or returned.
+	// A missing key is `exists = false`, not an error. READ-ONLY.
+	// UDB contract: /udb.core.vault.services.v1.VaultService/GetTransitKey
+	// Listener: control plane.
+	// Scopes: udb:vault:read-key.
+	// Credential types: BEARER_JWT (1), SESSION (2), SERVICE_ACCOUNT (4).
+	// Operation kind: read_only.
+	// Idempotency: read-only unary calls may retry transient failures.
+	// Idempotency fields: no declared method replay contract.
+	// End UDB contract.
+	GetTransitKey(ctx context.Context, in *GetTransitKeyRequest, opts ...grpc.CallOption) (*GetTransitKeyResponse, error)
 	// Encrypt MANY plaintexts under one transit key in a single call: the key is
 	// unwrapped ONCE and each plaintext sealed with the active version, amortizing
 	// the master-key unwrap over the batch. Order-preserving. AUDITED.
@@ -560,6 +574,16 @@ func (c *vaultServiceClient) GetTransitPublicKey(ctx context.Context, in *GetTra
 	return out, nil
 }
 
+func (c *vaultServiceClient) GetTransitKey(ctx context.Context, in *GetTransitKeyRequest, opts ...grpc.CallOption) (*GetTransitKeyResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetTransitKeyResponse)
+	err := c.cc.Invoke(ctx, VaultService_GetTransitKey_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *vaultServiceClient) BatchEncrypt(ctx context.Context, in *BatchEncryptRequest, opts ...grpc.CallOption) (*BatchEncryptResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(BatchEncryptResponse)
@@ -683,6 +707,11 @@ type VaultServiceServer interface {
 	// valid for keys created with the ed25519 algorithm; READ-ONLY (public keys are
 	// not secret). Returns one entry per usable (ACTIVE/VERIFYING) version.
 	GetTransitPublicKey(context.Context, *GetTransitPublicKeyRequest) (*GetTransitPublicKeyResponse, error)
+	// Does this tenant have a transit key of this name, and which version is
+	// active? Works for signing and non-signing keys. It reads version numbers,
+	// states and creation times only: no key material is unwrapped or returned.
+	// A missing key is `exists = false`, not an error. READ-ONLY.
+	GetTransitKey(context.Context, *GetTransitKeyRequest) (*GetTransitKeyResponse, error)
 	// Encrypt MANY plaintexts under one transit key in a single call: the key is
 	// unwrapped ONCE and each plaintext sealed with the active version, amortizing
 	// the master-key unwrap over the batch. Order-preserving. AUDITED.
@@ -761,6 +790,9 @@ func (UnimplementedVaultServiceServer) Rewrap(context.Context, *RewrapRequest) (
 }
 func (UnimplementedVaultServiceServer) GetTransitPublicKey(context.Context, *GetTransitPublicKeyRequest) (*GetTransitPublicKeyResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetTransitPublicKey not implemented")
+}
+func (UnimplementedVaultServiceServer) GetTransitKey(context.Context, *GetTransitKeyRequest) (*GetTransitKeyResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetTransitKey not implemented")
 }
 func (UnimplementedVaultServiceServer) BatchEncrypt(context.Context, *BatchEncryptRequest) (*BatchEncryptResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method BatchEncrypt not implemented")
@@ -1166,6 +1198,24 @@ func _VaultService_GetTransitPublicKey_Handler(srv interface{}, ctx context.Cont
 	return interceptor(ctx, in, info, handler)
 }
 
+func _VaultService_GetTransitKey_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetTransitKeyRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(VaultServiceServer).GetTransitKey(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: VaultService_GetTransitKey_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(VaultServiceServer).GetTransitKey(ctx, req.(*GetTransitKeyRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _VaultService_BatchEncrypt_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(BatchEncryptRequest)
 	if err := dec(in); err != nil {
@@ -1292,6 +1342,10 @@ var VaultService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetTransitPublicKey",
 			Handler:    _VaultService_GetTransitPublicKey_Handler,
+		},
+		{
+			MethodName: "GetTransitKey",
+			Handler:    _VaultService_GetTransitKey_Handler,
 		},
 		{
 			MethodName: "BatchEncrypt",

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import asyncio
 import time
+import weakref
 from datetime import datetime, timezone
 from typing import Any, Callable, Sequence
 
@@ -21,6 +22,7 @@ from ._credentials import (
     metadata_values,
     normalized_bearer,
 )
+from ._reconnect import AsyncOwnedBearerInterceptor, AsyncOwnedStreamInterceptor
 from .exceptions import UdbConfigurationError, UdbError, UdbRpcError
 from .metadata import Metadata
 
@@ -301,6 +303,7 @@ class _ProjectSurface:
         *,
         where: Sequence[Any] = (),
         any_of: Sequence[Sequence[Any]] = (),
+        fields: Sequence[str] = (),
         snapshot_limit: int = 0,
         since_event_id: str = "",
         backoff: float | None = None,
@@ -313,7 +316,9 @@ class _ProjectSurface:
         ``message`` is an entity message class, whose rows arrive decoded, or a full
         message type name, whose rows arrive as dicts. ``where`` predicates (see
         ``lq_eq`` and friends) are AND-ed; each ``any_of`` group is an OR, AND-ed with
-        the rest. ``backoff`` is the first reconnect delay in seconds (default 0.5),
+        the rest. ``fields`` are the fields each row carries, with the primary key;
+        by default every one (see ``LiveQueryEvent.omitted_fields``), and brokers before
+        0.6.31 ignore it. ``backoff`` is the first reconnect delay in seconds (default 0.5),
         doubled up to 30. ``on_error`` observes reconnects.
         """
         from udb.core.livequery.services.v1 import livequery_service_pb2_grpc
@@ -323,7 +328,9 @@ class _ProjectSurface:
         meta = metadata or self._metadata
         return LiveQuery(
             livequery_service_pb2_grpc.LiveQueryServiceStub(self._ctl_channel),
-            _subscribe_request(message, meta.tenant_id, meta.project_id, where, any_of, snapshot_limit),
+            _subscribe_request(
+                message, meta.tenant_id, meta.project_id, where, any_of, snapshot_limit, fields
+            ),
             message,
             lambda: self._ctl_metadata(metadata),
             since_event_id=since_event_id,
@@ -372,6 +379,9 @@ class _AsyncProjectSurface:
         async_project = factory(project.config)
         async_project.credential_owner = project
         async_project._owns_credential_owner = owns
+        followers = getattr(project, "_followers", None)
+        if followers is not None:
+            followers.add(async_project)
         async_project.bind_metadata(project.metadata)
         return async_project
 
@@ -399,6 +409,16 @@ class _AsyncProjectSurface:
                 "(use connect_from_env_async or connect_enterprise_async)"
             )
 
+    def _bearer_interceptors(self) -> list[Any]:
+        """Renew a refused bearer of ``credential_owner`` on this project's channels."""
+        ref = weakref.ref(self)
+
+        def owner() -> Any:
+            project = ref()
+            return None if project is None else project.credential_owner
+
+        return [AsyncOwnedBearerInterceptor(owner), AsyncOwnedStreamInterceptor(owner)]
+
     def _async_control_channel(self) -> Any:
         channel = self.__dict__.get("_ctl_channel_async")
         if channel is not None:
@@ -419,9 +439,12 @@ class _AsyncProjectSurface:
                         self.config.client_certificate_chain,
                     ),
                     options=options,
+                    interceptors=self._bearer_interceptors(),
                 )
             else:
-                channel = grpc.aio.insecure_channel(auth_target, options=options)
+                channel = grpc.aio.insecure_channel(
+                    auth_target, options=options, interceptors=self._bearer_interceptors()
+                )
             self.__dict__["_owned_ctl_channel_async"] = channel
         self.__dict__["_ctl_channel_async"] = channel
         return channel
@@ -473,6 +496,7 @@ class _AsyncProjectSurface:
         *,
         where: Sequence[Any] = (),
         any_of: Sequence[Sequence[Any]] = (),
+        fields: Sequence[str] = (),
         snapshot_limit: int = 0,
         since_event_id: str = "",
         backoff: float | None = None,
@@ -487,7 +511,9 @@ class _AsyncProjectSurface:
         meta = metadata or self._metadata
         return AsyncLiveQuery(
             lambda: livequery_service_pb2_grpc.LiveQueryServiceStub(self._async_control_channel()),
-            _subscribe_request(message, meta.tenant_id, meta.project_id, where, any_of, snapshot_limit),
+            _subscribe_request(
+                message, meta.tenant_id, meta.project_id, where, any_of, snapshot_limit, fields
+            ),
             message,
             lambda: (metadata or self._metadata).to_grpc_metadata(),
             since_event_id=since_event_id,

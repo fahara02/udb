@@ -21,7 +21,6 @@
 //! not with rows; the response reports the exact count.
 
 use super::*;
-use sha2::Digest as _;
 
 /// PostgreSQL's limit on bind parameters in one statement.
 const PG_MAX_BIND_PARAMS: usize = 65_535;
@@ -577,7 +576,6 @@ impl DataBrokerRuntime {
             // that the bulk load changed the row.
             if !table.primary_key.is_empty() && !returned_rows.is_empty() {
                 let mut revision_keys = Vec::with_capacity(returned_rows.len());
-                let mut row_keys = Vec::with_capacity(returned_rows.len());
                 let mut seen = std::collections::HashSet::with_capacity(returned_rows.len());
                 for row in &returned_rows {
                     let pk_values = record_values(row, &table.primary_key)?;
@@ -593,7 +591,6 @@ impl DataBrokerRuntime {
                     );
                     if seen.insert(revision_key.clone()) {
                         revision_keys.push(revision_key);
-                        row_keys.push(row_key_text(&pk_canonical));
                     }
                 }
                 if !revision_keys.is_empty() {
@@ -604,7 +601,6 @@ impl DataBrokerRuntime {
                         &context.project_id,
                         &request.message_type,
                         revision_keys,
-                        row_keys,
                     )
                     .await?;
                     statement_count += 1;
@@ -764,20 +760,18 @@ async fn bump_row_revisions_batch_in_tx(
     project_id: &str,
     message_type: &str,
     revision_keys: Vec<String>,
-    row_keys: Vec<String>,
 ) -> Result<(), tonic::Status> {
     let rel = config.row_revisions_relation();
     let sql = format!(
         "INSERT INTO {rel} AS rev \
-             (revision_key, tenant_id, project_id, message_type, row_key, revision, updated_at) \
-         SELECT u.revision_key, $3, $4, $5, u.row_key, 1, NOW() \
-         FROM UNNEST($1::text[], $2::text[]) AS u(revision_key, row_key) \
+             (revision_key, tenant_id, project_id, message_type, revision, updated_at) \
+         SELECT u.revision_key, $2, $3, $4, 1, NOW() \
+         FROM UNNEST($1::text[]) AS u(revision_key) \
          ON CONFLICT (revision_key) \
-         DO UPDATE SET revision = rev.revision + 1, updated_at = NOW()"
+         DO UPDATE SET revision = rev.revision + 1, row_key = '', updated_at = NOW()"
     );
     sqlx::query(&sql)
         .bind(revision_keys)
-        .bind(row_keys)
         .bind(tenant_id)
         .bind(project_id)
         .bind(message_type)
@@ -864,7 +858,6 @@ fn bulk_upsert_response_from_idempotency_json(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use sha2::Digest as _;
 
     #[test]
     fn rate_cost_is_size_aware_and_at_least_one() {

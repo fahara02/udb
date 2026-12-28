@@ -513,15 +513,19 @@ pub(crate) async fn run_doctor(
                 "PG role lacks CREATE privilege on {sys_schema} or public schema (CREATE TABLE)"
             ));
         }
-        if !priv_report.create_publication {
+        if priv_report.role_superuser || priv_report.role_bypassrls {
             warnings.push(
-                "PG role lacks superuser/replication role (needed for CREATE PUBLICATION)".into(),
+                "PG role is a superuser or has BYPASSRLS: database row security does not \
+                 restrict the broker"
+                    .into(),
             );
         }
-        if !priv_report.replication_slot {
-            warnings.push(
-                "PG role lacks replication role (needed for logical replication slots)".into(),
-            );
+        if !priv_report.forced_identity_tables.is_empty() && !priv_report.identity_pool {
+            warnings.push(format!(
+                "FORCE ROW LEVEL SECURITY on {} hides rows from the broker: the identity pool \
+                 could not be opened",
+                priv_report.forced_identity_tables.join(", ")
+            ));
         }
         if !priv_report.advisory_lock {
             warnings.push(
@@ -766,14 +770,14 @@ pub(crate) fn print_doctor_human(report: &DoctorReport) {
             "  CREATE TABLE       : {}",
             bool_icon(priv_report.create_table)
         );
-        println!(
-            "  CREATE PUBLICATION : {}",
-            bool_icon(priv_report.create_publication)
-        );
-        println!(
-            "  Replication Slot   : {}",
-            bool_icon(priv_report.replication_slot)
-        );
+        // Both should read false: true means row security is off for the broker.
+        println!("  Superuser          : {}", priv_report.role_superuser);
+        println!("  BYPASSRLS          : {}", priv_report.role_bypassrls);
+        if priv_report.identity_pool {
+            println!(
+                "  Identity pool      : OK (row security applies; identity services use their own pool)"
+            );
+        }
         println!(
             "  Advisory Lock      : {}",
             bool_icon(priv_report.advisory_lock)

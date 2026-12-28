@@ -323,9 +323,44 @@ pub(crate) async fn purge_tenant(
         )
     })?;
 
+    // Cross-tenant system work, already authorized by the caller. The tenant is
+    // set too, for tables whose policy tests only that. Every DELETE names the
+    // tenant, so neither setting widens what is removed.
+    sqlx::query(
+        "SELECT set_config('app.platform_admin', 'true', true), \
+                set_config('app.current_tenant_id', $1, true)",
+    )
+    .bind(tenant_id)
+    .execute(&mut *tx)
+    .await
+    .map_err(|err| {
+        tenant_purge_internal_status(
+            "begin_tenant_purge",
+            format!("failed to scope the tenant-purge transaction: {err}"),
+        )
+    })?;
+
     let mut purged = Vec::with_capacity(plan.targets.len());
     let mut total_deleted = 0u64;
     for target in &plan.targets {
+        // A table whose policy would hide the tenant's rows deletes nothing
+        // without an error: refuse the purge instead of reporting it done.
+        crate::runtime::system_scope::ensure_rows_visible(
+            &mut *tx,
+            &qualified_relation(&target.schema, &target.table),
+            crate::runtime::system_scope::Access::Delete,
+            &[
+                crate::runtime::system_scope::PLATFORM_ADMIN_SETTING,
+                crate::runtime::system_scope::TENANT_SETTING,
+            ],
+        )
+        .await
+        .map_err(|why| {
+            crate::runtime::executor_utils::failed_precondition_fields(
+                format!("tenant purge refused: {why}"),
+                [("row_level_security".to_string(), why.clone())],
+            )
+        })?;
         let sql = format!(
             "DELETE FROM {} WHERE {}::text = $1",
             qualified_relation(&target.schema, &target.table),
@@ -352,6 +387,33 @@ pub(crate) async fn purge_tenant(
             tenant_column: target.tenant_column.clone(),
             deleted,
         });
+    }
+
+    // The revision ledger is not a manifest table, and its `row_key` holds the
+    // tenant's primary key values. A purged tenant id is never issued again, so
+    // dropping its counters cannot make an old revision token current.
+    let revisions = crate::runtime::system::SystemCatalogConfig::current().row_revisions_relation();
+    let provisioned: bool = sqlx::query_scalar("SELECT to_regclass($1) IS NOT NULL")
+        .bind(&revisions)
+        .fetch_one(&mut *tx)
+        .await
+        .map_err(|err| {
+            tenant_purge_internal_status(
+                "delete_row_revisions",
+                format!("tenant purge failed looking up the revision ledger: {err}"),
+            )
+        })?;
+    if provisioned {
+        sqlx::query(&format!("DELETE FROM {revisions} WHERE tenant_id = $1"))
+            .bind(tenant_id)
+            .execute(&mut *tx)
+            .await
+            .map_err(|err| {
+                tenant_purge_internal_status(
+                    "delete_row_revisions",
+                    format!("tenant purge failed deleting row revisions: {err}"),
+                )
+            })?;
     }
 
     // Inside the transaction, so the purge and its event are one atomic unit: the

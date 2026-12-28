@@ -187,6 +187,27 @@ message UserStatusChangedEvent {
   string tenant_id = 9;
 }
 
+// Kafka topic: udb.authn.user.erased.v1
+// The account's personal data is gone; the id stays. A project erases its own
+// records of the person on this event. Carries no personal data.
+message UserErasedEvent {
+  option (udb.core.common.v1.message_event_contract) = {
+    event_type: "udb.core.authn.events.v1.UserErasedEvent"
+    outbox_topic: "udb.authn.user.erased.v1"
+    partition_key_field: "tenant_id"
+    payload_redaction_profile: "standard"
+    delivery_guarantee: "at_least_once"
+    replay_compatibility: "stable"
+  };
+  string event_id = 1;
+  string user_id = 2;
+  string erased_by = 3;
+  string reason = 4;
+  string correlation_id = 5;
+  google.protobuf.Timestamp occurred_at = 6;
+  string tenant_id = 7;
+}
+
 // Kafka topic: udb.authn.user.email.verified.v1
 message EmailVerifiedEvent {
   option (udb.core.common.v1.message_event_contract) = {

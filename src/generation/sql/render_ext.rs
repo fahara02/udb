@@ -1003,7 +1003,7 @@ fn render_current_partition_fallback(table: &ManifestTable, interval: &str) -> S
          \tIF _parent IS NULL OR to_regclass('partman.part_config') IS NOT NULL THEN\n\
          \t\tRETURN;\n\
          \tEND IF;\n\
-         \tRAISE WARNING 'pg_partman is not installed: % has partitions up to % periods ahead and nothing creates more, so later writes fail until it is installed', _table, {periods};\n\
+         \tRAISE WARNING 'pg_partman is not installed: % has partitions up to % periods ahead. A running broker creates the later ones while its cleanup worker is on (UDB_CLEANUP_ENABLED, default on) and this catalog is active; without that, writes past the last partition fail', _table, {periods};\n\
          \t_start_ts := date_trunc({date_trunc}, now());\n\
          \tFOR _period IN 0..{periods} LOOP\n\
          \t\t_end_ts := _start_ts + INTERVAL {interval};\n\
@@ -1264,7 +1264,15 @@ pub(crate) fn render_table_rebuild(table: &ManifestTable) -> String {
         }
     }
     out.push_str(&format!(
-        "DO $udb$\nDECLARE _columns TEXT; _identity RECORD;\nBEGIN\n  \
+        "DO $udb$\nDECLARE _columns TEXT; _identity RECORD; _forced BOOLEAN;\nBEGIN\n  \
+         -- A forced policy filters the owner too: the copy would read no rows. \n  \
+         -- The rename holds the table exclusively until commit, so no other \n  \
+         -- session sees it unforced.\n  \
+         SELECT relforcerowsecurity INTO _forced FROM pg_class \
+         WHERE oid = to_regclass({previous_literal});\n  \
+         IF _forced THEN\n    \
+         EXECUTE format('ALTER TABLE %s NO FORCE ROW LEVEL SECURITY', {previous_literal});\n  \
+         END IF;\n  \
          SELECT string_agg(quote_ident(attname), ', ' ORDER BY attnum) INTO _columns \
          FROM pg_attribute WHERE attrelid = to_regclass({previous_literal}) \
          AND attnum > 0 AND NOT attisdropped AND attgenerated = '';\n  \
@@ -1274,7 +1282,10 @@ pub(crate) fn render_table_rebuild(table: &ManifestTable) -> String {
          WHERE attrelid = to_regclass({ident_literal}) AND attidentity <> '' AND NOT attisdropped LOOP\n    \
          EXECUTE format('SELECT setval(pg_get_serial_sequence(%L, %L), COALESCE((SELECT MAX(%I) FROM %s), 1))', \
          {ident_literal}, _identity.attname, _identity.attname, {ident_literal});\n  \
-         END LOOP;\nEND $udb$;\n",
+         END LOOP;\n  \
+         IF _forced THEN\n    \
+         EXECUTE format('ALTER TABLE %s FORCE ROW LEVEL SECURITY', {previous_literal});\n  \
+         END IF;\nEND $udb$;\n",
         previous_literal = ql(&previous),
         ident_literal = ql(&ident),
     ));
@@ -1456,3 +1467,25 @@ pub(crate) fn guarded_rename_column_sql(schema: &str, table: &str, from: &str, t
 // otherwise-identical artifacts, causing the skip logic in execute_sql_artifacts
 // to treat every artifact as unapplied. Timestamps belong in the audit ledger
 // (schema_migrations.applied_at), not in the SQL content itself.
+
+#[cfg(test)]
+mod partition_warning_tests {
+    use super::*;
+
+    #[test]
+    fn missing_pg_partman_warning_names_who_creates_later_partitions() {
+        let table = ManifestTable {
+            schema: "app".to_string(),
+            table: "events".to_string(),
+            partition_column: "created_at".to_string(),
+            partition_strategy: "RANGE_MONTH".to_string(),
+            ..Default::default()
+        };
+        let sql = render_current_partition_fallback(&table, "MONTHLY");
+        assert!(
+            sql.contains("cleanup worker is on (UDB_CLEANUP_ENABLED"),
+            "{sql}"
+        );
+        assert!(!sql.contains("nothing creates more"), "{sql}");
+    }
+}

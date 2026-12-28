@@ -277,7 +277,14 @@ func (u *Udb) performAPIKeyExchange(ctx context.Context, s *apiKeySession) (time
 // authenticateAPIKey exchanges a service-account key for a service bearer. The
 // key travels only inside the typed request.
 func (u *Udb) authenticateAPIKey(ctx context.Context, key string) (exchangedBearer, error) {
-	res, err := u.Auth.AuthenticateAPIKey(u.recoveryContext(ctx, credentialAuthenticate), key)
+	// Ask for the configured scopes, not the ones last granted: the broker
+	// refuses a scope the key no longer has, and grants no more than asked.
+	res, err := u.Auth.Authenticate(u.recoveryContext(ctx, credentialAuthenticate), &authnv1.AuthnRequest{
+		ApiKey:          key,
+		TenantHint:      u.Auth.Meta.TenantID,
+		ProjectHint:     u.Auth.Meta.ProjectID,
+		RequestedScopes: u.dialConfig.Scopes,
+	})
 	if err != nil {
 		return exchangedBearer{}, fmt.Errorf("udb: exchange API key for a service bearer: %w", err)
 	}

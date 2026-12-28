@@ -146,7 +146,7 @@ var File_udb_core_notification_entity_v1_notification_preference_proto protorefl
 
 const file_udb_core_notification_entity_v1_notification_preference_proto_rawDesc = "" +
 	"\n" +
-	"=udb/core/notification/entity/v1/notification_preference.proto\x12\x1fudb.core.notification.entity.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1budb/core/common/v1/db.proto\x1a!udb/core/common/v1/security.proto\x1a+udb/core/notification/entity/v1/enums.proto\"\xdb\x0f\n" +
+	"=udb/core/notification/entity/v1/notification_preference.proto\x12\x1fudb.core.notification.entity.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1budb/core/common/v1/db.proto\x1a!udb/core/common/v1/security.proto\x1a+udb/core/notification/entity/v1/enums.proto\"\x95\x10\n" +
 	"\x16NotificationPreference\x12U\n" +
 	"\rpreference_id\x18\x01 \x01(\tB0\x82\xb7\x18,\n" +
 	"\rpreference_id\x12\x04UUID\x18\x01(\x01:\x11gen_random_uuid()R\fpreferenceId\x12.\n" +
@@ -181,9 +181,9 @@ const file_udb_core_notification_entity_v1_notification_preference_proto_rawDesc
 	" \x01(\tBL\x82\xb7\x18H\n" +
 	"\n" +
 	"project_id\x12\fVARCHAR(120)\x18\x01:\x02''R#\n" +
-	"\x1aidx_notif_prefs_project_id\x12\x05BTREE\xa0\x02\x01R\tprojectId:\xe6\a\xfa\xb6\x18\xf5\x05\n" +
-	"\x18notification_preferences\x12\x10udb_notification\x18\x03 \x01*APer-project user/channel/event-type notification opt-out settings8\x01@\x01b\xb4\x01\n" +
-	"\x18tenant_project_isolation\x1a\x95\x01(tenant_id::text = current_setting('app.current_tenant_id', true)::text AND project_id::text = current_setting('app.current_project_id', true)::text)(\x01h\x01\x8a\x01q\n" +
+	"\x1aidx_notif_prefs_project_id\x12\x05BTREE\xa0\x02\x01R\tprojectId:\xa0\b\xfa\xb6\x18\xaf\x06\n" +
+	"\x18notification_preferences\x12\x10udb_notification\x18\x03 \x01*APer-project user/channel/event-type notification opt-out settings8\x01@\x01b\xee\x01\n" +
+	"\x18tenant_project_isolation\x1a\xcf\x01((tenant_id::text = current_setting('app.current_tenant_id', true)::text AND project_id::text = current_setting('app.current_project_id', true)::text) OR current_setting('app.platform_admin', true) = 'true')(\x01h\x01\x8a\x01q\n" +
 	"1idx_notif_prefs_tenant_project_user_channel_event\x12\x05BTREE\x18\x01Z\ttenant_idZ\n" +
 	"project_idZ\auser_idZ\achannelZ\n" +
 	"event_type\xaa\x01i\n" +

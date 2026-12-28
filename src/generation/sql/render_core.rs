@@ -573,8 +573,7 @@ pub(crate) fn render_delta_operation(
                 String::new()
             } else {
                 format!(
-                    "-- NOTE: run outside a transaction (no BEGIN/COMMIT)\n\
-                     ALTER TYPE {}.{} ADD VALUE IF NOT EXISTS {};",
+                    "ALTER TYPE {}.{} ADD VALUE IF NOT EXISTS {};",
                     qi(&op.schema),
                     qi(&op.object_name),
                     ql(&op.column)

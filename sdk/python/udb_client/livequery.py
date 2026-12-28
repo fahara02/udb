@@ -67,6 +67,9 @@ class LiveQueryEvent:
     row: Any = None
     #: Identifies the change; the query resumes after the last one delivered.
     event_id: str = ""
+    #: On a snapshot: the protected fields its rows leave out because the query named
+    #: no ``fields``. They are not empty in the database.
+    omitted_fields: tuple[str, ...] = ()
 
     @property
     def is_snapshot(self) -> bool:
@@ -134,6 +137,7 @@ def _subscribe_request(
     where: Sequence[Any],
     any_of: Sequence[Sequence[Any]],
     snapshot_limit: int,
+    fields: Sequence[str] = (),
 ) -> Any:
     return livequery_pb.SubscribeRequest(
         tenant_id=tenant_id,
@@ -141,6 +145,7 @@ def _subscribe_request(
         message_type=message_type_of(message),
         filters=list(where),
         snapshot_limit=snapshot_limit,
+        fields=list(fields),
         any_of=[livequery_pb.LiveQueryAnyOf(predicates=list(group)) for group in any_of],
     )
 
@@ -162,7 +167,9 @@ def _frame_event(frame: Any, message: Any, resumed: bool) -> LiveQueryEvent | No
     payload = frame.WhichOneof("payload")
     if payload == "snapshot":
         rows = [_decode_live_row(raw, message) for raw in frame.snapshot.rows_json]
-        return LiveQueryEvent(snapshot=rows, resumed=resumed)
+        return LiveQueryEvent(
+            snapshot=rows, resumed=resumed, omitted_fields=tuple(frame.snapshot.omitted_fields)
+        )
     if payload == "change":
         change = frame.change
         if not change.event_id and change.op == livequery_pb.LIVE_QUERY_CHANGE_OP_UNSPECIFIED:

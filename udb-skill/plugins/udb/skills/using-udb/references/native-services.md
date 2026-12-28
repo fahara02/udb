@@ -9,7 +9,7 @@ Contract version `11.0.0` · 28 native services.
 | `analytics` | Analytics | analytics | yes | postgres | 7 | control-plane |
 | `apikey` | API Keys | auth | yes | postgres | 9 | control-plane |
 | `asset` | Assets | storage | yes | postgres, object_store | 8 | control-plane |
-| `authn` | Authentication | auth | yes | postgres | 89 | control-plane |
+| `authn` | Authentication | auth | yes | postgres | 90 | control-plane |
 | `authz` | Authorization | governance | yes | postgres | 41 | control-plane |
 | `backup` | Backup | backup | yes | postgres | 8 | control-plane |
 | `cache` | Cache | cache | yes | postgres, redis | 8 | control-plane |
@@ -26,7 +26,7 @@ Contract version `11.0.0` · 28 native services.
 | `search` | Search | search | yes | postgres | 5 | control-plane |
 | `storage` | Storage | storage | yes | postgres, object_store | 10 | control-plane |
 | `tenant` | Tenants | tenant | yes | postgres | 8 | control-plane |
-| `vault` | Vault | vault | yes | postgres | 23 | control-plane |
+| `vault` | Vault | vault | yes | postgres | 24 | control-plane |
 | `webhook` | Webhooks | webhook | yes | postgres | 6 | control-plane |
 | `webrtc_peer` | WebRTC Peers | realtime | yes | postgres | 5 | control-plane, peer |
 | `webrtc_room` | WebRTC Rooms | realtime | yes | postgres | 9 | control-plane |
@@ -109,6 +109,7 @@ Each table lists the scope that admits an RPC; `udb:admin` (and, for authn, auth
 | `DisableMfaFactor` | mutation | `udb:authn:disable-mfa-factor` | bearer JWT, session, service account | required |
 | `EmergencyRevoke` | destructive | `udb:authn:emergency-revoke` | bearer JWT, session | required |
 | `EnrollMFA` | mutation | `udb:authn:enroll-mfa` | bearer JWT, session, service account | required |
+| `EraseUser` | destructive | `udb:authn:erase-user` | bearer JWT, session, service account | required |
 | `ExchangeServiceTokenForTenant` | mutation | `udb:authn:exchange-tenant-token` | service account | required |
 | `ExchangeTokenForJob` | mutation | `udb:token:delegate` | service account | required |
 | `FinishOidcLogin` | mutation | — | none (public) | — |
@@ -301,7 +302,7 @@ Each table lists the scope that admits an RPC; `udb:admin` (and, for authn, auth
 | `GetProvider` | read_only | `udb:idp:get-provider` | bearer JWT, session | required |
 | `ImportSamlMetadata` | mutation | `udb:idp:import-saml-metadata` | bearer JWT, session | required |
 | `LinkIdentity` | mutation | `udb:idp:link-identity` | bearer JWT, session | required |
-| `ListExternalIdentities` | read_only | `udb:idp:list-external-identities` | bearer JWT, session | required |
+| `ListExternalIdentities` | read_only | `udb:idp:list-external-identities` | bearer JWT, session, service account | required |
 | `ListProviders` | read_only | `udb:idp:list-providers` | bearer JWT, session | required |
 | `PreviewClaimMapping` | read_only | `udb:idp:preview-claim-mapping` | bearer JWT, session | required |
 | `PreviewGroupMapping` | read_only | `udb:idp:preview-group-mapping` | bearer JWT, session | required |
@@ -320,7 +321,7 @@ Each table lists the scope that admits an RPC; `udb:admin` (and, for authn, auth
 | `ScimReplaceUser` | mutation | `udb:idp:scim-replace-user` | bearer JWT, session, service account | required |
 | `StartSamlLogin` | mutation | `udb:idp:start-saml-login` | bearer JWT, session | required |
 | `TestProviderDiscovery` | read_only | `udb:idp:test-provider-discovery` | bearer JWT, session | required |
-| `UnlinkIdentity` | mutation | `udb:idp:unlink-identity` | bearer JWT, session | required |
+| `UnlinkIdentity` | mutation | `udb:idp:unlink-identity` | bearer JWT, session, service account | required |
 | `UpdateProvider` | mutation | `udb:idp:update-provider` | bearer JWT, session | required |
 
 ### `livequery` (udb.core.livequery.services.v1.LiveQueryService)
@@ -451,6 +452,7 @@ Each table lists the scope that admits an RPC; `udb:admin` (and, for authn, auth
 | `GenerateDataKey` | mutation | `udb:vault:generate-data-key` | bearer JWT, session, service account | required |
 | `GenerateDatabaseCredentials` | mutation | `udb:vault:generate-db-credentials` | bearer JWT, session, service account | required |
 | `GetSecret` | read_only | `udb:vault:get-secret` | bearer JWT, session, service account | required |
+| `GetTransitKey` | read_only | `udb:vault:read-key` | bearer JWT, session, service account | required |
 | `GetTransitPublicKey` | read_only | `udb:vault:get-public-key` | bearer JWT, session, service account | required |
 | `Hmac` | mutation | `udb:vault:hmac` | bearer JWT, session, service account | required |
 | `LeaseOAuthToken` | mutation | `udb:vault:lease-oauth-token` | bearer JWT, session, service account | required |

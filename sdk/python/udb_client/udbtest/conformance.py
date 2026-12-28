@@ -11,6 +11,7 @@ for the join-fusion read. :func:`run_table_cases` runs the cross-SDK file
 from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
+from functools import partial
 import json
 from pathlib import Path
 import re
@@ -144,7 +145,7 @@ def _case_revisions(connect: Connect, tenant: Callable[[], str], _: Any) -> None
         update(idempotency_key=keyed.idempotency_key, expected_revision=first.revision),
         update(idempotency_key=keyed.idempotency_key, require_affected=2),
     ):
-        info = inspect(_raises(lambda request=changed: u.data.update(request)))
+        info = inspect(_raises(partial(u.data.update, changed)))
         assert info.reason == "UDB_IDEMPOTENCY_REUSE" and info.code is ErrorCode.PRECONDITION
         assert read() == first.revision
 
@@ -221,7 +222,7 @@ def _case_update_admission(connect: Connect, tenant: Callable[[], str], _: Any) 
         types_pb2.UpdateRequest(message_type=_FILE_TYPE, changes=changes),
         with_both,
     ):
-        _expect_code(ErrorCode.INVALID, lambda request=request: u.data.update(request), "invalid Update shape")
+        _expect_code(ErrorCode.INVALID, partial(u.data.update, request), "invalid Update shape")
     got = files.get(key)
     assert got["filename"] == row["filename"] and got.get("size_bytes", 0) == 0, "refused update changed its target"
 
@@ -722,7 +723,7 @@ def table_contract(
     never skip."""
     tenant, peer = _tenant_source(tenants)
     for name, case in _CONTRACT:
-        yield name, (lambda case=case: case(connect, tenant, peer))
+        yield name, partial(case, connect, tenant, peer)
 
 
 def run_table(connect: Connect, tenants: Sequence[str] | None = None) -> None:
@@ -809,7 +810,7 @@ def join_contract(
     caller udb:read on the fused message type."""
     tenant, peer = _tenant_source(tenants)
     for name, case in _JOIN_CONTRACT:
-        yield name, (lambda case=case: case(connect, tenant, peer))
+        yield name, partial(case, connect, tenant, peer)
 
 
 def run_join(connect: Connect, tenants: Sequence[str] | None = None) -> None:

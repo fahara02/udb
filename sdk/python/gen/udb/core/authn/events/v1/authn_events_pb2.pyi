@@ -196,6 +196,24 @@ class UserStatusChangedEvent(_message.Message):
     tenant_id: str
     def __init__(self, event_id: _Optional[str] = ..., user_id: _Optional[str] = ..., old_status: _Optional[_Union[_enums_pb2.UserStatus, str]] = ..., new_status: _Optional[_Union[_enums_pb2.UserStatus, str]] = ..., changed_by: _Optional[str] = ..., reason: _Optional[str] = ..., correlation_id: _Optional[str] = ..., occurred_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., tenant_id: _Optional[str] = ...) -> None: ...
 
+class UserErasedEvent(_message.Message):
+    __slots__ = ("event_id", "user_id", "erased_by", "reason", "correlation_id", "occurred_at", "tenant_id")
+    EVENT_ID_FIELD_NUMBER: _ClassVar[int]
+    USER_ID_FIELD_NUMBER: _ClassVar[int]
+    ERASED_BY_FIELD_NUMBER: _ClassVar[int]
+    REASON_FIELD_NUMBER: _ClassVar[int]
+    CORRELATION_ID_FIELD_NUMBER: _ClassVar[int]
+    OCCURRED_AT_FIELD_NUMBER: _ClassVar[int]
+    TENANT_ID_FIELD_NUMBER: _ClassVar[int]
+    event_id: str
+    user_id: str
+    erased_by: str
+    reason: str
+    correlation_id: str
+    occurred_at: _timestamp_pb2.Timestamp
+    tenant_id: str
+    def __init__(self, event_id: _Optional[str] = ..., user_id: _Optional[str] = ..., erased_by: _Optional[str] = ..., reason: _Optional[str] = ..., correlation_id: _Optional[str] = ..., occurred_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., tenant_id: _Optional[str] = ...) -> None: ...
+
 class EmailVerifiedEvent(_message.Message):
     __slots__ = ("event_id", "user_id", "email", "correlation_id", "tenant_id", "occurred_at")
     EVENT_ID_FIELD_NUMBER: _ClassVar[int]

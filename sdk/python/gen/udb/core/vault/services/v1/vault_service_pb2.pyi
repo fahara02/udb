@@ -1,4 +1,7 @@
+import datetime
+
 from google.api import annotations_pb2 as _annotations_pb2
+from google.protobuf import timestamp_pb2 as _timestamp_pb2
 from udb.core.common.v1 import dto_pb2 as _dto_pb2
 from udb.core.common.v1 import security_pb2 as _security_pb2
 from google.protobuf.internal import containers as _containers
@@ -342,6 +345,40 @@ class GetTransitPublicKeyResponse(_message.Message):
     message: str
     error: _dto_pb2.ApiError
     def __init__(self, key_name: _Optional[str] = ..., algorithm: _Optional[str] = ..., public_keys: _Optional[_Iterable[_Union[TransitPublicKey, _Mapping]]] = ..., message: _Optional[str] = ..., error: _Optional[_Union[_dto_pb2.ApiError, _Mapping]] = ...) -> None: ...
+
+class GetTransitKeyRequest(_message.Message):
+    __slots__ = ("tenant_id", "key_name")
+    TENANT_ID_FIELD_NUMBER: _ClassVar[int]
+    KEY_NAME_FIELD_NUMBER: _ClassVar[int]
+    tenant_id: str
+    key_name: str
+    def __init__(self, tenant_id: _Optional[str] = ..., key_name: _Optional[str] = ...) -> None: ...
+
+class TransitKeyVersionInfo(_message.Message):
+    __slots__ = ("version", "state", "created_at")
+    VERSION_FIELD_NUMBER: _ClassVar[int]
+    STATE_FIELD_NUMBER: _ClassVar[int]
+    CREATED_AT_FIELD_NUMBER: _ClassVar[int]
+    version: int
+    state: str
+    created_at: _timestamp_pb2.Timestamp
+    def __init__(self, version: _Optional[int] = ..., state: _Optional[str] = ..., created_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ...) -> None: ...
+
+class GetTransitKeyResponse(_message.Message):
+    __slots__ = ("exists", "key_name", "algorithm", "active_version", "versions", "error")
+    EXISTS_FIELD_NUMBER: _ClassVar[int]
+    KEY_NAME_FIELD_NUMBER: _ClassVar[int]
+    ALGORITHM_FIELD_NUMBER: _ClassVar[int]
+    ACTIVE_VERSION_FIELD_NUMBER: _ClassVar[int]
+    VERSIONS_FIELD_NUMBER: _ClassVar[int]
+    ERROR_FIELD_NUMBER: _ClassVar[int]
+    exists: bool
+    key_name: str
+    algorithm: str
+    active_version: int
+    versions: _containers.RepeatedCompositeFieldContainer[TransitKeyVersionInfo]
+    error: _dto_pb2.ApiError
+    def __init__(self, exists: bool = ..., key_name: _Optional[str] = ..., algorithm: _Optional[str] = ..., active_version: _Optional[int] = ..., versions: _Optional[_Iterable[_Union[TransitKeyVersionInfo, _Mapping]]] = ..., error: _Optional[_Union[_dto_pb2.ApiError, _Mapping]] = ...) -> None: ...
 
 class BatchEncryptRequest(_message.Message):
     __slots__ = ("tenant_id", "key_name", "plaintexts")

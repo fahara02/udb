@@ -6,7 +6,7 @@
 //   UDB version:      0.6.31
 //   Protocol version: 1.0.0
 //   Services:         29
-//   RPCs:             437
+//   RPCs:             439
 //
 // This file is RENDERED by `udb sdk generate` from
 //   sdk-templates/csharp/Udb.Client/GeneratedClient.cs.tmpl
@@ -112,6 +112,7 @@ public static class GeneratedRpcIdentities
         map["/udb.core.authn.services.v1.AuthnService/DisableMfaFactor"] = new RpcIdentity("/udb.core.authn.services.v1.AuthnService/DisableMfaFactor", "AuthnService", "DisableMfaFactor", "disable_mfa_factor", "disableMfaFactor", "mutation", "post", "/v1/auth/users/{user_id}/mfa/factors:disable");
         map["/udb.core.authn.services.v1.AuthnService/EmergencyRevoke"] = new RpcIdentity("/udb.core.authn.services.v1.AuthnService/EmergencyRevoke", "AuthnService", "EmergencyRevoke", "emergency_revoke", "emergencyRevoke", "destructive", "post", "/v1/auth/admin:emergencyRevoke");
         map["/udb.core.authn.services.v1.AuthnService/EnrollMFA"] = new RpcIdentity("/udb.core.authn.services.v1.AuthnService/EnrollMFA", "AuthnService", "EnrollMFA", "enroll_mfa", "enrollMfa", "mutation", "post", "/v1/auth/users/{user_id}/mfa:enroll");
+        map["/udb.core.authn.services.v1.AuthnService/EraseUser"] = new RpcIdentity("/udb.core.authn.services.v1.AuthnService/EraseUser", "AuthnService", "EraseUser", "erase_user", "eraseUser", "destructive", "post", "/v1/auth/users/{user_id}/erase");
         map["/udb.core.authn.services.v1.AuthnService/ExchangeServiceTokenForTenant"] = new RpcIdentity("/udb.core.authn.services.v1.AuthnService/ExchangeServiceTokenForTenant", "AuthnService", "ExchangeServiceTokenForTenant", "exchange_service_token_for_tenant", "exchangeServiceTokenForTenant", "mutation", "post", "/v1/auth/service-tokens:exchangeForTenant");
         map["/udb.core.authn.services.v1.AuthnService/ExchangeTokenForJob"] = new RpcIdentity("/udb.core.authn.services.v1.AuthnService/ExchangeTokenForJob", "AuthnService", "ExchangeTokenForJob", "exchange_token_for_job", "exchangeTokenForJob", "mutation", "post", "/v1/auth/tokens:exchangeForJob");
         map["/udb.core.authn.services.v1.AuthnService/FinishOidcLogin"] = new RpcIdentity("/udb.core.authn.services.v1.AuthnService/FinishOidcLogin", "AuthnService", "FinishOidcLogin", "finish_oidc_login", "finishOidcLogin", "mutation", "post", "/v1/auth/sessions:finishOidcLogin");
@@ -369,6 +370,7 @@ public static class GeneratedRpcIdentities
         map["/udb.core.vault.services.v1.VaultService/GenerateDataKey"] = new RpcIdentity("/udb.core.vault.services.v1.VaultService/GenerateDataKey", "VaultService", "GenerateDataKey", "generate_data_key", "vaultGenerateDataKey", "mutation", "post", "/v1/vault/transit:generateDataKey");
         map["/udb.core.vault.services.v1.VaultService/GenerateDatabaseCredentials"] = new RpcIdentity("/udb.core.vault.services.v1.VaultService/GenerateDatabaseCredentials", "VaultService", "GenerateDatabaseCredentials", "generate_database_credentials", "generateDatabaseCredentials", "mutation", "post", "/v1/vault/database/credentials");
         map["/udb.core.vault.services.v1.VaultService/GetSecret"] = new RpcIdentity("/udb.core.vault.services.v1.VaultService/GetSecret", "VaultService", "GetSecret", "get_secret", "getSecret", "read_only", "get", "/v1/vault/secrets/{secret_path=**}");
+        map["/udb.core.vault.services.v1.VaultService/GetTransitKey"] = new RpcIdentity("/udb.core.vault.services.v1.VaultService/GetTransitKey", "VaultService", "GetTransitKey", "get_transit_key", "vaultGetTransitKey", "read_only", "post", "/v1/vault/transit:describe");
         map["/udb.core.vault.services.v1.VaultService/GetTransitPublicKey"] = new RpcIdentity("/udb.core.vault.services.v1.VaultService/GetTransitPublicKey", "VaultService", "GetTransitPublicKey", "get_transit_public_key", "vaultGetTransitPublicKey", "read_only", "post", "/v1/vault/transit:publicKey");
         map["/udb.core.vault.services.v1.VaultService/Hmac"] = new RpcIdentity("/udb.core.vault.services.v1.VaultService/Hmac", "VaultService", "Hmac", "hmac", "vaultHmac", "mutation", "post", "/v1/vault/transit:hmac");
         map["/udb.core.vault.services.v1.VaultService/LeaseOAuthToken"] = new RpcIdentity("/udb.core.vault.services.v1.VaultService/LeaseOAuthToken", "VaultService", "LeaseOAuthToken", "lease_oauth_token", "leaseOauthToken", "mutation", "post", "/v1/vault/oauth-tokens/{secret_path=**}:lease");
@@ -593,7 +595,7 @@ public sealed partial class GeneratedAssetServiceClient : GeneratedServiceBase
 }
 /// <summary>
 /// Robustness wrapper for the <c>udb.core.authn.services.v1.AuthnService</c> service
-/// (89 RPCs). Forwards to the buf-generated
+/// (90 RPCs). Forwards to the buf-generated
 /// <c>AuthnServiceClient</c> stub.
 /// </summary>
 public sealed partial class GeneratedAuthnServiceClient : GeneratedServiceBase
@@ -1052,7 +1054,7 @@ public sealed partial class GeneratedTenantServiceClient : GeneratedServiceBase
 }
 /// <summary>
 /// Robustness wrapper for the <c>udb.core.vault.services.v1.VaultService</c> service
-/// (23 RPCs). Forwards to the buf-generated
+/// (24 RPCs). Forwards to the buf-generated
 /// <c>VaultServiceClient</c> stub.
 /// </summary>
 public sealed partial class GeneratedVaultServiceClient : GeneratedServiceBase
@@ -2418,6 +2420,29 @@ public sealed partial class GeneratedAuthnServiceClient
             deadline,
             cancellationToken,
             "mutation" == "read_only",
+            "false" == "true",
+            (object)request);
+    }
+}
+public sealed partial class GeneratedAuthnServiceClient
+{
+    /// <summary>
+    /// <c>erase_user</c> (unary) — forwards to <c>AuthnServiceClient.EraseUserAsync</c>.
+    /// gRPC path: <c>/udb.core.authn.services.v1.AuthnService/EraseUser</c>. Retries DEADLINE_EXCEEDED only for read-only RPCs.
+    /// </summary>
+    public Task<dynamic> EraseUserAsync(
+        dynamic request,
+        TimeSpan? deadline = null,
+        CancellationToken cancellationToken = default)
+    {
+        // _stub.EraseUserAsync returns a concrete AsyncUnaryCall<TResp>; box it
+        // as object so no dynamic-to-closed-generic cast is ever attempted.
+        return InvokeUnaryAsync(
+            "/udb.core.authn.services.v1.AuthnService/EraseUser",
+            co => (object)_stub.EraseUserAsync(request, co),
+            deadline,
+            cancellationToken,
+            "destructive" == "read_only",
             "false" == "true",
             (object)request);
     }
@@ -8211,6 +8236,29 @@ public sealed partial class GeneratedVaultServiceClient
         return InvokeUnaryAsync(
             "/udb.core.vault.services.v1.VaultService/GetSecret",
             co => (object)_stub.GetSecretAsync(request, co),
+            deadline,
+            cancellationToken,
+            "read_only" == "read_only",
+            "false" == "true",
+            (object)request);
+    }
+}
+public sealed partial class GeneratedVaultServiceClient
+{
+    /// <summary>
+    /// <c>get_transit_key</c> (unary) — forwards to <c>VaultServiceClient.GetTransitKeyAsync</c>.
+    /// gRPC path: <c>/udb.core.vault.services.v1.VaultService/GetTransitKey</c>. Retries DEADLINE_EXCEEDED only for read-only RPCs.
+    /// </summary>
+    public Task<dynamic> GetTransitKeyAsync(
+        dynamic request,
+        TimeSpan? deadline = null,
+        CancellationToken cancellationToken = default)
+    {
+        // _stub.GetTransitKeyAsync returns a concrete AsyncUnaryCall<TResp>; box it
+        // as object so no dynamic-to-closed-generic cast is ever attempted.
+        return InvokeUnaryAsync(
+            "/udb.core.vault.services.v1.VaultService/GetTransitKey",
+            co => (object)_stub.GetTransitKeyAsync(request, co),
             deadline,
             cancellationToken,
             "read_only" == "read_only",

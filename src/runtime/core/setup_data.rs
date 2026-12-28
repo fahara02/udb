@@ -6772,8 +6772,7 @@ fn row_revision_key(
     ))
 }
 
-/// The value stored in the diagnostic-only `row_key` `text` column. PostgreSQL
-/// rejects 0x00 in `text`/`varchar` while DECODING the bind parameter — before any
+/// A primary-key tuple as one `text` value. PostgreSQL rejects 0x00 in `text`/`varchar` while DECODING the bind parameter — before any
 /// constraint runs — so the NUL separators `pk_tuple_canonical` uses for a
 /// COMPOSITE key would abort the write with "invalid byte sequence for encoding
 /// UTF8: 0x00" and the fail-closed guard would refuse EVERY multi-column-key
@@ -6895,17 +6894,13 @@ async fn bump_row_revision_in_tx(
 ) -> Result<i64, tonic::Status> {
     let pk_canonical = pk_tuple_canonical(pk_values);
     let revision_key = row_revision_key(tenant_id, project_id, message_type, &pk_canonical);
-    // A composite key's NUL separators cannot be bound into the `text` `row_key`
-    // column; `row_key_text` renders them as U+001F (see its doc for the full
-    // fail-closed-on-0x00 rationale). `revision_key` above still uses the original.
-    let pk_canonical_text = row_key_text(&pk_canonical);
     let rel = config.row_revisions_relation();
     let sql = format!(
         "INSERT INTO {rel} AS rev \
-             (revision_key, tenant_id, project_id, message_type, row_key, revision, updated_at) \
-         VALUES ($1, $2, $3, $4, $5, 1, NOW()) \
+             (revision_key, tenant_id, project_id, message_type, revision, updated_at) \
+         VALUES ($1, $2, $3, $4, 1, NOW()) \
          ON CONFLICT (revision_key) \
-         DO UPDATE SET revision = rev.revision + 1, updated_at = NOW() \
+         DO UPDATE SET revision = rev.revision + 1, row_key = '', updated_at = NOW() \
          RETURNING revision"
     );
     let revision: i64 = sqlx::query_scalar(&sql)
@@ -6913,11 +6908,38 @@ async fn bump_row_revision_in_tx(
         .bind(tenant_id)
         .bind(project_id)
         .bind(message_type)
-        .bind(&pk_canonical_text)
         .fetch_one(&mut **tx)
         .await
         .map_err(|err| row_revision_store_status("row_revision_bump", &err))?;
     Ok(revision)
+}
+
+/// Blank the key values an earlier version stored beside a tenant's revisions.
+/// They may name a person, and nothing reads them: a revision is found by the
+/// hash in `revision_key`, so every counter stays valid. The counters themselves
+/// must stay, or an old revision token could match a row created again.
+pub(crate) async fn clear_revision_row_keys(
+    pool: &sqlx::PgPool,
+    tenant_id: &str,
+) -> Result<u64, tonic::Status> {
+    let rel = crate::runtime::system::SystemCatalogConfig::current().row_revisions_relation();
+    let failed = |err: sqlx::Error| row_revision_store_status("row_revision_clear_keys", &err);
+    let provisioned: bool = sqlx::query_scalar("SELECT to_regclass($1) IS NOT NULL")
+        .bind(&rel)
+        .fetch_one(pool)
+        .await
+        .map_err(failed)?;
+    if !provisioned {
+        return Ok(0);
+    }
+    sqlx::query(&format!(
+        "UPDATE {rel} SET row_key = '' WHERE tenant_id = $1 AND row_key <> ''"
+    ))
+    .bind(tenant_id.trim())
+    .execute(pool)
+    .await
+    .map(|done| done.rows_affected())
+    .map_err(failed)
 }
 
 /// #5: assert a caller's `expected_revision` against the CURRENT opaque revision

@@ -18,7 +18,7 @@ import time
 from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import timezone
-from typing import TYPE_CHECKING, Any, Iterator, Protocol, Sequence, runtime_checkable
+from typing import TYPE_CHECKING, Any, Iterator, Protocol, Sequence, runtime_checkable, cast
 
 import grpc
 
@@ -270,7 +270,7 @@ class UdbAuthClient:
             password=password,
             totp_code=totp_code,
             mfa_otp_id=mfa_otp_id,
-            mfa_factor=mfa_factor,
+            mfa_factor=cast(Any, mfa_factor),  # the enum takes its number
             device_name=device_name,
             access_surface=access_surface,
             tenant_hint=meta.tenant_id,

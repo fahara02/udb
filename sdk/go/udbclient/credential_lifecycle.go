@@ -180,6 +180,11 @@ func (o *credentialOwner) prepare(ctx context.Context, method string) (context.C
 		md.Set("authorization", "")
 		md.Delete("x-api-key")
 		md.Delete("x-udb-api-key")
+		if method == credentialLogin {
+			// The broker reads this header as the scopes asked for, and refuses
+			// one the account no longer has.
+			md.Set("x-scopes", joinScopes(o.u.dialConfig.Scopes))
+		}
 		return metadata.NewOutgoingContext(ctx, md), nil
 	}
 	provider := o.provider.Load()

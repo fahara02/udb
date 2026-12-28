@@ -96,12 +96,15 @@ pub(crate) async fn create_endpoint(
     // The endpoint row and its event commit together: emitting after the write
     // had committed left a subscription that nothing downstream was ever told
     // about, with nothing to re-derive it.
-    let mut tx = pool.begin().await.map_err(|err| {
-        webhook_internal_status(
-            "create_webhook_endpoint",
-            format!("create webhook endpoint failed: {err}"),
-        )
-    })?;
+    let mut tx = crate::runtime::system_scope::tenant(pool, &tenant_id)
+        .begin()
+        .await
+        .map_err(|err| {
+            webhook_internal_status(
+                "create_webhook_endpoint",
+                format!("create webhook endpoint failed: {err}"),
+            )
+        })?;
     sqlx::query(&format!(
         "INSERT INTO {rel} \
          ({endpoint_id}, {tenant_id}, {url}, {topic_pattern}, {signing_secret}, {active}, {description}, {max_attempts}, {metadata_json}) \
@@ -199,7 +202,7 @@ pub(crate) async fn get_endpoint(
     ))
     .bind(&endpoint_id)
     .bind(&tenant_id)
-    .fetch_optional(pool)
+    .fetch_optional(crate::runtime::system_scope::tenant(pool, &tenant_id))
     .await
     .map_err(|err| {
         webhook_internal_status(
@@ -252,7 +255,7 @@ pub(crate) async fn list_endpoints(
     );
     let total: i64 = sqlx::query_scalar(&format!("SELECT COUNT(*) FROM {rel} {where_clause}"))
         .bind(&tenant_id)
-        .fetch_one(pool)
+        .fetch_one(crate::runtime::system_scope::tenant(pool, &tenant_id))
         .await
         .map_err(|err| {
             webhook_internal_status(
@@ -268,7 +271,7 @@ pub(crate) async fn list_endpoints(
     .bind(&tenant_id)
     .bind(page_window.limit_i64())
     .bind(page_window.offset_i64())
-    .fetch_all(pool)
+    .fetch_all(crate::runtime::system_scope::tenant(pool, &tenant_id))
     .await
     .map_err(|err| {
         webhook_internal_status(
@@ -349,12 +352,15 @@ pub(crate) async fn update_endpoint(
     // The endpoint row and its event commit together: emitting after the write
     // had committed left a subscription that nothing downstream was ever told
     // about, with nothing to re-derive it.
-    let mut tx = pool.begin().await.map_err(|err| {
-        webhook_internal_status(
-            "update_webhook_endpoint",
-            format!("update webhook endpoint failed: {err}"),
-        )
-    })?;
+    let mut tx = crate::runtime::system_scope::tenant(pool, &tenant_id)
+        .begin()
+        .await
+        .map_err(|err| {
+            webhook_internal_status(
+                "update_webhook_endpoint",
+                format!("update webhook endpoint failed: {err}"),
+            )
+        })?;
     let result = sqlx::query(&format!(
         "UPDATE {rel} SET \
            {url} = CASE WHEN $2 THEN $3 ELSE {url} END, \
@@ -453,12 +459,15 @@ pub(crate) async fn delete_endpoint(
     // The endpoint row and its event commit together: emitting after the write
     // had committed left a subscription that nothing downstream was ever told
     // about, with nothing to re-derive it.
-    let mut tx = pool.begin().await.map_err(|err| {
-        webhook_internal_status(
-            "delete_webhook_endpoint",
-            format!("delete webhook endpoint failed: {err}"),
-        )
-    })?;
+    let mut tx = crate::runtime::system_scope::tenant(pool, &tenant_id)
+        .begin()
+        .await
+        .map_err(|err| {
+            webhook_internal_status(
+                "delete_webhook_endpoint",
+                format!("delete webhook endpoint failed: {err}"),
+            )
+        })?;
     let result = sqlx::query(&format!(
         "UPDATE {rel} SET {deleted} = now(), {active} = false \
          WHERE {endpoint_id} = $1::UUID AND {tenant_id} = $2::UUID AND {deleted} IS NULL",
@@ -554,7 +563,7 @@ pub(crate) async fn list_deliveries(
         .bind(&tenant_id)
         .bind(&endpoint_filter)
         .bind(&status_filter)
-        .fetch_one(pool)
+        .fetch_one(crate::runtime::system_scope::tenant(pool, &tenant_id))
         .await
         .map_err(|err| {
             webhook_internal_status(
@@ -573,7 +582,7 @@ pub(crate) async fn list_deliveries(
     .bind(&status_filter)
     .bind(page_window.limit_i64())
     .bind(page_window.offset_i64())
-    .fetch_all(pool)
+    .fetch_all(crate::runtime::system_scope::tenant(pool, &tenant_id))
     .await
     .map_err(|err| {
         webhook_internal_status(

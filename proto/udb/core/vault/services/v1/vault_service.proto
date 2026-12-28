@@ -3,6 +3,7 @@ syntax = "proto3";
 package udb.core.vault.services.v1;
 
 import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
 import "udb/core/common/v1/dto.proto";
 import "udb/core/common/v1/security.proto";
 
@@ -1029,6 +1030,46 @@ service VaultService {
     option (google.api.http) = {post: "/v1/vault/transit:publicKey" body: "*"};
   }
 
+  // Does this tenant have a transit key of this name, and which version is
+  // active? Works for signing and non-signing keys. It reads version numbers,
+  // states and creation times only: no key material is unwrapped or returned.
+  // A missing key is `exists = false`, not an error. READ-ONLY.
+  rpc GetTransitKey(GetTransitKeyRequest) returns (GetTransitKeyResponse) {
+    option (udb.core.common.v1.operation_kind) = OPERATION_KIND_READ_ONLY;
+    option (udb.core.common.v1.endpoint_security) = {
+      mode: AUTH_MODE_BEARER
+      scopes: "udb:vault:read-key"
+      allowed_credential_types: CREDENTIAL_TYPE_BEARER_JWT
+      allowed_credential_types: CREDENTIAL_TYPE_SESSION
+      allowed_credential_types: CREDENTIAL_TYPE_SERVICE_ACCOUNT
+      decision_resource: "vault.GetTransitKey"
+      request_context_required: true
+      tenant_required: true
+    };
+    option (udb.core.common.v1.sdk_surface) = {
+      include_in_facade: true
+      method_alias: "get_transit_key" rest_operation_id: "vaultGetTransitKey"
+      required_credential_provider: "udb"
+      default_deadline_ms: 30000
+      default_max_attempts: 3
+      server_only: true
+      boilerplate_recipe_tags: "vault"
+      generate_minimal_example: true
+    };
+    option (udb.core.common.v1.method_dependency_contract) = {
+      required_native_services: "vault"
+      required_backends: "postgres"
+      required_env: "UDB_NATIVE_SERVICES_ENABLED"
+      required_env: "UDB_GRPC_TARGET"
+    };
+    option (udb.core.common.v1.rest_contract) = {
+      response_envelope: true
+      api_error: true
+      explicit_nulls: true
+    };
+    option (google.api.http) = {post: "/v1/vault/transit:describe" body: "*"};
+  }
+
   // Encrypt MANY plaintexts under one transit key in a single call: the key is
   // unwrapped ONCE and each plaintext sealed with the active version, amortizing
   // the master-key unwrap over the batch. Order-preserving. AUDITED.
@@ -1472,6 +1513,40 @@ message GetTransitPublicKeyResponse {
   repeated TransitPublicKey public_keys = 3;
   string message = 4;
   udb.core.common.v1.ApiError error = 5;
+}
+
+message GetTransitKeyRequest {
+  option (udb.core.common.v1.message_sdk_surface) = {
+    include_in_facade: true required_credential_provider: "udb"
+    default_deadline_ms: 30000 default_max_attempts: 3 server_only: true
+    boilerplate_recipe_tags: "vault" generate_minimal_example: true
+  };
+  // Empty means the verified caller's tenant; another tenant is refused.
+  string tenant_id = 1;
+  string key_name = 2;
+}
+
+// One stored version of a transit key: no key material.
+message TransitKeyVersionInfo {
+  int32 version = 1;
+  string state = 2;
+  google.protobuf.Timestamp created_at = 3;
+}
+
+message GetTransitKeyResponse {
+  option (udb.core.common.v1.message_sdk_surface) = {
+    include_in_facade: true required_credential_provider: "udb"
+    default_deadline_ms: 30000 default_max_attempts: 3 server_only: true
+    boilerplate_recipe_tags: "vault" generate_minimal_example: true
+  };
+  bool exists = 1;
+  string key_name = 2;
+  string algorithm = 3;
+  // The version Encrypt and Sign use; 0 when no version is ACTIVE.
+  int32 active_version = 4;
+  // Newest first.
+  repeated TransitKeyVersionInfo versions = 5;
+  udb.core.common.v1.ApiError error = 6;
 }
 
 message BatchEncryptRequest {

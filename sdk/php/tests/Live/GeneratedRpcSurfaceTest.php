@@ -2810,7 +2810,7 @@ it('manifest JSON body hydrates AuthnService terminal and WebAuthn requests', fu
         ->and($adminAllTenant)->toBeInstanceOf(\Udb\Core\Authn\Services\V1\AdminRevokeAllTenantSessionsRequest::class)
         ->and($adminAllTenant->getTenantId())->toBe('tenant-php')
         ->and($emergency)->toBeInstanceOf(\Udb\Core\Authn\Services\V1\EmergencyRevokeRequest::class)
-        ->and($emergency->getPrincipalId())->toBe('subject-php')
+        ->and($emergency->getPrincipalId())->toBe('user-php')
         ->and($changedPassword)->toBeInstanceOf(\Udb\Core\Authn\Services\V1\ChangePasswordRequest::class)
         ->and($changedPassword->getCurrentPassword())->toBe('CorrectHorse1!')
         ->and($changedPassword->getOtpId())->toBe('')
@@ -4283,6 +4283,11 @@ function perfSeedPhp(array $s): array
         }
         $fix->set('username', $uname);
         $fix->set('subject', "user:$uid");
+        // CreateUser leaves the account waiting for verification; CreateSession and
+        // Authenticate take an active one.
+        $try('ActivateSeedUser', fn () => $authGen->change_user_status((new \Udb\Core\Authn\Services\V1\ChangeUserStatusRequest())
+            ->setUserId($uid)->setNewStatus(\Udb\Core\Authn\Entity\V1\UserStatus::USER_STATUS_ACTIVE)->setReason('perf seed activate')
+            ->setContext((new \Udb\Core\Common\V1\RequestContext())->setTenant((new \Udb\Core\Common\V1\TenantContext())->setTenantId($tenant)->setProjectId($project))), $meta));
         $login = $try('Login', fn () => $authGen->login((new \Udb\Core\Authn\Services\V1\LoginRequest())
             ->setUsername($uname)->setPassword('CorrectHorse1!')->setTenantHint($tenant)->setProjectHint($project)
             ->setDeviceName('php-perf-seed'), $meta));

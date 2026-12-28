@@ -81,7 +81,7 @@ public final class LivequeryServiceProto {
       "\026\n\006values\030\004 \003(\tR\006values\"d\n\016LiveQueryAnyO" +
       "f\022R\n\npredicates\030\001 \003(\01322.udb.core.liveque" +
       "ry.services.v1.LiveQueryPredicateR\npredi" +
-      "cates\"\365\002\n\020SubscribeRequest\022\033\n\ttenant_id\030" +
+      "cates\"\215\003\n\020SubscribeRequest\022\033\n\ttenant_id\030" +
       "\001 \001(\tR\010tenantId\022!\n\014message_type\030\002 \001(\tR\013m" +
       "essageType\022L\n\007filters\030\003 \003(\01322.udb.core.l" +
       "ivequery.services.v1.LiveQueryPredicateR" +
@@ -89,63 +89,65 @@ public final class LivequeryServiceProto {
       "%\n\016snapshot_limit\030\005 \001(\005R\rsnapshotLimit\022E" +
       "\n\006any_of\030\006 \003(\0132..udb.core.livequery.serv" +
       "ices.v1.LiveQueryAnyOfR\005anyOf\022$\n\016since_e" +
-      "vent_id\030\007 \001(\tR\014sinceEventId: \232\262\031\034\010\001\032\003udb" +
-      "(\260\352\0010\003@\001J\tlivequeryP\001\"\344\002\n\021SubscribeRespo" +
-      "nse\022O\n\010snapshot\030\001 \001(\01321.udb.core.liveque" +
-      "ry.services.v1.LiveQuerySnapshotH\000R\010snap" +
-      "shot\022I\n\006change\030\002 \001(\0132/.udb.core.livequer" +
-      "y.services.v1.LiveQueryChangeH\000R\006change\022" +
-      "R\n\theartbeat\030\004 \001(\01322.udb.core.livequery." +
-      "services.v1.LiveQueryHeartbeatH\000R\theartb" +
-      "eat\0222\n\005error\030\003 \001(\0132\034.udb.core.common.v1." +
-      "ApiErrorR\005error: \232\262\031\034\010\001\032\003udb(\260\352\0010\003@\001J\tli" +
-      "vequeryP\001B\t\n\007payload\"M\n\021LiveQuerySnapsho" +
-      "t\022\033\n\trows_json\030\001 \003(\tR\010rowsJson\022\033\n\trow_co" +
-      "unt\030\002 \001(\003R\010rowCount\"\212\001\n\017LiveQueryChange\022" +
-      "A\n\002op\030\001 \001(\01621.udb.core.livequery.service" +
-      "s.v1.LiveQueryChangeOpR\002op\022\031\n\010row_json\030\002" +
-      " \001(\tR\007rowJson\022\031\n\010event_id\030\003 \001(\tR\007eventId" +
-      "\"\024\n\022LiveQueryHeartbeat*\372\002\n\023LiveQueryComp" +
-      "arison\022%\n!LIVE_QUERY_COMPARISON_UNSPECIF" +
-      "IED\020\000\022\034\n\030LIVE_QUERY_COMPARISON_EQ\020\001\022\034\n\030L" +
-      "IVE_QUERY_COMPARISON_NE\020\002\022\034\n\030LIVE_QUERY_" +
-      "COMPARISON_LT\020\003\022\034\n\030LIVE_QUERY_COMPARISON" +
-      "_LE\020\004\022\034\n\030LIVE_QUERY_COMPARISON_GT\020\005\022\034\n\030L" +
-      "IVE_QUERY_COMPARISON_GE\020\006\022\034\n\030LIVE_QUERY_" +
-      "COMPARISON_IN\020\007\022 \n\034LIVE_QUERY_COMPARISON" +
-      "_NOT_IN\020\010\022!\n\035LIVE_QUERY_COMPARISON_IS_NU" +
-      "LL\020\t\022%\n!LIVE_QUERY_COMPARISON_IS_NOT_NUL" +
-      "L\020\n*\234\001\n\021LiveQueryChangeOp\022$\n LIVE_QUERY_" +
-      "CHANGE_OP_UNSPECIFIED\020\000\022\037\n\033LIVE_QUERY_CH" +
-      "ANGE_OP_INSERT\020\001\022\037\n\033LIVE_QUERY_CHANGE_OP" +
-      "_UPDATE\020\002\022\037\n\033LIVE_QUERY_CHANGE_OP_DELETE" +
-      "\020\0032\372\005\n\020LiveQueryService\022\351\002\n\tSubscribe\0220." +
-      "udb.core.livequery.services.v1.Subscribe" +
-      "Request\0321.udb.core.livequery.services.v1" +
-      ".SubscribeResponse\"\364\001\312\363\030:\010\002\032\027udb:liveque" +
-      "ry:subscribe \001J\003\001\002\004j\023livequery.Subscribe" +
-      "\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030;\010\001\022\tsubscribe\032\003udb(\260\352\0010" +
-      "\003@\001J\tlivequeryP\001Z\022liveQuerySubscribe\362\363\030C" +
-      "\n\tlivequery\032\010postgres2\033UDB_NATIVE_SERVIC" +
-      "ES_ENABLED2\017UDB_GRPC_TARGET\370\363\030\001\202\323\344\223\002\034\"\027/" +
-      "v1/livequery:subscribe:\001*0\001\032\371\002\312\360\031t\n\tlive" +
-      "query\022\tlivequery\032\tlivequery\"\nLive Query*" +
-      "\tlivequery0\0018\001h\001z\tlivequery\202\001\tlivequery\212" +
-      "\001\tlivequery\222\001\020native.livequery\322\360\031\034\010\001\032\003ud" +
-      "b(\260\352\0010\003@\001J\tlivequeryP\001\332\360\031\225\001\n\tlivequery\022\024" +
-      "udb/native/livequery\032\033UDB_NATIVE_SERVICE" +
-      "S_ENABLED\032\017UDB_GRPC_TARGET\"\033udb.native.l" +
-      "ivequery.config:\tlivequeryJ\013UDB_API_KEYZ" +
-      "\017udb native lint\342\360\031C\n\tlivequery\032\010postgre" +
-      "s2\033UDB_NATIVE_SERVICES_ENABLED2\017UDB_GRPC" +
-      "_TARGETB\246\002\n\"com.udb.core.livequery.servi" +
-      "ces.v1B\025LivequeryServiceProtoP\001ZLgithub." +
-      "com/fahara02/udb/sdk/go/gen/udb/core/liv" +
-      "equery/services/v1;servicesv1\242\002\004UCLS\252\002\036U" +
-      "db.Core.LiveQuery.Services.V1\312\002\036Udb\\Core" +
-      "\\Livequery\\Services\\V1\342\002*Udb\\GPBMetadata" +
-      "\\Core\\Livequery\\Services\\V1\352\002\"Udb::Core:" +
-      ":Livequery::Services::V1b\006proto3"
+      "vent_id\030\007 \001(\tR\014sinceEventId\022\026\n\006fields\030\010 " +
+      "\003(\tR\006fields: \232\262\031\034\010\001\032\003udb(\260\352\0010\003@\001J\tlivequ" +
+      "eryP\001\"\344\002\n\021SubscribeResponse\022O\n\010snapshot\030" +
+      "\001 \001(\01321.udb.core.livequery.services.v1.L" +
+      "iveQuerySnapshotH\000R\010snapshot\022I\n\006change\030\002" +
+      " \001(\0132/.udb.core.livequery.services.v1.Li" +
+      "veQueryChangeH\000R\006change\022R\n\theartbeat\030\004 \001" +
+      "(\01322.udb.core.livequery.services.v1.Live" +
+      "QueryHeartbeatH\000R\theartbeat\0222\n\005error\030\003 \001" +
+      "(\0132\034.udb.core.common.v1.ApiErrorR\005error:" +
+      " \232\262\031\034\010\001\032\003udb(\260\352\0010\003@\001J\tlivequeryP\001B\t\n\007pay" +
+      "load\"t\n\021LiveQuerySnapshot\022\033\n\trows_json\030\001" +
+      " \003(\tR\010rowsJson\022\033\n\trow_count\030\002 \001(\003R\010rowCo" +
+      "unt\022%\n\016omitted_fields\030\003 \003(\tR\romittedFiel" +
+      "ds\"\212\001\n\017LiveQueryChange\022A\n\002op\030\001 \001(\01621.udb" +
+      ".core.livequery.services.v1.LiveQueryCha" +
+      "ngeOpR\002op\022\031\n\010row_json\030\002 \001(\tR\007rowJson\022\031\n\010" +
+      "event_id\030\003 \001(\tR\007eventId\"\024\n\022LiveQueryHear" +
+      "tbeat*\372\002\n\023LiveQueryComparison\022%\n!LIVE_QU" +
+      "ERY_COMPARISON_UNSPECIFIED\020\000\022\034\n\030LIVE_QUE" +
+      "RY_COMPARISON_EQ\020\001\022\034\n\030LIVE_QUERY_COMPARI" +
+      "SON_NE\020\002\022\034\n\030LIVE_QUERY_COMPARISON_LT\020\003\022\034" +
+      "\n\030LIVE_QUERY_COMPARISON_LE\020\004\022\034\n\030LIVE_QUE" +
+      "RY_COMPARISON_GT\020\005\022\034\n\030LIVE_QUERY_COMPARI" +
+      "SON_GE\020\006\022\034\n\030LIVE_QUERY_COMPARISON_IN\020\007\022 " +
+      "\n\034LIVE_QUERY_COMPARISON_NOT_IN\020\010\022!\n\035LIVE" +
+      "_QUERY_COMPARISON_IS_NULL\020\t\022%\n!LIVE_QUER" +
+      "Y_COMPARISON_IS_NOT_NULL\020\n*\234\001\n\021LiveQuery" +
+      "ChangeOp\022$\n LIVE_QUERY_CHANGE_OP_UNSPECI" +
+      "FIED\020\000\022\037\n\033LIVE_QUERY_CHANGE_OP_INSERT\020\001\022" +
+      "\037\n\033LIVE_QUERY_CHANGE_OP_UPDATE\020\002\022\037\n\033LIVE" +
+      "_QUERY_CHANGE_OP_DELETE\020\0032\372\005\n\020LiveQueryS" +
+      "ervice\022\351\002\n\tSubscribe\0220.udb.core.livequer" +
+      "y.services.v1.SubscribeRequest\0321.udb.cor" +
+      "e.livequery.services.v1.SubscribeRespons" +
+      "e\"\364\001\312\363\030:\010\002\032\027udb:livequery:subscribe \001J\003\001" +
+      "\002\004j\023livequery.Subscribe\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030;" +
+      "\010\001\022\tsubscribe\032\003udb(\260\352\0010\003@\001J\tlivequeryP\001Z" +
+      "\022liveQuerySubscribe\362\363\030C\n\tlivequery\032\010post" +
+      "gres2\033UDB_NATIVE_SERVICES_ENABLED2\017UDB_G" +
+      "RPC_TARGET\370\363\030\001\202\323\344\223\002\034\"\027/v1/livequery:subs" +
+      "cribe:\001*0\001\032\371\002\312\360\031t\n\tlivequery\022\tlivequery\032" +
+      "\tlivequery\"\nLive Query*\tlivequery0\0018\001h\001z" +
+      "\tlivequery\202\001\tlivequery\212\001\tlivequery\222\001\020nat" +
+      "ive.livequery\322\360\031\034\010\001\032\003udb(\260\352\0010\003@\001J\tlivequ" +
+      "eryP\001\332\360\031\225\001\n\tlivequery\022\024udb/native/livequ" +
+      "ery\032\033UDB_NATIVE_SERVICES_ENABLED\032\017UDB_GR" +
+      "PC_TARGET\"\033udb.native.livequery.config:\t" +
+      "livequeryJ\013UDB_API_KEYZ\017udb native lint\342" +
+      "\360\031C\n\tlivequery\032\010postgres2\033UDB_NATIVE_SER" +
+      "VICES_ENABLED2\017UDB_GRPC_TARGETB\246\002\n\"com.u" +
+      "db.core.livequery.services.v1B\025Livequery" +
+      "ServiceProtoP\001ZLgithub.com/fahara02/udb/" +
+      "sdk/go/gen/udb/core/livequery/services/v" +
+      "1;servicesv1\242\002\004UCLS\252\002\036Udb.Core.LiveQuery" +
+      ".Services.V1\312\002\036Udb\\Core\\Livequery\\Servic" +
+      "es\\V1\342\002*Udb\\GPBMetadata\\Core\\Livequery\\S" +
+      "ervices\\V1\352\002\"Udb::Core::Livequery::Servi" +
+      "ces::V1b\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -171,7 +173,7 @@ public final class LivequeryServiceProto {
     internal_static_udb_core_livequery_services_v1_SubscribeRequest_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_udb_core_livequery_services_v1_SubscribeRequest_descriptor,
-        new java.lang.String[] { "TenantId", "MessageType", "Filters", "ProjectId", "SnapshotLimit", "AnyOf", "SinceEventId", });
+        new java.lang.String[] { "TenantId", "MessageType", "Filters", "ProjectId", "SnapshotLimit", "AnyOf", "SinceEventId", "Fields", });
     internal_static_udb_core_livequery_services_v1_SubscribeResponse_descriptor =
       getDescriptor().getMessageTypes().get(3);
     internal_static_udb_core_livequery_services_v1_SubscribeResponse_fieldAccessorTable = new
@@ -183,7 +185,7 @@ public final class LivequeryServiceProto {
     internal_static_udb_core_livequery_services_v1_LiveQuerySnapshot_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_udb_core_livequery_services_v1_LiveQuerySnapshot_descriptor,
-        new java.lang.String[] { "RowsJson", "RowCount", });
+        new java.lang.String[] { "RowsJson", "RowCount", "OmittedFields", });
     internal_static_udb_core_livequery_services_v1_LiveQueryChange_descriptor =
       getDescriptor().getMessageTypes().get(5);
     internal_static_udb_core_livequery_services_v1_LiveQueryChange_fieldAccessorTable = new

@@ -80,6 +80,9 @@ exports.UDB_DEFAULT_CHANNEL_OPTIONS = {
     "grpc.http2.max_pings_without_data": 0,
     "grpc.initial_reconnect_backoff_ms": 500,
     "grpc.max_reconnect_backoff_ms": 5_000,
+    // grpc-js accepts 4 MiB by default, less than the broker sends (10 MiB,
+    // UDB_GRPC_MAX_MESSAGE_BYTES). Raise both together.
+    "grpc.max_receive_message_length": 10 * 1024 * 1024,
 };
 function dataBrokerClient(target, protoRoot = (0, protoRoot_1.defaultProtoRoot)()) {
     const protoPath = path_1.default.join(protoRoot, "udb/services/v1/data_broker.proto");

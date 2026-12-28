@@ -16,7 +16,7 @@ use crate::proto::{PurgeSubjectRequest, PurgeSubjectResponse, PurgedSubjectTable
 
 /// Stores this purge does not reach, and how to erase the subject there.
 const NOT_COVERED: &[&str] = &[
-    "udb user accounts: deactivate the account with AuthnService.ChangeUserStatus DEACTIVATED (`udb auth user deactivate`; sign-in is refused and every session ends), or hard-delete a SCIM-provisioned one with IdentityProviderService.ScimDeleteUser",
+    "udb user accounts: erase the account with AuthnService.EraseUser (`udb auth user erase`)",
     "stored files: delete them with StorageService.DeleteFile mode HARD (bytes are collected)",
     "event history: CDC journal and Kafka retention expire on their configured schedules",
     "backups: expire on the backup retention schedule",
@@ -169,6 +169,14 @@ impl DataBrokerService {
             messaging_service::MessagingErasure::NotCovered(reason) => not_covered.push(reason),
         }
 
+        // Revision counters of the erased rows stay, without the key values an
+        // earlier version stored beside them.
+        if !req.dry_run
+            && let Some(pool) = runtime.pg_pool_clone()
+        {
+            crate::runtime::core::setup_data::clear_revision_row_keys(&pool, &tenant).await?;
+        }
+
         let receipt = serde_json::json!({
             "typ": "udb.erasure-receipt.v1",
             "receipt_id": uuid::Uuid::new_v4().to_string(),
@@ -236,6 +244,26 @@ async fn hard_delete_tombstones(
                 err.to_string(),
             )
         })?;
+    let mut settings = Vec::new();
+    if !context.tenant_id.trim().is_empty() {
+        settings.push(crate::runtime::system_scope::TENANT_SETTING);
+    }
+    if !context.project_id.trim().is_empty() {
+        settings.push(crate::runtime::system_scope::PROJECT_SETTING);
+    }
+    crate::runtime::system_scope::ensure_rows_visible(
+        &mut *tx,
+        &relation,
+        crate::runtime::system_scope::Access::Delete,
+        &settings,
+    )
+    .await
+    .map_err(|why| {
+        crate::runtime::executor_utils::failed_precondition_fields(
+            format!("subject purge refused: {why}"),
+            [("row_level_security".to_string(), why.clone())],
+        )
+    })?;
     let sql = format!(
         "DELETE FROM {relation} WHERE {tenant}::TEXT = $1 AND {owner}::TEXT = $2{project_filter} AND {tombstone} IS NOT NULL",
         tenant = quote(&tenant_column.column_name),

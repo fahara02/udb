@@ -262,8 +262,10 @@ impl DataBrokerRuntime {
         }
     }
 
-    /// Check PostgreSQL privileges required by UDB (CREATE SCHEMA, CREATE TABLE,
-    /// CREATE PUBLICATION, replication slot access, advisory lock access).
+    /// Check the PostgreSQL privileges UDB needs (CREATE SCHEMA, CREATE TABLE,
+    /// advisory locks) and report whether row security applies to the role. The
+    /// CDC worker reads the journal table: it needs no publication and no
+    /// replication slot.
     pub async fn check_postgres_privileges(&self) -> PostgresPrivilegeReport {
         let pool = match &self.pg_pool {
             Some(p) => p,
@@ -308,39 +310,39 @@ impl DataBrokerRuntime {
             Err(e) => report.errors.push(format!("CREATE TABLE check: {e}")),
         }
 
-        // CREATE PUBLICATION — requires superuser or replication role
-        // pg_publication_admin (PG16+) also qualifies; fall back gracefully.
-        let pub_sql = "SELECT (rolsuper OR rolreplication) AS ok \
-                       FROM pg_roles WHERE rolname = current_user";
-        match sqlx::query_scalar::<_, bool>(pub_sql)
-            .fetch_optional(pool)
-            .await
-        {
-            Ok(Some(v)) => report.create_publication = v,
-            Ok(None) => {
-                // Role not found — try pg_publication_admin (PG16+) via pg_has_role
-                let fallback = "SELECT pg_has_role(current_user, 'pg_publication_admin', 'USAGE')";
-                match sqlx::query_scalar::<_, bool>(fallback)
-                    .fetch_one(pool)
-                    .await
-                {
-                    Ok(v) => report.create_publication = v,
-                    Err(_) => report.create_publication = false,
-                }
-            }
-            Err(e) => report.errors.push(format!("CREATE PUBLICATION check: {e}")),
-        }
-
-        // Replication slot — requires superuser or rolreplication
-        match sqlx::query_scalar::<_, bool>(
-            "SELECT (rolsuper OR rolreplication) AS ok FROM pg_roles WHERE rolname = current_user",
+        match sqlx::query_as::<_, (bool, bool)>(
+            "SELECT rolsuper, rolbypassrls FROM pg_roles WHERE rolname = current_user",
         )
-        .fetch_optional(pool)
+        .fetch_one(pool)
         .await
         {
-            Ok(Some(v)) => report.replication_slot = v,
-            Ok(None) => report.replication_slot = false,
-            Err(e) => report.errors.push(format!("Replication slot check: {e}")),
+            Ok((superuser, bypassrls)) => {
+                report.role_superuser = superuser;
+                report.role_bypassrls = bypassrls;
+            }
+            Err(e) => report.errors.push(format!("role attribute check: {e}")),
+        }
+
+        match sqlx::query_scalar::<_, String>(
+            "SELECT n.nspname || '.' || c.relname FROM pg_class c \
+             JOIN pg_namespace n ON n.oid = c.relnamespace \
+             WHERE n.nspname IN ('udb_authn', 'udb_authz', 'udb_idp') AND c.relkind IN ('r', 'p') \
+               AND c.relforcerowsecurity AND row_security_active(c.oid) \
+             ORDER BY 1",
+        )
+        .fetch_all(pool)
+        .await
+        {
+            Ok(tables) => report.forced_identity_tables = tables,
+            Err(e) => report
+                .errors
+                .push(format!("forced row security check: {e}")),
+        }
+
+        // The same check a starting broker makes, session setting included.
+        match crate::runtime::system_scope::establish_identity_pool(pool).await {
+            Ok(in_use) => report.identity_pool = in_use,
+            Err(e) => report.errors.push(e),
         }
 
         // Advisory lock — try to acquire and immediately release.

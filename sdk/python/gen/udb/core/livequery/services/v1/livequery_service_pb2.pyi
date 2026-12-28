@@ -65,7 +65,7 @@ class LiveQueryAnyOf(_message.Message):
     def __init__(self, predicates: _Optional[_Iterable[_Union[LiveQueryPredicate, _Mapping]]] = ...) -> None: ...
 
 class SubscribeRequest(_message.Message):
-    __slots__ = ("tenant_id", "message_type", "filters", "project_id", "snapshot_limit", "any_of", "since_event_id")
+    __slots__ = ("tenant_id", "message_type", "filters", "project_id", "snapshot_limit", "any_of", "since_event_id", "fields")
     TENANT_ID_FIELD_NUMBER: _ClassVar[int]
     MESSAGE_TYPE_FIELD_NUMBER: _ClassVar[int]
     FILTERS_FIELD_NUMBER: _ClassVar[int]
@@ -73,6 +73,7 @@ class SubscribeRequest(_message.Message):
     SNAPSHOT_LIMIT_FIELD_NUMBER: _ClassVar[int]
     ANY_OF_FIELD_NUMBER: _ClassVar[int]
     SINCE_EVENT_ID_FIELD_NUMBER: _ClassVar[int]
+    FIELDS_FIELD_NUMBER: _ClassVar[int]
     tenant_id: str
     message_type: str
     filters: _containers.RepeatedCompositeFieldContainer[LiveQueryPredicate]
@@ -80,7 +81,8 @@ class SubscribeRequest(_message.Message):
     snapshot_limit: int
     any_of: _containers.RepeatedCompositeFieldContainer[LiveQueryAnyOf]
     since_event_id: str
-    def __init__(self, tenant_id: _Optional[str] = ..., message_type: _Optional[str] = ..., filters: _Optional[_Iterable[_Union[LiveQueryPredicate, _Mapping]]] = ..., project_id: _Optional[str] = ..., snapshot_limit: _Optional[int] = ..., any_of: _Optional[_Iterable[_Union[LiveQueryAnyOf, _Mapping]]] = ..., since_event_id: _Optional[str] = ...) -> None: ...
+    fields: _containers.RepeatedScalarFieldContainer[str]
+    def __init__(self, tenant_id: _Optional[str] = ..., message_type: _Optional[str] = ..., filters: _Optional[_Iterable[_Union[LiveQueryPredicate, _Mapping]]] = ..., project_id: _Optional[str] = ..., snapshot_limit: _Optional[int] = ..., any_of: _Optional[_Iterable[_Union[LiveQueryAnyOf, _Mapping]]] = ..., since_event_id: _Optional[str] = ..., fields: _Optional[_Iterable[str]] = ...) -> None: ...
 
 class SubscribeResponse(_message.Message):
     __slots__ = ("snapshot", "change", "heartbeat", "error")
@@ -95,12 +97,14 @@ class SubscribeResponse(_message.Message):
     def __init__(self, snapshot: _Optional[_Union[LiveQuerySnapshot, _Mapping]] = ..., change: _Optional[_Union[LiveQueryChange, _Mapping]] = ..., heartbeat: _Optional[_Union[LiveQueryHeartbeat, _Mapping]] = ..., error: _Optional[_Union[_dto_pb2.ApiError, _Mapping]] = ...) -> None: ...
 
 class LiveQuerySnapshot(_message.Message):
-    __slots__ = ("rows_json", "row_count")
+    __slots__ = ("rows_json", "row_count", "omitted_fields")
     ROWS_JSON_FIELD_NUMBER: _ClassVar[int]
     ROW_COUNT_FIELD_NUMBER: _ClassVar[int]
+    OMITTED_FIELDS_FIELD_NUMBER: _ClassVar[int]
     rows_json: _containers.RepeatedScalarFieldContainer[str]
     row_count: int
-    def __init__(self, rows_json: _Optional[_Iterable[str]] = ..., row_count: _Optional[int] = ...) -> None: ...
+    omitted_fields: _containers.RepeatedScalarFieldContainer[str]
+    def __init__(self, rows_json: _Optional[_Iterable[str]] = ..., row_count: _Optional[int] = ..., omitted_fields: _Optional[_Iterable[str]] = ...) -> None: ...
 
 class LiveQueryChange(_message.Message):
     __slots__ = ("op", "row_json", "event_id")

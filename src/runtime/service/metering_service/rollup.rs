@@ -110,7 +110,8 @@ async fn load_usage_rollups(
         .bind(TOPIC_USAGE_ROLLUP)
         .bind(limit)
         .bind(DEFAULT_UNIT)
-        .fetch_all(pool)
+        // The rollup spans tenants: a forced usage table would show it nothing.
+        .fetch_all(crate::runtime::system_scope::system(pool))
         .await
         .map_err(|err| format!("load metering usage rollups failed: {err}"))?;
 

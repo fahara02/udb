@@ -156,7 +156,7 @@ var File_udb_core_authz_entity_v1_policy_set_proto protoreflect.FileDescriptor
 
 const file_udb_core_authz_entity_v1_policy_set_proto_rawDesc = "" +
 	"\n" +
-	")udb/core/authz/entity/v1/policy_set.proto\x12\x18udb.core.authz.entity.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1budb/core/common/v1/db.proto\x1a!udb/core/common/v1/security.proto\"\xd1\f\n" +
+	")udb/core/authz/entity/v1/policy_set.proto\x12\x18udb.core.authz.entity.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1budb/core/common/v1/db.proto\x1a!udb/core/common/v1/security.proto\"\x8d\r\n" +
 	"\tPolicySet\x12T\n" +
 	"\rpolicy_set_id\x18\x01 \x01(\tB0\x82\xb7\x18,\n" +
 	"\rpolicy_set_id\x12\x04UUID\x18\x01(\x01:\x11gen_random_uuid()R\vpolicySetId\x12_\n" +
@@ -192,9 +192,9 @@ const file_udb_core_authz_entity_v1_policy_set_proto_rawDesc = "" +
 	"\n" +
 	"deleted_at\x18\v \x01(\v2\x1a.google.protobuf.TimestampB4\x82\xb7\x180\n" +
 	"\n" +
-	"deleted_at\x12\vTIMESTAMPTZZ\x15Soft-delete tombstoneR\tdeletedAt:\xb0\x03\xfa\xb6\x18\x90\x02\n" +
-	"\vpolicy_sets\x12\tudb_authz\x18( \x01*?Governed policy sets owning versioned, reviewable policy drafts0\x018\x01@\x01b^\n" +
-	"\x10tenant_isolation\x1aH(tenant_id::text = current_setting('app.current_tenant_id', true)::text)(\x01\x8a\x01J\n" +
+	"deleted_at\x12\vTIMESTAMPTZZ\x15Soft-delete tombstoneR\tdeletedAt:\xec\x03\xfa\xb6\x18\xcc\x02\n" +
+	"\vpolicy_sets\x12\tudb_authz\x18( \x01*?Governed policy sets owning versioned, reviewable policy drafts0\x018\x01@\x01b\x99\x01\n" +
+	"\x10tenant_isolation\x1a\x82\x01((tenant_id::text = current_setting('app.current_tenant_id', true)::text) OR current_setting('app.platform_admin', true) = 'true')(\x01\x8a\x01J\n" +
 	"\"uq_policy_sets_tenant_project_name\x12\x05BTREE\x18\x01Z\ttenant_idZ\n" +
 	"project_idZ\x04name\x8a\xb2\x19\x96\x01\n" +
 	"\x06tenant\x1a\ttenant_id*4tenant_id = current_setting('app.current_tenant_id')2\vsoft_delete:\x10authz.governance@\xfb\x13H\x02R\x06tenantZ\bstandardr\x15tenant.data_residencyB\xf9\x01\n" +

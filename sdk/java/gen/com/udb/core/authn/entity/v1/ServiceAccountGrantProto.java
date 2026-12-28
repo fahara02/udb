@@ -44,7 +44,7 @@ public final class ServiceAccountGrantProto {
       "nt_grant.proto\022\030udb.core.authn.entity.v1" +
       "\032\037google/protobuf/timestamp.proto\032\033udb/c" +
       "ore/common/v1/db.proto\032!udb/core/common/" +
-      "v1/security.proto\"\244\014\n\023ServiceAccountGran" +
+      "v1/security.proto\"\340\014\n\023ServiceAccountGran" +
       "t\022F\n\010grant_id\030\001 \001(\tB+\202\267\030\'\n\010grant_id\022\004UUI" +
       "D\030\001(\001:\021gen_random_uuid()R\007grantId\022l\n\007use" +
       "r_id\030\002 \001(\tBS\202\267\030O\n\007user_id\022\004UUID\030\001J\035\n\005use" +
@@ -70,27 +70,29 @@ public final class ServiceAccountGrantProto {
       "&\202\267\030\"\n\ncreated_at\022\013TIMESTAMPTZ\030\001:\005now()R" +
       "\tcreatedAt\022a\n\nupdated_at\030\014 \001(\0132\032.google." +
       "protobuf.TimestampB&\202\267\030\"\n\nupdated_at\022\013TI" +
-      "MESTAMPTZ\030\001:\005now()R\tupdatedAt:\210\004\372\266\030\366\002\n\026s" +
+      "MESTAMPTZ\030\001:\005now()R\tupdatedAt:\304\004\372\266\030\262\003\n\026s" +
       "ervice_account_grants\022\tudb_authn\030\032 \001*9Ty" +
       "ped operator-approved scope grants for s" +
-      "ervice accounts8\001@\001b^\n\020tenant_isolation\032" +
-      "H(tenant_id::text = current_setting(\'app" +
-      ".current_tenant_id\', true)::text)(\001\212\0019\n#" +
-      "idx_service_account_grants_identity\030\001Z\020s" +
-      "ervice_identity\212\001,\n\037idx_service_account_" +
-      "grants_user\030\001Z\007user_id\352\001\007primary\362\001$udb.a" +
-      "uthn.service_account_grants.cdc\372\001\021authn:" +
-      "grants:read\212\262\031\210\001\n\006tenant\032\ttenant_id*4ten" +
-      "ant_id = current_setting(\'app.current_te" +
-      "nant_id\')2\004none:\014authn.policyH\002R\006tenantZ" +
-      "\010standardr\025tenant.data_residencyB\203\002\n\034com" +
-      ".udb.core.authn.entity.v1B\030ServiceAccoun" +
-      "tGrantProtoP\001ZDgithub.com/fahara02/udb/s" +
-      "dk/go/gen/udb/core/authn/entity/v1;entit" +
-      "yv1\242\002\004UCAE\252\002\030Udb.Core.Authn.Entity.V1\312\002\030" +
-      "Udb\\Core\\Authn\\Entity\\V1\342\002$Udb\\GPBMetada" +
-      "ta\\Core\\Authn\\Entity\\V1\352\002\034Udb::Core::Aut" +
-      "hn::Entity::V1b\006proto3"
+      "ervice accounts8\001@\001b\231\001\n\020tenant_isolation" +
+      "\032\202\001((tenant_id::text = current_setting(\'" +
+      "app.current_tenant_id\', true)::text) OR " +
+      "current_setting(\'app.platform_admin\', tr" +
+      "ue) = \'true\')(\001\212\0019\n#idx_service_account_" +
+      "grants_identity\030\001Z\020service_identity\212\001,\n\037" +
+      "idx_service_account_grants_user\030\001Z\007user_" +
+      "id\352\001\007primary\362\001$udb.authn.service_account" +
+      "_grants.cdc\372\001\021authn:grants:read\212\262\031\210\001\n\006te" +
+      "nant\032\ttenant_id*4tenant_id = current_set" +
+      "ting(\'app.current_tenant_id\')2\004none:\014aut" +
+      "hn.policyH\002R\006tenantZ\010standardr\025tenant.da" +
+      "ta_residencyB\203\002\n\034com.udb.core.authn.enti" +
+      "ty.v1B\030ServiceAccountGrantProtoP\001ZDgithu" +
+      "b.com/fahara02/udb/sdk/go/gen/udb/core/a" +
+      "uthn/entity/v1;entityv1\242\002\004UCAE\252\002\030Udb.Cor" +
+      "e.Authn.Entity.V1\312\002\030Udb\\Core\\Authn\\Entit" +
+      "y\\V1\342\002$Udb\\GPBMetadata\\Core\\Authn\\Entity" +
+      "\\V1\352\002\034Udb::Core::Authn::Entity::V1b\006prot" +
+      "o3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,

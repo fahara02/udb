@@ -1610,6 +1610,7 @@ impl AuthnServiceImpl {
             &rec.tenant_id,
             &rec.project_id,
         )?;
+        super::erase_user::refuse_erased_account(&rec)?;
         // If the request RE-TARGETS the user's tenant/project, the new values must
         // also be within the caller's authority — otherwise a tenant-A admin could
         // move a user into tenant-B. Cross-tenant admins may relocate freely.
@@ -1780,6 +1781,7 @@ impl AuthnServiceImpl {
             &rec.project_id,
         )?;
         self.refuse_platform_authority_target(&rec.user_id).await?;
+        super::erase_user::refuse_erased_account(&rec)?;
         let old_status = account_status_to_proto(rec.status);
         rec.status = account_status_from_proto(req.new_status);
         let now = now_unix();
@@ -2106,6 +2108,7 @@ impl AuthnServiceImpl {
             &user.project_id,
         )?;
         self.refuse_platform_authority_target(&user.user_id).await?;
+        super::erase_user::refuse_erased_account(&user)?;
         if user.account_kind != authn::AccountKind::Person {
             return Err(crate::runtime::executor_utils::failed_precondition_fields(
                 "AdminSetTemporaryPassword sets a person's temporary password; a service \

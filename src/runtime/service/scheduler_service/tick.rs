@@ -87,12 +87,17 @@ pub(crate) async fn run_scheduler_tick_once(
     let claim_sql = due_jobs_claim_sql(&m);
     let batch = batch_size.clamp(1, MAX_LIST_ROWS);
 
-    let mut tx = pool.begin().await.map_err(|err| {
-        scheduler_internal_status(
-            "scheduler_tick_begin",
-            format!("scheduler tick begin failed: {err}"),
-        )
-    })?;
+    // The tick claims due rows of every tenant: unscoped, a role that row
+    // security filters would claim nothing and report a quiet pass.
+    let mut tx = crate::runtime::system_scope::system(pool)
+        .begin()
+        .await
+        .map_err(|err| {
+            scheduler_internal_status(
+                "scheduler_tick_begin",
+                format!("scheduler tick begin failed: {err}"),
+            )
+        })?;
     let rows = sqlx::query(&claim_sql)
         .bind(batch)
         .fetch_all(&mut *tx)

@@ -37,9 +37,10 @@ import (
 //     retries a transient failure like the service-account exchange does.
 
 const (
-	reconnectBaseDelay    = 500 * time.Millisecond
-	reconnectMaxDelay     = 5 * time.Second
-	reconnectKickInterval = time.Second
+	exchangeForTenantMethod = authnServicePrefix + "ExchangeServiceTokenForTenant"
+	reconnectBaseDelay      = 500 * time.Millisecond
+	reconnectMaxDelay       = 5 * time.Second
+	reconnectKickInterval   = time.Second
 	// rejectedRenewInterval is how soon after renewing a refused bearer another
 	// refusal is taken as final rather than as a reason to renew again.
 	rejectedRenewInterval = 5 * time.Second
@@ -86,7 +87,10 @@ func sentAuthorization(ctx context.Context) string {
 // broker refused, as UNAUTHENTICATED, the bearer the credential owner attached,
 // and the owner has marked it for renewal.
 func (g *GeneratedClient) renewRejectedBearer(method string, err error, sent string) bool {
-	if sent == "" || status.Code(err) != codes.Unauthenticated || strings.HasPrefix(method, authnServicePrefix) {
+	// The tenant exchange is the one AuthnService call whose credential is the
+	// owned bearer itself.
+	if sent == "" || status.Code(err) != codes.Unauthenticated ||
+		strings.HasPrefix(method, authnServicePrefix) && method != exchangeForTenantMethod {
 		return false
 	}
 	reject := g.bearerRejected.Load()
@@ -94,6 +98,35 @@ func (g *GeneratedClient) renewRejectedBearer(method string, err error, sent str
 		return false
 	}
 	return (*reject)(sent)
+}
+
+// refusalStreamInterceptor marks a bearer the broker refused on a stream for
+// renewal. A stream is never replayed here: the caller that reconnects
+// (LiveQuery, Consume) resolves the renewed bearer. It is chained after the
+// generated interceptor, so ctx already carries the bearer the stream is sent
+// with.
+func (g *GeneratedClient) refusalStreamInterceptor() grpc.StreamClientInterceptor {
+	return func(ctx context.Context, desc *grpc.StreamDesc, cc *grpc.ClientConn, method string, streamer grpc.Streamer, opts ...grpc.CallOption) (grpc.ClientStream, error) {
+		stream, err := streamer(ctx, desc, cc, method, opts...)
+		if err != nil {
+			return nil, err
+		}
+		return &refusalStream{ClientStream: stream, client: g, method: method, sent: sentAuthorization(ctx)}, nil
+	}
+}
+
+type refusalStream struct {
+	grpc.ClientStream
+	client       *GeneratedClient
+	method, sent string
+}
+
+func (s *refusalStream) RecvMsg(message any) error {
+	err := s.ClientStream.RecvMsg(message)
+	if err != nil {
+		s.client.renewRejectedBearer(s.method, err, s.sent)
+	}
+	return err
 }
 
 // bearerRejected handles the broker's refusal of bearer sent. It returns true

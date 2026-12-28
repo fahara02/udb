@@ -45,7 +45,7 @@ public final class TokenRevocationProto {
       "gle/protobuf/timestamp.proto\032$udb/core/a" +
       "uthn/entity/v1/enums.proto\032\033udb/core/com" +
       "mon/v1/db.proto\032!udb/core/common/v1/secu" +
-      "rity.proto\"\373\007\n\017TokenRevocation\022\210\001\n\010jti_h" +
+      "rity.proto\"\236\n\n\017TokenRevocation\022\210\001\n\010jti_h" +
       "ash\030\001 \001(\tBm\350\265\030\001\360\265\030\001\202\267\030=\n\010jti_hash\022\014VARCH" +
       "AR(128)\030\001(\001Z\037Keyed digest of the revoked" +
       " jti\212\267\030 \010\004\020\001\030\0032\013hmac-sha256:\013authn-token" +
@@ -61,23 +61,30 @@ public final class TokenRevocationProto {
       "STAMPTZ\030\001:\021CURRENT_TIMESTAMP`\001h\001R\trevoke" +
       "dAt\022=\n\nrevoked_by\030\006 \001(\tB\036\202\267\030\032\n\nrevoked_b" +
       "y\022\014VARCHAR(160)R\trevokedBy\0222\n\006reason\030\007 \001" +
-      "(\tB\032\202\267\030\026\n\006reason\022\014VARCHAR(120)R\006reason:\337" +
-      "\002\372\266\030\227\002\n\021token_revocations\022\tudb_authn\030\026 \001" +
+      "(\tB\032\202\267\030\026\n\006reason\022\014VARCHAR(120)R\006reason:\202" +
+      "\005\372\266\030\272\004\n\021token_revocations\022\tudb_authn\030\026 \001" +
       "*:Durable cluster-wide token revocation " +
-      "list (jti deny list)\212\001+\n\031idx_token_revoc" +
-      "ations_jti\022\004HASHZ\010jti_hash\212\0012\n\035idx_token" +
-      "_revocations_expires\022\005BTREEZ\nexpires_at\212" +
-      "\0010\n\034idx_token_revocations_tenant\022\005BTREEZ" +
-      "\ttenant_id\352\001\007primary\372\001\026authn:revocations" +
-      ":read\212\262\031?\n\006tenant\032\ttenant_id2\004none:\016auth" +
-      "n.security@ZH\002R\006tenantZ\010standardB\377\001\n\034com" +
-      ".udb.core.authn.entity.v1B\024TokenRevocati" +
-      "onProtoP\001ZDgithub.com/fahara02/udb/sdk/g" +
-      "o/gen/udb/core/authn/entity/v1;entityv1\242" +
-      "\002\004UCAE\252\002\030Udb.Core.Authn.Entity.V1\312\002\030Udb\\" +
-      "Core\\Authn\\Entity\\V1\342\002$Udb\\GPBMetadata\\C" +
-      "ore\\Authn\\Entity\\V1\352\002\034Udb::Core::Authn::" +
-      "Entity::V1b\006proto3"
+      "list (jti deny list)@\001b\236\002\n\020tenant_isolat" +
+      "ion\032\202\001((tenant_id = NULLIF(current_setti" +
+      "ng(\'app.current_tenant_id\', true), \'\')) " +
+      "OR current_setting(\'app.platform_admin\'," +
+      " true) = \'true\')\"\202\001((tenant_id = NULLIF(" +
+      "current_setting(\'app.current_tenant_id\'," +
+      " true), \'\')) OR current_setting(\'app.pla" +
+      "tform_admin\', true) = \'true\')(\001\212\001+\n\031idx_" +
+      "token_revocations_jti\022\004HASHZ\010jti_hash\212\0012" +
+      "\n\035idx_token_revocations_expires\022\005BTREEZ\n" +
+      "expires_at\212\0010\n\034idx_token_revocations_ten" +
+      "ant\022\005BTREEZ\ttenant_id\352\001\007primary\372\001\026authn:" +
+      "revocations:read\212\262\031?\n\006tenant\032\ttenant_id2" +
+      "\004none:\016authn.security@ZH\002R\006tenantZ\010stand" +
+      "ardB\377\001\n\034com.udb.core.authn.entity.v1B\024To" +
+      "kenRevocationProtoP\001ZDgithub.com/fahara0" +
+      "2/udb/sdk/go/gen/udb/core/authn/entity/v" +
+      "1;entityv1\242\002\004UCAE\252\002\030Udb.Core.Authn.Entit" +
+      "y.V1\312\002\030Udb\\Core\\Authn\\Entity\\V1\342\002$Udb\\GP" +
+      "BMetadata\\Core\\Authn\\Entity\\V1\352\002\034Udb::Co" +
+      "re::Authn::Entity::V1b\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,

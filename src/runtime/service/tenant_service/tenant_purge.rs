@@ -613,9 +613,10 @@ async fn read_target_tenant_version(
         tenant_id = m.q("tenant_id"),
         deleted = m.q("deleted_at"),
     );
+    // The admin purge names another tenant, after its platform authorization.
     let row = sqlx::query(&sql)
         .bind(target)
-        .fetch_optional(pool)
+        .fetch_optional(crate::runtime::system_scope::system(pool))
         .await
         .map_err(|err| {
             tenant_internal_status(
@@ -1204,7 +1205,7 @@ async fn execute_soft_purge(
         .bind(target)
         .bind(actor_uuid)
         .bind(TENANT_STATUS_INACTIVE_DB)
-        .fetch_optional(pool)
+        .fetch_optional(crate::runtime::system_scope::tenant(pool, target))
         .await
         .map_err(|err| {
             tenant_internal_status(

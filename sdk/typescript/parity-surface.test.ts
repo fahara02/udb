@@ -865,7 +865,7 @@ test("predicate helpers build the wire predicates", () => {
 test("liveQuery delivers snapshot and changes and absorbs keepalives", async () => {
   reset();
   fixture.subscribe.push((call) => {
-    call.write({ snapshot: { rows_json: ['{"id":"1"}', '{"id":"2"}'], row_count: "2" } });
+    call.write({ snapshot: { rows_json: ['{"id":"1"}', '{"id":"2"}'], row_count: "2", omitted_fields: ["email"] } });
     call.write({ heartbeat: {} });
     call.write({ change: { op: "LIVE_QUERY_CHANGE_OP_UNSPECIFIED", event_id: "", row_json: "" } });
     call.write({ change: { op: "LIVE_QUERY_CHANGE_OP_INSERT", row_json: '{"id":"3"}', event_id: "e3" } });
@@ -879,7 +879,7 @@ test("liveQuery delivers snapshot and changes and absorbs keepalives", async () 
       liveQuery(
         udb,
         LOCK,
-        { where: [lqEq("status", "HELD")], anyOf: [[lqEq("owner", "me"), lqEq("assignee", "me")]], snapshotLimit: 7, signal: abort.signal },
+        { where: [lqEq("status", "HELD")], anyOf: [[lqEq("owner", "me"), lqEq("assignee", "me")]], fields: ["id", "status"], snapshotLimit: 7, signal: abort.signal },
         collectUntil(events, 3, abort),
       ),
       /done/,
@@ -889,6 +889,7 @@ test("liveQuery delivers snapshot and changes and absorbs keepalives", async () 
     assert.equal(sent.request.project_id, PROJECT);
     assert.equal(sent.request.message_type, LOCK);
     assert.equal(sent.request.snapshot_limit, 7);
+    assert.deepEqual(sent.request.fields, ["id", "status"]);
     assert.equal(sent.request.filters[0].op, "LIVE_QUERY_COMPARISON_EQ");
     assert.equal(sent.request.any_of[0].predicates.length, 2);
     assert.equal(sent.request.since_event_id, "");
@@ -1585,7 +1586,6 @@ for (const [name, change, message] of [
   ["project", { project_id: "other" }, /renewed principal changed project/],
   ["user", { user_id: "other" }, /renewed principal changed user/],
   ["service identity", { service_identity: "other" }, /renewed principal changed service identity/],
-  ["scopes", { scopes: ["udb:admin"] }, /renewed principal changed scopes/],
 ] as Array<[string, Record<string, unknown>, RegExp]>) {
   test(`a refresh whose principal changed ${name} fails closed with no re-login`, async () => {
     let principalNow: any;
@@ -1664,12 +1664,17 @@ test("an API key re-exchange that changes the principal fails closed and adopts 
       assert.equal((await udb.refreshIfNeeded()).accessToken, SERVICE_BEARER, "the same principal may renew");
     }
     assert.equal(udb.credentialError(), null);
-    fixture.principal = principalFixture({ scopes: ["udb:read", "svc:scope", "udb:admin"] });
+    const widened = ["udb:read", "svc:scope", "udb:admin"];
+    fixture.principal = principalFixture({ scopes: widened });
     await expire();
-    await assert.rejects(udb.refreshIfNeeded(), (err: Error) => err instanceof CredentialBindingError && /changed scopes/.test(err.message));
+    await udb.refreshIfNeeded();
+    assert.deepEqual(udb.principal().scopes, widened, "a changed grant is adopted");
+    assert.deepEqual(udb.sharedMeta.scopes, widened);
+    fixture.principal = principalFixture({ service_identity: "other" });
+    await expire();
+    await assert.rejects(udb.refreshIfNeeded(), (err: Error) => err instanceof CredentialBindingError && /service identity/.test(err.message));
     assert.equal(udb.bearer(), "");
-    assert.deepEqual(udb.principal().scopes, ["udb:read", "svc:scope"], "the refused principal is not adopted");
-    assert.deepEqual(udb.sharedMeta.scopes, ["udb:read", "svc:scope"]);
+    assert.deepEqual(udb.sharedMeta.scopes, widened, "the refused principal is not adopted");
     await assert.rejects(udb.ready(), /credential refresh is failing/);
     await assert.rejects(udb.refreshIfNeeded(), CredentialBindingError);
     fixture.principal = principalFixture({ scopes: ["udb:admin"] });

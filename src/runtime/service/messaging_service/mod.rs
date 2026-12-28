@@ -65,6 +65,7 @@ pub(crate) type InboxStream = std::pin::Pin<
 >;
 
 /// Postgres-backed `MessagingService` handler.
+#[derive(Clone)]
 pub struct MessagingServiceImpl {
     /// Runtime handle for the native-store binding (per-project Postgres pool).
     pub(crate) runtime: Option<Arc<DataBrokerRuntime>>,

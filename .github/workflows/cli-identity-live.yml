@@ -2,6 +2,8 @@ name: Declarative identity CLI live proof
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
 
 permissions:
   contents: read
@@ -69,7 +71,7 @@ jobs:
           cargo build --locked --no-default-features --features postgres,runtime-logging --bin udb
           cargo test --locked --no-default-features --features postgres,runtime-logging --bin udb cli::identity_ops::tests:: -- --nocapture \
             | tee ci-identity-output/source-regressions.log
-          grep -Eq '^test result: ok\. 8 passed; 0 failed; 0 ignored; 0 measured; [0-9]+ filtered out; finished in ' ci-identity-output/source-regressions.log
+          grep -Eq '^test result: ok\. 15 passed; 0 failed; 0 ignored; 0 measured; [0-9]+ filtered out; finished in ' ci-identity-output/source-regressions.log
       - name: Prepare private operator credentials and native SDK client
         timeout-minutes: 5
         shell: bash
@@ -89,6 +91,36 @@ jobs:
                   print(f"::add-mask::{value}")
                   output.write(f"{name}={value}\n")
           PY
+      - name: Set up an empty database in one step, then change nothing
+        timeout-minutes: 10
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p ci-identity-output
+          install -d -m 700 "$RUNNER_TEMP/setup"
+          cat > "$RUNNER_TEMP/setup/udb.yaml" <<YAML
+          tenant: $UDB_LIVE_TENANT
+          project: $UDB_LIVE_PROJECT
+          admin:
+            username: $UDB_LIVE_USERNAME
+            email: o4-operator@example.invalid
+            tenant_code: o4-tenant
+            password_ref: {env: O4_OPERATOR_PASSWORD}
+          YAML
+          target/debug/udb up -f "$RUNNER_TEMP/setup/udb.yaml" --proto proto > "$RUNNER_TEMP/setup/first.json"
+          target/debug/udb up -f "$RUNNER_TEMP/setup/udb.yaml" --proto proto > "$RUNNER_TEMP/setup/second.json"
+          python3 - <<'PY'
+          import json, os
+          def steps(name):
+              report = json.load(open(os.path.join(os.environ["RUNNER_TEMP"], "setup", name)))
+              return {step["step"]: step["status"] for step in report["steps"]}
+          first, second = steps("first.json"), steps("second.json")
+          for step in ("schema", "catalog", "admin"):
+              assert first[step] == "done", (step, first)
+          assert second["schema"] == "ok" and second["catalog"] == "skipped" and second["admin"] == "skipped", second
+          assert not {"done", "failed"} & set(second.values()), second
+          print("Empty database set up once; the second run changed nothing")
+          PY
       - name: Run the real signed native CLI proof
         timeout-minutes: 10
         shell: bash
@@ -103,10 +135,6 @@ jobs:
             fi
           }
           trap cleanup EXIT
-          target/debug/udb auth bootstrap user \
-            --username "$UDB_LIVE_USERNAME" --email "o4-operator@example.invalid" \
-            --password "$O4_OPERATOR_PASSWORD" --tenant "$UDB_LIVE_TENANT" \
-            --project "$UDB_LIVE_PROJECT" > "$RUNNER_TEMP/o4-bootstrap.json"
           target/debug/udb serve proto "" "$UDB_GRPC_ADDR" > "$RUNNER_TEMP/o4-broker.log" 2>&1 &
           broker_pid=$!
           for attempt in {1..60}; do
@@ -121,6 +149,36 @@ jobs:
             fi
             sleep 2
           done
+          # With the broker up, `udb up` signs in as the declared admin and
+          # applies the parts that need it; a second run changes nothing.
+          cat >> "$RUNNER_TEMP/setup/udb.yaml" <<YAML
+          service_accounts:
+            - identity: setup-proof-identity
+              project: $UDB_LIVE_PROJECT
+              scopes: ["data:read"]
+              provision:
+                username: setup-proof-service
+                email: setup-proof-service@example.invalid
+                password_ref: {file: service.password, generate: true}
+              api_keys:
+                - {name: setup-proof, scopes: ["data:read"], secret_output: service.key}
+          vault:
+            transit_keys:
+              - {name: setup-proof, algorithm: ed25519}
+          YAML
+          target/debug/udb up -f "$RUNNER_TEMP/setup/udb.yaml" --proto proto > "$RUNNER_TEMP/setup/third.json"
+          target/debug/udb up -f "$RUNNER_TEMP/setup/udb.yaml" --proto proto > "$RUNNER_TEMP/setup/fourth.json"
+          python3 - <<'PY'
+          import json, os
+          def steps(name):
+              report = json.load(open(os.path.join(os.environ["RUNNER_TEMP"], "setup", name)))
+              return {step["step"]: step["status"] for step in report["steps"]}
+          third, fourth = steps("third.json"), steps("fourth.json")
+          assert third["identities"] == "done" and third["vault"] == "done", third
+          assert fourth["identities"] == "skipped" and fourth["vault"] == "skipped", fourth
+          assert not {"done", "failed"} & set(fourth.values()), fourth
+          print("Identities and transit key applied once; the second run changed nothing")
+          PY
           # Python gRPC expects host:port; the CLI accepts the existing HTTP URI.
           UDB_AUTH_GRPC_TARGET=127.0.0.1:50061 python3 scripts/cli_identity_live.py \
             --bin target/debug/udb --output ci-identity-output/receipt.json

@@ -342,11 +342,19 @@ impl DataBrokerService {
         // Privilege check
         let priv_report = if init.postgres_configured {
             let pr = self.runtime_snapshot().check_postgres_privileges().await;
-            if !pr.create_publication {
-                warnings.push("PG role lacks CREATE PUBLICATION privilege".into());
+            if pr.role_superuser || pr.role_bypassrls {
+                warnings.push(
+                    "PG role is a superuser or has BYPASSRLS: database row security does not \
+                     restrict the broker"
+                        .into(),
+                );
             }
-            if !pr.replication_slot {
-                warnings.push("PG role lacks replication role for CDC".into());
+            if !pr.forced_identity_tables.is_empty() && !pr.identity_pool {
+                warnings.push(format!(
+                    "FORCE ROW LEVEL SECURITY on {} hides rows from the broker: restart it so \
+                     the identity services get their own pool",
+                    pr.forced_identity_tables.join(", ")
+                ));
             }
             Some(pr)
         } else {

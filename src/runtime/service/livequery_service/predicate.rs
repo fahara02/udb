@@ -507,6 +507,56 @@ pub(crate) fn mask_row(mut row: serde_json::Value, masked_columns: &[String]) ->
     row
 }
 
+/// What a subscriber sees of a row, the same in the snapshot and in every change.
+#[derive(Debug, Clone, Default)]
+pub(crate) struct RowView {
+    /// Columns shown as `***MASKED***`.
+    pub masked: Vec<String>,
+    /// The names of the columns to keep; `None` keeps all.
+    pub keep: Option<std::collections::BTreeSet<String>>,
+}
+
+impl RowView {
+    pub(crate) fn apply(&self, row: serde_json::Value) -> serde_json::Value {
+        let mut row = mask_row(row, &self.masked);
+        if let (Some(keep), Some(map)) = (&self.keep, row.as_object_mut()) {
+            map.retain(|name, _| keep.contains(name));
+        }
+        row
+    }
+}
+
+/// The columns a subscription names, with the primary key; empty when it names none.
+pub(crate) fn subscribed_columns<'a>(
+    table: &'a crate::generation::ManifestTable,
+    fields: &[String],
+) -> Result<Vec<&'a crate::generation::ManifestColumn>, Status> {
+    let mut named = std::collections::BTreeSet::new();
+    for field in fields {
+        let field = field.trim();
+        let column = table
+            .columns
+            .iter()
+            .find(|column| column.column_name == field || column.field_name == field)
+            .ok_or_else(|| {
+                crate::runtime::executor_utils::invalid_argument_fields(
+                    format!("the live query source has no field '{field}'"),
+                    [("fields", "name fields of the source message")],
+                )
+            })?;
+        named.insert(column.column_name.as_str());
+    }
+    if named.is_empty() {
+        return Ok(Vec::new());
+    }
+    named.extend(table.primary_key.iter().map(String::as_str));
+    Ok(table
+        .columns
+        .iter()
+        .filter(|column| named.contains(column.column_name.as_str()))
+        .collect())
+}
+
 /// A subscription's filter as a data-plane filter, for a snapshot served by `Select`.
 pub(crate) fn logical_filter_to_json(filter: &LogicalFilter) -> Result<serde_json::Value, Status> {
     let unsupported = || {
@@ -569,9 +619,9 @@ pub(crate) fn logical_filter_to_json(filter: &LogicalFilter) -> Result<serde_jso
 pub(crate) fn left_filter_frame(
     envelope: &crate::cdc::CdcEnvelope,
     payload: &serde_json::Value,
-    masked_columns: &[String],
+    view: &RowView,
 ) -> lq_pb::SubscribeResponse {
-    let mut frame = change_frame(envelope, payload, masked_columns);
+    let mut frame = change_frame(envelope, payload, view);
     if let Some(lq_pb::subscribe_response::Payload::Change(change)) = frame.payload.as_mut() {
         change.op = lq_pb::LiveQueryChangeOp::Delete as i32;
     }
@@ -581,9 +631,9 @@ pub(crate) fn left_filter_frame(
 pub(crate) fn change_frame(
     envelope: &crate::cdc::CdcEnvelope,
     payload: &serde_json::Value,
-    masked_columns: &[String],
+    view: &RowView,
 ) -> lq_pb::SubscribeResponse {
-    let row = mask_row(change_row(payload), masked_columns);
+    let row = view.apply(change_row(payload));
     let change = lq_pb::LiveQueryChange {
         op: change_op(&envelope.topic, payload) as i32,
         row_json: serde_json::to_string(&row).unwrap_or_else(|_| "{}".to_string()),
@@ -609,6 +659,25 @@ pub(crate) fn keepalive_frame() -> lq_pb::SubscribeResponse {
 
 #[cfg(test)]
 mod predicate_tests {
+    /// A change shows the same fields as the snapshot, and masking still applies.
+    #[test]
+    fn a_row_view_keeps_the_named_fields_and_masks() {
+        let row = serde_json::json!({"id": 1, "status": "open", "email": "a@x"});
+        let all = super::RowView {
+            masked: vec!["email".to_string()],
+            keep: None,
+        };
+        assert_eq!(all.apply(row.clone())["email"], "***MASKED***");
+        let some = super::RowView {
+            keep: Some(["id", "email"].map(str::to_string).into()),
+            ..all
+        };
+        assert_eq!(
+            some.apply(row),
+            serde_json::json!({"id": 1, "email": "***MASKED***"})
+        );
+    }
+
     use serde_json::json;
 
     use super::lq_pb;

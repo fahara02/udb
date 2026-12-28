@@ -195,6 +195,79 @@ fn manual_backend_reconciliation_acknowledged() -> bool {
     )
 }
 
+/// `udb serve` exits with this when the schema itself refuses the start: the
+/// protos and the database disagree in a way only a person can resolve, so a
+/// supervisor must not restart it (`RestartPreventExitStatus=78` for systemd).
+/// It is `EX_CONFIG` of `sysexits.h`.
+pub const SCHEMA_REFUSAL_EXIT_CODE: i32 = 78;
+/// In every such refusal's message; the command line turns it into the code.
+pub const SCHEMA_REFUSAL_MARKER: &str = "UDB_STARTUP_SCHEMA_REFUSED";
+
+fn schema_refusal(message: String) -> String {
+    format!("{message} [{SCHEMA_REFUSAL_MARKER}: exit {SCHEMA_REFUSAL_EXIT_CODE}]")
+}
+
+/// What an application release built from older protos lacks, when every blocked
+/// change is a drop of a table or column of the project.
+fn missing_from_protos(blocked: &[&ChangeOperation]) -> Option<Vec<String>> {
+    let drops = !blocked.is_empty()
+        && blocked.iter().all(|change| {
+            matches!(change.kind, ChangeKind::DropTable | ChangeKind::DropColumn)
+                && !(change.schema == "udb" || change.schema.starts_with("udb_"))
+        });
+    drops.then(|| {
+        blocked
+            .iter()
+            .map(|change| {
+                if change.column.is_empty() {
+                    format!("table {}.{}", change.schema, change.table)
+                } else {
+                    format!(
+                        "column {}.{}.{}",
+                        change.schema, change.table, change.column
+                    )
+                }
+            })
+            .collect()
+    })
+}
+
+/// The refusal of a broker whose protos are older than the database's schema:
+/// which catalog is active, what the protos lack and what to run.
+fn protos_behind_message(
+    project: &str,
+    active: Option<(&str, &str)>,
+    applied_checksum: &str,
+    missing: &[String],
+) -> String {
+    let active = match active {
+        Some((catalog_id, checksum)) => format!(
+            "the ACTIVE catalog of project '{project}' is {catalog_id} (schema checksum {checksum})"
+        ),
+        None => format!("project '{project}' has no ACTIVE catalog"),
+    };
+    let shown = missing
+        .iter()
+        .take(20)
+        .cloned()
+        .collect::<Vec<_>>()
+        .join(", ");
+    let more = match missing.len().saturating_sub(20) {
+        0 => String::new(),
+        more => format!(" and {more} more"),
+    };
+    format!(
+        "this broker's protos are older than the schema of its database: {active}, and the \
+         last applied schema (checksum {applied_checksum}) has {} table(s) or column(s) these \
+         protos lack: {shown}{more}. Nothing was changed and nothing will be dropped. Start the \
+         application release whose protos declare them (`udb catalog status --project \
+         {project}` shows the ACTIVE catalog). To start this older release and keep them, stop \
+         every newer broker and run `udb upgrade step-back`. To remove them on purpose, mark \
+         each with allow_drop and run `udb schema change`",
+        missing.len()
+    )
+}
+
 const REVIEW_REQUIRED_SQL_ARTIFACT_MARKER: &str = "UDB:sql_artifact_requires_review=true";
 
 fn sql_artifact_requires_review(content: &str) -> bool {
@@ -274,6 +347,33 @@ fn approval_policy_requires_signed_plan(
     signing_key_env_set || config.requires_signed_plan()
 }
 
+/// The changes that need an approved plan, by name, so the refusal says what it holds.
+fn review_required_names(changes: &[ChangeOperation]) -> String {
+    let names = changes
+        .iter()
+        .filter(|change| change.safety == ChangeSafety::RequiresReview)
+        .map(|change| {
+            let object = [&change.schema, &change.table, &change.column]
+                .into_iter()
+                .filter(|part| !part.is_empty())
+                .cloned()
+                .collect::<Vec<_>>()
+                .join(".");
+            format!("{:?} {object}", change.kind)
+        })
+        .collect::<Vec<_>>();
+    let shown = names
+        .iter()
+        .take(20)
+        .cloned()
+        .collect::<Vec<_>>()
+        .join(", ");
+    match names.len().saturating_sub(20) {
+        0 => shown,
+        more => format!("{shown} and {more} more"),
+    }
+}
+
 fn require_approved_plan_for_changes(
     runtime: &DataBrokerRuntime,
     report: &mut StartupLifecycleReport,
@@ -293,8 +393,10 @@ fn require_approved_plan_for_changes(
             runtime,
             report,
             gate_reason,
-            "review-required migration work needs migration.require_approval_plan before it can run"
-                .to_string(),
+            format!(
+                "review-required migration work needs migration.require_approval_plan before it can run: {}",
+                review_required_names(changes)
+            ),
         ));
     }
 
@@ -492,6 +594,14 @@ async fn send_lifecycle_webhook(
     // UDB_OUTBOUND_TLS_REQUIRED is on; the client has bounded timeouts and
     // follows no redirects.
     let target = webhook_log_target(&cfg.url);
+    if !crate::runtime::security::outbound_delivery_enabled() {
+        tracing::info!(
+            webhook = %target,
+            reason = crate::runtime::security::OUTBOUND_DELIVERY_OFF,
+            "migration completion webhook not sent"
+        );
+        return;
+    }
     if let Err(reason) =
         crate::runtime::transport_policy::check_secret_url(&cfg.url, "migration notification_url")
     {
@@ -1262,7 +1372,7 @@ async fn run_startup_lifecycle_core(
                 runtime,
                 &mut report,
                 "empty_custom_input_with_prior_tables",
-                format!(
+                schema_refusal(format!(
                     "the served proto input contains 0 custom schemas but the prior manifest \
                      ({ledger_identity}) records {} custom table(s) (e.g. {}). Planning would \
                      drop every previously-known app table. Check the proto root and \
@@ -1275,7 +1385,7 @@ async fn run_startup_lifecycle_core(
                         .cloned()
                         .collect::<Vec<_>>()
                         .join(", "),
-                ),
+                )),
             ));
         }
     }
@@ -1341,6 +1451,38 @@ async fn run_startup_lifecycle_core(
             })
             .collect();
         if !blocked.is_empty() {
+            let blocked_changes: Vec<&ChangeOperation> = canonical_changes
+                .iter()
+                .filter(|c| c.safety == ChangeSafety::Blocked)
+                .collect();
+            if let Some(missing) = missing_from_protos(&blocked_changes) {
+                let project = std::env::var("UDB_PROJECT_ID")
+                    .ok()
+                    .filter(|value| !value.trim().is_empty())
+                    .unwrap_or_else(|| "default".to_string());
+                let active = runtime
+                    .active_project_catalog_schema_checksum(&project)
+                    .await
+                    .ok()
+                    .flatten();
+                let message = protos_behind_message(
+                    &project,
+                    active
+                        .as_ref()
+                        .map(|(id, checksum)| (id.as_str(), checksum.as_str())),
+                    prior_manifest
+                        .as_ref()
+                        .map(|p| p.checksum_sha256.as_str())
+                        .unwrap_or("<none>"),
+                    &missing,
+                );
+                return Err(fail(
+                    runtime,
+                    &mut report,
+                    "blocked_schema_change",
+                    schema_refusal(message),
+                ));
+            }
             // Only drops in UDB's own tables: this broker is older than the one
             // that migrated the database. Nothing should be dropped then.
             let older_broker = canonical_changes
@@ -1361,7 +1503,7 @@ async fn run_startup_lifecycle_core(
                 runtime,
                 &mut report,
                 "blocked_schema_change",
-                format!(
+                schema_refusal(format!(
                     "{} migration change(s) are blocked and cannot be applied even with an approved plan: {}; \
                      prior manifest: {ledger_identity} checksum={}.{way_back}",
                     blocked.len(),
@@ -1370,7 +1512,7 @@ async fn run_startup_lifecycle_core(
                         .as_ref()
                         .map(|p| p.checksum_sha256.as_str())
                         .unwrap_or("<none>"),
-                ),
+                )),
             ));
         }
         let review_count = canonical_changes
@@ -1393,7 +1535,7 @@ async fn run_startup_lifecycle_core(
                     runtime,
                     &mut report,
                     "migrate_disabled",
-                    format!(
+                    schema_refusal(format!(
                         "UDB_MIGRATE_ENABLED=false and the protos change the project's schema \
                          ({} change(s): {}). A start applies no project schema change while \
                          migration is off; nothing was applied. Review them with `udb plan`, \
@@ -1401,7 +1543,7 @@ async fn run_startup_lifecycle_core(
                          UDB_MIGRATE_ENABLED=true for this start",
                         held.len(),
                         held.iter().take(10).cloned().collect::<Vec<_>>().join("; ")
-                    ),
+                    )),
                 ));
             }
         }
@@ -3504,5 +3646,58 @@ mod tests {
         assert_eq!(decoded.lint_items, vec![finding]);
         assert_eq!(decoded.lint_error_count, 1);
         assert!(decoded.errors[0].contains("fix: use acme.authn.v1.User"));
+    }
+}
+
+#[cfg(test)]
+mod schema_refusal_tests {
+    use super::*;
+
+    fn change(kind: ChangeKind, schema: &str, column: &str) -> ChangeOperation {
+        ChangeOperation {
+            kind,
+            schema: schema.to_string(),
+            table: "invoices".to_string(),
+            column: column.to_string(),
+            safety: ChangeSafety::Blocked,
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn only_drops_of_project_objects_mean_the_protos_are_behind() {
+        let table = change(ChangeKind::DropTable, "app", "");
+        let column = change(ChangeKind::DropColumn, "app", "total");
+        assert_eq!(
+            missing_from_protos(&[&table, &column]),
+            Some(vec![
+                "table app.invoices".to_string(),
+                "column app.invoices.total".to_string()
+            ])
+        );
+        let own = change(ChangeKind::DropColumn, "udb_authn", "x");
+        assert!(missing_from_protos(&[&own]).is_none());
+        let other = change(ChangeKind::ChangeColumnType, "app", "total");
+        assert!(missing_from_protos(&[&table, &other]).is_none());
+        assert!(missing_from_protos(&[]).is_none());
+    }
+
+    #[test]
+    fn the_refusal_names_the_catalog_what_is_missing_and_the_code() {
+        let message = schema_refusal(protos_behind_message(
+            "billing",
+            Some(("cat-1", "abc")),
+            "abc",
+            &["column app.invoices.total".to_string()],
+        ));
+        for needle in [
+            "cat-1",
+            "column app.invoices.total",
+            "udb catalog status --project billing",
+            SCHEMA_REFUSAL_MARKER,
+            "exit 78",
+        ] {
+            assert!(message.contains(needle), "{needle}: {message}");
+        }
     }
 }

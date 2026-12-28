@@ -327,6 +327,12 @@ fn allowed_changes(
         // `ChangeColumnType` reaches this list only as a lossless widening: the
         // data-destructive check above refuses every other type change, and the
         // complete-shape check after apply proves the new type on the live table.
+        // Row security may become stricter here, never weaker: turning it off, or its
+        // FORCE, is not in the list.
+        let forces_row_security = change.kind == ChangeKind::SetForceRls
+            && target
+                .table(&change.schema, &change.table)
+                .is_some_and(|table| table.force_rls);
         if !matches!(
             change.kind,
             ChangeKind::HintWarning
@@ -334,23 +340,41 @@ fn allowed_changes(
                 | ChangeKind::CreateTable
                 | ChangeKind::AddColumn
                 | ChangeKind::ChangeColumnType
+                | ChangeKind::SetDefault
+                | ChangeKind::DropDefault
+                | ChangeKind::SetNotNull
                 | ChangeKind::DropNotNull
+                | ChangeKind::AddUnique
+                | ChangeKind::DropUnique
                 | ChangeKind::AddForeignKey
+                | ChangeKind::DropForeignKey
+                | ChangeKind::EnableRls
+                | ChangeKind::CreatePolicy
+                | ChangeKind::DropPolicy
                 | ChangeKind::CreateIndex
                 | ChangeKind::DropIndex
                 | ChangeKind::AddCheck
                 | ChangeKind::DropCheck
                 | ChangeKind::CreateEnum
+                | ChangeKind::AlterEnumAddValue
+                | ChangeKind::CreateTrigger
+                | ChangeKind::DropTrigger
+                | ChangeKind::ApplySqlArtifact
+                | ChangeKind::CreateMaterializedView
                 | ChangeKind::AlterTableSecurity
                 | ChangeKind::CreateExtension
-        ) {
+        ) && !forces_row_security
+        {
             return Err(refusal(
                 "reviewed_operation_unsupported",
                 format!(
                     "native reviewed proof is unavailable for {:?} on {}.{}; reviewed transitions \
                      apply only AddSchema, CreateExtension, CreateTable, AddColumn, column type \
-                     widening, DropNotNull, AddForeignKey, CreateIndex, DropIndex, AddCheck, \
-                     DropCheck and retention_class changes",
+                     widening, SetDefault, DropDefault, SetNotNull, DropNotNull, AddUnique, \
+                     DropUnique, AddForeignKey, DropForeignKey, EnableRls, forcing row \
+                     security, CreatePolicy, DropPolicy, CreateIndex, DropIndex, AddCheck, DropCheck, CreateEnum, \
+                     AlterEnumAddValue, CreateTrigger, DropTrigger, ApplySqlArtifact, \
+                     CreateMaterializedView and retention_class changes",
                     change.kind, change.schema, change.table
                 ),
             ));
@@ -410,28 +434,24 @@ fn allowed_changes(
                     "changed table is absent from candidate",
                 )
             })?;
-            if change.kind == ChangeKind::CreateTable
-                && (!table.triggers.is_empty()
-                    || !table.materialized_views.is_empty()
-                    || !table.sql_artifacts.is_empty()
-                    || !table.partition_strategy.is_empty())
+            // The SQL of an artifact runs inside UDB's transaction, together with its
+            // receipt. One that ends the transaction itself would commit half of it.
+            if matches!(
+                change.kind,
+                ChangeKind::CreateTable | ChangeKind::ApplySqlArtifact | ChangeKind::CreateTrigger
+            ) && let Some(artifact) = table
+                .sql_artifacts
+                .iter()
+                .find(|artifact| ends_transaction(&artifact.sql))
             {
                 return Err(refusal(
-                    "reviewed_table_verification_unsupported",
-                    "new table has physical objects without native reviewed proof",
+                    "reviewed_artifact_unsupported",
+                    format!(
+                        "sql_artifact {} on {}.{} begins or ends a transaction itself; remove its \
+                         BEGIN/COMMIT/ROLLBACK, UDB runs it in one",
+                        artifact.name, change.schema, change.table
+                    ),
                 ));
-            }
-            for column in &table.columns {
-                if column.generated
-                    || column.is_identity
-                    || column.auto_increment
-                    || !column.collation.is_empty()
-                {
-                    return Err(refusal(
-                        "reviewed_column_verification_unsupported",
-                        "affected table has generated, identity, serial or collation properties without native reviewed proof",
-                    ));
-                }
             }
             if table.enable_rls
                 && table.rls_policies.is_empty()
@@ -498,6 +518,136 @@ fn allowed_changes(
         }
     }
     Ok(())
+}
+
+/// Whether a line of `sql` is a transaction statement of its own. `BEGIN` without a
+/// semicolon opens a PL/pgSQL block and is not one.
+fn ends_transaction(sql: &str) -> bool {
+    sql.lines().any(|line| {
+        let line = line.split("--").next().unwrap_or_default();
+        let words = line
+            .split_whitespace()
+            .collect::<Vec<_>>()
+            .join(" ")
+            .to_ascii_uppercase();
+        matches!(
+            words.as_str(),
+            "BEGIN;"
+                | "BEGIN TRANSACTION;"
+                | "START TRANSACTION;"
+                | "COMMIT;"
+                | "COMMIT TRANSACTION;"
+                | "ROLLBACK;"
+        )
+    })
+}
+
+/// Whether the plan holds SQL whose effect the target shape cannot show (the body of a
+/// function or view). Such a plan is always executed, and its receipt is the proof.
+fn has_opaque_sql(plan: &ReviewedCatalogPlan) -> bool {
+    plan.changes.iter().any(|change| {
+        matches!(
+            change.kind,
+            ChangeKind::ApplySqlArtifact | ChangeKind::CreateMaterializedView
+        ) || matches!(
+            change.kind,
+            ChangeKind::CreateTable | ChangeKind::CreateTrigger
+        ) && plan
+            .target_manifest
+            .table(&change.schema, &change.table)
+            .is_some_and(|table| {
+                !table.sql_artifacts.is_empty() || !table.materialized_views.is_empty()
+            })
+    })
+}
+
+impl ReviewedCatalogPlan {
+    pub(super) async fn refuse_on_existing_rows(
+        &self,
+        held: Option<&mut sqlx::PgConnection>,
+        pool: &sqlx::PgPool,
+    ) -> Result<(), tonic::Status> {
+        refuse_on_existing_rows(held, pool, &self.target_manifest, &self.changes).await
+    }
+}
+
+/// Refuse while rows of the target database would make the change fail half way. A check
+/// that cannot run is logged: the apply itself still refuses wrong rows. `held` is the
+/// connection the caller already has to that database: with a pool of one, asking for
+/// another would wait for itself.
+async fn refuse_on_existing_rows(
+    held: Option<&mut sqlx::PgConnection>,
+    pool: &sqlx::PgPool,
+    target: &CatalogManifest,
+    changes: &[ChangeOperation],
+) -> Result<(), tonic::Status> {
+    let checked = async {
+        use crate::migration::row_check::check_existing_rows;
+        match held {
+            Some(connection) => check_existing_rows(connection, target, changes).await,
+            None => {
+                let mut connection = pool.acquire().await?;
+                check_existing_rows(&mut connection, target, changes).await
+            }
+        }
+    }
+    .await;
+    match checked {
+        Ok(rows) => {
+            for note in &rows.notes {
+                tracing::warn!(note = %note, "reviewed catalog transition: existing rows");
+            }
+            match rows.refusal() {
+                Some(message) => Err(refusal("reviewed_existing_rows", message)),
+                None => Ok(()),
+            }
+        }
+        Err(err) => {
+            tracing::warn!(
+                cause = %crate::runtime::executor_utils::sqlx_error_log_summary(&err),
+                "reviewed catalog transition: existing rows were not checked"
+            );
+            Ok(())
+        }
+    }
+}
+
+/// The SQL of a reviewed plan. PostgreSQL adds an enum value inside a transaction, only its
+/// use has to wait for the commit: each new value is its own artifact and runs first, so a
+/// default or a check of the same plan can name it.
+fn reviewed_artifacts(
+    target: &CatalogManifest,
+    changes: &[ChangeOperation],
+) -> Vec<GeneratedArtifact> {
+    let config = crate::generation::SqlGenerationConfig::default();
+    let (values, others): (Vec<_>, Vec<_>) = changes
+        .iter()
+        .cloned()
+        .partition(|change| change.kind == ChangeKind::AlterEnumAddValue);
+    let mut artifacts: Vec<GeneratedArtifact> = values
+        .iter()
+        .enumerate()
+        .map(|(index, change)| GeneratedArtifact {
+            rel_path: format!(
+                "{}/100_enum_{}_{index}.sql",
+                change.schema, change.object_name
+            ),
+            kind: "proto_delta".to_string(),
+            schema: change.schema.clone(),
+            table: change.table.clone(),
+            content: crate::generation::sql::render_delta_table(
+                target,
+                &change.schema,
+                &change.table,
+                &[change],
+                &config,
+            ),
+        })
+        .collect();
+    artifacts.extend(crate::generation::generate_review_delta_sql(
+        target, &others, &config,
+    ));
+    artifacts
 }
 
 fn native_artifacts(run_id: Uuid, plan: &ReviewedCatalogPlan) -> Vec<GeneratedArtifact> {
@@ -838,11 +988,19 @@ impl DataBrokerRuntime {
         }
         let changes = crate::migration::plan::canonical_change_set(Some(&active.manifest), &target);
         allowed_changes(&active.manifest, &target, &changes)?;
-        let artifacts = crate::generation::generate_review_delta_sql(
+        let artifacts = reviewed_artifacts(&target, &changes);
+        let target_route = self
+            .project_postgres_write_target_on_connection(&project, None, Some(&mut *tx))
+            .await?;
+        let same_pool =
+            super::accessors::postgres_pools_share_connections(self.pg_pool()?, &target_route.pool);
+        refuse_on_existing_rows(
+            same_pool.then_some(&mut *tx),
+            &target_route.pool,
             &target,
             &changes,
-            &crate::generation::SqlGenerationConfig::default(),
-        );
+        )
+        .await?;
         // Reject nontransactional work before any approval or physical mutation.
         for artifact in &artifacts {
             let mut check = artifact.clone();
@@ -856,9 +1014,6 @@ impl DataBrokerRuntime {
             .collect();
         reviewed_operation_fingerprints.sort();
         reviewed_operation_fingerprints.dedup();
-        let target_route = self
-            .project_postgres_write_target_on_connection(&project, None, Some(&mut *tx))
-            .await?;
         let plan = ReviewedCatalogPlan {
             tenant_id: request.tenant_id.clone(),
             project_id: project.clone(),
@@ -1162,14 +1317,19 @@ impl DataBrokerRuntime {
                 Some(&mut **tx),
             )
             .await?;
-        if !self.bound_to_target(&mut **tx, id, &plan, &target).await?
-            || !self
-                .verified_reviewed_target(&plan, &target.pool, &mut **tx)
+        let difference = if self.bound_to_target(&mut **tx, id, &plan, &target).await? {
+            self.reviewed_target_difference(&plan, &target.pool, &mut **tx)
                 .await?
-        {
+        } else {
+            Some("the plan is bound to another database".to_string())
+        };
+        if let Some(difference) = difference {
             return Err(refusal(
                 "reviewed_target_verification_failed",
-                "completed reviewed application no longer verifies against its exact target",
+                format!(
+                    "completed reviewed application no longer verifies against its exact \
+                     target: {difference}"
+                ),
             ));
         }
         let row: (String, String, String, bool, Option<Uuid>) = sqlx::query_as(&format!(
@@ -1292,35 +1452,39 @@ impl DataBrokerRuntime {
         }
     }
 
-    async fn verified_reviewed_target(
+    /// `None` when the target holds what the plan declares, else what differs.
+    async fn reviewed_target_difference(
         &self,
         plan: &ReviewedCatalogPlan,
         pool: &PgPool,
         control_connection: &mut sqlx::PgConnection,
-    ) -> Result<bool, tonic::Status> {
+    ) -> Result<Option<String>, tonic::Status> {
         if super::accessors::postgres_pools_share_connections(self.pg_pool()?, pool) {
             return self
-                .verified_reviewed_target_on_connection(plan, control_connection)
+                .reviewed_target_difference_on_connection(plan, control_connection)
                 .await;
         }
         let mut connection = pool.acquire().await.map_err(|err| {
             catalog_admin_internal_status("reviewed_target_verify_acquire", err.to_string())
         })?;
-        self.verified_reviewed_target_on_connection(plan, &mut connection)
+        self.reviewed_target_difference_on_connection(plan, &mut connection)
             .await
     }
 
-    async fn verified_reviewed_target_on_connection(
+    async fn reviewed_target_difference_on_connection(
         &self,
         plan: &ReviewedCatalogPlan,
         connection: &mut sqlx::PgConnection,
-    ) -> Result<bool, tonic::Status> {
-        if !self
+    ) -> Result<Option<String>, tonic::Status> {
+        let drift = self
             .verify_postgres_manifest_drift_on_connection(&plan.target_manifest, connection)
-            .await?
-            .is_empty()
-        {
-            return Ok(false);
+            .await?;
+        if let Some(first) = drift.first() {
+            return Ok(Some(format!(
+                "{} ({} missing object(s) in all)",
+                first.message,
+                drift.len()
+            )));
         }
         for change in plan
             .changes
@@ -1337,7 +1501,7 @@ impl DataBrokerRuntime {
                 catalog_admin_internal_status("reviewed_schema_verification", err.to_string())
             })?;
             if !exists {
-                return Ok(false);
+                return Ok(Some(format!("schema {} is missing", change.schema)));
             }
         }
         for change in plan
@@ -1358,7 +1522,74 @@ impl DataBrokerRuntime {
                 catalog_admin_internal_status("reviewed_extension_verification", err.to_string())
             })?;
             if !exists {
-                return Ok(false);
+                return Ok(Some(format!(
+                    "extension {} is missing or in another schema",
+                    change.object_name
+                )));
+            }
+        }
+        for change in plan.changes.iter().filter(|change| {
+            matches!(
+                change.kind,
+                ChangeKind::AlterEnumAddValue
+                    | ChangeKind::DropTrigger
+                    | ChangeKind::CreateMaterializedView
+            )
+        }) {
+            let query = match change.kind {
+                ChangeKind::AlterEnumAddValue => {
+                    "SELECT EXISTS(SELECT 1 FROM pg_catalog.pg_enum e
+                     JOIN pg_catalog.pg_type o ON o.oid=e.enumtypid
+                     JOIN pg_catalog.pg_namespace n ON n.oid=o.typnamespace
+                     WHERE n.nspname::TEXT=$1 AND o.typname::TEXT=$2 AND e.enumlabel::TEXT=$3)"
+                }
+                ChangeKind::DropTrigger => {
+                    "SELECT EXISTS(SELECT 1 FROM pg_catalog.pg_trigger g
+                     JOIN pg_catalog.pg_class c ON c.oid=g.tgrelid
+                     JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace
+                     WHERE n.nspname::TEXT=$1 AND g.tgname::TEXT=$2 AND c.relname::TEXT=$3
+                     AND NOT g.tgisinternal)"
+                }
+                _ => {
+                    "SELECT $3::TEXT IS NOT NULL AND EXISTS(SELECT 1 FROM pg_catalog.pg_class c
+                     JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace
+                     WHERE n.nspname::TEXT=$1 AND c.relname::TEXT=$2 AND c.relkind='m')"
+                }
+            };
+            let (schema, name) = match change.kind {
+                ChangeKind::CreateMaterializedView => crate::generation::sql::split_qualified_name(
+                    &change.object_name,
+                    &change.schema,
+                ),
+                _ => (change.schema.clone(), change.object_name.clone()),
+            };
+            let third = if change.kind == ChangeKind::AlterEnumAddValue {
+                &change.column
+            } else {
+                &change.table
+            };
+            let exists: bool = sqlx::query_scalar(query)
+                .bind(schema)
+                .bind(name)
+                .bind(third)
+                .fetch_one(&mut *connection)
+                .await
+                .map_err(|err| {
+                    catalog_admin_internal_status("reviewed_object_verification", err.to_string())
+                })?;
+            // A changed trigger is a drop and a create of one name.
+            let recreated = change.kind == ChangeKind::DropTrigger
+                && plan.changes.iter().any(|next| {
+                    next.kind == ChangeKind::CreateTrigger
+                        && next.schema == change.schema
+                        && next.table == change.table
+                        && next.object_name == change.object_name
+                });
+            if !recreated && exists == (change.kind == ChangeKind::DropTrigger) {
+                return Ok(Some(format!(
+                    "{:?} {} on {}.{} is not in effect",
+                    change.kind, change.object_name, change.schema, change.table
+                )));
             }
         }
         let schemas: Vec<String> = plan
@@ -1381,19 +1612,28 @@ impl DataBrokerRuntime {
         for change in plan
             .changes
             .iter()
-            .filter(|change| change.kind == ChangeKind::DropIndex)
+            .filter(|change| matches!(change.kind, ChangeKind::DropIndex | ChangeKind::DropUnique))
         {
+            // A column's own unique index is named after the column.
+            let index_name = if change.kind == ChangeKind::DropUnique {
+                format!("uidx_{}_{}_{}", change.schema, change.table, change.column)
+            } else {
+                change.object_name.clone()
+            };
             let exists:bool = sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname::TEXT=$1 AND c.relname::TEXT=$2 AND c.relkind IN ('i','I'))")
-                .bind(&change.schema).bind(&change.object_name).fetch_one(&mut *connection).await.map_err(|err| catalog_admin_internal_status("reviewed_drop_verification",err.to_string()))?;
+                .bind(&change.schema).bind(&index_name).fetch_one(&mut *connection).await.map_err(|err| catalog_admin_internal_status("reviewed_drop_verification",err.to_string()))?;
             // A replacement can intentionally reuse the same index name. Its
             // exact desired shape is checked below, rather than demanding loss.
             let replacement = plan.changes.iter().any(|next| {
                 next.kind == ChangeKind::CreateIndex
                     && next.schema == change.schema
-                    && next.object_name == change.object_name
+                    && next.object_name == index_name
             });
             if exists && !replacement {
-                return Ok(false);
+                return Ok(Some(format!(
+                    "index {}.{index_name} still exists",
+                    change.schema
+                )));
             }
         }
         for table in &plan.target_manifest.tables {
@@ -1430,8 +1670,8 @@ impl DataBrokerRuntime {
                 })
                 .collect();
             if !added_columns.is_empty()
-                && !self
-                    .verify_reviewed_table_shape(
+                && let Some(part) = self
+                    .reviewed_table_difference(
                         connection,
                         table,
                         &added_columns,
@@ -1440,7 +1680,10 @@ impl DataBrokerRuntime {
                     )
                     .await?
             {
-                return Ok(false);
+                return Ok(Some(format!(
+                    "{part} of {}.{} in the database differ from the catalog",
+                    table.schema, table.table
+                )));
             }
             for index in &table.indexes {
                 let name = crate::generation::sql::derive_index_name(table, index);
@@ -1449,21 +1692,24 @@ impl DataBrokerRuntime {
                     table.table.clone(),
                     name.clone(),
                 )) {
-                    return Ok(false);
+                    return Ok(Some(format!(
+                        "index {name} of {}.{} is missing or not valid",
+                        table.schema, table.table
+                    )));
                 }
             }
         }
-        Ok(true)
+        Ok(None)
     }
 
-    async fn verify_reviewed_table_shape(
+    async fn reviewed_table_difference(
         &self,
         connection: &mut sqlx::PgConnection,
         table: &ManifestTable,
         columns: &[&crate::generation::manifest::ManifestColumn],
         complete_shape: bool,
         indexes: &[&crate::generation::manifest::ManifestIndex],
-    ) -> Result<bool, tonic::Status> {
+    ) -> Result<Option<&'static str>, tonic::Status> {
         let mut tx = sqlx::Connection::begin(&mut *connection)
             .await
             .map_err(|err| {
@@ -1487,7 +1733,7 @@ impl DataBrokerRuntime {
             .bind(&table.schema).bind(&table.table).fetch_optional(&mut *tx).await.map_err(|err|
                 catalog_admin_internal_status("reviewed_relation_shape", err.to_string()))?;
         let Some((live_oid, kind, persistence, rls, force_rls)) = live else {
-            return Ok(false);
+            return Ok(Some("the kind, persistence or row-security flags"));
         };
         if !matches!(kind.as_str(), "r" | "p")
             || complete_shape
@@ -1501,7 +1747,7 @@ impl DataBrokerRuntime {
                     || rls != table.enable_rls
                     || force_rls != table.force_rls)
         {
-            return Ok(false);
+            return Ok(Some("the kind, persistence or row-security flags"));
         }
         // PostgreSQL itself canonicalizes type modifiers and SQL expressions;
         // this avoids treating CURRENT_TIMESTAMP, casts, or SQL whitespace as
@@ -1528,17 +1774,25 @@ impl DataBrokerRuntime {
                 .iter()
                 .filter(|column| column.unique && !column.is_primary)
             {
-                definitions.push(format!("UNIQUE ({})", qi_runtime(&column.column_name)));
+                // A partitioned table's unique key also holds the partition column.
+                let key = crate::generation::sql::partition_aware_unique_columns(
+                    table,
+                    std::slice::from_ref(&column.column_name),
+                );
+                definitions.push(format!(
+                    "UNIQUE ({})",
+                    crate::generation::sql::quote_list(&key)
+                ));
             }
             if !table.primary_key.is_empty() {
                 definitions.push(format!(
                     "PRIMARY KEY ({})",
-                    table
-                        .primary_key
-                        .iter()
-                        .map(|name| qi_runtime(name))
-                        .collect::<Vec<_>>()
-                        .join(",")
+                    crate::generation::sql::quote_list(
+                        &crate::generation::sql::partition_aware_unique_columns(
+                            table,
+                            &table.primary_key,
+                        )
+                    )
                 ));
             }
             definitions.extend(
@@ -1582,9 +1836,10 @@ impl DataBrokerRuntime {
                 FROM pg_catalog.pg_index i JOIN pg_catalog.pg_class x ON x.oid=i.indexrelid
                 JOIN pg_catalog.pg_am am ON am.oid=x.relam
                 WHERE i.indrelid::BIGINT=$1 AND ($2::TEXT IS NULL OR x.relname::TEXT=$2)";
-        let column_rows:Vec<(i64,String,String,bool,String,i64)> = sqlx::query_as(
+        let column_rows:Vec<(i64,String,String,bool,String,i64,String)> = sqlx::query_as(
             "SELECT a.attrelid::BIGINT,a.attname::TEXT,pg_catalog.format_type(a.atttypid,a.atttypmod),a.attnotnull,
-             COALESCE(pg_catalog.pg_get_expr(d.adbin,d.adrelid),''),a.attcollation::BIGINT FROM pg_catalog.pg_attribute a
+             COALESCE(pg_catalog.pg_get_expr(d.adbin,d.adrelid),''),a.attcollation::BIGINT,
+             a.attidentity::TEXT||'/'||a.attgenerated::TEXT FROM pg_catalog.pg_attribute a
              LEFT JOIN pg_catalog.pg_attrdef d ON d.adrelid=a.attrelid AND d.adnum=a.attnum
              WHERE a.attrelid::BIGINT=ANY($1) AND a.attnum>0 AND NOT a.attisdropped")
             .bind(vec![live_oid,temp_oid]).fetch_all(&mut *tx).await.map_err(|err|
@@ -1596,9 +1851,23 @@ impl DataBrokerRuntime {
             let actual = column_rows
                 .iter()
                 .find(|row| row.0 == live_oid && row.1 == column.column_name);
-            if !matches!((expected,actual),(Some(e),Some(a)) if (e.2.as_str(),e.3,e.4.as_str(),e.5)==(a.2.as_str(),a.3,a.4.as_str(),a.5))
+            let (Some(expected), Some(actual)) = (expected, actual) else {
+                return Ok(Some("the columns"));
+            };
+            // A serial column reads its own sequence, whose name differs between the two.
+            let same_default = expected.4 == actual.4
+                || column.auto_increment
+                    && expected.4.starts_with("nextval(")
+                    && actual.4.starts_with("nextval(");
+            if !same_default
+                || (
+                    expected.2.as_str(),
+                    expected.3,
+                    expected.5,
+                    expected.6.as_str(),
+                ) != (actual.2.as_str(), actual.3, actual.5, actual.6.as_str())
             {
-                return Ok(false);
+                return Ok(Some("the columns"));
             }
         }
         if complete_shape {
@@ -1636,7 +1905,7 @@ impl DataBrokerRuntime {
             if expected_checks != live_checks
                 || checks.iter().any(|row| row.0 == live_oid && !row.2)
             {
-                return Ok(false);
+                return Ok(Some("the CHECK rules"));
             }
             // A matching key list alone is insufficient: deferred constraints,
             // alternate opclasses, INCLUDE columns and NULLS NOT DISTINCT have
@@ -1688,7 +1957,7 @@ impl DataBrokerRuntime {
                     .iter()
                     .any(|actual| actual.matches_ordinary_constraint(&expected))
                 {
-                    return Ok(false);
+                    return Ok(Some("the unique columns"));
                 }
             }
             let expected_primary = constraints
@@ -1707,7 +1976,7 @@ impl DataBrokerRuntime {
                         || !actual_constraint.7
                         || actual_constraint.2.is_empty()
                     {
-                        return Ok(false);
+                        return Ok(Some("the primary key"));
                     }
                     let expected: ReviewedIndexShape = sqlx::query_as(shape_sql)
                         .bind(temp_oid)
@@ -1735,10 +2004,10 @@ impl DataBrokerRuntime {
                         .as_ref()
                         .is_some_and(|actual| actual.matches_ordinary_constraint(&expected))
                     {
-                        return Ok(false);
+                        return Ok(Some("the primary key"));
                     }
                 }
-                _ => return Ok(false),
+                _ => return Ok(Some("the primary key")),
             }
             // Resolve both column arrays through their own relation authority;
             // a constraint name or deparsed REFERENCES string cannot establish
@@ -1763,12 +2032,12 @@ impl DataBrokerRuntime {
                 .bind(live_oid).fetch_all(&mut *tx).await.map_err(|err|
                     catalog_admin_internal_status("reviewed_foreign_key_shape",err.to_string()))?;
             if foreign_keys.len() != table.foreign_keys.len() {
-                return Ok(false);
+                return Ok(Some("the foreign keys"));
             }
             for foreign_key in &table.foreign_keys {
                 let name = crate::generation::sql::derive_fk_name(&table.table, foreign_key);
                 let Some(actual) = foreign_keys.iter().find(|row| row.0 == name) else {
-                    return Ok(false);
+                    return Ok(Some("the foreign keys"));
                 };
                 if actual.1 != foreign_key.columns
                     || actual.2 != foreign_key.ref_schema
@@ -1784,7 +2053,75 @@ impl DataBrokerRuntime {
                     || !actual.12
                     || !actual.13
                 {
-                    return Ok(false);
+                    return Ok(Some("the foreign keys"));
+                }
+            }
+            if !table.partition_strategy.is_empty() {
+                let key: Option<(String, Vec<String>)> = sqlx::query_as(
+                    "SELECT CASE p.partstrat WHEN 'l' THEN 'LIST' WHEN 'h' THEN 'HASH' ELSE 'RANGE' END,
+                     ARRAY(SELECT a.attname::TEXT FROM unnest(p.partattrs::SMALLINT[]) WITH ORDINALITY k(attnum,pos)
+                         JOIN pg_catalog.pg_attribute a ON a.attrelid=p.partrelid AND a.attnum=k.attnum ORDER BY k.pos)
+                     FROM pg_catalog.pg_partitioned_table p WHERE p.partrelid::BIGINT=$1",
+                )
+                .bind(live_oid)
+                .fetch_optional(&mut *tx)
+                .await
+                .map_err(|err| {
+                    catalog_admin_internal_status("reviewed_partition_shape", err.to_string())
+                })?;
+                let expected =
+                    crate::generation::sql::normalize_partition_strategy(&table.partition_strategy);
+                if !key.is_some_and(|(strategy, columns)| {
+                    strategy == expected && columns == [table.partition_column.trim()]
+                }) {
+                    return Ok(Some("the partitioning"));
+                }
+            }
+            // The declared trigger is created on the empty temporary table, so PostgreSQL
+            // renders both definitions; the relation they are on is the only difference.
+            for trigger in &table.triggers {
+                let mut expected = trigger.clone();
+                expected.schema = "pg_temp".to_string();
+                expected.table = temp_name.clone();
+                sqlx::Executor::execute(
+                    &mut *tx,
+                    sqlx::raw_sql(&crate::generation::sql::render_trigger(&expected)),
+                )
+                .await
+                .map_err(|err| {
+                    catalog_admin_internal_status(
+                        "reviewed_expected_trigger_parse",
+                        err.to_string(),
+                    )
+                })?;
+            }
+            if !table.triggers.is_empty() {
+                let triggers: Vec<(i64, String, String, String)> = sqlx::query_as(
+                    "SELECT g.tgrelid::BIGINT,g.tgname::TEXT,g.tgenabled::TEXT,
+                     replace(replace(pg_catalog.pg_get_triggerdef(g.oid),
+                         ' ON '||quote_ident(n.nspname)||'.'||quote_ident(c.relname)||' ',' ON _ '),
+                         ' ON pg_temp.'||quote_ident(c.relname)||' ',' ON _ ')
+                     FROM pg_catalog.pg_trigger g JOIN pg_catalog.pg_class c ON c.oid=g.tgrelid
+                     JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace
+                     WHERE g.tgrelid::BIGINT=ANY($1) AND NOT g.tgisinternal",
+                )
+                .bind(vec![live_oid, temp_oid])
+                .fetch_all(&mut *tx)
+                .await
+                .map_err(|err| {
+                    catalog_admin_internal_status("reviewed_trigger_shape", err.to_string())
+                })?;
+                for trigger in &table.triggers {
+                    let expected = triggers
+                        .iter()
+                        .find(|row| row.0 == temp_oid && row.1 == trigger.name);
+                    let actual = triggers
+                        .iter()
+                        .find(|row| row.0 == live_oid && row.1 == trigger.name);
+                    if !matches!((expected,actual),(Some(e),Some(a)) if matches!(a.2.as_str(),"O"|"A") && e.3==a.3)
+                    {
+                        return Ok(Some("the triggers"));
+                    }
                 }
             }
             for policy in &table.rls_policies {
@@ -1835,7 +2172,7 @@ impl DataBrokerRuntime {
             // An extra permissive policy changes the OR union and is not exact
             // target authority even if all expected policy names are present.
             if policies.iter().filter(|row| row.0 == live_oid).count() != table.rls_policies.len() {
-                return Ok(false);
+                return Ok(Some("the row policies"));
             }
             for policy in &table.rls_policies {
                 let expected = policies
@@ -1846,7 +2183,7 @@ impl DataBrokerRuntime {
                     .find(|row| row.0 == live_oid && row.1 == policy.name);
                 if !matches!((expected,actual),(Some(e),Some(a)) if e.2==a.2 && e.3==a.3 && e.4==a.4 && e.5==a.5 && e.6==a.6)
                 {
-                    return Ok(false);
+                    return Ok(Some("the row policies"));
                 }
             }
         }
@@ -1885,13 +2222,13 @@ impl DataBrokerRuntime {
                     catalog_admin_internal_status("reviewed_index_shape", err.to_string())
                 })?;
             if actual.as_ref() != Some(&expected) {
-                return Ok(false);
+                return Ok(Some("the indexes"));
             }
         }
         tx.rollback().await.map_err(|err| {
             catalog_admin_internal_status("reviewed_expected_shape_rollback", err.to_string())
         })?;
-        Ok(true)
+        Ok(None)
     }
 
     pub(super) async fn record_verified_preapplied_catalog(
@@ -1901,6 +2238,9 @@ impl DataBrokerRuntime {
         pool: &PgPool,
         control_connection: &mut sqlx::PgConnection,
     ) -> Result<(), tonic::Status> {
+        if has_opaque_sql(plan) {
+            return Ok(());
+        }
         let mut target_connection =
             if super::accessors::postgres_pools_share_connections(self.pg_pool()?, pool) {
                 None
@@ -1921,9 +2261,10 @@ impl DataBrokerRuntime {
         .map_err(|err| {
             catalog_admin_internal_status("reviewed_target_ledger_bootstrap", err.to_string())
         })?;
-        if !self
-            .verified_reviewed_target_on_connection(plan, connection)
+        if self
+            .reviewed_target_difference_on_connection(plan, connection)
             .await?
+            .is_some()
         {
             return Ok(());
         }
@@ -1955,10 +2296,13 @@ impl DataBrokerRuntime {
         actor: &str,
     ) -> Result<(), tonic::Status> {
         require_reviewed_identity(&plan.tenant_id, actor)?;
-        if !self.verified_reviewed_target(plan, pool, &mut **tx).await? {
+        if let Some(difference) = self
+            .reviewed_target_difference(plan, pool, &mut **tx)
+            .await?
+        {
             return Err(refusal(
                 "reviewed_target_verification_failed",
-                "native applied target does not exactly verify",
+                format!("native applied target does not exactly verify: {difference}"),
             ));
         }
         sqlx::query(&format!(
@@ -2322,8 +2666,9 @@ impl DataBrokerRuntime {
             _ => {}
         }
         if self
-            .verified_reviewed_target(plan, &target.pool, &mut **tx)
+            .reviewed_target_difference(plan, &target.pool, &mut **tx)
             .await?
+            .is_none()
         {
             return Ok("schema");
         }
@@ -2470,14 +2815,43 @@ impl DataBrokerRuntime {
         }
         // Activation rechecks real target state; a formerly completed run is not
         // a license to publish after physical schema corruption or rollback.
-        if operation != "catalog_provenance_upgrade"
-            && !self
-                .verified_reviewed_target(&plan, &target_route.pool, &mut **tx)
+        if operation == "rollback_catalog" {
+            // Later migrations may have added to these tables, so the exact shape no longer
+            // holds. Everything the earlier catalog declares must still be there.
+            let missing = if super::accessors::postgres_pools_share_connections(
+                self.pg_pool()?,
+                &target_route.pool,
+            ) {
+                self.verify_postgres_manifest_drift_on_connection(&plan.target_manifest, &mut **tx)
+                    .await?
+            } else {
+                let mut connection = target_route.pool.acquire().await.map_err(|err| {
+                    catalog_admin_internal_status("reviewed_target_verify_acquire", err.to_string())
+                })?;
+                self.verify_postgres_manifest_drift_on_connection(
+                    &plan.target_manifest,
+                    &mut connection,
+                )
+                .await?
+            };
+            if !missing.is_empty() {
+                return Err(refusal(
+                    "reviewed_target_verification_failed",
+                    format!(
+                        "the database no longer holds {} object(s) this catalog declares; run \
+                         `udb verify --live` with its protos to list them",
+                        missing.len()
+                    ),
+                ));
+            }
+        } else if operation != "catalog_provenance_upgrade"
+            && let Some(difference) = self
+                .reviewed_target_difference(&plan, &target_route.pool, &mut **tx)
                 .await?
         {
             return Err(refusal(
                 "reviewed_target_verification_failed",
-                "reviewed target no longer verifies",
+                format!("reviewed target no longer verifies: {difference}"),
             ));
         }
         let evidence = catalog_request_fingerprint(&[
@@ -2554,10 +2928,12 @@ impl DataBrokerRuntime {
                     "reviewed replay requires a proven ACTIVE catalog",
                 )
             })?;
-        if operation == "activate_catalog" && active.catalog_id != catalog_id.to_string() {
+        if matches!(operation, "activate_catalog" | "rollback_catalog")
+            && active.catalog_id != catalog_id.to_string()
+        {
             return Err(refusal(
                 "reviewed_base_changed",
-                "replayed activation no longer identifies the project ACTIVE catalog",
+                "replayed transition no longer identifies the project ACTIVE catalog",
             ));
         }
         self.reviewed_catalog_compatibility_evidence(
@@ -2599,6 +2975,21 @@ impl DataBrokerRuntime {
         .map_err(|err| catalog_admin_internal_status("reviewed_catalog_binding", err.to_string()))
     }
 
+    /// The tenant reviewed run `run` belongs to, for a caller that already has the database.
+    pub(super) async fn reviewed_run_tenant(&self, run: &str) -> Result<String, tonic::Status> {
+        let id = parse_migration_run_id(run)?;
+        self.ensure_catalog_transition_storage().await?;
+        sqlx::query_scalar(&format!(
+            "SELECT tenant_id FROM {} WHERE run_id=$1",
+            relation()
+        ))
+        .bind(id)
+        .fetch_optional(self.pg_pool()?)
+        .await
+        .map_err(|err| catalog_admin_internal_status("reviewed_run_tenant", err.to_string()))?
+        .ok_or_else(|| refusal("reviewed_plan_missing", format!("no reviewed run {id}")))
+    }
+
     pub(super) async fn require_ordinary_catalog_transition(
         &self,
         tx: &mut sqlx::Transaction<'_, sqlx::Postgres>,
@@ -2614,7 +3005,8 @@ impl DataBrokerRuntime {
         if present && self.reviewed_catalog_binding(tx, id).await?.is_some() {
             return Err(refusal(
                 "reviewed_transition_reference_required",
-                "this catalog requires its explicit reviewed migration reference",
+                "this catalog came from a reviewed migration: name that run \
+                 (reviewed_migration_run_id, or `udb catalog rollback --reviewed-run`)",
             ));
         }
         Ok(())
@@ -2766,6 +3158,45 @@ mod refusal_message_tests {
                 refused.message()
             );
         }
+    }
+
+    /// An upgrade that stops generating a policy leaves the ACTIVE catalog behind the
+    /// tables; the reviewed path has to be able to record that. It never weakens row
+    /// security itself.
+    #[test]
+    fn reviewed_activation_takes_policy_changes_but_not_weaker_row_security() {
+        use crate::generation::manifest::ManifestPolicy;
+        let catalog = |policies: &[&str], enable_rls: bool, force_rls: bool| {
+            let mut catalog = single_column_catalog("TEXT");
+            catalog.checksum_sha256 = format!("{policies:?}{enable_rls}{force_rls}");
+            let table = &mut catalog.tables[0];
+            table.checksum_sha256 = catalog.checksum_sha256.clone();
+            table.enable_rls = enable_rls;
+            table.force_rls = force_rls;
+            table.rls_policies = policies
+                .iter()
+                .map(|name| ManifestPolicy {
+                    name: name.to_string(),
+                    command: "ALL".to_string(),
+                    using_expression: "true".to_string(),
+                    permissive: true,
+                    ..ManifestPolicy::default()
+                })
+                .collect();
+            catalog
+        };
+        let judged = |base: &CatalogManifest, target: &CatalogManifest| {
+            let changes = crate::migration::plan::canonical_change_set(Some(base), target);
+            assert!(!changes.is_empty());
+            allowed_changes(base, target, &changes)
+        };
+        let two = catalog(&["own", "table_security_isolation"], true, true);
+        let one = catalog(&["own"], true, true);
+        judged(&two, &one).expect("a policy is removed");
+        judged(&one, &two).expect("a policy is added");
+        judged(&catalog(&["own"], false, false), &one).expect("row security is turned on");
+        judged(&one, &catalog(&["own"], true, false)).expect_err("FORCE is turned off");
+        judged(&one, &catalog(&["own"], false, false)).expect_err("row security is turned off");
     }
 
     #[test]

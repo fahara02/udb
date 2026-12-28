@@ -3833,6 +3833,9 @@ pub async fn send_audit_log(config: &SecurityConfig, entry: AuditLogEntry) -> Re
             &config.audit_sink_url,
             "UDB_AUDIT_SINK_URL",
         )?;
+        if !outbound_delivery_enabled() {
+            return Err(OUTBOUND_DELIVERY_OFF.to_string());
+        }
         let client = audit_sink_client(&config.audit_sink_url)?;
         let masked_entry = if config.pii_safe_logging {
             entry.mask_pii()
@@ -3917,6 +3920,42 @@ pub(crate) fn outbound_secret_http_client_with_timeout(
 #[cfg(feature = "http-client")]
 fn outbound_secret_http_client(url: &str) -> Result<reqwest::Client, String> {
     outbound_secret_http_client_with_timeout(url, std::time::Duration::from_secs(5))
+}
+
+/// The refusal every send point returns while [`outbound_delivery_enabled`] is off.
+pub(crate) const OUTBOUND_DELIVERY_OFF: &str =
+    "outbound delivery is off on this broker (UDB_OUTBOUND_DELIVERY)";
+
+/// Whether this broker may send anything to the outside: messages, codes, webhooks, events
+/// to Kafka, audit and evidence exports, notices. `UDB_OUTBOUND_DELIVERY=false` is for a
+/// broker on a copy of a real database: it serves and records as usual, what waits to be
+/// sent keeps waiting, and a call that has to send is refused. Only a clear yes, or no
+/// setting at all, sends: a misspelled value must not reach real people.
+pub(crate) fn outbound_delivery_enabled() -> bool {
+    static ENABLED: OnceLock<bool> = OnceLock::new();
+    *ENABLED.get_or_init(|| {
+        outbound_delivery_setting(std::env::var("UDB_OUTBOUND_DELIVERY").ok().as_deref())
+    })
+}
+
+fn outbound_delivery_setting(value: Option<&str>) -> bool {
+    let value = value.unwrap_or_default().trim().to_ascii_lowercase();
+    matches!(value.as_str(), "" | "1" | "true" | "yes" | "on")
+}
+
+#[cfg(test)]
+mod outbound_delivery_tests {
+    use super::outbound_delivery_setting;
+
+    #[test]
+    fn only_a_clear_yes_or_no_setting_sends() {
+        for value in [None, Some(""), Some("true"), Some(" ON "), Some("1")] {
+            assert!(outbound_delivery_setting(value), "{value:?}");
+        }
+        for value in ["false", "0", "off", "no", "flase", "disabled"] {
+            assert!(!outbound_delivery_setting(Some(value)), "{value}");
+        }
+    }
 }
 
 fn is_pii_field_name(field: &str) -> bool {

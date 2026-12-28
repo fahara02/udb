@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"slices"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	analyticsv1 "github.com/fahara02/udb/sdk/go/gen/udb/core/analytics/services/v1"
@@ -177,6 +178,17 @@ type Udb struct {
 	closeErr   error
 	// fence is the latest Table write's receipt; see session_fence.go.
 	fence writeFence
+	// scopesChanged is told the principal when its grant changed.
+	scopesChanged func(*authnv1.Principal)
+}
+
+// Scopes is the scope set the connected identity holds now. A renewal that
+// finds the account's grant changed adopts the new set; read it here when calls
+// run concurrently with that.
+func (u *Udb) Scopes() []string {
+	u.adoptMu.Lock()
+	defer u.adoptMu.Unlock()
+	return slices.Clone(u.Meta.currentScopes())
 }
 
 // Connect is the canonical naming-contract constructor: it dials the broker and
@@ -207,7 +219,9 @@ func NewUdb(ctx context.Context, cfg Config) (*Udb, error) {
 	}
 
 	meta := cfg.metadata()
+	meta.granted = new(atomic.Pointer[[]string])
 	opt := cfg.options()
+	opt.Meta = meta
 
 	transport := transportCreds(cfg.TLS)
 
@@ -217,6 +231,7 @@ func NewUdb(ctx context.Context, cfg Config) (*Udb, error) {
 
 	dial := func(target string) (*grpc.ClientConn, error) {
 		dialOpts := append([]grpc.DialOption{grpc.WithTransportCredentials(transport)}, gen.DialOptions()...)
+		dialOpts = append(dialOpts, grpc.WithChainStreamInterceptor(gen.refusalStreamInterceptor()))
 		if cfg.MaxRecvMsgSize > 0 {
 			dialOpts = append(dialOpts, grpc.WithDefaultCallOptions(grpc.MaxCallRecvMsgSize(cfg.MaxRecvMsgSize)))
 		}
@@ -323,6 +338,9 @@ func (u *Udb) adoptMetadata(meta Metadata, bearer string) {
 	}
 
 	u.Meta = meta
+	if meta.granted != nil && meta.granted.Load() != nil {
+		meta.granted.Store(&meta.Scopes)
+	}
 
 	// Data + events plane.
 	u.Data = New(u.brokerConn, meta)
@@ -375,10 +393,11 @@ func (u *Udb) adoptPrincipal(principal *authnv1.Principal, bearer string) {
 	u.adoptMetadata(meta, bearer)
 }
 
-// renewPrincipal installs only a new bearer for the connected identity. Both
-// the original identity and the current facade identity must still match the
-// verified response. Preserve existing scope ordering and all facade handles;
-// changing identity requires an explicit adoption coordinated with callers.
+// renewPrincipal installs a new bearer for the connected identity. Both the
+// original identity and the current facade identity must still match the
+// verified response; changing identity requires an explicit adoption
+// coordinated with callers. A changed scope set is the same identity with a
+// changed grant and is adopted. All facade handles are preserved.
 func (u *Udb) renewPrincipal(principal *authnv1.Principal, bearer string, pinned Metadata) error {
 	u.adoptMu.Lock()
 	defer u.adoptMu.Unlock()
@@ -388,7 +407,44 @@ func (u *Udb) renewPrincipal(principal *authnv1.Principal, bearer string, pinned
 	if u.Generated != nil {
 		u.Generated.SetAuthorization("Bearer " + bearer)
 	}
+	u.adoptScopesLocked(principal)
 	return nil
+}
+
+// adoptScopesLocked takes over the scopes of a verified renewal of the same
+// identity. A renewal that grants the same set writes nothing. Caller holds
+// adoptMu.
+func (u *Udb) adoptScopesLocked(principal *authnv1.Principal) {
+	if sameScopes(principal.GetScopes(), u.Meta.currentScopes()) {
+		return
+	}
+	scopes := append([]string(nil), principal.GetScopes()...)
+	if u.Meta.granted != nil {
+		u.Meta.granted.Store(&scopes)
+	}
+	u.Meta.Scopes = scopes
+	for u.Generated != nil {
+		old := u.Generated.opt.Load()
+		next := *old
+		next.Meta.Scopes = scopes
+		if u.Generated.opt.CompareAndSwap(old, &next) {
+			break
+		}
+	}
+	if u.Authz != nil {
+		u.Authz.Invalidate()
+	}
+	if u.scopesChanged != nil {
+		u.scopesChanged(principal)
+	}
+}
+
+// Scope ordering and duplicates carry no additional permissions.
+func sameScopes(a, b []string) bool {
+	a, b = slices.Clone(a), slices.Clone(b)
+	slices.Sort(a)
+	slices.Sort(b)
+	return slices.Equal(slices.Compact(a), slices.Compact(b))
 }
 
 // Enterprise re-login validates before storing the token; its session publishes
@@ -396,7 +452,11 @@ func (u *Udb) renewPrincipal(principal *authnv1.Principal, bearer string, pinned
 func (u *Udb) validateRenewalPrincipal(principal *authnv1.Principal, pinned Metadata) error {
 	u.adoptMu.Lock()
 	defer u.adoptMu.Unlock()
-	return u.checkRenewalPrincipalLocked(principal, pinned)
+	if err := u.checkRenewalPrincipalLocked(principal, pinned); err != nil {
+		return err
+	}
+	u.adoptScopesLocked(principal)
+	return nil
 }
 
 func (u *Udb) checkRenewalPrincipalLocked(principal *authnv1.Principal, pinned Metadata) error {
@@ -409,8 +469,7 @@ func (u *Udb) checkRenewalPrincipalLocked(principal *authnv1.Principal, pinned M
 	return nil
 }
 
-// Renewal must not switch the connected principal or its scope set. Scope
-// ordering and duplicates carry no additional permissions.
+// Renewal must not switch the connected principal.
 func checkPrincipalIdentity(principal *authnv1.Principal, expected Metadata) error {
 	if principal == nil {
 		return fmt.Errorf("udb: authentication returned no verified principal")
@@ -424,12 +483,6 @@ func checkPrincipalIdentity(principal *authnv1.Principal, expected Metadata) err
 		if field.actual != field.expected {
 			return fmt.Errorf("udb: renewed principal changed %s", field.name)
 		}
-	}
-	actualScopes, expectedScopes := slices.Clone(principal.GetScopes()), slices.Clone(expected.Scopes)
-	slices.Sort(actualScopes)
-	slices.Sort(expectedScopes)
-	if !slices.Equal(slices.Compact(actualScopes), slices.Compact(expectedScopes)) {
-		return fmt.Errorf("udb: renewed principal changed scopes")
 	}
 	return nil
 }

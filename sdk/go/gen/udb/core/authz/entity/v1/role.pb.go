@@ -212,7 +212,7 @@ var File_udb_core_authz_entity_v1_role_proto protoreflect.FileDescriptor
 
 const file_udb_core_authz_entity_v1_role_proto_rawDesc = "" +
 	"\n" +
-	"#udb/core/authz/entity/v1/role.proto\x12\x18udb.core.authz.entity.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a$udb/core/authz/entity/v1/enums.proto\x1a\x1budb/core/common/v1/db.proto\x1a!udb/core/common/v1/security.proto\"\xdf\x13\n" +
+	"#udb/core/authz/entity/v1/role.proto\x12\x18udb.core.authz.entity.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a$udb/core/authz/entity/v1/enums.proto\x1a\x1budb/core/common/v1/db.proto\x1a!udb/core/common/v1/security.proto\"\x9b\x14\n" +
 	"\x04Role\x12C\n" +
 	"\arole_id\x18\x01 \x01(\tB*\x82\xb7\x18&\n" +
 	"\arole_id\x12\x04UUID\x18\x01(\x01:\x11gen_random_uuid()R\x06roleId\x12r\n" +
@@ -269,9 +269,9 @@ const file_udb_core_authz_entity_v1_role_proto_rawDesc = "" +
 	"\rmetadata_json\x18\x11 \x01(\tBJ\x82\xb7\x18F\n" +
 	"\rmetadata_json\x12\x05JSONB\x18\x01:\v'{}'::jsonbZ\x1dProject-defined role metadatax\x01R\fmetadataJson\x12\x86\x01\n" +
 	"\x11token_scopes_json\x18\x12 \x01(\tBZ\x82\xb7\x18V\n" +
-	"\x11token_scopes_json\x12\x05JSONB\x18\x01:\x04'[]'Z0Token scopes a person bound to this role carriesx\x01R\x0ftokenScopesJson:\x98\x05\xfa\xb6\x18\xf7\x03\n" +
-	"\x05roles\x12\tudb_authz\x18\x02 \x01*INamed roles scoped by tenant, project, resource domain, or access surface0\x018\x01@\x01b^\n" +
-	"\x10tenant_isolation\x1aH(tenant_id::text = current_setting('app.current_tenant_id', true)::text)(\x01\xaa\x01O\n" +
+	"\x11token_scopes_json\x12\x05JSONB\x18\x01:\x04'[]'Z0Token scopes a person bound to this role carriesx\x01R\x0ftokenScopesJson:\xd4\x05\xfa\xb6\x18\xb3\x04\n" +
+	"\x05roles\x12\tudb_authz\x18\x02 \x01*INamed roles scoped by tenant, project, resource domain, or access surface0\x018\x01@\x01b\x99\x01\n" +
+	"\x10tenant_isolation\x1a\x82\x01((tenant_id::text = current_setting('app.current_tenant_id', true)::text) OR current_setting('app.platform_admin', true) = 'true')(\x01\xaa\x01O\n" +
 	"\x1atrg_roles_touch_updated_at\x12\x06BEFORE\x1a\x06UPDATE\"\x1cudb_authz.touch_updated_at()*\x03ROW\xc2\x01\xda\x01\n" +
 	"\x19touch_updated_at_function\x12\bpostgres\x1a\x0fbefore_triggers\"\xa1\x01CREATE OR REPLACE FUNCTION udb_authz.touch_updated_at()\n" +
 	"RETURNS trigger\n" +

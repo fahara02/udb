@@ -240,6 +240,7 @@ service IdentityProviderService {
       scopes: "udb:idp:list-external-identities"
       allowed_credential_types: CREDENTIAL_TYPE_BEARER_JWT
       allowed_credential_types: CREDENTIAL_TYPE_SESSION
+      allowed_credential_types: CREDENTIAL_TYPE_SERVICE_ACCOUNT
       decision_resource: "idp.ListExternalIdentities"
       request_context_required: true
       tenant_required: true
@@ -279,6 +280,7 @@ service IdentityProviderService {
       scopes: "udb:idp:unlink-identity"
       allowed_credential_types: CREDENTIAL_TYPE_BEARER_JWT
       allowed_credential_types: CREDENTIAL_TYPE_SESSION
+      allowed_credential_types: CREDENTIAL_TYPE_SERVICE_ACCOUNT
       decision_resource: "idp.UnlinkIdentity"
       request_context_required: true
       tenant_required: true

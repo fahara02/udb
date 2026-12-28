@@ -85,6 +85,37 @@ fn no_flag_value_is_read_as_the_proto_root() {
 }
 
 #[test]
+fn parse_args_reads_auth_user_erase() {
+    let args = [
+        "auth",
+        "user",
+        "erase",
+        "--user",
+        "u-1",
+        "--confirm",
+        "u-1",
+        "--reason",
+        "asked",
+    ]
+    .map(str::to_string);
+    let (command, _, _, _) = parse_args(&args);
+    let Command::Auth(AuthCommand::UserErase {
+        user_id,
+        confirm,
+        reason,
+        delete_files,
+    }) = command
+    else {
+        panic!("expected udb auth user erase")
+    };
+    assert_eq!(
+        (user_id.as_str(), confirm.as_str(), reason.as_str()),
+        ("u-1", "u-1", "asked")
+    );
+    assert!(!delete_files);
+}
+
+#[test]
 fn parse_args_reads_auth_user_status_commands() {
     for action in ["disable", "enable", "deactivate"] {
         let args = [
@@ -340,7 +371,9 @@ fn parse_args_reads_every_udb_up_flag() {
             dry_run: true,
             yes: true,
             allow_transfer: true,
-            allow_policy_removal: false,
+            policy_removals: Vec::new(),
+            allow_binding_removal: false,
+            overwrite_seed: false,
             json: true,
         }
     );

@@ -44,7 +44,7 @@ public final class DeviceAuthorizationProto {
       "ization.proto\022\030udb.core.authn.entity.v1\032" +
       "\037google/protobuf/timestamp.proto\032\033udb/co" +
       "re/common/v1/db.proto\032!udb/core/common/v" +
-      "1/security.proto\"\350\026\n\023DeviceAuthorization" +
+      "1/security.proto\"\244\027\n\023DeviceAuthorization" +
       "\022r\n\027device_authorization_id\030\001 \001(\tB:\202\267\0306\n" +
       "\027device_authorization_id\022\004UUID\030\001(\001:\021gen_" +
       "random_uuid()R\025deviceAuthorizationId\022\255\001\n" +
@@ -103,40 +103,41 @@ public final class DeviceAuthorizationProto {
       " on the single redemptionR\nconsumedAt\022q\n" +
       "\ncreated_at\030\026 \001(\0132\032.google.protobuf.Time" +
       "stampB6\202\267\0302\n\ncreated_at\022\013TIMESTAMPTZ\030\001:\021" +
-      "CURRENT_TIMESTAMP`\001h\001R\tcreatedAt:\240\004\372\266\030\207\003" +
+      "CURRENT_TIMESTAMP`\001h\001R\tcreatedAt:\334\004\372\266\030\303\003" +
       "\n\025device_authorizations\022\tudb_authn\030$ \001*~" +
       "Pending device sign-ins (RFC 8628): hash" +
       "ed device and user codes, the decision a" +
       "nd who made it; single use, 10 minute li" +
-      "fetime@\001b^\n\020tenant_isolation\032H(tenant_id" +
-      "::text = current_setting(\'app.current_te" +
-      "nant_id\', true)::text)(\001\212\0016\n!idx_device_" +
-      "authorizations_expires\022\005BTREEZ\nexpires_a" +
-      "t\352\001\007primary\362\001#udb.authn.device_authoriza" +
-      "tions.cdc\372\001\023authn:sessions:read\212\262\031\217\001\n\006te" +
-      "nant\032\ttenant_id*4tenant_id = current_set" +
-      "ting(\'app.current_tenant_id\')2\004none:\021aut" +
-      "hn.operational@\001H\002R\006tenantZ\010standardr\025te" +
-      "nant.data_residency*\355\001\n\031DeviceAuthorizat" +
-      "ionStatus\022+\n\'DEVICE_AUTHORIZATION_STATUS" +
-      "_UNSPECIFIED\020\000\022\'\n#DEVICE_AUTHORIZATION_S" +
-      "TATUS_PENDING\020\001\022(\n$DEVICE_AUTHORIZATION_" +
-      "STATUS_APPROVED\020\002\022&\n\"DEVICE_AUTHORIZATIO" +
-      "N_STATUS_DENIED\020\003\022(\n$DEVICE_AUTHORIZATIO" +
-      "N_STATUS_CONSUMED\020\004*\355\001\n\020DevicePollStatus" +
-      "\022\"\n\036DEVICE_POLL_STATUS_UNSPECIFIED\020\000\022,\n(" +
-      "DEVICE_POLL_STATUS_AUTHORIZATION_PENDING" +
-      "\020\001\022 \n\034DEVICE_POLL_STATUS_SLOW_DOWN\020\002\022$\n " +
-      "DEVICE_POLL_STATUS_ACCESS_DENIED\020\003\022\036\n\032DE" +
-      "VICE_POLL_STATUS_EXPIRED\020\004\022\037\n\033DEVICE_POL" +
-      "L_STATUS_APPROVED\020\005B\203\002\n\034com.udb.core.aut" +
-      "hn.entity.v1B\030DeviceAuthorizationProtoP\001" +
-      "ZDgithub.com/fahara02/udb/sdk/go/gen/udb" +
-      "/core/authn/entity/v1;entityv1\242\002\004UCAE\252\002\030" +
-      "Udb.Core.Authn.Entity.V1\312\002\030Udb\\Core\\Auth" +
-      "n\\Entity\\V1\342\002$Udb\\GPBMetadata\\Core\\Authn" +
-      "\\Entity\\V1\352\002\034Udb::Core::Authn::Entity::V" +
-      "1b\006proto3"
+      "fetime@\001b\231\001\n\020tenant_isolation\032\202\001((tenant" +
+      "_id::text = current_setting(\'app.current" +
+      "_tenant_id\', true)::text) OR current_set" +
+      "ting(\'app.platform_admin\', true) = \'true" +
+      "\')(\001\212\0016\n!idx_device_authorizations_expir" +
+      "es\022\005BTREEZ\nexpires_at\352\001\007primary\362\001#udb.au" +
+      "thn.device_authorizations.cdc\372\001\023authn:se" +
+      "ssions:read\212\262\031\217\001\n\006tenant\032\ttenant_id*4ten" +
+      "ant_id = current_setting(\'app.current_te" +
+      "nant_id\')2\004none:\021authn.operational@\001H\002R\006" +
+      "tenantZ\010standardr\025tenant.data_residency*" +
+      "\355\001\n\031DeviceAuthorizationStatus\022+\n\'DEVICE_" +
+      "AUTHORIZATION_STATUS_UNSPECIFIED\020\000\022\'\n#DE" +
+      "VICE_AUTHORIZATION_STATUS_PENDING\020\001\022(\n$D" +
+      "EVICE_AUTHORIZATION_STATUS_APPROVED\020\002\022&\n" +
+      "\"DEVICE_AUTHORIZATION_STATUS_DENIED\020\003\022(\n" +
+      "$DEVICE_AUTHORIZATION_STATUS_CONSUMED\020\004*" +
+      "\355\001\n\020DevicePollStatus\022\"\n\036DEVICE_POLL_STAT" +
+      "US_UNSPECIFIED\020\000\022,\n(DEVICE_POLL_STATUS_A" +
+      "UTHORIZATION_PENDING\020\001\022 \n\034DEVICE_POLL_ST" +
+      "ATUS_SLOW_DOWN\020\002\022$\n DEVICE_POLL_STATUS_A" +
+      "CCESS_DENIED\020\003\022\036\n\032DEVICE_POLL_STATUS_EXP" +
+      "IRED\020\004\022\037\n\033DEVICE_POLL_STATUS_APPROVED\020\005B" +
+      "\203\002\n\034com.udb.core.authn.entity.v1B\030Device" +
+      "AuthorizationProtoP\001ZDgithub.com/fahara0" +
+      "2/udb/sdk/go/gen/udb/core/authn/entity/v" +
+      "1;entityv1\242\002\004UCAE\252\002\030Udb.Core.Authn.Entit" +
+      "y.V1\312\002\030Udb\\Core\\Authn\\Entity\\V1\342\002$Udb\\GP" +
+      "BMetadata\\Core\\Authn\\Entity\\V1\352\002\034Udb::Co" +
+      "re::Authn::Entity::V1b\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,

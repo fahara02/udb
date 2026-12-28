@@ -100,7 +100,10 @@ impl AssetServiceImpl {
         ))
         .bind(tenant_uuid)
         .bind(&file.media_type)
-        .fetch_optional(pool)
+        .fetch_optional(crate::runtime::system_scope::tenant(
+            pool,
+            &tenant_id.to_string(),
+        ))
         .await
         .map_err(|e| {
             asset_internal_status(
@@ -167,7 +170,10 @@ impl AssetServiceImpl {
         ))
         .bind(tenant_uuid)
         .bind(topic)
-        .fetch_optional(pool)
+        .fetch_optional(crate::runtime::system_scope::tenant(
+            pool,
+            &tenant_id.to_string(),
+        ))
         .await
         .map_err(|e| {
             asset_internal_status(
@@ -218,7 +224,10 @@ impl AssetServiceImpl {
         ))
         .bind(file_uuid)
         .bind(tenant_uuid)
-        .fetch_optional(pool)
+        .fetch_optional(crate::runtime::system_scope::tenant(
+            pool,
+            &tenant_uuid.to_string(),
+        ))
         .await
         .map_err(|e| {
             asset_internal_status(
@@ -271,7 +280,10 @@ impl AssetServiceImpl {
         ))
         .bind(file_uuid)
         .bind(tenant_uuid)
-        .fetch_optional(pool)
+        .fetch_optional(crate::runtime::system_scope::tenant(
+            pool,
+            &tenant_id.to_string(),
+        ))
         .await
         .map_err(|e| {
             asset_internal_status(
@@ -338,7 +350,10 @@ impl AssetServiceImpl {
         ))
         .bind(file_id)
         .bind(tenant_id)
-        .fetch_optional(pool)
+        .fetch_optional(crate::runtime::system_scope::tenant(
+            pool,
+            &tenant_id.to_string(),
+        ))
         .await
         .ok()
         .flatten()
@@ -630,7 +645,10 @@ pub(crate) async fn fail_instance_on_abort(
     ))
     .bind(instance_id)
     .bind(tenant_id)
-    .execute(pool)
+    .execute(crate::runtime::system_scope::tenant(
+        pool,
+        &tenant_id.to_string(),
+    ))
     .await;
     match flipped {
         Ok(done) if done.rows_affected() > 0 => {
@@ -683,7 +701,10 @@ pub(crate) async fn advance_instance(
     ))
     .bind(instance_id)
     .bind(tenant_id)
-    .fetch_one(pool)
+    .fetch_one(crate::runtime::system_scope::tenant(
+        pool,
+        &tenant_id.to_string(),
+    ))
     .await
     .map_err(|err| {
         asset_internal_status(
@@ -731,7 +752,10 @@ pub(crate) async fn advance_instance(
         .bind(instance_id)
         .bind(tenant_id)
         .bind(terminal)
-        .execute(pool)
+        .execute(crate::runtime::system_scope::tenant(
+            pool,
+            &tenant_id.to_string(),
+        ))
         .await
         .map_err(|err| {
             asset_internal_status(
@@ -796,7 +820,7 @@ pub(crate) async fn advance_instance(
             ))
             .bind(instance_id)
             .bind(tenant_id)
-            .fetch_optional(pool)
+            .fetch_optional(crate::runtime::system_scope::tenant(pool, &tenant_id.to_string()))
             .await
         {
             if let Ok(asset_id) = row.try_get::<String, _>("asset_id") {

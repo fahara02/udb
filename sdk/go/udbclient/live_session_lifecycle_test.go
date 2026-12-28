@@ -694,6 +694,10 @@ func liveG1ExerciseTransactionStream(t *testing.T, ctx context.Context, sess *En
 // tenant ids survive); a reset that recreates the database is a different
 // scenario. While the broker is down a call may fail UNAVAILABLE; any other
 // failure, or no recovery within 90s, fails the test.
+//
+// Across that restart the sessions are also revoked (the client must sign in
+// again by itself), and the grant of a running service account is replaced (the
+// client must adopt the new scopes and carry on).
 func TestLiveBrokerRestartRecovery(t *testing.T) {
 	restart := strings.TrimSpace(os.Getenv("UDB_LIVE_BROKER_RESTART_CMD"))
 	if os.Getenv("UDB_LIVE_SDK_TESTS") != "1" || restart == "" {
@@ -730,11 +734,54 @@ func TestLiveBrokerRestartRecovery(t *testing.T) {
 		}
 	}
 
+	svc, grant := liveGrantedServiceSession(ctx, t, sess, []string{"udb:authz:check-access", "udb:authz:check-access-for"})
+	defer svc.Close()
+	serviceProbe := func(ctx context.Context) error {
+		_, err := svc.Auth.Authz.CheckAccess(svc.NativeContext(ctx), &authzpb.CheckAccessRequest{Object: "sdk-live-restart", Action: "read"})
+		return err
+	}
+	if err := serviceProbe(ctx); err != nil {
+		t.Fatalf("before restart, service CheckAccess: code=%s %v", status.Code(err), err)
+	}
+	narrowed := []string{"udb:authz:check-access"}
+	if _, err := sess.Auth.Authn.ReplaceServiceAccountGrant(sess.NativeContext(ctx), &authnv1.ReplaceServiceAccountGrantRequest{
+		TenantId: sess.CanonicalTenantID, UserId: grant.GetUserId(), ProjectId: sess.CanonicalProjectID,
+		ApprovedScopes: narrowed, ExpectedRevision: grant.GetRevision(), Reason: "sdk live broker restart",
+	}); err != nil {
+		t.Fatalf("replace the service grant: code=%s %v", status.Code(err), err)
+	}
+	// Lose both sessions and let both bearers come due, so the next call has to
+	// renew: a refresh the broker refuses, then a new sign-in.
+	for _, s := range []*EnterpriseSession{svc, sess} {
+		tok, err := s.tm.store.Load(ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := s.Auth.Authn.Logout(s.NativeContext(ctx), &authnv1.LogoutRequest{SessionId: tok.SessionID, RevokeReason: "sdk live broker restart"}); err != nil {
+			t.Fatalf("revoke the session: code=%s %v", status.Code(err), err)
+		}
+	}
+
 	cmd := exec.CommandContext(ctx, "sh", "-c", restart)
 	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
 	if err := cmd.Run(); err != nil {
 		t.Fatalf("UDB_LIVE_BROKER_RESTART_CMD: %v", err)
 	}
+
+	for _, s := range []*EnterpriseSession{sess, svc} {
+		tok, err := s.tm.store.Load(ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		tok.ExpiresAt = time.Now().Add(-time.Second)
+		if err := s.tm.store.Save(ctx, tok); err != nil {
+			t.Fatal(err)
+		}
+	}
+	probes = append(probes, struct {
+		name string
+		call func(context.Context) error
+	}{"service CheckAccess", serviceProbe})
 
 	for _, p := range probes {
 		deadline := time.Now().Add(90 * time.Second)
@@ -752,7 +799,51 @@ func TestLiveBrokerRestartRecovery(t *testing.T) {
 			time.Sleep(250 * time.Millisecond)
 		}
 	}
-	if err := sess.RefreshErr(); err != nil {
-		t.Fatalf("session reports a credential failure after the restart: %v", err)
+	for _, s := range []*EnterpriseSession{sess, svc} {
+		if err := s.RefreshErr(); err != nil {
+			t.Fatalf("session reports a credential failure after the restart: %v", err)
+		}
 	}
+	if got := svc.Scopes(); !slices.Equal(got, narrowed) {
+		t.Fatalf("service scopes after its grant was replaced = %v, want %v", got, narrowed)
+	}
+}
+
+// liveGrantedServiceSession creates an ACTIVE service account with a typed grant
+// as admin and signs it in.
+func liveGrantedServiceSession(ctx context.Context, t *testing.T, admin *EnterpriseSession, scopes []string) (*EnterpriseSession, *authnentpb.ServiceAccountGrant) {
+	t.Helper()
+	username := fmt.Sprintf("sdk-restart-%d", time.Now().UnixNano())
+	password := fmt.Sprintf("Restart#%d", time.Now().UnixNano())
+	created, err := admin.Auth.Authn.CreateUser(admin.NativeContext(ctx), &authnv1.CreateUserRequest{
+		Username: username, Email: username + "@example.invalid", Password: password, FullName: "SDK live restart account",
+		TenantId: admin.CanonicalTenantID, ProjectId: admin.CanonicalProjectID,
+		AccountKind: authnentpb.AccountKind_ACCOUNT_KIND_SERVICE_ACCOUNT,
+	})
+	if err != nil {
+		t.Fatalf("create the service account: code=%s %v", status.Code(err), err)
+	}
+	userID := created.GetUser().GetUserId()
+	if _, err := admin.Auth.Authn.ChangeUserStatus(admin.NativeContext(ctx), &authnv1.ChangeUserStatusRequest{
+		UserId: userID, NewStatus: authnentpb.UserStatus_USER_STATUS_ACTIVE, Reason: "sdk live broker restart",
+	}); err != nil {
+		t.Fatalf("activate the service account: code=%s %v", status.Code(err), err)
+	}
+	granted, err := admin.Auth.Authn.CreateServiceAccountGrant(admin.NativeContext(ctx), &authnv1.CreateServiceAccountGrantRequest{
+		TenantId: admin.CanonicalTenantID, UserId: userID, ProjectId: admin.CanonicalProjectID,
+		ServiceIdentity: "spiffe://ci.udb/" + username, ApprovedScopes: scopes, Reason: "sdk live broker restart",
+	})
+	if err != nil {
+		t.Fatalf("grant the service account: code=%s %v", status.Code(err), err)
+	}
+	svc, err := ConnectEnterprise(ctx, EnterpriseConfig{
+		Target: requiredLiveEnv(t, "UDB_GRPC_TARGET"), AuthTarget: requiredLiveEnv(t, "UDB_AUTH_GRPC_TARGET"),
+		Username: username, Password: password,
+		TenantCode: requiredLiveEnv(t, "UDB_LIVE_TENANT"), ProjectID: admin.CanonicalProjectID,
+		Purpose: "go.live.broker-restart.service", Deadline: 5 * time.Second,
+	})
+	if err != nil {
+		t.Fatalf("sign the service account in: code=%s %v", status.Code(err), err)
+	}
+	return svc, granted.GetGrant()
 }

@@ -1264,3 +1264,71 @@ async fn live_vault_db_lease_reaper_single_pass() {
     assert_eq!(state(orphan).await, "FAILED");
     assert_eq!(state(foreign).await, "FAILED");
 }
+
+fn stored_transit(version: i64, state: &str) -> super::model::StoredTransitKey {
+    super::model::StoredTransitKey {
+        key_id: format!("key-{version}"),
+        version,
+        algorithm: DEFAULT_TRANSIT_ALGORITHM.to_string(),
+        wrapped_key_material: "udb-aead:wrapped-material".to_string(),
+        state: state.to_string(),
+        created_at: Some(prost_types::Timestamp {
+            seconds: version,
+            nanos: 0,
+        }),
+    }
+}
+
+#[test]
+fn transit_key_description_reports_versions_and_no_material() {
+    let missing = super::handlers::describe_transit_key("absent".to_string(), &[]);
+    assert!(!missing.exists);
+    assert_eq!(missing.active_version, 0);
+    assert!(missing.versions.is_empty());
+
+    let described = super::handlers::describe_transit_key(
+        "orders".to_string(),
+        &[stored_transit(1, "VERIFYING"), stored_transit(2, "ACTIVE")],
+    );
+    assert!(described.exists);
+    assert_eq!(described.algorithm, DEFAULT_TRANSIT_ALGORITHM);
+    assert_eq!(described.active_version, 2);
+    let versions: Vec<(i32, &str)> = described
+        .versions
+        .iter()
+        .map(|info| (info.version, info.state.as_str()))
+        .collect();
+    assert_eq!(versions, vec![(2, "ACTIVE"), (1, "VERIFYING")]);
+    assert!(!format!("{described:?}").contains("wrapped-material"));
+}
+
+#[tokio::test]
+async fn get_transit_key_is_behind_the_seal_and_the_tenant_guard() {
+    let request = |tenant: &str| {
+        let mut request = Request::new(vault_pb::GetTransitKeyRequest {
+            tenant_id: tenant.to_string(),
+            key_name: "orders".to_string(),
+        });
+        request
+            .metadata_mut()
+            .insert("x-tenant-id", MetadataValue::from_static("tenant-a"));
+        request
+    };
+    let sealed = VaultServiceImpl::new()
+        .with_seal_override(true)
+        .get_transit_key(request("tenant-a"))
+        .await
+        .expect_err("sealed");
+    assert_capability_detail(
+        &sealed,
+        "seal_gate",
+        "vault_master_key",
+        VAULT_MASTER_KEY_UNAVAILABLE_MESSAGE,
+    );
+    let foreign = VaultServiceImpl::new()
+        .with_seal_override(false)
+        .get_transit_key(request("tenant-b"))
+        .await
+        .expect_err("another tenant's keys are not readable");
+    assert_eq!(foreign.code(), tonic::Code::PermissionDenied);
+}

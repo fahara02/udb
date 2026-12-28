@@ -770,6 +770,8 @@ function fullSurfaceManifestFixtures() {
         membership_id: "11111111-1111-4111-8111-000000000206",
         // 0.6.6 identity flows (live: scripts/prepare-benchmark-fixtures.py).
         login_otp_send_phone: "+15550000001", login_otp_id: "11111111-1111-4111-8111-000000000301", login_otp_code: "123456",
+        temporary_password_username: "sdk-perf-temporary-password-1",
+        device_get_user_code: "BCDF-GHJK", device_approve_user_code: "BCDF-GHJL", device_deny_user_code: "BCDF-GHJM", device_poll_code: "device-code-1",
         invitation_get_id: "11111111-1111-4111-8111-000000000302", invitation_get_token: "inv_get-1",
         invitation_start_id: "11111111-1111-4111-8111-000000000303", invitation_start_token: "inv_start-1",
         invitation_accept_id: "11111111-1111-4111-8111-000000000304", invitation_accept_token: "inv_accept-1",
@@ -1309,7 +1311,7 @@ function fullSurfaceManifestFixtures() {
     node_assert_1.strict.equal(adminRevoked?.reason, "perf");
     node_assert_1.strict.equal(adminAllUsers?.user_id, "user-1");
     node_assert_1.strict.equal(adminAllTenant?.tenant_id, "tenant-1");
-    node_assert_1.strict.equal(emergency?.principal_id, "subject-1");
+    node_assert_1.strict.equal(emergency?.principal_id, "user-1");
     node_assert_1.strict.equal(changedPassword?.user_id, "change-password-user-1");
     node_assert_1.strict.equal(changedPassword?.current_password, "CorrectHorse1!");
     node_assert_1.strict.equal(changedPassword?.otp_id, undefined);
@@ -2201,6 +2203,11 @@ const IDENTITY_FIXTURE_KEYS = [
     "login_otp_send_phone",
     "login_otp_id",
     "login_otp_code",
+    "temporary_password_username",
+    "device_get_user_code",
+    "device_approve_user_code",
+    "device_deny_user_code",
+    "device_poll_code",
     "invitation_get_id",
     "invitation_get_token",
     "invitation_start_id",
@@ -2380,6 +2387,11 @@ async function seedPerfFixtures(gen, platformGen, data, tenantId, projectId, uui
         fix.set("approved_by", uid);
         fix.set("rejected_by", uid);
         fix.set("subject", `user:${uid}`);
+        // CreateUser leaves the account waiting for verification; CreateSession and
+        // Authenticate take an active one.
+        await tryRun("ChangeUserStatus (activate seed user)", async () => {
+            await gen.AuthnService.change_user_status({ user_id: uid, new_status: "USER_STATUS_ACTIVE", reason: "perf seed activate", context: { tenant: { tenant_id: tenantId, project_id: projectId } } }, opts);
+        });
         // A real login → session id + tokens for session/token RPCs.
         await tryRun("Login (session/token fixtures)", async () => {
             const login = await gen.AuthnService.login({ username: uname, password: pw, tenant_hint: tenantId, project_hint: projectId, device_name: "ts-sdk-perf-seed" }, opts);
@@ -2981,7 +2993,7 @@ async function seedPerfFixtures(gen, platformGen, data, tenantId, projectId, uui
         // No "{{n}}" placeholder: the seed SendNotification below passes no variables,
         // so a placeholder subject would fail to render → no log_id → Get/Retry/Send
         // notification RPCs fail. Plain "SDK perf" renders with zero variables.
-        await gen.NotificationService.upsert_template({ event_type: event, channel: 1, locale: "en", subject_template: "SDK perf", body_template: "sdk-perf-body", is_active: true }, opts);
+        await gen.NotificationService.upsert_template({ event_type: event, channel: 1, locale: "en", subject_template: "SDK perf", body_template: "sdk-perf-body", is_active: true, context: { tenant: { tenant_id: tenantId, project_id: projectId } } }, opts);
     });
     fix.set("event_type", event);
     fix.set("locale", "en");
@@ -3539,7 +3551,19 @@ async function runLiveAuthLifecycle(authn, tenantId, projectId, operatorToken) {
                     failures.push(`${label} returned ${grpcCode(err)}, expected UNAUTHENTICATED`);
             }
         }
-        await requireInactive("post-replay owned sibling", async () => (await validate(sibling.access_token)).valid);
+        node_assert_1.strict.ok((await validate(sibling.access_token)).valid, "a signed-out device retrying its refresh token must not end the sibling");
+        // Theft: a live session's token is refreshed, then the replaced value is used again.
+        const stolen = (await loginOwned("ts-sdk-lifecycle-stolen")).refresh_token;
+        await authn.refresh_token({ refresh_token: stolen }, opts);
+        try {
+            await authn.refresh_token({ refresh_token: stolen }, opts);
+            failures.push("replaced refresh token was accepted");
+        }
+        catch (err) {
+            if (grpcCode(err) !== grpc.status.UNAUTHENTICATED)
+                failures.push(`replaced refresh token returned ${grpcCode(err)}, expected UNAUTHENTICATED`);
+        }
+        await requireInactive("post-theft owned sibling", async () => (await validate(sibling.access_token)).valid);
         const operatorAfter = await validate(operatorToken);
         node_assert_1.strict.ok(operatorAfter.valid, "operator must survive owned refresh replay");
         node_assert_1.strict.equal(operatorAfter.principal.user_id, actorId);
@@ -4436,7 +4460,7 @@ async function runLiveNativeServiceE2E(project, uuidProject, tenantId, projectId
     }, opts)).user;
     const event = `sdk.live.ts.${suffix}`;
     const body = `sdk-live-body-ts-${suffix}`;
-    await gen.NotificationService.upsert_template({ event_type: event, channel: 1, locale: "en", subject_template: "SDK notify", body_template: body, is_active: true }, opts);
+    await gen.NotificationService.upsert_template({ event_type: event, channel: 1, locale: "en", subject_template: "SDK notify", body_template: body, is_active: true, context: { tenant: { tenant_id: tenantId, project_id: projectId } } }, opts);
     const template = (await gen.NotificationService.get_template({ event_type: event, channel: 1, locale: "en" }, opts)).template;
     node_assert_1.strict.equal(template.body_template, body);
     const sent = await gen.NotificationService.send_notification({ event_type: event, recipient_id: recipient.user_id, recipient_address: `sdk+${suffix}@example.com`, tenant_id: tenantId, channels: [1], variables: { n: "1" } }, opts);

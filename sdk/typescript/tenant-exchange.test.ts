@@ -55,6 +55,7 @@ class ExchangeBroker {
   private server: grpc.Server | null = null;
   ttlMs = 3_600_000;
   homeBearer = "";
+  keyExchanges = 0;
   memberToken = "";
   exchanges = 0;
   exchangeAttempts = 0;
@@ -78,7 +79,8 @@ class ExchangeBroker {
     server.addService(loaded.udb.core.authn.services.v1.AuthnService.service, {
       Authenticate: unary((request) => {
         if (request.api_key === "svc-key") {
-          this.homeBearer = "home-key";
+          this.keyExchanges += 1;
+          this.homeBearer = this.keyExchanges === 1 ? "home-key" : `home-key-${this.keyExchanges}`;
           return { access_token: this.homeBearer, expires_at_unix: unixIn(3_600_000), principal: principal(HOME_TENANT, "") };
         }
         if (String(request.bearer_token ?? "").startsWith("member-")) {
@@ -227,6 +229,23 @@ test("forTenant refuses a token for another tenant and a non-canonical tenant id
     }
     assert.equal(broker.exchangeAttempts, 1, "a non-canonical tenant reached the broker");
   } finally {
+    home.close();
+    broker.stop();
+  }
+});
+
+test("forTenant renews a refused home bearer and repeats the exchange once", async () => {
+  const broker = new ExchangeBroker();
+  await broker.start();
+  const home = await connectHome(broker);
+  let member: UdbProject | null = null;
+  try {
+    broker.homeBearer = "lost-by-the-broker";
+    member = await home.forTenant(MEMBER_TENANT);
+    assert.equal(broker.exchangeAttempts, 2);
+    assert.equal(broker.exchanges, 1);
+  } finally {
+    member?.close();
     home.close();
     broker.stop();
   }

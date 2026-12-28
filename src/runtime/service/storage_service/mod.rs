@@ -53,6 +53,7 @@ mod store;
 mod tests;
 mod workers;
 
+pub(crate) use handlers::erase_uploads;
 /// Shared with the asset pipeline, which reads storage-file bytes directly: one
 /// list of physical locations for a file, so a byte step finds bytes uploaded
 /// through either the native presign or the public `PutObject` fallback.

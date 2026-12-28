@@ -75,16 +75,17 @@ For production, configure identity with these settings:
 | `UDB_JWT_PUBLIC_KEY` / `UDB_JWT_JWKS_URL` | JWT validation keys |
 | `UDB_JWT_PRIVATE_KEY` | UDB-issued token signing |
 | `UDB_DELEGATED_TOKEN_MAX_TTL` | Longest lifetime of a delegated job token (default `24h`) |
-| `UDB_SERVER_OPERATIONS_PLATFORM_ADMIN_ONLY` | Require a platform admin for operations that affect every tenant (default `false`, see below) |
+| `UDB_SERVER_OPERATIONS_PLATFORM_ADMIN_ONLY` | Require a platform admin for operations that affect every tenant (default `true`, see below) |
 | `UDB_AUTH_GRPC_ADDR` | Native auth/control listener |
 
 Some operations are not limited to one tenant: `DropResource`, `ListResources`,
 `StageCatalog`, `ActivateCatalog`, `RollbackCatalog`, `ApplyMigration`,
-`ApproveMigrationPlan`, `PauseCdc`, `ResumeCdc` and `StepDownCdcLeader`. With
-`UDB_SERVER_OPERATIONS_PLATFORM_ADMIN_ONLY=true` they take a platform admin. Without
-it, the administrator of one tenant can run them, and the broker logs a warning each
-time. From 0.6.32 a platform admin is required by default, so give your deploy
-credential the platform admin role before you update.
+`ApproveMigrationPlan`, `PauseCdc`, `ResumeCdc` and `StepDownCdcLeader`. They take a
+platform admin (before 0.6.31, any tenant's administrator could run them). Make the
+account your deployment signs in with one:
+`udb auth bootstrap user --platform-admin ...`, run beside the database. If you cannot
+do that before you update, set `UDB_SERVER_OPERATIONS_PLATFORM_ADMIN_ONLY=false` for
+the time being: the old behaviour returns, and the broker logs a warning each time.
 
 A few habits keep tokens safe: use short token TTLs (time-to-live) for
 privileged workflows, rotate keys through JWKS (JSON Web Key Set) where you can,

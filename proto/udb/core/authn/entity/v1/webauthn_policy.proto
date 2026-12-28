@@ -37,7 +37,13 @@ message WebAuthnPolicy {
     comment: "Per-tenant WebAuthn / passkey ceremony policy (UV / RK / attestation conveyance)"
     soft_delete: false
     audit_fields: false
-    enable_rls: false
+    enable_rls: true
+    rls_policies: {
+      policy_name: "tenant_isolation"
+      using: "((tenant_id = NULLIF(current_setting('app.current_tenant_id', true), '')) OR current_setting('app.platform_admin', true) = 'true')"
+      with_check: "((tenant_id = NULLIF(current_setting('app.current_tenant_id', true), '')) OR current_setting('app.platform_admin', true) = 'true')"
+      permissive: true
+    }
     replica_hint: "primary"
   };
   option (udb.core.common.v1.db_table_security) = {

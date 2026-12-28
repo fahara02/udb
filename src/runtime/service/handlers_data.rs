@@ -1497,14 +1497,24 @@ fn harden_raw_dispatch_spec(
     context: &crate::RequestContext,
     spec_json: String,
 ) -> Result<String, Status> {
-    let enforce_tenant = crate::runtime::service::method_security::claim_context_present()
-        && !crate::runtime::service::method_security::current_claim_context()
-            .is_cross_tenant_admin();
+    let enforce_tenant = confined_to_tenant(context);
     harden_raw_dispatch_spec_with(backend, operation, context, enforce_tenant, spec_json)
 }
 
-/// Pure core of [`harden_raw_dispatch_spec`] (the claim-context read is
-/// lifted out so the policy is unit-testable).
+/// Whether a dispatch must stay inside one tenant. Judged from the verified request
+/// context: the data listener installs no claim context, so a guard that asks
+/// `method_security` for one never holds here.
+fn confined_to_tenant(context: &crate::RequestContext) -> bool {
+    !crate::runtime::service::method_security::has_cross_tenant_platform_authority(
+        &context.tenant_id,
+        &context.project_id,
+        &context.scopes,
+        &[],
+    )
+}
+
+/// Pure core of [`harden_raw_dispatch_spec`] (who is confined is decided outside,
+/// so the policy is unit-testable).
 fn harden_raw_dispatch_spec_with(
     backend: &str,
     operation: &str,
@@ -1789,14 +1799,9 @@ fn compile_neutral_ir_dispatch(
     let mut ctx = crate::ir::compile::CompileContext::new(manifest)
         .with_tenant(&context.tenant_id)
         .with_project(&context.project_id)
-        // Fail-closed tenant scope (F10): authenticated non-admin caller with an
-        // empty tenant on this generic-SQL read seam gets `tenant_scope_required`
-        // instead of a silent full-table read. Admin / internal (no-claim) exempt.
-        .enforcing_tenant_scope(
-            crate::runtime::service::method_security::claim_context_present()
-                && !crate::runtime::service::method_security::current_claim_context()
-                    .is_cross_tenant_admin(),
-        );
+        // A caller with an empty tenant gets `tenant_scope_required` instead of a
+        // silent full-table read, unless it is a platform admin.
+        .enforcing_tenant_scope(confined_to_tenant(context));
     if let Some(instance) = instance.filter(|value| !value.trim().is_empty()) {
         ctx = ctx.with_instance(instance);
     }

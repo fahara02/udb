@@ -311,6 +311,37 @@ async fn served_vault_pins_typed_raw_and_outbox_paths_to_each_project_instance()
     assert_eq!(encrypted_a.key_version, 2);
     assert_eq!(encrypted_b.key_version, 1);
 
+    // The description follows the key of the caller's project.
+    for (project, active) in [(PROJECT_A, 2), (PROJECT_B, 1)] {
+        let described = client
+            .get_transit_key(scoped_request(
+                vault_pb::GetTransitKeyRequest {
+                    tenant_id: TENANT.to_string(),
+                    key_name: TRANSIT_KEY.to_string(),
+                },
+                project,
+            ))
+            .await
+            .unwrap_or_else(|err| panic!("describe transit key for {project}: {err}"))
+            .into_inner();
+        assert!(described.exists);
+        assert_eq!(described.active_version, active);
+        assert_eq!(described.versions.len(), active as usize);
+        assert!(described.versions.iter().all(|v| v.created_at.is_some()));
+    }
+    let absent = client
+        .get_transit_key(scoped_request(
+            vault_pb::GetTransitKeyRequest {
+                tenant_id: TENANT.to_string(),
+                key_name: "never-created".to_string(),
+            },
+            PROJECT_A,
+        ))
+        .await
+        .expect("a missing key is not an error")
+        .into_inner();
+    assert!(!absent.exists);
+
     let destroyed = client
         .destroy_secret(scoped_request(
             vault_pb::DestroySecretRequest {

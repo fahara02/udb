@@ -2412,22 +2412,30 @@ impl DataBrokerRuntime {
     }
 
     /// `udb catalog rollback`: make a catalog that was ACTIVE before the
-    /// project's ACTIVE one again. It does not undo table changes.
+    /// project's ACTIVE one again. It does not undo table changes. `reviewed_run` names the
+    /// reviewed migration the catalog came from, for a catalog that has one.
     pub async fn rollback_project_catalog(
         &self,
         project_id: &str,
         catalog_id: &str,
         reason: &str,
         actor: &str,
+        reviewed_run: Option<&str>,
     ) -> Result<(), tonic::Status> {
-        self.rollback_catalog(
-            project_id,
-            catalog_id,
-            reason,
-            actor,
-            &format!("cli-rollback:{project_id}:{catalog_id}:{}", Uuid::new_v4()),
-        )
-        .await?;
+        let key = format!("cli-rollback:{project_id}:{catalog_id}:{}", Uuid::new_v4());
+        match reviewed_run {
+            Some(run) => {
+                let tenant = self.reviewed_run_tenant(run).await?;
+                self.rollback_catalog_reviewed(
+                    project_id, catalog_id, reason, actor, &key, &tenant, run,
+                )
+                .await?
+            }
+            None => {
+                self.rollback_catalog(project_id, catalog_id, reason, actor, &key)
+                    .await?
+            }
+        };
         Ok(())
     }
 
@@ -2650,6 +2658,137 @@ impl DataBrokerRuntime {
                     record.manifest.tables.len(),
                 )
             }))
+    }
+
+    /// The project's ACTIVE catalog id and manifest, for `udb schema change`.
+    pub async fn active_project_catalog_manifest(
+        &self,
+        project_id: &str,
+    ) -> Result<Option<(String, crate::generation::CatalogManifest)>, tonic::Status> {
+        Ok(self
+            .load_active_catalog_for_project(project_id)
+            .await?
+            .map(|record| (record.catalog_id, record.manifest)))
+    }
+
+    /// The first half of a reviewed transition run in process against a COPY of a
+    /// database (`udb schema change --rehearse`): the durable plan, its approval
+    /// and the apply, through the functions the broker's RPCs call. Running it
+    /// again continues the same run. Returns the run id.
+    pub async fn apply_reviewed_transition_on_copy(
+        &self,
+        project_id: &str,
+        tenant_id: &str,
+        actor: &str,
+        manifest_json: &[u8],
+        idempotency_key: &str,
+    ) -> Result<String, tonic::Status> {
+        let project = canonical_catalog_project_id(project_id)?;
+        let active = self
+            .load_active_catalog_for_project(&project)
+            .await?
+            .ok_or_else(|| {
+                catalog_admin_invalid_field(
+                    "project_id",
+                    "must have an ACTIVE catalog",
+                    "a reviewed transition needs an ACTIVE catalog",
+                )
+            })?;
+        let run = self
+            .plan_reviewed_catalog_transition(
+                &project,
+                &super::catalog_transition::ReviewedCatalogPlanRequest {
+                    tenant_id: tenant_id.to_string(),
+                    candidate_manifest_json: manifest_json.to_vec(),
+                    expected_active_manifest_integrity_sha256: catalog_manifest_integrity_sha256(
+                        "reviewed_catalog_transition",
+                        &project,
+                        &active.manifest,
+                    )?,
+                    expected_active_catalog_id: active.catalog_id,
+                    idempotency_key: idempotency_key.to_string(),
+                    actor: actor.to_string(),
+                },
+                false,
+            )
+            .await?;
+        let evidence = self
+            .reviewed_catalog_status(&project, parse_migration_run_id(&run)?)
+            .await?
+            .unwrap_or_default();
+        let fingerprints: Vec<String> = evidence["reviewed_operation_fingerprints"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|value| value.as_str().map(str::to_string))
+            .collect();
+        // A completed run keeps its approval; applying it again replays.
+        let token = format!("rehearsal-{run}");
+        let token = if evidence["application_state"] == "PREFLIGHT" {
+            self.approve_reviewed_catalog_transition(
+                &project,
+                &run,
+                &token,
+                tenant_id,
+                actor,
+                evidence["operations_hash"].as_str().unwrap_or_default(),
+                &fingerprints,
+            )
+            .await?
+        } else {
+            token
+        };
+        self.apply_migration_for_caller(&project, &run, &token, tenant_id, actor)
+            .await?;
+        Ok(run)
+    }
+
+    /// The second half: stage the reviewed manifest and activate it on the copy.
+    /// Returns the ACTIVE catalog id.
+    pub async fn activate_reviewed_transition_on_copy(
+        &self,
+        project_id: &str,
+        tenant_id: &str,
+        actor: &str,
+        manifest_json: &[u8],
+        run_id: &str,
+    ) -> Result<String, tonic::Status> {
+        // The broker stages a candidate without a version of its own under the ACTIVE one.
+        let active = self
+            .load_active_catalog_for_project(project_id)
+            .await?
+            .ok_or_else(|| {
+                catalog_admin_invalid_field(
+                    "project_id",
+                    "must have an ACTIVE catalog",
+                    "a reviewed transition needs an ACTIVE catalog",
+                )
+            })?;
+        let staged = self
+            .stage_catalog_reviewed(
+                project_id,
+                &active.version,
+                manifest_json,
+                "udb schema change --rehearse",
+                actor,
+                &self.config().service.catalog_compatibility_level.clone(),
+                &format!("rehearsal-stage:{run_id}"),
+                tenant_id,
+                run_id,
+            )
+            .await?;
+        let activated = self
+            .activate_catalog_reviewed(
+                project_id,
+                &staged.catalog.catalog_id,
+                "udb schema change --rehearse",
+                actor,
+                &format!("rehearsal-activate:{run_id}"),
+                tenant_id,
+                run_id,
+            )
+            .await?;
+        Ok(activated.catalog.catalog_id)
     }
 
     /// The project's ACTIVE catalog as `(catalog_id, schema_checksum_sha256)`,
@@ -3103,26 +3242,48 @@ impl DataBrokerRuntime {
             }
         }
         let transition_compatibility_evidence = if let Some((tenant, run)) = review {
-            self.reviewed_catalog_compatibility_evidence(
-                &mut tx,
-                operation,
-                tenant,
-                &project_id,
-                run,
-                Some(id),
-                &target_provenance.2,
-                current_active.as_ref().map(|row| row.0),
-                current_active
-                    .as_ref()
-                    .map(|row| row.4.as_str())
-                    .unwrap_or_default(),
-                current_active_manifest.as_ref(),
-                &target_provenance.5,
-                &target_provenance.1,
-                &target_manifest,
-                !target_already_active,
-            )
-            .await?
+            let evidence = self
+                .reviewed_catalog_compatibility_evidence(
+                    &mut tx,
+                    operation,
+                    tenant,
+                    &project_id,
+                    run,
+                    Some(id),
+                    &target_provenance.2,
+                    current_active.as_ref().map(|row| row.0),
+                    current_active
+                        .as_ref()
+                        .map(|row| row.4.as_str())
+                        .unwrap_or_default(),
+                    current_active_manifest.as_ref(),
+                    &target_provenance.5,
+                    &target_provenance.1,
+                    &target_manifest,
+                    !target_already_active && reload_action == "ACTIVATE",
+                )
+                .await?;
+            if reload_action == "ROLLBACK" {
+                let live = self.load_last_manifest().await.ok().flatten();
+                require_rollback_compatible(
+                    operation,
+                    &target_provenance.2,
+                    current_active
+                        .as_ref()
+                        .map(|row| row.1.as_str())
+                        .unwrap_or_default(),
+                    current_active
+                        .as_ref()
+                        .map(|row| row.4.as_str())
+                        .unwrap_or_default(),
+                    current_active_manifest.as_ref(),
+                    &target_provenance.5,
+                    &target_provenance.1,
+                    &target_manifest,
+                    live.as_ref(),
+                )?;
+            }
+            evidence
         } else if target_already_active {
             self.require_ordinary_catalog_transition(&mut tx, id)
                 .await?;
@@ -3378,6 +3539,35 @@ impl DataBrokerRuntime {
             "rollback_catalog",
             idempotency_key,
             None,
+        )
+        .await
+    }
+
+    /// Return to a catalog a reviewed migration produced. The run must still be the approved,
+    /// completed one of this tenant and catalog, and the database must still hold everything
+    /// the catalog declares; what later migrations added stays.
+    pub(crate) async fn rollback_catalog_reviewed(
+        &self,
+        project_id: &str,
+        target_catalog_id: &str,
+        reason: &str,
+        actor: &str,
+        idempotency_key: &str,
+        tenant_id: &str,
+        reviewed_run_id: &str,
+    ) -> Result<CatalogMutationResult, tonic::Status> {
+        super::catalog_transition::require_reviewed_identity(tenant_id, actor)?;
+        self.ensure_catalog_transition_storage().await?;
+        self.transition_catalog(
+            project_id,
+            target_catalog_id,
+            reason,
+            actor,
+            "ROLLED_BACK",
+            "ROLLBACK",
+            "rollback_catalog",
+            idempotency_key,
+            Some((tenant_id, reviewed_run_id)),
         )
         .await
     }
@@ -4820,6 +5010,18 @@ impl DataBrokerRuntime {
                 &project_target,
             )
             .await?;
+        if let Some(plan) = &reviewed_plan {
+            // Rows can have changed since the plan was made.
+            let same_pool = super::accessors::postgres_pools_share_connections(
+                self.pg_pool()?,
+                &project_target.pool,
+            );
+            plan.refuse_on_existing_rows(
+                same_pool.then_some(&mut *authority_guard),
+                &project_target.pool,
+            )
+            .await?;
+        }
 
         // Fetch and preflight all planned operations before moving the run into
         // APPLYING. On resume, previously APPLIED/VERIFIED/SKIPPED rows are

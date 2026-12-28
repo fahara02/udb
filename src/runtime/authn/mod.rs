@@ -4816,6 +4816,9 @@ pub async fn try_deliver_otp(
     else {
         return Err("UDB_OTP_DELIVERY_WEBHOOK_URL is not configured".to_string());
     };
+    if !crate::runtime::security::outbound_delivery_enabled() {
+        return Err(crate::runtime::security::OUTBOUND_DELIVERY_OFF.to_string());
+    }
     #[cfg(feature = "http-client")]
     {
         // The body carries a live login code (or magic link): never send it over

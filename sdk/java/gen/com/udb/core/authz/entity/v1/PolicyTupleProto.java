@@ -43,7 +43,7 @@ public final class PolicyTupleProto {
       "\n+udb/core/authz/entity/v1/policy_tuple." +
       "proto\022\030udb.core.authz.entity.v1\032\033udb/cor" +
       "e/common/v1/db.proto\032!udb/core/common/v1" +
-      "/security.proto\"\237\014\n\013PolicyTuple\022L\n\017polic" +
+      "/security.proto\"\333\014\n\013PolicyTuple\022L\n\017polic" +
       "y_tuple_id\030\001 \001(\003B$\202\267\030 \n\017policy_tuple_id\022" +
       "\tBIGSERIAL\030\001(\001R\rpolicyTupleId\022\214\001\n\ntuple_" +
       "kind\030\002 \001(\tBm\202\267\030i\n\ntuple_kind\022\013VARCHAR(32" +
@@ -68,28 +68,29 @@ public final class PolicyTupleProto {
       "R\037\n\026idx_policytuple_tenant\022\005BTREE\230\002\001R\010te" +
       "nantId\022_\n\nproject_id\030\n \001(\tB@\202\267\030<\n\nprojec" +
       "t_id\022\014VARCHAR(120)R \n\027idx_policytuple_pr" +
-      "oject\022\005BTREER\tprojectId:\257\004\242\265\030\\\010\001\022/udb:au" +
+      "oject\022\005BTREER\tprojectId:\353\004\242\265\030\\\010\001\022/udb:au" +
       "thz:tuple:{tuple_kind}:{subject}:{domain" +
       "}\030\254\002 \001(\001:\022REDIS_CLUSTER_ADDRB\014authz_poli" +
-      "cy\372\266\030\265\002\n\rpolicy_tuples\022\tudb_authz\030\001 \001*BN" +
+      "cy\372\266\030\361\002\n\rpolicy_tuples\022\tudb_authz\030\001 \001*BN" +
       "ormalized authorization policy, grouping" +
-      ", and relationship tuples@\001b^\n\020tenant_is" +
-      "olation\032H(tenant_id::text = current_sett" +
-      "ing(\'app.current_tenant_id\', true)::text" +
-      ")(\001\212\001V\n\026uq_policy_tuples_tuple\022\005BTREE\030\001Z" +
-      "\ntuple_kindZ\007subjectZ\006domainZ\006objectZ\006ac" +
-      "tionZ\006effect\352\001\007primary\372\001\013authz:admin\212\262\031\220" +
-      "\001\n\006tenant\032\ttenant_id*4tenant_id = curren" +
-      "t_setting(\'app.current_tenant_id\')2\004none" +
-      ":\021authz.operational@\373\023H\002R\006tenantZ\010standa" +
-      "rdr\025tenant.data_residencyB\373\001\n\034com.udb.co" +
-      "re.authz.entity.v1B\020PolicyTupleProtoP\001ZD" +
-      "github.com/fahara02/udb/sdk/go/gen/udb/c" +
-      "ore/authz/entity/v1;entityv1\242\002\004UCAE\252\002\030Ud" +
-      "b.Core.Authz.Entity.V1\312\002\030Udb\\Core\\Authz\\" +
-      "Entity\\V1\342\002$Udb\\GPBMetadata\\Core\\Authz\\E" +
-      "ntity\\V1\352\002\034Udb::Core::Authz::Entity::V1b" +
-      "\006proto3"
+      ", and relationship tuples@\001b\231\001\n\020tenant_i" +
+      "solation\032\202\001((tenant_id::text = current_s" +
+      "etting(\'app.current_tenant_id\', true)::t" +
+      "ext) OR current_setting(\'app.platform_ad" +
+      "min\', true) = \'true\')(\001\212\001V\n\026uq_policy_tu" +
+      "ples_tuple\022\005BTREE\030\001Z\ntuple_kindZ\007subject" +
+      "Z\006domainZ\006objectZ\006actionZ\006effect\352\001\007prima" +
+      "ry\372\001\013authz:admin\212\262\031\220\001\n\006tenant\032\ttenant_id" +
+      "*4tenant_id = current_setting(\'app.curre" +
+      "nt_tenant_id\')2\004none:\021authz.operational@" +
+      "\373\023H\002R\006tenantZ\010standardr\025tenant.data_resi" +
+      "dencyB\373\001\n\034com.udb.core.authz.entity.v1B\020" +
+      "PolicyTupleProtoP\001ZDgithub.com/fahara02/" +
+      "udb/sdk/go/gen/udb/core/authz/entity/v1;" +
+      "entityv1\242\002\004UCAE\252\002\030Udb.Core.Authz.Entity." +
+      "V1\312\002\030Udb\\Core\\Authz\\Entity\\V1\342\002$Udb\\GPBM" +
+      "etadata\\Core\\Authz\\Entity\\V1\352\002\034Udb::Core" +
+      "::Authz::Entity::V1b\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,

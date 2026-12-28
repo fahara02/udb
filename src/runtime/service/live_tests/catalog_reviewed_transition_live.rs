@@ -841,7 +841,15 @@ async fn run_reviewed_catalog_fixture(single_connection: bool, primary_as_target
     )
     .with_runtime(Some(runtime.clone()))
     .with_authz_snapshot(Some(service.authz_snapshot()));
-    let owner = fixture_bearer(&control, &authn, &security, &tenant, &project, &["udb:admin"]).await;
+    let owner = fixture_bearer(
+        &control,
+        &authn,
+        &security,
+        &tenant,
+        &project,
+        &["udb:admin", "udb:platform_admin"],
+    )
+    .await;
     let reader = fixture_bearer(&control, &authn, &security, &tenant, &project, &["catalog:read"]).await;
     let foreign_tenant = fixture_bearer(
         &control,
@@ -1992,13 +2000,13 @@ async fn run_reviewed_catalog_fixture(single_connection: bool, primary_as_target
 
     // A new table with a CHECK and a foreign key takes the reviewed path end to end,
     // then a changed rule and a removed rule do too.
-    let slot = |rule: &str| {
+    let slot = |rule: &str, policy: &str| {
         format!(
             r#"message Slot {{
   option (udb.core.common.v1.pg_table) = {{
     table_name: "slots" schema_name: "{schema}" is_table: true
     audit_fields: false enable_rls: true force_rls: true
-    foreign_keys: {{ columns: "round_item_id" references_table: "rounds" references_schema: "{schema}" references_column: "round_item_id" }}
+    foreign_keys: {{ columns: "round_item_id" references_table: "rounds" references_schema: "{schema}" references_column: "round_item_id" }}{policy}
   }};
   option (udb.core.common.v1.db_table_security) = {{
     tenant_isolation_mode: "row" tenant_column: "tenant_id"
@@ -2026,12 +2034,29 @@ async fn run_reviewed_catalog_fixture(single_connection: bool, primary_as_target
         .expect("read the live rules")
     };
     let mut base = widened_active;
-    for (step, rule, expect_value, expect_rules) in [
-        ("slot-new", " check_constraint:\"state IN ('open')\"", "open", 1),
-        ("slot-changed", " check_constraint:\"state IN ('open','held')\"", "held", 1),
-        ("slot-removed", "", "", 0),
+    // A second policy and a unique column come and go. The last removal is already in the
+    // database when it is planned, as after an upgrade that migrated the tables itself.
+    let extra = "\n    rls_policies: { policy_name: \"slots_extra\" command: \"SELECT\" \
+                 using: \"state = 'open'\" permissive: false }";
+    for (step, rule, policy, expect_value, expect_rules) in [
+        ("slot-new", " check_constraint:\"state IN ('open')\"", "", "open", 1),
+        ("slot-changed", " check_constraint:\"state IN ('open','held')\"", "", "held", 1),
+        ("slot-removed", "", "", "", 0),
+        ("slot-policy", " unique:true", extra, "", 0),
+        ("slot-policy-removed", "", "", "", 0),
+        ("slot-policy-again", " unique:true", extra, "", 0),
+        ("slot-policy-behind", "", "", "", 0),
     ] {
-        let source = format!("{widened_source}\n{}", slot(rule));
+        if step == "slot-policy-behind" {
+            sqlx::raw_sql(&format!(
+                "DROP POLICY slots_extra ON \"{schema}\".slots; \
+                 DROP INDEX \"{schema}\".\"uidx_{schema}_slots_state\""
+            ))
+            .execute(&target)
+            .await
+            .expect("the database is already ahead of the ACTIVE catalog");
+        }
+        let source = format!("{widened_source}\n{}", slot(rule, policy));
         let (next, _) = parsed(&source);
         let bytes = serde_json::to_vec(&next).unwrap();
         let reviewed = plan(&mut restarted.client, &owner, &project, &base, &bytes, step)
@@ -2063,6 +2088,19 @@ async fn run_reviewed_catalog_fixture(single_connection: bool, primary_as_target
         )
         .await
         .unwrap_or_else(|err| panic!("{step}: activate: {err:?}"));
+        let extras: (bool, bool, i64) = sqlx::query_as(
+            "SELECT EXISTS(SELECT 1 FROM pg_policy WHERE polrelid = to_regclass($1) \
+                 AND polname = 'slots_extra'), \
+             to_regclass($2) IS NOT NULL, \
+             (SELECT count(*) FROM pg_policy WHERE polrelid = to_regclass($1))",
+        )
+        .bind(format!("\"{schema}\".slots"))
+        .bind(format!("\"{schema}\".\"uidx_{schema}_slots_state\""))
+        .fetch_one(&target)
+        .await
+        .expect("read the live policies");
+        assert_eq!((extras.0, extras.1), (!policy.is_empty(), !policy.is_empty()), "{step}");
+        assert!(extras.2 > i64::from(!policy.is_empty()), "{step}: isolation stays");
         let rules = rules_on_slots().await;
         assert_eq!(rules.len(), expect_rules, "{step}: {rules:?}");
         assert!(rules.iter().all(|rule| rule.contains(expect_value)), "{step}: {rules:?}");
@@ -2075,6 +2113,155 @@ async fn run_reviewed_catalog_fixture(single_connection: bool, primary_as_target
     .await
     .expect("read the live foreign keys");
     assert_eq!(foreign_keys, 1, "the new table's foreign key was created");
+
+    // A table with identity, serial, generated and collated columns and its own enum type
+    // takes the reviewed path, and so do a required column, a unique column, a new enum
+    // value used as a default, a trigger with its function, and a changed function.
+    let event = |table: &str, artifact: &str, label: &str, code: &str, states: &str, state: &str| {
+        format!(
+            r#"message Event {{
+  option (udb.core.common.v1.pg_table) = {{
+    table_name: "events" schema_name: "{schema}" is_table: true
+    audit_fields: false enable_rls: true force_rls: true {table}{artifact}
+  }};
+  option (udb.core.common.v1.db_table_security) = {{
+    tenant_isolation_mode: "row" tenant_column: "tenant_id"
+    project_isolation_mode: "column" project_column: "project_id"
+    soft_delete_mode: "none" audit_mode: AUDIT_MODE_NONE
+    encryption_profile: "none" pii_profile: "none" export_eligible: false
+  }};
+  int64 event_id = 1 [(udb.core.common.v1.pg_column) = {{sql_type:"BIGINT" primary_key:true not_null:true identity:true}}];
+  string tenant_id = 2 [(udb.core.common.v1.pg_column) = {{sql_type:"VARCHAR(80)" tenant_column:true not_null:true}}];
+  string project_id = 3 [(udb.core.common.v1.pg_column) = {{sql_type:"VARCHAR(80)" project_column:true not_null:true}}];
+  int64 position = 4 [(udb.core.common.v1.pg_column) = {{sql_type:"BIGINT" not_null:true auto_increment:true}}];
+  string label = 5 [(udb.core.common.v1.pg_column) = {{sql_type:"VARCHAR(80)"{label}}}];
+  int32 label_size = 6 [(udb.core.common.v1.pg_column) = {{sql_type:"INTEGER" generated:true generated_expr:"length(label)"}}];
+  string code = 7 [(udb.core.common.v1.pg_column) = {{sql_type:"VARCHAR(80)" collation:"C"{code}}}];
+  string state = 8 [(udb.core.common.v1.pg_column) = {{sql_type:"{schema}.events_state_enum" {states}{state}}}];
+}}
+"#
+        )
+    };
+    let slots_source = format!("{widened_source}\n{}", slot("", ""));
+    let touch = |value: &str| {
+        format!(
+            " sql_artifacts: {{ name: \"events_touch\" backend: \"postgres\" phase: \"before_triggers\" \
+             sql: \"CREATE OR REPLACE FUNCTION {schema}.events_touch() RETURNS trigger LANGUAGE plpgsql AS \
+             $f$ BEGIN NEW.code := coalesce(NEW.code, '{value}' || NEW.position); RETURN NEW; END $f$;\" }}"
+        )
+    };
+    let trigger = format!(
+        "triggers: {{ trigger_name: \"trg_events_touch\" timing: \"BEFORE\" event: \"INSERT\" \
+         function_name: \"{schema}.events_touch()\" for_each: \"ROW\" }}"
+    );
+    let open = "enum_values:\"open\"";
+    let held = "enum_values:\"open\" enum_values:\"held\"";
+    let required = " not_null:true default_value:\"'none'\"";
+    let steps = [
+        ("event-new", event("", "", "", "", open, "")),
+        (
+            "event-tightened",
+            event(&trigger, &touch("first-"), required, " unique:true", held, " default_value:\"'held'\""),
+        ),
+        (
+            "event-function",
+            event(&trigger, &touch("second-"), required, " unique:true", held, " default_value:\"'held'\""),
+        ),
+    ];
+    let mut reviewed_runs = Vec::new();
+    for (step, message) in steps {
+        let (next, _) = parsed(&format!("{slots_source}\n{message}"));
+        let bytes = serde_json::to_vec(&next).unwrap();
+        if step == "event-tightened" {
+            // Two rows of one code stop the plan before anything is changed.
+            sqlx::raw_sql(&format!(
+                "INSERT INTO \"{schema}\".events (tenant_id, project_id, label, code, state) VALUES
+                 ('t','p',NULL,'same','open'),('t','p','named','same','open')"
+            ))
+            .execute(&target)
+            .await
+            .expect("insert rows the change must survive");
+            let refused = plan(
+                &mut restarted.client, &owner, &project, &base, &bytes, "event-duplicate-rows",
+            )
+            .await
+            .expect_err("duplicate rows refuse a unique column at plan time");
+            assert_eq!(refused.code(), Code::FailedPrecondition, "{refused:?}");
+            assert!(refused.message().contains("code"), "{refused:?}");
+            sqlx::raw_sql(&format!(
+                "UPDATE \"{schema}\".events SET code='other' WHERE label IS NULL"
+            ))
+            .execute(&target)
+            .await
+            .expect("repair the duplicate");
+        }
+        let reviewed = plan(&mut restarted.client, &owner, &project, &base, &bytes, step)
+            .await
+            .unwrap_or_else(|err| panic!("{step}: the reviewed path takes it: {err:?}"));
+        let approved = approve(&mut restarted.client, &owner, &reviewed)
+            .await
+            .unwrap_or_else(|err| panic!("{step}: approve: {err:?}"));
+        let applied = apply(&mut restarted.client, &owner, &approved)
+            .await
+            .unwrap_or_else(|err| panic!("{step}: apply and verify: {err:?}"));
+        assert_eq!(applied.state, "COMPLETED", "{step}");
+        let staged = stage(
+            &mut restarted.client, &owner, &project, &bytes, &reviewed.run_id,
+            &format!("{step}-stage"),
+        )
+        .await
+        .unwrap_or_else(|err| panic!("{step}: stage: {err:?}"));
+        base = activate(
+            &mut restarted.client, &owner, &staged, &reviewed.run_id, &format!("{step}-activate"),
+        )
+        .await
+        .unwrap_or_else(|err| panic!("{step}: activate: {err:?}"));
+        reviewed_runs.push((reviewed.run_id, base.clone()));
+    }
+    let labels: Vec<String> = sqlx::query_scalar(&format!(
+        "SELECT label FROM \"{schema}\".events ORDER BY label"
+    ))
+    .fetch_all(&target)
+    .await
+    .expect("the required column has a value in every row");
+    assert_eq!(labels, ["named", "none"]);
+    let written: (String, String, i32) = sqlx::query_as(&format!(
+        "INSERT INTO \"{schema}\".events (tenant_id, project_id) VALUES ('t','p')
+         RETURNING code, state::TEXT, label_size"
+    ))
+    .fetch_one(&target)
+    .await
+    .expect("the trigger, the enum default and the generated column work together");
+    assert!(written.0.starts_with("second-"), "the changed function runs: {written:?}");
+    assert_eq!((written.1.as_str(), written.2), ("held", 4));
+
+    // Back to the catalog the second reviewed run produced: only with that run named.
+    let (run, earlier) = &reviewed_runs[1];
+    let rollback = |run: &str, key: &str| CatalogVersionRequest {
+        project_id: project.clone(),
+        version: earlier.catalog_id.clone(),
+        reason: "return to the earlier reviewed catalog".into(),
+        reviewed_migration_run_id: run.into(),
+        idempotency_key: key.into(),
+        ..Default::default()
+    };
+    for (run, key) in [("", "rollback-unnamed"), (reviewed_runs[2].0.as_str(), "rollback-other-run")] {
+        let refused = restarted
+            .client
+            .rollback_catalog(request(rollback(run, key), &owner))
+            .await
+            .expect_err("a reviewed catalog returns only with its own run");
+        assert_eq!(refused.code(), Code::FailedPrecondition, "{key}: {refused:?}");
+    }
+    assert_active(&control, &project, &reviewed_runs[2].1.catalog_id).await;
+    let returned = restarted
+        .client
+        .rollback_catalog(request(rollback(run, "rollback-reviewed"), &owner))
+        .await
+        .expect("the reviewed catalog is ACTIVE again")
+        .into_inner();
+    assert_eq!(returned.status, "ACTIVE");
+    assert_active(&control, &project, &earlier.catalog_id).await;
     restarted.stop().await;
     drop(runtime);
     }).catch_unwind().await;
@@ -2742,7 +2929,7 @@ async fn capabilities_profile_burst(
             namespace,
             project,
             actor,
-            &["udb:admin", "udb:read"],
+            &["udb:admin", "udb:platform_admin", "udb:read"],
         );
         let project = project.to_string();
         let receipt = receipt.clone();
@@ -2955,7 +3142,7 @@ async fn live_capabilities_catalog_history_profile() {
             for histories in [1u8,8,32] {
                 let project=capabilities_profile_project(namespace,histories);
                 let bearer=fixture_bearer(&control,&authn,&security,&namespace.to_string(),&project,
-                    &["udb:admin","udb:read"]).await;
+                    &["udb:admin","udb:platform_admin","udb:read"]).await;
                 let actor=crate::runtime::security::validate_bearer_token(&security,&bearer).unwrap().sub.unwrap();
                 super::authz_deny_path_live::insert_allow_rule(&control,&namespace.to_string(),&project,
                     &actor,"reviewed.catalog.live.v1.Receipt","Select").await;
@@ -2975,7 +3162,7 @@ async fn live_capabilities_catalog_history_profile() {
             for histories in [1u8,8,32] {
                 let project=capabilities_profile_project(namespace,histories);
                 let actor=capabilities_profile_actor(&control,namespace,&project).await;
-                let bearer=capabilities_profile_bearer(&security,namespace,&project,&actor,&["udb:admin","udb:read"]);
+                let bearer=capabilities_profile_bearer(&security,namespace,&project,&actor,&["udb:admin","udb:platform_admin","udb:read"]);
                 for history in 0..histories {
                     let mut value=serde_json::to_value(&manifest).unwrap();
                     value["version"]=serde_json::json!(format!("1.0.{history}"));
@@ -2994,7 +3181,7 @@ async fn live_capabilities_catalog_history_profile() {
                 let project=capabilities_profile_project(namespace,histories as u8);
                 let actor=capabilities_profile_actor(&control,namespace,&project).await;
                 let username=capabilities_profile_username(&control,namespace,&project,&actor).await;
-                let bearer=capabilities_profile_bearer(&security,namespace,&project,&actor,&["udb:admin","udb:read"]);
+                let bearer=capabilities_profile_bearer(&security,namespace,&project,&actor,&["udb:admin","udb:platform_admin","udb:read"]);
                 let before=capabilities_profile_history_receipt(&control,namespace,&project,histories).await;
                 let warm=CapabilitiesProfileTraffic::new();
                 for attempt in 0..5 {
@@ -3070,7 +3257,7 @@ async fn capabilities_history_correctness(
         namespace,
         &project,
         &actor,
-        &["udb:admin", "udb:read"],
+        &["udb:admin", "udb:platform_admin", "udb:read"],
     );
     let reader = capabilities_profile_bearer(security, namespace, &project, &actor, &["udb:read"]);
     assert_eq!(
@@ -3147,18 +3334,29 @@ async fn capabilities_history_correctness(
     )
     .await;
     assert!(checked.iter().all(|row| row["ok"] == true));
-    served.service.catalog.set_authority_fresh(false);
-    let stale = served
-        .client
-        .get_capabilities(request(
-            crate::proto::CapabilitiesRequest {
-                project_id: project.clone(),
-                ..Default::default()
-            },
-            &owner,
-        ))
-        .await;
+    // The broker's own refresh may confirm the authority again between the mark
+    // and the call, so mark it until a call meets the stale state.
+    let mut stale = None;
+    for _ in 0..20 {
+        served.service.catalog.set_authority_fresh(false);
+        let answer = served
+            .client
+            .get_capabilities(request(
+                crate::proto::CapabilitiesRequest {
+                    project_id: project.clone(),
+                    ..Default::default()
+                },
+                &owner,
+            ))
+            .await;
+        let refused = answer.is_err();
+        stale = Some(answer);
+        if refused {
+            break;
+        }
+    }
     served.service.catalog.set_authority_fresh(true);
+    let stale = stale.expect("at least one call");
     assert_eq!(
         stale.unwrap_err().code(),
         Code::Unavailable,

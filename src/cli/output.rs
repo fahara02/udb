@@ -316,6 +316,121 @@ pub(crate) fn warn_new_entities_without_role_grants(
     }
 }
 
+/// What the database of `--dsn` was last given, and what its rows say about the change.
+pub(crate) struct AppliedSchema {
+    pub(crate) manifest: Option<CatalogManifest>,
+    runtime: tokio::runtime::Runtime,
+    broker: DataBrokerRuntime,
+}
+
+impl AppliedSchema {
+    /// `None` without `--dsn`. Exits when the database cannot be read: a plan against
+    /// nothing would call every table new.
+    pub(crate) fn from_args(args: &[String]) -> Option<Self> {
+        let value = |flag: &str| {
+            args.windows(2)
+                .find(|w| w[0] == flag)
+                .map(|w| w[1].trim().to_string())
+        };
+        let dsn = value("--dsn").filter(|dsn| !dsn.is_empty())?;
+        let stop = |message: String| -> ! {
+            eprintln!("error: {message}");
+            std::process::exit(1);
+        };
+        if value("--prior").is_some() {
+            stop("give either --prior or --dsn: both name the schema to compare with".to_string());
+        }
+        #[allow(unused_unsafe)]
+        unsafe {
+            env::set_var("UDB_PG_DSN", dsn);
+        }
+        let runtime = tokio::runtime::Runtime::new()
+            .unwrap_or_else(|err| stop(format!("failed to create tokio runtime: {err}")));
+        let loaded = runtime.block_on(async {
+            let broker = DataBrokerRuntime::from_env().await;
+            if broker.pg_pool_clone().is_none() {
+                return Err("could not connect to the database of --dsn".to_string());
+            }
+            let checksum = broker
+                .load_last_manifest_checksum_if_exists()
+                .await
+                .map_err(|err| err.message().to_string())?;
+            let manifest = match checksum {
+                None => None,
+                Some(checksum) => broker
+                    .load_manifest_by_checksum(&checksum)
+                    .await
+                    .map_err(|err| err.message().to_string())?,
+            };
+            Ok((broker, manifest))
+        });
+        match loaded {
+            Err(err) => stop(err),
+            Ok((broker, manifest)) => {
+                match &manifest {
+                    Some(manifest) => eprintln!(
+                        "compared with the schema last applied to this database (checksum {})",
+                        manifest.checksum_sha256
+                    ),
+                    None => eprintln!("UDB has applied no schema to this database yet"),
+                }
+                Some(Self {
+                    manifest,
+                    runtime,
+                    broker,
+                })
+            }
+        }
+    }
+
+    /// Whether the rows the database holds allow `changes`. Read only.
+    pub(crate) fn check_rows(
+        &self,
+        target: &CatalogManifest,
+        changes: &[udb::migration::diff::ChangeOperation],
+    ) -> udb::migration::row_check::RowCheckReport {
+        let checked = self.runtime.block_on(async {
+            let pool = self
+                .broker
+                .pg_pool_clone()
+                .ok_or("no database connection")?;
+            let mut connection = pool.acquire().await.map_err(|err| err.to_string())?;
+            udb::migration::row_check::check_existing_rows(&mut connection, target, changes)
+                .await
+                .map_err(|err| err.to_string())
+        });
+        let report = checked.unwrap_or_else(|err: String| {
+            eprintln!("error: the existing rows could not be checked: {err}");
+            std::process::exit(1);
+        });
+        for note in &report.notes {
+            eprintln!("note: {note}");
+        }
+        match report.refusal() {
+            Some(refusal) => eprintln!("error: {refusal}"),
+            None => eprintln!(
+                "existing rows: {} rule(s) checked, none broken",
+                report.checked
+            ),
+        }
+        report
+    }
+}
+
+/// Print `report` with the row check of the live database added to it.
+pub(crate) fn output_json_with_rows(
+    report: &impl serde::Serialize,
+    rows: Option<&udb::migration::row_check::RowCheckReport>,
+    label: &str,
+) {
+    let mut value = serde_json::to_value(report)
+        .unwrap_or_else(|err| fatal_json(&format!("failed to serialize {label}"), err));
+    if let (Some(rows), Some(object)) = (rows, value.as_object_mut()) {
+        object.insert("existing_rows".to_string(), serde_json::json!(rows));
+    }
+    output_json(&value, label);
+}
+
 pub(crate) fn load_prior_manifest_from_args(args: &[String]) -> Option<CatalogManifest> {
     let path = args
         .windows(2)

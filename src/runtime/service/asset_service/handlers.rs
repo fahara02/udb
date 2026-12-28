@@ -287,7 +287,10 @@ pub(crate) async fn start_pipeline(
         ))
         .bind(tenant_id)
         .bind(&correlation_id)
-        .fetch_optional(pool)
+        .fetch_optional(crate::runtime::system_scope::tenant(
+            pool,
+            &tenant_id.to_string(),
+        ))
         .await
         .map_err(|err| {
             asset_internal_status(
@@ -320,7 +323,10 @@ pub(crate) async fn start_pipeline(
     ))
     .bind(definition_id)
     .bind(tenant_id)
-    .fetch_optional(pool)
+    .fetch_optional(crate::runtime::system_scope::tenant(
+        pool,
+        &tenant_id.to_string(),
+    ))
     .await
     .map_err(|err| {
         asset_internal_status(
@@ -381,7 +387,7 @@ pub(crate) async fn start_pipeline(
     .bind(&first_step_name)
     .bind(&context)
     .bind(&correlation_id)
-    .execute(pool)
+    .execute(crate::runtime::system_scope::tenant(pool, &tenant_id.to_string()))
     .await;
 
     if let Err(err) = insert_result {
@@ -401,7 +407,10 @@ pub(crate) async fn start_pipeline(
             ))
             .bind(tenant_id)
             .bind(&correlation_id)
-            .fetch_optional(pool)
+            .fetch_optional(crate::runtime::system_scope::tenant(
+                pool,
+                &tenant_id.to_string(),
+            ))
             .await
             .map_err(|e| {
                 asset_internal_status(
@@ -519,7 +528,10 @@ async fn execute_inline_pipeline_steps(
     ))
     .bind(asset_id)
     .bind(tenant_id)
-    .fetch_optional(pool)
+    .fetch_optional(crate::runtime::system_scope::tenant(
+        pool,
+        &tenant_id.to_string(),
+    ))
     .await
     .map_err(|err| {
         asset_internal_status(
@@ -666,7 +678,7 @@ async fn execute_inline_pipeline_steps(
         .bind(&result_json)
         .bind(&error_text)
         .bind(&step_params_json)
-        .execute(pool)
+        .execute(crate::runtime::system_scope::tenant(pool, &tenant_id.to_string()))
         .await
         .map_err(|err| {
             crate::runtime::executor_utils::sqlx_error_to_status(
@@ -741,7 +753,10 @@ pub(crate) async fn get_pipeline(
     ))
     .bind(instance_id)
     .bind(tenant_id)
-    .fetch_optional(pool)
+    .fetch_optional(crate::runtime::system_scope::tenant(
+        pool,
+        &tenant_id.to_string(),
+    ))
     .await
     .map_err(|err| asset_internal_status("get_pipeline", format!("get pipeline failed: {err}")))?;
     let instance = match row {
@@ -771,7 +786,10 @@ pub(crate) async fn get_pipeline(
     ))
     .bind(instance_id)
     .bind(tenant_id)
-    .fetch_all(pool)
+    .fetch_all(crate::runtime::system_scope::tenant(
+        pool,
+        &tenant_id.to_string(),
+    ))
     .await
     .map_err(|err| {
         asset_internal_status("get_pipeline", format!("get pipeline steps failed: {err}"))
@@ -831,7 +849,10 @@ pub(crate) async fn complete_step(
     .bind(&status)
     .bind(&result_json)
     .bind(req.error_message.trim())
-    .execute(pool)
+    .execute(crate::runtime::system_scope::tenant(
+        pool,
+        &tenant_id.to_string(),
+    ))
     .await
     .map_err(|err| {
         asset_internal_status("complete_step", format!("complete step failed: {err}"))
@@ -854,7 +875,10 @@ pub(crate) async fn complete_step(
     ))
     .bind(step_id)
     .bind(tenant_id)
-    .fetch_one(pool)
+    .fetch_one(crate::runtime::system_scope::tenant(
+        pool,
+        &tenant_id.to_string(),
+    ))
     .await
     .map_err(|err| {
         asset_internal_status(
@@ -924,7 +948,10 @@ pub(crate) async fn list_assets(
         .bind(&media_filter)
         .bind(&status_filter)
         .bind(&project_id)
-        .fetch_one(pool)
+        .fetch_one(crate::runtime::system_scope::tenant(
+            pool,
+            &tenant_id.to_string(),
+        ))
         .await
         .map_err(|err| {
             asset_internal_status("list_assets", format!("count assets failed: {err}"))

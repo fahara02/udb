@@ -76,6 +76,7 @@ pub(crate) fn transit_key_read(tenant_id: &str, key_name: &str) -> LogicalRead {
             "algorithm".to_string(),
             "wrapped_key_material".to_string(),
             "state".to_string(),
+            "created_at".to_string(),
         ])),
         // Keep ACTIVE/current versions inside the bounded latest-N window.
         sort: vec![LogicalSort {

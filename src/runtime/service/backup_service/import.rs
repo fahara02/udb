@@ -1493,6 +1493,16 @@ pub(crate) async fn restore_tenant(
         )
     })?;
 
+    let row_scope =
+        super::scope::open_row_scope(&mut *tx, Some(&target_tenant_id), &binding.project_id)
+            .await
+            .map_err(|err| {
+                backup_internal_status(
+                    "restore_transaction_begin",
+                    format!("failed to scope the restore transaction: {err}"),
+                )
+            })?;
+
     // FRESH-target guard (authoritative): refuse to write over a live tenant, and
     // probe INSIDE the restore tx so a write that lands between an earlier check
     // and the inserts cannot slip a live tenant under the restore. Any existing
@@ -1528,6 +1538,7 @@ pub(crate) async fn restore_tenant(
         // one legitimate row an otherwise fresh target owns at this point. Exclude
         // only THIS restore id; an older backup/restore journal still proves the
         // target is not pristine and remains a refusal.
+        super::scope::ensure_table_visible(&mut *tx, &rel, &row_scope).await?;
         let current_restore_journal = is_restore_journal_relation(&target.schema, &target.table);
         let present: Option<i32> = match (current_restore_journal, project_column) {
             (true, Some(project_column)) => {

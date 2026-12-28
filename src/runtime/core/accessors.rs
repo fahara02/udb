@@ -1522,6 +1522,16 @@ impl DataBrokerRuntime {
         self.pg_pool.is_some()
     }
 
+    /// Give the identity services their own pool in every PostgreSQL database
+    /// where row security filters this role on an identity table. Call after
+    /// the native schema is migrated and before the services are built.
+    pub(crate) async fn establish_identity_pools(&self) -> Result<(), String> {
+        for pool in self.pg_pool.iter().chain(self.pg_instances.values()) {
+            crate::runtime::system_scope::establish_identity_pool(pool).await?;
+        }
+        Ok(())
+    }
+
     pub fn pg_pool_clone(&self) -> Option<PgPool> {
         self.connections
             .lease_postgres("primary")

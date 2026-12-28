@@ -393,7 +393,7 @@ var File_udb_core_authn_entity_v1_device_authorization_proto protoreflect.FileDe
 
 const file_udb_core_authn_entity_v1_device_authorization_proto_rawDesc = "" +
 	"\n" +
-	"3udb/core/authn/entity/v1/device_authorization.proto\x12\x18udb.core.authn.entity.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1budb/core/common/v1/db.proto\x1a!udb/core/common/v1/security.proto\"\xe8\x16\n" +
+	"3udb/core/authn/entity/v1/device_authorization.proto\x12\x18udb.core.authn.entity.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1budb/core/common/v1/db.proto\x1a!udb/core/common/v1/security.proto\"\xa4\x17\n" +
 	"\x13DeviceAuthorization\x12r\n" +
 	"\x17device_authorization_id\x18\x01 \x01(\tB:\x82\xb7\x186\n" +
 	"\x17device_authorization_id\x12\x04UUID\x18\x01(\x01:\x11gen_random_uuid()R\x15deviceAuthorizationId\x12\xad\x01\n" +
@@ -456,9 +456,9 @@ const file_udb_core_authn_entity_v1_device_authorization_proto_rawDesc = "" +
 	"\n" +
 	"created_at\x18\x16 \x01(\v2\x1a.google.protobuf.TimestampB6\x82\xb7\x182\n" +
 	"\n" +
-	"created_at\x12\vTIMESTAMPTZ\x18\x01:\x11CURRENT_TIMESTAMP`\x01h\x01R\tcreatedAt:\xa0\x04\xfa\xb6\x18\x87\x03\n" +
-	"\x15device_authorizations\x12\tudb_authn\x18$ \x01*~Pending device sign-ins (RFC 8628): hashed device and user codes, the decision and who made it; single use, 10 minute lifetime@\x01b^\n" +
-	"\x10tenant_isolation\x1aH(tenant_id::text = current_setting('app.current_tenant_id', true)::text)(\x01\x8a\x016\n" +
+	"created_at\x12\vTIMESTAMPTZ\x18\x01:\x11CURRENT_TIMESTAMP`\x01h\x01R\tcreatedAt:\xdc\x04\xfa\xb6\x18\xc3\x03\n" +
+	"\x15device_authorizations\x12\tudb_authn\x18$ \x01*~Pending device sign-ins (RFC 8628): hashed device and user codes, the decision and who made it; single use, 10 minute lifetime@\x01b\x99\x01\n" +
+	"\x10tenant_isolation\x1a\x82\x01((tenant_id::text = current_setting('app.current_tenant_id', true)::text) OR current_setting('app.platform_admin', true) = 'true')(\x01\x8a\x016\n" +
 	"!idx_device_authorizations_expires\x12\x05BTREEZ\n" +
 	"expires_at\xea\x01\aprimary\xf2\x01#udb.authn.device_authorizations.cdc\xfa\x01\x13authn:sessions:read\x8a\xb2\x19\x8f\x01\n" +
 	"\x06tenant\x1a\ttenant_id*4tenant_id = current_setting('app.current_tenant_id')2\x04none:\x11authn.operational@\x01H\x02R\x06tenantZ\bstandardr\x15tenant.data_residency*\xed\x01\n" +

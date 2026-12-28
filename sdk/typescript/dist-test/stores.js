@@ -39,7 +39,7 @@ var __importStar = (this && this.__importStar) || (function () {
     };
 })();
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.InMemoryDataPlane = exports.BulkLoadError = exports.BULK_MAX_ROWS = exports.TxScope = exports.EVENT_ENVELOPE_VERSION = exports.Table = exports.isTokenRevoked = exports.isTokenExpired = exports.isUnique = exports.isConflict = exports.isNotFound = exports.codeOf = exports.ConflictError = exports.NotFoundError = exports.ErrorKind = exports.ErrorCode = void 0;
+exports.InMemoryDataPlane = exports.RowEventsUnsupportedError = exports.BulkLoadError = exports.BULK_MAX_ROWS = exports.TxScope = exports.EVENT_ENVELOPE_VERSION = exports.Table = exports.FieldsOmittedError = exports.isTokenRevoked = exports.isTokenExpired = exports.isUnique = exports.isConflict = exports.isNotFound = exports.codeOf = exports.ConflictError = exports.NotFoundError = exports.ErrorKind = exports.ErrorCode = void 0;
 exports.inspect = inspect;
 exports.missingScope = missingScope;
 exports.isCasConflict = isCasConflict;
@@ -49,8 +49,10 @@ exports.bulkUpsert = bulkUpsert;
 exports.bulkLoad = bulkLoad;
 exports.decodeEnvelope = decodeEnvelope;
 exports.consume = consume;
+exports.consumeGroup = consumeGroup;
 exports.crossTenantRead = crossTenantRead;
 const node_crypto_1 = require("node:crypto");
+const node_os_1 = require("node:os");
 const grpc = __importStar(require("@grpc/grpc-js"));
 const consistency_1 = require("./consistency");
 const entity_1 = require("./entity");
@@ -256,6 +258,18 @@ function isCasConflict(err) {
     const reason = udb.detail?.reason;
     return reason === "UDB_CAS_CONFLICT" || reason === "UDB_CAS_ROW_MISSING" || reason === "UDB_REVISION_CONFLICT";
 }
+/** A read that named no `fields` left protected columns out, under
+ *  `strictOmittedFields`. */
+class FieldsOmittedError extends Error {
+    omitted;
+    constructor(messageType, omitted) {
+        super(`udb: a read of ${messageType} left out protected columns ${omitted.join(", ")}; name them in fields or set allFields`);
+        this.omitted = omitted;
+        this.name = "FieldsOmittedError";
+    }
+}
+exports.FieldsOmittedError = FieldsOmittedError;
+const omittedWarned = new Set();
 function jsonBytes(value) {
     return Buffer.from((0, recordCodec_1.recordToJson)(value), "utf8");
 }
@@ -329,12 +343,14 @@ class Table {
     fence;
     schemas;
     explicitKey;
+    strictOmittedFields;
     constructor(plane, messageType, opts = {}) {
         this.plane = plane;
         this.messageType = messageType;
         if (opts.key && !opts.key.length)
             throw new Error(`udb: Table(${messageType}) needs its key fields`);
         this.explicitKey = opts.key;
+        this.strictOmittedFields = opts.strictOmittedFields ?? false;
         this.fence = opts.fence;
         this.schemas = schemasOf(plane, opts.schemas);
     }
@@ -401,6 +417,13 @@ class Table {
             request.page_token = opts.pageToken;
         if (opts.fields?.length)
             request.fields = [...opts.fields];
+        if (opts.allFields) {
+            if (opts.fields?.length)
+                throw new Error(`udb: ${this.messageType}: set fields or allFields, not both`);
+            if (!this.schema)
+                throw new Error(`udb: ${this.messageType} is not declared in the proto tree, so allFields cannot name its columns`);
+            request.fields = this.schema.fields.filter((field) => field.column).map((field) => field.name);
+        }
         if (opts.orderBy?.length) {
             request.sort = opts.orderBy.map((column) => ({
                 field: column.startsWith("-") ? column.slice(1) : column,
@@ -413,10 +436,24 @@ class Table {
         const response = await this.plane.unary(DATABROKER, "Select", request).catch((err) => {
             throw classify(err);
         });
+        let omitted = Array.isArray(response?.omitted_fields) ? response.omitted_fields : [];
+        if (omitted.length === 0 && !request.fields?.length) {
+            // A broker before 0.6.26 leaves them out without saying so.
+            omitted = (this.schema?.fields ?? []).filter((field) => field.column && (field.pii || field.encrypted)).map((field) => field.name);
+        }
+        if (omitted.length > 0) {
+            if (this.strictOmittedFields)
+                throw new FieldsOmittedError(this.messageType, omitted);
+            if (!omittedWarned.has(this.messageType)) {
+                omittedWarned.add(this.messageType);
+                console.warn(`udb: a read of ${this.messageType} named no fields, so the broker left out ${omitted.join(", ")} (logged once per entity)`);
+            }
+        }
+        const records = decodeRows(response);
         return {
-            rows: this.schema
-                ? decodeRows(response).map((row) => (0, recordCodec_1.rowFromRecord)(this.messageType, row, this.schemas))
-                : decodeRows(response),
+            rows: this.schema ? records.map((row) => (0, recordCodec_1.rowFromRecord)(this.messageType, row, this.schemas)) : records,
+            records,
+            omitted,
             hasMore: Boolean(response?.has_more),
             next: String(response?.next_page_token ?? ""),
             total: opts.includeTotal ? Number(response?.exact_total ?? 0) : undefined,
@@ -424,15 +461,20 @@ class Table {
         };
     }
     /** Walk every row matching `filter`, page by page. A throw from `fn` stops the
-     *  walk and propagates. */
-    async selectAll(filter, fn) {
-        let pageToken;
+     *  walk and propagates. `opts` sets the order, the columns, the page size (default
+     *  500) and the page to start from. A repeated page token throws. */
+    async selectAll(filter, fn, opts = {}) {
+        let pageToken = opts.pageToken;
+        const walked = new Set(pageToken ? [pageToken] : []);
         for (;;) {
-            const page = await this.select(filter, { limit: 500, pageToken });
+            const page = await this.select(filter, { ...opts, limit: opts.limit && opts.limit > 0 ? opts.limit : 500, pageToken });
             for (const row of page.rows)
                 await fn(row);
             if (!page.next || !page.hasMore)
                 return;
+            if (walked.has(page.next))
+                throw new Error(`udb: ${this.messageType}: the broker repeated a page token; stopping the walk`);
+            walked.add(page.next);
             pageToken = page.next;
         }
     }
@@ -679,6 +721,19 @@ class TxScope {
     delete(messageType, key) {
         this.push({ operation: "delete", message_type: messageType, filter: structMap(key), require_affected: 1 });
     }
+    /** Remove the row with `key` if it still holds `expected`; otherwise the whole
+     *  transaction fails with ConflictError and nothing is written. */
+    deleteIf(messageType, key, expected) {
+        if (Object.keys(expected).length === 0)
+            this.fail(new Error(EMPTY_GUARD));
+        this.push({
+            operation: "delete",
+            message_type: messageType,
+            filter: structMap(key),
+            expected: structMap(expected),
+            require_affected: 1,
+        });
+    }
     update(messageType, key, changes, expected) {
         const mutation = {
             operation: "update",
@@ -921,12 +976,29 @@ async function sendBulk(plane, messageType, records, opts) {
         request.idempotency_key = opts.idempotencyKey;
     if (opts.batchId)
         request.batch_id = opts.batchId;
+    if (opts.rowEvents)
+        request.row_events = true;
     const raw = await plane.unary(DATABROKER, "BulkUpsert", request, opts.call).catch((err) => {
         throw classify(err);
     });
     opts.fence?.rememberWrite(raw);
-    return bulkResponse(raw);
+    const response = bulkResponse(raw);
+    if (opts.rowEvents && response.event_id)
+        throw new RowEventsUnsupportedError(response);
+    return response;
 }
+/** The broker is older than 0.6.26 and ignored `rowEvents`: the batch IS committed, with
+ *  one summary event instead of one event per row, so consumers of the topic did not
+ *  receive the rows. */
+class RowEventsUnsupportedError extends Error {
+    response;
+    constructor(response) {
+        super("udb: the broker does not support rowEvents (needs UDB 0.6.26): the batch is committed, but consumers received one batch event without the rows");
+        this.response = response;
+        this.name = "RowEventsUnsupportedError";
+    }
+}
+exports.RowEventsUnsupportedError = RowEventsUnsupportedError;
 /** Write `rows` of `messageType` as ONE batch in one transaction: every row is
  *  written or none is. Each row is checked and scoped as an upsert's is; the rows
  *  must all carry the same fields and no two may share a key. The broker emits one
@@ -960,6 +1032,7 @@ async function bulkLoad(plane, messageType, rows, opts = {}) {
         try {
             response = await sendBulk(plane, messageType, pending, {
                 conflictFields: opts.conflictFields,
+                rowEvents: opts.rowEvents,
                 batchId: opts.batchIdPrefix ? `${opts.batchIdPrefix}/${String(index).padStart(6, "0")}` : undefined,
                 idempotencyKey: opts.idempotencyKeyPrefix ? `${opts.idempotencyKeyPrefix}-${index}` : undefined,
                 fence: opts.fence,
@@ -1116,6 +1189,11 @@ class ConsumerProgress {
     poison;
     /** Successful settlements: tells a routine reauthentication from no progress. */
     settlements = 0;
+    /** Keep the position here instead of on the broker. */
+    ephemeral = false;
+    position = "";
+    /** Headers carrying the bearer a token source returned for this connection. */
+    headers;
     has(id) {
         return this.completed.has(id);
     }
@@ -1153,7 +1231,15 @@ class ConsumerProgress {
     async settle(plane, name, pattern, o, onError) {
         if (this.pending.length === 0 && !this.poison)
             return undefined;
-        const call = { deadlineMs: o.ackTimeoutMs, noRetry: true };
+        if (this.ephemeral) {
+            for (const id of this.pending)
+                this.add(id);
+            this.position = this.pending[this.pending.length - 1];
+            this.clearPending();
+            this.settlements += 1;
+            return undefined;
+        }
+        const call = { deadlineMs: o.ackTimeoutMs, noRetry: true, ...(this.headers ? { headers: this.headers } : {}) };
         if (this.pending.length > 0) {
             const last = this.pending[this.pending.length - 1];
             try {
@@ -1242,11 +1328,32 @@ function decodeConsumedEvent(id, raw, messageType, schemas) {
         envelope,
     };
 }
+/** Whether a progress marker says the stream reached the journal head. */
+function caughtUp(envelope) {
+    try {
+        return JSON.parse(String(envelope?.payload_json ?? "")).caught_up === true;
+    }
+    catch {
+        return false;
+    }
+}
 /** Hold items a stream delivered until the loop asks; pauses the stream when the
  *  loop falls behind, so a slow handler cannot grow the queue without bound. */
 const STREAM_HIGH_WATER = 256;
 async function consumeOnce(plane, name, topicPattern, handle, opts, o, progress, schemas) {
     const signal = opts.signal;
+    if (opts.token) {
+        let token = "";
+        try {
+            token = String((await opts.token()) ?? "").trim().replace(/^Bearer /, "");
+        }
+        catch (err) {
+            return new Error(`udb: consumer ${name} token: ${errorText(err)}`, { cause: err });
+        }
+        if (!token)
+            return new Error(`udb: consumer ${name} token: the token source returned no bearer`);
+        progress.headers = { authorization: `Bearer ${token}` };
+    }
     const batched = o.ackBatchSize > 1;
     const settle = () => progress.settle(plane, name, topicPattern, o, opts.onError);
     const failed = await settle();
@@ -1259,14 +1366,18 @@ async function consumeOnce(plane, name, topicPattern, handle, opts, o, progress,
     signal?.addEventListener("abort", stopAttempt, { once: true });
     let stream;
     try {
+        // A bearer the broker refused is renewed before the next subscription.
+        if (!progress.headers)
+            await plane.renewCredential?.();
         // Progress markers let a consumer of a quiet topic move its stored position
         // past the rest of the journal; they never reach the handler.
         stream = plane.serverStream(DATABROKER, "PublishCDC", {
             topic_pattern: topicPattern,
-            consumer_name: name,
             progress_markers: true,
-            start: opts.fromEarliest ? "CDC_CONSUMER_START_EARLIEST" : "CDC_CONSUMER_START_LATEST",
-        }, { signal: attempt.signal });
+            ...(opts.ephemeral
+                ? { since_event_id: progress.position }
+                : { consumer_name: name, start: opts.fromEarliest ? "CDC_CONSUMER_START_EARLIEST" : "CDC_CONSUMER_START_LATEST" }),
+        }, { signal: attempt.signal, ...(progress.headers ? { headers: progress.headers } : {}) });
     }
     catch (err) {
         signal?.removeEventListener("abort", stopAttempt);
@@ -1280,6 +1391,12 @@ async function consumeOnce(plane, name, topicPattern, handle, opts, o, progress,
         resume?.();
     };
     let paused = false;
+    let live = false;
+    // The broker answers with headers once it accepted the subscription.
+    stream.on("metadata", () => {
+        queue.push({ connected: true });
+        notify();
+    });
     stream.on("data", (envelope) => {
         queue.push({ envelope });
         if (queue.length >= STREAM_HIGH_WATER && stream.pause) {
@@ -1325,6 +1442,10 @@ async function consumeOnce(plane, name, topicPattern, handle, opts, o, progress,
                 paused = false;
                 stream.resume?.();
             }
+            if ("connected" in item) {
+                opts.onConnected?.();
+                continue;
+            }
             if ("error" in item || "ended" in item) {
                 if (batched) {
                     // Settle the retained watermark first, so a reconnect does not replay
@@ -1339,6 +1460,10 @@ async function consumeOnce(plane, name, topicPattern, handle, opts, o, progress,
             }
             const envelope = item.envelope;
             const id = String(envelope?.event_id ?? "");
+            if (envelope?.progress_only && !live && caughtUp(envelope)) {
+                live = true;
+                opts.onCaughtUp?.();
+            }
             if (progress.pendingHas(id))
                 continue;
             if (envelope?.progress_only) {
@@ -1353,18 +1478,32 @@ async function consumeOnce(plane, name, topicPattern, handle, opts, o, progress,
                 // acknowledged again, which advances a cursor the broker never confirmed.
                 if (!progress.has(id) && !progress.durableHas(id)) {
                     let event;
+                    let deliver = handle;
                     try {
-                        event = decodeConsumedEvent(id, envelope, opts.messageType, schemas);
+                        const untyped = decodeConsumedEvent(id, envelope, undefined, schemas);
+                        if (opts.messageType && untyped.envelope.operation === "bulk_upsert") {
+                            if (!opts.onBatch) {
+                                throw new Error("a BulkUpsert batch event carries no rows; have the writer set rowEvents, or set onBatch");
+                            }
+                            event = untyped;
+                            deliver = opts.onBatch;
+                        }
+                        else {
+                            event = opts.messageType ? decodeConsumedEvent(id, envelope, opts.messageType, schemas) : untyped;
+                        }
                     }
                     catch (err) {
                         const message = `udb: consumer ${name}: event ${id}: ${errorText(err)}`;
                         return new ConsumeFatal(err instanceof EnvelopeVersionError ? new EnvelopeVersionError(message) : new Error(message, { cause: err }));
                     }
-                    const failure = await handleWithRetry(event, handle, o, attempt.signal, opts.onError);
+                    const failure = await handleWithRetry(event, deliver, o, attempt.signal, opts.onError);
                     if (failure !== undefined) {
                         if (failure === STOPPED || signal?.aborted)
                             return STOPPED;
                         if (failure?.name === "AbortError" || failure?.name === "TimeoutError") {
+                            return new ConsumeFatal(new Error(`udb: consumer ${name} gave up on event ${id}: ${errorText(failure)}`, { cause: failure }));
+                        }
+                        if (opts.ephemeral) {
                             return new ConsumeFatal(new Error(`udb: consumer ${name} gave up on event ${id}: ${errorText(failure)}`, { cause: failure }));
                         }
                         // A poison event is dead-lettered: the broker stores it and advances this
@@ -1411,8 +1550,12 @@ async function consumeOnce(plane, name, topicPattern, handle, opts, o, progress,
 async function consume(plane, name, topicPattern, handle, opts = {}) {
     if (!plane.serverStream)
         throw new Error("udb: this transport does not support streams");
+    if (opts.ephemeral && opts.fromEarliest) {
+        throw new Error("udb: an ephemeral consumer starts at the journal head; fromEarliest needs a named consumer");
+    }
     const o = normalizeConsume(opts);
     const progress = new ConsumerProgress();
+    progress.ephemeral = opts.ephemeral ?? false;
     const schemas = schemasOf(plane, opts.schemas);
     // Flush a retained batch before returning, so an event whose handler completed
     // just before shutdown is still acknowledged. A settlement the broker definitively
@@ -1454,6 +1597,282 @@ async function consume(plane, name, topicPattern, handle, opts = {}) {
         delay = Math.min(delay * 2, MAX_BACKOFF_MS);
     }
 }
+const MAX_GROUP_CLAIM = 1000;
+/** The longest the broker holds a claim open for an event. */
+const GROUP_CLAIM_WAIT_MS = 5_000;
+/** The time a claim may take beyond its wait. */
+const GROUP_CLAIM_GRACE_MS = 15_000;
+function normalizeGroup(o) {
+    const positive = (value, fallback) => (value && value > 0 ? value : fallback);
+    const whole = (value, fallback, low, high) => Math.min(Math.max(Math.trunc(positive(value, fallback)), low), high);
+    return {
+        member: o.member?.trim() || defaultGroupMember(),
+        maxEvents: whole(o.maxEvents, 100, 1, MAX_GROUP_CLAIM),
+        leaseSeconds: whole(o.leaseSeconds, 30, 1, 3600),
+        maxDeliveryAttempts: whole(o.maxDeliveryAttempts, 5, 2, MAX_CONSUMER_ATTEMPTS),
+        backoffMs: Math.min(positive(o.backoffMs, 500), MAX_BACKOFF_MS),
+        ackTimeoutMs: Math.min(positive(o.ackTimeoutMs, SETTLEMENT_TIMEOUT_MS), MAX_BACKOFF_MS),
+    };
+}
+function defaultGroupMember() {
+    const host = (0, node_os_1.hostname)().replace(/[^A-Za-z0-9.-]/g, "-").slice(0, 80);
+    return `${host}:${process.pid}:${Math.floor(Math.random() * 0x1_0000_0000).toString(16).padStart(8, "0")}`;
+}
+/** One claim while its events are handled. Its calls run one after another, so the
+ *  renewal and the settlements of the handler loop never overlap. */
+class GroupBatch {
+    plane;
+    group;
+    pattern;
+    lease;
+    o;
+    opts;
+    headers;
+    acked = [];
+    queue = Promise.resolve();
+    until;
+    /** Aborts the running handler when the lease was lost or the member stops. */
+    handler = new AbortController();
+    constructor(plane, group, pattern, lease, o, opts, headers) {
+        this.plane = plane;
+        this.group = group;
+        this.pattern = pattern;
+        this.lease = lease;
+        this.o = o;
+        this.opts = opts;
+        this.headers = headers;
+        // Later than the broker's end by the reply's travel time; the first renewal
+        // corrects it, and the broker decides every settlement.
+        this.until = Date.now() + o.leaseSeconds * 1000;
+    }
+    done(position) {
+        this.acked.push(position);
+    }
+    /** The lease ran out without a renewal the broker confirmed. */
+    get ended() {
+        return Date.now() >= this.until;
+    }
+    renew() {
+        return this.inTurn(async () => {
+            const sent = Date.now();
+            try {
+                if (await this.settle({ renew_lease_seconds: this.o.leaseSeconds })) {
+                    this.until = sent + this.o.leaseSeconds * 1000;
+                    return;
+                }
+                this.until = 0;
+            }
+            catch (err) {
+                this.opts.onError?.(new Error(`udb: consumer group ${this.group} renew: ${errorText(unwrapConsumeError(err))}`, { cause: unwrapConsumeError(err) }));
+            }
+            if (this.ended)
+                this.handler.abort();
+        });
+    }
+    /** Return the event's slot to the broker now, so its retry delay starts and another
+     *  member can take the slot's other keys. */
+    fail(position, reason) {
+        return this.settleUntilEnd({ failures: [{ journal_position: position, reason }] });
+    }
+    /** Acknowledge what is handled and give everything else back. */
+    finish() {
+        return this.settleUntilEnd({ release: true });
+    }
+    /** Retry a settlement while the lease lasts: after that the broker delivers the events
+     *  again anyway. A stopping member tries once. */
+    async settleUntilEnd(request) {
+        let delay = this.o.backoffMs;
+        for (;;) {
+            try {
+                await this.inTurn(() => this.settle(request));
+                return;
+            }
+            catch (err) {
+                if (err instanceof ConsumeFatal || this.opts.signal?.aborted || this.until - Date.now() <= delay)
+                    throw err;
+                this.opts.onError?.(err);
+            }
+            await sleep(delay, this.opts.signal);
+            delay = Math.min(delay * 2, MAX_BACKOFF_MS);
+        }
+    }
+    inTurn(call) {
+        const result = this.queue.then(call);
+        this.queue = result.catch(() => undefined);
+        return result;
+    }
+    /** Send `request` with every unsent acknowledgement; whether the lease still holds. */
+    async settle(request) {
+        const acked = this.acked;
+        this.acked = [];
+        let reply;
+        try {
+            reply = await this.plane.unary(DATABROKER, "SettleCdcEvents", { ...request, group_name: this.group, topic_pattern: this.pattern, lease_id: this.lease, acked_positions: acked }, { deadlineMs: this.o.ackTimeoutMs, noRetry: true, ...(this.headers ? { headers: this.headers } : {}) });
+        }
+        catch (err) {
+            this.acked = [...acked, ...this.acked];
+            throw consumeAttemptError(err);
+        }
+        const report = (count, what) => {
+            if (count > 0)
+                this.opts.onError?.(new Error(`udb: consumer group ${this.group}: ${count} ${what}`));
+        };
+        report(reply?.rejected_positions?.length ?? 0, "event(s) were settled after their lease ended or twice; they may be delivered again");
+        report(Number(reply?.dead_lettered_events ?? 0), "event(s) dead-lettered after their last delivery failed");
+        report(Number(reply?.pruned_events ?? 0), "failed event(s) were removed by journal retention before they could be dead-lettered");
+        return Boolean(reply?.lease_held);
+    }
+}
+/** Claim once and settle what was claimed. Resolves to the failure, if any, and whether
+ *  the broker answered the claim. */
+async function consumeGroupOnce(plane, group, topicPattern, handle, opts, o, handled, schemas) {
+    let headers;
+    if (opts.token) {
+        let token = "";
+        try {
+            token = String((await opts.token()) ?? "").trim().replace(/^Bearer /, "");
+        }
+        catch (err) {
+            return { claimed: false, failure: new Error(`udb: consumer group ${group} token: ${errorText(err)}`, { cause: err }) };
+        }
+        if (!token)
+            return { claimed: false, failure: new Error(`udb: consumer group ${group} token: the token source returned no bearer`) };
+        headers = { authorization: `Bearer ${token}` };
+    }
+    let claim;
+    try {
+        claim = await plane.unary(DATABROKER, "ClaimCdcEvents", {
+            group_name: group,
+            member_name: o.member,
+            topic_pattern: topicPattern,
+            start: opts.fromEarliest ? "CDC_CONSUMER_START_EARLIEST" : "CDC_CONSUMER_START_LATEST",
+            max_events: o.maxEvents,
+            lease_seconds: o.leaseSeconds,
+            max_delivery_attempts: o.maxDeliveryAttempts,
+            wait_ms: GROUP_CLAIM_WAIT_MS,
+        }, { deadlineMs: GROUP_CLAIM_WAIT_MS + GROUP_CLAIM_GRACE_MS, noRetry: true, signal: opts.signal, ...(headers ? { headers } : {}) });
+    }
+    catch (err) {
+        return { claimed: false, failure: opts.signal?.aborted ? undefined : consumeAttemptError(err) };
+    }
+    const deadLettered = Number(claim?.dead_lettered_events ?? 0);
+    if (deadLettered > 0)
+        opts.onError?.(new Error(`udb: consumer group ${group}: ${deadLettered} event(s) dead-lettered after their last lease ended`));
+    const pruned = Number(claim?.pruned_events ?? 0);
+    if (pruned > 0)
+        opts.onError?.(new Error(`udb: consumer group ${group}: ${pruned} unacknowledged event(s) were removed by journal retention`));
+    const events = claim?.events ?? [];
+    if (events.length === 0)
+        return { claimed: true };
+    const batch = new GroupBatch(plane, group, topicPattern, String(claim.lease_id), o, opts, headers);
+    const signal = batch.handler.signal;
+    const stop = () => batch.handler.abort();
+    if (opts.signal?.aborted)
+        stop();
+    opts.signal?.addEventListener("abort", stop, { once: true });
+    const heartbeat = setInterval(() => void batch.renew(), (o.leaseSeconds * 1000) / 3);
+    let failure;
+    try {
+        const returned = new Set();
+        for (const item of events) {
+            const id = String(item.event?.event_id ?? "");
+            const position = String(item.event?.journal_position ?? "0");
+            const slot = Number(item.slot ?? 0);
+            if (returned.has(slot))
+                continue;
+            if (signal.aborted || batch.ended)
+                break;
+            // A redelivery after a lost acknowledgement is acknowledged without running the
+            // handler again.
+            if (!handled.has(id)) {
+                let event;
+                let deliver = handle;
+                try {
+                    ({ event, deliver } = deliveryOf(id, item.event, handle, opts, schemas));
+                }
+                catch (err) {
+                    const message = `udb: consumer group ${group}: event ${id}: ${errorText(err)}`;
+                    failure = new ConsumeFatal(err instanceof EnvelopeVersionError ? new EnvelopeVersionError(message) : new Error(message, { cause: err }));
+                    break;
+                }
+                try {
+                    await deliver(event, signal);
+                }
+                catch (err) {
+                    if (signal.aborted)
+                        break; // Stopped, not failed: the event is given back.
+                    const cause = err ?? new Error("udb: consumer handler failed");
+                    opts.onError?.(new Error(`event ${id} delivery ${Number(item.delivery_attempt ?? 1)}: ${errorText(cause)}`, { cause }));
+                    returned.add(slot);
+                    await batch.fail(position, consumerFailureReason(cause));
+                    continue;
+                }
+                handled.add(id);
+            }
+            batch.done(position);
+        }
+    }
+    catch (err) {
+        failure = err;
+    }
+    finally {
+        clearInterval(heartbeat);
+        opts.signal?.removeEventListener("abort", stop);
+    }
+    try {
+        await batch.finish();
+    }
+    catch (err) {
+        failure ??= err;
+    }
+    return { claimed: true, failure };
+}
+/** The decoded event and the handler it goes to. */
+function deliveryOf(id, envelope, handle, opts, schemas) {
+    const untyped = decodeConsumedEvent(id, envelope, undefined, schemas);
+    if (!opts.messageType)
+        return { event: untyped, deliver: handle };
+    if (untyped.envelope.operation !== "bulk_upsert") {
+        return { event: decodeConsumedEvent(id, envelope, opts.messageType, schemas), deliver: handle };
+    }
+    if (!opts.onBatch) {
+        throw new Error("a BulkUpsert batch event carries no rows; have the writer set rowEvents, or set onBatch");
+    }
+    return { event: untyped, deliver: opts.onBatch };
+}
+/** `consume` for several instances of one service: each event on `topicPattern` goes to
+ *  one member of `group`. Events with the same partition key reach one member at a time,
+ *  in order.
+ *
+ *  Delivery is at-least-once: `handle` must be idempotent. An event whose handler fails is
+ *  delivered again after a delay the broker keeps (1s, doubled up to 1 minute), to any
+ *  member, and later events of its slot wait for it; after `maxDeliveryAttempts` it goes
+ *  to the broker's dead-letter queue. The signal `handle` receives aborts when the lease
+ *  was lost, because another member then has the event. An envelope newer than this SDK
+ *  understands stops the member.
+ *
+ *  Resolves when `signal` aborts, after acknowledging handled events and giving the rest
+ *  back. Rejects on a refusal trying again cannot fix, or when that last settlement fails. */
+async function consumeGroup(plane, group, topicPattern, handle, opts = {}) {
+    const o = normalizeGroup(opts);
+    const handled = new ConsumerProgress();
+    const schemas = schemasOf(plane, opts.schemas);
+    let delay = o.backoffMs;
+    while (!opts.signal?.aborted) {
+        const { claimed, failure } = await consumeGroupOnce(plane, group, topicPattern, handle, opts, o, handled, schemas);
+        if (failure === undefined) {
+            delay = o.backoffMs;
+            continue;
+        }
+        if (failure instanceof ConsumeFatal || opts.signal?.aborted)
+            throw unwrapConsumeError(failure);
+        if (claimed)
+            delay = o.backoffMs;
+        opts.onError?.(new Error(`udb: consumer group ${group} retrying: ${errorText(failure)}`, { cause: failure }));
+        await sleep(delay, opts.signal);
+        delay = Math.min(delay * 2, MAX_BACKOFF_MS);
+    }
+}
 // ── In-memory data plane (tests) ────────────────────────────────────────────
 /** A small stand-in for a unit test of code that only uses `Table` over plain rows:
  *  Select, Upsert, Insert, Update and Delete, with the broker's NotFound, Conflict
@@ -1477,7 +1896,7 @@ class InMemoryDataPlane {
     refuse(code, reason, message) {
         const err = new Error(message);
         err.code = code;
-        throw new generatedClient_1.UdbError("InMemory", err, { reason, kind: code === 9 ? 8 : code === 6 ? 10 : 9 });
+        throw new generatedClient_1.UdbError("InMemory", err, { reason, kind: code === 3 ? 7 : code === 9 ? 8 : code === 6 ? 10 : 9 });
     }
     async unary(_service, method, request) {
         const table = this.rows.get(request.message_type) ?? [];
@@ -1507,6 +1926,21 @@ class InMemoryDataPlane {
                 else
                     table.push(row);
                 return { affected_rows: 1 };
+            }
+            case "BulkUpsert": {
+                const rows = (request.records_json ?? []).map((record) => this.stored(request.message_type, JSON.parse(Buffer.from(record).toString("utf8"))));
+                const key = (request.conflict_fields?.length ? request.conflict_fields : this.keys[request.message_type] ?? []);
+                const seen = new Set(rows.map((row) => JSON.stringify(key.map((field) => row[field]))));
+                if (seen.size !== rows.length)
+                    this.refuse(3, "", "two records of the batch have the same key");
+                for (const row of rows) {
+                    const index = table.findIndex((existing) => key.every((field) => existing[field] === row[field]));
+                    if (index >= 0)
+                        table[index] = row;
+                    else
+                        table.push(row);
+                }
+                return { row_count: rows.length, affected_rows: rows.length };
             }
             case "Update": {
                 const hits = table.filter((row) => this.matches(row, request.filter));

@@ -177,6 +177,37 @@ public final class AuthnServiceGrpc {
     return getChangeUserStatusMethod;
   }
 
+  private static volatile io.grpc.MethodDescriptor<com.udb.core.authn.services.v1.EraseUserRequest,
+      com.udb.core.authn.services.v1.EraseUserResponse> getEraseUserMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "EraseUser",
+      requestType = com.udb.core.authn.services.v1.EraseUserRequest.class,
+      responseType = com.udb.core.authn.services.v1.EraseUserResponse.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<com.udb.core.authn.services.v1.EraseUserRequest,
+      com.udb.core.authn.services.v1.EraseUserResponse> getEraseUserMethod() {
+    io.grpc.MethodDescriptor<com.udb.core.authn.services.v1.EraseUserRequest, com.udb.core.authn.services.v1.EraseUserResponse> getEraseUserMethod;
+    if ((getEraseUserMethod = AuthnServiceGrpc.getEraseUserMethod) == null) {
+      synchronized (AuthnServiceGrpc.class) {
+        if ((getEraseUserMethod = AuthnServiceGrpc.getEraseUserMethod) == null) {
+          AuthnServiceGrpc.getEraseUserMethod = getEraseUserMethod =
+              io.grpc.MethodDescriptor.<com.udb.core.authn.services.v1.EraseUserRequest, com.udb.core.authn.services.v1.EraseUserResponse>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "EraseUser"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  com.udb.core.authn.services.v1.EraseUserRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  com.udb.core.authn.services.v1.EraseUserResponse.getDefaultInstance()))
+              .setSchemaDescriptor(new AuthnServiceMethodDescriptorSupplier("EraseUser"))
+              .build();
+        }
+      }
+    }
+    return getEraseUserMethod;
+  }
+
   private static volatile io.grpc.MethodDescriptor<com.udb.core.authn.services.v1.AdminResetPasswordRequest,
       com.udb.core.authn.services.v1.AdminResetPasswordResponse> getAdminResetPasswordMethod;
 
@@ -2894,6 +2925,23 @@ public final class AuthnServiceGrpc {
 
     /**
      * <pre>
+     * Erase a PERSON's account, as an admin of their tenant. In one transaction
+     * the username, email, phone, name, attributes and credentials are replaced
+     * or removed, every session and refresh family ends, roles and rules naming
+     * the person go, and `udb.authn.user.erased.v1` is recorded. The account id
+     * stays, deactivated for good, so records that name it remain valid; the
+     * username and email are free again. Messages and, with delete_files, uploaded
+     * files follow. The response lists what is left. Refused for a service account
+     * and for the last active admin of the tenant. Repeating it is safe.
+     * </pre>
+     */
+    default void eraseUser(com.udb.core.authn.services.v1.EraseUserRequest request,
+        io.grpc.stub.StreamObserver<com.udb.core.authn.services.v1.EraseUserResponse> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getEraseUserMethod(), responseObserver);
+    }
+
+    /**
+     * <pre>
      * Admin-triggered password reset — sends email OTP to complete flow
      * </pre>
      */
@@ -3880,6 +3928,24 @@ public final class AuthnServiceGrpc {
         io.grpc.stub.StreamObserver<com.udb.core.authn.services.v1.ChangeUserStatusResponse> responseObserver) {
       io.grpc.stub.ClientCalls.asyncUnaryCall(
           getChannel().newCall(getChangeUserStatusMethod(), getCallOptions()), request, responseObserver);
+    }
+
+    /**
+     * <pre>
+     * Erase a PERSON's account, as an admin of their tenant. In one transaction
+     * the username, email, phone, name, attributes and credentials are replaced
+     * or removed, every session and refresh family ends, roles and rules naming
+     * the person go, and `udb.authn.user.erased.v1` is recorded. The account id
+     * stays, deactivated for good, so records that name it remain valid; the
+     * username and email are free again. Messages and, with delete_files, uploaded
+     * files follow. The response lists what is left. Refused for a service account
+     * and for the last active admin of the tenant. Repeating it is safe.
+     * </pre>
+     */
+    public void eraseUser(com.udb.core.authn.services.v1.EraseUserRequest request,
+        io.grpc.stub.StreamObserver<com.udb.core.authn.services.v1.EraseUserResponse> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getEraseUserMethod(), getCallOptions()), request, responseObserver);
     }
 
     /**
@@ -4932,6 +4998,23 @@ public final class AuthnServiceGrpc {
 
     /**
      * <pre>
+     * Erase a PERSON's account, as an admin of their tenant. In one transaction
+     * the username, email, phone, name, attributes and credentials are replaced
+     * or removed, every session and refresh family ends, roles and rules naming
+     * the person go, and `udb.authn.user.erased.v1` is recorded. The account id
+     * stays, deactivated for good, so records that name it remain valid; the
+     * username and email are free again. Messages and, with delete_files, uploaded
+     * files follow. The response lists what is left. Refused for a service account
+     * and for the last active admin of the tenant. Repeating it is safe.
+     * </pre>
+     */
+    public com.udb.core.authn.services.v1.EraseUserResponse eraseUser(com.udb.core.authn.services.v1.EraseUserRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getEraseUserMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
      * Admin-triggered password reset — sends email OTP to complete flow
      * </pre>
      */
@@ -5892,6 +5975,23 @@ public final class AuthnServiceGrpc {
     public com.udb.core.authn.services.v1.ChangeUserStatusResponse changeUserStatus(com.udb.core.authn.services.v1.ChangeUserStatusRequest request) {
       return io.grpc.stub.ClientCalls.blockingUnaryCall(
           getChannel(), getChangeUserStatusMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * Erase a PERSON's account, as an admin of their tenant. In one transaction
+     * the username, email, phone, name, attributes and credentials are replaced
+     * or removed, every session and refresh family ends, roles and rules naming
+     * the person go, and `udb.authn.user.erased.v1` is recorded. The account id
+     * stays, deactivated for good, so records that name it remain valid; the
+     * username and email are free again. Messages and, with delete_files, uploaded
+     * files follow. The response lists what is left. Refused for a service account
+     * and for the last active admin of the tenant. Repeating it is safe.
+     * </pre>
+     */
+    public com.udb.core.authn.services.v1.EraseUserResponse eraseUser(com.udb.core.authn.services.v1.EraseUserRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getEraseUserMethod(), getCallOptions(), request);
     }
 
     /**
@@ -6861,6 +6961,24 @@ public final class AuthnServiceGrpc {
         com.udb.core.authn.services.v1.ChangeUserStatusRequest request) {
       return io.grpc.stub.ClientCalls.futureUnaryCall(
           getChannel().newCall(getChangeUserStatusMethod(), getCallOptions()), request);
+    }
+
+    /**
+     * <pre>
+     * Erase a PERSON's account, as an admin of their tenant. In one transaction
+     * the username, email, phone, name, attributes and credentials are replaced
+     * or removed, every session and refresh family ends, roles and rules naming
+     * the person go, and `udb.authn.user.erased.v1` is recorded. The account id
+     * stays, deactivated for good, so records that name it remain valid; the
+     * username and email are free again. Messages and, with delete_files, uploaded
+     * files follow. The response lists what is left. Refused for a service account
+     * and for the last active admin of the tenant. Repeating it is safe.
+     * </pre>
+     */
+    public com.google.common.util.concurrent.ListenableFuture<com.udb.core.authn.services.v1.EraseUserResponse> eraseUser(
+        com.udb.core.authn.services.v1.EraseUserRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getEraseUserMethod(), getCallOptions()), request);
     }
 
     /**
@@ -7852,90 +7970,91 @@ public final class AuthnServiceGrpc {
   private static final int METHODID_LIST_USERS = 2;
   private static final int METHODID_UPDATE_USER = 3;
   private static final int METHODID_CHANGE_USER_STATUS = 4;
-  private static final int METHODID_ADMIN_RESET_PASSWORD = 5;
-  private static final int METHODID_SET_SERVICE_ACCOUNT_PASSWORD = 6;
-  private static final int METHODID_ADMIN_SET_TEMPORARY_PASSWORD = 7;
-  private static final int METHODID_COMPLETE_REQUIRED_PASSWORD_CHANGE = 8;
-  private static final int METHODID_SEND_OTP = 9;
-  private static final int METHODID_VERIFY_OTP = 10;
-  private static final int METHODID_RESEND_OTP = 11;
-  private static final int METHODID_AUTHENTICATE = 12;
-  private static final int METHODID_LOGIN = 13;
-  private static final int METHODID_REFRESH_TOKEN = 14;
-  private static final int METHODID_LOGOUT = 15;
-  private static final int METHODID_CHANGE_PASSWORD = 16;
-  private static final int METHODID_VALIDATE_TOKEN = 17;
-  private static final int METHODID_CREATE_SESSION = 18;
-  private static final int METHODID_REFRESH_SESSION = 19;
-  private static final int METHODID_GET_SESSION = 20;
-  private static final int METHODID_LIST_SESSIONS = 21;
-  private static final int METHODID_REVOKE_SESSION = 22;
-  private static final int METHODID_VALIDATE_CSRF = 23;
-  private static final int METHODID_ENROLL_MFA = 24;
-  private static final int METHODID_CONFIRM_MFAENROLLMENT = 25;
-  private static final int METHODID_GENERATE_RECOVERY_CODES = 26;
-  private static final int METHODID_PUT_MFA_POLICY = 27;
-  private static final int METHODID_GET_MFA_POLICY = 28;
-  private static final int METHODID_FORGOT_PASSWORD = 29;
-  private static final int METHODID_RESET_PASSWORD = 30;
-  private static final int METHODID_INTROSPECT_TOKEN = 31;
-  private static final int METHODID_SEND_PHONE_VERIFICATION = 32;
-  private static final int METHODID_GET_JWKS = 33;
-  private static final int METHODID_START_WEB_AUTHN_REGISTRATION = 34;
-  private static final int METHODID_FINISH_WEB_AUTHN_REGISTRATION = 35;
-  private static final int METHODID_START_WEB_AUTHN_AUTHENTICATION = 36;
-  private static final int METHODID_FINISH_WEB_AUTHN_AUTHENTICATION = 37;
-  private static final int METHODID_LIST_DEVICES = 38;
-  private static final int METHODID_REVOKE_DEVICE = 39;
-  private static final int METHODID_ADMIN_REVOKE_SESSION = 40;
-  private static final int METHODID_ADMIN_REVOKE_ALL_USER_SESSIONS = 41;
-  private static final int METHODID_ADMIN_REVOKE_ALL_TENANT_SESSIONS = 42;
-  private static final int METHODID_EMERGENCY_REVOKE = 43;
-  private static final int METHODID_ISSUE_MFA_CHALLENGE = 44;
-  private static final int METHODID_VERIFY_MFA_CHALLENGE = 45;
-  private static final int METHODID_LIST_MFA_FACTORS = 46;
-  private static final int METHODID_DISABLE_MFA_FACTOR = 47;
-  private static final int METHODID_RENAME_PASSKEY = 48;
-  private static final int METHODID_REVOKE_RECOVERY_CODES = 49;
-  private static final int METHODID_ADMIN_RESET_MFA = 50;
-  private static final int METHODID_LIST_WEB_AUTHN_CREDENTIALS = 51;
-  private static final int METHODID_DELETE_WEB_AUTHN_CREDENTIAL = 52;
-  private static final int METHODID_CREATE_SERVICE_ACCOUNT_GRANT = 53;
-  private static final int METHODID_GET_SERVICE_ACCOUNT_GRANT = 54;
-  private static final int METHODID_LIST_SERVICE_ACCOUNT_GRANTS = 55;
-  private static final int METHODID_REPLACE_SERVICE_ACCOUNT_GRANT = 56;
-  private static final int METHODID_ROTATE_SERVICE_ACCOUNT_IDENTITY = 57;
-  private static final int METHODID_TRANSFER_SERVICE_ACCOUNT_GRANT = 58;
-  private static final int METHODID_REVOKE_SERVICE_ACCOUNT_GRANT = 59;
-  private static final int METHODID_CREATE_CERTIFICATE_BINDING = 60;
-  private static final int METHODID_LIST_CERTIFICATE_BINDINGS = 61;
-  private static final int METHODID_REVOKE_CERTIFICATE_BINDING = 62;
-  private static final int METHODID_CREATE_SERVICE_ACCOUNT_TENANT_MEMBERSHIP = 63;
-  private static final int METHODID_LIST_SERVICE_ACCOUNT_TENANT_MEMBERSHIPS = 64;
-  private static final int METHODID_REVOKE_SERVICE_ACCOUNT_TENANT_MEMBERSHIP = 65;
-  private static final int METHODID_LIST_OWN_TENANT_MEMBERSHIPS = 66;
-  private static final int METHODID_EXCHANGE_SERVICE_TOKEN_FOR_TENANT = 67;
-  private static final int METHODID_EXCHANGE_TOKEN_FOR_JOB = 68;
-  private static final int METHODID_PUT_TENANT_AUTH_POLICY = 69;
-  private static final int METHODID_GET_TENANT_AUTH_POLICY = 70;
-  private static final int METHODID_SEND_LOGIN_OTP = 71;
-  private static final int METHODID_LOGIN_WITH_OTP = 72;
-  private static final int METHODID_START_OIDC_LOGIN = 73;
-  private static final int METHODID_FINISH_OIDC_LOGIN = 74;
-  private static final int METHODID_LOGIN_WITH_OIDC_ID_TOKEN = 75;
-  private static final int METHODID_CREATE_INVITATION = 76;
-  private static final int METHODID_LIST_INVITATIONS = 77;
-  private static final int METHODID_REVOKE_INVITATION = 78;
-  private static final int METHODID_RESEND_INVITATION = 79;
-  private static final int METHODID_GET_INVITATION = 80;
-  private static final int METHODID_START_INVITATION_ACCEPTANCE = 81;
-  private static final int METHODID_ACCEPT_INVITATION = 82;
-  private static final int METHODID_CHECK_STEP_UP = 83;
-  private static final int METHODID_START_DEVICE_AUTHORIZATION = 84;
-  private static final int METHODID_GET_DEVICE_AUTHORIZATION = 85;
-  private static final int METHODID_APPROVE_DEVICE_AUTHORIZATION = 86;
-  private static final int METHODID_DENY_DEVICE_AUTHORIZATION = 87;
-  private static final int METHODID_POLL_DEVICE_AUTHORIZATION = 88;
+  private static final int METHODID_ERASE_USER = 5;
+  private static final int METHODID_ADMIN_RESET_PASSWORD = 6;
+  private static final int METHODID_SET_SERVICE_ACCOUNT_PASSWORD = 7;
+  private static final int METHODID_ADMIN_SET_TEMPORARY_PASSWORD = 8;
+  private static final int METHODID_COMPLETE_REQUIRED_PASSWORD_CHANGE = 9;
+  private static final int METHODID_SEND_OTP = 10;
+  private static final int METHODID_VERIFY_OTP = 11;
+  private static final int METHODID_RESEND_OTP = 12;
+  private static final int METHODID_AUTHENTICATE = 13;
+  private static final int METHODID_LOGIN = 14;
+  private static final int METHODID_REFRESH_TOKEN = 15;
+  private static final int METHODID_LOGOUT = 16;
+  private static final int METHODID_CHANGE_PASSWORD = 17;
+  private static final int METHODID_VALIDATE_TOKEN = 18;
+  private static final int METHODID_CREATE_SESSION = 19;
+  private static final int METHODID_REFRESH_SESSION = 20;
+  private static final int METHODID_GET_SESSION = 21;
+  private static final int METHODID_LIST_SESSIONS = 22;
+  private static final int METHODID_REVOKE_SESSION = 23;
+  private static final int METHODID_VALIDATE_CSRF = 24;
+  private static final int METHODID_ENROLL_MFA = 25;
+  private static final int METHODID_CONFIRM_MFAENROLLMENT = 26;
+  private static final int METHODID_GENERATE_RECOVERY_CODES = 27;
+  private static final int METHODID_PUT_MFA_POLICY = 28;
+  private static final int METHODID_GET_MFA_POLICY = 29;
+  private static final int METHODID_FORGOT_PASSWORD = 30;
+  private static final int METHODID_RESET_PASSWORD = 31;
+  private static final int METHODID_INTROSPECT_TOKEN = 32;
+  private static final int METHODID_SEND_PHONE_VERIFICATION = 33;
+  private static final int METHODID_GET_JWKS = 34;
+  private static final int METHODID_START_WEB_AUTHN_REGISTRATION = 35;
+  private static final int METHODID_FINISH_WEB_AUTHN_REGISTRATION = 36;
+  private static final int METHODID_START_WEB_AUTHN_AUTHENTICATION = 37;
+  private static final int METHODID_FINISH_WEB_AUTHN_AUTHENTICATION = 38;
+  private static final int METHODID_LIST_DEVICES = 39;
+  private static final int METHODID_REVOKE_DEVICE = 40;
+  private static final int METHODID_ADMIN_REVOKE_SESSION = 41;
+  private static final int METHODID_ADMIN_REVOKE_ALL_USER_SESSIONS = 42;
+  private static final int METHODID_ADMIN_REVOKE_ALL_TENANT_SESSIONS = 43;
+  private static final int METHODID_EMERGENCY_REVOKE = 44;
+  private static final int METHODID_ISSUE_MFA_CHALLENGE = 45;
+  private static final int METHODID_VERIFY_MFA_CHALLENGE = 46;
+  private static final int METHODID_LIST_MFA_FACTORS = 47;
+  private static final int METHODID_DISABLE_MFA_FACTOR = 48;
+  private static final int METHODID_RENAME_PASSKEY = 49;
+  private static final int METHODID_REVOKE_RECOVERY_CODES = 50;
+  private static final int METHODID_ADMIN_RESET_MFA = 51;
+  private static final int METHODID_LIST_WEB_AUTHN_CREDENTIALS = 52;
+  private static final int METHODID_DELETE_WEB_AUTHN_CREDENTIAL = 53;
+  private static final int METHODID_CREATE_SERVICE_ACCOUNT_GRANT = 54;
+  private static final int METHODID_GET_SERVICE_ACCOUNT_GRANT = 55;
+  private static final int METHODID_LIST_SERVICE_ACCOUNT_GRANTS = 56;
+  private static final int METHODID_REPLACE_SERVICE_ACCOUNT_GRANT = 57;
+  private static final int METHODID_ROTATE_SERVICE_ACCOUNT_IDENTITY = 58;
+  private static final int METHODID_TRANSFER_SERVICE_ACCOUNT_GRANT = 59;
+  private static final int METHODID_REVOKE_SERVICE_ACCOUNT_GRANT = 60;
+  private static final int METHODID_CREATE_CERTIFICATE_BINDING = 61;
+  private static final int METHODID_LIST_CERTIFICATE_BINDINGS = 62;
+  private static final int METHODID_REVOKE_CERTIFICATE_BINDING = 63;
+  private static final int METHODID_CREATE_SERVICE_ACCOUNT_TENANT_MEMBERSHIP = 64;
+  private static final int METHODID_LIST_SERVICE_ACCOUNT_TENANT_MEMBERSHIPS = 65;
+  private static final int METHODID_REVOKE_SERVICE_ACCOUNT_TENANT_MEMBERSHIP = 66;
+  private static final int METHODID_LIST_OWN_TENANT_MEMBERSHIPS = 67;
+  private static final int METHODID_EXCHANGE_SERVICE_TOKEN_FOR_TENANT = 68;
+  private static final int METHODID_EXCHANGE_TOKEN_FOR_JOB = 69;
+  private static final int METHODID_PUT_TENANT_AUTH_POLICY = 70;
+  private static final int METHODID_GET_TENANT_AUTH_POLICY = 71;
+  private static final int METHODID_SEND_LOGIN_OTP = 72;
+  private static final int METHODID_LOGIN_WITH_OTP = 73;
+  private static final int METHODID_START_OIDC_LOGIN = 74;
+  private static final int METHODID_FINISH_OIDC_LOGIN = 75;
+  private static final int METHODID_LOGIN_WITH_OIDC_ID_TOKEN = 76;
+  private static final int METHODID_CREATE_INVITATION = 77;
+  private static final int METHODID_LIST_INVITATIONS = 78;
+  private static final int METHODID_REVOKE_INVITATION = 79;
+  private static final int METHODID_RESEND_INVITATION = 80;
+  private static final int METHODID_GET_INVITATION = 81;
+  private static final int METHODID_START_INVITATION_ACCEPTANCE = 82;
+  private static final int METHODID_ACCEPT_INVITATION = 83;
+  private static final int METHODID_CHECK_STEP_UP = 84;
+  private static final int METHODID_START_DEVICE_AUTHORIZATION = 85;
+  private static final int METHODID_GET_DEVICE_AUTHORIZATION = 86;
+  private static final int METHODID_APPROVE_DEVICE_AUTHORIZATION = 87;
+  private static final int METHODID_DENY_DEVICE_AUTHORIZATION = 88;
+  private static final int METHODID_POLL_DEVICE_AUTHORIZATION = 89;
 
   private static final class MethodHandlers<Req, Resp> implements
       io.grpc.stub.ServerCalls.UnaryMethod<Req, Resp>,
@@ -7973,6 +8092,10 @@ public final class AuthnServiceGrpc {
         case METHODID_CHANGE_USER_STATUS:
           serviceImpl.changeUserStatus((com.udb.core.authn.services.v1.ChangeUserStatusRequest) request,
               (io.grpc.stub.StreamObserver<com.udb.core.authn.services.v1.ChangeUserStatusResponse>) responseObserver);
+          break;
+        case METHODID_ERASE_USER:
+          serviceImpl.eraseUser((com.udb.core.authn.services.v1.EraseUserRequest) request,
+              (io.grpc.stub.StreamObserver<com.udb.core.authn.services.v1.EraseUserResponse>) responseObserver);
           break;
         case METHODID_ADMIN_RESET_PASSWORD:
           serviceImpl.adminResetPassword((com.udb.core.authn.services.v1.AdminResetPasswordRequest) request,
@@ -8363,6 +8486,13 @@ public final class AuthnServiceGrpc {
               com.udb.core.authn.services.v1.ChangeUserStatusRequest,
               com.udb.core.authn.services.v1.ChangeUserStatusResponse>(
                 service, METHODID_CHANGE_USER_STATUS)))
+        .<com.udb.core.authn.services.v1.EraseUserRequest, com.udb.core.authn.services.v1.EraseUserResponse>addMethod(
+          getEraseUserMethod(),
+          io.grpc.stub.ServerCalls.<com.udb.core.authn.services.v1.EraseUserRequest, com.udb.core.authn.services.v1.EraseUserResponse>asyncUnaryCall(
+            new MethodHandlers<
+              com.udb.core.authn.services.v1.EraseUserRequest,
+              com.udb.core.authn.services.v1.EraseUserResponse>(
+                service, METHODID_ERASE_USER)))
         .<com.udb.core.authn.services.v1.AdminResetPasswordRequest, com.udb.core.authn.services.v1.AdminResetPasswordResponse>addMethod(
           getAdminResetPasswordMethod(),
           io.grpc.stub.ServerCalls.<com.udb.core.authn.services.v1.AdminResetPasswordRequest, com.udb.core.authn.services.v1.AdminResetPasswordResponse>asyncUnaryCall(
@@ -9004,6 +9134,7 @@ public final class AuthnServiceGrpc {
               .addMethod(getListUsersMethod())
               .addMethod(getUpdateUserMethod())
               .addMethod(getChangeUserStatusMethod())
+              .addMethod(getEraseUserMethod())
               .addMethod(getAdminResetPasswordMethod())
               .addMethod(getSetServiceAccountPasswordMethod())
               .addMethod(getAdminSetTemporaryPasswordMethod())

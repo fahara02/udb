@@ -58,6 +58,25 @@ fn fills_itself(column: &ManifestColumn) -> bool {
         || column.generated
 }
 
+/// Whether the current row policies of one of UDB's own tables leave the older
+/// broker what it could read and write: they are the built-in ones, and the table
+/// does not newly force them on its owner.
+fn own_policies_admit_the_older_broker(
+    older: &CatalogManifest,
+    current: &CatalogManifest,
+    change: &crate::migration::diff::ChangeOperation,
+) -> bool {
+    let (Some(before), Some(now)) = (
+        find(older, &change.schema, &change.table),
+        find(current, &change.schema, &change.table),
+    ) else {
+        return false;
+    };
+    crate::migration::diff::built_in_table(now)
+        .is_some_and(|built_in| built_in.rls_policies == now.rls_policies)
+        && (before.force_rls || !now.force_rls)
+}
+
 /// `(kept, blockers)` for going back from `current` to `older`.
 pub fn compare(older: &CatalogManifest, current: &CatalogManifest) -> (Vec<String>, Vec<String>) {
     let mut kept = Vec::new();
@@ -99,6 +118,13 @@ pub fn compare(older: &CatalogManifest, current: &CatalogManifest) -> (Vec<Strin
             (ChangeKind::RenameColumn, _) => blockers.push(format!("{label}: the column was renamed")),
             // A default, check or reference on a column the older broker never writes.
             (_, Some(added)) if !added.not_null => kept.push(label),
+            // UDB's own row policies: the older broker owns these tables, so only a
+            // forced policy reaches it, and a release never narrows one it had.
+            (ChangeKind::CreatePolicy | ChangeKind::DropPolicy | ChangeKind::EnableRls, _)
+                if own_policies_admit_the_older_broker(older, current, &change) =>
+            {
+                kept.push(label)
+            }
             // New indexes are judged below, by their columns.
             (
                 ChangeKind::AddSchema

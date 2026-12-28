@@ -942,8 +942,8 @@ func TestBuildManifestJSONBodyUsesSharedManifest(t *testing.T) {
 		t.Fatalf("authn admin all tenant_id = %q, want tenant-1", got)
 	}
 	emergencyMsg, emergencyFields := authnManifest("EmergencyRevoke")
-	if got := emergencyMsg.Get(emergencyFields.ByName("principal_id")).String(); got != "subject-1" {
-		t.Fatalf("authn emergency principal_id = %q, want subject-1", got)
+	if got := emergencyMsg.Get(emergencyFields.ByName("principal_id")).String(); got != "user-1" {
+		t.Fatalf("authn emergency principal_id = %q, want user-1", got)
 	}
 	changePasswordMsg, changePasswordFields := authnManifest("ChangePassword")
 	if got := changePasswordMsg.Get(changePasswordFields.ByName("user_id")).String(); got != "change-password-user-1" {

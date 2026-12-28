@@ -333,6 +333,7 @@ mod core;
 // optional KMS provider). Selected once by `UDB_SIGNING_KEY_PROVIDER`.
 mod account_access;
 mod auth_state;
+pub(crate) mod erase_user;
 mod key_provider;
 mod lifecycle;
 mod login;
@@ -374,6 +375,9 @@ pub struct AuthnServiceImpl {
     /// instance prevents another listener or served test from using its store.
     system_notifier:
         Option<Arc<crate::runtime::service::notification_service::NotificationServiceImpl>>,
+    /// Messages and files an account erasure also reaches; `None` outside the
+    /// served broker, and the erasure then says it did not check them.
+    person_data: Option<Arc<super::erasure::PersonData>>,
     /// Publishes authn domain events to the outbox → Kafka relay.
     event_sink: Arc<dyn AuthEventSink>,
     /// Records auth-plane metrics (login success/failure, lockout, MFA failure,
@@ -1886,6 +1890,7 @@ impl AuthnServiceImpl {
             pg_pool: None,
             runtime: None,
             system_notifier: None,
+            person_data: None,
             event_sink: events::noop_sink(),
             metrics: Arc::new(crate::metrics::NoopMetrics),
             #[cfg(feature = "redis")]
@@ -1918,6 +1923,7 @@ impl AuthnServiceImpl {
             pg_pool,
             runtime: None,
             system_notifier: None,
+            person_data: None,
             event_sink: events::noop_sink(),
             metrics: Arc::new(crate::metrics::NoopMetrics),
             #[cfg(feature = "redis")]
@@ -4215,6 +4221,12 @@ impl AuthnService for AuthnServiceImpl {
         request: Request<authn_pb::ChangeUserStatusRequest>,
     ) -> Result<Response<authn_pb::ChangeUserStatusResponse>, Status> {
         self.change_user_status_impl(request).await
+    }
+    async fn erase_user(
+        &self,
+        request: Request<authn_pb::EraseUserRequest>,
+    ) -> Result<Response<authn_pb::EraseUserResponse>, Status> {
+        self.erase_user_impl(request).await
     }
     async fn admin_reset_password(
         &self,

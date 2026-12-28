@@ -42,6 +42,9 @@ export interface LiveQueryEvent<T> {
   isSnapshot: boolean;
   /** The rows matching now, on snapshot deliveries. */
   snapshot?: T[];
+  /** On a snapshot: the protected fields its rows leave out because `fields` was
+   *  not given. They are not empty in the database. */
+  omittedFields?: string[];
   /** True for a snapshot that follows a reconnect. Changes missed while disconnected
    *  are replayed after it, so a view that applies changes by key converges. */
   resumed: boolean;
@@ -67,6 +70,10 @@ export interface LiveQueryOptions<T> {
   /** Groups that are each an OR of predicates, AND-ed with `where` and each other:
    *  status IN (open, held) AND (owner = me OR assignee = me). */
   anyOf?: LiveQueryPredicate[][];
+  /** The fields each row carries, in the snapshot and in every change; the primary
+   *  key always comes along. Default: every field (see `omittedFields`). Brokers
+   *  before 0.6.31 ignore it. */
+  fields?: string[];
   /** Caps the snapshot rows (the broker clamps it). */
   snapshotLimit?: number;
   /** Resumes after a change delivered by an earlier process. */
@@ -201,6 +208,7 @@ export async function liveQuery<T = Record<string, unknown>>(
     message_type: messageType,
     filters: opts.where ?? [],
     snapshot_limit: opts.snapshotLimit ?? 0,
+    fields: opts.fields ?? [],
     any_of: (opts.anyOf ?? []).map((predicates) => ({ predicates })),
   };
   let lastEventId = opts.sinceEventId ?? "";
@@ -211,6 +219,8 @@ export async function liveQuery<T = Record<string, unknown>>(
   let progressed = false;
   const subscribeOnce = async (resumed: boolean): Promise<never> => {
     const since = lastEventId;
+    // A bearer the broker refused is renewed before the next subscription.
+    await (core as { renewCredential?: () => Promise<void> }).renewCredential?.();
     const stream = core.serverStream(
       LIVE_QUERY_SERVICE,
       "Subscribe",
@@ -225,7 +235,14 @@ export async function liveQuery<T = Record<string, unknown>>(
         const kind = frame?.payload ?? (frame?.snapshot ? "snapshot" : frame?.change ? "change" : "");
         if (kind === "snapshot") {
           const rows = (frame.snapshot?.rows_json ?? []).map((raw: string) => decodeLiveRow<T>(raw, opts.decode));
-          await deliver(handle, { isSnapshot: true, snapshot: rows, resumed, op: OP_UNSPECIFIED, eventId: "" });
+          await deliver(handle, {
+            isSnapshot: true,
+            snapshot: rows,
+            omittedFields: frame.snapshot?.omitted_fields ?? [],
+            resumed,
+            op: OP_UNSPECIFIED,
+            eventId: "",
+          });
           progressed = true;
         } else if (kind === "change") {
           const change = frame.change ?? {};

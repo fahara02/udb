@@ -983,7 +983,7 @@ const RETAINED_LOGINS = new WeakMap();
 const RETAINED_EXCHANGES = new WeakMap();
 /** A canonical tenant id: a lowercase hyphenated UUID. */
 const CANONICAL_TENANT_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-/** A renewal that verified as a different principal or scope set. Renewing again cannot
+/** A renewal that verified as a different principal. Renewing again cannot
  *  fix it, so the session fails closed until a new explicit login. */
 class CredentialBindingError extends Error {
     constructor(message) {
@@ -1009,10 +1009,10 @@ function credentialPin(principal) {
         projectId: principal?.project_id ?? "",
         userId: principal?.user_id ?? "",
         serviceIdentity: principal?.service_identity ?? "",
-        scopes: scopeSet(principal?.scopes),
     };
 }
-/** Refuse a renewal that switched the connected principal or its scope set. */
+/** Refuse a renewal that switched the connected principal. A changed scope set is
+ *  the same principal with a changed grant, and is adopted. */
 function checkCredentialPin(pin, principal) {
     if (!principal)
         throw new CredentialBindingError("udb: renewal principal is missing");
@@ -1031,7 +1031,6 @@ function checkCredentialPin(pin, principal) {
         ["project", next.projectId, pin.projectId],
         ["user", next.userId, pin.userId],
         ["service identity", next.serviceIdentity, pin.serviceIdentity],
-        ["scopes", next.scopes.join(","), pin.scopes.join(",")],
     ];
     for (const [name, actual, expected] of identity) {
         if (actual !== expected)
@@ -1200,7 +1199,7 @@ class UdbProject {
      * UUID after login — so every later call sends the UUID that row-level security
      * compares, never the code. A principal without a canonical lowercase tenant UUID
      * is refused. A refresh the broker refuses leads to a fresh login with these
-     * credentials; a renewal that verifies as a different principal or scope set fails
+     * credentials; a renewal that verifies as a different principal fails
      * the session closed, with no retry. Returns a session ready for tenant-scoped work: check a record with
      * `validateTenant` before a tenant-scoped write, and call `close()` to stop the
      * refresher and channels.
@@ -1442,7 +1441,10 @@ class UdbProject {
      * Username/password login via AuthnService.Login. On success the JWT (or
      * session) is persisted in the token store. Returns the raw `LoginResponse`.
      * If `mfa_required` comes back true, the caller must re-call `login` with the
-     * second factor; nothing is stored in that case.
+     * second factor; nothing is stored in that case. `mfa_factors` names the
+     * possible ones. `mfa_factor: "AUTH_FACTOR_KIND_SMS_OTP"` on the first call
+     * sends a code to the enrolled phone; send its `mfa_otp_id` back with the code
+     * in `totp_code`.
      */
     async login(request) {
         const resp = await this.auth.login(request);
@@ -1491,7 +1493,11 @@ class UdbProject {
     }
     /** The typed store for one entity message; its key comes from the annotations. */
     tableOf(messageType, opts = {}) {
-        return new stores_1.Table(this.core, messageType, { fence: this.fence, ...opts });
+        return new stores_1.Table(this.core, messageType, {
+            fence: this.fence,
+            ...opts,
+            strictOmittedFields: opts.strictOmittedFields ?? this.config.strictOmittedFields,
+        });
     }
     /** Run `body` and commit everything it collected atomically: every write and
      *  every event commits together or none does. `body` throwing commits nothing. */
@@ -1522,6 +1528,11 @@ class UdbProject {
      *  resuming where it left off. See {@link consume}. */
     consume(name, topicPattern, handle, opts = {}) {
         return (0, stores_1.consume)(this.core, name, topicPattern, handle, opts);
+    }
+    /** Deliver events on `topicPattern` to `handle`, sharing them with every other member
+     *  of `group`: each event goes to one instance of the service. See {@link consumeGroup}. */
+    consumeGroup(group, topicPattern, handle, opts = {}) {
+        return (0, stores_1.consumeGroup)(this.core, group, topicPattern, handle, opts);
     }
     /** Thin table-shaped alias over {@link entity}. Resolves the message type from
      *  a registry binding whose `table` matches `name` (else uses `name` as the
@@ -1597,8 +1608,7 @@ class UdbProject {
         const serviceIdentity = principal?.service_identity ?? "";
         if (serviceIdentity)
             this.sharedMeta.serviceIdentity = serviceIdentity;
-        if (Array.isArray(principal?.scopes))
-            this.sharedMeta.scopes = [...principal.scopes];
+        this.adoptScopes(principal);
         if (!token) {
             // No JWT signing key on the broker. An API key is only ever exchanged for a
             // bearer; it is never sent as a raw header, so there is nothing to fall back to.
@@ -1640,6 +1650,16 @@ class UdbProject {
             throw err;
         }
     }
+    /** Take over the scopes of a verified principal. Every sub-client shares
+     *  `sharedMeta`, so all of them send the new set from the next call on. */
+    adoptScopes(principal) {
+        if (!Array.isArray(principal?.scopes) || !this.sharedMeta)
+            return;
+        if (scopeSet(principal.scopes).join(",") === scopeSet(this.sharedMeta.scopes).join(","))
+            return;
+        this.sharedMeta.scopes = [...principal.scopes];
+        this.authz?.invalidate();
+    }
     forgetCredentialPin() {
         this.credentialPin = null;
         this.credentialTerminal = null;
@@ -1650,7 +1670,10 @@ class UdbProject {
      *  no call gate runs, and every call has a deadline. */
     renewalAuth() {
         const deadlineMs = this.config?.deadlineMs || RENEWAL_TIMEOUT_MS / 2;
-        return this.auth.withoutCredentials?.({ deadlineMs }) ?? this.auth;
+        // Ask for the configured scopes, not the ones last granted: the broker refuses
+        // a scope the account no longer has, and grants no more than asked.
+        const scopes = this.config?.scopes ?? [];
+        return this.auth.withoutCredentials?.({ deadlineMs, scopes }) ?? this.auth;
     }
     /** Verify a renewed bearer through the broker, check it against the pin, then store
      *  and install it. Nothing is stored or installed for a bearer that fails. */
@@ -1664,6 +1687,7 @@ class UdbProject {
         }
         await this.tokenStore.save(published);
         this.verifiedPrincipal = verified.principal;
+        this.adoptScopes(verified.principal);
         this.applyCredentials(published.accessToken);
         return published;
     }
@@ -1965,17 +1989,28 @@ class UdbProject {
             catch (err) {
                 // The broker refused the owned bearer this call carried (a restarted broker,
                 // a revoked session): renew it and make the call exactly once more.
-                if (fullName === AUTHN_SERVICE || !this.bearerRejected(sent, err))
+                const credentialInRequest = fullName === AUTHN_SERVICE && method !== "ExchangeServiceTokenForTenant";
+                if (credentialInRequest || !this.bearerRejected(sent, err))
                     throw err;
                 await this.ensureCallCredential(call);
                 return unary(fullName, method, request, call);
             }
         });
-        for (const name of ["serverStream", "clientStream", "bidiStream"]) {
+        // A stream is never replayed. A refused bearer is marked for renewal, and the
+        // consumer that reconnects awaits `renewCredential` first.
+        core.renewCredential = (call) => this.ensureCallCredential(call);
+        for (const [name, callIndex] of [["serverStream", 3], ["clientStream", 2], ["bidiStream", 2]]) {
             const original = core[name].bind(core);
             core[name] = (...args) => {
                 this.assertCallCredential();
-                return original(...args);
+                const sent = delegatesBearer(args[callIndex]) ? "" : (core.opts?.bearerToken ?? "");
+                const opened = original(...args);
+                const refused = (err) => void this.bearerRejected(sent, err);
+                if (name === "clientStream")
+                    opened?.response?.catch?.(refused);
+                else
+                    opened?.on?.("status", refused);
+                return opened;
             };
         }
     }

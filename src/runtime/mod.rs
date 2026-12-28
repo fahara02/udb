@@ -58,6 +58,7 @@ pub mod signalling; // Pluggable ws:// signalling bridge (Pixel Streaming first 
 pub mod singleton;
 pub mod slo; // Phase 10: SLO/error-budget catalog + unified readiness contract
 pub mod system;
+pub mod system_scope; // row-security scope for the broker's own SQL
 pub mod tenant_movement;
 pub mod transport_policy; // startup gate: every outbound connection encrypted + verified when required
 /// Env-gated SERVED wire-codec round-trip live tests for this session's decoder

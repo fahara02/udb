@@ -44,7 +44,7 @@ public final class WebauthnPolicyProto {
       "cy.proto\022\030udb.core.authn.entity.v1\032\037goog" +
       "le/protobuf/timestamp.proto\032\033udb/core/co" +
       "mmon/v1/db.proto\032!udb/core/common/v1/sec" +
-      "urity.proto\"\303\n\n\016WebAuthnPolicy\022I\n\tpolicy" +
+      "urity.proto\"\347\014\n\016WebAuthnPolicy\022I\n\tpolicy" +
       "_id\030\001 \001(\tB,\202\267\030(\n\tpolicy_id\022\004UUID\030\001(\001:\021ge" +
       "n_random_uuid()R\010policyId\022h\n\ttenant_id\030\002" +
       " \001(\tBK\202\267\030G\n\ttenant_id\022\014VARCHAR(120)\030\001R\'\n" +
@@ -71,20 +71,27 @@ public final class WebauthnPolicyProto {
       "reatedAt\022m\n\nupdated_at\030\007 \001(\0132\032.google.pr" +
       "otobuf.TimestampB2\202\267\030.\n\nupdated_at\022\013TIME" +
       "STAMPTZ\030\001:\021CURRENT_TIMESTAMPR\tupdatedAt:" +
-      "\227\002\372\266\030~\n\021webauthn_policies\022\tudb_authn\030\031 \001" +
-      "*PPer-tenant WebAuthn / passkey ceremony" +
-      " policy (UV / RK / attestation conveyanc" +
-      "e)\352\001\007primary\212\262\031\220\001\n\006tenant\032\ttenant_id*4te" +
-      "nant_id = current_setting(\'app.current_t" +
-      "enant_id\')2\004none:\021authn.operational@\373\023H\002" +
-      "R\006tenantZ\010standardr\025tenant.data_residenc" +
-      "yB\376\001\n\034com.udb.core.authn.entity.v1B\023Weba" +
-      "uthnPolicyProtoP\001ZDgithub.com/fahara02/u" +
-      "db/sdk/go/gen/udb/core/authn/entity/v1;e" +
-      "ntityv1\242\002\004UCAE\252\002\030Udb.Core.Authn.Entity.V" +
-      "1\312\002\030Udb\\Core\\Authn\\Entity\\V1\342\002$Udb\\GPBMe" +
-      "tadata\\Core\\Authn\\Entity\\V1\352\002\034Udb::Core:" +
-      ":Authn::Entity::V1b\006proto3"
+      "\273\004\372\266\030\241\003\n\021webauthn_policies\022\tudb_authn\030\031 " +
+      "\001*PPer-tenant WebAuthn / passkey ceremon" +
+      "y policy (UV / RK / attestation conveyan" +
+      "ce)@\001b\236\002\n\020tenant_isolation\032\202\001((tenant_id" +
+      " = NULLIF(current_setting(\'app.current_t" +
+      "enant_id\', true), \'\')) OR current_settin" +
+      "g(\'app.platform_admin\', true) = \'true\')\"" +
+      "\202\001((tenant_id = NULLIF(current_setting(\'" +
+      "app.current_tenant_id\', true), \'\')) OR c" +
+      "urrent_setting(\'app.platform_admin\', tru" +
+      "e) = \'true\')(\001\352\001\007primary\212\262\031\220\001\n\006tenant\032\tt" +
+      "enant_id*4tenant_id = current_setting(\'a" +
+      "pp.current_tenant_id\')2\004none:\021authn.oper" +
+      "ational@\373\023H\002R\006tenantZ\010standardr\025tenant.d" +
+      "ata_residencyB\376\001\n\034com.udb.core.authn.ent" +
+      "ity.v1B\023WebauthnPolicyProtoP\001ZDgithub.co" +
+      "m/fahara02/udb/sdk/go/gen/udb/core/authn" +
+      "/entity/v1;entityv1\242\002\004UCAE\252\002\030Udb.Core.Au" +
+      "thn.Entity.V1\312\002\030Udb\\Core\\Authn\\Entity\\V1" +
+      "\342\002$Udb\\GPBMetadata\\Core\\Authn\\Entity\\V1\352" +
+      "\002\034Udb::Core::Authn::Entity::V1b\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,

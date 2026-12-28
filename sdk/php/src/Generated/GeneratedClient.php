@@ -22,7 +22,7 @@ use Grpc\BaseStub;
  *   UDB version ...... 0.6.31
  *   Protocol version . 1.0.0
  *   Services ......... 29
- *   RPCs ............. 437
+ *   RPCs ............. 439
  *
  * This class COMPOSES WITH the hand-written layer; it does not replace it:
  *   - it reuses {@see UdbMetadata} for the eight broker headers,
@@ -114,6 +114,7 @@ final class GeneratedClient
         "DisableMfaFactor" => "mutation",
         "EmergencyRevoke" => "destructive",
         "EnrollMFA" => "mutation",
+        "EraseUser" => "destructive",
         "ExchangeServiceTokenForTenant" => "mutation",
         "ExchangeTokenForJob" => "mutation",
         "FinishOidcLogin" => "mutation",
@@ -371,6 +372,7 @@ final class GeneratedClient
         "GenerateDataKey" => "mutation",
         "GenerateDatabaseCredentials" => "mutation",
         "GetSecret" => "read_only",
+        "GetTransitKey" => "read_only",
         "GetTransitPublicKey" => "read_only",
         "Hmac" => "mutation",
         "LeaseOAuthToken" => "mutation",
@@ -560,6 +562,7 @@ final class GeneratedClient
         "AuthnService/DisableMfaFactor" => "mutation",
         "AuthnService/EmergencyRevoke" => "destructive",
         "AuthnService/EnrollMFA" => "mutation",
+        "AuthnService/EraseUser" => "destructive",
         "AuthnService/ExchangeServiceTokenForTenant" => "mutation",
         "AuthnService/ExchangeTokenForJob" => "mutation",
         "AuthnService/FinishOidcLogin" => "mutation",
@@ -817,6 +820,7 @@ final class GeneratedClient
         "VaultService/GenerateDataKey" => "mutation",
         "VaultService/GenerateDatabaseCredentials" => "mutation",
         "VaultService/GetSecret" => "read_only",
+        "VaultService/GetTransitKey" => "read_only",
         "VaultService/GetTransitPublicKey" => "read_only",
         "VaultService/Hmac" => "mutation",
         "VaultService/LeaseOAuthToken" => "mutation",
@@ -1006,6 +1010,7 @@ final class GeneratedClient
         "AuthnService/DisableMfaFactor" => "disable_mfa_factor",
         "AuthnService/EmergencyRevoke" => "emergency_revoke",
         "AuthnService/EnrollMFA" => "enroll_mfa",
+        "AuthnService/EraseUser" => "erase_user",
         "AuthnService/ExchangeServiceTokenForTenant" => "exchange_service_token_for_tenant",
         "AuthnService/ExchangeTokenForJob" => "exchange_token_for_job",
         "AuthnService/FinishOidcLogin" => "finish_oidc_login",
@@ -1263,6 +1268,7 @@ final class GeneratedClient
         "VaultService/GenerateDataKey" => "generate_data_key",
         "VaultService/GenerateDatabaseCredentials" => "generate_database_credentials",
         "VaultService/GetSecret" => "get_secret",
+        "VaultService/GetTransitKey" => "get_transit_key",
         "VaultService/GetTransitPublicKey" => "get_transit_public_key",
         "VaultService/Hmac" => "hmac",
         "VaultService/LeaseOAuthToken" => "lease_oauth_token",
@@ -1451,6 +1457,7 @@ final class GeneratedClient
         "AuthnService/DisableMfaFactor" => "disableMfaFactor",
         "AuthnService/EmergencyRevoke" => "emergencyRevoke",
         "AuthnService/EnrollMFA" => "enrollMfa",
+        "AuthnService/EraseUser" => "eraseUser",
         "AuthnService/ExchangeServiceTokenForTenant" => "exchangeServiceTokenForTenant",
         "AuthnService/ExchangeTokenForJob" => "exchangeTokenForJob",
         "AuthnService/FinishOidcLogin" => "finishOidcLogin",
@@ -1708,6 +1715,7 @@ final class GeneratedClient
         "VaultService/GenerateDataKey" => "vaultGenerateDataKey",
         "VaultService/GenerateDatabaseCredentials" => "generateDatabaseCredentials",
         "VaultService/GetSecret" => "getSecret",
+        "VaultService/GetTransitKey" => "vaultGetTransitKey",
         "VaultService/GetTransitPublicKey" => "vaultGetTransitPublicKey",
         "VaultService/Hmac" => "vaultHmac",
         "VaultService/LeaseOAuthToken" => "leaseOauthToken",
@@ -1896,6 +1904,7 @@ final class GeneratedClient
         "AuthnService/DisableMfaFactor" => "post",
         "AuthnService/EmergencyRevoke" => "post",
         "AuthnService/EnrollMFA" => "post",
+        "AuthnService/EraseUser" => "post",
         "AuthnService/ExchangeServiceTokenForTenant" => "post",
         "AuthnService/ExchangeTokenForJob" => "post",
         "AuthnService/FinishOidcLogin" => "post",
@@ -2153,6 +2162,7 @@ final class GeneratedClient
         "VaultService/GenerateDataKey" => "post",
         "VaultService/GenerateDatabaseCredentials" => "post",
         "VaultService/GetSecret" => "get",
+        "VaultService/GetTransitKey" => "post",
         "VaultService/GetTransitPublicKey" => "post",
         "VaultService/Hmac" => "post",
         "VaultService/LeaseOAuthToken" => "post",
@@ -2341,6 +2351,7 @@ final class GeneratedClient
         "AuthnService/DisableMfaFactor" => "/v1/auth/users/{user_id}/mfa/factors:disable",
         "AuthnService/EmergencyRevoke" => "/v1/auth/admin:emergencyRevoke",
         "AuthnService/EnrollMFA" => "/v1/auth/users/{user_id}/mfa:enroll",
+        "AuthnService/EraseUser" => "/v1/auth/users/{user_id}/erase",
         "AuthnService/ExchangeServiceTokenForTenant" => "/v1/auth/service-tokens:exchangeForTenant",
         "AuthnService/ExchangeTokenForJob" => "/v1/auth/tokens:exchangeForJob",
         "AuthnService/FinishOidcLogin" => "/v1/auth/sessions:finishOidcLogin",
@@ -2598,6 +2609,7 @@ final class GeneratedClient
         "VaultService/GenerateDataKey" => "/v1/vault/transit:generateDataKey",
         "VaultService/GenerateDatabaseCredentials" => "/v1/vault/database/credentials",
         "VaultService/GetSecret" => "/v1/vault/secrets/{secret_path=**}",
+        "VaultService/GetTransitKey" => "/v1/vault/transit:describe",
         "VaultService/GetTransitPublicKey" => "/v1/vault/transit:publicKey",
         "VaultService/Hmac" => "/v1/vault/transit:hmac",
         "VaultService/LeaseOAuthToken" => "/v1/vault/oauth-tokens/{secret_path=**}:lease",
@@ -2892,6 +2904,7 @@ final class GeneratedClient
         "emergency_revoke" => "emergencyRevoke",
         "enroll_mfa" => "enrollMfa",
         "enroll_m_f_a" => "enrollMfa",
+        "erase_user" => "eraseUser",
         "exchange_service_token_for_tenant" => "exchangeServiceTokenForTenant",
         "exchange_token_for_job" => "exchangeTokenForJob",
         "finish_oidc_login" => "finishOidcLogin",
@@ -3159,6 +3172,7 @@ final class GeneratedClient
         "generate_data_key" => "generateDataKey",
         "generate_database_credentials" => "generateDatabaseCredentials",
         "get_secret" => "getSecret",
+        "get_transit_key" => "getTransitKey",
         "get_transit_public_key" => "getTransitPublicKey",
         "hmac" => "hmac",
         "lease_oauth_token" => "leaseOauthToken",
@@ -4409,6 +4423,27 @@ final class GeneratedClient
             fn (BaseStub $stub, array $md, array $opts) => $stub->EnrollMFA($request, $md, $opts),
             $metadata,
             'mutation' === 'read_only',
+            $request,
+        );
+    }
+    /**
+     * udb.core.authn.services.v1.AuthnService / EraseUser (unary), public alias erase_user.
+     *
+     * Forwards to {@see stubFor()}->EraseUser(); retries transient codes.
+     * Path: /udb.core.authn.services.v1.AuthnService/EraseUser
+     *
+     * @param  \Google\Protobuf\Internal\Message  $request
+     * @return \Google\Protobuf\Internal\Message  the decoded EraseUserResponse
+     */
+    public function eraseUser($request, ?UdbMetadata $metadata = null)
+    {
+        return $this->invokeUnary(
+            'EraseUser',
+            'AuthnService',
+            'udb.core.authn.services.v1',
+            fn (BaseStub $stub, array $md, array $opts) => $stub->EraseUser($request, $md, $opts),
+            $metadata,
+            'destructive' === 'read_only',
             $request,
         );
     }
@@ -9705,6 +9740,27 @@ final class GeneratedClient
         );
     }
     /**
+     * udb.core.vault.services.v1.VaultService / GetTransitKey (unary), public alias get_transit_key.
+     *
+     * Forwards to {@see stubFor()}->GetTransitKey(); retries transient codes.
+     * Path: /udb.core.vault.services.v1.VaultService/GetTransitKey
+     *
+     * @param  \Google\Protobuf\Internal\Message  $request
+     * @return \Google\Protobuf\Internal\Message  the decoded GetTransitKeyResponse
+     */
+    public function getTransitKey($request, ?UdbMetadata $metadata = null)
+    {
+        return $this->invokeUnary(
+            'GetTransitKey',
+            'VaultService',
+            'udb.core.vault.services.v1',
+            fn (BaseStub $stub, array $md, array $opts) => $stub->GetTransitKey($request, $md, $opts),
+            $metadata,
+            'read_only' === 'read_only',
+            $request,
+        );
+    }
+    /**
      * udb.core.vault.services.v1.VaultService / GetTransitPublicKey (unary), public alias get_transit_public_key.
      *
      * Forwards to {@see stubFor()}->GetTransitPublicKey(); retries transient codes.
@@ -12534,7 +12590,7 @@ final class GeneratedClient
         return $this->stubFor('AssetService', 'udb.core.asset.services.v1');
     }
     /**
-     * Underlying buf-generated stub for udb.core.authn.services.v1.AuthnService (89 RPC(s)).
+     * Underlying buf-generated stub for udb.core.authn.services.v1.AuthnService (90 RPC(s)).
      * Channel is shared with every other service stub on this client.
      *
      * @return BaseStub  a AuthnServiceClient
@@ -12704,7 +12760,7 @@ final class GeneratedClient
         return $this->stubFor('TenantService', 'udb.core.tenant.services.v1');
     }
     /**
-     * Underlying buf-generated stub for udb.core.vault.services.v1.VaultService (23 RPC(s)).
+     * Underlying buf-generated stub for udb.core.vault.services.v1.VaultService (24 RPC(s)).
      * Channel is shared with every other service stub on this client.
      *
      * @return BaseStub  a VaultServiceClient

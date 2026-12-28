@@ -323,7 +323,7 @@ var File_udb_core_idp_entity_v1_identity_provider_proto protoreflect.FileDescrip
 
 const file_udb_core_idp_entity_v1_identity_provider_proto_rawDesc = "" +
 	"\n" +
-	".udb/core/idp/entity/v1/identity_provider.proto\x12\x16udb.core.idp.entity.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\"udb/core/idp/entity/v1/enums.proto\x1a\x1budb/core/common/v1/db.proto\x1a!udb/core/common/v1/security.proto\"\x86\x1f\n" +
+	".udb/core/idp/entity/v1/identity_provider.proto\x12\x16udb.core.idp.entity.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\"udb/core/idp/entity/v1/enums.proto\x1a\x1budb/core/common/v1/db.proto\x1a!udb/core/common/v1/security.proto\"\xc2\x1f\n" +
 	"\x10IdentityProvider\x12O\n" +
 	"\vprovider_id\x18\x01 \x01(\tB.\x82\xb7\x18*\n" +
 	"\vprovider_id\x12\x04UUID\x18\x01(\x01:\x11gen_random_uuid()R\n" +
@@ -397,10 +397,10 @@ const file_udb_core_idp_entity_v1_identity_provider_proto_rawDesc = "" +
 	"\n" +
 	"deleted_at\x12\vTIMESTAMPTZZ\x15Soft-delete timestampR\tdeletedAt\x12\x8c\x01\n" +
 	"\x12redirect_uris_json\x18\x1c \x01(\tB^\x82\xb7\x18Z\n" +
-	"\x12redirect_uris_json\x12\x05JSONB\x18\x01:\v'[]'::jsonbZ,Allowlisted OIDC redirect URIs (exact match)x\x01R\x10redirectUrisJson:\x84\x04\xfa\xb6\x18\xe3\x02\n" +
+	"\x12redirect_uris_json\x12\x05JSONB\x18\x01:\v'[]'::jsonbZ,Allowlisted OIDC redirect URIs (exact match)x\x01R\x10redirectUrisJson:\xc0\x04\xfa\xb6\x18\x9f\x03\n" +
 	"\x12identity_providers\x12\audb_idp\x18\n" +
-	" \x01*GTenant-scoped enterprise identity providers (OIDC/SAML/LDAP/custom JWT)0\x018\x01@\x01b^\n" +
-	"\x10tenant_isolation\x1aH(tenant_id::text = current_setting('app.current_tenant_id', true)::text)(\x01\x8a\x01Y\n" +
+	" \x01*GTenant-scoped enterprise identity providers (OIDC/SAML/LDAP/custom JWT)0\x018\x01@\x01b\x99\x01\n" +
+	"\x10tenant_isolation\x1a\x82\x01((tenant_id::text = current_setting('app.current_tenant_id', true)::text) OR current_setting('app.platform_admin', true) = 'true')(\x01\x8a\x01Y\n" +
 	"!uq_identity_providers_tenant_name\x12\x05BTREE\x18\x01:\x12deleted_at IS NULLZ\ttenant_idZ\fdisplay_name\xea\x01\aprimary\xf2\x01\x15udb.idp.providers.cdc\xfa\x01\x12idp:providers:read\x8a\xb2\x19\x97\x01\n" +
 	"\x06tenant\x1a\ttenant_id*4tenant_id = current_setting('app.current_tenant_id')2\vsoft_delete:\x11idp.configuration@\xfb\x13H\x02R\x06tenantZ\bstandardr\x15tenant.data_residencyB\xf4\x01\n" +
 	"\x1acom.udb.core.idp.entity.v1B\x15IdentityProviderProtoP\x01ZBgithub.com/fahara02/udb/sdk/go/gen/udb/core/idp/entity/v1;entityv1\xa2\x02\x04UCIE\xaa\x02\x16Udb.Core.Idp.Entity.V1\xca\x02\x16Udb\\Core\\Idp\\Entity\\V1\xe2\x02\"Udb\\GPBMetadata\\Core\\Idp\\Entity\\V1\xea\x02\x1aUdb::Core::Idp::Entity::V1b\x06proto3"

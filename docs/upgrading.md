@@ -175,8 +175,8 @@ udb upgrade step-back --dsn "$UDB_PG_DSN"         # reports what stays and what 
 udb upgrade step-back --dsn "$UDB_PG_DSN" --yes   # then start the older broker
 ```
 
-An older broker started without this step refuses with `blocked_schema_change` and changes
-nothing. The step makes the earlier recorded schema the current one again; the added tables
+An older broker started without this step refuses with `blocked_schema_change`, changes
+nothing and exits 78 ([operations](operations.md#when-a-broker-refuses-to-start-on-the-schema)). The step makes the earlier recorded schema the current one again; the added tables
 and columns stay with their data, and the newer broker uses them again when it returns. It is
 refused (exit code 3) when the newer schema retyped, dropped, renamed or tightened something:
 then only the backup leads back. `--to <checksum>` picks an older entry from the `recorded`

@@ -196,7 +196,7 @@ var File_udb_core_authn_entity_v1_service_account_tenant_membership_proto protor
 
 const file_udb_core_authn_entity_v1_service_account_tenant_membership_proto_rawDesc = "" +
 	"\n" +
-	"@udb/core/authn/entity/v1/service_account_tenant_membership.proto\x12\x18udb.core.authn.entity.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1budb/core/common/v1/db.proto\x1a!udb/core/common/v1/security.proto\"\xaf\x0f\n" +
+	"@udb/core/authn/entity/v1/service_account_tenant_membership.proto\x12\x18udb.core.authn.entity.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1budb/core/common/v1/db.proto\x1a!udb/core/common/v1/security.proto\"\xeb\x0f\n" +
 	"\x1eServiceAccountTenantMembership\x12U\n" +
 	"\rmembership_id\x18\x01 \x01(\tB0\x82\xb7\x18,\n" +
 	"\rmembership_id\x12\x04UUID\x18\x01(\x01:\x11gen_random_uuid()R\fmembershipId\x12\xa4\x01\n" +
@@ -236,9 +236,9 @@ const file_udb_core_authn_entity_v1_service_account_tenant_membership_proto_rawD
 	"\n" +
 	"updated_at\x18\r \x01(\v2\x1a.google.protobuf.TimestampB&\x82\xb7\x18\"\n" +
 	"\n" +
-	"updated_at\x12\vTIMESTAMPTZ\x18\x01:\x05now()R\tupdatedAt:\xf0\x04\xfa\xb6\x18\xd0\x03\n" +
-	"\"service_account_tenant_memberships\x12\tudb_authn\x18\x1c \x01*dTarget-tenant approvals letting a service account exchange its home bearer for a target-tenant token8\x01@\x01be\n" +
-	"\x10tenant_isolation\x1aO(target_tenant_id::text = current_setting('app.current_tenant_id', true)::text)(\x01\x8a\x01x\n" +
+	"updated_at\x12\vTIMESTAMPTZ\x18\x01:\x05now()R\tupdatedAt:\xac\x05\xfa\xb6\x18\x8c\x04\n" +
+	"\"service_account_tenant_memberships\x12\tudb_authn\x18\x1c \x01*dTarget-tenant approvals letting a service account exchange its home bearer for a target-tenant token8\x01@\x01b\xa0\x01\n" +
+	"\x10tenant_isolation\x1a\x89\x01((target_tenant_id::text = current_setting('app.current_tenant_id', true)::text) OR current_setting('app.platform_admin', true) = 'true')(\x01\x8a\x01x\n" +
 	",idx_service_account_tenant_memberships_scope\x12\x05BTREE\x18\x01:\x11status = 'ACTIVE'Z\auser_idZ\x10target_tenant_idZ\x11target_project_id\xea\x01\aprimary\xf2\x010udb.authn.service_account_tenant_memberships.cdc\xfa\x01\x11authn:grants:read\x8a\xb2\x19\x96\x01\n" +
 	"\x06tenant\x1a\x10target_tenant_id*;target_tenant_id = current_setting('app.current_tenant_id')2\x04none:\fauthn.policyH\x02R\x06tenantZ\bstandardr\x15tenant.data_residencyB\x8e\x02\n" +
 	"\x1ccom.udb.core.authn.entity.v1B#ServiceAccountTenantMembershipProtoP\x01ZDgithub.com/fahara02/udb/sdk/go/gen/udb/core/authn/entity/v1;entityv1\xa2\x02\x04UCAE\xaa\x02\x18Udb.Core.Authn.Entity.V1\xca\x02\x18Udb\\Core\\Authn\\Entity\\V1\xe2\x02$Udb\\GPBMetadata\\Core\\Authn\\Entity\\V1\xea\x02\x1cUdb::Core::Authn::Entity::V1b\x06proto3"

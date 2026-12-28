@@ -9286,8 +9286,9 @@ namespace Udb.Entity.V1 {
     public const int ReviewedMigrationRunIdFieldNumber = 6;
     private string reviewedMigrationRunId_ = "";
     /// <summary>
-    /// ActivateCatalog only: the same durable reviewed candidate run used at
+    /// ActivateCatalog: the same durable reviewed candidate run used at
     /// staging. The stored candidate and current ACTIVE base are checked again;
+    /// RollbackCatalog: the run a reviewed catalog came from, required to return to it.
     /// this reference cannot approve a foreign, stale or unapplied transition.
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]

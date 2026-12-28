@@ -82,6 +82,7 @@ class TenantSessionPool:
                     daemon=True,
                 ).start()
         _close_in_background(stale)
+        assert dial is not None
         return self._wait(tenant_id, dial, timeout, started)
 
     def _wait(self, tenant_id: str, dial: _PoolDial, timeout: float | None, started: bool) -> Any:

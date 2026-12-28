@@ -202,6 +202,15 @@ pub(crate) async fn restore_shared(
         )
     })?;
 
+    let row_scope = super::scope::open_row_scope(&mut *tx, None, &binding.project_id)
+        .await
+        .map_err(|err| {
+            backup_internal_status(
+                "restore_transaction_begin",
+                format!("failed to scope the restore transaction: {err}"),
+            )
+        })?;
+
     // FRESH-target guard (authoritative, inside the restore tx): any row in a
     // shared table of the active catalog refuses the restore.
     let mut occupied: Vec<String> = Vec::new();
@@ -218,6 +227,7 @@ pub(crate) async fn restore_shared(
                 )
             })?;
         let project_column = crate::generation::sql::resolve_project_column(table_meta);
+        super::scope::ensure_table_visible(&mut *tx, &rel, &row_scope).await?;
         let sql = shared_table_freshness_sql(&rel, project_column);
         let mut query = sqlx::query_scalar::<_, i32>(&sql);
         if project_column.is_some() {

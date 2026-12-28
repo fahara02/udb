@@ -1,0 +1,40 @@
+# Everything `udb up` sets up on a new server. Paths are relative to this file.
+# The secrets directory must exist and be readable by its owner only.
+tenant: 6f1a2c5e-9d0b-4a57-8a53-0c2f7f5d9b11
+project: billing
+proto_root: ../../proto
+
+admin:
+  username: root-admin
+  email: root-admin@example.com
+  tenant_code: acme
+  password_ref: {file: secrets/admin.password, generate: true}
+  # platform_admin: true   # also grants global platform authority
+
+# Sign-in for the steps that run through the broker; `admin` when absent.
+# operator:
+#   username: setup-operator
+#   password_ref: {env: UDB_OPERATOR_PASSWORD}
+
+# policies_file: policies.yaml
+# platform_policies_file: platform-policies.yaml
+
+service_accounts:
+  - identity: billing-api
+    project: billing
+    scopes: ["data:read", "data:write"]
+    provision:
+      username: billing-api
+      email: billing-api@example.com
+      password_ref: {file: secrets/billing-api.password, generate: true}
+    api_keys:
+      - name: runtime
+        scopes: ["data:read"]
+        secret_output: secrets/billing-api.key
+    # roles: [organization_owner]
+    # cert_bindings:
+    #   - {selector_kind: SPIFFE_URI, selector_value: "spiffe://example.com/billing-api"}
+
+vault:
+  transit_keys:
+    - {name: billing-signing, algorithm: ed25519}

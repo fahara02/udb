@@ -44,7 +44,7 @@ public final class PolicySetProto {
       "oto\022\030udb.core.authz.entity.v1\032\037google/pr" +
       "otobuf/timestamp.proto\032\033udb/core/common/" +
       "v1/db.proto\032!udb/core/common/v1/security" +
-      ".proto\"\321\014\n\tPolicySet\022T\n\rpolicy_set_id\030\001 " +
+      ".proto\"\215\r\n\tPolicySet\022T\n\rpolicy_set_id\030\001 " +
       "\001(\tB0\202\267\030,\n\rpolicy_set_id\022\004UUID\030\001(\001:\021gen_" +
       "random_uuid()R\013policySetId\022_\n\ttenant_id\030" +
       "\002 \001(\tBB\202\267\030>\n\ttenant_id\022\013VARCHAR(64)\030\001R\037\n" +
@@ -73,25 +73,26 @@ public final class PolicySetProto {
       "MPTZ\030\001:\021CURRENT_TIMESTAMP`\001R\tupdatedAt\022o" +
       "\n\ndeleted_at\030\013 \001(\0132\032.google.protobuf.Tim" +
       "estampB4\202\267\0300\n\ndeleted_at\022\013TIMESTAMPTZZ\025S" +
-      "oft-delete tombstoneR\tdeletedAt:\260\003\372\266\030\220\002\n" +
+      "oft-delete tombstoneR\tdeletedAt:\354\003\372\266\030\314\002\n" +
       "\013policy_sets\022\tudb_authz\030( \001*?Governed po" +
       "licy sets owning versioned, reviewable p" +
-      "olicy drafts0\0018\001@\001b^\n\020tenant_isolation\032H" +
-      "(tenant_id::text = current_setting(\'app." +
-      "current_tenant_id\', true)::text)(\001\212\001J\n\"u" +
-      "q_policy_sets_tenant_project_name\022\005BTREE" +
-      "\030\001Z\ttenant_idZ\nproject_idZ\004name\212\262\031\226\001\n\006te" +
-      "nant\032\ttenant_id*4tenant_id = current_set" +
-      "ting(\'app.current_tenant_id\')2\013soft_dele" +
-      "te:\020authz.governance@\373\023H\002R\006tenantZ\010stand" +
-      "ardr\025tenant.data_residencyB\371\001\n\034com.udb.c" +
-      "ore.authz.entity.v1B\016PolicySetProtoP\001ZDg" +
-      "ithub.com/fahara02/udb/sdk/go/gen/udb/co" +
-      "re/authz/entity/v1;entityv1\242\002\004UCAE\252\002\030Udb" +
-      ".Core.Authz.Entity.V1\312\002\030Udb\\Core\\Authz\\E" +
-      "ntity\\V1\342\002$Udb\\GPBMetadata\\Core\\Authz\\En" +
-      "tity\\V1\352\002\034Udb::Core::Authz::Entity::V1b\006" +
-      "proto3"
+      "olicy drafts0\0018\001@\001b\231\001\n\020tenant_isolation\032" +
+      "\202\001((tenant_id::text = current_setting(\'a" +
+      "pp.current_tenant_id\', true)::text) OR c" +
+      "urrent_setting(\'app.platform_admin\', tru" +
+      "e) = \'true\')(\001\212\001J\n\"uq_policy_sets_tenant" +
+      "_project_name\022\005BTREE\030\001Z\ttenant_idZ\nproje" +
+      "ct_idZ\004name\212\262\031\226\001\n\006tenant\032\ttenant_id*4ten" +
+      "ant_id = current_setting(\'app.current_te" +
+      "nant_id\')2\013soft_delete:\020authz.governance" +
+      "@\373\023H\002R\006tenantZ\010standardr\025tenant.data_res" +
+      "idencyB\371\001\n\034com.udb.core.authz.entity.v1B" +
+      "\016PolicySetProtoP\001ZDgithub.com/fahara02/u" +
+      "db/sdk/go/gen/udb/core/authz/entity/v1;e" +
+      "ntityv1\242\002\004UCAE\252\002\030Udb.Core.Authz.Entity.V" +
+      "1\312\002\030Udb\\Core\\Authz\\Entity\\V1\342\002$Udb\\GPBMe" +
+      "tadata\\Core\\Authz\\Entity\\V1\352\002\034Udb::Core:" +
+      ":Authz::Entity::V1b\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,

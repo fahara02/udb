@@ -44,7 +44,7 @@ public final class PolicyCanaryProto {
       ".proto\022\030udb.core.authz.entity.v1\032\037google" +
       "/protobuf/timestamp.proto\032\033udb/core/comm" +
       "on/v1/db.proto\032!udb/core/common/v1/secur" +
-      "ity.proto\"\261\021\n\014PolicyCanary\022I\n\tcanary_id\030" +
+      "ity.proto\"\355\021\n\014PolicyCanary\022I\n\tcanary_id\030" +
       "\001 \001(\tB,\202\267\030(\n\tcanary_id\022\004UUID\030\001(\001:\021gen_ra" +
       "ndom_uuid()R\010canaryId\022\243\001\n\rpolicy_set_id\030" +
       "\002 \001(\tB\177\202\267\030{\n\rpolicy_set_id\022\004UUID\030\001JA\n\013po" +
@@ -88,32 +88,34 @@ public final class PolicyCanaryProto {
       "outcomeReason\022k\n\010revision\030\020 \001(\003BO\202\267\030K\n\010r" +
       "evision\022\006BIGINT\030\001:\0011Z2Optimistic-concurr" +
       "ency token for state transitionsR\010revisi" +
-      "on:\330\003\372\266\030\277\002\n\017policy_canaries\022\tudb_authz\030," +
+      "on:\224\004\372\266\030\373\002\n\017policy_canaries\022\tudb_authz\030," +
       " \001*[Progressive-rollout canaries: subset" +
       "-scoped policy versions with metric-base" +
-      "d auto-rollback8\001@\001b^\n\020tenant_isolation\032" +
-      "H(tenant_id::text = current_setting(\'app" +
-      ".current_tenant_id\', true)::text)(\001\212\001/\n\027" +
-      "idx_policy_canaries_set\022\005BTREEZ\rpolicy_s" +
-      "et_id\212\001)\n\031idx_policy_canaries_state\022\005BTR" +
-      "EEZ\005state\212\262\031\217\001\n\006tenant\032\ttenant_id*4tenan" +
-      "t_id = current_setting(\'app.current_tena" +
-      "nt_id\')2\004none:\020authz.governance@\373\023H\002R\006te" +
-      "nantZ\010standardr\025tenant.data_residency*\215\001" +
-      "\n\017CanaryScopeKind\022!\n\035CANARY_SCOPE_KIND_U" +
-      "NSPECIFIED\020\000\022\032\n\026CANARY_SCOPE_KIND_NODE\020\001" +
-      "\022\034\n\030CANARY_SCOPE_KIND_TENANT\020\002\022\035\n\031CANARY" +
-      "_SCOPE_KIND_PERCENT\020\003*\226\001\n\013CanaryState\022\034\n" +
-      "\030CANARY_STATE_UNSPECIFIED\020\000\022\027\n\023CANARY_ST" +
-      "ATE_ACTIVE\020\001\022\031\n\025CANARY_STATE_PROMOTED\020\002\022" +
-      "\034\n\030CANARY_STATE_ROLLED_BACK\020\003\022\027\n\023CANARY_" +
-      "STATE_PAUSED\020\004B\374\001\n\034com.udb.core.authz.en" +
-      "tity.v1B\021PolicyCanaryProtoP\001ZDgithub.com" +
-      "/fahara02/udb/sdk/go/gen/udb/core/authz/" +
-      "entity/v1;entityv1\242\002\004UCAE\252\002\030Udb.Core.Aut" +
-      "hz.Entity.V1\312\002\030Udb\\Core\\Authz\\Entity\\V1\342" +
-      "\002$Udb\\GPBMetadata\\Core\\Authz\\Entity\\V1\352\002" +
-      "\034Udb::Core::Authz::Entity::V1b\006proto3"
+      "d auto-rollback8\001@\001b\231\001\n\020tenant_isolation" +
+      "\032\202\001((tenant_id::text = current_setting(\'" +
+      "app.current_tenant_id\', true)::text) OR " +
+      "current_setting(\'app.platform_admin\', tr" +
+      "ue) = \'true\')(\001\212\001/\n\027idx_policy_canaries_" +
+      "set\022\005BTREEZ\rpolicy_set_id\212\001)\n\031idx_policy" +
+      "_canaries_state\022\005BTREEZ\005state\212\262\031\217\001\n\006tena" +
+      "nt\032\ttenant_id*4tenant_id = current_setti" +
+      "ng(\'app.current_tenant_id\')2\004none:\020authz" +
+      ".governance@\373\023H\002R\006tenantZ\010standardr\025tena" +
+      "nt.data_residency*\215\001\n\017CanaryScopeKind\022!\n" +
+      "\035CANARY_SCOPE_KIND_UNSPECIFIED\020\000\022\032\n\026CANA" +
+      "RY_SCOPE_KIND_NODE\020\001\022\034\n\030CANARY_SCOPE_KIN" +
+      "D_TENANT\020\002\022\035\n\031CANARY_SCOPE_KIND_PERCENT\020" +
+      "\003*\226\001\n\013CanaryState\022\034\n\030CANARY_STATE_UNSPEC" +
+      "IFIED\020\000\022\027\n\023CANARY_STATE_ACTIVE\020\001\022\031\n\025CANA" +
+      "RY_STATE_PROMOTED\020\002\022\034\n\030CANARY_STATE_ROLL" +
+      "ED_BACK\020\003\022\027\n\023CANARY_STATE_PAUSED\020\004B\374\001\n\034c" +
+      "om.udb.core.authz.entity.v1B\021PolicyCanar" +
+      "yProtoP\001ZDgithub.com/fahara02/udb/sdk/go" +
+      "/gen/udb/core/authz/entity/v1;entityv1\242\002" +
+      "\004UCAE\252\002\030Udb.Core.Authz.Entity.V1\312\002\030Udb\\C" +
+      "ore\\Authz\\Entity\\V1\342\002$Udb\\GPBMetadata\\Co" +
+      "re\\Authz\\Entity\\V1\352\002\034Udb::Core::Authz::E" +
+      "ntity::V1b\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,

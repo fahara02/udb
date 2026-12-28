@@ -30,6 +30,8 @@ private static final long serialVersionUID = 0L;
   private LiveQuerySnapshot() {
     rowsJson_ =
         com.google.protobuf.LazyStringArrayList.emptyList();
+    omittedFields_ =
+        com.google.protobuf.LazyStringArrayList.emptyList();
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -109,6 +111,71 @@ private static final long serialVersionUID = 0L;
     return rowCount_;
   }
 
+  public static final int OMITTED_FIELDS_FIELD_NUMBER = 3;
+  @SuppressWarnings("serial")
+  private com.google.protobuf.LazyStringArrayList omittedFields_ =
+      com.google.protobuf.LazyStringArrayList.emptyList();
+  /**
+   * <pre>
+   * Fields left out of every row because the subscription named no `fields`.
+   * They are not empty in the database, and later changes do carry them (masked
+   * without `udb:pii:read`). To have them here, name them in
+   * `SubscribeRequest.fields`.
+   * </pre>
+   *
+   * <code>repeated string omitted_fields = 3 [json_name = "omittedFields"];</code>
+   * @return A list containing the omittedFields.
+   */
+  public com.google.protobuf.ProtocolStringList
+      getOmittedFieldsList() {
+    return omittedFields_;
+  }
+  /**
+   * <pre>
+   * Fields left out of every row because the subscription named no `fields`.
+   * They are not empty in the database, and later changes do carry them (masked
+   * without `udb:pii:read`). To have them here, name them in
+   * `SubscribeRequest.fields`.
+   * </pre>
+   *
+   * <code>repeated string omitted_fields = 3 [json_name = "omittedFields"];</code>
+   * @return The count of omittedFields.
+   */
+  public int getOmittedFieldsCount() {
+    return omittedFields_.size();
+  }
+  /**
+   * <pre>
+   * Fields left out of every row because the subscription named no `fields`.
+   * They are not empty in the database, and later changes do carry them (masked
+   * without `udb:pii:read`). To have them here, name them in
+   * `SubscribeRequest.fields`.
+   * </pre>
+   *
+   * <code>repeated string omitted_fields = 3 [json_name = "omittedFields"];</code>
+   * @param index The index of the element to return.
+   * @return The omittedFields at the given index.
+   */
+  public java.lang.String getOmittedFields(int index) {
+    return omittedFields_.get(index);
+  }
+  /**
+   * <pre>
+   * Fields left out of every row because the subscription named no `fields`.
+   * They are not empty in the database, and later changes do carry them (masked
+   * without `udb:pii:read`). To have them here, name them in
+   * `SubscribeRequest.fields`.
+   * </pre>
+   *
+   * <code>repeated string omitted_fields = 3 [json_name = "omittedFields"];</code>
+   * @param index The index of the value to return.
+   * @return The bytes of the omittedFields at the given index.
+   */
+  public com.google.protobuf.ByteString
+      getOmittedFieldsBytes(int index) {
+    return omittedFields_.getByteString(index);
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -128,6 +195,9 @@ private static final long serialVersionUID = 0L;
     }
     if (rowCount_ != 0L) {
       output.writeInt64(2, rowCount_);
+    }
+    for (int i = 0; i < omittedFields_.size(); i++) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 3, omittedFields_.getRaw(i));
     }
     getUnknownFields().writeTo(output);
   }
@@ -150,6 +220,14 @@ private static final long serialVersionUID = 0L;
       size += com.google.protobuf.CodedOutputStream
         .computeInt64Size(2, rowCount_);
     }
+    {
+      int dataSize = 0;
+      for (int i = 0; i < omittedFields_.size(); i++) {
+        dataSize += computeStringSizeNoTag(omittedFields_.getRaw(i));
+      }
+      size += dataSize;
+      size += 1 * getOmittedFieldsList().size();
+    }
     size += getUnknownFields().getSerializedSize();
     memoizedSize = size;
     return size;
@@ -169,6 +247,8 @@ private static final long serialVersionUID = 0L;
         .equals(other.getRowsJsonList())) return false;
     if (getRowCount()
         != other.getRowCount()) return false;
+    if (!getOmittedFieldsList()
+        .equals(other.getOmittedFieldsList())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -187,6 +267,10 @@ private static final long serialVersionUID = 0L;
     hash = (37 * hash) + ROW_COUNT_FIELD_NUMBER;
     hash = (53 * hash) + com.google.protobuf.Internal.hashLong(
         getRowCount());
+    if (getOmittedFieldsCount() > 0) {
+      hash = (37 * hash) + OMITTED_FIELDS_FIELD_NUMBER;
+      hash = (53 * hash) + getOmittedFieldsList().hashCode();
+    }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -321,6 +405,8 @@ private static final long serialVersionUID = 0L;
       rowsJson_ =
           com.google.protobuf.LazyStringArrayList.emptyList();
       rowCount_ = 0L;
+      omittedFields_ =
+          com.google.protobuf.LazyStringArrayList.emptyList();
       return this;
     }
 
@@ -361,6 +447,10 @@ private static final long serialVersionUID = 0L;
       if (((from_bitField0_ & 0x00000002) != 0)) {
         result.rowCount_ = rowCount_;
       }
+      if (((from_bitField0_ & 0x00000004) != 0)) {
+        omittedFields_.makeImmutable();
+        result.omittedFields_ = omittedFields_;
+      }
     }
 
     @java.lang.Override
@@ -387,6 +477,16 @@ private static final long serialVersionUID = 0L;
       }
       if (other.getRowCount() != 0L) {
         setRowCount(other.getRowCount());
+      }
+      if (!other.omittedFields_.isEmpty()) {
+        if (omittedFields_.isEmpty()) {
+          omittedFields_ = other.omittedFields_;
+          bitField0_ |= 0x00000004;
+        } else {
+          ensureOmittedFieldsIsMutable();
+          omittedFields_.addAll(other.omittedFields_);
+        }
+        onChanged();
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -425,6 +525,12 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000002;
               break;
             } // case 16
+            case 26: {
+              java.lang.String s = input.readStringRequireUtf8();
+              ensureOmittedFieldsIsMutable();
+              omittedFields_.add(s);
+              break;
+            } // case 26
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -617,6 +723,180 @@ private static final long serialVersionUID = 0L;
     public Builder clearRowCount() {
       bitField0_ = (bitField0_ & ~0x00000002);
       rowCount_ = 0L;
+      onChanged();
+      return this;
+    }
+
+    private com.google.protobuf.LazyStringArrayList omittedFields_ =
+        com.google.protobuf.LazyStringArrayList.emptyList();
+    private void ensureOmittedFieldsIsMutable() {
+      if (!omittedFields_.isModifiable()) {
+        omittedFields_ = new com.google.protobuf.LazyStringArrayList(omittedFields_);
+      }
+      bitField0_ |= 0x00000004;
+    }
+    /**
+     * <pre>
+     * Fields left out of every row because the subscription named no `fields`.
+     * They are not empty in the database, and later changes do carry them (masked
+     * without `udb:pii:read`). To have them here, name them in
+     * `SubscribeRequest.fields`.
+     * </pre>
+     *
+     * <code>repeated string omitted_fields = 3 [json_name = "omittedFields"];</code>
+     * @return A list containing the omittedFields.
+     */
+    public com.google.protobuf.ProtocolStringList
+        getOmittedFieldsList() {
+      omittedFields_.makeImmutable();
+      return omittedFields_;
+    }
+    /**
+     * <pre>
+     * Fields left out of every row because the subscription named no `fields`.
+     * They are not empty in the database, and later changes do carry them (masked
+     * without `udb:pii:read`). To have them here, name them in
+     * `SubscribeRequest.fields`.
+     * </pre>
+     *
+     * <code>repeated string omitted_fields = 3 [json_name = "omittedFields"];</code>
+     * @return The count of omittedFields.
+     */
+    public int getOmittedFieldsCount() {
+      return omittedFields_.size();
+    }
+    /**
+     * <pre>
+     * Fields left out of every row because the subscription named no `fields`.
+     * They are not empty in the database, and later changes do carry them (masked
+     * without `udb:pii:read`). To have them here, name them in
+     * `SubscribeRequest.fields`.
+     * </pre>
+     *
+     * <code>repeated string omitted_fields = 3 [json_name = "omittedFields"];</code>
+     * @param index The index of the element to return.
+     * @return The omittedFields at the given index.
+     */
+    public java.lang.String getOmittedFields(int index) {
+      return omittedFields_.get(index);
+    }
+    /**
+     * <pre>
+     * Fields left out of every row because the subscription named no `fields`.
+     * They are not empty in the database, and later changes do carry them (masked
+     * without `udb:pii:read`). To have them here, name them in
+     * `SubscribeRequest.fields`.
+     * </pre>
+     *
+     * <code>repeated string omitted_fields = 3 [json_name = "omittedFields"];</code>
+     * @param index The index of the value to return.
+     * @return The bytes of the omittedFields at the given index.
+     */
+    public com.google.protobuf.ByteString
+        getOmittedFieldsBytes(int index) {
+      return omittedFields_.getByteString(index);
+    }
+    /**
+     * <pre>
+     * Fields left out of every row because the subscription named no `fields`.
+     * They are not empty in the database, and later changes do carry them (masked
+     * without `udb:pii:read`). To have them here, name them in
+     * `SubscribeRequest.fields`.
+     * </pre>
+     *
+     * <code>repeated string omitted_fields = 3 [json_name = "omittedFields"];</code>
+     * @param index The index to set the value at.
+     * @param value The omittedFields to set.
+     * @return This builder for chaining.
+     */
+    public Builder setOmittedFields(
+        int index, java.lang.String value) {
+      if (value == null) { throw new NullPointerException(); }
+      ensureOmittedFieldsIsMutable();
+      omittedFields_.set(index, value);
+      bitField0_ |= 0x00000004;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Fields left out of every row because the subscription named no `fields`.
+     * They are not empty in the database, and later changes do carry them (masked
+     * without `udb:pii:read`). To have them here, name them in
+     * `SubscribeRequest.fields`.
+     * </pre>
+     *
+     * <code>repeated string omitted_fields = 3 [json_name = "omittedFields"];</code>
+     * @param value The omittedFields to add.
+     * @return This builder for chaining.
+     */
+    public Builder addOmittedFields(
+        java.lang.String value) {
+      if (value == null) { throw new NullPointerException(); }
+      ensureOmittedFieldsIsMutable();
+      omittedFields_.add(value);
+      bitField0_ |= 0x00000004;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Fields left out of every row because the subscription named no `fields`.
+     * They are not empty in the database, and later changes do carry them (masked
+     * without `udb:pii:read`). To have them here, name them in
+     * `SubscribeRequest.fields`.
+     * </pre>
+     *
+     * <code>repeated string omitted_fields = 3 [json_name = "omittedFields"];</code>
+     * @param values The omittedFields to add.
+     * @return This builder for chaining.
+     */
+    public Builder addAllOmittedFields(
+        java.lang.Iterable<java.lang.String> values) {
+      ensureOmittedFieldsIsMutable();
+      com.google.protobuf.AbstractMessageLite.Builder.addAll(
+          values, omittedFields_);
+      bitField0_ |= 0x00000004;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Fields left out of every row because the subscription named no `fields`.
+     * They are not empty in the database, and later changes do carry them (masked
+     * without `udb:pii:read`). To have them here, name them in
+     * `SubscribeRequest.fields`.
+     * </pre>
+     *
+     * <code>repeated string omitted_fields = 3 [json_name = "omittedFields"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearOmittedFields() {
+      omittedFields_ =
+        com.google.protobuf.LazyStringArrayList.emptyList();
+      bitField0_ = (bitField0_ & ~0x00000004);;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Fields left out of every row because the subscription named no `fields`.
+     * They are not empty in the database, and later changes do carry them (masked
+     * without `udb:pii:read`). To have them here, name them in
+     * `SubscribeRequest.fields`.
+     * </pre>
+     *
+     * <code>repeated string omitted_fields = 3 [json_name = "omittedFields"];</code>
+     * @param value The bytes of the omittedFields to add.
+     * @return This builder for chaining.
+     */
+    public Builder addOmittedFieldsBytes(
+        com.google.protobuf.ByteString value) {
+      if (value == null) { throw new NullPointerException(); }
+      checkByteStringIsUtf8(value);
+      ensureOmittedFieldsIsMutable();
+      omittedFields_.add(value);
+      bitField0_ |= 0x00000004;
       onChanged();
       return this;
     }

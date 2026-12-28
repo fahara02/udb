@@ -187,3 +187,105 @@ const store_conformance_1 = require("./test-support/store-conformance");
     }, "consumer", "topic", async () => strict_1.default.fail("unknown envelope cannot be delivered")), /upgrade the SDK/);
     strict_1.default.equal(acked, false);
 });
+const USER = "udb.core.authn.entity.v1.User";
+(0, node_test_1.test)("an ephemeral consumer drives a live feed across a reconnect", async () => {
+    const controller = new AbortController();
+    const log = [];
+    const requests = [];
+    const bearers = [];
+    let settled = 0;
+    let tokens = 0;
+    const event = (event_id) => ({ event_id, payload_json: JSON.stringify({ envelope_version: 2, payload: {} }) });
+    const marker = (event_id) => ({ event_id, progress_only: true, payload_json: JSON.stringify({ kind: "progress", caught_up: true }) });
+    await (0, stores_1.consume)({
+        unary: async () => { settled += 1; return {}; },
+        serverStream: (_service, _method, request, call) => {
+            requests.push(request);
+            bearers.push(String(call?.headers?.authorization));
+            const connection = requests.length;
+            const stream = Object.assign(new node_events_1.EventEmitter(), { cancel: () => stream.emit("error", { code: 1 }) });
+            queueMicrotask(() => {
+                if (connection === 2)
+                    return void stream.emit("error", { code: grpc.status.UNAVAILABLE });
+                stream.emit("metadata", new grpc.Metadata());
+                stream.emit("data", marker(`m${connection}`));
+                stream.emit("data", event(connection === 1 ? "a" : "b"));
+                if (connection === 1)
+                    stream.emit("error", { code: grpc.status.UNAUTHENTICATED });
+            });
+            return stream;
+        },
+    }, "", "topic", async (consumed) => {
+        log.push(`event ${consumed.id}`);
+        if (consumed.id === "b")
+            controller.abort();
+    }, {
+        signal: controller.signal, ephemeral: true, backoffMs: 1,
+        onConnected: () => log.push("connected"),
+        onCaughtUp: () => log.push("caught up"),
+        onError: () => log.push("down"),
+        token: async () => `token-${(tokens += 1)}`,
+    });
+    strict_1.default.deepEqual(log, ["connected", "caught up", "event a", "down", "down", "connected", "caught up", "event b"]);
+    strict_1.default.deepEqual(bearers, ["Bearer token-1", "Bearer token-2", "Bearer token-3"]);
+    strict_1.default.deepEqual(requests.map((r) => [r.consumer_name, r.since_event_id]), [[undefined, ""], [undefined, "a"], [undefined, "a"]]);
+    strict_1.default.equal(settled, 0);
+});
+(0, node_test_1.test)("a typed read reports left-out columns and keeps the stored row", async () => {
+    const requests = [];
+    const plane = {
+        unary: async (_service, _method, request) => {
+            requests.push(request);
+            return { records_json: [Buffer.from('{"user_id":"u1","username":null}')], omitted_fields: ["email"] };
+        },
+    };
+    const page = await new stores_1.Table(plane, USER).select();
+    strict_1.default.deepEqual(page.omitted, ["email"]);
+    strict_1.default.equal(page.records[0].username, null);
+    await strict_1.default.rejects(new stores_1.Table(plane, USER, { strictOmittedFields: true }).select(), stores_1.FieldsOmittedError);
+    await new stores_1.Table(plane, USER).select({}, { allFields: true });
+    strict_1.default.ok(requests.at(-1).fields.includes("email"));
+    await strict_1.default.rejects(new stores_1.Table(plane, USER).select({}, { allFields: true, fields: ["email"] }), /not both/);
+});
+(0, node_test_1.test)("selectAll takes options and refuses a repeated page token", async () => {
+    const requests = [];
+    const tokens = ["p1", "p2", "p1"];
+    const table = new stores_1.Table({
+        unary: async (_service, _method, request) => {
+            requests.push(request);
+            return { records_json: [Buffer.from('{"user_id":"u1"}')], has_more: true, next_page_token: tokens[requests.length - 1] };
+        },
+    }, USER);
+    let rows = 0;
+    await strict_1.default.rejects(table.selectAll({}, () => { rows += 1; }, { limit: 1, orderBy: ["-username"], fields: ["user_id"] }), /repeated a page token/);
+    strict_1.default.equal(rows, 3);
+    for (const request of requests) {
+        strict_1.default.equal(request.limit, 1);
+        strict_1.default.deepEqual(request.sort, [{ field: "username", descending: true }]);
+        strict_1.default.deepEqual(request.fields, ["user_id"]);
+    }
+});
+(0, node_test_1.test)("deleteIf carries its guard and refuses an empty one", () => {
+    const scope = new stores_1.TxScope("c");
+    scope.deleteIf(USER, { user_id: "u1" }, { username: "ada" });
+    strict_1.default.deepEqual(scope.mutations[0].expected, { username: "ada" });
+    strict_1.default.equal(scope.mutations[0].require_affected, 1);
+    strict_1.default.throws(() => new stores_1.TxScope("c").deleteIf(USER, { user_id: "u1" }, {}), /non-empty expected/);
+});
+(0, node_test_1.test)("a typed consumer never reads a batch summary as an empty row", async () => {
+    const run = (onBatch) => (0, stores_1.consume)({
+        unary: async () => ({}),
+        serverStream: () => {
+            const stream = Object.assign(new node_events_1.EventEmitter(), { cancel: () => stream.emit("error", { code: 1 }) });
+            queueMicrotask(() => {
+                stream.emit("data", { event_id: "b1", payload_json: JSON.stringify({ envelope_version: 2, operation: "bulk_upsert", payload: { row_count: 3 } }) });
+                stream.emit("error", { code: grpc.status.NOT_FOUND, message: "done" });
+            });
+            return stream;
+        },
+    }, "consumer", "topic", () => strict_1.default.fail("a batch summary reached the row handler"), { messageType: USER, onBatch });
+    await strict_1.default.rejects(run(), /carries no rows/);
+    let rows = 0;
+    await strict_1.default.rejects(run((batch) => { rows = batch.payload.row_count; }), (err) => !/carries no rows/.test(String(err.message)));
+    strict_1.default.equal(rows, 3);
+});

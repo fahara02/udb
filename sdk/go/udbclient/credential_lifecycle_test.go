@@ -494,7 +494,7 @@ func TestCredentialLifecycleReusedPublicStreamContextCannotBypassOwner(t *testin
 	}
 }
 
-func TestCredentialLifecycleRefreshedScopeMismatchNeverInstallsOrReplays(t *testing.T) {
+func TestCredentialLifecycleRefreshedIdentityMismatchNeverInstallsOrReplays(t *testing.T) {
 	f := &lifecycleWireFixture{principal: lifecyclePrincipal()}
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
@@ -510,11 +510,11 @@ func TestCredentialLifecycleRefreshedScopeMismatchNeverInstallsOrReplays(t *test
 	tok.ExpiresAt = time.Now().Add(-time.Second)
 	_ = sess.tm.store.Save(ctx, tok)
 	f.mu.Lock()
-	f.principal.Scopes = []string{"data:write"}
+	f.principal.ServiceIdentity = "other-service"
 	f.mu.Unlock()
 	for range 2 {
-		if _, err := sess.Data.Broker.GetCapabilities(ctx, &entityv1.CapabilitiesRequest{}); status.Code(err) != codes.Unauthenticated || !strings.Contains(err.Error(), "scopes") {
-			t.Fatalf("scope mismatch did not refuse: %v", err)
+		if _, err := sess.Data.Broker.GetCapabilities(ctx, &entityv1.CapabilitiesRequest{}); status.Code(err) != codes.Unauthenticated || !strings.Contains(err.Error(), "service identity") {
+			t.Fatalf("identity mismatch did not refuse: %v", err)
 		}
 	}
 	sess.backgroundRefresh()
@@ -579,7 +579,7 @@ func TestCredentialLifecycleCanceledRefreshUsesReloginWithoutTokenReplay(t *test
 	}
 }
 
-func TestCredentialLifecycleAPIKeyChangedScopesRefusesDelegation(t *testing.T) {
+func TestCredentialLifecycleAPIKeyChangedIdentityRefusesDelegation(t *testing.T) {
 	f := &lifecycleWireFixture{principal: lifecyclePrincipal()}
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
@@ -590,17 +590,17 @@ func TestCredentialLifecycleAPIKeyChangedScopesRefusesDelegation(t *testing.T) {
 	defer u.Close()
 	before := u.Generated.options().Authorization
 	f.mu.Lock()
-	f.principal.Scopes = []string{"data:write"}
+	f.principal.ServiceIdentity = "other-service"
 	f.mu.Unlock()
 	u.apiKey.mu.Lock()
 	u.apiKey.renewAt = time.Now().Add(-time.Second)
 	u.apiKey.mu.Unlock()
 	if _, err := u.Data.Broker.GetCapabilities(ctx, &entityv1.CapabilitiesRequest{}); status.Code(err) != codes.Unauthenticated {
-		t.Fatalf("changed service scopes: %v", err)
+		t.Fatalf("changed service identity: %v", err)
 	}
 	for _, path := range lifecycleBusinessCalls(u) {
 		if code := status.Code(path.call(u.AsUser(ctx, "person-bearer"))); code != codes.Unauthenticated {
-			t.Fatalf("changed-scope delegation %s: %s", path.name, code)
+			t.Fatalf("changed-identity delegation %s: %s", path.name, code)
 		}
 	}
 	if u.Generated.options().Authorization != before {
@@ -609,7 +609,7 @@ func TestCredentialLifecycleAPIKeyChangedScopesRefusesDelegation(t *testing.T) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	if f.exchange != 2 || f.business != 0 {
-		t.Fatalf("changed-scope authority reached transport: exchange=%d business=%d", f.exchange, f.business)
+		t.Fatalf("changed-identity authority reached transport: exchange=%d business=%d", f.exchange, f.business)
 	}
 }
 

@@ -305,6 +305,19 @@ pub(crate) async fn run_backup(
                 )
             })?;
 
+    let row_scope = super::scope::open_row_scope(
+        &mut *snapshot_tx,
+        (!shared).then_some(tenant_id.as_str()),
+        &binding.project_id,
+    )
+    .await
+    .map_err(|err| {
+        backup_internal_status(
+            "start_backup_snapshot_configure",
+            format!("failed to scope the backup snapshot: {err}"),
+        )
+    })?;
+
     // The journal identity and immutable object location are durable before the
     // first artifact write. A later crash leaves a RUNNING recovery inventory,
     // never an unindexed prefix whose backend/bucket must be guessed.
@@ -366,6 +379,7 @@ pub(crate) async fn run_backup(
         } else {
             backup_table_select_sql(&rel, &target.tenant_column, project_column)
         };
+        super::scope::ensure_table_visible(&mut *snapshot_tx, &rel, &row_scope).await?;
         let mut query = sqlx::query_scalar(&select_sql);
         if !shared {
             query = query.bind(&tenant_id);

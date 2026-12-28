@@ -262,6 +262,7 @@ impl DataBrokerRuntime {
 
     async fn execute_native_entity_dispatch(
         &self,
+        service_id: &str,
         context: &crate::RequestContext,
         target_backend: &str,
         target_instance: Option<&str>,
@@ -280,6 +281,15 @@ impl DataBrokerRuntime {
             tonic::Code::FailedPrecondition,
             Some(&dispatch_context),
         )?;
+        // An identity service's typed operations run where its raw statements do.
+        let executor = match executor {
+            crate::runtime::executors::handle::DispatchExecutor::Postgres(mut postgres) => {
+                postgres.pool =
+                    crate::runtime::system_scope::identity_pool(service_id, postgres.pool);
+                crate::runtime::executors::handle::DispatchExecutor::Postgres(postgres)
+            }
+            other => other,
+        };
         let result = match compiled.operation.as_str() {
             "query" => executor.query(&compiled.spec_json).await,
             "mutate" => executor.mutate(&compiled.spec_json).await,
@@ -445,6 +455,7 @@ impl DataBrokerRuntime {
         )?;
         let result = self
             .execute_native_entity_dispatch(
+                service_id,
                 context,
                 &target.backend,
                 target.instance.as_deref(),
@@ -478,6 +489,7 @@ impl DataBrokerRuntime {
         )?;
         let result = self
             .execute_native_entity_dispatch(
+                service_id,
                 context,
                 &target.backend,
                 target.instance.as_deref(),
@@ -507,6 +519,7 @@ impl DataBrokerRuntime {
         )?;
         let result = self
             .execute_native_entity_dispatch(
+                service_id,
                 context,
                 &target.backend,
                 target.instance.as_deref(),
@@ -557,6 +570,7 @@ impl DataBrokerRuntime {
             &compile_ctx,
         )?;
         self.execute_native_entity_dispatch(
+            service_id,
             context,
             &target.backend,
             target.instance.as_deref(),
@@ -699,6 +713,7 @@ impl DataBrokerRuntime {
         )?;
         let result = self
             .execute_native_entity_dispatch(
+                service_id,
                 context,
                 &target.backend,
                 target.instance.as_deref(),
@@ -870,6 +885,7 @@ impl DataBrokerRuntime {
         let pool = self
             .pg_pool_for_instance(target.instance.as_deref())?
             .clone();
+        let pool = crate::runtime::system_scope::identity_pool(service_id, pool);
         let mut tx = pool.begin().await.map_err(|err| {
             crate::runtime::executor_utils::sqlx_error_to_status(
                 "native_entity_transaction_start",
@@ -1204,6 +1220,7 @@ impl DataBrokerRuntime {
             &compile_ctx,
         )?;
         self.execute_native_entity_dispatch(
+            service_id,
             context,
             &target.backend,
             target.instance.as_deref(),
@@ -1260,6 +1277,7 @@ impl DataBrokerRuntime {
         let pool = self
             .pg_pool_for_instance(target.instance.as_deref())?
             .clone();
+        let pool = crate::runtime::system_scope::identity_pool(service_id, pool);
         Ok((pool, target.instance))
     }
 
@@ -1302,6 +1320,7 @@ impl DataBrokerRuntime {
             "postgres" => {
                 let instance = self.choose_instance_name_for_project("postgres", write, project_id);
                 let pool = self.pg_pool_for_instance(instance).cloned()?;
+                let pool = crate::runtime::system_scope::identity_pool(service_id, pool);
                 Ok(nes::PostgresNativeEntityStore::new(pool))
             }
             #[cfg(feature = "sqlite")]

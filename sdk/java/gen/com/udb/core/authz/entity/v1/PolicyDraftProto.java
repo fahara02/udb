@@ -44,7 +44,7 @@ public final class PolicyDraftProto {
       "proto\022\030udb.core.authz.entity.v1\032\037google/" +
       "protobuf/timestamp.proto\032\033udb/core/commo" +
       "n/v1/db.proto\032!udb/core/common/v1/securi" +
-      "ty.proto\"\337\r\n\013PolicyDraft\022F\n\010draft_id\030\001 \001" +
+      "ty.proto\"\233\016\n\013PolicyDraft\022F\n\010draft_id\030\001 \001" +
       "(\tB+\202\267\030\'\n\010draft_id\022\004UUID\030\001(\001:\021gen_random" +
       "_uuid()R\007draftId\022a\n\ttenant_id\030\002 \001(\tBD\202\267\030" +
       "@\n\ttenant_id\022\013VARCHAR(64)\030\001R!\n\030idx_polic" +
@@ -78,23 +78,25 @@ public final class PolicyDraftProto {
       "\021CURRENT_TIMESTAMP`\001h\001R\tcreatedAt\022X\n\nupd" +
       "ated_at\030\r \001(\0132\032.google.protobuf.Timestam" +
       "pB\035\202\267\030\031\n\nupdated_at\022\013TIMESTAMPTZR\tupdate" +
-      "dAt:\224\003\372\266\030\373\001\n\rpolicy_drafts\022\tudb_authz\030\037 " +
+      "dAt:\320\003\372\266\030\267\002\n\rpolicy_drafts\022\tudb_authz\030\037 " +
       "\001*9Editable draft policy change sets pen" +
-      "ding review/approval8\001@\001b^\n\020tenant_isola" +
-      "tion\032H(tenant_id::text = current_setting" +
-      "(\'app.current_tenant_id\', true)::text)(\001" +
-      "\212\001;\n\037idx_policy_drafts_tenant_status\022\005BT" +
-      "REEZ\ttenant_idZ\006status\212\262\031\217\001\n\006tenant\032\tten" +
-      "ant_id*4tenant_id = current_setting(\'app" +
-      ".current_tenant_id\')2\004none:\020authz.govern" +
-      "ance@\373\023H\002R\006tenantZ\010standardr\025tenant.data" +
-      "_residencyB\373\001\n\034com.udb.core.authz.entity" +
-      ".v1B\020PolicyDraftProtoP\001ZDgithub.com/faha" +
-      "ra02/udb/sdk/go/gen/udb/core/authz/entit" +
-      "y/v1;entityv1\242\002\004UCAE\252\002\030Udb.Core.Authz.En" +
-      "tity.V1\312\002\030Udb\\Core\\Authz\\Entity\\V1\342\002$Udb" +
-      "\\GPBMetadata\\Core\\Authz\\Entity\\V1\352\002\034Udb:" +
-      ":Core::Authz::Entity::V1b\006proto3"
+      "ding review/approval8\001@\001b\231\001\n\020tenant_isol" +
+      "ation\032\202\001((tenant_id::text = current_sett" +
+      "ing(\'app.current_tenant_id\', true)::text" +
+      ") OR current_setting(\'app.platform_admin" +
+      "\', true) = \'true\')(\001\212\001;\n\037idx_policy_draf" +
+      "ts_tenant_status\022\005BTREEZ\ttenant_idZ\006stat" +
+      "us\212\262\031\217\001\n\006tenant\032\ttenant_id*4tenant_id = " +
+      "current_setting(\'app.current_tenant_id\')" +
+      "2\004none:\020authz.governance@\373\023H\002R\006tenantZ\010s" +
+      "tandardr\025tenant.data_residencyB\373\001\n\034com.u" +
+      "db.core.authz.entity.v1B\020PolicyDraftProt" +
+      "oP\001ZDgithub.com/fahara02/udb/sdk/go/gen/" +
+      "udb/core/authz/entity/v1;entityv1\242\002\004UCAE" +
+      "\252\002\030Udb.Core.Authz.Entity.V1\312\002\030Udb\\Core\\A" +
+      "uthz\\Entity\\V1\342\002$Udb\\GPBMetadata\\Core\\Au" +
+      "thz\\Entity\\V1\352\002\034Udb::Core::Authz::Entity" +
+      "::V1b\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,

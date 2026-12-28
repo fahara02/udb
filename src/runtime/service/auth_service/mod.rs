@@ -28,6 +28,7 @@ pub(crate) mod delegated_tokens;
 // `pub(crate)` so the native data-plane helper (`service::native_helpers`) can
 // reuse the ONE shared compliance-envelope builder/validator (Phase 10 telemetry
 // coherence) instead of emitting a second divergent envelope shape.
+pub(crate) mod erasure;
 pub(crate) mod events;
 // Typed service-account grants + mTLS certificate bindings (fix_plan Phases
 // 2+3): central scope validation, grant/binding stores, profile→grant
@@ -127,7 +128,37 @@ pub(crate) fn install_data_plane_credential_resolvers(
     ));
 }
 
+/// The session store the deployment configured. Every service that ends a
+/// person's sessions must use this one, or sessions kept in Redis survive.
+pub(super) fn session_store(
+    runtime: &crate::runtime::DataBrokerRuntime,
+    config: &AuthnConfig,
+    pool: &sqlx::PgPool,
+) -> Arc<dyn SessionStore> {
+    #[cfg(feature = "redis")]
+    if config.session_backend.eq_ignore_ascii_case("redis")
+        && let Some(redis) = runtime.redis_clone()
+    {
+        return Arc::new(RedisSessionStore::new(
+            redis,
+            "udb:authn",
+            config.session_ttl_secs,
+        ));
+    }
+    #[cfg(not(feature = "redis"))]
+    let _ = (runtime, config);
+    Arc::new(PostgresSessionStore::new(pool.clone(), ""))
+}
+
 impl DataBrokerService {
+    /// The stores outside the auth database that hold a person's data.
+    fn person_data(&self) -> erasure::PersonData {
+        erasure::PersonData {
+            messaging: self.build_messaging_service(),
+            storage: self.build_storage_service(),
+        }
+    }
+
     /// Build the Stage-1 auth services for the gRPC server, seeding the authz
     /// snapshot from the broker's currently-loaded ABAC policies so both share
     /// one policy view during migration. When a Postgres pool is available the
@@ -207,27 +238,7 @@ impl DataBrokerService {
             });
             let api_key_store = Arc::new(PostgresApiKeyStore::new(pool.clone(), ""));
             let user_store: Arc<dyn UserStore> = Arc::new(PostgresUserStore::new(pool.clone(), ""));
-            let session_store: Arc<dyn SessionStore> =
-                if authn_config.session_backend.eq_ignore_ascii_case("redis") {
-                    #[cfg(feature = "redis")]
-                    {
-                        if let Some(redis) = runtime.redis_clone() {
-                            Arc::new(RedisSessionStore::new(
-                                redis,
-                                "udb:authn",
-                                authn_config.session_ttl_secs,
-                            ))
-                        } else {
-                            Arc::new(PostgresSessionStore::new(pool.clone(), ""))
-                        }
-                    }
-                    #[cfg(not(feature = "redis"))]
-                    {
-                        Arc::new(PostgresSessionStore::new(pool.clone(), ""))
-                    }
-                } else {
-                    Arc::new(PostgresSessionStore::new(pool.clone(), ""))
-                };
+            let session_store = session_store(&runtime, &authn_config, &pool);
             let authn = AuthnServiceImpl::with_stores(
                 authn_config.clone(),
                 security,
@@ -241,7 +252,8 @@ impl DataBrokerService {
             .with_metrics(self.metrics.clone())
             // Tier-0 #5 (D2-full): wire the shared authz snapshot so the admin-
             // mutation handlers invoke the native authz decision engine per action.
-            .with_authz_snapshot(Some(shared_snapshot.clone()));
+            .with_authz_snapshot(Some(shared_snapshot.clone()))
+            .with_person_data(self.person_data());
             // Acceleration layer: SET on revoke + check-first on validate.
             #[cfg(feature = "redis")]
             let authn = authn.with_jti_denylist(jti_denylist);
@@ -319,6 +331,7 @@ pub async fn cli_api_key_list(dsn: &str, owner_id: &str) -> Result<serde_json::V
         .connect(dsn)
         .await
         .map_err(|err| format!("postgres connect failed: {err}"))?;
+    let pool = crate::runtime::system_scope::identity_offline(pool).await?;
     let store = PostgresApiKeyStore::new(pool, "");
     let now = now_unix();
     let keys =
@@ -347,6 +360,7 @@ pub async fn cli_api_key_revoke(dsn: &str, key_prefix: &str) -> Result<serde_jso
         .connect(dsn)
         .await
         .map_err(|err| format!("postgres connect failed: {err}"))?;
+    let pool = crate::runtime::system_scope::identity_offline(pool).await?;
     let store = PostgresApiKeyStore::new(pool, "");
     let now = now_unix();
     let revoked =
@@ -363,6 +377,7 @@ pub async fn migrate_service_account_grants(
         .connect(dsn)
         .await
         .map_err(|err| format!("postgres connect failed: {err}"))?;
+    let pool = crate::runtime::system_scope::identity_offline(pool).await?;
     let report = grants::migrate_profile_grants(&pool, dry_run)
         .await
         .map_err(|status| status.message().to_string())?;
@@ -385,9 +400,11 @@ pub enum SigningKeyAction {
 /// environment (`UDB_PG_DSN` and the encryption key that seals the new key at rest).
 /// Running brokers follow within [`SIGNING_KEY_REFRESH_INTERVAL`], without a restart.
 pub async fn signing_key_admin(action: SigningKeyAction) -> Result<serde_json::Value, String> {
+    let runtime = crate::runtime::DataBrokerRuntime::from_env().await;
+    runtime.establish_identity_pools().await?;
     let broker = DataBrokerService::with_runtime(
         crate::runtime::native_catalog::native_manifest().clone(),
-        crate::runtime::DataBrokerRuntime::from_env().await,
+        runtime,
     );
     let (authn, _, _) = broker.build_auth_services();
     let operator = std::env::var("USER")
@@ -458,6 +475,9 @@ pub async fn bootstrap_admin_user(
     // that EVERY service accepts (the UUID-strict storage/webrtc/asset path and the
     // free-text control-plane path alike). This is the fix that removes the need for
     // a second "uuid tenant" admin.
+    // After the schema exists, so its row security can be seen.
+    let pool = crate::runtime::system_scope::identity_offline(pool).await?;
+
     let (tenant_uuid, created_tenant) = ensure_tenant_reporting(&pool, tenant, None).await?;
 
     let session_store: Arc<dyn SessionStore> =
@@ -632,6 +652,7 @@ pub async fn bootstrap_platform_admin_user(
                 crate::generation::dsn::redact_dsn(&dsn)
             )
         })?;
+    let pool = crate::runtime::system_scope::identity_offline(pool).await?;
     let role = crate::runtime::native_catalog::native_model(
         "udb.core.authz.entity.v1.Role",
         &[
@@ -819,6 +840,8 @@ pub async fn served_bootstrap_admin(
             )
         })?;
 
+    let pool = crate::runtime::system_scope::identity_offline(pool).await?;
+
     sqlx::raw_sql("CREATE SCHEMA IF NOT EXISTS udb_system")
         .execute(&pool)
         .await
@@ -977,9 +1000,11 @@ pub(crate) async fn ensure_tenant_reporting(
             del = m.q("deleted_at"),
         )
     };
+    // Resolving an identifier is a lookup across tenants: with a tenant table
+    // that filters this role, an unscoped read would miss the row that exists.
     if let Some(found) = sqlx::query_scalar::<_, String>(&lookup_sql)
         .bind(trimmed)
-        .fetch_optional(pool)
+        .fetch_optional(crate::runtime::system_scope::system(pool))
         .await
         .map_err(|err| format!("tenant lookup failed: {err}"))?
     {
@@ -1032,7 +1057,7 @@ pub(crate) async fn ensure_tenant_reporting(
         .bind(&canonical_id)
         .bind(&code)
         .bind(&tenant_name)
-        .execute(pool)
+        .execute(crate::runtime::system_scope::tenant(pool, &canonical_id))
         .await
         .map_err(|err| format!("create tenant '{code}' failed: {err}"))?
         .rows_affected()
@@ -1048,7 +1073,7 @@ pub(crate) async fn ensure_tenant_reporting(
         del = m.q("deleted_at"),
     ))
     .bind(&code)
-    .fetch_optional(pool)
+    .fetch_optional(crate::runtime::system_scope::system(pool))
     .await
     .map_err(|err| format!("tenant re-lookup failed: {err}"))?
     .ok_or_else(|| "tenant ensure failed: row missing after insert".to_string())

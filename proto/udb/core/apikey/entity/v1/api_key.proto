@@ -22,7 +22,13 @@ message ApiKey {
     comment: "Machine-to-machine API keys for integration accounts"
     soft_delete: true
     audit_fields: true
-    enable_rls: false
+    enable_rls: true
+    rls_policies: {
+      policy_name: "tenant_isolation"
+      using: "((tenant_id = NULLIF(current_setting('app.current_tenant_id', true), '')) AND (project_id = NULLIF(current_setting('app.current_project_id', true), '')) OR current_setting('app.platform_admin', true) = 'true')"
+      with_check: "((tenant_id = NULLIF(current_setting('app.current_tenant_id', true), '')) AND (project_id = NULLIF(current_setting('app.current_project_id', true), '')) OR current_setting('app.platform_admin', true) = 'true')"
+      permissive: true
+    }
     sql_artifacts: {
       name: "touch_updated_at_function"
       backend: "postgres"

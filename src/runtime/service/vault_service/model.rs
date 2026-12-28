@@ -39,6 +39,7 @@ pub(crate) struct StoredTransitKey {
     pub(crate) algorithm: String,
     pub(crate) wrapped_key_material: String,
     pub(crate) state: String,
+    pub(crate) created_at: Option<prost_types::Timestamp>,
 }
 
 impl fmt::Debug for StoredTransitKey {
@@ -112,7 +113,25 @@ pub(crate) fn stored_transit_key_from_json(row: &serde_json::Value) -> StoredTra
         algorithm: json_str(map, "algorithm"),
         wrapped_key_material: json_str(map, "wrapped_key_material"),
         state: json_str(map, "state"),
+        created_at: json_timestamp(map, "created_at"),
     }
+}
+
+/// A stored `TIMESTAMPTZ`, as the native read returns it (RFC 3339, or epoch
+/// seconds).
+fn json_timestamp(
+    row: &serde_json::Map<String, serde_json::Value>,
+    key: &str,
+) -> Option<prost_types::Timestamp> {
+    let value = row.get(key)?;
+    if let Some(seconds) = value.as_i64() {
+        return Some(prost_types::Timestamp { seconds, nanos: 0 });
+    }
+    let at = chrono::DateTime::parse_from_rfc3339(value.as_str()?.trim()).ok()?;
+    Some(prost_types::Timestamp {
+        seconds: at.timestamp(),
+        nanos: at.timestamp_subsec_nanos() as i32,
+    })
 }
 
 /// Select the secret version a `GetSecret` should return, from all stored

@@ -18,6 +18,7 @@
 //! environment or assigned in a `.env*` file under the repo.
 
 use super::*;
+use std::collections::{BTreeMap, BTreeSet};
 
 const CHANGELOG: &str = include_str!("../../CHANGELOG.md");
 
@@ -161,122 +162,218 @@ pub(crate) fn entries_between(
         .collect())
 }
 
-fn search_code(root: &std::path::Path, needle: &str, hits: &mut Vec<String>, limit: usize) {
-    let Ok(read) = fs::read_dir(root) else {
+/// What one walk of the repo found, per detector text.
+#[derive(Debug, Default)]
+struct RepoHits {
+    code: BTreeMap<String, Vec<String>>,
+    files: BTreeMap<String, Vec<String>>,
+    env: BTreeMap<String, Vec<String>>,
+}
+
+/// The literals a `code:` detector stands for: `A|b_c` is either name. Anything
+/// else containing `|` is searched as written.
+fn code_alternatives(needle: &str) -> Vec<&str> {
+    let parts: Vec<&str> = needle.split('|').collect();
+    let names = parts.iter().all(|part| {
+        !part.is_empty() && part.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')
+    });
+    if names { parts } else { vec![needle] }
+}
+
+/// Every detector of every entry, answered by ONE walk of `root`: each file is
+/// listed and read at most once however many releases are in the window.
+///
+/// `code` is searched in source files, `files` are relative paths found anywhere
+/// under `root`, and `env` names are looked up in this process's environment and
+/// in `.env*` assignments (`NAME=…` or `export NAME=…`).
+fn scan_repo(
+    root: &std::path::Path,
+    code: &BTreeSet<String>,
+    files: &BTreeSet<String>,
+    env_names: &BTreeSet<String>,
+    limit: usize,
+) -> RepoHits {
+    let mut hits = RepoHits::default();
+    for needle in code {
+        hits.code.insert(needle.clone(), Vec::new());
+    }
+    for suffix in files {
+        hits.files.insert(suffix.clone(), Vec::new());
+    }
+    for name in env_names {
+        let found = hits.env.entry(name.clone()).or_default();
+        if env::var(name).is_ok_and(|value| !value.trim().is_empty()) {
+            found.push(format!("set in this process's environment ({name})"));
+        }
+    }
+    if !hits.code.is_empty() || !hits.files.is_empty() || !hits.env.is_empty() {
+        walk_repo(root, &mut hits, limit);
+    }
+    hits
+}
+
+fn walk_repo(dir: &std::path::Path, hits: &mut RepoHits, limit: usize) {
+    let Ok(read) = fs::read_dir(dir) else {
         return;
     };
     for item in read.flatten() {
-        if hits.len() >= limit {
-            return;
-        }
         let path = item.path();
         let name = item.file_name().to_string_lossy().to_string();
         if path.is_dir() {
             if !SKIP_DIRS.contains(&name.as_str()) {
-                search_code(&path, needle, hits, limit);
+                walk_repo(&path, hits, limit);
             }
             continue;
         }
+        match_path(&path, &mut hits.files, limit);
         let searchable = path
             .extension()
             .and_then(|ext| ext.to_str())
             .is_some_and(|ext| SOURCE_EXTENSIONS.contains(&ext));
-        if !searchable {
+        let code_wanted = searchable && hits.code.values().any(|found| found.len() < limit);
+        let env_wanted =
+            name.starts_with(".env") && hits.env.values().any(|found| found.len() < limit);
+        if !code_wanted && !env_wanted {
             continue;
         }
         let Ok(text) = fs::read_to_string(&path) else {
             continue;
         };
-        for (number, line) in text.lines().enumerate() {
-            if line.contains(needle) {
-                hits.push(format!("{}:{}", path.display(), number + 1));
-                if hits.len() >= limit {
-                    return;
-                }
-            }
+        if code_wanted {
+            match_code(&path, &text, &mut hits.code, limit);
+        }
+        if env_wanted {
+            match_env(&path, &text, &mut hits.env, limit);
         }
     }
 }
 
-/// Every file under `root` whose path ends with the relative path `suffix`
-/// (so `.udb/native-services.json` is found in nested app directories too).
-fn search_files(root: &std::path::Path, suffix: &str, hits: &mut Vec<String>, limit: usize) {
-    let Ok(read) = fs::read_dir(root) else {
+fn match_path(path: &std::path::Path, files: &mut BTreeMap<String, Vec<String>>, limit: usize) {
+    if files.is_empty() {
         return;
-    };
-    let suffix: Vec<&str> = suffix
-        .split(['/', '\\'])
-        .filter(|part| !part.is_empty())
+    }
+    let parts: Vec<String> = path
+        .components()
+        .map(|part| part.as_os_str().to_string_lossy().to_string())
         .collect();
-    for item in read.flatten() {
-        if hits.len() >= limit {
-            return;
-        }
-        let path = item.path();
-        let name = item.file_name().to_string_lossy().to_string();
-        if path.is_dir() {
-            if !SKIP_DIRS.contains(&name.as_str()) {
-                search_files(&path, &suffix.join("/"), hits, limit);
-            }
-            continue;
-        }
-        let parts: Vec<String> = path
-            .components()
-            .map(|part| part.as_os_str().to_string_lossy().to_string())
+    for (suffix, found) in files.iter_mut() {
+        let suffix: Vec<&str> = suffix
+            .split(['/', '\\'])
+            .filter(|part| !part.is_empty())
             .collect();
-        if !suffix.is_empty()
+        if found.len() < limit
+            && !suffix.is_empty()
             && parts.len() >= suffix.len()
             && parts[parts.len() - suffix.len()..]
                 .iter()
                 .zip(&suffix)
                 .all(|(have, want)| have == want)
         {
-            hits.push(path.display().to_string());
+            found.push(path.display().to_string());
         }
     }
 }
 
-/// Where `name` is set: this process's environment, or an assignment in a
-/// `.env*` file under `root` (`NAME=…` or `export NAME=…`).
-fn search_env(root: &std::path::Path, name: &str, hits: &mut Vec<String>, limit: usize) {
-    fn walk(dir: &std::path::Path, name: &str, hits: &mut Vec<String>, limit: usize) {
-        let Ok(read) = fs::read_dir(dir) else {
-            return;
-        };
-        for item in read.flatten() {
-            if hits.len() >= limit {
-                return;
-            }
-            let path = item.path();
-            let file = item.file_name().to_string_lossy().to_string();
-            if path.is_dir() {
-                if !SKIP_DIRS.contains(&file.as_str()) {
-                    walk(&path, name, hits, limit);
-                }
-                continue;
-            }
-            if !file.starts_with(".env") {
-                continue;
-            }
-            let Ok(text) = fs::read_to_string(&path) else {
-                continue;
-            };
-            for (number, line) in text.lines().enumerate() {
-                let line = line.trim_start();
-                let line = line.strip_prefix("export ").unwrap_or(line).trim_start();
-                if line
-                    .strip_prefix(name)
-                    .is_some_and(|rest| rest.trim_start().starts_with('='))
-                {
-                    hits.push(format!("{}:{}", path.display(), number + 1));
+fn match_code(
+    path: &std::path::Path,
+    text: &str,
+    code: &mut BTreeMap<String, Vec<String>>,
+    limit: usize,
+) {
+    for (needle, found) in code.iter_mut() {
+        let literals = code_alternatives(needle);
+        // Most files hold none of them: skip the line pass.
+        if found.len() >= limit || !literals.iter().any(|literal| text.contains(literal)) {
+            continue;
+        }
+        for (number, line) in text.lines().enumerate() {
+            if literals.iter().any(|literal| line.contains(literal)) {
+                found.push(format!("{}:{}", path.display(), number + 1));
+                if found.len() >= limit {
+                    break;
                 }
             }
         }
     }
-    if env::var(name).is_ok_and(|value| !value.trim().is_empty()) {
-        hits.push(format!("set in this process's environment ({name})"));
+}
+
+fn match_env(
+    path: &std::path::Path,
+    text: &str,
+    names: &mut BTreeMap<String, Vec<String>>,
+    limit: usize,
+) {
+    for (name, found) in names.iter_mut() {
+        if found.len() >= limit || !text.contains(name.as_str()) {
+            continue;
+        }
+        for (number, line) in text.lines().enumerate() {
+            let line = line.trim_start();
+            let line = line.strip_prefix("export ").unwrap_or(line).trim_start();
+            if line
+                .strip_prefix(name.as_str())
+                .is_some_and(|rest| rest.trim_start().starts_with('='))
+            {
+                found.push(format!("{}:{}", path.display(), number + 1));
+            }
+        }
     }
-    walk(root, name, hits, limit);
+}
+
+/// `udb lint` warning kinds added after the first release: `(since, kind, what
+/// it reports)`. A gate that fails on warnings can turn red on an upgrade even
+/// though the protos did not change. A test keeps every warning kind of the
+/// linter in this list or in [`FIRST_LINT_WARNINGS`].
+const NEW_LINT_WARNINGS: &[(&str, &str, &str)] = &[
+    (
+        "0.5.29",
+        "projection_option_unknown",
+        "a projection option the runtime never reads",
+    ),
+    (
+        "0.5.29",
+        "projection_option_column_sensitive",
+        "a projection that copies a PII column into another store",
+    ),
+    (
+        "0.6.21",
+        "option_not_enforced",
+        "a proto option that is stored but changes nothing at run time",
+    ),
+];
+
+/// Warning kinds the linter had from the start.
+#[cfg(test)]
+const FIRST_LINT_WARNINGS: &[&str] = &[
+    "manifest_warning",
+    "table_shape_warning",
+    "rls_enabled_no_policies",
+    "soft_delete_column_missing",
+    "security_classification_without_rls",
+    "encryption_required_no_encrypted_columns",
+    "pii_not_masked_in_logs",
+    "blind_index_without_encryption",
+    "duplicate_store_resource",
+    "unsupported_projection_consistency_model",
+    "is_jsonb_type_mismatch",
+    "jsonb_missing_is_jsonb",
+    "tsvector_source_without_is_tsvector",
+];
+
+/// Lint warning kinds added after `from` up to and including `to`.
+fn lint_warnings_between(from: &str, to: &str) -> Vec<serde_json::Value> {
+    let (Some(from), Some(to)) = (parse_version(from), parse_version(to)) else {
+        return Vec::new();
+    };
+    NEW_LINT_WARNINGS
+        .iter()
+        .filter(|(since, _, _)| {
+            parse_version(since).is_some_and(|version| version > from && version <= to)
+        })
+        .map(|(since, kind, reports)| {
+            serde_json::json!({"since": since, "kind": kind, "reports": reports})
+        })
+        .collect()
 }
 
 pub(crate) fn run_upgrade_command(
@@ -340,6 +437,24 @@ pub(crate) fn run_upgrade_command(
                 .ok()
         })
     };
+    let mut needles = BTreeSet::new();
+    let mut suffixes = BTreeSet::new();
+    let mut env_names = BTreeSet::new();
+    for detector in entries.iter().flat_map(|entry| &entry.detectors) {
+        match detector {
+            Detector::Code(needle) => needles.insert(needle.clone()),
+            Detector::File(suffix) => suffixes.insert(suffix.clone()),
+            Detector::Env(name) => env_names.insert(name.clone()),
+            Detector::Sql(_) => false,
+        };
+    }
+    let found = scan_repo(
+        std::path::Path::new(&repo),
+        &needles,
+        &suffixes,
+        &env_names,
+        50,
+    );
     let mut affected = 0usize;
     let mut report = Vec::new();
     for entry in &entries {
@@ -347,27 +462,21 @@ pub(crate) fn run_upgrade_command(
         let mut unchecked = Vec::new();
         for detector in &entry.detectors {
             match detector {
-                Detector::Code(needle) => {
-                    let mut hits = Vec::new();
-                    search_code(std::path::Path::new(&repo), needle, &mut hits, 50);
-                    findings.extend(
-                        hits.into_iter()
-                            .map(|hit| format!("code `{needle}` at {hit}")),
-                    );
-                }
-                Detector::File(suffix) => {
-                    let mut hits = Vec::new();
-                    search_files(std::path::Path::new(&repo), suffix, &mut hits, 50);
-                    findings.extend(
-                        hits.into_iter()
-                            .map(|hit| format!("file `{suffix}` at {hit}")),
-                    );
-                }
-                Detector::Env(name) => {
-                    let mut hits = Vec::new();
-                    search_env(std::path::Path::new(&repo), name, &mut hits, 50);
-                    findings.extend(hits.into_iter().map(|hit| format!("env `{name}` {hit}")));
-                }
+                Detector::Code(needle) => findings.extend(
+                    found.code[needle]
+                        .iter()
+                        .map(|hit| format!("code `{needle}` at {hit}")),
+                ),
+                Detector::File(suffix) => findings.extend(
+                    found.files[suffix]
+                        .iter()
+                        .map(|hit| format!("file `{suffix}` at {hit}")),
+                ),
+                Detector::Env(name) => findings.extend(
+                    found.env[name]
+                        .iter()
+                        .map(|hit| format!("env `{name}` {hit}")),
+                ),
                 Detector::Sql(query) => match pool.as_ref() {
                     None => unchecked.push(format!("sql probe needs --dsn: {query}")),
                     Some(pool) => {
@@ -412,6 +521,14 @@ pub(crate) fn run_upgrade_command(
         "upgrade --check {from} -> {to}: {} breaking change(s), {affected} affect this project",
         entries.len()
     );
+    let lint_warnings = lint_warnings_between(&from, &to);
+    if !lint_warnings.is_empty() {
+        eprintln!(
+            "upgrade --check: {} lint warning kind(s) are new in this range; run `udb lint` \
+             with the new version before a gate that fails on warnings does",
+            lint_warnings.len()
+        );
+    }
     output_json(
         &serde_json::json!({
             "from": from,
@@ -419,6 +536,7 @@ pub(crate) fn run_upgrade_command(
             "breaking_changes": entries.len(),
             "affected": affected,
             "changes": report,
+            "new_lint_warnings": lint_warnings,
         }),
         "upgrade check",
     );
@@ -462,8 +580,13 @@ pub(crate) fn run_step_back_command(to: String, confirmed: bool, dsn: String) ->
 #[cfg(test)]
 mod upgrade_cli_tests {
     use super::{
-        CHANGELOG, Detector, entries_between, parse_breaking_entries, search_env, search_files,
+        BTreeSet, CHANGELOG, Detector, FIRST_LINT_WARNINGS, NEW_LINT_WARNINGS, entries_between,
+        lint_warnings_between, parse_breaking_entries, scan_repo,
     };
+
+    fn set(values: &[&str]) -> BTreeSet<String> {
+        values.iter().map(|value| value.to_string()).collect()
+    }
 
     const SAMPLE: &str = "# Changelog\n\n## [0.5.30] - 2026-10-09\n\n### Breaking for callers\n\n- None.\n\n## [0.5.29] - 2026-10-08\n\n### Added\n\n- something\n\n### Breaking for callers\n\n- **Upsert no longer fills missing columns.**\n  Partial rows fail.\n  - detect: code: `.Upsert(`\n  - detect: sql: SELECT 0\n  - fix: send whole rows, or use Update.\n\n## [0.5.28] - 2026-10-07\n\n### Breaking for callers\n\n- **old change**\n  - fix: nothing\n";
 
@@ -521,20 +644,90 @@ mod upgrade_cli_tests {
             "A=1\nexport UDB_UPGRADE_TEST_FLAG=true\n",
         )
         .expect("write env");
-        let mut files = Vec::new();
-        search_files(&root, ".udb/native-services.json", &mut files, 10);
-        assert_eq!(files.len(), 1, "{files:?}");
-        let mut envs = Vec::new();
-        search_env(&root, "UDB_UPGRADE_TEST_FLAG", &mut envs, 10);
-        assert_eq!(envs.len(), 1, "{envs:?}");
-        assert!(envs[0].ends_with(":2"), "{envs:?}");
-        let mut none = Vec::new();
-        search_env(&root, "UDB_UPGRADE_TEST", &mut none, 10);
+        let suffix = ".udb/native-services.json";
+        let flag = "UDB_UPGRADE_TEST_FLAG";
+        let found = scan_repo(
+            &root,
+            &set(&[]),
+            &set(&[suffix]),
+            &set(&[flag, "UDB_UPGRADE_TEST"]),
+            10,
+        );
+        assert_eq!(found.files[suffix].len(), 1, "{found:?}");
+        assert_eq!(found.env[flag].len(), 1, "{found:?}");
+        assert!(found.env[flag][0].ends_with(":2"), "{found:?}");
         assert!(
-            none.is_empty(),
-            "a prefix of another name is not a hit: {none:?}"
+            found.env["UDB_UPGRADE_TEST"].is_empty(),
+            "a prefix of another name is not a hit: {found:?}"
         );
         let _ = std::fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn one_walk_answers_every_code_detector() {
+        let root = std::env::temp_dir().join(format!("udb-upgrade-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir_all(root.join("svc")).expect("mkdir");
+        std::fs::create_dir_all(root.join("vendor")).expect("mkdir");
+        std::fs::write(
+            root.join("svc/a.go"),
+            "x.ListSessions()\ny.list_sessions()\nz || w\nListSessions\n",
+        )
+        .expect("write");
+        std::fs::write(root.join("vendor/b.go"), "ListSessions\n").expect("write");
+        std::fs::write(root.join("notes.txt"), "ListSessions\n").expect("write");
+        let either = "ListSessions|list_sessions";
+        let found = scan_repo(
+            &root,
+            &set(&[either, "z || w", "ListSessions", "Absent"]),
+            &set(&[]),
+            &set(&[]),
+            2,
+        );
+        assert_eq!(found.code[either].len(), 2, "capped: {found:?}");
+        assert_eq!(found.code["z || w"].len(), 1, "{found:?}");
+        assert_eq!(found.code["ListSessions"].len(), 2, "{found:?}");
+        assert!(found.code["ListSessions"][1].ends_with(":4"), "{found:?}");
+        assert!(found.code["Absent"].is_empty(), "{found:?}");
+        let _ = std::fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn lists_lint_warnings_new_in_the_window() {
+        let new = lint_warnings_between("0.6.20", "0.6.21");
+        assert_eq!(new.len(), 1);
+        assert_eq!(new[0]["kind"], "option_not_enforced");
+        assert!(lint_warnings_between("0.6.21", "0.6.31").is_empty());
+    }
+
+    /// A new warning kind must say which release introduced it.
+    #[test]
+    fn every_lint_warning_kind_has_a_release() {
+        let linter = include_str!("../generation/lint.rs").replace("\r\n", "\n");
+        let linter = linter.split("#[cfg(test)]").next().unwrap_or_default();
+        let kinds: Vec<&str> = linter
+            .split("LintSeverity::Warning,")
+            .skip(1)
+            // `kind: <expr>,` in a struct literal, or the literal alone.
+            // A conditional severity has no kind right after it.
+            .filter_map(|item| {
+                let item = item.trim_start();
+                let item = item.strip_prefix("kind: ").unwrap_or(item);
+                if item.starts_with("OPTION_NOT_ENFORCED_KIND") {
+                    Some(udb::generation::lint::OPTION_NOT_ENFORCED_KIND)
+                } else {
+                    item.strip_prefix('"')
+                        .and_then(|rest| rest.split('"').next())
+                }
+            })
+            .collect();
+        assert!(kinds.len() >= 16, "{kinds:?}");
+        for kind in kinds {
+            assert!(
+                FIRST_LINT_WARNINGS.contains(&kind)
+                    || NEW_LINT_WARNINGS.iter().any(|(_, new, _)| *new == kind),
+                "add `{kind}` to NEW_LINT_WARNINGS with the release it ships in"
+            );
+        }
     }
 
     /// Every 0.6.0 removal ships a breaking entry with a fix; the detectable

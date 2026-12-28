@@ -517,6 +517,7 @@ validation, and the optional media services:
 | `UDB_MTLS_CLIENT_CA_PATH` / `UDB_MTLS_REQUIRED` | Client-certificate CA and the mTLS requirement (forced on under `UDB_ENV=production`) |
 | `UDB_MTLS_CLIENT_CERT` / `UDB_TLS_ACCEPT_PLAINTEXT` | Staged move to TLS: `optional` accepts a TLS client without a certificate, `true` also serves plaintext on the same ports. Refused next to a setting that requires what they relax. See [Moving clients to TLS](enterprise-deployment.md#23-moving-clients-to-tls-and-certificates) |
 | `UDB_CDC_ENABLED` | `false` stops UDB's own side-effect events (see [Events And CDC](#events-and-cdc)) |
+| `UDB_OUTBOUND_DELIVERY` | `false` is for a broker on a copy of a real database: no message, sign-in code, webhook, Kafka event, audit or evidence export or migration notice leaves it. It serves and records as usual, what is due stays queued, and a call that has to send is refused. Any value other than `true`, `1`, `yes`, `on` counts as off. The copy still needs its own object store, cache and other backends: this setting does not separate those |
 | `UDB_CDC_JOURNAL_ONLY` | `true` delivers events through the durable PostgreSQL journal and local streams, without Kafka |
 | `UDB_CDC_STREAM_MAX_SECS` | Ceiling on the life of an open CDC stream (default `0`: until its credential expires or is revoked, checked every 5 seconds). `UDB_CDC_TIMEOUT_SECS` bounds opening a stream, not its life |
 | `UDB_TOTP_ISSUER` | The name authenticator apps show for an enrolled account (default `UDB`) |
@@ -622,6 +623,75 @@ production.
 Where you can, use separate credentials for runtime access, migrations, and
 short-lived native access — a leaked runtime credential shouldn't be able to
 rewrite your schema.
+
+### One command for one schema change
+
+On a running project (it has an ACTIVE catalog), with the broker serving and an
+operator bearer (`UDB_AUTH_TOKEN`, or `operator:` in `udb.yaml`):
+
+```sh
+udb schema change --project billing --tenant "$TENANT"         # checks and plans, then stops
+udb schema change --project billing --tenant "$TENANT" --yes   # applies that run
+```
+
+It checks the existing rows, plans the reviewed catalog transition, approves it
+(`--yes`), applies, stages, activates, verifies the live schema and counts the
+rows of every touched table before and after. `--dsn` (or `UDB_PG_DSN`) must be
+a role that reads every one of those rows. The report names each step; after a
+failure it says what state the database is in and the command that continues.
+Running it again continues the same run. It fails when a table holds fewer rows
+than before although the change removes none (an application that deletes rows
+while it runs also trips this). New tables that no rule lets a service use are
+listed. Exit codes: 0 done, 3 waiting for `--yes`, 1 failed, 2 inputs missing.
+
+Rehearse it on a copy first:
+
+```sh
+udb schema change ... --rehearse --rehearse-dsn "$COPY_DSN"
+udb schema change ... --rehearse --copy --copy-server "$OTHER_SERVER_DSN" --drop-copy
+```
+
+The rehearsal starts no broker and passes the copy no queue, cache, object store
+or provider setting, so nothing leaves it. It gives the copy its own database
+identity, ends the live system's pending runs and leases in it, switches off
+webhook endpoints, scheduled jobs and pending notifications, and empties its
+outbox. It refuses the live database, compared by server system identifier and
+database, not by DSN text. `--copy` needs `pg_dump` and `pg_restore` on the path
+and free space of the database size plus a fifth and 1 GiB; when that cannot be
+read (give `--copy-free-path <data dir>`), `--copy-without-space-check` accepts
+the risk. A copy is kept unless `--drop-copy`; `udb schema drop-copy` removes one
+later and refuses any database it did not create.
+
+### Removing policy rules
+
+`udb policy apply` and `udb up` never remove an active rule just because the file
+no longer has it. The refusal lists each one; name each with
+`--allow-policy-removal <id>` (repeatable). There is no blanket flag.
+
+### When a broker refuses to start on the schema
+
+A broker whose protos are older than the database (for example after an
+application rollback) changes nothing, names the ACTIVE catalog and what its
+protos lack, and exits **78**. The same code covers every refusal that only a
+person can resolve: a blocked change, a change held by
+`UDB_MIGRATE_ENABLED=false`, and protos without any project table. A restart
+cannot help, so tell the supervisor:
+
+```ini
+# systemd
+[Service]
+Restart=on-failure
+RestartPreventExitStatus=78
+```
+
+Compose restart policies cannot test the exit code. Bound the retries with
+`restart: "on-failure:5"`, or map the code to success so the container stays
+stopped:
+
+```yaml
+restart: on-failure
+entrypoint: ["sh", "-c", "udb serve /app/proto; code=$$?; [ $$code -eq 78 ] && exit 0; exit $$code"]
+```
 
 ### One physical table per project
 
@@ -883,7 +953,9 @@ ranges, so no index on the time column is needed. They are outside
 `UDB_CLEANUP_MAX_SIZE`. A table whose rows the broker's database role cannot
 see across tenants (row-level security applies to the role and the policy has
 no `app.platform_admin` clause) is reported on every pass instead of silently
-keeping everything: give the role `BYPASSRLS`.
+keeping everything: add the clause
+`current_setting('app.platform_admin', true) = 'true'` to that table's policy.
+Do not give the broker's role `BYPASSRLS`.
 
 Every setting is an environment variable, an entry in `.env`, or a `udb serve`
 flag. A flag wins over the environment and `.env`.
@@ -1127,6 +1199,118 @@ worth checking — not an exhaustive fix, but the fastest path to the cause.
 | Bad policy rollout rollback | active and previous bundle versions, NACK reason, rollback audit event |
 | Access review workflow | privileged principals, stale grants, service identities, approval evidence |
 
+## A New Server In One Step
+
+1. A database administrator prepares the role, the database and the extensions.
+   The command prints SQL and connects to nothing:
+
+   ```sh
+   udb db prepare-sql --proto proto --role udb_broker --database app > prepare.sql
+   psql -v ON_ERROR_STOP=1 -v password='<choose one>' -f prepare.sql
+   ```
+
+2. Fill the broker's environment (`udb env fill`), then describe the server in
+   `udb.yaml` (a complete file is in `examples/server_setup/udb.yaml`).
+3. `udb up` on the empty database creates the schema, the first catalog, the
+   declared administrator and the policies. With `UDB_ENV=production` it needs
+   `--yes`. A database that holds only some of the tables is not touched.
+4. Start the broker (`udb serve proto`).
+5. `udb up` again: it signs in as `operator:` (or `admin:`), then reconciles
+   service accounts, Vault transit keys, embedding sources and seed rows. Until
+   a broker answers, these steps end in `[next]`.
+
+Running `udb up` once more changes nothing:
+
+- an existing seed row is left as it is; `--overwrite-seed` writes the declared
+  values over rows that differ;
+- role and certificate bindings the file does not declare stay;
+  `--allow-binding-removal` revokes them, and re-issues a binding that was
+  reviewed at an older grant revision;
+- a transit key is created when missing and never rotated; a key with another
+  algorithm is refused;
+- a `generate: true` password file is written once, owner-only, and never
+  changed. Keep it: it is the account's password.
+
+## Database Role
+
+The broker can run as an ordinary role that owns its database: `NOSUPERUSER
+NOBYPASSRLS NOREPLICATION`. PostgreSQL then applies `FORCE ROW LEVEL SECURITY`
+to it, which a superuser silently skips. `udb doctor` prints whether the role is
+a superuser or has `BYPASSRLS`; both should read false.
+
+An administrator prepares the database once:
+
+```sql
+CREATE ROLE udb_broker LOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE NOREPLICATION PASSWORD '<password>';
+CREATE DATABASE udb OWNER udb_broker;
+\c udb
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
+CREATE EXTENSION IF NOT EXISTS pg_trgm;
+CREATE EXTENSION IF NOT EXISTS btree_gin;
+-- Only when pg_partman is installed on the server:
+CREATE SCHEMA partman;
+CREATE EXTENSION pg_partman SCHEMA partman;
+GRANT USAGE, CREATE ON SCHEMA partman TO udb_broker;
+GRANT ALL ON ALL TABLES IN SCHEMA partman TO udb_broker;
+GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA partman TO udb_broker;
+GRANT EXECUTE ON ALL PROCEDURES IN SCHEMA partman TO udb_broker;
+```
+
+Create any other extension your protos declare (for example `vector` or
+`postgis`) the same way. Publications and replication slots are not needed.
+
+Rules:
+
+- Never give the role `BYPASSRLS`, and never set `app.platform_admin` with
+  `ALTER ROLE` or `ALTER DATABASE`: every tenant query would then see every
+  tenant. The broker sets it itself, per transaction or on its identity pool.
+- An owner is filtered only by tables that force row security. A table that only
+  enables it does not restrict the owner.
+- `udb_authn`, `udb_authz` and `udb_idp` tables may be forced; see below.
+- A forced table of your own needs the `app.platform_admin` clause in its
+  policy if tenant purge, tenant backup or online compaction must work on it.
+  Without it they refuse and name the table.
+- A custom setting is not a boundary against someone who can run arbitrary SQL
+  as a role the policy applies to. Do not give such access to the broker's role.
+
+### Forcing row security on identity tables
+
+UDB does not force row security on its identity tables, but you may:
+
+```sql
+ALTER TABLE udb_authn.users FORCE ROW LEVEL SECURITY;
+```
+
+Restart the broker afterwards. Sign-in, sessions, keys and authorization look
+rows up before any tenant is known, so when row security filters the broker's
+role on any table of those schemas, the identity services get their own
+connection pool whose sessions carry `app.platform_admin`. The data plane never
+uses that pool: it still sees only what its tenant setting allows. `udb doctor`
+prints `Identity pool : OK` when it is in use.
+
+The pool doubles the identity connections a broker may open, so size
+`max_connections` for it. It needs a direct connection or session pooling. A
+transaction-pooling proxy loses the session setting or hands it to another
+client; the broker checks for this and refuses to start.
+
+To move an existing database off a superuser, create a new role (the initial
+superuser cannot be demoted) and change the owner of the database and of every
+schema, table, view, sequence, routine and type to it.
+
+### Backing up the database
+
+`pg_dump` as the broker's role stops with "query would be affected by row-level
+security policy". Do not add `--enable-row-security`: it succeeds and leaves
+rows out. Run database backups as a separate role that reads everything:
+
+```sql
+CREATE ROLE udb_backup LOGIN BYPASSRLS PASSWORD '<password>';
+GRANT pg_read_all_data TO udb_backup;
+```
+
+Roles and grants are not part of `pg_dump`; save them with
+`pg_dumpall --globals-only`. UDB's tenant backup below is not a database backup.
+
 ## Backup And Recovery
 
 Back up the canonical store that owns UDB system state for your deployment. Make
@@ -1303,13 +1487,19 @@ native-service tables still migrate, because the broker cannot run without them.
 `UDB_STARTUP_DRY_RUN=true` to start without executing any schema change at all.
 
 When a startup migration (with an approval plan) has
-already applied the changes, only the catalog is behind. Use `udb catalog stage` and
-`udb catalog activate`, which run no DDL. A reviewed plan looks at the manifests, not
-the database, so it still refuses a kind of change it cannot prove, even when the
-table already holds that change. It applies new tables with `CHECK` rules, foreign keys
-and enum columns, and `CHECK` changes. It refuses triggers, materialized views,
-partitioning, generated, identity and serial columns, collations, and a new value on an
-enum type. Use a startup migration for those.
+already applied the changes, only the catalog is behind. For changes that need no review,
+use `udb catalog stage` and `udb catalog activate`, which run no DDL. When `stage` answers
+that the ACTIVE catalog is behind the live schema, for example by removed row policies, use
+`udb catalog transition`: `plan`, `approve`, `apply`, then stage and activate with its run.
+`apply` first compares the tables with the catalog. Where they already match it runs
+nothing and records that it verified them.
+
+A reviewed transition takes new tables, columns, defaults, `NOT NULL`, unique rules, foreign
+keys, indexes, `CHECK` rules, enum values, triggers, row policies, and turning row security
+on. It refuses a change that can lose data, turning row security (or `FORCE`) off, a change
+of the isolation settings, and a change of the partitioning. Use a startup migration for
+those. When the tables do not match after `apply`, the refusal names the table and what
+differs.
 
 To see what a staged catalog changes before you activate it, run
 `udb catalog diff --project <id> --catalog-id <id>`. It compares the stored catalog with

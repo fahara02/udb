@@ -31,6 +31,8 @@ const DATABROKER = "udb.services.v1.DataBroker";
 export interface StorePlane {
   unary(service: string, method: string, request: any, call?: CallOptions): Promise<any>;
   serverStream?(service: string, method: string, request: any, call?: CallOptions): any;
+  /** Renews a due or refused bearer; set on the cores of a `UdbProject`. */
+  renewCredential?(): Promise<void>;
   bidiStream?(service: string, method: string, call?: CallOptions): any;
   /** The client's settings, when the plane is a real client. */
   opts?: { protoRoot?: string; meta?: { correlationId?: string }; deadlineMs?: number };
@@ -1673,6 +1675,8 @@ async function consumeOnce<P>(
   signal?.addEventListener("abort", stopAttempt, { once: true });
   let stream: any;
   try {
+    // A bearer the broker refused is renewed before the next subscription.
+    if (!progress.headers) await plane.renewCredential?.();
     // Progress markers let a consumer of a quiet topic move its stored position
     // past the rest of the journal; they never reach the handler.
     stream = plane.serverStream!(

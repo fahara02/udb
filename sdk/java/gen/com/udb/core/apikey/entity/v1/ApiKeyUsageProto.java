@@ -44,7 +44,7 @@ public final class ApiKeyUsageProto {
       "e.proto\022\031udb.core.apikey.entity.v1\032\037goog" +
       "le/protobuf/timestamp.proto\032\033udb/core/co" +
       "mmon/v1/db.proto\032!udb/core/common/v1/sec" +
-      "urity.proto\"\326\t\n\013ApiKeyUsage\022F\n\010usage_id\030" +
+      "urity.proto\"\222\n\n\013ApiKeyUsage\022F\n\010usage_id\030" +
       "\001 \001(\tB+\202\267\030\'\n\010usage_id\022\004UUID\030\001(\001:\021gen_ran" +
       "dom_uuid()R\007usageId\022\274\001\n\006key_id\030\002 \001(\tB\244\001\202" +
       "\267\030\237\001\n\006key_id\022\004UUID\030\001J9\n\010api_keys\022\006key_id" +
@@ -66,22 +66,24 @@ public final class ApiKeyUsageProto {
       "ENT_TIMESTAMP`\001h\001R\013requestedAt\022_\n\ttenant" +
       "_id\030\t \001(\tBB\202\267\030>\n\ttenant_id\022\013VARCHAR(64)\030" +
       "\001R\037\n\026idx_apikeyusage_tenant\022\005BTREE\230\002\001R\010t" +
-      "enantId:\352\002\372\266\030\317\001\n\016api_key_usages\022\tudb_aut" +
+      "enantId:\246\003\372\266\030\213\002\n\016api_key_usages\022\tudb_aut" +
       "hn\030\005 \001*9Per-request API key usage log fo" +
       "r rate limiting and audit@\001H\003R\014requested" +
-      "_atX\355\002b^\n\020tenant_isolation\032H(tenant_id::" +
-      "text = current_setting(\'app.current_tena" +
-      "nt_id\', true)::text)(\001\212\262\031\221\001\n\006tenant\032\tten" +
-      "ant_id*4tenant_id = current_setting(\'app" +
-      ".current_tenant_id\')2\004none:\022apikey.opera" +
-      "tional@\355\002H\002R\006tenantZ\010standardr\025tenant.da" +
-      "ta_residencyB\201\002\n\035com.udb.core.apikey.ent" +
-      "ity.v1B\020ApiKeyUsageProtoP\001ZEgithub.com/f" +
-      "ahara02/udb/sdk/go/gen/udb/core/apikey/e" +
-      "ntity/v1;entityv1\242\002\004UCAE\252\002\031Udb.Core.Apik" +
-      "ey.Entity.V1\312\002\031Udb\\Core\\Apikey\\Entity\\V1" +
-      "\342\002%Udb\\GPBMetadata\\Core\\Apikey\\Entity\\V1" +
-      "\352\002\035Udb::Core::Apikey::Entity::V1b\006proto3"
+      "_atX\355\002b\231\001\n\020tenant_isolation\032\202\001((tenant_i" +
+      "d::text = current_setting(\'app.current_t" +
+      "enant_id\', true)::text) OR current_setti" +
+      "ng(\'app.platform_admin\', true) = \'true\')" +
+      "(\001\212\262\031\221\001\n\006tenant\032\ttenant_id*4tenant_id = " +
+      "current_setting(\'app.current_tenant_id\')" +
+      "2\004none:\022apikey.operational@\355\002H\002R\006tenantZ" +
+      "\010standardr\025tenant.data_residencyB\201\002\n\035com" +
+      ".udb.core.apikey.entity.v1B\020ApiKeyUsageP" +
+      "rotoP\001ZEgithub.com/fahara02/udb/sdk/go/g" +
+      "en/udb/core/apikey/entity/v1;entityv1\242\002\004" +
+      "UCAE\252\002\031Udb.Core.Apikey.Entity.V1\312\002\031Udb\\C" +
+      "ore\\Apikey\\Entity\\V1\342\002%Udb\\GPBMetadata\\C" +
+      "ore\\Apikey\\Entity\\V1\352\002\035Udb::Core::Apikey" +
+      "::Entity::V1b\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,

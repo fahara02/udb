@@ -1964,8 +1964,32 @@ impl DataBrokerRuntime {
         let project_target = self
             .project_postgres_write_target(project_id, expected_instance)
             .await?;
+        // PostgreSQL refreshes concurrently only through a unique index over plain columns and
+        // all rows. A view without one is refreshed the ordinary way, which locks its readers
+        // out while it runs, instead of failing every time.
+        let concurrently: bool = sqlx::query_scalar(
+            "SELECT NOT EXISTS(SELECT 1 FROM pg_catalog.pg_class c
+                 JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace
+                 WHERE n.nspname::TEXT=$1 AND c.relname::TEXT=$2 AND c.relkind='m')
+             OR EXISTS(SELECT 1 FROM pg_catalog.pg_index i
+                 JOIN pg_catalog.pg_class c ON c.oid=i.indrelid
+                 JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace
+                 WHERE n.nspname::TEXT=$1 AND c.relname::TEXT=$2 AND i.indisunique
+                 AND i.indisvalid AND i.indimmediate AND i.indpred IS NULL AND i.indexprs IS NULL)",
+        )
+        .bind(schema)
+        .bind(name)
+        .fetch_one(&project_target.pool)
+        .await
+        .map_err(|err| {
+            tx_object_internal_status(
+                "refresh_materialized_view",
+                format!("read the view's unique index: {err}"),
+            )
+        })?;
         let sql = format!(
-            "REFRESH MATERIALIZED VIEW CONCURRENTLY {}.{}",
+            "REFRESH MATERIALIZED VIEW {}{}.{}",
+            if concurrently { "CONCURRENTLY " } else { "" },
             qi_runtime(schema),
             qi_runtime(name)
         );

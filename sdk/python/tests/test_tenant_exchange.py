@@ -217,3 +217,11 @@ def test_for_tenant_refuses_another_tenant_and_a_non_canonical_id(broker) -> Non
         assert broker.exchange_attempts == 1, "a non-canonical tenant reached the broker"
     finally:
         home.close()
+
+
+def test_for_tenant_renews_a_refused_home_bearer_and_repeats_the_exchange_once(broker) -> None:
+    with _home(broker) as home:
+        broker.home_bearer = "lost-by-the-broker"
+        with home.for_tenant(MEMBER_TENANT):
+            assert broker.exchange_attempts == 2
+            assert broker.exchanges == 1

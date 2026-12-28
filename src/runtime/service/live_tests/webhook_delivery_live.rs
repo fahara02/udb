@@ -122,7 +122,7 @@ fn hex_lower(bytes: &[u8]) -> String {
     bytes.iter().map(|b| format!("{b:02x}")).collect()
 }
 
-async fn insert_endpoint(
+pub(super) async fn insert_endpoint(
     pool: &sqlx::PgPool,
     tenant_id: &str,
     url: &str,
@@ -169,7 +169,7 @@ async fn insert_endpoint(
 
 /// Journal one published change event for `tenant_id`, `offset_secs` relative
 /// to NOW() (negative = in the past).
-async fn journal_event(
+pub(super) async fn journal_event(
     pool: &sqlx::PgPool,
     tenant_id: &str,
     marker: &str,

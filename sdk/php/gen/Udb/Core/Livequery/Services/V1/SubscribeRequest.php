@@ -62,6 +62,15 @@ class SubscribeRequest extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>string since_event_id = 7 [json_name = "sinceEventId"];</code>
      */
     protected $since_event_id = '';
+    /**
+     * The fields each row carries, in the snapshot and in every change; the primary
+     * key always comes along. A PII, encrypted or masked field needs the scope a
+     * read naming it needs. Empty = every field, except that the snapshot of an
+     * application table leaves out the ones in `LiveQuerySnapshot.omitted_fields`.
+     *
+     * Generated from protobuf field <code>repeated string fields = 8 [json_name = "fields"];</code>
+     */
+    private $fields;
 
     /**
      * Constructor.
@@ -89,6 +98,11 @@ class SubscribeRequest extends \Google\Protobuf\Internal\Message
      *           The broker replays the changes after it from the CDC journal before going
      *           live. Supersedes the `x-udb-livequery-resume` header (still honoured); when
      *           both are set they must name the same event.
+     *     @type string[] $fields
+     *           The fields each row carries, in the snapshot and in every change; the primary
+     *           key always comes along. A PII, encrypted or masked field needs the scope a
+     *           read naming it needs. Empty = every field, except that the snapshot of an
+     *           application table leaves out the ones in `LiveQuerySnapshot.omitted_fields`.
      * }
      */
     public function __construct($data = NULL) {
@@ -286,6 +300,38 @@ class SubscribeRequest extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkString($var, True);
         $this->since_event_id = $var;
+
+        return $this;
+    }
+
+    /**
+     * The fields each row carries, in the snapshot and in every change; the primary
+     * key always comes along. A PII, encrypted or masked field needs the scope a
+     * read naming it needs. Empty = every field, except that the snapshot of an
+     * application table leaves out the ones in `LiveQuerySnapshot.omitted_fields`.
+     *
+     * Generated from protobuf field <code>repeated string fields = 8 [json_name = "fields"];</code>
+     * @return RepeatedField<string>
+     */
+    public function getFields()
+    {
+        return $this->fields;
+    }
+
+    /**
+     * The fields each row carries, in the snapshot and in every change; the primary
+     * key always comes along. A PII, encrypted or masked field needs the scope a
+     * read naming it needs. Empty = every field, except that the snapshot of an
+     * application table leaves out the ones in `LiveQuerySnapshot.omitted_fields`.
+     *
+     * Generated from protobuf field <code>repeated string fields = 8 [json_name = "fields"];</code>
+     * @param string[] $var
+     * @return $this
+     */
+    public function setFields($var)
+    {
+        $arr = GPBUtil::checkRepeatedField($var, \Google\Protobuf\Internal\GPBType::STRING);
+        $this->fields = $arr;
 
         return $this;
     }

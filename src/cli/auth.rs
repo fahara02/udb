@@ -854,6 +854,53 @@ async fn run_auth_command_async(command: AuthCommand) -> Result<serde_json::Valu
                     .unwrap_or_else(|_| user.status.to_string()),
             }))
         }
+        AuthCommand::UserErase {
+            user_id,
+            confirm,
+            reason,
+            delete_files,
+        } => {
+            require("user", &user_id)?;
+            let dry_run = confirm.trim().is_empty();
+            if !dry_run {
+                require("reason", &reason)?;
+            }
+            let mut client = authn_client().await?;
+            let response = client
+                .erase_user(with_metadata(authn_pb::EraseUserRequest {
+                    user_id: user_id.clone(),
+                    confirm_user_id: confirm,
+                    reason,
+                    dry_run,
+                    delete_files,
+                    ..Default::default()
+                }))
+                .await
+                .map_err(|err| format!("user erase failed: {err}"))?
+                .into_inner();
+            let mut report = json!({
+                "user_id": response.user_id,
+                "dry_run": response.dry_run,
+                "already_erased": response.already_erased,
+                "stores": response
+                    .stores
+                    .iter()
+                    .map(|store| json!({
+                        "store": store.store,
+                        "action": store.action,
+                        "rows": store.rows,
+                    }))
+                    .collect::<Vec<_>>(),
+                "remaining": response.remaining,
+            });
+            if dry_run {
+                report["next"] = json!(format!(
+                    "nothing was changed; to erase: udb auth user erase --user {user_id} \
+                     --confirm {user_id} --reason <why>"
+                ));
+            }
+            Ok(report)
+        }
         // UDB-AUTH-009: offline api-key rotation/reconciliation (direct DB, same
         // operator trust model as `auth bootstrap user`).
         AuthCommand::ApiKeyRevoke { key_prefix } => {
@@ -902,9 +949,23 @@ async fn run_auth_command_async(command: AuthCommand) -> Result<serde_json::Valu
             owner_id,
             name,
             scopes,
+            out,
         } => {
             require("owner", &owner_id)?;
+            // The plain key is shown ONCE at creation. It is written to `--out`
+            // or, with UDB_SHOW_SECRET=1, printed; never minted to be lost.
+            let reveal = env::var("UDB_SHOW_SECRET")
+                .map(|v| matches!(v.as_str(), "1" | "true" | "yes" | "on"))
+                .unwrap_or(false);
+            let out = out.trim().to_string();
+            require_key_destination(&out, reveal)?;
             let mut client = apikey_client().await?;
+            // Reserved before the key exists: an existing file or an unwritable
+            // directory stops here, with nothing created.
+            let file = match out.as_str() {
+                "" => None,
+                path => Some(super::private_file::create_new(Path::new(path))?),
+            };
             let response = client
                 .create_api_key(with_metadata(apikey_pb::CreateApiKeyRequest {
                     name,
@@ -915,29 +976,47 @@ async fn run_auth_command_async(command: AuthCommand) -> Result<serde_json::Valu
                     ..Default::default()
                 }))
                 .await
-                .map_err(|err| format!("api-key create failed: {err}"))?
-                .into_inner();
+                .map_err(|err| format!("api-key create failed: {err}"))
+                .map(|response| response.into_inner());
+            let response = match response {
+                Ok(response) => response,
+                Err(err) => {
+                    if file.is_some() {
+                        let _ = std::fs::remove_file(&out);
+                    }
+                    return Err(err);
+                }
+            };
             let key = response
                 .key
                 .ok_or_else(|| "api-key create returned no key".to_string())?;
-            // The plain key is shown ONCE at creation. Redact it by default so it
-            // does not leak into shell history / logs; set UDB_SHOW_SECRET=1 to
-            // reveal it for the single moment the operator needs to store it.
-            let reveal = env::var("UDB_SHOW_SECRET")
-                .map(|v| matches!(v.as_str(), "1" | "true" | "yes" | "on"))
-                .unwrap_or(false);
+            if let Some(mut file) = file {
+                use std::io::Write as _;
+                file.write_all(response.plain_key.as_bytes())
+                    .and_then(|()| file.sync_all())
+                    .map_err(|err| {
+                        format!(
+                            "cannot write {out}: {err}; revoke the key just created: udb auth \
+                             api-key revoke --key {}",
+                            key.key_prefix
+                        )
+                    })?;
+                return Ok(json!({
+                    "key_id": key.key_id,
+                    "key_prefix": key.key_prefix,
+                    "owner_id": key.owner_id,
+                    "status": key.status,
+                    "written": out,
+                }));
+            }
             Ok(json!({
                 "key_id": key.key_id,
                 "key_prefix": key.key_prefix,
                 "owner_id": key.owner_id,
                 "status": key.status,
-                "plain_key": if reveal { response.plain_key } else { redact_secret(&response.plain_key) },
-                "secret_revealed": reveal,
-                "note": if reveal {
-                    "store this key now — it is not retrievable again"
-                } else {
-                    "key redacted; re-run with UDB_SHOW_SECRET=1 to reveal the one-time key"
-                },
+                "plain_key": response.plain_key,
+                "secret_revealed": true,
+                "note": "store this key now — it is not retrievable again",
             }))
         }
         AuthCommand::RoleBind {
@@ -1299,17 +1378,8 @@ fn write_owner_only(path: &Path, bytes: &[u8]) -> Result<(), String> {
     tmp_name.push(name);
     tmp_name.push(format!(".{}.tmp", uuid::Uuid::new_v4()));
     let tmp = parent.join(tmp_name);
-    let mut options = std::fs::OpenOptions::new();
-    options.write(true).create_new(true);
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::OpenOptionsExt;
-        options.mode(0o600);
-    }
     let result = (|| {
-        let mut file = options
-            .open(&tmp)
-            .map_err(|err| format!("cannot create {}: {err}", tmp.display()))?;
+        let mut file = super::private_file::create_new(&tmp)?;
         file.write_all(bytes)
             .and_then(|()| file.sync_all())
             .map_err(|err| format!("cannot write {}: {err}", tmp.display()))?;
@@ -1515,6 +1585,21 @@ fn role_json(role: &authz_entity_pb::Role) -> serde_json::Value {
     })
 }
 
+/// A key is only created when the one-time secret has somewhere to go.
+fn require_key_destination(out: &str, reveal: bool) -> Result<(), String> {
+    if out.is_empty() && !reveal {
+        return Err(
+            "no key was created: pass --out <file> (written owner-only, never overwritten) or \
+             set UDB_SHOW_SECRET=1 to print the one-time key"
+                .to_string(),
+        );
+    }
+    if !out.is_empty() && reveal {
+        return Err("pass --out or UDB_SHOW_SECRET=1, not both".to_string());
+    }
+    Ok(())
+}
+
 fn require(name: &str, value: &str) -> Result<(), String> {
     if value.trim().is_empty() {
         Err(format!("--{name} is required"))
@@ -1690,5 +1775,19 @@ mod membership_cli_tests {
             .as_secs() as i64;
         let expiry = membership_expiry(30).expect("expiry");
         assert!((expiry.seconds - now - 30 * 86_400).abs() <= 2);
+    }
+}
+
+#[cfg(test)]
+mod api_key_destination_tests {
+    use super::require_key_destination;
+
+    #[test]
+    fn a_key_is_only_created_when_its_secret_has_somewhere_to_go() {
+        let refused = require_key_destination("", false).expect_err("nowhere to put it");
+        assert!(refused.contains("no key was created"), "{refused}");
+        assert!(require_key_destination("svc.key", false).is_ok());
+        assert!(require_key_destination("", true).is_ok());
+        assert!(require_key_destination("svc.key", true).is_err());
     }
 }

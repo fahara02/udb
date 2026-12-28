@@ -33,7 +33,7 @@ namespace Udb.Core.LiveQuery.Services.V1 {
             "LnYxLkxpdmVRdWVyeUNvbXBhcmlzb25SAm9wEhQKBXZhbHVlGAMgASgJUgV2",
             "YWx1ZRIWCgZ2YWx1ZXMYBCADKAlSBnZhbHVlcyJkCg5MaXZlUXVlcnlBbnlP",
             "ZhJSCgpwcmVkaWNhdGVzGAEgAygLMjIudWRiLmNvcmUubGl2ZXF1ZXJ5LnNl",
-            "cnZpY2VzLnYxLkxpdmVRdWVyeVByZWRpY2F0ZVIKcHJlZGljYXRlcyL1AgoQ",
+            "cnZpY2VzLnYxLkxpdmVRdWVyeVByZWRpY2F0ZVIKcHJlZGljYXRlcyKNAwoQ",
             "U3Vic2NyaWJlUmVxdWVzdBIbCgl0ZW5hbnRfaWQYASABKAlSCHRlbmFudElk",
             "EiEKDG1lc3NhZ2VfdHlwZRgCIAEoCVILbWVzc2FnZVR5cGUSTAoHZmlsdGVy",
             "cxgDIAMoCzIyLnVkYi5jb3JlLmxpdmVxdWVyeS5zZXJ2aWNlcy52MS5MaXZl",
@@ -41,65 +41,66 @@ namespace Udb.Core.LiveQuery.Services.V1 {
             "cHJvamVjdElkEiUKDnNuYXBzaG90X2xpbWl0GAUgASgFUg1zbmFwc2hvdExp",
             "bWl0EkUKBmFueV9vZhgGIAMoCzIuLnVkYi5jb3JlLmxpdmVxdWVyeS5zZXJ2",
             "aWNlcy52MS5MaXZlUXVlcnlBbnlPZlIFYW55T2YSJAoOc2luY2VfZXZlbnRf",
-            "aWQYByABKAlSDHNpbmNlRXZlbnRJZDogmrIZHAgBGgN1ZGIosOoBMANAAUoJ",
-            "bGl2ZXF1ZXJ5UAEi5AIKEVN1YnNjcmliZVJlc3BvbnNlEk8KCHNuYXBzaG90",
-            "GAEgASgLMjEudWRiLmNvcmUubGl2ZXF1ZXJ5LnNlcnZpY2VzLnYxLkxpdmVR",
-            "dWVyeVNuYXBzaG90SABSCHNuYXBzaG90EkkKBmNoYW5nZRgCIAEoCzIvLnVk",
-            "Yi5jb3JlLmxpdmVxdWVyeS5zZXJ2aWNlcy52MS5MaXZlUXVlcnlDaGFuZ2VI",
-            "AFIGY2hhbmdlElIKCWhlYXJ0YmVhdBgEIAEoCzIyLnVkYi5jb3JlLmxpdmVx",
-            "dWVyeS5zZXJ2aWNlcy52MS5MaXZlUXVlcnlIZWFydGJlYXRIAFIJaGVhcnRi",
-            "ZWF0EjIKBWVycm9yGAMgASgLMhwudWRiLmNvcmUuY29tbW9uLnYxLkFwaUVy",
-            "cm9yUgVlcnJvcjogmrIZHAgBGgN1ZGIosOoBMANAAUoJbGl2ZXF1ZXJ5UAFC",
-            "CQoHcGF5bG9hZCJNChFMaXZlUXVlcnlTbmFwc2hvdBIbCglyb3dzX2pzb24Y",
-            "ASADKAlSCHJvd3NKc29uEhsKCXJvd19jb3VudBgCIAEoA1IIcm93Q291bnQi",
-            "igEKD0xpdmVRdWVyeUNoYW5nZRJBCgJvcBgBIAEoDjIxLnVkYi5jb3JlLmxp",
-            "dmVxdWVyeS5zZXJ2aWNlcy52MS5MaXZlUXVlcnlDaGFuZ2VPcFICb3ASGQoI",
-            "cm93X2pzb24YAiABKAlSB3Jvd0pzb24SGQoIZXZlbnRfaWQYAyABKAlSB2V2",
-            "ZW50SWQiFAoSTGl2ZVF1ZXJ5SGVhcnRiZWF0KvoCChNMaXZlUXVlcnlDb21w",
-            "YXJpc29uEiUKIUxJVkVfUVVFUllfQ09NUEFSSVNPTl9VTlNQRUNJRklFRBAA",
-            "EhwKGExJVkVfUVVFUllfQ09NUEFSSVNPTl9FURABEhwKGExJVkVfUVVFUllf",
-            "Q09NUEFSSVNPTl9ORRACEhwKGExJVkVfUVVFUllfQ09NUEFSSVNPTl9MVBAD",
-            "EhwKGExJVkVfUVVFUllfQ09NUEFSSVNPTl9MRRAEEhwKGExJVkVfUVVFUllf",
-            "Q09NUEFSSVNPTl9HVBAFEhwKGExJVkVfUVVFUllfQ09NUEFSSVNPTl9HRRAG",
-            "EhwKGExJVkVfUVVFUllfQ09NUEFSSVNPTl9JThAHEiAKHExJVkVfUVVFUllf",
-            "Q09NUEFSSVNPTl9OT1RfSU4QCBIhCh1MSVZFX1FVRVJZX0NPTVBBUklTT05f",
-            "SVNfTlVMTBAJEiUKIUxJVkVfUVVFUllfQ09NUEFSSVNPTl9JU19OT1RfTlVM",
-            "TBAKKpwBChFMaXZlUXVlcnlDaGFuZ2VPcBIkCiBMSVZFX1FVRVJZX0NIQU5H",
-            "RV9PUF9VTlNQRUNJRklFRBAAEh8KG0xJVkVfUVVFUllfQ0hBTkdFX09QX0lO",
-            "U0VSVBABEh8KG0xJVkVfUVVFUllfQ0hBTkdFX09QX1VQREFURRACEh8KG0xJ",
-            "VkVfUVVFUllfQ0hBTkdFX09QX0RFTEVURRADMvoFChBMaXZlUXVlcnlTZXJ2",
-            "aWNlEukCCglTdWJzY3JpYmUSMC51ZGIuY29yZS5saXZlcXVlcnkuc2Vydmlj",
-            "ZXMudjEuU3Vic2NyaWJlUmVxdWVzdBoxLnVkYi5jb3JlLmxpdmVxdWVyeS5z",
-            "ZXJ2aWNlcy52MS5TdWJzY3JpYmVSZXNwb25zZSL0AcrzGDoIAhoXdWRiOmxp",
-            "dmVxdWVyeTpzdWJzY3JpYmUgAUoDAQIEahNsaXZlcXVlcnkuU3Vic2NyaWJl",
-            "kAEB0vMYBggBEAEgAdrzGDsIARIJc3Vic2NyaWJlGgN1ZGIosOoBMANAAUoJ",
-            "bGl2ZXF1ZXJ5UAFaEmxpdmVRdWVyeVN1YnNjcmliZfLzGEMKCWxpdmVxdWVy",
-            "eRoIcG9zdGdyZXMyG1VEQl9OQVRJVkVfU0VSVklDRVNfRU5BQkxFRDIPVURC",
-            "X0dSUENfVEFSR0VU+PMYAYLT5JMCHCIXL3YxL2xpdmVxdWVyeTpzdWJzY3Jp",
-            "YmU6ASowARr5AsrwGXQKCWxpdmVxdWVyeRIJbGl2ZXF1ZXJ5GglsaXZlcXVl",
-            "cnkiCkxpdmUgUXVlcnkqCWxpdmVxdWVyeTABOAFoAXoJbGl2ZXF1ZXJ5ggEJ",
-            "bGl2ZXF1ZXJ5igEJbGl2ZXF1ZXJ5kgEQbmF0aXZlLmxpdmVxdWVyedLwGRwI",
-            "ARoDdWRiKLDqATADQAFKCWxpdmVxdWVyeVAB2vAZlQEKCWxpdmVxdWVyeRIU",
-            "dWRiL25hdGl2ZS9saXZlcXVlcnkaG1VEQl9OQVRJVkVfU0VSVklDRVNfRU5B",
-            "QkxFRBoPVURCX0dSUENfVEFSR0VUIht1ZGIubmF0aXZlLmxpdmVxdWVyeS5j",
-            "b25maWc6CWxpdmVxdWVyeUoLVURCX0FQSV9LRVlaD3VkYiBuYXRpdmUgbGlu",
-            "dOLwGUMKCWxpdmVxdWVyeRoIcG9zdGdyZXMyG1VEQl9OQVRJVkVfU0VSVklD",
-            "RVNfRU5BQkxFRDIPVURCX0dSUENfVEFSR0VUQqYCCiJjb20udWRiLmNvcmUu",
-            "bGl2ZXF1ZXJ5LnNlcnZpY2VzLnYxQhVMaXZlcXVlcnlTZXJ2aWNlUHJvdG9Q",
-            "AVpMZ2l0aHViLmNvbS9mYWhhcmEwMi91ZGIvc2RrL2dvL2dlbi91ZGIvY29y",
-            "ZS9saXZlcXVlcnkvc2VydmljZXMvdjE7c2VydmljZXN2MaICBFVDTFOqAh5V",
-            "ZGIuQ29yZS5MaXZlUXVlcnkuU2VydmljZXMuVjHKAh5VZGJcQ29yZVxMaXZl",
-            "cXVlcnlcU2VydmljZXNcVjHiAipVZGJcR1BCTWV0YWRhdGFcQ29yZVxMaXZl",
-            "cXVlcnlcU2VydmljZXNcVjHqAiJVZGI6OkNvcmU6OkxpdmVxdWVyeTo6U2Vy",
-            "dmljZXM6OlYxYgZwcm90bzM="));
+            "aWQYByABKAlSDHNpbmNlRXZlbnRJZBIWCgZmaWVsZHMYCCADKAlSBmZpZWxk",
+            "czogmrIZHAgBGgN1ZGIosOoBMANAAUoJbGl2ZXF1ZXJ5UAEi5AIKEVN1YnNj",
+            "cmliZVJlc3BvbnNlEk8KCHNuYXBzaG90GAEgASgLMjEudWRiLmNvcmUubGl2",
+            "ZXF1ZXJ5LnNlcnZpY2VzLnYxLkxpdmVRdWVyeVNuYXBzaG90SABSCHNuYXBz",
+            "aG90EkkKBmNoYW5nZRgCIAEoCzIvLnVkYi5jb3JlLmxpdmVxdWVyeS5zZXJ2",
+            "aWNlcy52MS5MaXZlUXVlcnlDaGFuZ2VIAFIGY2hhbmdlElIKCWhlYXJ0YmVh",
+            "dBgEIAEoCzIyLnVkYi5jb3JlLmxpdmVxdWVyeS5zZXJ2aWNlcy52MS5MaXZl",
+            "UXVlcnlIZWFydGJlYXRIAFIJaGVhcnRiZWF0EjIKBWVycm9yGAMgASgLMhwu",
+            "dWRiLmNvcmUuY29tbW9uLnYxLkFwaUVycm9yUgVlcnJvcjogmrIZHAgBGgN1",
+            "ZGIosOoBMANAAUoJbGl2ZXF1ZXJ5UAFCCQoHcGF5bG9hZCJ0ChFMaXZlUXVl",
+            "cnlTbmFwc2hvdBIbCglyb3dzX2pzb24YASADKAlSCHJvd3NKc29uEhsKCXJv",
+            "d19jb3VudBgCIAEoA1IIcm93Q291bnQSJQoOb21pdHRlZF9maWVsZHMYAyAD",
+            "KAlSDW9taXR0ZWRGaWVsZHMiigEKD0xpdmVRdWVyeUNoYW5nZRJBCgJvcBgB",
+            "IAEoDjIxLnVkYi5jb3JlLmxpdmVxdWVyeS5zZXJ2aWNlcy52MS5MaXZlUXVl",
+            "cnlDaGFuZ2VPcFICb3ASGQoIcm93X2pzb24YAiABKAlSB3Jvd0pzb24SGQoI",
+            "ZXZlbnRfaWQYAyABKAlSB2V2ZW50SWQiFAoSTGl2ZVF1ZXJ5SGVhcnRiZWF0",
+            "KvoCChNMaXZlUXVlcnlDb21wYXJpc29uEiUKIUxJVkVfUVVFUllfQ09NUEFS",
+            "SVNPTl9VTlNQRUNJRklFRBAAEhwKGExJVkVfUVVFUllfQ09NUEFSSVNPTl9F",
+            "URABEhwKGExJVkVfUVVFUllfQ09NUEFSSVNPTl9ORRACEhwKGExJVkVfUVVF",
+            "UllfQ09NUEFSSVNPTl9MVBADEhwKGExJVkVfUVVFUllfQ09NUEFSSVNPTl9M",
+            "RRAEEhwKGExJVkVfUVVFUllfQ09NUEFSSVNPTl9HVBAFEhwKGExJVkVfUVVF",
+            "UllfQ09NUEFSSVNPTl9HRRAGEhwKGExJVkVfUVVFUllfQ09NUEFSSVNPTl9J",
+            "ThAHEiAKHExJVkVfUVVFUllfQ09NUEFSSVNPTl9OT1RfSU4QCBIhCh1MSVZF",
+            "X1FVRVJZX0NPTVBBUklTT05fSVNfTlVMTBAJEiUKIUxJVkVfUVVFUllfQ09N",
+            "UEFSSVNPTl9JU19OT1RfTlVMTBAKKpwBChFMaXZlUXVlcnlDaGFuZ2VPcBIk",
+            "CiBMSVZFX1FVRVJZX0NIQU5HRV9PUF9VTlNQRUNJRklFRBAAEh8KG0xJVkVf",
+            "UVVFUllfQ0hBTkdFX09QX0lOU0VSVBABEh8KG0xJVkVfUVVFUllfQ0hBTkdF",
+            "X09QX1VQREFURRACEh8KG0xJVkVfUVVFUllfQ0hBTkdFX09QX0RFTEVURRAD",
+            "MvoFChBMaXZlUXVlcnlTZXJ2aWNlEukCCglTdWJzY3JpYmUSMC51ZGIuY29y",
+            "ZS5saXZlcXVlcnkuc2VydmljZXMudjEuU3Vic2NyaWJlUmVxdWVzdBoxLnVk",
+            "Yi5jb3JlLmxpdmVxdWVyeS5zZXJ2aWNlcy52MS5TdWJzY3JpYmVSZXNwb25z",
+            "ZSL0AcrzGDoIAhoXdWRiOmxpdmVxdWVyeTpzdWJzY3JpYmUgAUoDAQIEahNs",
+            "aXZlcXVlcnkuU3Vic2NyaWJlkAEB0vMYBggBEAEgAdrzGDsIARIJc3Vic2Ny",
+            "aWJlGgN1ZGIosOoBMANAAUoJbGl2ZXF1ZXJ5UAFaEmxpdmVRdWVyeVN1YnNj",
+            "cmliZfLzGEMKCWxpdmVxdWVyeRoIcG9zdGdyZXMyG1VEQl9OQVRJVkVfU0VS",
+            "VklDRVNfRU5BQkxFRDIPVURCX0dSUENfVEFSR0VU+PMYAYLT5JMCHCIXL3Yx",
+            "L2xpdmVxdWVyeTpzdWJzY3JpYmU6ASowARr5AsrwGXQKCWxpdmVxdWVyeRIJ",
+            "bGl2ZXF1ZXJ5GglsaXZlcXVlcnkiCkxpdmUgUXVlcnkqCWxpdmVxdWVyeTAB",
+            "OAFoAXoJbGl2ZXF1ZXJ5ggEJbGl2ZXF1ZXJ5igEJbGl2ZXF1ZXJ5kgEQbmF0",
+            "aXZlLmxpdmVxdWVyedLwGRwIARoDdWRiKLDqATADQAFKCWxpdmVxdWVyeVAB",
+            "2vAZlQEKCWxpdmVxdWVyeRIUdWRiL25hdGl2ZS9saXZlcXVlcnkaG1VEQl9O",
+            "QVRJVkVfU0VSVklDRVNfRU5BQkxFRBoPVURCX0dSUENfVEFSR0VUIht1ZGIu",
+            "bmF0aXZlLmxpdmVxdWVyeS5jb25maWc6CWxpdmVxdWVyeUoLVURCX0FQSV9L",
+            "RVlaD3VkYiBuYXRpdmUgbGludOLwGUMKCWxpdmVxdWVyeRoIcG9zdGdyZXMy",
+            "G1VEQl9OQVRJVkVfU0VSVklDRVNfRU5BQkxFRDIPVURCX0dSUENfVEFSR0VU",
+            "QqYCCiJjb20udWRiLmNvcmUubGl2ZXF1ZXJ5LnNlcnZpY2VzLnYxQhVMaXZl",
+            "cXVlcnlTZXJ2aWNlUHJvdG9QAVpMZ2l0aHViLmNvbS9mYWhhcmEwMi91ZGIv",
+            "c2RrL2dvL2dlbi91ZGIvY29yZS9saXZlcXVlcnkvc2VydmljZXMvdjE7c2Vy",
+            "dmljZXN2MaICBFVDTFOqAh5VZGIuQ29yZS5MaXZlUXVlcnkuU2VydmljZXMu",
+            "VjHKAh5VZGJcQ29yZVxMaXZlcXVlcnlcU2VydmljZXNcVjHiAipVZGJcR1BC",
+            "TWV0YWRhdGFcQ29yZVxMaXZlcXVlcnlcU2VydmljZXNcVjHqAiJVZGI6OkNv",
+            "cmU6OkxpdmVxdWVyeTo6U2VydmljZXM6OlYxYgZwcm90bzM="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::Google.Api.AnnotationsReflection.Descriptor, global::Udb.Core.Common.V1.DtoReflection.Descriptor, global::Udb.Core.Common.V1.SecurityReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::Udb.Core.LiveQuery.Services.V1.LiveQueryComparison), typeof(global::Udb.Core.LiveQuery.Services.V1.LiveQueryChangeOp), }, null, new pbr::GeneratedClrTypeInfo[] {
             new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Core.LiveQuery.Services.V1.LiveQueryPredicate), global::Udb.Core.LiveQuery.Services.V1.LiveQueryPredicate.Parser, new[]{ "Field", "Op", "Value", "Values" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Core.LiveQuery.Services.V1.LiveQueryAnyOf), global::Udb.Core.LiveQuery.Services.V1.LiveQueryAnyOf.Parser, new[]{ "Predicates" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Core.LiveQuery.Services.V1.SubscribeRequest), global::Udb.Core.LiveQuery.Services.V1.SubscribeRequest.Parser, new[]{ "TenantId", "MessageType", "Filters", "ProjectId", "SnapshotLimit", "AnyOf", "SinceEventId" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Core.LiveQuery.Services.V1.SubscribeRequest), global::Udb.Core.LiveQuery.Services.V1.SubscribeRequest.Parser, new[]{ "TenantId", "MessageType", "Filters", "ProjectId", "SnapshotLimit", "AnyOf", "SinceEventId", "Fields" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Core.LiveQuery.Services.V1.SubscribeResponse), global::Udb.Core.LiveQuery.Services.V1.SubscribeResponse.Parser, new[]{ "Snapshot", "Change", "Heartbeat", "Error" }, new[]{ "Payload" }, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Core.LiveQuery.Services.V1.LiveQuerySnapshot), global::Udb.Core.LiveQuery.Services.V1.LiveQuerySnapshot.Parser, new[]{ "RowsJson", "RowCount" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Core.LiveQuery.Services.V1.LiveQuerySnapshot), global::Udb.Core.LiveQuery.Services.V1.LiveQuerySnapshot.Parser, new[]{ "RowsJson", "RowCount", "OmittedFields" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Core.LiveQuery.Services.V1.LiveQueryChange), global::Udb.Core.LiveQuery.Services.V1.LiveQueryChange.Parser, new[]{ "Op", "RowJson", "EventId" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Core.LiveQuery.Services.V1.LiveQueryHeartbeat), global::Udb.Core.LiveQuery.Services.V1.LiveQueryHeartbeat.Parser, null, null, null, null, null)
           }));
@@ -698,6 +699,7 @@ namespace Udb.Core.LiveQuery.Services.V1 {
       snapshotLimit_ = other.snapshotLimit_;
       anyOf_ = other.anyOf_.Clone();
       sinceEventId_ = other.sinceEventId_;
+      fields_ = other.fields_.Clone();
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -816,6 +818,23 @@ namespace Udb.Core.LiveQuery.Services.V1 {
       }
     }
 
+    /// <summary>Field number for the "fields" field.</summary>
+    public const int FieldsFieldNumber = 8;
+    private static readonly pb::FieldCodec<string> _repeated_fields_codec
+        = pb::FieldCodec.ForString(66);
+    private readonly pbc::RepeatedField<string> fields_ = new pbc::RepeatedField<string>();
+    /// <summary>
+    /// The fields each row carries, in the snapshot and in every change; the primary
+    /// key always comes along. A PII, encrypted or masked field needs the scope a
+    /// read naming it needs. Empty = every field, except that the snapshot of an
+    /// application table leaves out the ones in `LiveQuerySnapshot.omitted_fields`.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public pbc::RepeatedField<string> Fields {
+      get { return fields_; }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -838,6 +857,7 @@ namespace Udb.Core.LiveQuery.Services.V1 {
       if (SnapshotLimit != other.SnapshotLimit) return false;
       if(!anyOf_.Equals(other.anyOf_)) return false;
       if (SinceEventId != other.SinceEventId) return false;
+      if(!fields_.Equals(other.fields_)) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -852,6 +872,7 @@ namespace Udb.Core.LiveQuery.Services.V1 {
       if (SnapshotLimit != 0) hash ^= SnapshotLimit.GetHashCode();
       hash ^= anyOf_.GetHashCode();
       if (SinceEventId.Length != 0) hash ^= SinceEventId.GetHashCode();
+      hash ^= fields_.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -892,6 +913,7 @@ namespace Udb.Core.LiveQuery.Services.V1 {
         output.WriteRawTag(58);
         output.WriteString(SinceEventId);
       }
+      fields_.WriteTo(output, _repeated_fields_codec);
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -924,6 +946,7 @@ namespace Udb.Core.LiveQuery.Services.V1 {
         output.WriteRawTag(58);
         output.WriteString(SinceEventId);
       }
+      fields_.WriteTo(ref output, _repeated_fields_codec);
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -951,6 +974,7 @@ namespace Udb.Core.LiveQuery.Services.V1 {
       if (SinceEventId.Length != 0) {
         size += 1 + pb::CodedOutputStream.ComputeStringSize(SinceEventId);
       }
+      size += fields_.CalculateSize(_repeated_fields_codec);
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
       }
@@ -980,6 +1004,7 @@ namespace Udb.Core.LiveQuery.Services.V1 {
       if (other.SinceEventId.Length != 0) {
         SinceEventId = other.SinceEventId;
       }
+      fields_.Add(other.fields_);
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
 
@@ -1027,6 +1052,10 @@ namespace Udb.Core.LiveQuery.Services.V1 {
             SinceEventId = input.ReadString();
             break;
           }
+          case 66: {
+            fields_.AddEntriesFrom(input, _repeated_fields_codec);
+            break;
+          }
         }
       }
     #endif
@@ -1072,6 +1101,10 @@ namespace Udb.Core.LiveQuery.Services.V1 {
           }
           case 58: {
             SinceEventId = input.ReadString();
+            break;
+          }
+          case 66: {
+            fields_.AddEntriesFrom(ref input, _repeated_fields_codec);
             break;
           }
         }
@@ -1517,6 +1550,7 @@ namespace Udb.Core.LiveQuery.Services.V1 {
     public LiveQuerySnapshot(LiveQuerySnapshot other) : this() {
       rowsJson_ = other.rowsJson_.Clone();
       rowCount_ = other.rowCount_;
+      omittedFields_ = other.omittedFields_.Clone();
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -1552,6 +1586,23 @@ namespace Udb.Core.LiveQuery.Services.V1 {
       }
     }
 
+    /// <summary>Field number for the "omitted_fields" field.</summary>
+    public const int OmittedFieldsFieldNumber = 3;
+    private static readonly pb::FieldCodec<string> _repeated_omittedFields_codec
+        = pb::FieldCodec.ForString(26);
+    private readonly pbc::RepeatedField<string> omittedFields_ = new pbc::RepeatedField<string>();
+    /// <summary>
+    /// Fields left out of every row because the subscription named no `fields`.
+    /// They are not empty in the database, and later changes do carry them (masked
+    /// without `udb:pii:read`). To have them here, name them in
+    /// `SubscribeRequest.fields`.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public pbc::RepeatedField<string> OmittedFields {
+      get { return omittedFields_; }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -1569,6 +1620,7 @@ namespace Udb.Core.LiveQuery.Services.V1 {
       }
       if(!rowsJson_.Equals(other.rowsJson_)) return false;
       if (RowCount != other.RowCount) return false;
+      if(!omittedFields_.Equals(other.omittedFields_)) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -1578,6 +1630,7 @@ namespace Udb.Core.LiveQuery.Services.V1 {
       int hash = 1;
       hash ^= rowsJson_.GetHashCode();
       if (RowCount != 0L) hash ^= RowCount.GetHashCode();
+      hash ^= omittedFields_.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -1601,6 +1654,7 @@ namespace Udb.Core.LiveQuery.Services.V1 {
         output.WriteRawTag(16);
         output.WriteInt64(RowCount);
       }
+      omittedFields_.WriteTo(output, _repeated_omittedFields_codec);
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -1616,6 +1670,7 @@ namespace Udb.Core.LiveQuery.Services.V1 {
         output.WriteRawTag(16);
         output.WriteInt64(RowCount);
       }
+      omittedFields_.WriteTo(ref output, _repeated_omittedFields_codec);
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -1630,6 +1685,7 @@ namespace Udb.Core.LiveQuery.Services.V1 {
       if (RowCount != 0L) {
         size += 1 + pb::CodedOutputStream.ComputeInt64Size(RowCount);
       }
+      size += omittedFields_.CalculateSize(_repeated_omittedFields_codec);
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
       }
@@ -1646,6 +1702,7 @@ namespace Udb.Core.LiveQuery.Services.V1 {
       if (other.RowCount != 0L) {
         RowCount = other.RowCount;
       }
+      omittedFields_.Add(other.omittedFields_);
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
 
@@ -1673,6 +1730,10 @@ namespace Udb.Core.LiveQuery.Services.V1 {
             RowCount = input.ReadInt64();
             break;
           }
+          case 26: {
+            omittedFields_.AddEntriesFrom(input, _repeated_omittedFields_codec);
+            break;
+          }
         }
       }
     #endif
@@ -1698,6 +1759,10 @@ namespace Udb.Core.LiveQuery.Services.V1 {
           }
           case 16: {
             RowCount = input.ReadInt64();
+            break;
+          }
+          case 26: {
+            omittedFields_.AddEntriesFrom(ref input, _repeated_omittedFields_codec);
             break;
           }
         }

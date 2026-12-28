@@ -15380,6 +15380,155 @@
         "x-udb-operation-kind": "read_only"
       }
     },
+    "/v1/auth/users/{userId}/erase": {
+      "post": {
+        "summary": "Erase a PERSON's account, as an admin of their tenant. In one transaction\nthe username, email, phone, name, attributes and credentials are replaced\nor removed, every session and refresh family ends, roles and rules naming\nthe person go, and `udb.authn.user.erased.v1` is recorded. The account id\nstays, deactivated for good, so records that name it remain valid; the\nusername and email are free again. Messages and, with delete_files, uploaded\nfiles follow. The response lists what is left. Refused for a service account\nand for the last active admin of the tenant. Repeating it is safe.",
+        "operationId": "eraseUser",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1EraseUserResponse"
+            }
+          },
+          "400": {
+            "description": "gRPC INVALID_ARGUMENT/FAILED_PRECONDITION mapped to HTTP 400. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "INVALID_ARGUMENT",
+              "FAILED_PRECONDITION"
+            ]
+          },
+          "401": {
+            "description": "gRPC UNAUTHENTICATED mapped to HTTP 401. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "UNAUTHENTICATED"
+            ]
+          },
+          "403": {
+            "description": "gRPC PERMISSION_DENIED mapped to HTTP 403. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "PERMISSION_DENIED"
+            ]
+          },
+          "404": {
+            "description": "gRPC NOT_FOUND mapped to HTTP 404. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "NOT_FOUND"
+            ]
+          },
+          "409": {
+            "description": "gRPC ALREADY_EXISTS/ABORTED mapped to HTTP 409. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "ALREADY_EXISTS",
+              "ABORTED"
+            ]
+          },
+          "429": {
+            "description": "gRPC RESOURCE_EXHAUSTED mapped to HTTP 429. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "RESOURCE_EXHAUSTED"
+            ]
+          },
+          "500": {
+            "description": "gRPC UNKNOWN/INTERNAL/DATA_LOSS mapped to HTTP 500. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "UNKNOWN",
+              "INTERNAL",
+              "DATA_LOSS"
+            ]
+          },
+          "501": {
+            "description": "gRPC UNIMPLEMENTED mapped to HTTP 501. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "UNIMPLEMENTED"
+            ]
+          },
+          "503": {
+            "description": "gRPC UNAVAILABLE mapped to HTTP 503. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "UNAVAILABLE"
+            ]
+          },
+          "504": {
+            "description": "gRPC DEADLINE_EXCEEDED mapped to HTTP 504. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "DEADLINE_EXCEEDED"
+            ]
+          },
+          "default": {
+            "description": "Unexpected gRPC error response. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "UNKNOWN"
+            ]
+          }
+        },
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/AuthnServiceEraseUserBody"
+            }
+          }
+        ],
+        "tags": [
+          "AuthnService"
+        ],
+        "x-udb-sdk-alias": "erase_user",
+        "x-udb-scope": [
+          "udb:authn:erase-user"
+        ],
+        "x-udb-retry-safe": false,
+        "x-udb-idempotency": {
+          "request_key_field": "",
+          "server_generated_key": false,
+          "duplicate_response_field": "",
+          "replay_safe": false
+        },
+        "x-udb-resource": "auth",
+        "x-udb-operation-kind": "destructive"
+      }
+    },
     "/v1/auth/users/{userId}/mfa/factors": {
       "get": {
         "operationId": "listMfaFactors",
@@ -48217,6 +48366,149 @@
         "x-udb-operation-kind": "read_only"
       }
     },
+    "/v1/vault/transit:describe": {
+      "post": {
+        "summary": "Does this tenant have a transit key of this name, and which version is\nactive? Works for signing and non-signing keys. It reads version numbers,\nstates and creation times only: no key material is unwrapped or returned.\nA missing key is `exists = false`, not an error. READ-ONLY.",
+        "operationId": "vaultGetTransitKey",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetTransitKeyResponse"
+            }
+          },
+          "400": {
+            "description": "gRPC INVALID_ARGUMENT/FAILED_PRECONDITION mapped to HTTP 400. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "INVALID_ARGUMENT",
+              "FAILED_PRECONDITION"
+            ]
+          },
+          "401": {
+            "description": "gRPC UNAUTHENTICATED mapped to HTTP 401. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "UNAUTHENTICATED"
+            ]
+          },
+          "403": {
+            "description": "gRPC PERMISSION_DENIED mapped to HTTP 403. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "PERMISSION_DENIED"
+            ]
+          },
+          "404": {
+            "description": "gRPC NOT_FOUND mapped to HTTP 404. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "NOT_FOUND"
+            ]
+          },
+          "409": {
+            "description": "gRPC ALREADY_EXISTS/ABORTED mapped to HTTP 409. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "ALREADY_EXISTS",
+              "ABORTED"
+            ]
+          },
+          "429": {
+            "description": "gRPC RESOURCE_EXHAUSTED mapped to HTTP 429. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "RESOURCE_EXHAUSTED"
+            ]
+          },
+          "500": {
+            "description": "gRPC UNKNOWN/INTERNAL/DATA_LOSS mapped to HTTP 500. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "UNKNOWN",
+              "INTERNAL",
+              "DATA_LOSS"
+            ]
+          },
+          "501": {
+            "description": "gRPC UNIMPLEMENTED mapped to HTTP 501. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "UNIMPLEMENTED"
+            ]
+          },
+          "503": {
+            "description": "gRPC UNAVAILABLE mapped to HTTP 503. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "UNAVAILABLE"
+            ]
+          },
+          "504": {
+            "description": "gRPC DEADLINE_EXCEEDED mapped to HTTP 504. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "DEADLINE_EXCEEDED"
+            ]
+          },
+          "default": {
+            "description": "Unexpected gRPC error response. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "UNKNOWN"
+            ]
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1GetTransitKeyRequest"
+            }
+          }
+        ],
+        "tags": [
+          "VaultService"
+        ],
+        "x-udb-sdk-alias": "get_transit_key",
+        "x-udb-scope": [
+          "udb:vault:read-key"
+        ],
+        "x-udb-retry-safe": true,
+        "x-udb-idempotency": {
+          "request_key_field": "",
+          "server_generated_key": false,
+          "duplicate_response_field": "",
+          "replay_safe": false
+        },
+        "x-udb-resource": "vault",
+        "x-udb-operation-kind": "read_only"
+      }
+    },
     "/v1/vault/transit:encrypt": {
       "post": {
         "summary": "Encrypt plaintext under the ACTIVE version of a named key. Returns a\nversioned ciphertext envelope; the key material is never returned.",
@@ -54126,6 +54418,30 @@
         }
       }
     },
+    "AuthnServiceEraseUserBody": {
+      "type": "object",
+      "properties": {
+        "confirmUserId": {
+          "type": "string",
+          "description": "Must repeat user_id: an erasure cannot be undone. Not needed on a dry run."
+        },
+        "reason": {
+          "type": "string",
+          "description": "Recorded with the erasure. Must not contain personal data."
+        },
+        "dryRun": {
+          "type": "boolean",
+          "description": "Report what would be erased and change nothing."
+        },
+        "deleteFiles": {
+          "type": "boolean",
+          "description": "Also delete the files this person uploaded, bytes included. Without it the\nfiles are kept and counted in the response."
+        },
+        "context": {
+          "$ref": "#/definitions/coreCommonV1RequestContext"
+        }
+      }
+    },
     "AuthnServiceGenerateRecoveryCodesBody": {
       "type": "object",
       "properties": {
@@ -59715,6 +60031,57 @@
         }
       }
     },
+    "v1EraseUserResponse": {
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string"
+        },
+        "dryRun": {
+          "type": "boolean"
+        },
+        "alreadyErased": {
+          "type": "boolean",
+          "description": "The account had been erased before; this call only repeated the clean-up."
+        },
+        "stores": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1ErasedStore"
+          }
+        },
+        "remaining": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "What this erasure does not remove, and what removes it."
+        },
+        "erasedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "v1ErasedStore": {
+      "type": "object",
+      "properties": {
+        "store": {
+          "type": "string",
+          "description": "Which store, for example \"sessions\" or \"notifications\"."
+        },
+        "action": {
+          "type": "string",
+          "description": "\"deleted\", \"cleared\" (the row stays without personal data) or \"kept\"."
+        },
+        "rows": {
+          "type": "string",
+          "format": "int64"
+        }
+      },
+      "description": "One store an account erasure touched."
+    },
     "v1EvaluateContext": {
       "type": "object",
       "properties": {
@@ -61437,6 +61804,48 @@
         "overallSuccessRate": {
           "type": "number",
           "format": "double"
+        }
+      }
+    },
+    "v1GetTransitKeyRequest": {
+      "type": "object",
+      "properties": {
+        "tenantId": {
+          "type": "string",
+          "description": "Empty means the verified caller's tenant; another tenant is refused."
+        },
+        "keyName": {
+          "type": "string"
+        }
+      }
+    },
+    "v1GetTransitKeyResponse": {
+      "type": "object",
+      "properties": {
+        "exists": {
+          "type": "boolean"
+        },
+        "keyName": {
+          "type": "string"
+        },
+        "algorithm": {
+          "type": "string"
+        },
+        "activeVersion": {
+          "type": "integer",
+          "format": "int32",
+          "description": "The version Encrypt and Sign use; 0 when no version is ACTIVE."
+        },
+        "versions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1TransitKeyVersionInfo"
+          },
+          "description": "Newest first."
+        },
+        "error": {
+          "$ref": "#/definitions/v1ApiError"
         }
       }
     },
@@ -63243,6 +63652,13 @@
         "rowCount": {
           "type": "string",
           "format": "int64"
+        },
+        "omittedFields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Fields left out of every row because the subscription named no `fields`.\nThey are not empty in the database, and later changes do carry them (masked\nwithout `udb:pii:read`). To have them here, name them in\n`SubscribeRequest.fields`."
         }
       }
     },
@@ -69005,6 +69421,13 @@
         "sinceEventId": {
           "type": "string",
           "description": "Durable resume: the last `LiveQueryChange.event_id` this client delivered.\nThe broker replays the changes after it from the CDC journal before going\nlive. Supersedes the `x-udb-livequery-resume` header (still honoured); when\nboth are set they must name the same event."
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The fields each row carries, in the snapshot and in every change; the primary\nkey always comes along. A PII, encrypted or masked field needs the scope a\nread naming it needs. Empty = every field, except that the snapshot of an\napplication table leaves out the ones in `LiveQuerySnapshot.omitted_fields`."
         }
       }
     },
@@ -69349,6 +69772,23 @@
           "$ref": "#/definitions/v1ApiError"
         }
       }
+    },
+    "v1TransitKeyVersionInfo": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "state": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "description": "One stored version of a transit key: no key material."
     },
     "v1TransitPublicKey": {
       "type": "object",

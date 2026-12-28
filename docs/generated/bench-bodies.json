@@ -572,8 +572,8 @@
     "operation_id": "emergencyRevoke",
     "op_kind": "DESTRUCTIVE",
     "request_msg": "EmergencyRevokeRequest",
-    "body": "`{ \"principal_id\": \"<seed:subject>\", \"reason\": \"perf\" }`",
-    "notes": "Provide at least one revoke target: `signing_key_id` (<seed:key_id>) / `token_family_id` / `tenant_id` / `principal_id` (<seed:subject>). This bench row targets only the seeded disposable principal, not the whole active tenant. Optional `context`."
+    "body": "`{ \"principal_id\": \"<seed:user_id>\", \"reason\": \"perf\" }`",
+    "notes": "Provide at least one revoke target: `signing_key_id` (<seed:key_id>) / `token_family_id` / `tenant_id` / `principal_id` (<seed:user_id>, the account id). This bench row targets only the seeded disposable principal, not the whole active tenant. Optional `context`."
   },
   {
     "file": "authn.md",
@@ -586,6 +586,18 @@
     "request_msg": "EnrollMFARequest",
     "body": "`{ \"user_id\": \"<seed:user_id>\", \"mfa_type\": \"AUTH_FACTOR_KIND_TOTP\" }`",
     "notes": "`mfa_type` enum (AuthFactorKind, non-UNSPECIFIED). Optional `context`."
+  },
+  {
+    "file": "authn.md",
+    "rpc": "EraseUser",
+    "service": "AuthnService",
+    "wire_rpc": "AuthnService/EraseUser",
+    "api_alias": "erase_user",
+    "operation_id": "eraseUser",
+    "op_kind": "DESTRUCTIVE",
+    "request_msg": "EraseUserRequest",
+    "body": "`{ \"user_id\": \"<seed:change_status_user_id>\", \"dry_run\": true, \"reason\": \"perf\" }`",
+    "notes": "A dry run: counts what the erasure of a disposable seeded user would remove and changes nothing, so it repeats and no other row loses its account."
   },
   {
     "file": "authn.md",
@@ -4714,6 +4726,18 @@
     "request_msg": "GetSecretRequest",
     "body": "`{ \"tenant_id\": \"<seed:tenant_id>\", \"secret_path\": \"<seed:vault_secret_path>\", \"version\": 0 }`",
     "notes": "reads the seeded secret version."
+  },
+  {
+    "file": "vault.md",
+    "rpc": "GetTransitKey",
+    "service": "VaultService",
+    "wire_rpc": "VaultService/GetTransitKey",
+    "api_alias": "get_transit_key",
+    "operation_id": "vaultGetTransitKey",
+    "op_kind": "READ_ONLY",
+    "request_msg": "GetTransitKeyRequest",
+    "body": "`{ \"tenant_id\": \"<seed:tenant_id>\", \"key_name\": \"<seed:vault_key_name>\" }`",
+    "notes": "reads whether the seeded transit key exists and its versions; never key material."
   },
   {
     "file": "vault.md",

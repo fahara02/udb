@@ -30,6 +30,7 @@ mod authz_rebac_live;
 mod cdc_live;
 mod delegated_token_live;
 mod device_sign_in_live;
+mod erase_user_live;
 mod events_audit_tx_live;
 #[cfg(feature = "kafka")]
 mod events_live;
@@ -48,6 +49,7 @@ mod notification_live;
 // The fake OpenID provider is reached over the IdP plane's HTTP client.
 #[cfg(feature = "http-client")]
 mod oidc_login_live;
+mod owner_identity_live;
 mod password_cpu_live;
 // Passkeys need the WebAuthn ceremony code, which only the `webauthn` build has.
 #[cfg(feature = "webauthn")]

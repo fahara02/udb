@@ -1162,7 +1162,11 @@ async fn live_cdc_named_consumer_enforces_owner_scope_and_resumes_after_retentio
         &f.tenant,
         &f.users[0],
         "",
-        &["udb:admin".into(), "udb:cdc:read".into()],
+        &[
+            "udb:admin".into(),
+            "udb:platform_admin".into(),
+            "udb:cdc:read".into(),
+        ],
     );
     let slot = format!("consumer-status-{}", Uuid::new_v4().simple());
     let control = crate::proto::CdcControlRequest {

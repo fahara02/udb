@@ -44,8 +44,8 @@ public final class UserProto {
       "db.core.authn.entity.v1\032\037google/protobuf" +
       "/timestamp.proto\032$udb/core/authn/entity/" +
       "v1/enums.proto\032\033udb/core/common/v1/db.pr" +
-      "oto\032!udb/core/common/v1/security.proto\"\376" +
-      "\'\n\004User\022C\n\007user_id\030\001 \001(\tB*\202\267\030&\n\007user_id\022" +
+      "oto\032!udb/core/common/v1/security.proto\"\272" +
+      "(\n\004User\022C\n\007user_id\030\001 \001(\tB*\202\267\030&\n\007user_id\022" +
       "\004UUID\030\001(\001:\021gen_random_uuid()R\006userId\022\274\001\n" +
       "\010username\030\002 \001(\tB\237\001\340\265\030\001\202\267\030\226\001\n\010username\022\013V" +
       "ARCHAR(80)\030\001 \001B%username ~ \'^[a-z][a-z0-" +
@@ -152,34 +152,35 @@ public final class UserProto {
       "MPTZZ`Set while the verified phone is en" +
       "rolled as an SMS second factor; cleared " +
       "when the phone changesR\020smsMfaEnrolledAt" +
-      ":\304\006\242\265\0307\010\001\022\022udb:user:{user_id}\030\254\002 \001(\001:\022RE" +
-      "DIS_CLUSTER_ADDRB\004user\372\266\030\350\004\n\005users\022\tudb_" +
+      ":\200\007\242\265\0307\010\001\022\022udb:user:{user_id}\030\254\002 \001(\001:\022RE" +
+      "DIS_CLUSTER_ADDRB\004user\372\266\030\244\005\n\005users\022\tudb_" +
       "authn\030\001 \001*HAccounts authenticated by UDB" +
       " or mapped from external identity provid" +
-      "ers0\0018\001@\001b^\n\020tenant_isolation\032H(tenant_i" +
-      "d::text = current_setting(\'app.current_t" +
-      "enant_id\', true)::text)(\001\212\001.\n\017idx_users_" +
-      "email\022\005BTREE\030\001:\013email <> \'\'Z\005email\232\001\022\n\010p" +
-      "gcrypto\022\006public\232\001\021\n\007pg_trgm\022\006public\252\001O\n\032" +
-      "trg_users_touch_updated_at\022\006BEFORE\032\006UPDA" +
-      "TE\"\034udb_authn.touch_updated_at()*\003ROW\302\001\332" +
-      "\001\n\031touch_updated_at_function\022\010postgres\032\017" +
-      "before_triggers\"\241\001CREATE OR REPLACE FUNC" +
-      "TION udb_authn.touch_updated_at()\nRETURN" +
-      "S trigger\nLANGUAGE plpgsql\nAS $$\nBEGIN\n " +
-      " NEW.updated_at = CURRENT_TIMESTAMP;\n  R" +
-      "ETURN NEW;\nEND;\n$$;\352\001\007primary\372\001\013authn:ad" +
-      "min\212\262\031\227\001\n\006tenant\032\ttenant_id*4tenant_id =" +
-      " current_setting(\'app.current_tenant_id\'" +
-      ")2\013soft_delete:\021authn.operational@\373\023H\002R\006" +
-      "tenantZ\010standardr\025tenant.data_residencyB" +
-      "\364\001\n\034com.udb.core.authn.entity.v1B\tUserPr" +
-      "otoP\001ZDgithub.com/fahara02/udb/sdk/go/ge" +
-      "n/udb/core/authn/entity/v1;entityv1\242\002\004UC" +
-      "AE\252\002\030Udb.Core.Authn.Entity.V1\312\002\030Udb\\Core" +
-      "\\Authn\\Entity\\V1\342\002$Udb\\GPBMetadata\\Core\\" +
-      "Authn\\Entity\\V1\352\002\034Udb::Core::Authn::Enti" +
-      "ty::V1b\006proto3"
+      "ers0\0018\001@\001b\231\001\n\020tenant_isolation\032\202\001((tenan" +
+      "t_id::text = current_setting(\'app.curren" +
+      "t_tenant_id\', true)::text) OR current_se" +
+      "tting(\'app.platform_admin\', true) = \'tru" +
+      "e\')(\001\212\001.\n\017idx_users_email\022\005BTREE\030\001:\013emai" +
+      "l <> \'\'Z\005email\232\001\022\n\010pgcrypto\022\006public\232\001\021\n\007" +
+      "pg_trgm\022\006public\252\001O\n\032trg_users_touch_upda" +
+      "ted_at\022\006BEFORE\032\006UPDATE\"\034udb_authn.touch_" +
+      "updated_at()*\003ROW\302\001\332\001\n\031touch_updated_at_" +
+      "function\022\010postgres\032\017before_triggers\"\241\001CR" +
+      "EATE OR REPLACE FUNCTION udb_authn.touch" +
+      "_updated_at()\nRETURNS trigger\nLANGUAGE p" +
+      "lpgsql\nAS $$\nBEGIN\n  NEW.updated_at = CU" +
+      "RRENT_TIMESTAMP;\n  RETURN NEW;\nEND;\n$$;\352" +
+      "\001\007primary\372\001\013authn:admin\212\262\031\227\001\n\006tenant\032\tte" +
+      "nant_id*4tenant_id = current_setting(\'ap" +
+      "p.current_tenant_id\')2\013soft_delete:\021auth" +
+      "n.operational@\373\023H\002R\006tenantZ\010standardr\025te" +
+      "nant.data_residencyB\364\001\n\034com.udb.core.aut" +
+      "hn.entity.v1B\tUserProtoP\001ZDgithub.com/fa" +
+      "hara02/udb/sdk/go/gen/udb/core/authn/ent" +
+      "ity/v1;entityv1\242\002\004UCAE\252\002\030Udb.Core.Authn." +
+      "Entity.V1\312\002\030Udb\\Core\\Authn\\Entity\\V1\342\002$U" +
+      "db\\GPBMetadata\\Core\\Authn\\Entity\\V1\352\002\034Ud" +
+      "b::Core::Authn::Entity::V1b\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,

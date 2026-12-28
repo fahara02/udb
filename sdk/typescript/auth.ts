@@ -278,7 +278,9 @@ export class UdbAuthClient {
       // broker, a revoked session): renew it and make the call exactly once more.
       // AuthnService calls are never repeated; their refusal is about the
       // credential in the request.
-      if (!gate || client === this.authn || !sent || !this.bearerRejected?.(sent, err)) throw err;
+      // The tenant exchange is the exception: its credential is that bearer.
+      const credentialInRequest = client === this.authn && method !== "ExchangeServiceTokenForTenant";
+      if (!gate || credentialInRequest || !sent || !this.bearerRejected?.(sent, err)) throw err;
       await gate();
       return this.send<T>(client, method, request);
     }
@@ -311,9 +313,9 @@ export class UdbAuthClient {
    *  calls that renew a credential: they carry theirs in the request, and an expired
    *  or revoked bearer must not ride along. The view never runs the call gate (a
    *  renewal must not wait on itself) and bounds each call by `deadlineMs`. */
-  withoutCredentials(options: { deadlineMs?: number } = {}): UdbAuthClient {
+  withoutCredentials(options: { deadlineMs?: number; scopes?: string[] } = {}): UdbAuthClient {
     const view: UdbAuthClient = Object.create(this);
-    view.meta = { ...this.meta, bearerToken: undefined, apiKey: undefined };
+    view.meta = { ...this.meta, scopes: options.scopes ?? this.meta.scopes, bearerToken: undefined, apiKey: undefined };
     view.callGate = undefined;
     view.bearerRejected = undefined;
     view.deadlineMs = options.deadlineMs ?? this.deadlineMs;

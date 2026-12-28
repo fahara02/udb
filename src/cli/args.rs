@@ -99,6 +99,7 @@ pub(crate) enum Command {
         project: String,
         catalog_id: String,
         reason: String,
+        reviewed_run: Option<String>,
         dsn: Option<String>,
     },
     /// `udb catalog diff --project <id> --catalog-id <id> [--against <id>]`: what a
@@ -496,10 +497,20 @@ pub(crate) enum AuthCommand {
         action: String,
         reason: String,
     },
+    /// `udb auth user erase --user <uuid> [--confirm <uuid> --reason <r>]
+    /// [--delete-files]`: EraseUser. Without --confirm it only reports.
+    UserErase {
+        user_id: String,
+        confirm: String,
+        reason: String,
+        delete_files: bool,
+    },
     ApiKeyCreate {
         owner_id: String,
         name: String,
         scopes: Vec<String>,
+        /// `--out <file>`: where the one-time key is written, owner-only.
+        out: String,
     },
     /// UDB-AUTH-009: offline API-key rotation/reconciliation the CLI lacked.
     ApiKeyRevoke {
@@ -856,8 +867,9 @@ pub(crate) enum OpsCommand {
         tenant: String,
         dsn: String,
         changed_by: String,
-        /// `--allow-policy-removal`: soft-delete active rules the file no longer declares.
-        allow_removal: bool,
+        /// `--allow-policy-removal <id>` (repeatable): the rules an apply may
+        /// remove because the file no longer declares them.
+        removals: Vec<String>,
         /// `--additive`: only add the declared rules that are missing; never
         /// remove or change another rule (rules the file omits are kept).
         additive: bool,
@@ -870,12 +882,13 @@ pub(crate) enum OpsCommand {
         out: String,
     },
     /// `udb identity diff|apply -f <identities.(yaml|json)> [--tenant <uuid>]
-    ///   [--allow-transfer]`
+    ///   [--allow-transfer] [--allow-binding-removal]`
     Identity {
         apply: bool,
         file: String,
         tenant: String,
         allow_transfer: bool,
+        allow_binding_removal: bool,
     },
     /// `udb projection status|backfill <message type> [--project <id>]
     ///   [--limit <rows>]`
@@ -916,12 +929,27 @@ pub(crate) enum OpsCommand {
         receipt_out: String,
     },
     /// `udb data seed -f <seed.(yaml|json)> [--tenant <uuid>] [--project <id>]
-    ///   [--dry-run]`
+    ///   [--dry-run] [--overwrite]`
     DataSeed {
         file: String,
         tenant: String,
         project: String,
         dry_run: bool,
+        overwrite: bool,
+    },
+    /// `udb schema change [-f udb.yaml] [--yes] [--rehearse …]`
+    SchemaChange(Box<super::schema_change::SchemaChangeOptions>),
+    /// `udb schema drop-copy --copy-server <dsn> --database <name>`
+    SchemaDropCopy {
+        copy_server: String,
+        database: String,
+    },
+    /// `udb db prepare-sql [--proto <dir>] [--role <name>] [--database <name>]`:
+    /// the SQL a database administrator runs before the first start.
+    DbPrepareSql {
+        proto: String,
+        role: String,
+        database: String,
     },
 }
 
@@ -1094,6 +1122,12 @@ fn parse_auth_subcommand(args: &[String]) -> Option<(AuthCommand, usize)> {
                 reason: flag_value("--reason").unwrap_or_default(),
             }
         }
+        (Some("user"), Some("erase")) => AuthCommand::UserErase {
+            user_id: flag_value("--user").unwrap_or_default(),
+            confirm: flag_value("--confirm").unwrap_or_default(),
+            reason: flag_value("--reason").unwrap_or_default(),
+            delete_files: has_flag("--delete-files"),
+        },
         (Some("session"), Some("revoke")) => AuthCommand::SessionRevoke {
             session_id: flag_value("--session").unwrap_or_default(),
             principal_id: flag_value("--principal").unwrap_or_default(),
@@ -1103,6 +1137,7 @@ fn parse_auth_subcommand(args: &[String]) -> Option<(AuthCommand, usize)> {
             owner_id: flag_value("--owner").unwrap_or_default(),
             name: flag_value("--name").unwrap_or_default(),
             scopes: flag_values("--scope"),
+            out: flag_value("--out").unwrap_or_default(),
         },
         (Some("api-key"), Some("revoke")) => AuthCommand::ApiKeyRevoke {
             key_prefix: flag_value("--key").unwrap_or_default(),
@@ -1452,6 +1487,15 @@ fn parse_compliance_subcommand(args: &[String]) -> Option<(ComplianceCommand, us
     Some((command, 2))
 }
 
+/// The rule ids after each `--allow-policy-removal`. A bare flag names none, so
+/// the run lists what must be named.
+fn policy_removals(args: &[String]) -> Vec<String> {
+    args.windows(2)
+        .filter(|w| w[0] == "--allow-policy-removal" && !w[1].starts_with('-'))
+        .map(|w| w[1].clone())
+        .collect()
+}
+
 /// Parse `udb policy|identity diff|apply …` and `udb data seed …`. Returns the
 /// command and the number of leading positional tokens consumed (2).
 fn parse_ops_subcommand(args: &[String]) -> Option<(OpsCommand, usize)> {
@@ -1479,7 +1523,7 @@ fn parse_ops_subcommand(args: &[String]) -> Option<(OpsCommand, usize)> {
             tenant: flag_value("--tenant").unwrap_or_default(),
             dsn: flag_value("--dsn").unwrap_or_default(),
             changed_by: flag_value("--by").unwrap_or_default(),
-            allow_removal: has_flag("--allow-policy-removal"),
+            removals: policy_removals(args),
             additive: has_flag("--additive"),
         },
         (Some("policy"), Some("export")) => OpsCommand::PolicyExport {
@@ -1494,6 +1538,36 @@ fn parse_ops_subcommand(args: &[String]) -> Option<(OpsCommand, usize)> {
             file: file(),
             tenant: flag_value("--tenant").unwrap_or_default(),
             allow_transfer: has_flag("--allow-transfer"),
+            allow_binding_removal: has_flag("--allow-binding-removal"),
+        },
+        (Some("schema"), Some("change")) => {
+            OpsCommand::SchemaChange(Box::new(super::schema_change::SchemaChangeOptions {
+                file: file(),
+                project: flag_value("--project").unwrap_or_default(),
+                tenant: flag_value("--tenant").unwrap_or_default(),
+                dsn: flag_value("--dsn").unwrap_or_default(),
+                proto: flag_value("--proto").unwrap_or_default(),
+                target: flag_value("--target").unwrap_or_default(),
+                yes: has_flag("--yes"),
+                json: has_flag("--json"),
+                rehearse: has_flag("--rehearse"),
+                rehearse_dsn: flag_value("--rehearse-dsn").unwrap_or_default(),
+                copy: has_flag("--copy"),
+                copy_server: flag_value("--copy-server").unwrap_or_default(),
+                copy_free_path: flag_value("--copy-free-path").unwrap_or_default(),
+                copy_without_space_check: has_flag("--copy-without-space-check"),
+                drop_copy: has_flag("--drop-copy"),
+                rehearsal_child: has_flag("--rehearsal-child"),
+            }))
+        }
+        (Some("schema"), Some("drop-copy")) => OpsCommand::SchemaDropCopy {
+            copy_server: flag_value("--copy-server").unwrap_or_default(),
+            database: flag_value("--database").unwrap_or_default(),
+        },
+        (Some("db"), Some("prepare-sql")) => OpsCommand::DbPrepareSql {
+            proto: flag_value("--proto").unwrap_or_default(),
+            role: flag_value("--role").unwrap_or_default(),
+            database: flag_value("--database").unwrap_or_default(),
         },
         (Some("projection"), Some(verb @ ("status" | "backfill"))) => OpsCommand::Projection {
             backfill: verb == "backfill",
@@ -1530,7 +1604,9 @@ fn parse_ops_subcommand(args: &[String]) -> Option<(OpsCommand, usize)> {
             dry_run: has_flag("--dry-run"),
             yes: has_flag("--yes"),
             allow_transfer: has_flag("--allow-transfer"),
-            allow_policy_removal: has_flag("--allow-policy-removal"),
+            policy_removals: policy_removals(args),
+            allow_binding_removal: has_flag("--allow-binding-removal"),
+            overwrite_seed: has_flag("--overwrite-seed"),
             json: has_flag("--json"),
         }),
         (Some("subject"), Some("purge")) => OpsCommand::SubjectPurge {
@@ -1560,6 +1636,7 @@ fn parse_ops_subcommand(args: &[String]) -> Option<(OpsCommand, usize)> {
             tenant: flag_value("--tenant").unwrap_or_default(),
             project: flag_value("--project").unwrap_or_default(),
             dry_run: has_flag("--dry-run"),
+            overwrite: has_flag("--overwrite"),
         },
         _ => return None,
     };
@@ -1708,6 +1785,10 @@ pub(crate) const VALUE_FLAGS: &[&str] = &[
     "--selector-kind",
     "--selector-value",
     "--username",
+    "--database",
+    "--rehearse-dsn",
+    "--copy-server",
+    "--copy-free-path",
 ];
 
 /// Collect positional (non-flag) tokens after `start`, skipping any token that
@@ -1795,6 +1876,7 @@ pub(crate) fn parse_args(args: &[String]) -> (Command, String, String, String) {
                 project: flag_value("--project").unwrap_or_default(),
                 catalog_id: flag_value("--catalog-id").unwrap_or_default(),
                 reason: flag_value("--reason").unwrap_or_default(),
+                reviewed_run: flag_value("--reviewed-run"),
                 dsn: flag_value("--dsn"),
             }
         }
@@ -2133,7 +2215,8 @@ pub(crate) fn parse_args(args: &[String]) -> (Command, String, String, String) {
             }
         }
         Some("policy") | Some("identity") | Some("data") | Some("projection") | Some("events")
-        | Some("resources") | Some("up") | Some("migrate") | Some("subject")
+        | Some("resources") | Some("up") | Some("migrate") | Some("subject") | Some("db")
+        | Some("schema")
             if parse_ops_subcommand(args).is_some() =>
         {
             let (ops_command, consumed) =
@@ -2451,7 +2534,10 @@ pub(crate) fn parse_args(args: &[String]) -> (Command, String, String, String) {
         .skip(offset)
         .filter_map(|(index, arg)| {
             // Drop the value token that follows any value-taking flag.
-            if index > offset && VALUE_FLAGS.contains(&args[index - 1].as_str()) {
+            if index > offset
+                && (VALUE_FLAGS.contains(&args[index - 1].as_str())
+                    || (args[index - 1] == "--allow-policy-removal" && !arg.starts_with('-')))
+            {
                 return None;
             }
 
@@ -2489,6 +2575,15 @@ pub(crate) fn parse_args(args: &[String]) -> (Command, String, String, String) {
                         | "--persist"
                         | "--live"
                         | "--allow-policy-removal"
+                        | "--allow-binding-removal"
+                        | "--overwrite-seed"
+                        | "--overwrite"
+                        | "--rehearse"
+                        | "--rehearsal-child"
+                        | "--copy"
+                        | "--delete-files"
+                        | "--copy-without-space-check"
+                        | "--drop-copy"
                         | "--all"
                         | "--allow-transfer"
                         | "--consumer"

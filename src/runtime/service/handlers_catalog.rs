@@ -955,7 +955,14 @@ impl DataBrokerService {
         &self,
         request: Request<CatalogVersionRequest>,
     ) -> Result<Response<CatalogVersionResponse>, Status> {
-        let (started, security) = authorized_call!(self, request, "RollbackCatalog");
+        let started = Instant::now();
+        let (security, principal) = match self
+            .authorize_catalog_request(&request, "RollbackCatalog")
+            .await
+        {
+            Ok(caller) => caller,
+            Err(err) => return self.record_grpc("RollbackCatalog", started, Err(err)),
+        };
         if let Err(err) = require_server_operator(&security, "RollbackCatalog") {
             return self.record_grpc("RollbackCatalog", started, Err(err));
         }
@@ -975,27 +982,55 @@ impl DataBrokerService {
                 )),
             );
         }
-        let actor = security.service_identity.clone();
+        let actor = if req.reviewed_migration_run_id.trim().is_empty() {
+            security.service_identity.clone()
+        } else {
+            match reviewed_catalog_actor(
+                &security,
+                principal.as_ref(),
+                req.context.as_ref(),
+                "RollbackCatalog",
+            ) {
+                Ok(actor) => actor,
+                Err(err) => return self.record_grpc("RollbackCatalog", started, Err(err)),
+            }
+        };
         let runtime = self.runtime_snapshot();
         let project_id_for_rollback = project_id.clone();
         let version_for_rollback = req.version.clone();
         let reason_for_rollback = req.reason.clone();
         let actor_for_rollback = actor.clone();
         let idempotency_key = req.idempotency_key.clone();
+        let reviewed_run_id = req.reviewed_migration_run_id.clone();
+        let tenant_id = security.tenant_id.clone();
         self.catalog.set_authority_fresh(false);
         let result = self
             .execute_with_channel(
                 crate::runtime::channels::OperationChannel::Admin,
                 || async move {
-                    runtime
-                        .rollback_catalog(
-                            &project_id_for_rollback,
-                            &version_for_rollback,
-                            &reason_for_rollback,
-                            &actor_for_rollback,
-                            &idempotency_key,
-                        )
-                        .await
+                    if reviewed_run_id.trim().is_empty() {
+                        runtime
+                            .rollback_catalog(
+                                &project_id_for_rollback,
+                                &version_for_rollback,
+                                &reason_for_rollback,
+                                &actor_for_rollback,
+                                &idempotency_key,
+                            )
+                            .await
+                    } else {
+                        runtime
+                            .rollback_catalog_reviewed(
+                                &project_id_for_rollback,
+                                &version_for_rollback,
+                                &reason_for_rollback,
+                                &actor_for_rollback,
+                                &idempotency_key,
+                                &tenant_id,
+                                &reviewed_run_id,
+                            )
+                            .await
+                    }
                 },
             )
             .await;

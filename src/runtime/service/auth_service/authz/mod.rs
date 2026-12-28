@@ -1589,6 +1589,38 @@ impl AuthzServiceImpl {
         })
     }
 
+    /// The tenant to read one record under. A tenant's caller reads its own; a
+    /// platform admin names a record of any tenant by its id, so the record says.
+    async fn authz_record_tenant(
+        &self,
+        caller_tenant: &str,
+        message_type: &str,
+        id_field: &str,
+        id: uuid::Uuid,
+    ) -> Result<String, Status> {
+        // An internal call has no verified caller: it keeps the tenant it was given.
+        let is_platform_admin = crate::runtime::service::method_security::claim_context_present()
+            && authz_record_tenant_scope().is_none();
+        let (true, Some(pool)) = (is_platform_admin, self.pg_pool.as_ref()) else {
+            return Ok(caller_tenant.to_string());
+        };
+        let m =
+            crate::runtime::native_catalog::native_model(message_type, &[id_field, "tenant_id"]);
+        let tenant: Option<String> = sqlx::query_scalar(&format!(
+            "SELECT COALESCE({}::text, '') FROM {} WHERE {} = $1",
+            m.q("tenant_id"),
+            m.relation,
+            m.q(id_field),
+        ))
+        .bind(id)
+        .fetch_optional(crate::runtime::system_scope::system(pool))
+        .await
+        .map_err(|err| {
+            crate::runtime::executor_utils::sqlx_error_to_status("authz_record_tenant", &err)
+        })?;
+        Ok(tenant.unwrap_or_else(|| caller_tenant.to_string()))
+    }
+
     /// Read one UUID-addressed mutation target from the same control primary
     /// used by revision transactions. Preserve the resolved request tenant on
     /// internal calls as well as the verified caller's tenant on public calls.
@@ -4193,9 +4225,17 @@ impl AuthzService for AuthzServiceImpl {
                 },
             ]);
         }
+        let record_tenant = self
+            .authz_record_tenant(
+                &context.tenant_id,
+                "udb.core.authz.entity.v1.UserRole",
+                "user_role_id",
+                user_role_id,
+            )
+            .await?;
         let Some(scope_row) = self
             .read_authz_mutation_row(
-                &context.tenant_id,
+                &record_tenant,
                 "udb.core.authz.entity.v1.UserRole",
                 filter.clone(),
                 &["tenant_id", "user_id"],
@@ -4778,9 +4818,17 @@ impl AuthzService for AuthzServiceImpl {
             op: ComparisonOp::Eq,
             value: LogicalValue::String(role_id.to_string()),
         };
+        let record_tenant = self
+            .authz_record_tenant(
+                &context.tenant_id,
+                "udb.core.authz.entity.v1.Role",
+                "role_id",
+                role_id,
+            )
+            .await?;
         let Some(scope_row) = self
             .read_authz_mutation_row(
-                &context.tenant_id,
+                &record_tenant,
                 "udb.core.authz.entity.v1.Role",
                 id_filter.clone(),
                 &["tenant_id", "project_id"],
@@ -5077,9 +5125,17 @@ impl AuthzService for AuthzServiceImpl {
                 require_affected: true,
             };
             let context = authz_tenant_mutation_context(&metadata, "delete_policy_rule")?;
+            let record_tenant = self
+                .authz_record_tenant(
+                    &context.tenant_id,
+                    "udb.core.authz.entity.v1.PolicyRule",
+                    "policy_id",
+                    policy_id,
+                )
+                .await?;
             let Some(scope_row) = self
                 .read_authz_mutation_row(
-                    &context.tenant_id,
+                    &record_tenant,
                     "udb.core.authz.entity.v1.PolicyRule",
                     op.filter.clone(),
                     &["tenant_id", "project_id"],

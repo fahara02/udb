@@ -1,10 +1,11 @@
 //! `udb up`: one command from a project's protos to a served catalog.
 //!
-//! It builds the manifest, checks the database schema against it, gives the
-//! project its catalog (the first bootstrap, nothing when the ACTIVE catalog
-//! already matches, or the reviewed transition when it does not), reconciles
-//! the declared policies, identities, embedding sources and seed data, and
-//! reports the project check and the `.env` posture. Each step prints one line;
+//! It builds the manifest, checks the database schema against it (creating it on
+//! an empty database), gives the project its catalog (the first bootstrap,
+//! nothing when the ACTIVE catalog already matches, or the reviewed transition
+//! when it does not), creates the declared first administrator, reconciles the
+//! declared policies, identities, Vault transit keys, embedding sources and
+//! seed data, and reports the project check and the `.env` posture. Each step prints one line;
 //! a step that needs a person names the exact next command and only the
 //! credentials that command needs. Running it again changes nothing that is
 //! already in place.
@@ -39,8 +40,13 @@ pub(crate) struct UpOptions {
     /// under UDB_ENV=production). Never approves a reviewed transition.
     pub yes: bool,
     pub allow_transfer: bool,
-    /// Soft-delete active policy rules the file no longer declares.
-    pub allow_policy_removal: bool,
+    /// The ids of the active rules this run may remove because the file no
+    /// longer declares them.
+    pub policy_removals: Vec<String>,
+    /// Revoke role and certificate bindings the file no longer declares.
+    pub allow_binding_removal: bool,
+    /// Write the declared seed values over rows that differ.
+    pub overwrite_seed: bool,
     /// Machine mode: the JSON report on stdout only, no step lines on stderr.
     pub json: bool,
 }
@@ -72,7 +78,7 @@ impl StepStatus {
 
 /// Steps that only report: a `[next]` from them never stops the run or
 /// changes the exit code.
-const ADVISORY_STEPS: &[&str] = &["check", "runtime-flags"];
+const ADVISORY_STEPS: &[&str] = &["database-role", "check", "runtime-flags"];
 
 const NEEDS_PG: &str = "UDB_PG_DSN (or DATABASE_URL, or --dsn)";
 const NEEDS_BROKER: &str = "UDB_AUTH_TOKEN (or UDB_BEARER_TOKEN) set to an authorized operator \
@@ -252,8 +258,14 @@ impl UpContext {
         if self.options.allow_transfer {
             command.push_str(" --allow-transfer");
         }
-        if self.options.allow_policy_removal {
-            command.push_str(" --allow-policy-removal");
+        for id in &self.options.policy_removals {
+            command.push_str(&format!(" --allow-policy-removal {id}"));
+        }
+        if self.options.allow_binding_removal {
+            command.push_str(" --allow-binding-removal");
+        }
+        if self.options.overwrite_seed {
+            command.push_str(" --overwrite-seed");
         }
         if !extra.is_empty() {
             command.push(' ');
@@ -295,8 +307,44 @@ impl UpContext {
     }
 }
 
+/// The first administrator as udb.yaml declares it.
+type Admin = super::ops_cli::AdminSection;
+
+/// What the database holds under the declared administrator's username.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(super) struct AdminState {
+    pub tenant_id: String,
+    pub status: String,
+    pub owner: bool,
+    pub platform_admin: bool,
+}
+
+/// The declarations `drive` applies besides the manifest and tenant policies.
+#[derive(Default)]
+pub(super) struct Setup<'a> {
+    pub(super) admin: Option<&'a Admin>,
+    /// Rules of the platform domain (`*`).
+    pub(super) platform_policies: &'a [AuthzPolicy],
+}
+
 /// What `udb up` reads and changes. `LiveBackend` is the real one.
-pub(crate) trait UpBackend {
+pub(super) trait UpBackend: TransitionRunner {
+    /// `(superuser, bypasses row-level security)` of the broker's role.
+    async fn database_role(&mut self) -> Result<(bool, bool), String>;
+    /// How many of the manifest's tables exist.
+    async fn tables_present(&mut self, manifest: &CatalogManifest) -> Result<usize, String>;
+    /// The startup migration, on an empty database.
+    async fn migrate(&mut self) -> Result<(), String>;
+    /// The user with this username, in any tenant.
+    async fn admin_state(&mut self, username: &str) -> Result<Option<AdminState>, String>;
+    /// Create the administrator, or complete one that exists.
+    async fn create_admin(
+        &mut self,
+        tenant: &str,
+        project: &str,
+        admin: &Admin,
+        exists: bool,
+    ) -> Result<String, String>;
     /// Live-schema differences from `manifest`, one message each.
     async fn schema_drift(&mut self, manifest: &CatalogManifest) -> Result<Vec<String>, String>;
     /// The ACTIVE catalog as `(catalog_id, schema checksum)`.
@@ -308,26 +356,52 @@ pub(crate) trait UpBackend {
         tenant: &str,
         declared: Vec<AuthzPolicy>,
         apply: bool,
+        removals: &[String],
     ) -> Result<udb::runtime::service::PolicyReconcileReport, String>;
-    /// One `udb catalog transition` command.
+}
+
+/// One `udb catalog transition` command; what [`transition_step`] runs through.
+pub(super) trait TransitionRunner {
     async fn transition(&mut self, command: TransitionCommand) -> Result<Value, String>;
 }
 
-/// The schema, catalog and policy steps. Stops at the first step that must
-/// stop; the caller runs the remaining steps only when this returns true.
-pub(crate) async fn drive<B: UpBackend>(
+/// The schema, catalog, administrator and policy steps. Stops at the first step
+/// that must stop; the caller runs the remaining steps only when this returns
+/// true.
+#[allow(clippy::too_many_arguments)]
+pub(super) async fn drive<B: UpBackend>(
     ctx: &UpContext,
     manifest: &CatalogManifest,
     policies: &[AuthzPolicy],
+    setup: &Setup<'_>,
     backend: &mut B,
     steps: &mut Steps,
     report: &mut serde_json::Map<String, Value>,
     approve_prompt: &mut dyn FnMut(&str, &Value) -> bool,
 ) -> bool {
+    // Report-only. A role that cannot be read is not a reason to stop.
+    if let Ok((superuser, bypass)) = backend.database_role().await
+        && (superuser || bypass)
+    {
+        steps.record(StepOutcome::next(
+            "database-role",
+            format!(
+                "the database role {}, so row-level security does not isolate tenants from the \
+                 broker; connect as a plain owner role instead",
+                if superuser {
+                    "is a superuser"
+                } else {
+                    "has BYPASSRLS"
+                }
+            ),
+            format!("udb db prepare-sql --proto {}", ctx.proto_root),
+            None,
+        ));
+    }
     // Observe the catalog before judging the schema: differences the reviewed
     // transition applies are expected, the same differences under an
     // unchanged catalog are not.
-    let drift = match backend.schema_drift(manifest).await {
+    let mut drift = match backend.schema_drift(manifest).await {
         Ok(drift) => drift,
         Err(err) => {
             steps.record(StepOutcome::failed(
@@ -347,22 +421,179 @@ pub(crate) async fn drive<B: UpBackend>(
             return false;
         }
     };
-    let differs = active
-        .as_ref()
-        .is_some_and(|(_, checksum)| checksum != &manifest.checksum_sha256);
-    if steps.record(schema_step(ctx, manifest, &drift, differs)) {
-        return false;
+    // An empty database is created here: no ACTIVE catalog and NONE of the
+    // manifest's tables. A partly populated one is left for a person.
+    let empty = if active.is_none() && !drift.is_empty() && !manifest.tables.is_empty() {
+        match backend.tables_present(manifest).await {
+            Ok(present) => present == 0,
+            Err(err) => {
+                steps.record(StepOutcome::failed(
+                    "schema",
+                    format!("could not list the existing tables because {err}"),
+                ));
+                return false;
+            }
+        }
+    } else {
+        false
+    };
+    if empty {
+        let tables = manifest.tables.len();
+        if ctx.options.dry_run || ctx.needs_yes() {
+            let (why, extra) = if ctx.options.dry_run {
+                ("(dry run)", ctx.yes_flag())
+            } else {
+                ("after --yes, which UDB_ENV=production needs", "--yes")
+            };
+            steps.record(StepOutcome::next(
+                "schema",
+                format!("the database is empty; would create {tables} table(s), the first catalog and the declared setup {why}"),
+                ctx.up_command(extra),
+                Some(NEEDS_PG),
+            ));
+            return false;
+        }
+        if let Err(err) = backend.migrate().await {
+            steps.record(StepOutcome::failed(
+                "schema",
+                format!("creating the schema on the empty database failed because {err}"),
+            ));
+            return false;
+        }
+        drift = match backend.schema_drift(manifest).await {
+            Ok(drift) => drift,
+            Err(err) => {
+                steps.record(StepOutcome::failed(
+                    "schema",
+                    format!("could not compare the database with the protos because {err}"),
+                ));
+                return false;
+            }
+        };
+        if drift.is_empty() {
+            steps.record(StepOutcome::done(
+                "schema",
+                format!("created {tables} table(s) on an empty database"),
+            ));
+        } else if steps.record(schema_step(ctx, manifest, &drift, false)) {
+            return false;
+        }
+    } else {
+        let differs = active
+            .as_ref()
+            .is_some_and(|(_, checksum)| checksum != &manifest.checksum_sha256);
+        if steps.record(schema_step(ctx, manifest, &drift, differs)) {
+            return false;
+        }
     }
     let catalog = catalog_step(ctx, manifest, active, backend, approve_prompt).await;
     report.insert("catalog".into(), json!({ "detail": catalog.detail }));
     if steps.record(catalog) {
         return false;
     }
-    let (policy, policy_report) = policy_step(ctx, policies, backend).await;
+    if let Some(admin) = setup.admin {
+        let outcome = admin_step(ctx, admin, backend).await;
+        if steps.record(outcome) {
+            return false;
+        }
+    }
+    if !setup.platform_policies.is_empty() {
+        let (outcome, platform_report) = policy_step(
+            ctx,
+            "platform-policies",
+            "*",
+            setup.platform_policies,
+            backend,
+        )
+        .await;
+        if let Some(platform_report) = platform_report {
+            report.insert("platform_policies".into(), platform_report);
+        }
+        if steps.record(outcome) {
+            return false;
+        }
+    }
+    let (policy, policy_report) =
+        policy_step(ctx, "policies", &ctx.tenant, policies, backend).await;
     if let Some(policy_report) = policy_report {
         report.insert("policies".into(), policy_report);
     }
     !steps.record(policy)
+}
+
+/// The declared first administrator: created when the username is free, left
+/// alone when it is complete, refused when it belongs to another tenant.
+async fn admin_step<B: UpBackend>(ctx: &UpContext, admin: &Admin, backend: &mut B) -> StepOutcome {
+    let username = admin.username.trim().to_ascii_lowercase();
+    let state = match backend.admin_state(&username).await {
+        Ok(state) => state,
+        Err(err) => {
+            return StepOutcome::failed(
+                "admin",
+                format!("could not read the user '{username}' because {err}"),
+            );
+        }
+    };
+    let what = match &state {
+        None => format!("create the administrator '{username}'"),
+        Some(state) => {
+            if !state.tenant_id.eq_ignore_ascii_case(&ctx.tenant) {
+                return StepOutcome::failed(
+                    "admin",
+                    format!(
+                        "refused: the username '{username}' belongs to tenant {}, not {}; \
+                         declare another username",
+                        state.tenant_id, ctx.tenant
+                    ),
+                );
+            }
+            if !matches!(state.status.as_str(), "ACTIVE" | "PENDING_VERIFICATION") {
+                return StepOutcome::failed(
+                    "admin",
+                    format!(
+                        "refused: the user '{username}' is {}, and udb up does not reactivate an \
+                         account",
+                        state.status
+                    ),
+                );
+            }
+            if state.status == "ACTIVE"
+                && state.owner
+                && (state.platform_admin || !admin.platform_admin)
+            {
+                return StepOutcome::skipped(
+                    "admin",
+                    format!("unchanged; '{username}' is the administrator"),
+                );
+            }
+            format!("complete the administrator '{username}'")
+        }
+    };
+    let what = if admin.platform_admin {
+        format!("{what} with platform authority")
+    } else {
+        what
+    };
+    if ctx.options.dry_run || ctx.needs_yes() {
+        let (why, extra) = if ctx.options.dry_run {
+            ("(dry run)", ctx.yes_flag())
+        } else {
+            ("after --yes, which UDB_ENV=production needs", "--yes")
+        };
+        return StepOutcome::next(
+            "admin",
+            format!("would {what} {why}"),
+            ctx.up_command(extra),
+            Some(NEEDS_PG),
+        );
+    }
+    match backend
+        .create_admin(&ctx.tenant, &ctx.project, admin, state.is_some())
+        .await
+    {
+        Ok(user_id) => StepOutcome::done("admin", format!("{what}: done ({user_id})")),
+        Err(err) => StepOutcome::failed("admin", format!("could not {what} because {err}")),
+    }
 }
 
 fn schema_step(
@@ -483,13 +714,35 @@ async fn catalog_step<B: UpBackend>(
     transition_step(ctx, manifest, &active_id, backend, approve_prompt).await
 }
 
+/// Where the response files of one transition (base catalog to manifest) are.
+pub(super) fn transition_dir(
+    root: &Path,
+    project: &str,
+    active_id: &str,
+    manifest: &CatalogManifest,
+) -> PathBuf {
+    let target: String = manifest.checksum_sha256.chars().take(16).collect();
+    let base: String = active_id.chars().take(8).collect();
+    let project: String = project
+        .chars()
+        .map(|c| {
+            if c.is_ascii_alphanumeric() || c == '-' {
+                c
+            } else {
+                '_'
+            }
+        })
+        .collect();
+    root.join(format!("{project}-{base}-{target}"))
+}
+
 /// Advance a differing ACTIVE catalog through the reviewed transition: plan,
 /// approve (only by `--approve <run-id>` or a person at the terminal), apply,
 /// stage and activate. The plan's idempotency key is derived from the ACTIVE
 /// catalog and the target, so a re-run replays the same broker run; each
 /// finished step leaves a response file, and an existing file means the step
 /// is done.
-async fn transition_step<B: UpBackend>(
+pub(super) async fn transition_step<B: TransitionRunner>(
     ctx: &UpContext,
     manifest: &CatalogManifest,
     active_id: &str,
@@ -530,22 +783,7 @@ async fn transition_step<B: UpBackend>(
         );
     }
 
-    let target: String = manifest.checksum_sha256.chars().take(16).collect();
-    let base: String = active_id.chars().take(8).collect();
-    let project: String = ctx
-        .project
-        .chars()
-        .map(|c| {
-            if c.is_ascii_alphanumeric() || c == '-' {
-                c
-            } else {
-                '_'
-            }
-        })
-        .collect();
-    let dir = ctx
-        .transitions_dir
-        .join(format!("{project}-{base}-{target}"));
+    let dir = transition_dir(&ctx.transitions_dir, &ctx.project, active_id, manifest);
     if let Err(err) = fs::create_dir_all(&dir) {
         return StepOutcome::failed(
             "catalog",
@@ -754,24 +992,26 @@ async fn transition_step<B: UpBackend>(
 /// a difference and this run may change things.
 async fn policy_step<B: UpBackend>(
     ctx: &UpContext,
+    step: &'static str,
+    tenant: &str,
     policies: &[AuthzPolicy],
     backend: &mut B,
 ) -> (StepOutcome, Option<Value>) {
     if policies.is_empty() {
         return (
-            StepOutcome::skipped("policies", "none declared in udb.yaml"),
+            StepOutcome::skipped(step, "none declared in udb.yaml"),
             None,
         );
     }
     let diff = match backend
-        .reconcile_policies(&ctx.tenant, policies.to_vec(), false)
+        .reconcile_policies(tenant, policies.to_vec(), false, &[])
         .await
     {
         Ok(diff) => diff,
         Err(err) => {
             return (
                 StepOutcome::failed(
-                    "policies",
+                    step,
                     format!("comparing the declared policies failed because {err}"),
                 ),
                 None,
@@ -785,7 +1025,7 @@ async fn policy_step<B: UpBackend>(
     if changes == 0 {
         return (
             StepOutcome::skipped(
-                "policies",
+                step,
                 format!(
                     "unchanged ({} declared rule(s) already active)",
                     diff.unchanged
@@ -800,16 +1040,24 @@ async fn policy_step<B: UpBackend>(
         diff.removed.len(),
         diff.duplicates.len()
     );
-    // A stale file must not remove every service's access. Removal is asked for by name.
-    if !diff.removed.is_empty() && !ctx.options.allow_policy_removal && !ctx.options.dry_run {
+    // A stale file must not remove a service's access. Each rule is named.
+    let unnamed = diff.undeclared_removals(&ctx.options.policy_removals);
+    if !unnamed.is_empty() && !ctx.options.dry_run {
+        let named: Vec<String> = diff
+            .removed
+            .iter()
+            .map(|rule| format!("--allow-policy-removal {}", rule.id))
+            .filter(|flag| !ctx.up_command("").contains(flag.as_str()))
+            .collect();
         return (
             StepOutcome::next(
-                "policies",
+                step,
                 format!(
                     "udb up stopped before changing policies: it would {summary}. Check that the \
-                     policy file is current"
+                     policy file is current. Rules not named for removal:\n  {}",
+                    unnamed.join("\n  ")
                 ),
-                ctx.up_command("--allow-policy-removal"),
+                ctx.up_command(&named.join(" ")),
                 Some(NEEDS_PG),
             ),
             Some(to_json(&diff)),
@@ -818,7 +1066,7 @@ async fn policy_step<B: UpBackend>(
     if ctx.options.dry_run {
         return (
             StepOutcome::next(
-                "policies",
+                step,
                 format!("would {summary} (dry run)"),
                 ctx.up_command(ctx.yes_flag()),
                 Some(NEEDS_PG),
@@ -829,7 +1077,7 @@ async fn policy_step<B: UpBackend>(
     if ctx.needs_yes() {
         return (
             StepOutcome::next(
-                "policies",
+                step,
                 format!(
                     "policy apply waits because UDB_ENV=production needs --yes; it would {summary}"
                 ),
@@ -840,12 +1088,17 @@ async fn policy_step<B: UpBackend>(
         );
     }
     match backend
-        .reconcile_policies(&ctx.tenant, policies.to_vec(), true)
+        .reconcile_policies(
+            tenant,
+            policies.to_vec(),
+            true,
+            &ctx.options.policy_removals,
+        )
         .await
     {
         Ok(applied) => (
             StepOutcome::done(
-                "policies",
+                step,
                 format!(
                     "added {}, soft-deleted {}, retired {} duplicate(s)",
                     applied.added.len(),
@@ -857,7 +1110,7 @@ async fn policy_step<B: UpBackend>(
         ),
         Err(err) => (
             StepOutcome::failed(
-                "policies",
+                step,
                 format!("applying the declared policies failed because {err}"),
             ),
             Some(to_json(&diff)),
@@ -946,9 +1199,117 @@ fn runtime_flags_step() -> StepOutcome {
 struct LiveBackend {
     runtime: DataBrokerRuntime,
     dsn: String,
+    schemas: Vec<udb::ProtoSchema>,
 }
 
+impl LiveBackend {
+    fn pool(&self) -> Result<sqlx::PgPool, String> {
+        self.runtime
+            .pg_pool_clone()
+            .ok_or_else(|| "PostgreSQL is not reachable".to_string())
+    }
+}
+
+/// The id of UDB's seeded `organization_owner` role, and of `platform_admin`.
+const OWNER_ROLE_ID: &str = "00000000-0000-0000-0000-0000000a0001";
+const PLATFORM_ROLE_ID: &str = "00000000-0000-0000-0000-0000000a0010";
+
 impl UpBackend for LiveBackend {
+    async fn database_role(&mut self) -> Result<(bool, bool), String> {
+        sqlx::query_as(
+            "SELECT rolsuper, rolbypassrls FROM pg_catalog.pg_roles WHERE rolname = current_user",
+        )
+        .fetch_one(&self.pool()?)
+        .await
+        .map_err(|err| err.to_string())
+    }
+
+    async fn tables_present(&mut self, manifest: &CatalogManifest) -> Result<usize, String> {
+        let quoted = |name: &str| format!("\"{}\"", name.replace('"', "\"\""));
+        let relations: Vec<String> = manifest
+            .tables
+            .iter()
+            .map(|table| format!("{}.{}", quoted(&table.schema), quoted(&table.table)))
+            .collect();
+        let present: i64 = sqlx::query_scalar(
+            "SELECT COUNT(*) FROM unnest($1::text[]) AS t(name) WHERE to_regclass(t.name) IS NOT NULL",
+        )
+        .bind(relations)
+        .fetch_one(&self.pool()?)
+        .await
+        .map_err(|err| err.to_string())?;
+        Ok(usize::try_from(present).unwrap_or(0))
+    }
+
+    async fn migrate(&mut self) -> Result<(), String> {
+        let manifest =
+            CatalogManifest::from_schemas(&self.schemas).map_err(|err| err.to_string())?;
+        run_startup_lifecycle(&self.runtime, &manifest, &self.schemas, false, false)
+            .await
+            .map(|_| ())
+    }
+
+    async fn admin_state(&mut self, username: &str) -> Result<Option<AdminState>, String> {
+        let pool = udb::runtime::system_scope::identity_offline(self.pool()?).await?;
+        let user: Option<(String, String, String)> = sqlx::query_as(
+            "SELECT user_id::text, COALESCE(tenant_id::text, ''), status::text \
+             FROM udb_authn.users WHERE username = $1 \
+             ORDER BY (deleted_at IS NOT NULL) LIMIT 1",
+        )
+        .bind(username)
+        .fetch_optional(&pool)
+        .await
+        .map_err(|err| err.to_string())?;
+        let Some((user_id, tenant_id, status)) = user else {
+            return Ok(None);
+        };
+        let roles: Vec<String> = sqlx::query_scalar(
+            "SELECT role_id::text FROM udb_authz.user_roles WHERE user_id = $1::uuid",
+        )
+        .bind(&user_id)
+        .fetch_all(&pool)
+        .await
+        .map_err(|err| err.to_string())?;
+        Ok(Some(AdminState {
+            tenant_id,
+            status,
+            owner: roles.iter().any(|role| role == OWNER_ROLE_ID),
+            platform_admin: roles.iter().any(|role| role == PLATFORM_ROLE_ID),
+        }))
+    }
+
+    async fn create_admin(
+        &mut self,
+        tenant: &str,
+        project: &str,
+        admin: &Admin,
+        exists: bool,
+    ) -> Result<String, String> {
+        if !admin.tenant_code.trim().is_empty() {
+            ensure_tenant(&self.pool()?, tenant, admin.tenant_code.trim()).await?;
+        }
+        // The password is only used for a new account, and a generated one must
+        // not be created for an account that already has another.
+        let password = if exists {
+            String::new()
+        } else {
+            admin.password_ref.resolve(Path::new("."))?.expose()
+        };
+        let (username, email) = (admin.username.trim(), admin.email.trim());
+        let created = if admin.platform_admin {
+            udb::runtime::service::bootstrap_platform_admin_user(
+                &self.dsn, username, email, &password, tenant, project,
+            )
+            .await?
+        } else {
+            udb::runtime::service::bootstrap_admin_user(
+                &self.dsn, username, email, &password, tenant, project,
+            )
+            .await?
+        };
+        Ok(created.user_id)
+    }
+
     async fn schema_drift(&mut self, manifest: &CatalogManifest) -> Result<Vec<String>, String> {
         let mut drift = self
             .runtime
@@ -967,6 +1328,19 @@ impl UpBackend for LiveBackend {
     }
 
     async fn active_catalog(&mut self, project: &str) -> Result<Option<(String, String)>, String> {
+        // A database that was never migrated has no catalog store to ask.
+        let system = udb::runtime::system::SystemCatalogConfig::default();
+        let store: bool = sqlx::query_scalar("SELECT to_regclass($1) IS NOT NULL")
+            .bind(format!(
+                "\"{}\".\"{}\"",
+                system.cdc.system_schema, system.catalog_versions_table
+            ))
+            .fetch_one(&self.pool()?)
+            .await
+            .map_err(|err| err.to_string())?;
+        if !store {
+            return Ok(None);
+        }
         self.runtime
             .active_project_catalog_schema_checksum(project)
             .await
@@ -985,19 +1359,257 @@ impl UpBackend for LiveBackend {
         tenant: &str,
         declared: Vec<AuthzPolicy>,
         apply: bool,
+        removals: &[String],
     ) -> Result<udb::runtime::service::PolicyReconcileReport, String> {
-        udb::runtime::service::reconcile_authz_policies_offline(
-            &self.dsn, tenant, declared, apply, "udb-up",
+        udb::runtime::service::reconcile_authz_policies_offline_with(
+            &self.dsn,
+            tenant,
+            declared,
+            udb::runtime::service::PolicyReconcileOptions {
+                apply,
+                additive: false,
+                allowed_removals: removals.to_vec(),
+            },
+            "udb-up",
         )
         .await
     }
+}
 
+/// The transition through the serving broker.
+pub(super) struct BrokerTransitions;
+
+impl TransitionRunner for BrokerTransitions {
     async fn transition(&mut self, command: TransitionCommand) -> Result<Value, String> {
         super::catalog_transition::run_async(command).await
     }
 }
 
-fn env_set(name: &str) -> bool {
+impl TransitionRunner for LiveBackend {
+    async fn transition(&mut self, command: TransitionCommand) -> Result<Value, String> {
+        BrokerTransitions.transition(command).await
+    }
+}
+
+/// The declared tenant under its declared code. An existing tenant with another
+/// code, or the code on another tenant, is refused rather than renamed.
+async fn ensure_tenant(pool: &sqlx::PgPool, tenant: &str, code: &str) -> Result<(), String> {
+    let text = |err: sqlx::Error| format!("tenant '{code}': {err}");
+    let mut tx = pool.begin().await.map_err(text)?;
+    // Transaction-local: an owner role reads and writes this forced table only
+    // with a tenant context.
+    sqlx::query(
+        "SELECT set_config('app.platform_admin', 'true', true), \
+                set_config('app.current_tenant_id', $1, true)",
+    )
+    .bind(tenant)
+    .execute(&mut *tx)
+    .await
+    .map_err(text)?;
+    let existing: Option<String> =
+        sqlx::query_scalar("SELECT code::text FROM udb_tenant.tenants WHERE tenant_id = $1::uuid")
+            .bind(tenant)
+            .fetch_optional(&mut *tx)
+            .await
+            .map_err(text)?;
+    match existing {
+        Some(existing) if existing == code => return Ok(()),
+        Some(existing) => {
+            return Err(format!(
+                "tenant {tenant} already has the code '{existing}', not '{code}'"
+            ));
+        }
+        None => {}
+    }
+    let inserted = sqlx::query(
+        "INSERT INTO udb_tenant.tenants \
+           (tenant_id, code, name, type, status, config, branding, audit_info) \
+         VALUES ($1::uuid, $2, $2, 'ORGANIZATION', 'ACTIVE', '{}'::jsonb, '{}'::jsonb, '{}'::jsonb) \
+         ON CONFLICT (code) DO NOTHING",
+    )
+    .bind(tenant)
+    .bind(code)
+    .execute(&mut *tx)
+    .await
+    .map_err(text)?
+    .rows_affected();
+    if inserted == 0 {
+        return Err(format!(
+            "the tenant code '{code}' belongs to another tenant"
+        ));
+    }
+    tx.commit().await.map_err(text)
+}
+
+/// Whether something answers at the broker address.
+pub(super) async fn broker_reachable(target: &str) -> bool {
+    super::broker_connect::connect_with_timeout(target, std::time::Duration::from_secs(5))
+        .await
+        .is_ok()
+}
+
+/// `[next]`: the step needs a serving broker and there is none yet.
+fn broker_missing(ctx: &UpContext, step: &'static str, target: &str) -> StepOutcome {
+    StepOutcome::next(
+        step,
+        format!("waits because no broker answers at {target}; start it, then run udb up again"),
+        format!("udb serve {}", ctx.proto_root),
+        Some("the broker running (UDB_AUTH_TARGET / UDB_GRPC_TARGET), then: udb up"),
+    )
+}
+
+/// Sign in as the declared operator and return the access token.
+pub(super) async fn sign_in(
+    operator: &super::ops_cli::OperatorSection,
+    tenant: &str,
+    project: &str,
+) -> Result<String, String> {
+    use udb::proto::udb::core::authn::services::v1 as authn_pb;
+    use udb::proto::udb::core::authn::services::v1::authn_service_client::AuthnServiceClient;
+
+    if operator.password_ref.pending(Path::new(".")) {
+        return Err("its password file does not exist yet".to_string());
+    }
+    let password = operator.password_ref.resolve(Path::new("."))?.expose();
+    let target = super::broker_connect::auth_target();
+    let mut client = super::broker_connect::connect(&target)
+        .await
+        .map(AuthnServiceClient::new)
+        .map_err(|err| format!("authn service: {err}"))?;
+    let mut request = tonic::Request::new(authn_pb::LoginRequest {
+        username: operator.username.trim().to_string(),
+        password,
+        tenant_hint: tenant.to_string(),
+        project_hint: project.to_string(),
+        device_name: "udb-up".to_string(),
+        ..Default::default()
+    });
+    super::authz_cli::attach_correlation_id(&mut request);
+    if let Ok(value) = tenant.parse() {
+        request.metadata_mut().insert("x-tenant-id", value);
+    }
+    let response = client
+        .login(request)
+        .await
+        .map_err(|status| format!("login refused: {} ({:?})", status.message(), status.code()))?
+        .into_inner();
+    if response.access_token.is_empty() {
+        return Err("the broker returned no access token (a second factor?)".to_string());
+    }
+    Ok(response.access_token)
+}
+
+/// Whether an identity report changed anything (or, on a dry run, would).
+fn identities_changed(report: &Value) -> bool {
+    let actions = |value: &Value| -> Vec<String> {
+        value
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|entry| {
+                entry["action"]
+                    .as_str()
+                    .or_else(|| entry["step"]["action"].as_str())
+                    .map(str::to_string)
+            })
+            .collect()
+    };
+    report["plan"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .any(|entry| {
+            entry["account_action"] != "unchanged"
+                || actions(&entry["steps"])
+                    .iter()
+                    .chain(&actions(&entry["api_keys"]))
+                    .any(|action| action != "unchanged")
+                || actions(&entry["roles"])
+                    .iter()
+                    .chain(&actions(&entry["cert_bindings"]))
+                    .any(|action| matches!(action.as_str(), "add" | "remove" | "reissue"))
+        })
+}
+
+/// The declared Vault transit keys: a missing one is created, one with another
+/// algorithm is refused, and none is ever rotated. Returns `(missing, total)`.
+async fn transit_keys(
+    declared: &[super::ops_cli::DeclaredTransitKey],
+    tenant: &str,
+    project: &str,
+    create: bool,
+) -> Result<(Vec<String>, usize), String> {
+    use udb::proto::udb::core::vault::services::v1 as vault_pb;
+    use udb::proto::udb::core::vault::services::v1::vault_service_client::VaultServiceClient;
+
+    let mut client = super::broker_connect::connect(&super::broker_connect::auth_target())
+        .await
+        .map(VaultServiceClient::new)
+        .map_err(|err| format!("vault service: {err}"))?;
+    let scoped = |mut request: tonic::metadata::MetadataMap| {
+        for (key, value) in [("x-tenant-id", tenant), ("x-udb-project-id", project)] {
+            if let Ok(value) = value.parse() {
+                request.insert(key, value);
+            }
+        }
+        request
+    };
+    // Every key is read before any is created, so a refusal changes nothing.
+    let mut missing = Vec::new();
+    for key in declared {
+        let name = key.name.trim();
+        if name.is_empty() {
+            return Err("every transit key needs a name".to_string());
+        }
+        let mut request = super::authz_cli::with_metadata(vault_pb::GetTransitKeyRequest {
+            tenant_id: tenant.to_string(),
+            key_name: name.to_string(),
+        });
+        let metadata = scoped(request.metadata().clone());
+        *request.metadata_mut() = metadata;
+        let found = client
+            .get_transit_key(request)
+            .await
+            .map_err(|err| format!("read transit key {name}: {}", err.message()))?
+            .into_inner();
+        if !found.exists {
+            missing.push(key);
+        } else if !key.algorithm.trim().is_empty()
+            && !found.algorithm.eq_ignore_ascii_case(key.algorithm.trim())
+        {
+            return Err(format!(
+                "transit key {name} exists with algorithm {}, not {}; declare a new key name",
+                found.algorithm,
+                key.algorithm.trim()
+            ));
+        }
+    }
+    if create {
+        for key in &missing {
+            let name = key.name.trim();
+            let mut request = super::authz_cli::with_metadata(vault_pb::CreateTransitKeyRequest {
+                tenant_id: tenant.to_string(),
+                key_name: name.to_string(),
+                algorithm: key.algorithm.trim().to_string(),
+            });
+            let metadata = scoped(request.metadata().clone());
+            *request.metadata_mut() = metadata;
+            client
+                .create_transit_key(request)
+                .await
+                .map_err(|err| format!("create transit key {name}: {}", err.message()))?;
+        }
+    }
+    Ok((
+        missing
+            .iter()
+            .map(|key| key.name.trim().to_string())
+            .collect(),
+        declared.len(),
+    ))
+}
+
+pub(super) fn env_set(name: &str) -> bool {
     env::var(name).is_ok_and(|value| !value.trim().is_empty())
 }
 
@@ -1123,17 +1735,22 @@ pub(crate) async fn run(options: UpOptions) -> i32 {
     ));
 
     // 1 manifest: the same effective manifest `serve` stores.
-    let manifest =
-        match build_effective_manifest(&resolve_existing_project_path(&proto_root), &namespace) {
-            Ok(manifest) => manifest,
-            Err(err) => {
-                steps.record(StepOutcome::failed(
-                    "manifest",
-                    format!("could not build the catalog manifest from {proto_root} because {err}"),
-                ));
-                return finish(&steps, report);
-            }
-        };
+    let built = parse_project_schemas(&resolve_existing_project_path(&proto_root), &namespace)
+        .and_then(|(schemas, _)| {
+            let manifest = effective_manifest(&schemas)
+                .map_err(|err| format!("failed to build catalog manifest: {err}"))?;
+            Ok((schemas, manifest))
+        });
+    let (schemas, manifest) = match built {
+        Ok(built) => built,
+        Err(err) => {
+            steps.record(StepOutcome::failed(
+                "manifest",
+                format!("could not build the catalog manifest from {proto_root} because {err}"),
+            ));
+            return finish(&steps, report);
+        }
+    };
     steps.record(StepOutcome::ok(
         "manifest",
         format!(
@@ -1165,7 +1782,33 @@ pub(crate) async fn run(options: UpOptions) -> i32 {
         }
     };
 
-    // 2-4 schema, catalog, policies.
+    let admin = match declared.declared_admin(&file) {
+        Ok(admin) => admin,
+        Err(err) => {
+            steps.record(StepOutcome::failed(
+                "admin",
+                format!("the declared administrator is invalid: {err}"),
+            ));
+            return finish(&steps, report);
+        }
+    };
+    let platform_policies = match declared.platform_policies_file.trim() {
+        "" => Ok(Vec::new()),
+        path => super::ops_cli::load_policy_file(&super::ops_cli::relative_to(&file, path))
+            .and_then(|policies| udb::runtime::service::normalize_declared_policies("*", policies)),
+    };
+    let platform_policies = match platform_policies {
+        Ok(policies) => policies,
+        Err(err) => {
+            steps.record(StepOutcome::failed(
+                "platform-policies",
+                format!("the declared platform policies are invalid: {err}"),
+            ));
+            return finish(&steps, report);
+        }
+    };
+
+    // 2-4 schema, catalog, administrator, policies.
     #[allow(unused_unsafe)]
     unsafe {
         env::set_var("UDB_PG_DSN", &dsn);
@@ -1184,6 +1827,7 @@ pub(crate) async fn run(options: UpOptions) -> i32 {
     let mut backend = LiveBackend {
         runtime,
         dsn: dsn.clone(),
+        schemas,
     };
     let mut approve_prompt = |run: &str, plan: &Value| -> bool {
         eprintln!("reviewed catalog transition {run} applies:");
@@ -1202,6 +1846,10 @@ pub(crate) async fn run(options: UpOptions) -> i32 {
         &ctx,
         &manifest,
         &policies,
+        &Setup {
+            admin: admin.as_ref(),
+            platform_policies: &platform_policies,
+        },
         &mut backend,
         &mut steps,
         &mut report,
@@ -1212,7 +1860,7 @@ pub(crate) async fn run(options: UpOptions) -> i32 {
         return finish(&steps, report);
     }
 
-    // 5-7 identities, embedding, seed: the standalone commands' code.
+    // 5-8 identities, Vault keys, embedding, seed: the standalone commands' code.
     let mutate = !ctx.options.dry_run && !ctx.needs_yes();
     let waiting = |step: &'static str, what: &str| {
         if ctx.options.dry_run {
@@ -1241,6 +1889,97 @@ pub(crate) async fn run(options: UpOptions) -> i32 {
             return finish(&steps, report);
         }
     };
+    let keys = declared
+        .vault
+        .as_ref()
+        .map(|vault| vault.transit_keys.clone())
+        .unwrap_or_default();
+    let seed = match declared.declared_seed(&file) {
+        Ok(seed) => seed,
+        Err(err) => {
+            steps.record(StepOutcome::failed(
+                "seed",
+                format!("the declared seed data is invalid: {err}"),
+            ));
+            return finish(&steps, report);
+        }
+    };
+
+    // These steps run through the serving broker, with an operator bearer.
+    let first_broker_step = if !accounts.is_empty() {
+        Some("identities")
+    } else if !keys.is_empty() {
+        Some("vault")
+    } else if declared.embedding.is_some() {
+        Some("embedding")
+    } else if seed.is_some() && mutate {
+        Some("seed")
+    } else {
+        None
+    };
+    if let Some(step) = first_broker_step {
+        let target = if step == "seed" {
+            super::broker_connect::data_target()
+        } else {
+            super::broker_connect::auth_target()
+        };
+        if !broker_reachable(&target).await {
+            steps.record(broker_missing(&ctx, step, &target));
+            // A dry run goes on to the report-only steps.
+            return finish_after_report(
+                &ctx, &manifest, &policies, &declared, &file, steps, report,
+            );
+        }
+        if !env_set("UDB_AUTH_TOKEN") && !env_set("UDB_BEARER_TOKEN") {
+            let operator = match declared.declared_operator(&file) {
+                Ok(operator) => operator,
+                Err(err) => {
+                    steps.record(StepOutcome::failed(
+                        "sign-in",
+                        format!("the declared operator is invalid: {err}"),
+                    ));
+                    return finish(&steps, report);
+                }
+            };
+            if let Some(operator) = operator {
+                match sign_in(&operator, &tenant, &project).await {
+                    Ok(token) => {
+                        // Held by this process only; the steps below read it.
+                        #[allow(unused_unsafe)]
+                        unsafe {
+                            env::set_var("UDB_AUTH_TOKEN", token);
+                            if !env_set("UDB_TENANT_ID") {
+                                env::set_var("UDB_TENANT_ID", &tenant);
+                            }
+                            if !env_set("UDB_PROJECT_ID") {
+                                env::set_var("UDB_PROJECT_ID", &project);
+                            }
+                        }
+                    }
+                    Err(err) => {
+                        steps.record(StepOutcome::failed(
+                            "sign-in",
+                            format!(
+                                "could not sign in as '{}' because {err}",
+                                operator.username.trim()
+                            ),
+                        ));
+                        return finish(&steps, report);
+                    }
+                }
+            } else if !accounts.is_empty() {
+                steps.record(StepOutcome::next(
+                    step,
+                    "waits for an operator bearer; declare `operator:` or `admin:` in udb.yaml, \
+                     or set UDB_AUTH_TOKEN",
+                    ctx.up_command(ctx.yes_flag()),
+                    Some(NEEDS_BROKER),
+                ));
+                return finish(&steps, report);
+            }
+        }
+    }
+
     let outcome = if accounts.is_empty() {
         StepOutcome::skipped("identities", "none declared in udb.yaml")
     } else {
@@ -1249,12 +1988,19 @@ pub(crate) async fn run(options: UpOptions) -> i32 {
             &tenant,
             mutate,
             ctx.options.allow_transfer,
+            ctx.options.allow_binding_removal,
         )
         .await
         {
             Ok(result) => {
+                let changed = identities_changed(&result);
                 report.insert("identities".into(), result);
-                if mutate {
+                if !changed {
+                    StepOutcome::skipped(
+                        "identities",
+                        format!("unchanged ({} service account(s))", accounts.len()),
+                    )
+                } else if mutate {
                     StepOutcome::done(
                         "identities",
                         format!("reconciled {} service account(s)", accounts.len()),
@@ -1296,25 +2042,67 @@ pub(crate) async fn run(options: UpOptions) -> i32 {
         }
     }
 
+    if !keys.is_empty() {
+        let outcome = match transit_keys(&keys, &tenant, &project, mutate).await {
+            Ok((missing, total)) => {
+                report.insert(
+                    "vault".into(),
+                    json!({ "declared": total, "missing": missing }),
+                );
+                if missing.is_empty() {
+                    StepOutcome::skipped("vault", format!("unchanged ({total} transit key(s))"))
+                } else if mutate {
+                    StepOutcome::done("vault", format!("created {}", missing.join(", ")))
+                } else {
+                    waiting("vault", &format!("create {}", missing.join(", ")))
+                }
+            }
+            Err(err) => StepOutcome::failed("vault", err),
+        };
+        if steps.record(outcome) {
+            return finish(&steps, report);
+        }
+    }
+
     let outcome = match &declared.embedding {
         None => StepOutcome::skipped("embedding", "none declared in udb.yaml"),
         Some(section) => match super::ops_cli::embedding_up(&tenant, section, !mutate).await {
             Ok(result) => {
-                let pending = ["models", "sources"]
+                let entries: Vec<Value> = ["models", "sources"]
                     .iter()
                     .flat_map(|key| result[*key].as_array().cloned().unwrap_or_default())
-                    .filter(|entry| entry["action"] != "unchanged")
+                    .collect();
+                // A differing model is reported, never changed.
+                let differing = entries
+                    .iter()
+                    .filter(|entry| {
+                        entry["action"]
+                            .as_str()
+                            .is_some_and(|action| action.starts_with("differs"))
+                    })
                     .count();
+                let pending = entries
+                    .iter()
+                    .filter(|entry| entry["action"] != "unchanged")
+                    .count()
+                    - differing;
                 report.insert("embedding".into(), result);
                 if pending == 0 {
                     StepOutcome::skipped(
                         "embedding",
-                        "every declared model and source is registered",
+                        if differing == 0 {
+                            "every declared model and source is registered".to_string()
+                        } else {
+                            format!(
+                                "nothing to register; {differing} model(s) differ from their \
+                                 registration (see the report)"
+                            )
+                        },
                     )
                 } else if mutate {
                     StepOutcome::done(
                         "embedding",
-                        format!("{pending} model(s) or source(s) registered or reported"),
+                        format!("{pending} model(s) or source(s) registered"),
                     )
                 } else {
                     waiting(
@@ -1333,47 +2121,83 @@ pub(crate) async fn run(options: UpOptions) -> i32 {
         return finish(&steps, report);
     }
 
-    let seed = match declared.declared_seed(&file) {
-        Ok(seed) => seed,
-        Err(err) => {
-            steps.record(StepOutcome::failed(
-                "seed",
-                format!("the declared seed data is invalid: {err}"),
-            ));
-            return finish(&steps, report);
-        }
-    };
     let outcome = match seed {
         None => StepOutcome::skipped("seed", "none declared in udb.yaml"),
-        Some(seed) => match super::ops_cli::seed_records(&seed, &tenant, &project, !mutate).await {
-            Ok(result) => {
-                let records = result["written"]
-                    .as_u64()
-                    .or_else(|| result["records"].as_u64())
-                    .unwrap_or(0);
-                report.insert("seed".into(), result);
-                if mutate {
-                    StepOutcome::done("seed", format!("upserted {records} record(s)"))
-                } else {
-                    waiting("seed", &format!("upsert {records} record(s)"))
+        Some(seed) => {
+            let target = super::broker_connect::data_target();
+            if mutate && !broker_reachable(&target).await {
+                broker_missing(&ctx, "seed", &target)
+            } else {
+                match super::ops_cli::seed_records(
+                    &seed,
+                    &tenant,
+                    &project,
+                    !mutate,
+                    ctx.options.overwrite_seed,
+                )
+                .await
+                {
+                    Ok(result) => {
+                        let count = |field: &str| result[field].as_u64().unwrap_or(0);
+                        let (written, unchanged, records) =
+                            (count("written"), count("unchanged"), count("records"));
+                        let kept = result["left_as_they_are"].as_array().map_or(0, Vec::len);
+                        report.insert("seed".into(), result);
+                        let kept = if kept == 0 {
+                            String::new()
+                        } else {
+                            format!(
+                                "; {kept} existing record(s) differ and were left as they are \
+                                 (--overwrite-seed writes the declared values)"
+                            )
+                        };
+                        if !mutate {
+                            waiting(
+                                "seed",
+                                &format!("add what is missing of {records} record(s)"),
+                            )
+                        } else if written == 0 {
+                            StepOutcome::skipped(
+                                "seed",
+                                format!("unchanged {unchanged} record(s){kept}"),
+                            )
+                        } else {
+                            StepOutcome::done(
+                                "seed",
+                                format!("wrote {written}, unchanged {unchanged}{kept}"),
+                            )
+                        }
+                    }
+                    Err(err) => StepOutcome::failed(
+                        "seed",
+                        format!("writing the seed data failed because {err}"),
+                    ),
                 }
             }
-            Err(err) => StepOutcome::failed(
-                "seed",
-                format!("writing the seed data failed because {err}"),
-            ),
-        },
+        }
     };
     if steps.record(outcome) {
         return finish(&steps, report);
     }
 
-    // 8-9 report-only.
-    let policies_path = declared.policies_path(&file);
+    finish_after_report(&ctx, &manifest, &policies, &declared, &file, steps, report)
+}
+
+/// The report-only steps, then the report.
+fn finish_after_report(
+    ctx: &UpContext,
+    manifest: &CatalogManifest,
+    policies: &[AuthzPolicy],
+    declared: &super::ops_cli::ProjectFile,
+    file: &str,
+    mut steps: Steps,
+    report: serde_json::Map<String, Value>,
+) -> i32 {
+    let policies_path = declared.policies_path(file);
     steps.record(check_step(
-        &ctx,
-        &manifest,
-        &policies,
+        ctx,
+        manifest,
+        policies,
         policies_path.as_deref(),
     ));
     steps.record(runtime_flags_step());
@@ -1391,9 +2215,48 @@ mod tests {
         active: Option<(String, String)>,
         policy_diff: udb::runtime::service::PolicyReconcileReport,
         calls: Vec<String>,
+        role: (bool, bool),
+        /// Tables the database already has.
+        tables: usize,
+        admin: Option<AdminState>,
     }
 
     impl UpBackend for FakeBackend {
+        async fn database_role(&mut self) -> Result<(bool, bool), String> {
+            Ok(self.role)
+        }
+
+        async fn tables_present(&mut self, _manifest: &CatalogManifest) -> Result<usize, String> {
+            Ok(self.tables)
+        }
+
+        async fn migrate(&mut self) -> Result<(), String> {
+            self.calls.push("migrate".into());
+            self.drift.clear();
+            Ok(())
+        }
+
+        async fn admin_state(&mut self, _username: &str) -> Result<Option<AdminState>, String> {
+            Ok(self.admin.clone())
+        }
+
+        async fn create_admin(
+            &mut self,
+            tenant: &str,
+            _project: &str,
+            admin: &Admin,
+            _exists: bool,
+        ) -> Result<String, String> {
+            self.calls.push("create_admin".into());
+            self.admin = Some(AdminState {
+                tenant_id: tenant.to_string(),
+                status: "ACTIVE".into(),
+                owner: true,
+                platform_admin: admin.platform_admin,
+            });
+            Ok("user-1".into())
+        }
+
         async fn schema_drift(
             &mut self,
             _manifest: &CatalogManifest,
@@ -1424,13 +2287,16 @@ mod tests {
             _tenant: &str,
             _declared: Vec<AuthzPolicy>,
             apply: bool,
+            _removals: &[String],
         ) -> Result<udb::runtime::service::PolicyReconcileReport, String> {
             self.calls.push(format!("reconcile_policies apply={apply}"));
             let mut report = self.policy_diff.clone();
             report.applied = apply;
             Ok(report)
         }
+    }
 
+    impl TransitionRunner for FakeBackend {
         async fn transition(&mut self, command: TransitionCommand) -> Result<Value, String> {
             self.calls.push(format!("transition {:?}", command.action));
             Ok(match command.action {
@@ -1496,6 +2362,7 @@ mod tests {
             ctx,
             &manifest(),
             &[policy()],
+            &Setup::default(),
             backend,
             &mut steps,
             &mut report,
@@ -1717,10 +2584,12 @@ mod tests {
         let ctx = context(UpOptions::default());
         let mut backend = FakeBackend {
             drift: vec!["table notes.note is missing".into()],
+            tables: 1,
             ..Default::default()
         };
         let (steps, _) = block_on(drive_once(&ctx, &mut backend));
         assert_eq!(statuses(&steps), vec![("schema", StepStatus::Next)]);
+        assert!(!backend.calls.contains(&"migrate".to_string()));
         assert!(
             steps.outcomes[0]
                 .next_command
@@ -1775,5 +2644,128 @@ mod tests {
         assert_eq!(steps.exit_code(), 0);
         assert!(steps.record(StepOutcome::failed("inputs", "no tenant is set")));
         assert_eq!(steps.exit_code(), 2);
+    }
+
+    fn one_table() -> CatalogManifest {
+        CatalogManifest {
+            tables: vec![Default::default()],
+            ..manifest()
+        }
+    }
+
+    fn admin() -> Admin {
+        serde_yaml::from_str(
+            "{username: root, email: root@example.invalid, password_ref: {env: ADMIN_PASSWORD}}",
+        )
+        .expect("admin section")
+    }
+
+    async fn drive_setup(ctx: &UpContext, backend: &mut FakeBackend) -> (Steps, bool) {
+        let mut steps = Steps::new(true, ctx.options.dry_run);
+        let mut report = serde_json::Map::new();
+        let mut never = |_: &str, _: &Value| -> bool { panic!("no prompt off a terminal") };
+        let admin = admin();
+        let went_on = drive(
+            ctx,
+            &one_table(),
+            &[policy()],
+            &Setup {
+                admin: Some(&admin),
+                platform_policies: &[policy()],
+            },
+            backend,
+            &mut steps,
+            &mut report,
+            &mut never,
+        )
+        .await;
+        (steps, went_on)
+    }
+
+    #[test]
+    fn an_empty_database_is_created_once_and_the_rerun_changes_nothing() {
+        let ctx = context(UpOptions::default());
+        let mut backend = FakeBackend {
+            drift: vec!["table notes.note is missing".into()],
+            ..Default::default()
+        };
+        let (steps, went_on) = block_on(drive_setup(&ctx, &mut backend));
+        assert!(went_on, "{:?}", steps.outcomes);
+        assert_eq!(
+            statuses(&steps),
+            vec![
+                ("schema", StepStatus::Done),
+                ("catalog", StepStatus::Done),
+                ("admin", StepStatus::Done),
+                ("platform-policies", StepStatus::Skipped),
+                ("policies", StepStatus::Skipped),
+            ]
+        );
+
+        backend.active = Some(("cat-1".into(), manifest().checksum_sha256));
+        backend.calls.clear();
+        let (steps, _) = block_on(drive_setup(&ctx, &mut backend));
+        assert!(
+            steps
+                .outcomes
+                .iter()
+                .all(|outcome| matches!(outcome.status, StepStatus::Ok | StepStatus::Skipped)),
+            "{:?}",
+            steps.outcomes
+        );
+        for change in ["migrate", "bootstrap", "create_admin"] {
+            assert!(!backend.calls.contains(&change.to_string()), "{change}");
+        }
+    }
+
+    #[test]
+    fn an_empty_database_in_production_waits_for_yes() {
+        let mut ctx = context(UpOptions::default());
+        ctx.production = true;
+        let mut backend = FakeBackend {
+            drift: vec!["table notes.note is missing".into()],
+            ..Default::default()
+        };
+        let (steps, went_on) = block_on(drive_setup(&ctx, &mut backend));
+        assert!(!went_on);
+        assert_eq!(statuses(&steps), vec![("schema", StepStatus::Next)]);
+        assert!(!backend.calls.contains(&"migrate".to_string()));
+        assert_eq!(steps.exit_code(), 3);
+    }
+
+    #[test]
+    fn an_administrator_of_another_tenant_is_refused() {
+        let ctx = context(UpOptions::default());
+        let mut backend = FakeBackend {
+            active: Some(("cat-1".into(), manifest().checksum_sha256)),
+            admin: Some(AdminState {
+                tenant_id: "7d0f5bb4-0000-4000-8000-000000000002".into(),
+                status: "ACTIVE".into(),
+                owner: true,
+                platform_admin: false,
+            }),
+            // A superuser is reported and does not stop the run.
+            role: (true, false),
+            ..Default::default()
+        };
+        let (steps, went_on) = block_on(drive_setup(&ctx, &mut backend));
+        assert!(!went_on);
+        assert_eq!(steps.outcomes[0].step, "database-role");
+        let admin = steps.outcomes.last().expect("admin step");
+        assert_eq!((admin.step, admin.status), ("admin", StepStatus::Failed));
+        assert!(!backend.calls.contains(&"create_admin".to_string()));
+        assert_eq!(steps.exit_code(), 1);
+    }
+
+    #[test]
+    fn only_a_changing_identity_report_counts_as_a_change() {
+        let entry = |action: &str, roles: &str| {
+            json!({"plan": [{"account_action": "unchanged", "steps": [{"action": "unchanged"}],
+                "api_keys": [{"name": "k", "step": {"action": action}}],
+                "roles": [{"action": roles}]}]})
+        };
+        assert!(!identities_changed(&entry("unchanged", "kept_undeclared")));
+        assert!(identities_changed(&entry("create", "unchanged")));
+        assert!(identities_changed(&entry("unchanged", "add")));
     }
 }

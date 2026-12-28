@@ -45,7 +45,7 @@ public final class NotificationTemplateProto {
       "tion.entity.v1\032\037google/protobuf/timestam" +
       "p.proto\032\033udb/core/common/v1/db.proto\032!ud" +
       "b/core/common/v1/security.proto\032+udb/cor" +
-      "e/notification/entity/v1/enums.proto\"\323\026\n" +
+      "e/notification/entity/v1/enums.proto\"\215\027\n" +
       "\024NotificationTemplate\022O\n\013template_id\030\001 \001" +
       "(\tB.\202\267\030*\n\013template_id\022\004UUID\030\001(\001:\021gen_ran" +
       "dom_uuid()R\ntemplateId\022>\n\nevent_type\030\002 \001" +
@@ -86,47 +86,48 @@ public final class NotificationTemplateProto {
       "project-global default template\230\002\001R\010tena" +
       "ntId\022o\n\nproject_id\030\016 \001(\tBP\202\267\030L\n\nproject_" +
       "id\022\014VARCHAR(120)\030\001:\002\'\'R\'\n\036idx_notif_temp" +
-      "lates_project_id\022\005BTREE\240\002\001R\tprojectId:\352\t" +
-      "\372\266\030\332\007\n\026notification_templates\022\020udb_notif" +
+      "lates_project_id\022\005BTREE\240\002\001R\tprojectId:\244\n" +
+      "\372\266\030\224\010\n\026notification_templates\022\020udb_notif" +
       "ication\030\001 \001*8Message templates for each " +
-      "notification type and channel0\0018\001@\001b\320\001\n\030" +
-      "tenant_project_isolation\022\003ALL\032\254\001((tenant" +
-      "_id IS NULL OR tenant_id::text = current" +
-      "_setting(\'app.current_tenant_id\', true):" +
-      ":text) AND project_id::text = current_se" +
-      "tting(\'app.current_project_id\', true)::t" +
-      "ext)(\001h\001\212\001\216\001\n0idx_notif_templates_projec" +
-      "t_global_event_channel\022\005BTREE\030\001:(tenant_" +
-      "id IS NULL AND deleted_at IS NULLZ\nproje" +
-      "ct_idZ\nevent_typeZ\007channelZ\006locale\212\001\235\001\n0" +
-      "idx_notif_templates_tenant_project_event" +
-      "_channel\022\005BTREE\030\001:,tenant_id IS NOT NULL" +
-      " AND deleted_at IS NULLZ\ttenant_idZ\nproj" +
-      "ect_idZ\nevent_typeZ\007channelZ\006locale\252\001g\n+" +
-      "trg_notification_templates_touch_updated" +
-      "_at\022\006BEFORE\032\006UPDATE\"#udb_notification.to" +
-      "uch_updated_at()*\003ROW\302\001\341\001\n\031touch_updated" +
-      "_at_function\022\010postgres\032\017before_triggers\"" +
-      "\250\001CREATE OR REPLACE FUNCTION udb_notific" +
-      "ation.touch_updated_at()\nRETURNS trigger" +
-      "\nLANGUAGE plpgsql\nAS $$\nBEGIN\n  NEW.upda" +
-      "ted_at = CURRENT_TIMESTAMP;\n  RETURN NEW" +
-      ";\nEND;\n$$;\372\001\022notification:admin\212\262\031\206\002\n\006te" +
-      "nant\022\007project\032\ttenant_id\"\nproject_id*\206\001(" +
-      "tenant_id IS NULL OR tenant_id = current" +
-      "_setting(\'app.current_tenant_id\')) AND p" +
-      "roject_id = current_setting(\'app.current" +
-      "_project_id\')2\013soft_delete:\030notification" +
-      ".operational@\373\023H\002R\006tenantZ\010standardr\025ten" +
-      "ant.data_residencyB\256\002\n#com.udb.core.noti" +
-      "fication.entity.v1B\031NotificationTemplate" +
-      "ProtoP\001ZKgithub.com/fahara02/udb/sdk/go/" +
-      "gen/udb/core/notification/entity/v1;enti" +
-      "tyv1\242\002\004UCNE\252\002\037Udb.Core.Notification.Enti" +
-      "ty.V1\312\002\037Udb\\Core\\Notification\\Entity\\V1\342" +
-      "\002+Udb\\GPBMetadata\\Core\\Notification\\Enti" +
-      "ty\\V1\352\002#Udb::Core::Notification::Entity:" +
-      ":V1b\006proto3"
+      "notification type and channel0\0018\001@\001b\212\002\n\030" +
+      "tenant_project_isolation\022\003ALL\032\346\001(((tenan" +
+      "t_id IS NULL OR tenant_id::text = curren" +
+      "t_setting(\'app.current_tenant_id\', true)" +
+      "::text) AND project_id::text = current_s" +
+      "etting(\'app.current_project_id\', true)::" +
+      "text) OR current_setting(\'app.platform_a" +
+      "dmin\', true) = \'true\')(\001h\001\212\001\216\001\n0idx_noti" +
+      "f_templates_project_global_event_channel" +
+      "\022\005BTREE\030\001:(tenant_id IS NULL AND deleted" +
+      "_at IS NULLZ\nproject_idZ\nevent_typeZ\007cha" +
+      "nnelZ\006locale\212\001\235\001\n0idx_notif_templates_te" +
+      "nant_project_event_channel\022\005BTREE\030\001:,ten" +
+      "ant_id IS NOT NULL AND deleted_at IS NUL" +
+      "LZ\ttenant_idZ\nproject_idZ\nevent_typeZ\007ch" +
+      "annelZ\006locale\252\001g\n+trg_notification_templ" +
+      "ates_touch_updated_at\022\006BEFORE\032\006UPDATE\"#u" +
+      "db_notification.touch_updated_at()*\003ROW\302" +
+      "\001\341\001\n\031touch_updated_at_function\022\010postgres" +
+      "\032\017before_triggers\"\250\001CREATE OR REPLACE FU" +
+      "NCTION udb_notification.touch_updated_at" +
+      "()\nRETURNS trigger\nLANGUAGE plpgsql\nAS $" +
+      "$\nBEGIN\n  NEW.updated_at = CURRENT_TIMES" +
+      "TAMP;\n  RETURN NEW;\nEND;\n$$;\372\001\022notificat" +
+      "ion:admin\212\262\031\206\002\n\006tenant\022\007project\032\ttenant_" +
+      "id\"\nproject_id*\206\001(tenant_id IS NULL OR t" +
+      "enant_id = current_setting(\'app.current_" +
+      "tenant_id\')) AND project_id = current_se" +
+      "tting(\'app.current_project_id\')2\013soft_de" +
+      "lete:\030notification.operational@\373\023H\002R\006ten" +
+      "antZ\010standardr\025tenant.data_residencyB\256\002\n" +
+      "#com.udb.core.notification.entity.v1B\031No" +
+      "tificationTemplateProtoP\001ZKgithub.com/fa" +
+      "hara02/udb/sdk/go/gen/udb/core/notificat" +
+      "ion/entity/v1;entityv1\242\002\004UCNE\252\002\037Udb.Core" +
+      ".Notification.Entity.V1\312\002\037Udb\\Core\\Notif" +
+      "ication\\Entity\\V1\342\002+Udb\\GPBMetadata\\Core" +
+      "\\Notification\\Entity\\V1\352\002#Udb::Core::Not" +
+      "ification::Entity::V1b\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,

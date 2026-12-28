@@ -395,6 +395,24 @@ class VaultServiceClient extends \Grpc\BaseStub {
     }
 
     /**
+     * Does this tenant have a transit key of this name, and which version is
+     * active? Works for signing and non-signing keys. It reads version numbers,
+     * states and creation times only: no key material is unwrapped or returned.
+     * A missing key is `exists = false`, not an error. READ-ONLY.
+     * @param \Udb\Core\Vault\Services\V1\GetTransitKeyRequest $argument input argument
+     * @param array $metadata metadata
+     * @param array $options call options
+     * @return \Grpc\UnaryCall<\Udb\Core\Vault\Services\V1\GetTransitKeyResponse>
+     */
+    public function GetTransitKey(\Udb\Core\Vault\Services\V1\GetTransitKeyRequest $argument,
+      $metadata = [], $options = []) {
+        return $this->_simpleRequest('/udb.core.vault.services.v1.VaultService/GetTransitKey',
+        $argument,
+        ['\Udb\Core\Vault\Services\V1\GetTransitKeyResponse', 'decode'],
+        $metadata, $options);
+    }
+
+    /**
      * Encrypt MANY plaintexts under one transit key in a single call: the key is
      * unwrapped ONCE and each plaintext sealed with the active version, amortizing
      * the master-key unwrap over the batch. Order-preserving. AUDITED.

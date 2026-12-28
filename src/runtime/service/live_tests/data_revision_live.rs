@@ -88,6 +88,25 @@ async fn served_transactions_and_keyed_guards_preserve_opaque_revision_safety_li
     // Both an inserted prefix and an updated revision must roll back when a
     // later mutation fails; the new row must not leave a revision either.
     let prefix_id = Uuid::new_v4().to_string();
+    let revisions = crate::runtime::system::SystemCatalogConfig::current().row_revisions_relation();
+    let count_revisions = || {
+        let sql = format!(
+            "SELECT COUNT(*), COUNT(*) FILTER (WHERE row_key <> '') FROM {revisions} \
+             WHERE tenant_id = $1 AND message_type = $2"
+        );
+        let (pool, tenant) = (pool.clone(), tenant.clone());
+        async move {
+            sqlx::query_as::<_, (i64, i64)>(&sql)
+                .bind(tenant)
+                .bind(MSG)
+                .fetch_one(&pool)
+                .await
+                .expect("read the revision ledger")
+        }
+    };
+    let before = count_revisions().await;
+    assert!(before.0 > 0, "the writes above are revision-tracked");
+    assert_eq!(before.1, 0, "no key value is stored beside a revision");
     let (committed, error) = drive_begin_tx(
         &mut client,
         &tenant,
@@ -125,17 +144,11 @@ async fn served_transactions_and_keyed_guards_preserve_opaque_revision_safety_li
             .await
             .is_none()
     );
-    let revisions = crate::runtime::system::SystemCatalogConfig::current().row_revisions_relation();
-    let abandoned: i64 = sqlx::query_scalar(&format!(
-        "SELECT COUNT(*) FROM {revisions} WHERE tenant_id = $1 AND message_type = $2 AND row_key LIKE $3"
-    ))
-    .bind(&tenant)
-    .bind(MSG)
-    .bind(format!("%{prefix_id}%"))
-    .fetch_one(&pool)
-    .await
-    .expect("inspect rolled-back revision ledger");
-    assert_eq!(abandoned, 0, "rolled-back insert left a durable revision");
+    assert_eq!(
+        count_revisions().await,
+        before,
+        "rolled-back insert left a durable revision"
+    );
     let (committed, error) = drive_begin_tx(
         &mut client,
         &tenant,

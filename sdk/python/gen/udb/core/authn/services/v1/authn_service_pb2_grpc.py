@@ -50,6 +50,11 @@ class AuthnServiceStub(object):
                 request_serializer=udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.ChangeUserStatusRequest.SerializeToString,
                 response_deserializer=udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.ChangeUserStatusResponse.FromString,
                 _registered_method=True)
+        self.EraseUser = channel.unary_unary(
+                '/udb.core.authn.services.v1.AuthnService/EraseUser',
+                request_serializer=udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.EraseUserRequest.SerializeToString,
+                response_deserializer=udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.EraseUserResponse.FromString,
+                _registered_method=True)
         self.AdminResetPassword = channel.unary_unary(
                 '/udb.core.authn.services.v1.AuthnService/AdminResetPassword',
                 request_serializer=udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.AdminResetPasswordRequest.SerializeToString,
@@ -512,6 +517,20 @@ class AuthnServiceServicer(object):
 
     def ChangeUserStatus(self, request, context):
         """Missing associated documentation comment in .proto file."""
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def EraseUser(self, request, context):
+        """Erase a PERSON's account, as an admin of their tenant. In one transaction
+        the username, email, phone, name, attributes and credentials are replaced
+        or removed, every session and refresh family ends, roles and rules naming
+        the person go, and `udb.authn.user.erased.v1` is recorded. The account id
+        stays, deactivated for good, so records that name it remain valid; the
+        username and email are free again. Messages and, with delete_files, uploaded
+        files follow. The response lists what is left. Refused for a service account
+        and for the last active admin of the tenant. Repeating it is safe.
+        """
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
@@ -1256,6 +1275,11 @@ def add_AuthnServiceServicer_to_server(servicer, server):
                     request_deserializer=udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.ChangeUserStatusRequest.FromString,
                     response_serializer=udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.ChangeUserStatusResponse.SerializeToString,
             ),
+            'EraseUser': grpc.unary_unary_rpc_method_handler(
+                    servicer.EraseUser,
+                    request_deserializer=udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.EraseUserRequest.FromString,
+                    response_serializer=udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.EraseUserResponse.SerializeToString,
+            ),
             'AdminResetPassword': grpc.unary_unary_rpc_method_handler(
                     servicer.AdminResetPassword,
                     request_deserializer=udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.AdminResetPasswordRequest.FromString,
@@ -1822,6 +1846,33 @@ class AuthnService(object):
             '/udb.core.authn.services.v1.AuthnService/ChangeUserStatus',
             udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.ChangeUserStatusRequest.SerializeToString,
             udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.ChangeUserStatusResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def EraseUser(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/udb.core.authn.services.v1.AuthnService/EraseUser',
+            udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.EraseUserRequest.SerializeToString,
+            udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.EraseUserResponse.FromString,
             options,
             channel_credentials,
             insecure,

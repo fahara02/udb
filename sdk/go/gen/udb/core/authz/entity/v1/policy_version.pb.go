@@ -225,7 +225,7 @@ var File_udb_core_authz_entity_v1_policy_version_proto protoreflect.FileDescript
 
 const file_udb_core_authz_entity_v1_policy_version_proto_rawDesc = "" +
 	"\n" +
-	"-udb/core/authz/entity/v1/policy_version.proto\x12\x18udb.core.authz.entity.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a/udb/core/authz/entity/v1/governance_enums.proto\x1a\x1budb/core/common/v1/db.proto\x1a!udb/core/common/v1/security.proto\"\xcd\x14\n" +
+	"-udb/core/authz/entity/v1/policy_version.proto\x12\x18udb.core.authz.entity.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a/udb/core/authz/entity/v1/governance_enums.proto\x1a\x1budb/core/common/v1/db.proto\x1a!udb/core/common/v1/security.proto\"\x89\x15\n" +
 	"\rPolicyVersion\x12`\n" +
 	"\x11policy_version_id\x18\x01 \x01(\tB4\x82\xb7\x180\n" +
 	"\x11policy_version_id\x12\x04UUID\x18\x01(\x01:\x11gen_random_uuid()R\x0fpolicyVersionId\x12\xc7\x01\n" +
@@ -277,9 +277,9 @@ const file_udb_core_authz_entity_v1_policy_version_proto_rawDesc = "" +
 	"\fsubmitted_by\x12\fVARCHAR(160)Z+Actor that submitted the version for reviewR\vsubmittedBy\x12\x96\x01\n" +
 	"\x0fsource_draft_id\x18\x13 \x01(\tBn\x82\xb7\x18j\n" +
 	"\x0fsource_draft_id\x12\x04UUIDR)\n" +
-	" idx_policy_versions_source_draft\x12\x05BTREEZ&PolicyDraft promoted into this versionR\rsourceDraftId:\xae\x03\xfa\xb6\x18\x95\x02\n" +
-	"\x0fpolicy_versions\x12\tudb_authz\x18+ \x01*EImmutable, numbered, reviewable policy documents promoted from drafts8\x01@\x01b^\n" +
-	"\x10tenant_isolation\x1aH(tenant_id::text = current_setting('app.current_tenant_id', true)::text)(\x01\x8a\x01G\n" +
+	" idx_policy_versions_source_draft\x12\x05BTREEZ&PolicyDraft promoted into this versionR\rsourceDraftId:\xea\x03\xfa\xb6\x18\xd1\x02\n" +
+	"\x0fpolicy_versions\x12\tudb_authz\x18+ \x01*EImmutable, numbered, reviewable policy documents promoted from drafts8\x01@\x01b\x99\x01\n" +
+	"\x10tenant_isolation\x1a\x82\x01((tenant_id::text = current_setting('app.current_tenant_id', true)::text) OR current_setting('app.platform_admin', true) = 'true')(\x01\x8a\x01G\n" +
 	"\x1duq_policy_versions_set_number\x12\x05BTREE\x18\x01Z\rpolicy_set_idZ\x0eversion_number\x8a\xb2\x19\x8f\x01\n" +
 	"\x06tenant\x1a\ttenant_id*4tenant_id = current_setting('app.current_tenant_id')2\x04none:\x10authz.governance@\xfb\x13H\x02R\x06tenantZ\bstandardr\x15tenant.data_residencyB\xfd\x01\n" +
 	"\x1ccom.udb.core.authz.entity.v1B\x12PolicyVersionProtoP\x01ZDgithub.com/fahara02/udb/sdk/go/gen/udb/core/authz/entity/v1;entityv1\xa2\x02\x04UCAE\xaa\x02\x18Udb.Core.Authz.Entity.V1\xca\x02\x18Udb\\Core\\Authz\\Entity\\V1\xe2\x02$Udb\\GPBMetadata\\Core\\Authz\\Entity\\V1\xea\x02\x1cUdb::Core::Authz::Entity::V1b\x06proto3"

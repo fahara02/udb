@@ -45,7 +45,7 @@ public final class SessionProto {
       "buf/timestamp.proto\032$udb/core/authn/enti" +
       "ty/v1/enums.proto\032\033udb/core/common/v1/db" +
       ".proto\032!udb/core/common/v1/security.prot" +
-      "o\"\340 \n\007Session\022L\n\nsession_id\030\001 \001(\tB-\202\267\030)\n" +
+      "o\"\234!\n\007Session\022L\n\nsession_id\030\001 \001(\tB-\202\267\030)\n" +
       "\nsession_id\022\004UUID\030\001(\001:\021gen_random_uuid()" +
       "R\tsessionId\022\213\001\n\007user_id\030\002 \001(\tBr\202\267\030n\n\007use" +
       "r_id\022\004UUID\030\001J\035\n\005users\022\007user_id\032\tudb_auth" +
@@ -134,29 +134,30 @@ public final class SessionProto {
       "on\022\203\001\n\rmetadata_json\030\031 \001(\tB^\202\267\030Z\n\rmetada" +
       "ta_json\022\005JSONB\030\001:\013\'{}\'::jsonbZ1Non-secre" +
       "t session metadata for audit and routing" +
-      "x\001R\014metadataJson:\351\004\242\265\030@\010\001\022\030udb:session:{" +
+      "x\001R\014metadataJson:\245\005\242\265\030@\010\001\022\030udb:session:{" +
       "session_id}\030\210\016 \001(\001:\022REDIS_CLUSTER_ADDRB\007" +
-      "session\372\266\030\213\003\n\010sessions\022\tudb_authn\030\002 \001*FA" +
+      "session\372\266\030\307\003\n\010sessions\022\tudb_authn\030\002 \001*FA" +
       "ctive sessions across web, API, workload" +
       ", and external identity flows@\001H\003R\ncreat" +
-      "ed_atX\264\001b^\n\020tenant_isolation\032H(tenant_id" +
-      "::text = current_setting(\'app.current_te" +
-      "nant_id\', true)::text)(\001\212\001P\n%idx_session" +
-      "s_tenant_user_session_type\022\005BTREEZ\ttenan" +
-      "t_idZ\007user_idZ\014session_type\232\001\025\n\npg_partm" +
-      "an\022\007partman\312\001\007MONTHLY\320\001\003\330\001\001\340\001\006\352\001\007primary" +
-      "\362\001\026udb.authn.sessions.cdc\372\001\023authn:sessio" +
-      "ns:read\212\262\031\220\001\n\006tenant\032\ttenant_id*4tenant_" +
-      "id = current_setting(\'app.current_tenant" +
-      "_id\')2\004none:\021authn.operational@\264\001H\002R\006ten" +
-      "antZ\010standardr\025tenant.data_residencyB\367\001\n" +
-      "\034com.udb.core.authn.entity.v1B\014SessionPr" +
-      "otoP\001ZDgithub.com/fahara02/udb/sdk/go/ge" +
-      "n/udb/core/authn/entity/v1;entityv1\242\002\004UC" +
-      "AE\252\002\030Udb.Core.Authn.Entity.V1\312\002\030Udb\\Core" +
-      "\\Authn\\Entity\\V1\342\002$Udb\\GPBMetadata\\Core\\" +
-      "Authn\\Entity\\V1\352\002\034Udb::Core::Authn::Enti" +
-      "ty::V1b\006proto3"
+      "ed_atX\264\001b\231\001\n\020tenant_isolation\032\202\001((tenant" +
+      "_id::text = current_setting(\'app.current" +
+      "_tenant_id\', true)::text) OR current_set" +
+      "ting(\'app.platform_admin\', true) = \'true" +
+      "\')(\001\212\001P\n%idx_sessions_tenant_user_sessio" +
+      "n_type\022\005BTREEZ\ttenant_idZ\007user_idZ\014sessi" +
+      "on_type\232\001\025\n\npg_partman\022\007partman\312\001\007MONTHL" +
+      "Y\320\001\003\330\001\001\340\001\006\352\001\007primary\362\001\026udb.authn.session" +
+      "s.cdc\372\001\023authn:sessions:read\212\262\031\220\001\n\006tenant" +
+      "\032\ttenant_id*4tenant_id = current_setting" +
+      "(\'app.current_tenant_id\')2\004none:\021authn.o" +
+      "perational@\264\001H\002R\006tenantZ\010standardr\025tenan" +
+      "t.data_residencyB\367\001\n\034com.udb.core.authn." +
+      "entity.v1B\014SessionProtoP\001ZDgithub.com/fa" +
+      "hara02/udb/sdk/go/gen/udb/core/authn/ent" +
+      "ity/v1;entityv1\242\002\004UCAE\252\002\030Udb.Core.Authn." +
+      "Entity.V1\312\002\030Udb\\Core\\Authn\\Entity\\V1\342\002$U" +
+      "db\\GPBMetadata\\Core\\Authn\\Entity\\V1\352\002\034Ud" +
+      "b::Core::Authn::Entity::V1b\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,

@@ -156,7 +156,7 @@ var File_udb_core_metering_entity_v1_usage_event_proto protoreflect.FileDescript
 
 const file_udb_core_metering_entity_v1_usage_event_proto_rawDesc = "" +
 	"\n" +
-	"-udb/core/metering/entity/v1/usage_event.proto\x12\x1budb.core.metering.entity.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1budb/core/common/v1/db.proto\x1a!udb/core/common/v1/security.proto\"\x93\v\n" +
+	"-udb/core/metering/entity/v1/usage_event.proto\x12\x1budb.core.metering.entity.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1budb/core/common/v1/db.proto\x1a!udb/core/common/v1/security.proto\"\xcd\v\n" +
 	"\n" +
 	"UsageEvent\x12F\n" +
 	"\busage_id\x18\x01 \x01(\tB+\x82\xb7\x18'\n" +
@@ -178,9 +178,9 @@ const file_udb_core_metering_entity_v1_usage_event_proto_rawDesc = "" +
 	"\x10occurred_at_unix\x18\b \x01(\x03B#\x82\xb7\x18\x1f\n" +
 	"\x10occurred_at_unix\x12\x06BIGINT\x18\x01:\x010R\x0eoccurredAtUnix\x12\x8c\x01\n" +
 	"\rmetadata_json\x18\t \x01(\tBg\x82\xb7\x18c\n" +
-	"\rmetadata_json\x12\x05JSONB\x18\x01:\v'{}'::jsonbZ:Non-secret usage metadata for cost attribution and routingx\x01R\fmetadataJson:\x83\x05\xfa\xb6\x18\xe4\x03\n" +
-	"\fusage_events\x12\fudb_metering\x18\x01 \x01*3Append-only usage metering events (master-plan 9.9)8\x01@\x01b^\n" +
-	"\x10tenant_isolation\x1aH(tenant_id::text = current_setting('app.current_tenant_id', true)::text)(\x01\x8a\x01O\n" +
+	"\rmetadata_json\x12\x05JSONB\x18\x01:\v'{}'::jsonbZ:Non-secret usage metadata for cost attribution and routingx\x01R\fmetadataJson:\xbd\x05\xfa\xb6\x18\x9e\x04\n" +
+	"\fusage_events\x12\fudb_metering\x18\x01 \x01*3Append-only usage metering events (master-plan 9.9)8\x01@\x01b\x97\x01\n" +
+	"\x10tenant_isolation\x1a\x80\x01(tenant_id::text = current_setting('app.current_tenant_id', true)::text OR current_setting('app.platform_admin', true) = 'true')(\x01\x8a\x01O\n" +
 	"!idx_usage_events_tenant_method_ts\x12\x05BTREEZ\ttenant_idZ\x06methodZ\x10occurred_at_unix\x8a\x01@\n" +
 	"\x1aidx_usage_events_tenant_ts\x12\x05BTREEZ\ttenant_idZ\x10occurred_at_unix\x8a\x01.\n" +
 	"\x13idx_usage_events_ts\x12\x05BTREEZ\x10occurred_at_unix\x8a\x012\n" +

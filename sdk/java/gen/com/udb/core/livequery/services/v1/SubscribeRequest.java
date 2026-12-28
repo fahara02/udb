@@ -34,6 +34,8 @@ private static final long serialVersionUID = 0L;
     projectId_ = "";
     anyOf_ = java.util.Collections.emptyList();
     sinceEventId_ = "";
+    fields_ =
+        com.google.protobuf.LazyStringArrayList.emptyList();
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -392,6 +394,71 @@ private static final long serialVersionUID = 0L;
     }
   }
 
+  public static final int FIELDS_FIELD_NUMBER = 8;
+  @SuppressWarnings("serial")
+  private com.google.protobuf.LazyStringArrayList fields_ =
+      com.google.protobuf.LazyStringArrayList.emptyList();
+  /**
+   * <pre>
+   * The fields each row carries, in the snapshot and in every change; the primary
+   * key always comes along. A PII, encrypted or masked field needs the scope a
+   * read naming it needs. Empty = every field, except that the snapshot of an
+   * application table leaves out the ones in `LiveQuerySnapshot.omitted_fields`.
+   * </pre>
+   *
+   * <code>repeated string fields = 8 [json_name = "fields"];</code>
+   * @return A list containing the fields.
+   */
+  public com.google.protobuf.ProtocolStringList
+      getFieldsList() {
+    return fields_;
+  }
+  /**
+   * <pre>
+   * The fields each row carries, in the snapshot and in every change; the primary
+   * key always comes along. A PII, encrypted or masked field needs the scope a
+   * read naming it needs. Empty = every field, except that the snapshot of an
+   * application table leaves out the ones in `LiveQuerySnapshot.omitted_fields`.
+   * </pre>
+   *
+   * <code>repeated string fields = 8 [json_name = "fields"];</code>
+   * @return The count of fields.
+   */
+  public int getFieldsCount() {
+    return fields_.size();
+  }
+  /**
+   * <pre>
+   * The fields each row carries, in the snapshot and in every change; the primary
+   * key always comes along. A PII, encrypted or masked field needs the scope a
+   * read naming it needs. Empty = every field, except that the snapshot of an
+   * application table leaves out the ones in `LiveQuerySnapshot.omitted_fields`.
+   * </pre>
+   *
+   * <code>repeated string fields = 8 [json_name = "fields"];</code>
+   * @param index The index of the element to return.
+   * @return The fields at the given index.
+   */
+  public java.lang.String getFields(int index) {
+    return fields_.get(index);
+  }
+  /**
+   * <pre>
+   * The fields each row carries, in the snapshot and in every change; the primary
+   * key always comes along. A PII, encrypted or masked field needs the scope a
+   * read naming it needs. Empty = every field, except that the snapshot of an
+   * application table leaves out the ones in `LiveQuerySnapshot.omitted_fields`.
+   * </pre>
+   *
+   * <code>repeated string fields = 8 [json_name = "fields"];</code>
+   * @param index The index of the value to return.
+   * @return The bytes of the fields at the given index.
+   */
+  public com.google.protobuf.ByteString
+      getFieldsBytes(int index) {
+    return fields_.getByteString(index);
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -427,6 +494,9 @@ private static final long serialVersionUID = 0L;
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(sinceEventId_)) {
       com.google.protobuf.GeneratedMessage.writeString(output, 7, sinceEventId_);
     }
+    for (int i = 0; i < fields_.size(); i++) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 8, fields_.getRaw(i));
+    }
     getUnknownFields().writeTo(output);
   }
 
@@ -460,6 +530,14 @@ private static final long serialVersionUID = 0L;
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(sinceEventId_)) {
       size += com.google.protobuf.GeneratedMessage.computeStringSize(7, sinceEventId_);
     }
+    {
+      int dataSize = 0;
+      for (int i = 0; i < fields_.size(); i++) {
+        dataSize += computeStringSizeNoTag(fields_.getRaw(i));
+      }
+      size += dataSize;
+      size += 1 * getFieldsList().size();
+    }
     size += getUnknownFields().getSerializedSize();
     memoizedSize = size;
     return size;
@@ -489,6 +567,8 @@ private static final long serialVersionUID = 0L;
         .equals(other.getAnyOfList())) return false;
     if (!getSinceEventId()
         .equals(other.getSinceEventId())) return false;
+    if (!getFieldsList()
+        .equals(other.getFieldsList())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -518,6 +598,10 @@ private static final long serialVersionUID = 0L;
     }
     hash = (37 * hash) + SINCE_EVENT_ID_FIELD_NUMBER;
     hash = (53 * hash) + getSinceEventId().hashCode();
+    if (getFieldsCount() > 0) {
+      hash = (37 * hash) + FIELDS_FIELD_NUMBER;
+      hash = (53 * hash) + getFieldsList().hashCode();
+    }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -668,6 +752,8 @@ private static final long serialVersionUID = 0L;
       }
       bitField0_ = (bitField0_ & ~0x00000020);
       sinceEventId_ = "";
+      fields_ =
+          com.google.protobuf.LazyStringArrayList.emptyList();
       return this;
     }
 
@@ -737,6 +823,10 @@ private static final long serialVersionUID = 0L;
       }
       if (((from_bitField0_ & 0x00000040) != 0)) {
         result.sinceEventId_ = sinceEventId_;
+      }
+      if (((from_bitField0_ & 0x00000080) != 0)) {
+        fields_.makeImmutable();
+        result.fields_ = fields_;
       }
     }
 
@@ -827,6 +917,16 @@ private static final long serialVersionUID = 0L;
         bitField0_ |= 0x00000040;
         onChanged();
       }
+      if (!other.fields_.isEmpty()) {
+        if (fields_.isEmpty()) {
+          fields_ = other.fields_;
+          bitField0_ |= 0x00000080;
+        } else {
+          ensureFieldsIsMutable();
+          fields_.addAll(other.fields_);
+        }
+        onChanged();
+      }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
       return this;
@@ -904,6 +1004,12 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000040;
               break;
             } // case 58
+            case 66: {
+              java.lang.String s = input.readStringRequireUtf8();
+              ensureFieldsIsMutable();
+              fields_.add(s);
+              break;
+            } // case 66
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -2009,6 +2115,180 @@ private static final long serialVersionUID = 0L;
       checkByteStringIsUtf8(value);
       sinceEventId_ = value;
       bitField0_ |= 0x00000040;
+      onChanged();
+      return this;
+    }
+
+    private com.google.protobuf.LazyStringArrayList fields_ =
+        com.google.protobuf.LazyStringArrayList.emptyList();
+    private void ensureFieldsIsMutable() {
+      if (!fields_.isModifiable()) {
+        fields_ = new com.google.protobuf.LazyStringArrayList(fields_);
+      }
+      bitField0_ |= 0x00000080;
+    }
+    /**
+     * <pre>
+     * The fields each row carries, in the snapshot and in every change; the primary
+     * key always comes along. A PII, encrypted or masked field needs the scope a
+     * read naming it needs. Empty = every field, except that the snapshot of an
+     * application table leaves out the ones in `LiveQuerySnapshot.omitted_fields`.
+     * </pre>
+     *
+     * <code>repeated string fields = 8 [json_name = "fields"];</code>
+     * @return A list containing the fields.
+     */
+    public com.google.protobuf.ProtocolStringList
+        getFieldsList() {
+      fields_.makeImmutable();
+      return fields_;
+    }
+    /**
+     * <pre>
+     * The fields each row carries, in the snapshot and in every change; the primary
+     * key always comes along. A PII, encrypted or masked field needs the scope a
+     * read naming it needs. Empty = every field, except that the snapshot of an
+     * application table leaves out the ones in `LiveQuerySnapshot.omitted_fields`.
+     * </pre>
+     *
+     * <code>repeated string fields = 8 [json_name = "fields"];</code>
+     * @return The count of fields.
+     */
+    public int getFieldsCount() {
+      return fields_.size();
+    }
+    /**
+     * <pre>
+     * The fields each row carries, in the snapshot and in every change; the primary
+     * key always comes along. A PII, encrypted or masked field needs the scope a
+     * read naming it needs. Empty = every field, except that the snapshot of an
+     * application table leaves out the ones in `LiveQuerySnapshot.omitted_fields`.
+     * </pre>
+     *
+     * <code>repeated string fields = 8 [json_name = "fields"];</code>
+     * @param index The index of the element to return.
+     * @return The fields at the given index.
+     */
+    public java.lang.String getFields(int index) {
+      return fields_.get(index);
+    }
+    /**
+     * <pre>
+     * The fields each row carries, in the snapshot and in every change; the primary
+     * key always comes along. A PII, encrypted or masked field needs the scope a
+     * read naming it needs. Empty = every field, except that the snapshot of an
+     * application table leaves out the ones in `LiveQuerySnapshot.omitted_fields`.
+     * </pre>
+     *
+     * <code>repeated string fields = 8 [json_name = "fields"];</code>
+     * @param index The index of the value to return.
+     * @return The bytes of the fields at the given index.
+     */
+    public com.google.protobuf.ByteString
+        getFieldsBytes(int index) {
+      return fields_.getByteString(index);
+    }
+    /**
+     * <pre>
+     * The fields each row carries, in the snapshot and in every change; the primary
+     * key always comes along. A PII, encrypted or masked field needs the scope a
+     * read naming it needs. Empty = every field, except that the snapshot of an
+     * application table leaves out the ones in `LiveQuerySnapshot.omitted_fields`.
+     * </pre>
+     *
+     * <code>repeated string fields = 8 [json_name = "fields"];</code>
+     * @param index The index to set the value at.
+     * @param value The fields to set.
+     * @return This builder for chaining.
+     */
+    public Builder setFields(
+        int index, java.lang.String value) {
+      if (value == null) { throw new NullPointerException(); }
+      ensureFieldsIsMutable();
+      fields_.set(index, value);
+      bitField0_ |= 0x00000080;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * The fields each row carries, in the snapshot and in every change; the primary
+     * key always comes along. A PII, encrypted or masked field needs the scope a
+     * read naming it needs. Empty = every field, except that the snapshot of an
+     * application table leaves out the ones in `LiveQuerySnapshot.omitted_fields`.
+     * </pre>
+     *
+     * <code>repeated string fields = 8 [json_name = "fields"];</code>
+     * @param value The fields to add.
+     * @return This builder for chaining.
+     */
+    public Builder addFields(
+        java.lang.String value) {
+      if (value == null) { throw new NullPointerException(); }
+      ensureFieldsIsMutable();
+      fields_.add(value);
+      bitField0_ |= 0x00000080;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * The fields each row carries, in the snapshot and in every change; the primary
+     * key always comes along. A PII, encrypted or masked field needs the scope a
+     * read naming it needs. Empty = every field, except that the snapshot of an
+     * application table leaves out the ones in `LiveQuerySnapshot.omitted_fields`.
+     * </pre>
+     *
+     * <code>repeated string fields = 8 [json_name = "fields"];</code>
+     * @param values The fields to add.
+     * @return This builder for chaining.
+     */
+    public Builder addAllFields(
+        java.lang.Iterable<java.lang.String> values) {
+      ensureFieldsIsMutable();
+      com.google.protobuf.AbstractMessageLite.Builder.addAll(
+          values, fields_);
+      bitField0_ |= 0x00000080;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * The fields each row carries, in the snapshot and in every change; the primary
+     * key always comes along. A PII, encrypted or masked field needs the scope a
+     * read naming it needs. Empty = every field, except that the snapshot of an
+     * application table leaves out the ones in `LiveQuerySnapshot.omitted_fields`.
+     * </pre>
+     *
+     * <code>repeated string fields = 8 [json_name = "fields"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearFields() {
+      fields_ =
+        com.google.protobuf.LazyStringArrayList.emptyList();
+      bitField0_ = (bitField0_ & ~0x00000080);;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * The fields each row carries, in the snapshot and in every change; the primary
+     * key always comes along. A PII, encrypted or masked field needs the scope a
+     * read naming it needs. Empty = every field, except that the snapshot of an
+     * application table leaves out the ones in `LiveQuerySnapshot.omitted_fields`.
+     * </pre>
+     *
+     * <code>repeated string fields = 8 [json_name = "fields"];</code>
+     * @param value The bytes of the fields to add.
+     * @return This builder for chaining.
+     */
+    public Builder addFieldsBytes(
+        com.google.protobuf.ByteString value) {
+      if (value == null) { throw new NullPointerException(); }
+      checkByteStringIsUtf8(value);
+      ensureFieldsIsMutable();
+      fields_.add(value);
+      bitField0_ |= 0x00000080;
       onChanged();
       return this;
     }

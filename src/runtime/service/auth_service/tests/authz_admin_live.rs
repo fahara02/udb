@@ -1541,6 +1541,38 @@ async fn live_postgres_authz_records_stay_in_the_callers_tenant() {
     .await;
     assert_eq!(seen, 1);
 
+    // It also removes a rule of another tenant by its id, under its own header.
+    let rule = Uuid::new_v4();
+    sqlx::query(
+        "INSERT INTO udb_authz.policy_rules \
+         (policy_id, subject, domain, object, action, effect, tenant_id, is_active) \
+         VALUES ($1, 'nurse', 'acme', 'udb.test.Record', 'read', 'ALLOW', 'acme', TRUE)",
+    )
+    .bind(rule)
+    .execute(&pool)
+    .await
+    .expect("a rule of another tenant");
+    let delete = |tenant: &str| {
+        authz.delete_policy_rule(authz_tenant_request(
+            authz_pb::DeletePolicyRuleRequest {
+                policy_id: rule.to_string(),
+                ..Default::default()
+            },
+            tenant,
+        ))
+    };
+    let foreign = scope_claim_context_for_test(claim("globex"), delete("globex"))
+        .await
+        .expect("an id of another tenant is not found")
+        .into_inner();
+    assert!(!foreign.deleted);
+    let platform = test_claim_context("platform-1", "platform", "", &[], &["platform_admin"]);
+    let removed = scope_claim_context_for_test(platform, delete("platform"))
+        .await
+        .expect("a platform admin removes it")
+        .into_inner();
+    assert!(removed.deleted);
+
     // The owner's identical call works, so the refusals above are the tenant's.
     scope_claim_context_for_test(claim("acme"), async {
         authz

@@ -63,6 +63,11 @@ pub struct ManifestDrift {
     pub message: String,
 }
 
+/// PostgreSQL's refusal of a row its policy does not admit.
+fn refused_by_row_security(status: &tonic::Status) -> bool {
+    status.message().contains("row-level security policy")
+}
+
 /// True when a PostgreSQL error message is the transient `tuple concurrently
 /// updated` serialization failure that concurrent DDL on shared catalog rows
 /// raises — same family as SQLSTATE 40001, and safe to replay.
@@ -416,6 +421,23 @@ impl DataBrokerRuntime {
                             "{}{hint} [artifact {}]",
                             status.message(),
                             artifact.rel_path
+                        ),
+                    ));
+                }
+                Err(status) if artifact.kind == "seed" && refused_by_row_security(&status) => {
+                    // Seed SQL names no tenant, and none can be read out of it
+                    // reliably: say how to load these rows instead.
+                    return Err(tonic::Status::new(
+                        tonic::Code::FailedPrecondition,
+                        format!(
+                            "seed {} was refused by row security: its table forces it and \
+                             seed SQL sets no tenant. Load these rows with `udb data seed` (or \
+                             `seed:` in udb.yaml), which writes them for a tenant, or make each \
+                             statement set it: INSERT INTO <table> (...) SELECT ... WHERE \
+                             set_config('app.current_tenant_id', '<tenant id>', true) IS NOT NULL. \
+                             Database error: {}",
+                            artifact.rel_path,
+                            status.message()
                         ),
                     ));
                 }

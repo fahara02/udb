@@ -152,7 +152,7 @@ var File_udb_core_idp_entity_v1_external_identity_proto protoreflect.FileDescrip
 
 const file_udb_core_idp_entity_v1_external_identity_proto_rawDesc = "" +
 	"\n" +
-	".udb/core/idp/entity/v1/external_identity.proto\x12\x16udb.core.idp.entity.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1budb/core/common/v1/db.proto\x1a!udb/core/common/v1/security.proto\"\xb3\r\n" +
+	".udb/core/idp/entity/v1/external_identity.proto\x12\x16udb.core.idp.entity.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1budb/core/common/v1/db.proto\x1a!udb/core/common/v1/security.proto\"\xef\r\n" +
 	"\x10ExternalIdentity\x12i\n" +
 	"\x14external_identity_id\x18\x01 \x01(\tB7\x82\xb7\x183\n" +
 	"\x14external_identity_id\x12\x04UUID\x18\x01(\x01:\x11gen_random_uuid()R\x12externalIdentityId\x12?\n" +
@@ -179,9 +179,9 @@ const file_udb_core_idp_entity_v1_external_identity_proto_rawDesc = "" +
 	"deleted_at\x18\n" +
 	" \x01(\v2\x1a.google.protobuf.TimestampB=\x82\xb7\x189\n" +
 	"\n" +
-	"deleted_at\x12\vTIMESTAMPTZZ\x1eSoft-delete (unlink) timestampR\tdeletedAt:\xc3\x04\xfa\xb6\x18\xa7\x03\n" +
-	"\x13external_identities\x12\audb_idp\x18\v \x01*DLinks an IdP subject to a UDB user (one per tenant+provider+subject)0\x01@\x01b^\n" +
-	"\x10tenant_isolation\x1aH(tenant_id::text = current_setting('app.current_tenant_id', true)::text)(\x01\x8a\x01Z\n" +
+	"deleted_at\x12\vTIMESTAMPTZZ\x1eSoft-delete (unlink) timestampR\tdeletedAt:\xff\x04\xfa\xb6\x18\xe3\x03\n" +
+	"\x13external_identities\x12\audb_idp\x18\v \x01*DLinks an IdP subject to a UDB user (one per tenant+provider+subject)0\x01@\x01b\x99\x01\n" +
+	"\x10tenant_isolation\x1a\x82\x01((tenant_id::text = current_setting('app.current_tenant_id', true)::text) OR current_setting('app.platform_admin', true) = 'true')(\x01\x8a\x01Z\n" +
 	".uq_external_identities_tenant_provider_subject\x12\x05BTREE\x18\x01Z\ttenant_idZ\vprovider_idZ\asubject\x8a\x019\n" +
 	"\x1cidx_external_identities_user\x12\x05BTREEZ\ttenant_idZ\auser_id\xea\x01\aprimary\xf2\x01\x1fudb.idp.external_identities.cdc\xfa\x01\x13idp:identities:read\x8a\xb2\x19\x92\x01\n" +
 	"\x06tenant\x1a\ttenant_id*4tenant_id = current_setting('app.current_tenant_id')2\vsoft_delete:\fidp.identity@\xfb\x13H\x02R\x06tenantZ\bstandardr\x15tenant.data_residencyB\xf4\x01\n" +

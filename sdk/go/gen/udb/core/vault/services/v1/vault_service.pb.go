@@ -11,6 +11,7 @@ import (
 	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
 	reflect "reflect"
 	sync "sync"
 	unsafe "unsafe"
@@ -1980,6 +1981,206 @@ func (x *GetTransitPublicKeyResponse) GetError() *v1.ApiError {
 	return nil
 }
 
+type GetTransitKeyRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Empty means the verified caller's tenant; another tenant is refused.
+	TenantId      string `protobuf:"bytes,1,opt,name=tenant_id,json=tenantId,proto3" json:"tenant_id,omitempty"`
+	KeyName       string `protobuf:"bytes,2,opt,name=key_name,json=keyName,proto3" json:"key_name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetTransitKeyRequest) Reset() {
+	*x = GetTransitKeyRequest{}
+	mi := &file_udb_core_vault_services_v1_vault_service_proto_msgTypes[30]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetTransitKeyRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetTransitKeyRequest) ProtoMessage() {}
+
+func (x *GetTransitKeyRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_udb_core_vault_services_v1_vault_service_proto_msgTypes[30]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetTransitKeyRequest.ProtoReflect.Descriptor instead.
+func (*GetTransitKeyRequest) Descriptor() ([]byte, []int) {
+	return file_udb_core_vault_services_v1_vault_service_proto_rawDescGZIP(), []int{30}
+}
+
+func (x *GetTransitKeyRequest) GetTenantId() string {
+	if x != nil {
+		return x.TenantId
+	}
+	return ""
+}
+
+func (x *GetTransitKeyRequest) GetKeyName() string {
+	if x != nil {
+		return x.KeyName
+	}
+	return ""
+}
+
+// One stored version of a transit key: no key material.
+type TransitKeyVersionInfo struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Version       int32                  `protobuf:"varint,1,opt,name=version,proto3" json:"version,omitempty"`
+	State         string                 `protobuf:"bytes,2,opt,name=state,proto3" json:"state,omitempty"`
+	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TransitKeyVersionInfo) Reset() {
+	*x = TransitKeyVersionInfo{}
+	mi := &file_udb_core_vault_services_v1_vault_service_proto_msgTypes[31]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TransitKeyVersionInfo) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TransitKeyVersionInfo) ProtoMessage() {}
+
+func (x *TransitKeyVersionInfo) ProtoReflect() protoreflect.Message {
+	mi := &file_udb_core_vault_services_v1_vault_service_proto_msgTypes[31]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TransitKeyVersionInfo.ProtoReflect.Descriptor instead.
+func (*TransitKeyVersionInfo) Descriptor() ([]byte, []int) {
+	return file_udb_core_vault_services_v1_vault_service_proto_rawDescGZIP(), []int{31}
+}
+
+func (x *TransitKeyVersionInfo) GetVersion() int32 {
+	if x != nil {
+		return x.Version
+	}
+	return 0
+}
+
+func (x *TransitKeyVersionInfo) GetState() string {
+	if x != nil {
+		return x.State
+	}
+	return ""
+}
+
+func (x *TransitKeyVersionInfo) GetCreatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreatedAt
+	}
+	return nil
+}
+
+type GetTransitKeyResponse struct {
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	Exists    bool                   `protobuf:"varint,1,opt,name=exists,proto3" json:"exists,omitempty"`
+	KeyName   string                 `protobuf:"bytes,2,opt,name=key_name,json=keyName,proto3" json:"key_name,omitempty"`
+	Algorithm string                 `protobuf:"bytes,3,opt,name=algorithm,proto3" json:"algorithm,omitempty"`
+	// The version Encrypt and Sign use; 0 when no version is ACTIVE.
+	ActiveVersion int32 `protobuf:"varint,4,opt,name=active_version,json=activeVersion,proto3" json:"active_version,omitempty"`
+	// Newest first.
+	Versions      []*TransitKeyVersionInfo `protobuf:"bytes,5,rep,name=versions,proto3" json:"versions,omitempty"`
+	Error         *v1.ApiError             `protobuf:"bytes,6,opt,name=error,proto3" json:"error,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetTransitKeyResponse) Reset() {
+	*x = GetTransitKeyResponse{}
+	mi := &file_udb_core_vault_services_v1_vault_service_proto_msgTypes[32]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetTransitKeyResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetTransitKeyResponse) ProtoMessage() {}
+
+func (x *GetTransitKeyResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_udb_core_vault_services_v1_vault_service_proto_msgTypes[32]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetTransitKeyResponse.ProtoReflect.Descriptor instead.
+func (*GetTransitKeyResponse) Descriptor() ([]byte, []int) {
+	return file_udb_core_vault_services_v1_vault_service_proto_rawDescGZIP(), []int{32}
+}
+
+func (x *GetTransitKeyResponse) GetExists() bool {
+	if x != nil {
+		return x.Exists
+	}
+	return false
+}
+
+func (x *GetTransitKeyResponse) GetKeyName() string {
+	if x != nil {
+		return x.KeyName
+	}
+	return ""
+}
+
+func (x *GetTransitKeyResponse) GetAlgorithm() string {
+	if x != nil {
+		return x.Algorithm
+	}
+	return ""
+}
+
+func (x *GetTransitKeyResponse) GetActiveVersion() int32 {
+	if x != nil {
+		return x.ActiveVersion
+	}
+	return 0
+}
+
+func (x *GetTransitKeyResponse) GetVersions() []*TransitKeyVersionInfo {
+	if x != nil {
+		return x.Versions
+	}
+	return nil
+}
+
+func (x *GetTransitKeyResponse) GetError() *v1.ApiError {
+	if x != nil {
+		return x.Error
+	}
+	return nil
+}
+
 type BatchEncryptRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	TenantId      string                 `protobuf:"bytes,1,opt,name=tenant_id,json=tenantId,proto3" json:"tenant_id,omitempty"`
@@ -1991,7 +2192,7 @@ type BatchEncryptRequest struct {
 
 func (x *BatchEncryptRequest) Reset() {
 	*x = BatchEncryptRequest{}
-	mi := &file_udb_core_vault_services_v1_vault_service_proto_msgTypes[30]
+	mi := &file_udb_core_vault_services_v1_vault_service_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2003,7 +2204,7 @@ func (x *BatchEncryptRequest) String() string {
 func (*BatchEncryptRequest) ProtoMessage() {}
 
 func (x *BatchEncryptRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_udb_core_vault_services_v1_vault_service_proto_msgTypes[30]
+	mi := &file_udb_core_vault_services_v1_vault_service_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2016,7 +2217,7 @@ func (x *BatchEncryptRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BatchEncryptRequest.ProtoReflect.Descriptor instead.
 func (*BatchEncryptRequest) Descriptor() ([]byte, []int) {
-	return file_udb_core_vault_services_v1_vault_service_proto_rawDescGZIP(), []int{30}
+	return file_udb_core_vault_services_v1_vault_service_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *BatchEncryptRequest) GetTenantId() string {
@@ -2052,7 +2253,7 @@ type BatchEncryptResponse struct {
 
 func (x *BatchEncryptResponse) Reset() {
 	*x = BatchEncryptResponse{}
-	mi := &file_udb_core_vault_services_v1_vault_service_proto_msgTypes[31]
+	mi := &file_udb_core_vault_services_v1_vault_service_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2064,7 +2265,7 @@ func (x *BatchEncryptResponse) String() string {
 func (*BatchEncryptResponse) ProtoMessage() {}
 
 func (x *BatchEncryptResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_udb_core_vault_services_v1_vault_service_proto_msgTypes[31]
+	mi := &file_udb_core_vault_services_v1_vault_service_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2077,7 +2278,7 @@ func (x *BatchEncryptResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BatchEncryptResponse.ProtoReflect.Descriptor instead.
 func (*BatchEncryptResponse) Descriptor() ([]byte, []int) {
-	return file_udb_core_vault_services_v1_vault_service_proto_rawDescGZIP(), []int{31}
+	return file_udb_core_vault_services_v1_vault_service_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *BatchEncryptResponse) GetCiphertexts() []string {
@@ -2119,7 +2320,7 @@ type BatchDecryptRequest struct {
 
 func (x *BatchDecryptRequest) Reset() {
 	*x = BatchDecryptRequest{}
-	mi := &file_udb_core_vault_services_v1_vault_service_proto_msgTypes[32]
+	mi := &file_udb_core_vault_services_v1_vault_service_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2131,7 +2332,7 @@ func (x *BatchDecryptRequest) String() string {
 func (*BatchDecryptRequest) ProtoMessage() {}
 
 func (x *BatchDecryptRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_udb_core_vault_services_v1_vault_service_proto_msgTypes[32]
+	mi := &file_udb_core_vault_services_v1_vault_service_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2144,7 +2345,7 @@ func (x *BatchDecryptRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BatchDecryptRequest.ProtoReflect.Descriptor instead.
 func (*BatchDecryptRequest) Descriptor() ([]byte, []int) {
-	return file_udb_core_vault_services_v1_vault_service_proto_rawDescGZIP(), []int{32}
+	return file_udb_core_vault_services_v1_vault_service_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *BatchDecryptRequest) GetTenantId() string {
@@ -2179,7 +2380,7 @@ type BatchDecryptResponse struct {
 
 func (x *BatchDecryptResponse) Reset() {
 	*x = BatchDecryptResponse{}
-	mi := &file_udb_core_vault_services_v1_vault_service_proto_msgTypes[33]
+	mi := &file_udb_core_vault_services_v1_vault_service_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2191,7 +2392,7 @@ func (x *BatchDecryptResponse) String() string {
 func (*BatchDecryptResponse) ProtoMessage() {}
 
 func (x *BatchDecryptResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_udb_core_vault_services_v1_vault_service_proto_msgTypes[33]
+	mi := &file_udb_core_vault_services_v1_vault_service_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2204,7 +2405,7 @@ func (x *BatchDecryptResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BatchDecryptResponse.ProtoReflect.Descriptor instead.
 func (*BatchDecryptResponse) Descriptor() ([]byte, []int) {
-	return file_udb_core_vault_services_v1_vault_service_proto_rawDescGZIP(), []int{33}
+	return file_udb_core_vault_services_v1_vault_service_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *BatchDecryptResponse) GetPlaintexts() []string {
@@ -2239,7 +2440,7 @@ type SignRequest struct {
 
 func (x *SignRequest) Reset() {
 	*x = SignRequest{}
-	mi := &file_udb_core_vault_services_v1_vault_service_proto_msgTypes[34]
+	mi := &file_udb_core_vault_services_v1_vault_service_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2251,7 +2452,7 @@ func (x *SignRequest) String() string {
 func (*SignRequest) ProtoMessage() {}
 
 func (x *SignRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_udb_core_vault_services_v1_vault_service_proto_msgTypes[34]
+	mi := &file_udb_core_vault_services_v1_vault_service_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2264,7 +2465,7 @@ func (x *SignRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SignRequest.ProtoReflect.Descriptor instead.
 func (*SignRequest) Descriptor() ([]byte, []int) {
-	return file_udb_core_vault_services_v1_vault_service_proto_rawDescGZIP(), []int{34}
+	return file_udb_core_vault_services_v1_vault_service_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *SignRequest) GetTenantId() string {
@@ -2300,7 +2501,7 @@ type SignResponse struct {
 
 func (x *SignResponse) Reset() {
 	*x = SignResponse{}
-	mi := &file_udb_core_vault_services_v1_vault_service_proto_msgTypes[35]
+	mi := &file_udb_core_vault_services_v1_vault_service_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2312,7 +2513,7 @@ func (x *SignResponse) String() string {
 func (*SignResponse) ProtoMessage() {}
 
 func (x *SignResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_udb_core_vault_services_v1_vault_service_proto_msgTypes[35]
+	mi := &file_udb_core_vault_services_v1_vault_service_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2325,7 +2526,7 @@ func (x *SignResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SignResponse.ProtoReflect.Descriptor instead.
 func (*SignResponse) Descriptor() ([]byte, []int) {
-	return file_udb_core_vault_services_v1_vault_service_proto_rawDescGZIP(), []int{35}
+	return file_udb_core_vault_services_v1_vault_service_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *SignResponse) GetSignature() string {
@@ -2368,7 +2569,7 @@ type VerifyRequest struct {
 
 func (x *VerifyRequest) Reset() {
 	*x = VerifyRequest{}
-	mi := &file_udb_core_vault_services_v1_vault_service_proto_msgTypes[36]
+	mi := &file_udb_core_vault_services_v1_vault_service_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2380,7 +2581,7 @@ func (x *VerifyRequest) String() string {
 func (*VerifyRequest) ProtoMessage() {}
 
 func (x *VerifyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_udb_core_vault_services_v1_vault_service_proto_msgTypes[36]
+	mi := &file_udb_core_vault_services_v1_vault_service_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2393,7 +2594,7 @@ func (x *VerifyRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VerifyRequest.ProtoReflect.Descriptor instead.
 func (*VerifyRequest) Descriptor() ([]byte, []int) {
-	return file_udb_core_vault_services_v1_vault_service_proto_rawDescGZIP(), []int{36}
+	return file_udb_core_vault_services_v1_vault_service_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *VerifyRequest) GetTenantId() string {
@@ -2435,7 +2636,7 @@ type VerifyResponse struct {
 
 func (x *VerifyResponse) Reset() {
 	*x = VerifyResponse{}
-	mi := &file_udb_core_vault_services_v1_vault_service_proto_msgTypes[37]
+	mi := &file_udb_core_vault_services_v1_vault_service_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2447,7 +2648,7 @@ func (x *VerifyResponse) String() string {
 func (*VerifyResponse) ProtoMessage() {}
 
 func (x *VerifyResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_udb_core_vault_services_v1_vault_service_proto_msgTypes[37]
+	mi := &file_udb_core_vault_services_v1_vault_service_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2460,7 +2661,7 @@ func (x *VerifyResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VerifyResponse.ProtoReflect.Descriptor instead.
 func (*VerifyResponse) Descriptor() ([]byte, []int) {
-	return file_udb_core_vault_services_v1_vault_service_proto_rawDescGZIP(), []int{37}
+	return file_udb_core_vault_services_v1_vault_service_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *VerifyResponse) GetValid() bool {
@@ -2495,7 +2696,7 @@ type HmacRequest struct {
 
 func (x *HmacRequest) Reset() {
 	*x = HmacRequest{}
-	mi := &file_udb_core_vault_services_v1_vault_service_proto_msgTypes[38]
+	mi := &file_udb_core_vault_services_v1_vault_service_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2507,7 +2708,7 @@ func (x *HmacRequest) String() string {
 func (*HmacRequest) ProtoMessage() {}
 
 func (x *HmacRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_udb_core_vault_services_v1_vault_service_proto_msgTypes[38]
+	mi := &file_udb_core_vault_services_v1_vault_service_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2520,7 +2721,7 @@ func (x *HmacRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HmacRequest.ProtoReflect.Descriptor instead.
 func (*HmacRequest) Descriptor() ([]byte, []int) {
-	return file_udb_core_vault_services_v1_vault_service_proto_rawDescGZIP(), []int{38}
+	return file_udb_core_vault_services_v1_vault_service_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *HmacRequest) GetTenantId() string {
@@ -2556,7 +2757,7 @@ type HmacResponse struct {
 
 func (x *HmacResponse) Reset() {
 	*x = HmacResponse{}
-	mi := &file_udb_core_vault_services_v1_vault_service_proto_msgTypes[39]
+	mi := &file_udb_core_vault_services_v1_vault_service_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2568,7 +2769,7 @@ func (x *HmacResponse) String() string {
 func (*HmacResponse) ProtoMessage() {}
 
 func (x *HmacResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_udb_core_vault_services_v1_vault_service_proto_msgTypes[39]
+	mi := &file_udb_core_vault_services_v1_vault_service_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2581,7 +2782,7 @@ func (x *HmacResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HmacResponse.ProtoReflect.Descriptor instead.
 func (*HmacResponse) Descriptor() ([]byte, []int) {
-	return file_udb_core_vault_services_v1_vault_service_proto_rawDescGZIP(), []int{39}
+	return file_udb_core_vault_services_v1_vault_service_proto_rawDescGZIP(), []int{42}
 }
 
 func (x *HmacResponse) GetHmac() string {
@@ -2621,7 +2822,7 @@ type SealStatusRequest struct {
 
 func (x *SealStatusRequest) Reset() {
 	*x = SealStatusRequest{}
-	mi := &file_udb_core_vault_services_v1_vault_service_proto_msgTypes[40]
+	mi := &file_udb_core_vault_services_v1_vault_service_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2633,7 +2834,7 @@ func (x *SealStatusRequest) String() string {
 func (*SealStatusRequest) ProtoMessage() {}
 
 func (x *SealStatusRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_udb_core_vault_services_v1_vault_service_proto_msgTypes[40]
+	mi := &file_udb_core_vault_services_v1_vault_service_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2646,7 +2847,7 @@ func (x *SealStatusRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SealStatusRequest.ProtoReflect.Descriptor instead.
 func (*SealStatusRequest) Descriptor() ([]byte, []int) {
-	return file_udb_core_vault_services_v1_vault_service_proto_rawDescGZIP(), []int{40}
+	return file_udb_core_vault_services_v1_vault_service_proto_rawDescGZIP(), []int{43}
 }
 
 func (x *SealStatusRequest) GetTenantId() string {
@@ -2670,7 +2871,7 @@ type SealStatusResponse struct {
 
 func (x *SealStatusResponse) Reset() {
 	*x = SealStatusResponse{}
-	mi := &file_udb_core_vault_services_v1_vault_service_proto_msgTypes[41]
+	mi := &file_udb_core_vault_services_v1_vault_service_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2682,7 +2883,7 @@ func (x *SealStatusResponse) String() string {
 func (*SealStatusResponse) ProtoMessage() {}
 
 func (x *SealStatusResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_udb_core_vault_services_v1_vault_service_proto_msgTypes[41]
+	mi := &file_udb_core_vault_services_v1_vault_service_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2695,7 +2896,7 @@ func (x *SealStatusResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SealStatusResponse.ProtoReflect.Descriptor instead.
 func (*SealStatusResponse) Descriptor() ([]byte, []int) {
-	return file_udb_core_vault_services_v1_vault_service_proto_rawDescGZIP(), []int{41}
+	return file_udb_core_vault_services_v1_vault_service_proto_rawDescGZIP(), []int{44}
 }
 
 func (x *SealStatusResponse) GetSealed() bool {
@@ -2744,7 +2945,7 @@ type GenerateDatabaseCredentialsRequest struct {
 
 func (x *GenerateDatabaseCredentialsRequest) Reset() {
 	*x = GenerateDatabaseCredentialsRequest{}
-	mi := &file_udb_core_vault_services_v1_vault_service_proto_msgTypes[42]
+	mi := &file_udb_core_vault_services_v1_vault_service_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2756,7 +2957,7 @@ func (x *GenerateDatabaseCredentialsRequest) String() string {
 func (*GenerateDatabaseCredentialsRequest) ProtoMessage() {}
 
 func (x *GenerateDatabaseCredentialsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_udb_core_vault_services_v1_vault_service_proto_msgTypes[42]
+	mi := &file_udb_core_vault_services_v1_vault_service_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2769,7 +2970,7 @@ func (x *GenerateDatabaseCredentialsRequest) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use GenerateDatabaseCredentialsRequest.ProtoReflect.Descriptor instead.
 func (*GenerateDatabaseCredentialsRequest) Descriptor() ([]byte, []int) {
-	return file_udb_core_vault_services_v1_vault_service_proto_rawDescGZIP(), []int{42}
+	return file_udb_core_vault_services_v1_vault_service_proto_rawDescGZIP(), []int{45}
 }
 
 func (x *GenerateDatabaseCredentialsRequest) GetTenantId() string {
@@ -2823,7 +3024,7 @@ type GenerateDatabaseCredentialsResponse struct {
 
 func (x *GenerateDatabaseCredentialsResponse) Reset() {
 	*x = GenerateDatabaseCredentialsResponse{}
-	mi := &file_udb_core_vault_services_v1_vault_service_proto_msgTypes[43]
+	mi := &file_udb_core_vault_services_v1_vault_service_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2835,7 +3036,7 @@ func (x *GenerateDatabaseCredentialsResponse) String() string {
 func (*GenerateDatabaseCredentialsResponse) ProtoMessage() {}
 
 func (x *GenerateDatabaseCredentialsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_udb_core_vault_services_v1_vault_service_proto_msgTypes[43]
+	mi := &file_udb_core_vault_services_v1_vault_service_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2848,7 +3049,7 @@ func (x *GenerateDatabaseCredentialsResponse) ProtoReflect() protoreflect.Messag
 
 // Deprecated: Use GenerateDatabaseCredentialsResponse.ProtoReflect.Descriptor instead.
 func (*GenerateDatabaseCredentialsResponse) Descriptor() ([]byte, []int) {
-	return file_udb_core_vault_services_v1_vault_service_proto_rawDescGZIP(), []int{43}
+	return file_udb_core_vault_services_v1_vault_service_proto_rawDescGZIP(), []int{46}
 }
 
 func (x *GenerateDatabaseCredentialsResponse) GetUsername() string {
@@ -2919,7 +3120,7 @@ type RevokeDatabaseCredentialsRequest struct {
 
 func (x *RevokeDatabaseCredentialsRequest) Reset() {
 	*x = RevokeDatabaseCredentialsRequest{}
-	mi := &file_udb_core_vault_services_v1_vault_service_proto_msgTypes[44]
+	mi := &file_udb_core_vault_services_v1_vault_service_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2931,7 +3132,7 @@ func (x *RevokeDatabaseCredentialsRequest) String() string {
 func (*RevokeDatabaseCredentialsRequest) ProtoMessage() {}
 
 func (x *RevokeDatabaseCredentialsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_udb_core_vault_services_v1_vault_service_proto_msgTypes[44]
+	mi := &file_udb_core_vault_services_v1_vault_service_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2944,7 +3145,7 @@ func (x *RevokeDatabaseCredentialsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RevokeDatabaseCredentialsRequest.ProtoReflect.Descriptor instead.
 func (*RevokeDatabaseCredentialsRequest) Descriptor() ([]byte, []int) {
-	return file_udb_core_vault_services_v1_vault_service_proto_rawDescGZIP(), []int{44}
+	return file_udb_core_vault_services_v1_vault_service_proto_rawDescGZIP(), []int{47}
 }
 
 func (x *RevokeDatabaseCredentialsRequest) GetTenantId() string {
@@ -2989,7 +3190,7 @@ type RevokeDatabaseCredentialsResponse struct {
 
 func (x *RevokeDatabaseCredentialsResponse) Reset() {
 	*x = RevokeDatabaseCredentialsResponse{}
-	mi := &file_udb_core_vault_services_v1_vault_service_proto_msgTypes[45]
+	mi := &file_udb_core_vault_services_v1_vault_service_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3001,7 +3202,7 @@ func (x *RevokeDatabaseCredentialsResponse) String() string {
 func (*RevokeDatabaseCredentialsResponse) ProtoMessage() {}
 
 func (x *RevokeDatabaseCredentialsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_udb_core_vault_services_v1_vault_service_proto_msgTypes[45]
+	mi := &file_udb_core_vault_services_v1_vault_service_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3014,7 +3215,7 @@ func (x *RevokeDatabaseCredentialsResponse) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use RevokeDatabaseCredentialsResponse.ProtoReflect.Descriptor instead.
 func (*RevokeDatabaseCredentialsResponse) Descriptor() ([]byte, []int) {
-	return file_udb_core_vault_services_v1_vault_service_proto_rawDescGZIP(), []int{45}
+	return file_udb_core_vault_services_v1_vault_service_proto_rawDescGZIP(), []int{48}
 }
 
 func (x *RevokeDatabaseCredentialsResponse) GetLeaseId() string {
@@ -3072,7 +3273,7 @@ type EmergencyRevokeDatabaseCredentialsRequest struct {
 
 func (x *EmergencyRevokeDatabaseCredentialsRequest) Reset() {
 	*x = EmergencyRevokeDatabaseCredentialsRequest{}
-	mi := &file_udb_core_vault_services_v1_vault_service_proto_msgTypes[46]
+	mi := &file_udb_core_vault_services_v1_vault_service_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3084,7 +3285,7 @@ func (x *EmergencyRevokeDatabaseCredentialsRequest) String() string {
 func (*EmergencyRevokeDatabaseCredentialsRequest) ProtoMessage() {}
 
 func (x *EmergencyRevokeDatabaseCredentialsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_udb_core_vault_services_v1_vault_service_proto_msgTypes[46]
+	mi := &file_udb_core_vault_services_v1_vault_service_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3097,7 +3298,7 @@ func (x *EmergencyRevokeDatabaseCredentialsRequest) ProtoReflect() protoreflect.
 
 // Deprecated: Use EmergencyRevokeDatabaseCredentialsRequest.ProtoReflect.Descriptor instead.
 func (*EmergencyRevokeDatabaseCredentialsRequest) Descriptor() ([]byte, []int) {
-	return file_udb_core_vault_services_v1_vault_service_proto_rawDescGZIP(), []int{46}
+	return file_udb_core_vault_services_v1_vault_service_proto_rawDescGZIP(), []int{49}
 }
 
 func (x *EmergencyRevokeDatabaseCredentialsRequest) GetTenantId() string {
@@ -3141,7 +3342,7 @@ type EmergencyRevokeDatabaseCredentialsResponse struct {
 
 func (x *EmergencyRevokeDatabaseCredentialsResponse) Reset() {
 	*x = EmergencyRevokeDatabaseCredentialsResponse{}
-	mi := &file_udb_core_vault_services_v1_vault_service_proto_msgTypes[47]
+	mi := &file_udb_core_vault_services_v1_vault_service_proto_msgTypes[50]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3153,7 +3354,7 @@ func (x *EmergencyRevokeDatabaseCredentialsResponse) String() string {
 func (*EmergencyRevokeDatabaseCredentialsResponse) ProtoMessage() {}
 
 func (x *EmergencyRevokeDatabaseCredentialsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_udb_core_vault_services_v1_vault_service_proto_msgTypes[47]
+	mi := &file_udb_core_vault_services_v1_vault_service_proto_msgTypes[50]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3166,7 +3367,7 @@ func (x *EmergencyRevokeDatabaseCredentialsResponse) ProtoReflect() protoreflect
 
 // Deprecated: Use EmergencyRevokeDatabaseCredentialsResponse.ProtoReflect.Descriptor instead.
 func (*EmergencyRevokeDatabaseCredentialsResponse) Descriptor() ([]byte, []int) {
-	return file_udb_core_vault_services_v1_vault_service_proto_rawDescGZIP(), []int{47}
+	return file_udb_core_vault_services_v1_vault_service_proto_rawDescGZIP(), []int{50}
 }
 
 func (x *EmergencyRevokeDatabaseCredentialsResponse) GetOperationId() string {
@@ -3208,7 +3409,7 @@ var File_udb_core_vault_services_v1_vault_service_proto protoreflect.FileDescrip
 
 const file_udb_core_vault_services_v1_vault_service_proto_rawDesc = "" +
 	"\n" +
-	".udb/core/vault/services/v1/vault_service.proto\x12\x1audb.core.vault.services.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1cudb/core/common/v1/dto.proto\x1a!udb/core/common/v1/security.proto\"\x89\x02\n" +
+	".udb/core/vault/services/v1/vault_service.proto\x12\x1audb.core.vault.services.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1cudb/core/common/v1/dto.proto\x1a!udb/core/common/v1/security.proto\"\x89\x02\n" +
 	"\x10PutSecretRequest\x12\x1b\n" +
 	"\ttenant_id\x18\x01 \x01(\tR\btenantId\x12\x1f\n" +
 	"\vsecret_path\x18\x02 \x01(\tR\n" +
@@ -3378,7 +3579,22 @@ const file_udb_core_vault_services_v1_vault_service_proto_rawDesc = "" +
 	"\vpublic_keys\x18\x03 \x03(\v2,.udb.core.vault.services.v1.TransitPublicKeyR\n" +
 	"publicKeys\x12\x18\n" +
 	"\amessage\x18\x04 \x01(\tR\amessage\x122\n" +
-	"\x05error\x18\x05 \x01(\v2\x1c.udb.core.common.v1.ApiErrorR\x05error:\x1c\x9a\xb2\x19\x18\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x05vaultP\x01\"\xb6\x01\n" +
+	"\x05error\x18\x05 \x01(\v2\x1c.udb.core.common.v1.ApiErrorR\x05error:\x1c\x9a\xb2\x19\x18\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x05vaultP\x01\"l\n" +
+	"\x14GetTransitKeyRequest\x12\x1b\n" +
+	"\ttenant_id\x18\x01 \x01(\tR\btenantId\x12\x19\n" +
+	"\bkey_name\x18\x02 \x01(\tR\akeyName:\x1c\x9a\xb2\x19\x18\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x05vaultP\x01\"\x82\x01\n" +
+	"\x15TransitKeyVersionInfo\x12\x18\n" +
+	"\aversion\x18\x01 \x01(\x05R\aversion\x12\x14\n" +
+	"\x05state\x18\x02 \x01(\tR\x05state\x129\n" +
+	"\n" +
+	"created_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\"\xb0\x02\n" +
+	"\x15GetTransitKeyResponse\x12\x16\n" +
+	"\x06exists\x18\x01 \x01(\bR\x06exists\x12\x19\n" +
+	"\bkey_name\x18\x02 \x01(\tR\akeyName\x12\x1c\n" +
+	"\talgorithm\x18\x03 \x01(\tR\talgorithm\x12%\n" +
+	"\x0eactive_version\x18\x04 \x01(\x05R\ractiveVersion\x12M\n" +
+	"\bversions\x18\x05 \x03(\v21.udb.core.vault.services.v1.TransitKeyVersionInfoR\bversions\x122\n" +
+	"\x05error\x18\x06 \x01(\v2\x1c.udb.core.common.v1.ApiErrorR\x05error:\x1c\x9a\xb2\x19\x18\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x05vaultP\x01\"\xb6\x01\n" +
 	"\x13BatchEncryptRequest\x12\x1b\n" +
 	"\ttenant_id\x18\x01 \x01(\tR\btenantId\x12\x19\n" +
 	"\bkey_name\x18\x02 \x01(\tR\akeyName\x12I\n" +
@@ -3478,7 +3694,7 @@ const file_udb_core_vault_services_v1_vault_service_proto_rawDesc = "" +
 	"\rmatched_count\x18\x02 \x01(\x03R\fmatchedCount\x12#\n" +
 	"\rrevoked_count\x18\x03 \x01(\x03R\frevokedCount\x12\x18\n" +
 	"\amessage\x18\x05 \x01(\tR\amessage\x122\n" +
-	"\x05error\x18\x06 \x01(\v2\x1c.udb.core.common.v1.ApiErrorR\x05error:\x1c\x9a\xb2\x19\x18\b\x01\x1a\x03udb(\xb0\xea\x010\x01@\x01J\x05vaultP\x01J\x04\b\x04\x10\x052\xdaP\n" +
+	"\x05error\x18\x06 \x01(\v2\x1c.udb.core.common.v1.ApiErrorR\x05error:\x1c\x9a\xb2\x19\x18\b\x01\x1a\x03udb(\xb0\xea\x010\x01@\x01J\x05vaultP\x01J\x04\b\x04\x10\x052\xc4S\n" +
 	"\fVaultService\x12\xa0\x03\n" +
 	"\tPutSecret\x12,.udb.core.vault.services.v1.PutSecretRequest\x1a-.udb.core.vault.services.v1.PutSecretResponse\"\xb5\x02\xca\xf3\x183\b\x02\x1a\x14udb:vault:put-secret \x01J\x03\x01\x02\x04j\x0fvault.PutSecret\x90\x01\x01\xd2\xf3\x18\x06\b\x01\x10\x01 \x01\xda\xf3\x18/\b\x01\x12\n" +
 	"put_secret\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x05vaultP\x01Z\tputSecret\xea\xf3\x18V\n" +
@@ -3546,7 +3762,9 @@ const file_udb_core_vault_services_v1_vault_service_proto_rawDesc = "" +
 	"\x06Rewrap\x12).udb.core.vault.services.v1.RewrapRequest\x1a*.udb.core.vault.services.v1.RewrapResponse\"\xd5\x01\xca\xf3\x18,\b\x02\x1a\x10udb:vault:rewrap \x01J\x03\x01\x02\x04j\fvault.Rewrap\x90\x01\x01\xd2\xf3\x18\x06\b\x01\x10\x01 \x01\xda\xf3\x18-\b\x01\x12\x06rewrap\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x05vaultP\x01Z\vvaultRewrap\xf2\xf3\x18?\n" +
 	"\x05vault\x1a\bpostgres2\x1bUDB_NATIVE_SERVICES_ENABLED2\x0fUDB_GRPC_TARGET\xf8\xf3\x18\x02\x82\xd3\xe4\x93\x02\x1d:\x01*\"\x18/v1/vault/transit:rewrap\x12\x93\x03\n" +
 	"\x13GetTransitPublicKey\x126.udb.core.vault.services.v1.GetTransitPublicKeyRequest\x1a7.udb.core.vault.services.v1.GetTransitPublicKeyResponse\"\x8a\x02\xca\xf3\x18A\b\x02\x1a\x18udb:vault:get-public-key \x01J\x03\x01\x02\x04j\x19vault.GetTransitPublicKey\x90\x01\x01\xd2\xf3\x18\x06\b\x01\x10\x01 \x01\xda\xf3\x18J\b\x01\x12\x16get_transit_public_key\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x05vaultP\x01Z\x18vaultGetTransitPublicKey\xf2\xf3\x18?\n" +
-	"\x05vault\x1a\bpostgres2\x1bUDB_NATIVE_SERVICES_ENABLED2\x0fUDB_GRPC_TARGET\xf8\xf3\x18\x01\x82\xd3\xe4\x93\x02 :\x01*\"\x1b/v1/vault/transit:publicKey\x12\xe3\x02\n" +
+	"\x05vault\x1a\bpostgres2\x1bUDB_NATIVE_SERVICES_ENABLED2\x0fUDB_GRPC_TARGET\xf8\xf3\x18\x01\x82\xd3\xe4\x93\x02 :\x01*\"\x1b/v1/vault/transit:publicKey\x12\xe7\x02\n" +
+	"\rGetTransitKey\x120.udb.core.vault.services.v1.GetTransitKeyRequest\x1a1.udb.core.vault.services.v1.GetTransitKeyResponse\"\xf0\x01\xca\xf3\x185\b\x02\x1a\x12udb:vault:read-key \x01J\x03\x01\x02\x04j\x13vault.GetTransitKey\x90\x01\x01\xd2\xf3\x18\x06\b\x01\x10\x01 \x01\xda\xf3\x18=\b\x01\x12\x0fget_transit_key\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x05vaultP\x01Z\x12vaultGetTransitKey\xf2\xf3\x18?\n" +
+	"\x05vault\x1a\bpostgres2\x1bUDB_NATIVE_SERVICES_ENABLED2\x0fUDB_GRPC_TARGET\xf8\xf3\x18\x01\x82\xd3\xe4\x93\x02\x1f:\x01*\"\x1a/v1/vault/transit:describe\x12\xe3\x02\n" +
 	"\fBatchEncrypt\x12/.udb.core.vault.services.v1.BatchEncryptRequest\x1a0.udb.core.vault.services.v1.BatchEncryptResponse\"\xef\x01\xca\xf3\x183\b\x02\x1a\x11udb:vault:encrypt \x01J\x03\x01\x02\x04j\x12vault.BatchEncrypt\x90\x01\x01\xd2\xf3\x18\x06\b\x01\x10\x01 \x01\xda\xf3\x18:\b\x01\x12\rbatch_encrypt\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x05vaultP\x01Z\x11vaultBatchEncrypt\xf2\xf3\x18?\n" +
 	"\x05vault\x1a\bpostgres2\x1bUDB_NATIVE_SERVICES_ENABLED2\x0fUDB_GRPC_TARGET\xf8\xf3\x18\x02\x82\xd3\xe4\x93\x02#:\x01*\"\x1e/v1/vault/transit:batchEncrypt\x12\xe3\x02\n" +
 	"\fBatchDecrypt\x12/.udb.core.vault.services.v1.BatchDecryptRequest\x1a0.udb.core.vault.services.v1.BatchDecryptResponse\"\xef\x01\xca\xf3\x183\b\x02\x1a\x11udb:vault:decrypt \x01J\x03\x01\x02\x04j\x12vault.BatchDecrypt\x90\x01\x01\xd2\xf3\x18\x06\b\x01\x10\x01 \x01\xda\xf3\x18:\b\x01\x12\rbatch_decrypt\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x05vaultP\x01Z\x11vaultBatchDecrypt\xf2\xf3\x18?\n" +
@@ -3568,7 +3786,7 @@ func file_udb_core_vault_services_v1_vault_service_proto_rawDescGZIP() []byte {
 	return file_udb_core_vault_services_v1_vault_service_proto_rawDescData
 }
 
-var file_udb_core_vault_services_v1_vault_service_proto_msgTypes = make([]protoimpl.MessageInfo, 48)
+var file_udb_core_vault_services_v1_vault_service_proto_msgTypes = make([]protoimpl.MessageInfo, 51)
 var file_udb_core_vault_services_v1_vault_service_proto_goTypes = []any{
 	(*PutSecretRequest)(nil),                           // 0: udb.core.vault.services.v1.PutSecretRequest
 	(*PutSecretResponse)(nil),                          // 1: udb.core.vault.services.v1.PutSecretResponse
@@ -3600,103 +3818,112 @@ var file_udb_core_vault_services_v1_vault_service_proto_goTypes = []any{
 	(*GetTransitPublicKeyRequest)(nil),                 // 27: udb.core.vault.services.v1.GetTransitPublicKeyRequest
 	(*TransitPublicKey)(nil),                           // 28: udb.core.vault.services.v1.TransitPublicKey
 	(*GetTransitPublicKeyResponse)(nil),                // 29: udb.core.vault.services.v1.GetTransitPublicKeyResponse
-	(*BatchEncryptRequest)(nil),                        // 30: udb.core.vault.services.v1.BatchEncryptRequest
-	(*BatchEncryptResponse)(nil),                       // 31: udb.core.vault.services.v1.BatchEncryptResponse
-	(*BatchDecryptRequest)(nil),                        // 32: udb.core.vault.services.v1.BatchDecryptRequest
-	(*BatchDecryptResponse)(nil),                       // 33: udb.core.vault.services.v1.BatchDecryptResponse
-	(*SignRequest)(nil),                                // 34: udb.core.vault.services.v1.SignRequest
-	(*SignResponse)(nil),                               // 35: udb.core.vault.services.v1.SignResponse
-	(*VerifyRequest)(nil),                              // 36: udb.core.vault.services.v1.VerifyRequest
-	(*VerifyResponse)(nil),                             // 37: udb.core.vault.services.v1.VerifyResponse
-	(*HmacRequest)(nil),                                // 38: udb.core.vault.services.v1.HmacRequest
-	(*HmacResponse)(nil),                               // 39: udb.core.vault.services.v1.HmacResponse
-	(*SealStatusRequest)(nil),                          // 40: udb.core.vault.services.v1.SealStatusRequest
-	(*SealStatusResponse)(nil),                         // 41: udb.core.vault.services.v1.SealStatusResponse
-	(*GenerateDatabaseCredentialsRequest)(nil),         // 42: udb.core.vault.services.v1.GenerateDatabaseCredentialsRequest
-	(*GenerateDatabaseCredentialsResponse)(nil),        // 43: udb.core.vault.services.v1.GenerateDatabaseCredentialsResponse
-	(*RevokeDatabaseCredentialsRequest)(nil),           // 44: udb.core.vault.services.v1.RevokeDatabaseCredentialsRequest
-	(*RevokeDatabaseCredentialsResponse)(nil),          // 45: udb.core.vault.services.v1.RevokeDatabaseCredentialsResponse
-	(*EmergencyRevokeDatabaseCredentialsRequest)(nil),  // 46: udb.core.vault.services.v1.EmergencyRevokeDatabaseCredentialsRequest
-	(*EmergencyRevokeDatabaseCredentialsResponse)(nil), // 47: udb.core.vault.services.v1.EmergencyRevokeDatabaseCredentialsResponse
-	(*v1.ApiError)(nil),                                // 48: udb.core.common.v1.ApiError
+	(*GetTransitKeyRequest)(nil),                       // 30: udb.core.vault.services.v1.GetTransitKeyRequest
+	(*TransitKeyVersionInfo)(nil),                      // 31: udb.core.vault.services.v1.TransitKeyVersionInfo
+	(*GetTransitKeyResponse)(nil),                      // 32: udb.core.vault.services.v1.GetTransitKeyResponse
+	(*BatchEncryptRequest)(nil),                        // 33: udb.core.vault.services.v1.BatchEncryptRequest
+	(*BatchEncryptResponse)(nil),                       // 34: udb.core.vault.services.v1.BatchEncryptResponse
+	(*BatchDecryptRequest)(nil),                        // 35: udb.core.vault.services.v1.BatchDecryptRequest
+	(*BatchDecryptResponse)(nil),                       // 36: udb.core.vault.services.v1.BatchDecryptResponse
+	(*SignRequest)(nil),                                // 37: udb.core.vault.services.v1.SignRequest
+	(*SignResponse)(nil),                               // 38: udb.core.vault.services.v1.SignResponse
+	(*VerifyRequest)(nil),                              // 39: udb.core.vault.services.v1.VerifyRequest
+	(*VerifyResponse)(nil),                             // 40: udb.core.vault.services.v1.VerifyResponse
+	(*HmacRequest)(nil),                                // 41: udb.core.vault.services.v1.HmacRequest
+	(*HmacResponse)(nil),                               // 42: udb.core.vault.services.v1.HmacResponse
+	(*SealStatusRequest)(nil),                          // 43: udb.core.vault.services.v1.SealStatusRequest
+	(*SealStatusResponse)(nil),                         // 44: udb.core.vault.services.v1.SealStatusResponse
+	(*GenerateDatabaseCredentialsRequest)(nil),         // 45: udb.core.vault.services.v1.GenerateDatabaseCredentialsRequest
+	(*GenerateDatabaseCredentialsResponse)(nil),        // 46: udb.core.vault.services.v1.GenerateDatabaseCredentialsResponse
+	(*RevokeDatabaseCredentialsRequest)(nil),           // 47: udb.core.vault.services.v1.RevokeDatabaseCredentialsRequest
+	(*RevokeDatabaseCredentialsResponse)(nil),          // 48: udb.core.vault.services.v1.RevokeDatabaseCredentialsResponse
+	(*EmergencyRevokeDatabaseCredentialsRequest)(nil),  // 49: udb.core.vault.services.v1.EmergencyRevokeDatabaseCredentialsRequest
+	(*EmergencyRevokeDatabaseCredentialsResponse)(nil), // 50: udb.core.vault.services.v1.EmergencyRevokeDatabaseCredentialsResponse
+	(*v1.ApiError)(nil),                                // 51: udb.core.common.v1.ApiError
+	(*timestamppb.Timestamp)(nil),                      // 52: google.protobuf.Timestamp
 }
 var file_udb_core_vault_services_v1_vault_service_proto_depIdxs = []int32{
-	48, // 0: udb.core.vault.services.v1.PutSecretResponse.error:type_name -> udb.core.common.v1.ApiError
-	48, // 1: udb.core.vault.services.v1.GetSecretResponse.error:type_name -> udb.core.common.v1.ApiError
-	48, // 2: udb.core.vault.services.v1.LeaseOAuthTokenResponse.error:type_name -> udb.core.common.v1.ApiError
+	51, // 0: udb.core.vault.services.v1.PutSecretResponse.error:type_name -> udb.core.common.v1.ApiError
+	51, // 1: udb.core.vault.services.v1.GetSecretResponse.error:type_name -> udb.core.common.v1.ApiError
+	51, // 2: udb.core.vault.services.v1.LeaseOAuthTokenResponse.error:type_name -> udb.core.common.v1.ApiError
 	7,  // 3: udb.core.vault.services.v1.ListSecretsResponse.secrets:type_name -> udb.core.vault.services.v1.SecretSummary
-	48, // 4: udb.core.vault.services.v1.ListSecretsResponse.error:type_name -> udb.core.common.v1.ApiError
-	48, // 5: udb.core.vault.services.v1.DeleteSecretResponse.error:type_name -> udb.core.common.v1.ApiError
-	48, // 6: udb.core.vault.services.v1.UndeleteSecretResponse.error:type_name -> udb.core.common.v1.ApiError
-	48, // 7: udb.core.vault.services.v1.DestroySecretResponse.error:type_name -> udb.core.common.v1.ApiError
-	48, // 8: udb.core.vault.services.v1.CreateTransitKeyResponse.error:type_name -> udb.core.common.v1.ApiError
-	48, // 9: udb.core.vault.services.v1.RotateTransitKeyResponse.error:type_name -> udb.core.common.v1.ApiError
-	48, // 10: udb.core.vault.services.v1.EncryptResponse.error:type_name -> udb.core.common.v1.ApiError
-	48, // 11: udb.core.vault.services.v1.DecryptResponse.error:type_name -> udb.core.common.v1.ApiError
-	48, // 12: udb.core.vault.services.v1.GenerateDataKeyResponse.error:type_name -> udb.core.common.v1.ApiError
-	48, // 13: udb.core.vault.services.v1.RewrapResponse.error:type_name -> udb.core.common.v1.ApiError
+	51, // 4: udb.core.vault.services.v1.ListSecretsResponse.error:type_name -> udb.core.common.v1.ApiError
+	51, // 5: udb.core.vault.services.v1.DeleteSecretResponse.error:type_name -> udb.core.common.v1.ApiError
+	51, // 6: udb.core.vault.services.v1.UndeleteSecretResponse.error:type_name -> udb.core.common.v1.ApiError
+	51, // 7: udb.core.vault.services.v1.DestroySecretResponse.error:type_name -> udb.core.common.v1.ApiError
+	51, // 8: udb.core.vault.services.v1.CreateTransitKeyResponse.error:type_name -> udb.core.common.v1.ApiError
+	51, // 9: udb.core.vault.services.v1.RotateTransitKeyResponse.error:type_name -> udb.core.common.v1.ApiError
+	51, // 10: udb.core.vault.services.v1.EncryptResponse.error:type_name -> udb.core.common.v1.ApiError
+	51, // 11: udb.core.vault.services.v1.DecryptResponse.error:type_name -> udb.core.common.v1.ApiError
+	51, // 12: udb.core.vault.services.v1.GenerateDataKeyResponse.error:type_name -> udb.core.common.v1.ApiError
+	51, // 13: udb.core.vault.services.v1.RewrapResponse.error:type_name -> udb.core.common.v1.ApiError
 	28, // 14: udb.core.vault.services.v1.GetTransitPublicKeyResponse.public_keys:type_name -> udb.core.vault.services.v1.TransitPublicKey
-	48, // 15: udb.core.vault.services.v1.GetTransitPublicKeyResponse.error:type_name -> udb.core.common.v1.ApiError
-	48, // 16: udb.core.vault.services.v1.BatchEncryptResponse.error:type_name -> udb.core.common.v1.ApiError
-	48, // 17: udb.core.vault.services.v1.BatchDecryptResponse.error:type_name -> udb.core.common.v1.ApiError
-	48, // 18: udb.core.vault.services.v1.SignResponse.error:type_name -> udb.core.common.v1.ApiError
-	48, // 19: udb.core.vault.services.v1.VerifyResponse.error:type_name -> udb.core.common.v1.ApiError
-	48, // 20: udb.core.vault.services.v1.HmacResponse.error:type_name -> udb.core.common.v1.ApiError
-	48, // 21: udb.core.vault.services.v1.SealStatusResponse.error:type_name -> udb.core.common.v1.ApiError
-	48, // 22: udb.core.vault.services.v1.GenerateDatabaseCredentialsResponse.error:type_name -> udb.core.common.v1.ApiError
-	48, // 23: udb.core.vault.services.v1.RevokeDatabaseCredentialsResponse.error:type_name -> udb.core.common.v1.ApiError
-	48, // 24: udb.core.vault.services.v1.EmergencyRevokeDatabaseCredentialsResponse.error:type_name -> udb.core.common.v1.ApiError
-	0,  // 25: udb.core.vault.services.v1.VaultService.PutSecret:input_type -> udb.core.vault.services.v1.PutSecretRequest
-	2,  // 26: udb.core.vault.services.v1.VaultService.GetSecret:input_type -> udb.core.vault.services.v1.GetSecretRequest
-	4,  // 27: udb.core.vault.services.v1.VaultService.LeaseOAuthToken:input_type -> udb.core.vault.services.v1.LeaseOAuthTokenRequest
-	6,  // 28: udb.core.vault.services.v1.VaultService.ListSecrets:input_type -> udb.core.vault.services.v1.ListSecretsRequest
-	9,  // 29: udb.core.vault.services.v1.VaultService.DeleteSecret:input_type -> udb.core.vault.services.v1.DeleteSecretRequest
-	11, // 30: udb.core.vault.services.v1.VaultService.UndeleteSecret:input_type -> udb.core.vault.services.v1.UndeleteSecretRequest
-	13, // 31: udb.core.vault.services.v1.VaultService.DestroySecret:input_type -> udb.core.vault.services.v1.DestroySecretRequest
-	15, // 32: udb.core.vault.services.v1.VaultService.CreateTransitKey:input_type -> udb.core.vault.services.v1.CreateTransitKeyRequest
-	17, // 33: udb.core.vault.services.v1.VaultService.RotateTransitKey:input_type -> udb.core.vault.services.v1.RotateTransitKeyRequest
-	19, // 34: udb.core.vault.services.v1.VaultService.Encrypt:input_type -> udb.core.vault.services.v1.EncryptRequest
-	21, // 35: udb.core.vault.services.v1.VaultService.Decrypt:input_type -> udb.core.vault.services.v1.DecryptRequest
-	34, // 36: udb.core.vault.services.v1.VaultService.Sign:input_type -> udb.core.vault.services.v1.SignRequest
-	36, // 37: udb.core.vault.services.v1.VaultService.Verify:input_type -> udb.core.vault.services.v1.VerifyRequest
-	38, // 38: udb.core.vault.services.v1.VaultService.Hmac:input_type -> udb.core.vault.services.v1.HmacRequest
-	40, // 39: udb.core.vault.services.v1.VaultService.SealStatus:input_type -> udb.core.vault.services.v1.SealStatusRequest
-	42, // 40: udb.core.vault.services.v1.VaultService.GenerateDatabaseCredentials:input_type -> udb.core.vault.services.v1.GenerateDatabaseCredentialsRequest
-	44, // 41: udb.core.vault.services.v1.VaultService.RevokeDatabaseCredentials:input_type -> udb.core.vault.services.v1.RevokeDatabaseCredentialsRequest
-	46, // 42: udb.core.vault.services.v1.VaultService.EmergencyRevokeDatabaseCredentials:input_type -> udb.core.vault.services.v1.EmergencyRevokeDatabaseCredentialsRequest
-	23, // 43: udb.core.vault.services.v1.VaultService.GenerateDataKey:input_type -> udb.core.vault.services.v1.GenerateDataKeyRequest
-	25, // 44: udb.core.vault.services.v1.VaultService.Rewrap:input_type -> udb.core.vault.services.v1.RewrapRequest
-	27, // 45: udb.core.vault.services.v1.VaultService.GetTransitPublicKey:input_type -> udb.core.vault.services.v1.GetTransitPublicKeyRequest
-	30, // 46: udb.core.vault.services.v1.VaultService.BatchEncrypt:input_type -> udb.core.vault.services.v1.BatchEncryptRequest
-	32, // 47: udb.core.vault.services.v1.VaultService.BatchDecrypt:input_type -> udb.core.vault.services.v1.BatchDecryptRequest
-	1,  // 48: udb.core.vault.services.v1.VaultService.PutSecret:output_type -> udb.core.vault.services.v1.PutSecretResponse
-	3,  // 49: udb.core.vault.services.v1.VaultService.GetSecret:output_type -> udb.core.vault.services.v1.GetSecretResponse
-	5,  // 50: udb.core.vault.services.v1.VaultService.LeaseOAuthToken:output_type -> udb.core.vault.services.v1.LeaseOAuthTokenResponse
-	8,  // 51: udb.core.vault.services.v1.VaultService.ListSecrets:output_type -> udb.core.vault.services.v1.ListSecretsResponse
-	10, // 52: udb.core.vault.services.v1.VaultService.DeleteSecret:output_type -> udb.core.vault.services.v1.DeleteSecretResponse
-	12, // 53: udb.core.vault.services.v1.VaultService.UndeleteSecret:output_type -> udb.core.vault.services.v1.UndeleteSecretResponse
-	14, // 54: udb.core.vault.services.v1.VaultService.DestroySecret:output_type -> udb.core.vault.services.v1.DestroySecretResponse
-	16, // 55: udb.core.vault.services.v1.VaultService.CreateTransitKey:output_type -> udb.core.vault.services.v1.CreateTransitKeyResponse
-	18, // 56: udb.core.vault.services.v1.VaultService.RotateTransitKey:output_type -> udb.core.vault.services.v1.RotateTransitKeyResponse
-	20, // 57: udb.core.vault.services.v1.VaultService.Encrypt:output_type -> udb.core.vault.services.v1.EncryptResponse
-	22, // 58: udb.core.vault.services.v1.VaultService.Decrypt:output_type -> udb.core.vault.services.v1.DecryptResponse
-	35, // 59: udb.core.vault.services.v1.VaultService.Sign:output_type -> udb.core.vault.services.v1.SignResponse
-	37, // 60: udb.core.vault.services.v1.VaultService.Verify:output_type -> udb.core.vault.services.v1.VerifyResponse
-	39, // 61: udb.core.vault.services.v1.VaultService.Hmac:output_type -> udb.core.vault.services.v1.HmacResponse
-	41, // 62: udb.core.vault.services.v1.VaultService.SealStatus:output_type -> udb.core.vault.services.v1.SealStatusResponse
-	43, // 63: udb.core.vault.services.v1.VaultService.GenerateDatabaseCredentials:output_type -> udb.core.vault.services.v1.GenerateDatabaseCredentialsResponse
-	45, // 64: udb.core.vault.services.v1.VaultService.RevokeDatabaseCredentials:output_type -> udb.core.vault.services.v1.RevokeDatabaseCredentialsResponse
-	47, // 65: udb.core.vault.services.v1.VaultService.EmergencyRevokeDatabaseCredentials:output_type -> udb.core.vault.services.v1.EmergencyRevokeDatabaseCredentialsResponse
-	24, // 66: udb.core.vault.services.v1.VaultService.GenerateDataKey:output_type -> udb.core.vault.services.v1.GenerateDataKeyResponse
-	26, // 67: udb.core.vault.services.v1.VaultService.Rewrap:output_type -> udb.core.vault.services.v1.RewrapResponse
-	29, // 68: udb.core.vault.services.v1.VaultService.GetTransitPublicKey:output_type -> udb.core.vault.services.v1.GetTransitPublicKeyResponse
-	31, // 69: udb.core.vault.services.v1.VaultService.BatchEncrypt:output_type -> udb.core.vault.services.v1.BatchEncryptResponse
-	33, // 70: udb.core.vault.services.v1.VaultService.BatchDecrypt:output_type -> udb.core.vault.services.v1.BatchDecryptResponse
-	48, // [48:71] is the sub-list for method output_type
-	25, // [25:48] is the sub-list for method input_type
-	25, // [25:25] is the sub-list for extension type_name
-	25, // [25:25] is the sub-list for extension extendee
-	0,  // [0:25] is the sub-list for field type_name
+	51, // 15: udb.core.vault.services.v1.GetTransitPublicKeyResponse.error:type_name -> udb.core.common.v1.ApiError
+	52, // 16: udb.core.vault.services.v1.TransitKeyVersionInfo.created_at:type_name -> google.protobuf.Timestamp
+	31, // 17: udb.core.vault.services.v1.GetTransitKeyResponse.versions:type_name -> udb.core.vault.services.v1.TransitKeyVersionInfo
+	51, // 18: udb.core.vault.services.v1.GetTransitKeyResponse.error:type_name -> udb.core.common.v1.ApiError
+	51, // 19: udb.core.vault.services.v1.BatchEncryptResponse.error:type_name -> udb.core.common.v1.ApiError
+	51, // 20: udb.core.vault.services.v1.BatchDecryptResponse.error:type_name -> udb.core.common.v1.ApiError
+	51, // 21: udb.core.vault.services.v1.SignResponse.error:type_name -> udb.core.common.v1.ApiError
+	51, // 22: udb.core.vault.services.v1.VerifyResponse.error:type_name -> udb.core.common.v1.ApiError
+	51, // 23: udb.core.vault.services.v1.HmacResponse.error:type_name -> udb.core.common.v1.ApiError
+	51, // 24: udb.core.vault.services.v1.SealStatusResponse.error:type_name -> udb.core.common.v1.ApiError
+	51, // 25: udb.core.vault.services.v1.GenerateDatabaseCredentialsResponse.error:type_name -> udb.core.common.v1.ApiError
+	51, // 26: udb.core.vault.services.v1.RevokeDatabaseCredentialsResponse.error:type_name -> udb.core.common.v1.ApiError
+	51, // 27: udb.core.vault.services.v1.EmergencyRevokeDatabaseCredentialsResponse.error:type_name -> udb.core.common.v1.ApiError
+	0,  // 28: udb.core.vault.services.v1.VaultService.PutSecret:input_type -> udb.core.vault.services.v1.PutSecretRequest
+	2,  // 29: udb.core.vault.services.v1.VaultService.GetSecret:input_type -> udb.core.vault.services.v1.GetSecretRequest
+	4,  // 30: udb.core.vault.services.v1.VaultService.LeaseOAuthToken:input_type -> udb.core.vault.services.v1.LeaseOAuthTokenRequest
+	6,  // 31: udb.core.vault.services.v1.VaultService.ListSecrets:input_type -> udb.core.vault.services.v1.ListSecretsRequest
+	9,  // 32: udb.core.vault.services.v1.VaultService.DeleteSecret:input_type -> udb.core.vault.services.v1.DeleteSecretRequest
+	11, // 33: udb.core.vault.services.v1.VaultService.UndeleteSecret:input_type -> udb.core.vault.services.v1.UndeleteSecretRequest
+	13, // 34: udb.core.vault.services.v1.VaultService.DestroySecret:input_type -> udb.core.vault.services.v1.DestroySecretRequest
+	15, // 35: udb.core.vault.services.v1.VaultService.CreateTransitKey:input_type -> udb.core.vault.services.v1.CreateTransitKeyRequest
+	17, // 36: udb.core.vault.services.v1.VaultService.RotateTransitKey:input_type -> udb.core.vault.services.v1.RotateTransitKeyRequest
+	19, // 37: udb.core.vault.services.v1.VaultService.Encrypt:input_type -> udb.core.vault.services.v1.EncryptRequest
+	21, // 38: udb.core.vault.services.v1.VaultService.Decrypt:input_type -> udb.core.vault.services.v1.DecryptRequest
+	37, // 39: udb.core.vault.services.v1.VaultService.Sign:input_type -> udb.core.vault.services.v1.SignRequest
+	39, // 40: udb.core.vault.services.v1.VaultService.Verify:input_type -> udb.core.vault.services.v1.VerifyRequest
+	41, // 41: udb.core.vault.services.v1.VaultService.Hmac:input_type -> udb.core.vault.services.v1.HmacRequest
+	43, // 42: udb.core.vault.services.v1.VaultService.SealStatus:input_type -> udb.core.vault.services.v1.SealStatusRequest
+	45, // 43: udb.core.vault.services.v1.VaultService.GenerateDatabaseCredentials:input_type -> udb.core.vault.services.v1.GenerateDatabaseCredentialsRequest
+	47, // 44: udb.core.vault.services.v1.VaultService.RevokeDatabaseCredentials:input_type -> udb.core.vault.services.v1.RevokeDatabaseCredentialsRequest
+	49, // 45: udb.core.vault.services.v1.VaultService.EmergencyRevokeDatabaseCredentials:input_type -> udb.core.vault.services.v1.EmergencyRevokeDatabaseCredentialsRequest
+	23, // 46: udb.core.vault.services.v1.VaultService.GenerateDataKey:input_type -> udb.core.vault.services.v1.GenerateDataKeyRequest
+	25, // 47: udb.core.vault.services.v1.VaultService.Rewrap:input_type -> udb.core.vault.services.v1.RewrapRequest
+	27, // 48: udb.core.vault.services.v1.VaultService.GetTransitPublicKey:input_type -> udb.core.vault.services.v1.GetTransitPublicKeyRequest
+	30, // 49: udb.core.vault.services.v1.VaultService.GetTransitKey:input_type -> udb.core.vault.services.v1.GetTransitKeyRequest
+	33, // 50: udb.core.vault.services.v1.VaultService.BatchEncrypt:input_type -> udb.core.vault.services.v1.BatchEncryptRequest
+	35, // 51: udb.core.vault.services.v1.VaultService.BatchDecrypt:input_type -> udb.core.vault.services.v1.BatchDecryptRequest
+	1,  // 52: udb.core.vault.services.v1.VaultService.PutSecret:output_type -> udb.core.vault.services.v1.PutSecretResponse
+	3,  // 53: udb.core.vault.services.v1.VaultService.GetSecret:output_type -> udb.core.vault.services.v1.GetSecretResponse
+	5,  // 54: udb.core.vault.services.v1.VaultService.LeaseOAuthToken:output_type -> udb.core.vault.services.v1.LeaseOAuthTokenResponse
+	8,  // 55: udb.core.vault.services.v1.VaultService.ListSecrets:output_type -> udb.core.vault.services.v1.ListSecretsResponse
+	10, // 56: udb.core.vault.services.v1.VaultService.DeleteSecret:output_type -> udb.core.vault.services.v1.DeleteSecretResponse
+	12, // 57: udb.core.vault.services.v1.VaultService.UndeleteSecret:output_type -> udb.core.vault.services.v1.UndeleteSecretResponse
+	14, // 58: udb.core.vault.services.v1.VaultService.DestroySecret:output_type -> udb.core.vault.services.v1.DestroySecretResponse
+	16, // 59: udb.core.vault.services.v1.VaultService.CreateTransitKey:output_type -> udb.core.vault.services.v1.CreateTransitKeyResponse
+	18, // 60: udb.core.vault.services.v1.VaultService.RotateTransitKey:output_type -> udb.core.vault.services.v1.RotateTransitKeyResponse
+	20, // 61: udb.core.vault.services.v1.VaultService.Encrypt:output_type -> udb.core.vault.services.v1.EncryptResponse
+	22, // 62: udb.core.vault.services.v1.VaultService.Decrypt:output_type -> udb.core.vault.services.v1.DecryptResponse
+	38, // 63: udb.core.vault.services.v1.VaultService.Sign:output_type -> udb.core.vault.services.v1.SignResponse
+	40, // 64: udb.core.vault.services.v1.VaultService.Verify:output_type -> udb.core.vault.services.v1.VerifyResponse
+	42, // 65: udb.core.vault.services.v1.VaultService.Hmac:output_type -> udb.core.vault.services.v1.HmacResponse
+	44, // 66: udb.core.vault.services.v1.VaultService.SealStatus:output_type -> udb.core.vault.services.v1.SealStatusResponse
+	46, // 67: udb.core.vault.services.v1.VaultService.GenerateDatabaseCredentials:output_type -> udb.core.vault.services.v1.GenerateDatabaseCredentialsResponse
+	48, // 68: udb.core.vault.services.v1.VaultService.RevokeDatabaseCredentials:output_type -> udb.core.vault.services.v1.RevokeDatabaseCredentialsResponse
+	50, // 69: udb.core.vault.services.v1.VaultService.EmergencyRevokeDatabaseCredentials:output_type -> udb.core.vault.services.v1.EmergencyRevokeDatabaseCredentialsResponse
+	24, // 70: udb.core.vault.services.v1.VaultService.GenerateDataKey:output_type -> udb.core.vault.services.v1.GenerateDataKeyResponse
+	26, // 71: udb.core.vault.services.v1.VaultService.Rewrap:output_type -> udb.core.vault.services.v1.RewrapResponse
+	29, // 72: udb.core.vault.services.v1.VaultService.GetTransitPublicKey:output_type -> udb.core.vault.services.v1.GetTransitPublicKeyResponse
+	32, // 73: udb.core.vault.services.v1.VaultService.GetTransitKey:output_type -> udb.core.vault.services.v1.GetTransitKeyResponse
+	34, // 74: udb.core.vault.services.v1.VaultService.BatchEncrypt:output_type -> udb.core.vault.services.v1.BatchEncryptResponse
+	36, // 75: udb.core.vault.services.v1.VaultService.BatchDecrypt:output_type -> udb.core.vault.services.v1.BatchDecryptResponse
+	52, // [52:76] is the sub-list for method output_type
+	28, // [28:52] is the sub-list for method input_type
+	28, // [28:28] is the sub-list for extension type_name
+	28, // [28:28] is the sub-list for extension extendee
+	0,  // [0:28] is the sub-list for field type_name
 }
 
 func init() { file_udb_core_vault_services_v1_vault_service_proto_init() }
@@ -3710,7 +3937,7 @@ func file_udb_core_vault_services_v1_vault_service_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_udb_core_vault_services_v1_vault_service_proto_rawDesc), len(file_udb_core_vault_services_v1_vault_service_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   48,
+			NumMessages:   51,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

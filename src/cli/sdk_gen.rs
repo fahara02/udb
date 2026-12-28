@@ -1162,9 +1162,18 @@ fn generate(
     let mut output = GenerationOutput::new(output_mode);
     let mut total_rendered = 0usize;
     let mut total_copied = 0usize;
+    let single_language = canonical_lang(lang) != "all";
     for lang_name in &langs {
         let lang_tmpl_dir = templates_root.join(lang_name);
-        let lang_out_dir = Path::new(out_dir).join(lang_name);
+        let lang_out_dir = language_out_dir(out_dir, lang_name, single_language);
+        let nested = lang_out_dir.join(lang_name);
+        if lang_out_dir == Path::new(out_dir) && nested.is_dir() {
+            fsm.note(format!(
+                "--out already ends in `{lang_name}`, so files go directly into it; `{}` may hold \
+                 output of an earlier version",
+                nested.to_string_lossy().replace('\\', "/")
+            ));
+        }
         let mut lang_scalars = scalars.clone();
         lang_scalars.push(("LANG".to_string(), lang_name.clone()));
         // `--entities-only`: the client tree beside the entities file is not needed,
@@ -1281,6 +1290,18 @@ fn generate(
         );
     }
     0
+}
+
+/// `--out` is the SDK root and each language goes into `<out>/<lang>`. When one
+/// language is asked for and `--out` already ends in its directory, that is the
+/// directory, not `<out>/<lang>/<lang>`.
+fn language_out_dir(out_dir: &str, lang_name: &str, single_language: bool) -> PathBuf {
+    let out = Path::new(out_dir);
+    if single_language && out.file_name().is_some_and(|name| name == lang_name) {
+        out.to_path_buf()
+    } else {
+        out.join(lang_name)
+    }
 }
 
 /// `--entities-only` names one file, which exists only for a consumer's protos in
@@ -2959,7 +2980,7 @@ fn render_py_entities_file(entities: &[EntityDescriptor]) -> Result<String, Stri
          # Clear a column with `table.patch(key, {{\"column\": None}})`.\n\n\
          from __future__ import annotations\n\n\
          from typing import Any, Literal, Mapping, TypedDict\n\n\
-         from udb_client.table import (\n    Column,\n    Repo,\n    Table,\n    TableSpec,\n    \
+         from udb_client.table import (\n    AsyncRepo,\n    AsyncTable,\n    Column,\n    Repo,\n    Table,\n    TableSpec,\n    \
          UDBColumn,\n    udb_record_fields,\n    udb_row_from_record,\n)\n\n",
         env!("CARGO_PKG_VERSION"),
         entity_manifest_hash(entities),
@@ -3173,7 +3194,13 @@ fn render_py_entities_file(entities: &[EntityDescriptor]) -> Result<String, Stri
              return Table(db, _{name}Spec)\n\n\n\
              def {name}Repo(db: Any) -> Repo[{name}]:\n    \
              \"\"\"Filter-first access to {name}: paged lists and guarded writes.\"\"\"\n    \
-             return Repo(db, _{name}Spec)\n\n\n",
+             return Repo(db, _{name}Spec)\n\n\n\
+             def Async{name}Table(db: Any) -> AsyncTable[{name}]:\n    \
+             \"\"\"{name}Table for a `UdbAsyncProject`; its calls are awaited.\"\"\"\n    \
+             return AsyncTable(db, _{name}Spec)\n\n\n\
+             def Async{name}Repo(db: Any) -> AsyncRepo[{name}]:\n    \
+             \"\"\"{name}Repo for a `UdbAsyncProject`; its calls are awaited.\"\"\"\n    \
+             return AsyncRepo(db, _{name}Spec)\n\n\n",
             entity.message_type,
             py_str_tuple(keys.primary.iter().map(|column| column.field_name.as_str())),
             py_str_tuple(update_excluded_fields(entity).into_iter()),
@@ -5002,6 +5029,31 @@ impl Fsm {
 #[cfg(test)]
 mod tests {
     use super::{UDB_PACKAGE_VERSION, committed_generator_version};
+    use std::path::Path;
+
+    #[test]
+    fn out_ending_in_the_language_directory_is_not_nested_again() {
+        for out in ["gen/go", "gen/go/", "go"] {
+            assert_eq!(
+                super::language_out_dir(out, "go", true),
+                Path::new(out),
+                "{out}"
+            );
+        }
+        for (out, lang, single) in [
+            ("sdk", "go", true),
+            ("gen/mongo", "go", true),
+            ("gen/ts", "typescript", true),
+            // `--lang all` always writes one directory per language.
+            ("gen/go", "go", false),
+        ] {
+            assert_eq!(
+                super::language_out_dir(out, lang, single),
+                Path::new(out).join(lang),
+                "{out} {lang}"
+            );
+        }
+    }
 
     /// The header stamp is what tells an operator their generated file came from
     /// a superseded toolchain. A deployment ran generated code stamped udb 0.4.37
@@ -5469,6 +5521,8 @@ mod tests {
             "def MetadataFromUDBRow(",
             "def MetadataTable(db: Any) -> Table[Metadata]:",
             "def MetadataRepo(db: Any) -> Repo[Metadata]:",
+            "def AsyncMetadataTable(db: Any) -> AsyncTable[Metadata]:",
+            "def AsyncMetadataRepo(db: Any) -> AsyncRepo[Metadata]:",
         ] {
             assert!(out.contains(part), "missing `{part}` in:\n{out}");
         }

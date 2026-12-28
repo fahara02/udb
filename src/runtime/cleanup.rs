@@ -2395,24 +2395,18 @@ async fn leaf_relations(pool: &PgPool, target: &Target) -> Result<Vec<String>, S
 /// `app.platform_admin` clause for [`admin_tx`] to open): a delete there
 /// would quietly remove nothing past retention.
 async fn ensure_rows_reachable(pool: &PgPool, relation: &str) -> Result<(), String> {
-    let hidden: bool = sqlx::query_scalar(
-        "SELECT row_security_active($1::regclass) \
-            AND NOT EXISTS (SELECT 1 FROM pg_policy p \
-                            WHERE p.polrelid = $1::regclass \
-                              AND pg_get_expr(p.polqual, p.polrelid) LIKE '%app.platform_admin%')",
+    let mut connection = pool
+        .acquire()
+        .await
+        .map_err(|err| format!("read the row-level security of {relation}: {err}"))?;
+    crate::runtime::system_scope::ensure_rows_visible(
+        &mut connection,
+        relation,
+        crate::runtime::system_scope::Access::Delete,
+        &[crate::runtime::system_scope::PLATFORM_ADMIN_SETTING],
     )
-    .bind(relation)
-    .fetch_one(pool)
     .await
-    .map_err(|err| format!("read the row-level security of {relation}: {err}"))?;
-    if hidden {
-        return Err(format!(
-            "{relation}: row-level security hides other tenants' rows from the broker's \
-             database role, so nothing past retention can be deleted; give the role \
-             BYPASSRLS or add an app.platform_admin clause to the table's policy"
-        ));
-    }
-    Ok(())
+    .map_err(|why| format!("{why}, so nothing past retention can be deleted"))
 }
 
 /// Delete a table's rows past retention, leaf table by leaf table. The
@@ -2768,6 +2762,7 @@ async fn enforce_size_cap(
                     // the table itself).
                     let mut removed = 0i64;
                     for leaf in leaf_relations(pool, target).await? {
+                        ensure_rows_reachable(pool, &leaf).await?;
                         removed += sweep_expired_rows(pool, &leaf, &expiry).await?;
                     }
                     removed

@@ -7,7 +7,7 @@ Inputs:
 - `sdk/go/udbclient/generated_client.go`
 - `docs/site/bench-results.json`
 
-Current generated RPC surface: 437 RPCs across 29 services.
+Current generated RPC surface: 439 RPCs across 29 services.
 
 The benchmark body manifest is checked against generated SDK metadata before this
 file is written. A missing row, extra row, alias drift, operationId drift, or
@@ -37,7 +37,7 @@ stack, with request bodies taken from the plan the shared Python seed exports.
 | AnalyticsService | 7 | 5 | 2 | 0 | 0 |
 | ApiKeyService | 9 | 4 | 4 | 1 | 0 |
 | AssetService | 8 | 4 | 4 | 0 | 0 |
-| AuthnService | 89 | 24 | 50 | 15 | 0 |
+| AuthnService | 90 | 24 | 50 | 16 | 0 |
 | AuthzService | 41 | 18 | 17 | 6 | 0 |
 | BackupService | 8 | 4 | 3 | 1 | 0 |
 | CacheService | 8 | 3 | 4 | 1 | 0 |
@@ -60,7 +60,7 @@ stack, with request bodies taken from the plan the shared Python seed exports.
 | TenantService | 8 | 3 | 3 | 2 | 0 |
 | TrackService | 4 | 1 | 3 | 0 | 0 |
 | TurnService | 1 | 0 | 1 | 0 | 0 |
-| VaultService | 23 | 6 | 14 | 3 | 0 |
+| VaultService | 24 | 7 | 14 | 3 | 0 |
 | WebhookService | 6 | 3 | 2 | 1 | 0 |
 | WorkflowService | 6 | 2 | 3 | 1 | 0 |
 
@@ -120,6 +120,7 @@ benchmark harnesses.
 | AuthnService | `AuthnService/DisableMfaFactor` | `disable_mfa_factor` | `disableMfaFactor` | MUTATION | authn.md |
 | AuthnService | `AuthnService/EmergencyRevoke` | `emergency_revoke` | `emergencyRevoke` | DESTRUCTIVE | authn.md |
 | AuthnService | `AuthnService/EnrollMFA` | `enroll_mfa` | `enrollMfa` | MUTATION | authn.md |
+| AuthnService | `AuthnService/EraseUser` | `erase_user` | `eraseUser` | DESTRUCTIVE | authn.md |
 | AuthnService | `AuthnService/ExchangeServiceTokenForTenant` | `exchange_service_token_for_tenant` | `exchangeServiceTokenForTenant` | MUTATION | authn.md |
 | AuthnService | `AuthnService/ExchangeTokenForJob` | `exchange_token_for_job` | `exchangeTokenForJob` | MUTATION | authn.md |
 | AuthnService | `AuthnService/FinishOidcLogin` | `finish_oidc_login` | `finishOidcLogin` | MUTATION | authn.md |
@@ -484,6 +485,7 @@ benchmark harnesses.
 | VaultService | `VaultService/GenerateDatabaseCredentials` | `generate_database_credentials` | `generateDatabaseCredentials` | MUTATION | vault.md |
 | VaultService | `VaultService/GenerateDataKey` | `generate_data_key` | `vaultGenerateDataKey` | MUTATION | vault.md |
 | VaultService | `VaultService/GetSecret` | `get_secret` | `getSecret` | READ_ONLY | vault.md |
+| VaultService | `VaultService/GetTransitKey` | `get_transit_key` | `vaultGetTransitKey` | READ_ONLY | vault.md |
 | VaultService | `VaultService/GetTransitPublicKey` | `get_transit_public_key` | `vaultGetTransitPublicKey` | READ_ONLY | vault.md |
 | VaultService | `VaultService/Hmac` | `hmac` | `vaultHmac` | MUTATION | vault.md |
 | VaultService | `VaultService/LeaseOAuthToken` | `lease_oauth_token` | `leaseOauthToken` | MUTATION | vault.md |

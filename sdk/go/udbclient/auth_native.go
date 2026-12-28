@@ -45,14 +45,14 @@ func (c *AuthClient) NativeAccess(ctx context.Context, resource *authzv1.Resourc
 			ServiceIdentity: c.Meta.ServiceIdentity,
 			TenantId:        c.Meta.TenantID,
 			ProjectId:       c.Meta.ProjectID,
-			Scopes:          c.Meta.Scopes,
+			Scopes:          c.Meta.currentScopes(),
 		},
 		TenantId:        c.Meta.TenantID,
 		ProjectId:       c.Meta.ProjectID,
 		Resource:        resource,
 		Action:          action,
 		Purpose:         purpose,
-		RequestedScopes: c.Meta.Scopes,
+		RequestedScopes: c.Meta.currentScopes(),
 	})
 	if err != nil {
 		return nil, err

@@ -112,13 +112,21 @@ func (s *EnterpriseSession) ForTenant(ctx context.Context, tenantID, projectID s
 		_ = member.Close()
 		return nil, fmt.Errorf("udb: ForTenant adopt tenant: %w", err)
 	}
-	return &EnterpriseSession{
+	session := &EnterpriseSession{
 		Udb:                member,
 		CanonicalTenantID:  member.Meta.TenantID,
 		CanonicalProjectID: member.Meta.ProjectID,
 		Principal:          member.Principal(),
 		Tenant:             tenant,
-	}, nil
+	}
+	member.adoptMu.Lock()
+	defer member.adoptMu.Unlock()
+	member.scopesChanged = func(changed *authnv1.Principal) {
+		session.mu.Lock()
+		defer session.mu.Unlock()
+		session.Principal = changed
+	}
+	return session, nil
 }
 
 // exchangedSession is the member-tenant token state of a ForTenant session

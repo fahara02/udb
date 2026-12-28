@@ -17,6 +17,7 @@ use crate::generation::sql::{
     derive_fk_name, derive_index_name, is_partitioned, needs_backfill, qi,
 };
 use crate::generation::{CatalogManifest, ManifestColumn, ManifestTable};
+use crate::runtime::system_scope;
 
 /// Rows that make one part of the change fail.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
@@ -50,7 +51,7 @@ impl RowCheckReport {
         (!self.problems.is_empty()).then(|| {
             format!(
                 "existing rows do not allow this schema change, and nothing was changed: {}. \
-                 Correct those rows, then start again with the same protos.",
+                 Correct those rows, then run the same change again.",
                 self.problems
                     .iter()
                     .map(ToString::to_string)
@@ -65,6 +66,8 @@ impl RowCheckReport {
 struct Probe {
     rule: String,
     sql: String,
+    /// A second table whose rows the count reads.
+    parent: Option<String>,
 }
 
 /// What the database holds now, read once.
@@ -256,6 +259,7 @@ fn foreign_key_probes(
             sql: format!(
                 "SELECT count(*) FROM (SELECT * FROM {rows}) child WHERE {filled}{orphan}"
             ),
+            parent: has_parent.map(|_| format!("{}.{}", qi(&key.ref_schema), qi(&key.ref_table))),
         });
     }
     probes
@@ -286,11 +290,13 @@ fn change_probe(
                     column.column_name
                 ),
                 sql: count_where(&rows, &format!("{} IS NULL", qi(&column.column_name))),
+                parent: None,
             })
         }
         ChangeKind::AddUnique if !is_partitioned(table) => Some(Probe {
             rule: format!("unique column {}: its value is repeated", change.column),
             sql: duplicates(&rows, std::slice::from_ref(&column?.column_name), ""),
+            parent: None,
         }),
         ChangeKind::CreateIndex if !is_partitioned(table) => {
             let index = table
@@ -310,6 +316,7 @@ fn change_probe(
                     index.columns.join(", ")
                 ),
                 sql: duplicates(&rows, &index.columns, &index.where_clause),
+                parent: None,
             })
         }
         ChangeKind::AddCheck => {
@@ -320,6 +327,7 @@ fn change_probe(
             Some(Probe {
                 rule: format!("check {}", change.object_name),
                 sql: count_where(&rows, &format!("NOT ({})", check.expression)),
+                parent: None,
             })
         }
         // An assignment to a shorter text type fails, where an explicit cast would cut the value.
@@ -341,6 +349,7 @@ fn change_probe(
                         qi(&column.column_name)
                     ),
                 ),
+                parent: None,
             })
         }
         _ => None,
@@ -359,6 +368,44 @@ fn text_limit(sql_type: &str) -> Option<u32> {
         .trim()
         .parse()
         .ok()
+}
+
+/// Take the count again for a role that row-level security filters: only when the
+/// policies of every table it reads show such a role all rows. `Err` says why not.
+async fn count_through_policies(
+    connection: &mut PgConnection,
+    relation: &str,
+    probe: &Probe,
+) -> Result<i64, String> {
+    let hidden = |_| "row-level security hides rows of it from this role".to_string();
+    for setting in [
+        "SET LOCAL row_security = on",
+        "SET LOCAL app.platform_admin = 'true'",
+    ] {
+        sqlx::query(setting)
+            .execute(&mut *connection)
+            .await
+            .map_err(|_| "the check could not set up its transaction".to_string())?;
+    }
+    for table in std::iter::once(relation).chain(probe.parent.as_deref()) {
+        system_scope::ensure_rows_visible(
+            &mut *connection,
+            table,
+            system_scope::Access::Read,
+            &[system_scope::PLATFORM_ADMIN_SETTING],
+        )
+        .await
+        .map_err(hidden)?;
+    }
+    sqlx::query_scalar::<_, i64>(&probe.sql)
+        .fetch_one(&mut *connection)
+        .await
+        .map_err(|err| {
+            let code = err
+                .as_database_error()
+                .and_then(|err| err.code().map(|code| code.to_string()));
+            format!("SQLSTATE {}", code.unwrap_or_default())
+        })
 }
 
 /// Look at the rows `changes` would meet. Read only; an error means the check itself could
@@ -393,6 +440,26 @@ pub async fn check_existing_rows(
                 .fetch_one(&mut *attempt)
                 .await;
             attempt.rollback().await?;
+            // 42501: a policy filters this role.
+            let filtered = matches!(&counted, Err(sqlx::Error::Database(err))
+                if err.code().as_deref() == Some("42501"));
+            let counted = if filtered {
+                let relation = format!("{}.{}", qi(&table.schema), qi(&table.table));
+                let mut attempt = tx.begin().await?;
+                let again = count_through_policies(&mut attempt, &relation, &probe).await;
+                attempt.rollback().await?;
+                match again {
+                    Ok(rows) => Ok(rows),
+                    Err(why) => {
+                        report
+                            .notes
+                            .push(format!("{name}: {} was not checked ({why})", probe.rule));
+                        continue;
+                    }
+                }
+            } else {
+                counted
+            };
             match counted {
                 Ok(0) => report.checked += 1,
                 // The project's own SQL may correct rows before the rule is added.

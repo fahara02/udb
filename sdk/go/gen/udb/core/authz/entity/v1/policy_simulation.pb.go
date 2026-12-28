@@ -164,7 +164,7 @@ var File_udb_core_authz_entity_v1_policy_simulation_proto protoreflect.FileDescr
 
 const file_udb_core_authz_entity_v1_policy_simulation_proto_rawDesc = "" +
 	"\n" +
-	"0udb/core/authz/entity/v1/policy_simulation.proto\x12\x18udb.core.authz.entity.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1budb/core/common/v1/db.proto\x1a!udb/core/common/v1/security.proto\"\xd6\v\n" +
+	"0udb/core/authz/entity/v1/policy_simulation.proto\x12\x18udb.core.authz.entity.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1budb/core/common/v1/db.proto\x1a!udb/core/common/v1/security.proto\"\x92\f\n" +
 	"\x10PolicySimulation\x12U\n" +
 	"\rsimulation_id\x18\x01 \x01(\tB0\x82\xb7\x18,\n" +
 	"\rsimulation_id\x12\x04UUID\x18\x01(\x01:\x11gen_random_uuid()R\fsimulationId\x12\x7f\n" +
@@ -195,9 +195,9 @@ const file_udb_core_authz_entity_v1_policy_simulation_proto_rawDesc = "" +
 	"\n" +
 	"created_at\x18\f \x01(\v2\x1a.google.protobuf.TimestampB6\x82\xb7\x182\n" +
 	"\n" +
-	"created_at\x12\vTIMESTAMPTZ\x18\x01:\x11CURRENT_TIMESTAMP`\x01h\x01R\tcreatedAt:\x9c\x03\xfa\xb6\x18\x83\x02\n" +
-	"\x12policy_simulations\x12\tudb_authz\x18* \x01*?Recorded active-vs-draft policy simulations for impact analysis@\x01b^\n" +
-	"\x10tenant_isolation\x1aH(tenant_id::text = current_setting('app.current_tenant_id', true)::text)(\x01\x8a\x01:\n" +
+	"created_at\x12\vTIMESTAMPTZ\x18\x01:\x11CURRENT_TIMESTAMP`\x01h\x01R\tcreatedAt:\xd8\x03\xfa\xb6\x18\xbf\x02\n" +
+	"\x12policy_simulations\x12\tudb_authz\x18* \x01*?Recorded active-vs-draft policy simulations for impact analysis@\x01b\x99\x01\n" +
+	"\x10tenant_isolation\x1a\x82\x01((tenant_id::text = current_setting('app.current_tenant_id', true)::text) OR current_setting('app.platform_admin', true) = 'true')(\x01\x8a\x01:\n" +
 	"\x1eidx_policy_simulations_version\x12\x05BTREEZ\x11policy_version_id\x8a\xb2\x19\x8f\x01\n" +
 	"\x06tenant\x1a\ttenant_id*4tenant_id = current_setting('app.current_tenant_id')2\x04none:\x10authz.governance@\xed\x02H\x02R\x06tenantZ\bstandardr\x15tenant.data_residencyB\x80\x02\n" +
 	"\x1ccom.udb.core.authz.entity.v1B\x15PolicySimulationProtoP\x01ZDgithub.com/fahara02/udb/sdk/go/gen/udb/core/authz/entity/v1;entityv1\xa2\x02\x04UCAE\xaa\x02\x18Udb.Core.Authz.Entity.V1\xca\x02\x18Udb\\Core\\Authz\\Entity\\V1\xe2\x02$Udb\\GPBMetadata\\Core\\Authz\\Entity\\V1\xea\x02\x1cUdb::Core::Authz::Entity::V1b\x06proto3"

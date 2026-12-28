@@ -410,6 +410,7 @@ func TestAPIKeyConnectAdoptsVerifiedIdentityOnEveryFacade(t *testing.T) {
 		"api key": u.ApiKey.meta, "tenant": u.Tenant.meta, "notification": u.Notification.meta,
 		"storage": u.Storage.meta, "asset": u.Asset.meta,
 	} {
+		got.granted = nil
 		if !reflect.DeepEqual(got, want) {
 			t.Errorf("%s retained caller identity instead of the verified principal", name)
 		}
@@ -448,7 +449,7 @@ func TestAPIKeyConnectAdoptsVerifiedIdentityOnEveryFacade(t *testing.T) {
 }
 
 func TestAPIKeyRenewalRejectsChangedIdentityBeforeInstallation(t *testing.T) {
-	for _, field := range []string{"project", "scopes"} {
+	for _, field := range []string{"project"} {
 		t.Run(field, func(t *testing.T) {
 			authn := &sessionIdentityAuthn{principal: sessionTestPrincipal()}
 			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
@@ -465,11 +466,7 @@ func TestAPIKeyRenewalRejectsChangedIdentityBeforeInstallation(t *testing.T) {
 			beforePrincipal := u.Principal()
 			beforeExpiry := u.BearerExpiresAt()
 			authn.mu.Lock()
-			if field == "project" {
-				authn.principal.ProjectId = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"
-			} else {
-				authn.principal.Scopes = []string{"data:read"}
-			}
+			authn.principal.ProjectId = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"
 			authn.mu.Unlock()
 			if _, err := u.exchangeAPIKey(ctx, u.apiKey); err == nil || !strings.Contains(err.Error(), field) {
 				t.Fatal("renewal must be rejected with a named identity error")
@@ -551,7 +548,7 @@ func TestAPIKeyRefreshWaitPreservesHealthyShortLifetime(t *testing.T) {
 }
 
 func TestAPIKeyRenewalRejectsChangedCurrentAdoption(t *testing.T) {
-	for _, field := range []string{"project", "scopes"} {
+	for _, field := range []string{"project"} {
 		t.Run(field, func(t *testing.T) {
 			authn := &sessionIdentityAuthn{principal: sessionTestPrincipal()}
 			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
@@ -564,11 +561,7 @@ func TestAPIKeyRenewalRejectsChangedCurrentAdoption(t *testing.T) {
 			}
 			defer u.Close()
 			authn.mu.Lock()
-			if field == "project" {
-				authn.principal.ProjectId = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"
-			} else {
-				authn.principal.Scopes = []string{"data:read"}
-			}
+			authn.principal.ProjectId = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"
 			authn.mu.Unlock()
 			if _, err := u.LoginAndAdoptTenant(ctx, &authnv1.LoginRequest{Username: "fixture", Password: "fixture"}); err != nil {
 				t.Fatalf("explicit adoption: %v", err)

@@ -322,31 +322,25 @@ pub(crate) fn tenant_status_gate(tenant_id: &str) -> Result<(), Status> {
 }
 
 /// Read the tenant's durable status row. `Ok(None)` = no row (unmanaged tenant
-/// id); a soft-deleted row reads as `DELETED` (never serviceable). The lookup
-/// pins `app.current_tenant_id` to the caller's own tenant so the forced
-/// tenant RLS policy admits exactly that row. Matches the canonical UUID or the
-/// human `code` alias.
+/// id); a soft-deleted row reads as `DELETED` (never serviceable). Matches the
+/// canonical UUID or the human `code` alias.
 async fn read_tenant_status(pool: &PgPool, tenant_id: &str) -> Result<Option<String>, String> {
-    let mut tx = pool
-        .begin()
-        .await
-        .map_err(|err| format!("begin tenant status read failed: {err}"))?;
-    // The RLS context is a tenant UUID; a non-UUID id (a tenant `code`) would
-    // make a policy's `::uuid` cast error, so only canonical ids install it.
-    if uuid::Uuid::parse_str(tenant_id).is_ok() {
-        sqlx::query("SELECT set_config('app.current_tenant_id', $1, true)")
-            .bind(tenant_id)
-            .execute(&mut *tx)
-            .await
-            .map_err(|err| format!("set tenant status read context failed: {err}"))?;
-    }
+    // An id that is a UUID reads under its own tenant setting. A tenant `code`
+    // is not a tenant setting value, so that read takes the platform clause:
+    // without it a role that cannot bypass row security sees no row and a
+    // suspended tenant would pass as unmanaged.
+    let scope = if uuid::Uuid::parse_str(tenant_id).is_ok() {
+        crate::runtime::system_scope::tenant(pool, tenant_id)
+    } else {
+        crate::runtime::system_scope::system(pool)
+    };
     let row: Option<(String, bool)> = match sqlx::query_as(
         "SELECT COALESCE(status, ''), deleted_at IS NOT NULL \
          FROM udb_tenant.tenants WHERE tenant_id::text = $1 OR code = $1 \
          ORDER BY (tenant_id::text = $1) DESC LIMIT 1",
     )
     .bind(tenant_id)
-    .fetch_optional(&mut *tx)
+    .fetch_optional(scope)
     .await
     {
         Ok(row) => row,
@@ -361,9 +355,6 @@ async fn read_tenant_status(pool: &PgPool, tenant_id: &str) -> Result<Option<Str
         }
         Err(err) => return Err(format!("tenant status read failed: {err}")),
     };
-    tx.commit()
-        .await
-        .map_err(|err| format!("commit tenant status read failed: {err}"))?;
     Ok(row.map(|(status, deleted)| {
         if deleted {
             TENANT_STATUS_DELETED.to_string()

@@ -424,6 +424,13 @@ impl VaultService for VaultServiceImpl {
         handlers::rewrap(self, request).await
     }
 
+    async fn get_transit_key(
+        &self,
+        request: Request<vault_pb::GetTransitKeyRequest>,
+    ) -> Result<Response<vault_pb::GetTransitKeyResponse>, Status> {
+        handlers::get_transit_key(self, request).await
+    }
+
     async fn get_transit_public_key(
         &self,
         request: Request<vault_pb::GetTransitPublicKeyRequest>,

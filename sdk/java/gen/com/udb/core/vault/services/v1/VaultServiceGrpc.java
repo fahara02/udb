@@ -676,6 +676,37 @@ public final class VaultServiceGrpc {
     return getGetTransitPublicKeyMethod;
   }
 
+  private static volatile io.grpc.MethodDescriptor<com.udb.core.vault.services.v1.GetTransitKeyRequest,
+      com.udb.core.vault.services.v1.GetTransitKeyResponse> getGetTransitKeyMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "GetTransitKey",
+      requestType = com.udb.core.vault.services.v1.GetTransitKeyRequest.class,
+      responseType = com.udb.core.vault.services.v1.GetTransitKeyResponse.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<com.udb.core.vault.services.v1.GetTransitKeyRequest,
+      com.udb.core.vault.services.v1.GetTransitKeyResponse> getGetTransitKeyMethod() {
+    io.grpc.MethodDescriptor<com.udb.core.vault.services.v1.GetTransitKeyRequest, com.udb.core.vault.services.v1.GetTransitKeyResponse> getGetTransitKeyMethod;
+    if ((getGetTransitKeyMethod = VaultServiceGrpc.getGetTransitKeyMethod) == null) {
+      synchronized (VaultServiceGrpc.class) {
+        if ((getGetTransitKeyMethod = VaultServiceGrpc.getGetTransitKeyMethod) == null) {
+          VaultServiceGrpc.getGetTransitKeyMethod = getGetTransitKeyMethod =
+              io.grpc.MethodDescriptor.<com.udb.core.vault.services.v1.GetTransitKeyRequest, com.udb.core.vault.services.v1.GetTransitKeyResponse>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "GetTransitKey"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  com.udb.core.vault.services.v1.GetTransitKeyRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  com.udb.core.vault.services.v1.GetTransitKeyResponse.getDefaultInstance()))
+              .setSchemaDescriptor(new VaultServiceMethodDescriptorSupplier("GetTransitKey"))
+              .build();
+        }
+      }
+    }
+    return getGetTransitKeyMethod;
+  }
+
   private static volatile io.grpc.MethodDescriptor<com.udb.core.vault.services.v1.BatchEncryptRequest,
       com.udb.core.vault.services.v1.BatchEncryptResponse> getBatchEncryptMethod;
 
@@ -1070,6 +1101,19 @@ public final class VaultServiceGrpc {
 
     /**
      * <pre>
+     * Does this tenant have a transit key of this name, and which version is
+     * active? Works for signing and non-signing keys. It reads version numbers,
+     * states and creation times only: no key material is unwrapped or returned.
+     * A missing key is `exists = false`, not an error. READ-ONLY.
+     * </pre>
+     */
+    default void getTransitKey(com.udb.core.vault.services.v1.GetTransitKeyRequest request,
+        io.grpc.stub.StreamObserver<com.udb.core.vault.services.v1.GetTransitKeyResponse> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getGetTransitKeyMethod(), responseObserver);
+    }
+
+    /**
+     * <pre>
      * Encrypt MANY plaintexts under one transit key in a single call: the key is
      * unwrapped ONCE and each plaintext sealed with the active version, amortizing
      * the master-key unwrap over the batch. Order-preserving. AUDITED.
@@ -1422,6 +1466,20 @@ public final class VaultServiceGrpc {
 
     /**
      * <pre>
+     * Does this tenant have a transit key of this name, and which version is
+     * active? Works for signing and non-signing keys. It reads version numbers,
+     * states and creation times only: no key material is unwrapped or returned.
+     * A missing key is `exists = false`, not an error. READ-ONLY.
+     * </pre>
+     */
+    public void getTransitKey(com.udb.core.vault.services.v1.GetTransitKeyRequest request,
+        io.grpc.stub.StreamObserver<com.udb.core.vault.services.v1.GetTransitKeyResponse> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getGetTransitKeyMethod(), getCallOptions()), request, responseObserver);
+    }
+
+    /**
+     * <pre>
      * Encrypt MANY plaintexts under one transit key in a single call: the key is
      * unwrapped ONCE and each plaintext sealed with the active version, amortizing
      * the master-key unwrap over the batch. Order-preserving. AUDITED.
@@ -1731,6 +1789,19 @@ public final class VaultServiceGrpc {
 
     /**
      * <pre>
+     * Does this tenant have a transit key of this name, and which version is
+     * active? Works for signing and non-signing keys. It reads version numbers,
+     * states and creation times only: no key material is unwrapped or returned.
+     * A missing key is `exists = false`, not an error. READ-ONLY.
+     * </pre>
+     */
+    public com.udb.core.vault.services.v1.GetTransitKeyResponse getTransitKey(com.udb.core.vault.services.v1.GetTransitKeyRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getGetTransitKeyMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
      * Encrypt MANY plaintexts under one transit key in a single call: the key is
      * unwrapped ONCE and each plaintext sealed with the active version, amortizing
      * the master-key unwrap over the batch. Order-preserving. AUDITED.
@@ -2034,6 +2105,19 @@ public final class VaultServiceGrpc {
     public com.udb.core.vault.services.v1.GetTransitPublicKeyResponse getTransitPublicKey(com.udb.core.vault.services.v1.GetTransitPublicKeyRequest request) {
       return io.grpc.stub.ClientCalls.blockingUnaryCall(
           getChannel(), getGetTransitPublicKeyMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * Does this tenant have a transit key of this name, and which version is
+     * active? Works for signing and non-signing keys. It reads version numbers,
+     * states and creation times only: no key material is unwrapped or returned.
+     * A missing key is `exists = false`, not an error. READ-ONLY.
+     * </pre>
+     */
+    public com.udb.core.vault.services.v1.GetTransitKeyResponse getTransitKey(com.udb.core.vault.services.v1.GetTransitKeyRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getGetTransitKeyMethod(), getCallOptions(), request);
     }
 
     /**
@@ -2366,6 +2450,20 @@ public final class VaultServiceGrpc {
 
     /**
      * <pre>
+     * Does this tenant have a transit key of this name, and which version is
+     * active? Works for signing and non-signing keys. It reads version numbers,
+     * states and creation times only: no key material is unwrapped or returned.
+     * A missing key is `exists = false`, not an error. READ-ONLY.
+     * </pre>
+     */
+    public com.google.common.util.concurrent.ListenableFuture<com.udb.core.vault.services.v1.GetTransitKeyResponse> getTransitKey(
+        com.udb.core.vault.services.v1.GetTransitKeyRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getGetTransitKeyMethod(), getCallOptions()), request);
+    }
+
+    /**
+     * <pre>
      * Encrypt MANY plaintexts under one transit key in a single call: the key is
      * unwrapped ONCE and each plaintext sealed with the active version, amortizing
      * the master-key unwrap over the batch. Order-preserving. AUDITED.
@@ -2411,8 +2509,9 @@ public final class VaultServiceGrpc {
   private static final int METHODID_GENERATE_DATA_KEY = 18;
   private static final int METHODID_REWRAP = 19;
   private static final int METHODID_GET_TRANSIT_PUBLIC_KEY = 20;
-  private static final int METHODID_BATCH_ENCRYPT = 21;
-  private static final int METHODID_BATCH_DECRYPT = 22;
+  private static final int METHODID_GET_TRANSIT_KEY = 21;
+  private static final int METHODID_BATCH_ENCRYPT = 22;
+  private static final int METHODID_BATCH_DECRYPT = 23;
 
   private static final class MethodHandlers<Req, Resp> implements
       io.grpc.stub.ServerCalls.UnaryMethod<Req, Resp>,
@@ -2514,6 +2613,10 @@ public final class VaultServiceGrpc {
         case METHODID_GET_TRANSIT_PUBLIC_KEY:
           serviceImpl.getTransitPublicKey((com.udb.core.vault.services.v1.GetTransitPublicKeyRequest) request,
               (io.grpc.stub.StreamObserver<com.udb.core.vault.services.v1.GetTransitPublicKeyResponse>) responseObserver);
+          break;
+        case METHODID_GET_TRANSIT_KEY:
+          serviceImpl.getTransitKey((com.udb.core.vault.services.v1.GetTransitKeyRequest) request,
+              (io.grpc.stub.StreamObserver<com.udb.core.vault.services.v1.GetTransitKeyResponse>) responseObserver);
           break;
         case METHODID_BATCH_ENCRYPT:
           serviceImpl.batchEncrypt((com.udb.core.vault.services.v1.BatchEncryptRequest) request,
@@ -2688,6 +2791,13 @@ public final class VaultServiceGrpc {
               com.udb.core.vault.services.v1.GetTransitPublicKeyRequest,
               com.udb.core.vault.services.v1.GetTransitPublicKeyResponse>(
                 service, METHODID_GET_TRANSIT_PUBLIC_KEY)))
+        .<com.udb.core.vault.services.v1.GetTransitKeyRequest, com.udb.core.vault.services.v1.GetTransitKeyResponse>addMethod(
+          getGetTransitKeyMethod(),
+          io.grpc.stub.ServerCalls.<com.udb.core.vault.services.v1.GetTransitKeyRequest, com.udb.core.vault.services.v1.GetTransitKeyResponse>asyncUnaryCall(
+            new MethodHandlers<
+              com.udb.core.vault.services.v1.GetTransitKeyRequest,
+              com.udb.core.vault.services.v1.GetTransitKeyResponse>(
+                service, METHODID_GET_TRANSIT_KEY)))
         .<com.udb.core.vault.services.v1.BatchEncryptRequest, com.udb.core.vault.services.v1.BatchEncryptResponse>addMethod(
           getBatchEncryptMethod(),
           io.grpc.stub.ServerCalls.<com.udb.core.vault.services.v1.BatchEncryptRequest, com.udb.core.vault.services.v1.BatchEncryptResponse>asyncUnaryCall(
@@ -2771,6 +2881,7 @@ public final class VaultServiceGrpc {
               .addMethod(getGenerateDataKeyMethod())
               .addMethod(getRewrapMethod())
               .addMethod(getGetTransitPublicKeyMethod())
+              .addMethod(getGetTransitKeyMethod())
               .addMethod(getBatchEncryptMethod())
               .addMethod(getBatchDecryptMethod())
               .build();

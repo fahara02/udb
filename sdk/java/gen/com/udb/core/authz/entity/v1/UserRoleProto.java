@@ -44,7 +44,7 @@ public final class UserRoleProto {
       "to\022\030udb.core.authz.entity.v1\032\037google/pro" +
       "tobuf/timestamp.proto\032\033udb/core/common/v" +
       "1/db.proto\032!udb/core/common/v1/security." +
-      "proto\"\277\017\n\010UserRole\022Q\n\014user_role_id\030\001 \001(\t" +
+      "proto\"\373\017\n\010UserRole\022Q\n\014user_role_id\030\001 \001(\t" +
       "B/\202\267\030+\n\014user_role_id\022\004UUID\030\001(\001:\021gen_rand" +
       "om_uuid()R\nuserRoleId\022\221\001\n\007user_id\030\002 \001(\tB" +
       "x\202\267\030t\n\007user_id\022\004UUID\030\001J4\n\005users\022\007user_id" +
@@ -76,31 +76,32 @@ public final class UserRoleProto {
       "d this record.R\tcreatedBy\022\\\n\ttenant_id\030\013" +
       " \001(\tB?\202\267\030;\n\ttenant_id\022\013VARCHAR(64)\030\001R\034\n\023" +
       "idx_userrole_tenant\022\005BTREE\230\002\001R\010tenantId:" +
-      "\305\005\372\266\030\253\004\n\nuser_roles\022\tudb_authz\030\003 \001*/Role" +
+      "\201\006\372\266\030\347\004\n\nuser_roles\022\tudb_authz\030\003 \001*/Role" +
       " assignments scoped by authorization dom" +
-      "ain8\001@\001b^\n\020tenant_isolation\032H(tenant_id:" +
-      ":text = current_setting(\'app.current_ten" +
-      "ant_id\', true)::text)(\001\212\001C\n\036uq_user_role" +
-      "s_user_role_domain\022\005BTREE\030\001Z\007user_idZ\007ro" +
-      "le_idZ\006domain\252\001T\n\037trg_user_roles_touch_u" +
-      "pdated_at\022\006BEFORE\032\006UPDATE\"\034udb_authz.tou" +
-      "ch_updated_at()*\003ROW\302\001\332\001\n\031touch_updated_" +
-      "at_function\022\010postgres\032\017before_triggers\"\241" +
-      "\001CREATE OR REPLACE FUNCTION udb_authz.to" +
-      "uch_updated_at()\nRETURNS trigger\nLANGUAG" +
-      "E plpgsql\nAS $$\nBEGIN\n  NEW.updated_at =" +
-      " CURRENT_TIMESTAMP;\n  RETURN NEW;\nEND;\n$" +
-      "$;\212\262\031\220\001\n\006tenant\032\ttenant_id*4tenant_id = " +
-      "current_setting(\'app.current_tenant_id\')" +
-      "2\004none:\021authz.operational@\373\023H\002R\006tenantZ\010" +
-      "standardr\025tenant.data_residencyB\370\001\n\034com." +
-      "udb.core.authz.entity.v1B\rUserRoleProtoP" +
-      "\001ZDgithub.com/fahara02/udb/sdk/go/gen/ud" +
-      "b/core/authz/entity/v1;entityv1\242\002\004UCAE\252\002" +
-      "\030Udb.Core.Authz.Entity.V1\312\002\030Udb\\Core\\Aut" +
-      "hz\\Entity\\V1\342\002$Udb\\GPBMetadata\\Core\\Auth" +
-      "z\\Entity\\V1\352\002\034Udb::Core::Authz::Entity::" +
-      "V1b\006proto3"
+      "ain8\001@\001b\231\001\n\020tenant_isolation\032\202\001((tenant_" +
+      "id::text = current_setting(\'app.current_" +
+      "tenant_id\', true)::text) OR current_sett" +
+      "ing(\'app.platform_admin\', true) = \'true\'" +
+      ")(\001\212\001C\n\036uq_user_roles_user_role_domain\022\005" +
+      "BTREE\030\001Z\007user_idZ\007role_idZ\006domain\252\001T\n\037tr" +
+      "g_user_roles_touch_updated_at\022\006BEFORE\032\006U" +
+      "PDATE\"\034udb_authz.touch_updated_at()*\003ROW" +
+      "\302\001\332\001\n\031touch_updated_at_function\022\010postgre" +
+      "s\032\017before_triggers\"\241\001CREATE OR REPLACE F" +
+      "UNCTION udb_authz.touch_updated_at()\nRET" +
+      "URNS trigger\nLANGUAGE plpgsql\nAS $$\nBEGI" +
+      "N\n  NEW.updated_at = CURRENT_TIMESTAMP;\n" +
+      "  RETURN NEW;\nEND;\n$$;\212\262\031\220\001\n\006tenant\032\tten" +
+      "ant_id*4tenant_id = current_setting(\'app" +
+      ".current_tenant_id\')2\004none:\021authz.operat" +
+      "ional@\373\023H\002R\006tenantZ\010standardr\025tenant.dat" +
+      "a_residencyB\370\001\n\034com.udb.core.authz.entit" +
+      "y.v1B\rUserRoleProtoP\001ZDgithub.com/fahara" +
+      "02/udb/sdk/go/gen/udb/core/authz/entity/" +
+      "v1;entityv1\242\002\004UCAE\252\002\030Udb.Core.Authz.Enti" +
+      "ty.V1\312\002\030Udb\\Core\\Authz\\Entity\\V1\342\002$Udb\\G" +
+      "PBMetadata\\Core\\Authz\\Entity\\V1\352\002\034Udb::C" +
+      "ore::Authz::Entity::V1b\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,

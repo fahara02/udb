@@ -28,7 +28,7 @@ message AccessDecisionAudit {
     retention_days: 30 // the cleanup service enforces it by default; raise it with UDB_CLEANUP_RETENTION=access_decision_audits=365d (or keep)
     rls_policies: {
       policy_name: "tenant_isolation"
-      using: "(tenant_id::text = current_setting('app.current_tenant_id', true)::text)"
+      using: "((tenant_id::text = current_setting('app.current_tenant_id', true)::text) OR current_setting('app.platform_admin', true) = 'true')"
       permissive: true
     }
   };

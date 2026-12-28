@@ -133,7 +133,10 @@ pub(crate) async fn register_derived_file(
     .bind(content_type)
     .bind(size_bytes)
     .bind(file_type)
-    .execute(pool)
+    .execute(crate::runtime::system_scope::tenant(
+        pool,
+        &tenant_id.to_string(),
+    ))
     .await
     .map_err(|e| format!("insert derived file row failed: {e}"))?;
     Ok(())

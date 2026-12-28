@@ -145,7 +145,7 @@ var File_udb_core_authz_entity_v1_authz_revision_proto protoreflect.FileDescript
 
 const file_udb_core_authz_entity_v1_authz_revision_proto_rawDesc = "" +
 	"\n" +
-	"-udb/core/authz/entity/v1/authz_revision.proto\x12\x18udb.core.authz.entity.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a/udb/core/authz/entity/v1/governance_enums.proto\x1a\x1budb/core/common/v1/db.proto\x1a!udb/core/common/v1/security.proto\"\xbc\v\n" +
+	"-udb/core/authz/entity/v1/authz_revision.proto\x12\x18udb.core.authz.entity.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a/udb/core/authz/entity/v1/governance_enums.proto\x1a\x1budb/core/common/v1/db.proto\x1a!udb/core/common/v1/security.proto\"\xf8\v\n" +
 	"\rAuthzRevision\x12O\n" +
 	"\vrevision_id\x18\x01 \x01(\tB.\x82\xb7\x18*\n" +
 	"\vrevision_id\x12\x04UUID\x18\x01(\x01:\x11gen_random_uuid()R\n" +
@@ -173,9 +173,9 @@ const file_udb_core_authz_entity_v1_authz_revision_proto_rawDesc = "" +
 	"changed_at\x12\vTIMESTAMPTZ\x18\x01:\x11CURRENT_TIMESTAMP`\x01h\x01R\tchangedAt\x12\x8d\x01\n" +
 	"\vchange_type\x18\t \x01(\x0e2).udb.core.authz.entity.v1.AuthzChangeTypeBA\x82\xb7\x18=\n" +
 	"\vchange_type\x12\vVARCHAR(40)\x18\x01:\x1f'AUTHZ_CHANGE_TYPE_UNSPECIFIED'R\n" +
-	"changeType:\xc0\x03\xfa\xb6\x18\xa7\x02\n" +
-	"\x0fauthz_revisions\x12\tudb_authz\x18) \x01*SDurable monotonic authz revisions spanning policies, roles, assignments, and tuples@\x01b^\n" +
-	"\x10tenant_isolation\x1aH(tenant_id::text = current_setting('app.current_tenant_id', true)::text)(\x01\x8a\x01M\n" +
+	"changeType:\xfc\x03\xfa\xb6\x18\xe3\x02\n" +
+	"\x0fauthz_revisions\x12\tudb_authz\x18) \x01*SDurable monotonic authz revisions spanning policies, roles, assignments, and tuples@\x01b\x99\x01\n" +
+	"\x10tenant_isolation\x1a\x82\x01((tenant_id::text = current_setting('app.current_tenant_id', true)::text) OR current_setting('app.platform_admin', true) = 'true')(\x01\x8a\x01M\n" +
 	"!idx_authz_revisions_scope_changed\x12\x05BTREEZ\ttenant_idZ\n" +
 	"project_idZ\n" +
 	"changed_at\x8a\xb2\x19\x8f\x01\n" +

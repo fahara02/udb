@@ -154,7 +154,7 @@ var File_udb_core_idp_entity_v1_scim_directory_state_proto protoreflect.FileDesc
 
 const file_udb_core_idp_entity_v1_scim_directory_state_proto_rawDesc = "" +
 	"\n" +
-	"1udb/core/idp/entity/v1/scim_directory_state.proto\x12\x16udb.core.idp.entity.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\"udb/core/idp/entity/v1/enums.proto\x1a\x1budb/core/common/v1/db.proto\x1a!udb/core/common/v1/security.proto\"\xa9\r\n" +
+	"1udb/core/idp/entity/v1/scim_directory_state.proto\x12\x16udb.core.idp.entity.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\"udb/core/idp/entity/v1/enums.proto\x1a\x1budb/core/common/v1/db.proto\x1a!udb/core/common/v1/security.proto\"\xe5\r\n" +
 	"\x12ScimDirectoryState\x12q\n" +
 	"\x17scim_directory_state_id\x18\x01 \x01(\tB:\x82\xb7\x186\n" +
 	"\x17scim_directory_state_id\x12\x04UUID\x18\x01(\x01:\x11gen_random_uuid()R\x14scimDirectoryStateId\x12?\n" +
@@ -186,9 +186,9 @@ const file_udb_core_idp_entity_v1_scim_directory_state_proto_rawDesc = "" +
 	"updated_at\x18\n" +
 	" \x01(\v2\x1a.google.protobuf.TimestampB4\x82\xb7\x180\n" +
 	"\n" +
-	"updated_at\x12\vTIMESTAMPTZ\x18\x01:\x11CURRENT_TIMESTAMP`\x01R\tupdatedAt:\xea\x03\xfa\xb6\x18\xd2\x02\n" +
-	"\x14scim_directory_state\x12\audb_idp\x18\f \x01*KSCIM 2.0 directory sync cursor, health, and deprovision policy per provider@\x01b^\n" +
-	"\x10tenant_isolation\x1aH(tenant_id::text = current_setting('app.current_tenant_id', true)::text)(\x01\x8a\x01J\n" +
+	"updated_at\x12\vTIMESTAMPTZ\x18\x01:\x11CURRENT_TIMESTAMP`\x01R\tupdatedAt:\xa6\x04\xfa\xb6\x18\x8e\x03\n" +
+	"\x14scim_directory_state\x12\audb_idp\x18\f \x01*KSCIM 2.0 directory sync cursor, health, and deprovision policy per provider@\x01b\x99\x01\n" +
+	"\x10tenant_isolation\x1a\x82\x01((tenant_id::text = current_setting('app.current_tenant_id', true)::text) OR current_setting('app.platform_admin', true) = 'true')(\x01\x8a\x01J\n" +
 	"'uq_scim_directory_state_tenant_provider\x12\x05BTREE\x18\x01Z\ttenant_idZ\vprovider_id\xea\x01\aprimary\xf2\x01\x16udb.idp.scim_state.cdc\xfa\x01\ridp:scim:read\x8a\xb2\x19\x8e\x01\n" +
 	"\x06tenant\x1a\ttenant_id*4tenant_id = current_setting('app.current_tenant_id')2\x04none:\x0fidp.operational@\xfb\x13H\x02R\x06tenantZ\bstandardr\x15tenant.data_residencyB\xf6\x01\n" +
 	"\x1acom.udb.core.idp.entity.v1B\x17ScimDirectoryStateProtoP\x01ZBgithub.com/fahara02/udb/sdk/go/gen/udb/core/idp/entity/v1;entityv1\xa2\x02\x04UCIE\xaa\x02\x16Udb.Core.Idp.Entity.V1\xca\x02\x16Udb\\Core\\Idp\\Entity\\V1\xe2\x02\"Udb\\GPBMetadata\\Core\\Idp\\Entity\\V1\xea\x02\x1aUdb::Core::Idp::Entity::V1b\x06proto3"

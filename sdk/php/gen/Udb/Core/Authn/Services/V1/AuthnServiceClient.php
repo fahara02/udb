@@ -98,6 +98,28 @@ class AuthnServiceClient extends \Grpc\BaseStub {
     }
 
     /**
+     * Erase a PERSON's account, as an admin of their tenant. In one transaction
+     * the username, email, phone, name, attributes and credentials are replaced
+     * or removed, every session and refresh family ends, roles and rules naming
+     * the person go, and `udb.authn.user.erased.v1` is recorded. The account id
+     * stays, deactivated for good, so records that name it remain valid; the
+     * username and email are free again. Messages and, with delete_files, uploaded
+     * files follow. The response lists what is left. Refused for a service account
+     * and for the last active admin of the tenant. Repeating it is safe.
+     * @param \Udb\Core\Authn\Services\V1\EraseUserRequest $argument input argument
+     * @param array $metadata metadata
+     * @param array $options call options
+     * @return \Grpc\UnaryCall<\Udb\Core\Authn\Services\V1\EraseUserResponse>
+     */
+    public function EraseUser(\Udb\Core\Authn\Services\V1\EraseUserRequest $argument,
+      $metadata = [], $options = []) {
+        return $this->_simpleRequest('/udb.core.authn.services.v1.AuthnService/EraseUser',
+        $argument,
+        ['\Udb\Core\Authn\Services\V1\EraseUserResponse', 'decode'],
+        $metadata, $options);
+    }
+
+    /**
      * Admin-triggered password reset — sends email OTP to complete flow
      * @param \Udb\Core\Authn\Services\V1\AdminResetPasswordRequest $argument input argument
      * @param array $metadata metadata

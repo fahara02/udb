@@ -1373,7 +1373,7 @@ test("manifest JSON body hydrates AuthnService terminal and WebAuthn rows", () =
   assert.equal(adminRevoked?.reason, "perf");
   assert.equal(adminAllUsers?.user_id, "user-1");
   assert.equal(adminAllTenant?.tenant_id, "tenant-1");
-  assert.equal(emergency?.principal_id, "subject-1");
+  assert.equal(emergency?.principal_id, "user-1");
   assert.equal(changedPassword?.user_id, "change-password-user-1");
   assert.equal(changedPassword?.current_password, "CorrectHorse1!");
   assert.equal(changedPassword?.otp_id, undefined);
@@ -2517,6 +2517,11 @@ async function seedPerfFixtures(
     fix.set("approved_by", uid);
     fix.set("rejected_by", uid);
     fix.set("subject", `user:${uid}`);
+    // CreateUser leaves the account waiting for verification; CreateSession and
+    // Authenticate take an active one.
+    await tryRun("ChangeUserStatus (activate seed user)", async () => {
+      await gen.AuthnService.change_user_status({ user_id: uid, new_status: "USER_STATUS_ACTIVE", reason: "perf seed activate", context: { tenant: { tenant_id: tenantId, project_id: projectId } } }, opts);
+    });
     // A real login → session id + tokens for session/token RPCs.
     await tryRun("Login (session/token fixtures)", async () => {
       const login = await gen.AuthnService.login({ username: uname, password: pw, tenant_hint: tenantId, project_hint: projectId, device_name: "ts-sdk-perf-seed" }, opts);

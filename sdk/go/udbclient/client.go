@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"sync/atomic"
 
 	entityv1 "github.com/fahara02/udb/sdk/go/gen/udb/entity/v1"
 	servicesv1 "github.com/fahara02/udb/sdk/go/gen/udb/services/v1"
@@ -22,6 +23,19 @@ type Metadata struct {
 	ServiceIdentity      string
 	ProjectID            string
 	ClientCatalogVersion string
+	// granted replaces Scopes once the connected account's grant changed. Every
+	// copy of the connected client's metadata shares it.
+	granted *atomic.Pointer[[]string]
+}
+
+// currentScopes is Scopes, or what a changed grant has replaced them with.
+func (m Metadata) currentScopes() []string {
+	if m.granted != nil {
+		if scopes := m.granted.Load(); scopes != nil {
+			return *scopes
+		}
+	}
+	return m.Scopes
 }
 
 // Only AsUser installs this marker. It means a caller explicitly selected a
@@ -116,6 +130,7 @@ func outgoingOnce(ctx context.Context, request Metadata, pairs []string) context
 func MergeRequestScopedAudit(ctx context.Context, client Metadata) Metadata {
 	req := MetadataFromContext(ctx)
 	merged := client
+	merged.Scopes = client.currentScopes()
 	if delegated, ok := ctx.Value(asUserContextKey{}).(asUserContext); ok {
 		merged.UserID = ""
 		merged.ServiceIdentity = ""

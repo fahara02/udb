@@ -208,7 +208,7 @@ var File_udb_core_authz_entity_v1_policy_rule_proto protoreflect.FileDescriptor
 
 const file_udb_core_authz_entity_v1_policy_rule_proto_rawDesc = "" +
 	"\n" +
-	"*udb/core/authz/entity/v1/policy_rule.proto\x12\x18udb.core.authz.entity.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a$udb/core/authz/entity/v1/enums.proto\x1a\x1budb/core/common/v1/db.proto\x1a!udb/core/common/v1/security.proto\"\xfe\x16\n" +
+	"*udb/core/authz/entity/v1/policy_rule.proto\x12\x18udb.core.authz.entity.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a$udb/core/authz/entity/v1/enums.proto\x1a\x1budb/core/common/v1/db.proto\x1a!udb/core/common/v1/security.proto\"\xba\x17\n" +
 	"\n" +
 	"PolicyRule\x12I\n" +
 	"\tpolicy_id\x18\x01 \x01(\tB,\x82\xb7\x18(\n" +
@@ -263,9 +263,9 @@ const file_udb_core_authz_entity_v1_policy_rule_proto_rawDesc = "" +
 	"\rresource_type\x12\vVARCHAR(80)R'\n" +
 	"\x1eidx_policy_rules_resource_type\x12\x05BTREEZ<Optional normalized resource type for indexing and filteringR\fresourceType\x12~\n" +
 	"\x0fattributes_json\x18\x12 \x01(\tBU\x82\xb7\x18Q\n" +
-	"\x0fattributes_json\x12\x05JSONB\x18\x01:\v'{}'::jsonbZ&Policy metadata and matcher attributesx\x01R\x0eattributesJson:\xfa\x05\xfa\xb6\x18\xd9\x04\n" +
-	"\fpolicy_rules\x12\tudb_authz\x18\x04 \x01*1Managed authorization rules mapped to policy rows0\x018\x01@\x01b^\n" +
-	"\x10tenant_isolation\x1aH(tenant_id::text = current_setting('app.current_tenant_id', true)::text)(\x01\x8a\x01i\n" +
+	"\x0fattributes_json\x12\x05JSONB\x18\x01:\v'{}'::jsonbZ&Policy metadata and matcher attributesx\x01R\x0eattributesJson:\xb6\x06\xfa\xb6\x18\x95\x05\n" +
+	"\fpolicy_rules\x12\tudb_authz\x18\x04 \x01*1Managed authorization rules mapped to policy rows0\x018\x01@\x01b\x99\x01\n" +
+	"\x10tenant_isolation\x1a\x82\x01((tenant_id::text = current_setting('app.current_tenant_id', true)::text) OR current_setting('app.platform_admin', true) = 'true')(\x01\x8a\x01i\n" +
 	"&idx_policy_rules_active_subject_domain\x12\x05BTREE:'deleted_at IS NULL AND is_active = trueZ\asubjectZ\x06domain\xaa\x01V\n" +
 	"!trg_policy_rules_touch_updated_at\x12\x06BEFORE\x1a\x06UPDATE\"\x1cudb_authz.touch_updated_at()*\x03ROW\xc2\x01\xda\x01\n" +
 	"\x19touch_updated_at_function\x12\bpostgres\x1a\x0fbefore_triggers\"\xa1\x01CREATE OR REPLACE FUNCTION udb_authz.touch_updated_at()\n" +

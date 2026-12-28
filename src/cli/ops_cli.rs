@@ -3,7 +3,7 @@
 //! differs, and (with `apply`) reconciles it; applying twice is a no-op.
 
 use super::broker_connect::{auth_target, connect, data_target};
-use super::identity_ops::{DeclaredAccount, IdentityFile, identity_command};
+use super::identity_ops::{DeclaredAccount, IdentityFile, SecretRef, identity_command};
 use super::*;
 
 pub(crate) fn run_ops_command(command: OpsCommand) -> i32 {
@@ -18,6 +18,35 @@ pub(crate) fn run_ops_command(command: OpsCommand) -> i32 {
     // step that needs a person).
     if let OpsCommand::Up(options) = command {
         return runtime.block_on(super::up::run(options));
+    }
+    // Its own report and exit codes (3: waiting for --yes).
+    if let OpsCommand::SchemaChange(options) = command {
+        return runtime.block_on(super::schema_change::run(*options));
+    }
+    if let OpsCommand::SchemaDropCopy {
+        copy_server,
+        database,
+    } = command
+    {
+        return runtime.block_on(super::schema_change::run_drop_copy(&copy_server, &database));
+    }
+    // Prints SQL, not a JSON report.
+    if let OpsCommand::DbPrepareSql {
+        proto,
+        role,
+        database,
+    } = command
+    {
+        return match super::db_cli::prepare_sql(&proto, &role, &database) {
+            Ok(sql) => {
+                print!("{sql}");
+                0
+            }
+            Err(err) => {
+                eprintln!("udb db prepare-sql: {err}");
+                1
+            }
+        };
     }
     match runtime.block_on(run_ops_command_async(command)) {
         Ok(value) => {
@@ -40,13 +69,13 @@ async fn run_ops_command_async(command: OpsCommand) -> Result<serde_json::Value,
             tenant,
             dsn,
             changed_by,
-            allow_removal,
+            removals,
             additive,
         } => {
             if file.trim().is_empty() {
                 return Err("provide -f <policies.json|yaml>".to_string());
             }
-            if additive && allow_removal {
+            if additive && !removals.is_empty() {
                 return Err(
                     "--additive never removes a rule; drop --allow-policy-removal, or drop \
                      --additive to reconcile the tenant to the whole file"
@@ -65,45 +94,17 @@ async fn run_ops_command_async(command: OpsCommand) -> Result<serde_json::Value,
             } else {
                 changed_by.trim().to_string()
             };
-            if additive {
-                let report = udb::runtime::service::reconcile_authz_policies_offline_with(
-                    &dsn,
-                    &tenant,
-                    declared,
-                    udb::runtime::service::PolicyReconcileOptions {
-                        apply,
-                        additive: true,
-                    },
-                    &changed_by,
-                )
-                .await?;
-                return serde_json::to_value(&report)
-                    .map_err(|err| format!("render report failed: {err}"));
-            }
-            if apply && !allow_removal {
-                let preview = udb::runtime::service::reconcile_authz_policies_offline(
-                    &dsn,
-                    &tenant,
-                    declared.clone(),
-                    false,
-                    &changed_by,
-                )
-                .await?;
-                if !preview.removed.is_empty() {
-                    return Err(format!(
-                        "this would soft-delete {} active rule(s) the file no longer declares, \
-                         and nothing was changed. Check that {file} is current; `udb policy diff` \
-                         lists them. To remove them, add --allow-policy-removal; to only add the \
-                         missing rules and keep them, add --additive",
-                        preview.removed.len()
-                    ));
-                }
-            }
-            let report = udb::runtime::service::reconcile_authz_policies_offline(
+            // An apply removes only the rules named one by one; any other
+            // removal is refused, listing them.
+            let report = udb::runtime::service::reconcile_authz_policies_offline_with(
                 &dsn,
                 &tenant,
                 declared,
-                apply,
+                udb::runtime::service::PolicyReconcileOptions {
+                    apply,
+                    additive,
+                    allowed_removals: removals,
+                },
                 &changed_by,
             )
             .await?;
@@ -142,13 +143,15 @@ async fn run_ops_command_async(command: OpsCommand) -> Result<serde_json::Value,
             file,
             tenant,
             allow_transfer,
-        } => identity_command(apply, &file, &tenant, allow_transfer).await,
+            allow_binding_removal,
+        } => identity_command(apply, &file, &tenant, allow_transfer, allow_binding_removal).await,
         OpsCommand::DataSeed {
             file,
             tenant,
             project,
             dry_run,
-        } => data_seed_command(&file, &tenant, &project, dry_run).await,
+            overwrite,
+        } => data_seed_command(&file, &tenant, &project, dry_run, overwrite).await,
         OpsCommand::Projection {
             backfill,
             message_type,
@@ -176,6 +179,12 @@ async fn run_ops_command_async(command: OpsCommand) -> Result<serde_json::Value,
             dry_run,
         } => migrate_storage_command(&bucket, &tenant, &prefix, limit, dry_run).await,
         OpsCommand::Up(_) => unreachable!("udb up is dispatched by run_ops_command"),
+        OpsCommand::SchemaChange(_) | OpsCommand::SchemaDropCopy { .. } => {
+            unreachable!("udb schema is dispatched by run_ops_command")
+        }
+        OpsCommand::DbPrepareSql { .. } => {
+            unreachable!("udb db prepare-sql is dispatched by run_ops_command")
+        }
     }
 }
 
@@ -300,6 +309,7 @@ async fn data_seed_command(
     tenant: &str,
     project: &str,
     dry_run: bool,
+    overwrite: bool,
 ) -> Result<serde_json::Value, String> {
     use udb::proto::data_broker_client::DataBrokerClient;
     use udb::proto::udb::entity::v1 as entity_pb;
@@ -338,46 +348,201 @@ async fn data_seed_command(
         .ok()
         .filter(|value| !value.trim().is_empty())
         .unwrap_or_else(|| "seed".to_string());
-    let mut written = Vec::new();
+    // A seed adds what is missing. A row that already exists is left as it is,
+    // so an operator's later edit survives the next run; `overwrite` writes the
+    // declared values over it.
+    let mut counts = SeedCounts::default();
     for entity in &parsed.entities {
+        let message_type = entity.message_type.trim().to_string();
         for (index, record) in entity.records.iter().enumerate() {
-            let mut request = super::authz_cli::with_metadata(entity_pb::UpsertRequest {
-                context: Some(entity_pb::RequestContext {
-                    tenant_id: tenant.clone(),
-                    purpose: purpose.clone(),
-                    ..Default::default()
-                }),
-                message_type: entity.message_type.trim().to_string(),
-                record_json: serde_json::to_vec(record).unwrap_or_default(),
-                conflict_fields: entity.conflict_fields.clone(),
+            let failed = |err: tonic::Status, counts: &SeedCounts| {
+                format!(
+                    "{message_type} record #{index} failed after {} written: {err}",
+                    counts.inserted + counts.updated
+                )
+            };
+            let context = Some(entity_pb::RequestContext {
+                tenant_id: tenant.clone(),
+                purpose: purpose.clone(),
                 ..Default::default()
             });
-            for (key, value) in [
-                ("x-tenant-id", tenant.as_str()),
-                ("x-udb-project-id", project.as_str()),
-                ("x-purpose", purpose.as_str()),
-            ] {
-                if !value.trim().is_empty()
-                    && let Ok(value) = value.trim().parse()
-                {
-                    request.metadata_mut().insert(key, value);
+            let upsert = |conflict_fields: Vec<String>| entity_pb::UpsertRequest {
+                context: context.clone(),
+                message_type: message_type.clone(),
+                record_json: serde_json::to_vec(record).unwrap_or_default(),
+                conflict_fields,
+                ..Default::default()
+            };
+            // Insert takes no conflict_fields and never changes a row.
+            let insert = client
+                .insert(seed_request(
+                    upsert(Vec::new()),
+                    &tenant,
+                    &project,
+                    &purpose,
+                ))
+                .await;
+            match insert {
+                Ok(_) => {
+                    counts.inserted += 1;
+                    continue;
                 }
+                Err(status) if status.code() == tonic::Code::AlreadyExists => {}
+                Err(status) => return Err(failed(status, &counts)),
             }
-            client.upsert(request).await.map_err(|err| {
-                format!(
-                    "{} record #{index} failed after {} written: {err}",
-                    entity.message_type,
-                    written.len()
-                )
-            })?;
-            written.push((entity.message_type.clone(), index));
+            let stored = match seed_filter(record, &entity.conflict_fields) {
+                None => None,
+                Some(filter) => client
+                    .select(seed_request(
+                        entity_pb::SelectRequest {
+                            context: context.clone(),
+                            message_type: message_type.clone(),
+                            filter: Some(filter),
+                            limit: 2,
+                            ..Default::default()
+                        },
+                        &tenant,
+                        &project,
+                        &purpose,
+                    ))
+                    .await
+                    .ok()
+                    .and_then(|response| {
+                        let rows = response.into_inner().records_json;
+                        match rows.as_slice() {
+                            [row] => serde_json::from_slice::<serde_json::Value>(row).ok(),
+                            _ => None,
+                        }
+                    }),
+            };
+            if stored
+                .as_ref()
+                .is_some_and(|stored| same_record(record, stored))
+            {
+                counts.unchanged += 1;
+            } else if overwrite {
+                client
+                    .upsert(seed_request(
+                        upsert(entity.conflict_fields.clone()),
+                        &tenant,
+                        &project,
+                        &purpose,
+                    ))
+                    .await
+                    .map_err(|status| failed(status, &counts))?;
+                counts.updated += 1;
+            } else {
+                counts
+                    .kept
+                    .push(serde_json::json!({ "message_type": message_type, "record": index }));
+            }
         }
     }
     Ok(serde_json::json!({
         "tenant_id": tenant,
         "project_id": project,
-        "written": written.len(),
+        "written": counts.inserted + counts.updated,
+        "inserted": counts.inserted,
+        "updated": counts.updated,
+        "unchanged": counts.unchanged,
+        "left_as_they_are": counts.kept,
     }))
+}
+
+#[derive(Default)]
+struct SeedCounts {
+    inserted: usize,
+    updated: usize,
+    unchanged: usize,
+    /// Existing rows that differ, or could not be compared.
+    kept: Vec<serde_json::Value>,
+}
+
+/// A data-plane request with the seed's tenant, project and purpose.
+fn seed_request<T>(body: T, tenant: &str, project: &str, purpose: &str) -> tonic::Request<T> {
+    let mut request = super::authz_cli::with_metadata(body);
+    for (key, value) in [
+        ("x-tenant-id", tenant),
+        ("x-udb-project-id", project),
+        ("x-purpose", purpose),
+    ] {
+        if !value.trim().is_empty()
+            && let Ok(value) = value.trim().parse()
+        {
+            request.metadata_mut().insert(key, value);
+        }
+    }
+    request
+}
+
+/// The filter that finds a declared record again: its `conflict_fields`.
+/// `None` when there are none, or the record does not carry them all.
+fn seed_filter(
+    record: &serde_json::Value,
+    conflict_fields: &[String],
+) -> Option<prost_types::Struct> {
+    if conflict_fields.is_empty() {
+        return None;
+    }
+    let fields = conflict_fields
+        .iter()
+        .map(|field| Some((field.clone(), prost_value(record.get(field)?))))
+        .collect::<Option<std::collections::BTreeMap<_, _>>>()?;
+    Some(prost_types::Struct {
+        fields: fields.into_iter().collect(),
+    })
+}
+
+fn prost_value(value: &serde_json::Value) -> prost_types::Value {
+    use prost_types::value::Kind;
+    let kind = match value {
+        serde_json::Value::Null => Kind::NullValue(0),
+        serde_json::Value::Bool(value) => Kind::BoolValue(*value),
+        serde_json::Value::Number(number) => match number.as_f64() {
+            // An integer a double cannot hold goes as its decimal text.
+            Some(value) if value.abs() <= 9_007_199_254_740_992.0 => Kind::NumberValue(value),
+            _ => Kind::StringValue(number.to_string()),
+        },
+        serde_json::Value::String(value) => Kind::StringValue(value.clone()),
+        serde_json::Value::Array(values) => Kind::ListValue(prost_types::ListValue {
+            values: values.iter().map(prost_value).collect(),
+        }),
+        serde_json::Value::Object(map) => Kind::StructValue(prost_types::Struct {
+            fields: map
+                .iter()
+                .map(|(key, value)| (key.clone(), prost_value(value)))
+                .collect(),
+        }),
+    };
+    prost_types::Value { kind: Some(kind) }
+}
+
+/// Whether every declared field has the stored value. Columns the seed does not
+/// name are not compared.
+fn same_record(declared: &serde_json::Value, stored: &serde_json::Value) -> bool {
+    declared.as_object().is_some_and(|fields| {
+        fields.iter().all(|(field, want)| {
+            let have = stored.get(field).unwrap_or(&serde_json::Value::Null);
+            same_value(want, have)
+        })
+    })
+}
+
+/// Equal as JSON, or as the text the database hands back for it (a JSON column
+/// read as a string, a 64-bit integer written as one).
+fn same_value(want: &serde_json::Value, have: &serde_json::Value) -> bool {
+    use serde_json::Value;
+    if want == have {
+        return true;
+    }
+    match (want, have) {
+        (Value::Number(number), Value::String(text))
+        | (Value::String(text), Value::Number(number)) => number.to_string() == *text,
+        (Value::Object(_) | Value::Array(_), Value::String(text)) => {
+            serde_json::from_str::<Value>(text).is_ok_and(|parsed| parsed == *want)
+        }
+        _ => false,
+    }
 }
 
 // ── udb projection status|backfill ─────────────────────────────────────────
@@ -471,6 +636,14 @@ pub(super) struct ProjectFile {
     pub(super) proto_namespace: String,
     /// The serving broker, for the reviewed catalog transition.
     pub(super) catalog: CatalogSection,
+    /// The first administrator `udb up` creates.
+    admin: Option<AdminSection>,
+    /// The account `udb up` signs in as for the steps that need a bearer; the
+    /// admin when absent.
+    operator: Option<OperatorSection>,
+    /// Platform-wide rules (tenant `*`), reconciled apart from `policies`.
+    pub(super) platform_policies_file: String,
+    pub(super) vault: Option<VaultSection>,
     service_accounts: Vec<DeclaredAccount>,
     service_accounts_file: String,
     policies: Vec<udb::runtime::authz::AuthzPolicy>,
@@ -488,6 +661,44 @@ pub(super) struct ProjectFile {
     /// malformed section fails `udb up` instead of being skipped.
     #[allow(dead_code)]
     native_services: Option<super::native_app::NativeServicesManifest>,
+}
+
+/// `admin:` in udb.yaml.
+#[derive(Debug, Clone, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(super) struct AdminSection {
+    pub(super) username: String,
+    pub(super) email: String,
+    pub(super) password_ref: SecretRef,
+    /// The code a newly created tenant gets.
+    #[serde(default)]
+    pub(super) tenant_code: String,
+    /// Also grant the global platform administrator role.
+    #[serde(default)]
+    pub(super) platform_admin: bool,
+}
+
+/// `operator:` in udb.yaml.
+#[derive(Debug, Clone, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(super) struct OperatorSection {
+    pub(super) username: String,
+    pub(super) password_ref: SecretRef,
+}
+
+/// `vault:` in udb.yaml.
+#[derive(Debug, Clone, Default, serde::Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub(super) struct VaultSection {
+    pub(super) transit_keys: Vec<DeclaredTransitKey>,
+}
+
+#[derive(Debug, Clone, Default, serde::Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub(super) struct DeclaredTransitKey {
+    pub(super) name: String,
+    /// Empty: the broker's default (`aes256-gcm-siv`).
+    pub(super) algorithm: String,
 }
 
 /// `catalog:` in udb.yaml.
@@ -601,18 +812,9 @@ impl ProjectFile {
         // Inline declarations belong to udb.yaml; external declarations belong
         // to their own source file, even when the bridge writes a temporary JSON
         // document.
-        let source_base = |path: &str| {
-            fs::canonicalize(
-                std::path::Path::new(path)
-                    .parent()
-                    .filter(|parent| !parent.as_os_str().is_empty())
-                    .unwrap_or(std::path::Path::new(".")),
-            )
-            .map_err(|_| "identity declaration directory is unavailable".to_string())
-        };
         let mut accounts = self.service_accounts.clone();
         for account in &mut accounts {
-            account.resolve_file_references(&source_base(file)?)?;
+            account.resolve_file_references(&declaration_dir(file)?)?;
         }
         if !self.service_accounts_file.trim().is_empty() {
             let nested_path = relative_to(file, self.service_accounts_file.trim());
@@ -621,11 +823,39 @@ impl ProjectFile {
                 return Err("external identity declaration tenant differs from udb.yaml".into());
             }
             for account in &mut nested.service_accounts {
-                account.resolve_file_references(&source_base(&nested_path)?)?;
+                account.resolve_file_references(&declaration_dir(&nested_path)?)?;
             }
             accounts.extend(nested.service_accounts);
         }
         Ok(accounts)
+    }
+
+    /// `admin:`, its password file resolved against udb.yaml.
+    pub(super) fn declared_admin(&self, file: &str) -> Result<Option<AdminSection>, String> {
+        let Some(mut admin) = self.admin.clone() else {
+            return Ok(None);
+        };
+        if admin.username.trim().is_empty() || admin.email.trim().is_empty() {
+            return Err("admin needs a username and an email".to_string());
+        }
+        admin.password_ref.validate()?;
+        admin.password_ref.absolute_file(&declaration_dir(file)?)?;
+        Ok(Some(admin))
+    }
+
+    /// Who `udb up` signs in as: `operator:`, else `admin:`.
+    pub(super) fn declared_operator(&self, file: &str) -> Result<Option<OperatorSection>, String> {
+        let Some(mut operator) = self.operator.clone() else {
+            return Ok(self.declared_admin(file)?.map(|admin| OperatorSection {
+                username: admin.username,
+                password_ref: admin.password_ref,
+            }));
+        };
+        operator.password_ref.validate()?;
+        operator
+            .password_ref
+            .absolute_file(&declaration_dir(file)?)?;
+        Ok(Some(operator))
     }
 
     /// The declared seed document, inline or from `seed_file`.
@@ -651,20 +881,38 @@ impl ProjectFile {
     }
 }
 
+/// The directory the relative references of `path` resolve against.
+fn declaration_dir(path: &str) -> Result<std::path::PathBuf, String> {
+    fs::canonicalize(
+        std::path::Path::new(path)
+            .parent()
+            .filter(|parent| !parent.as_os_str().is_empty())
+            .unwrap_or(std::path::Path::new(".")),
+    )
+    .map_err(|_| "identity declaration directory is unavailable".to_string())
+}
+
 /// Reconcile declared service accounts with the `udb identity apply|diff` code.
 pub(super) async fn reconcile_identities(
     accounts: &[DeclaredAccount],
     tenant: &str,
     apply: bool,
     allow_transfer: bool,
+    allow_binding_removal: bool,
 ) -> Result<serde_json::Value, String> {
     let staged =
         std::env::temp_dir().join(format!("udb-up-identities-{}.json", uuid::Uuid::new_v4()));
     let body = serde_json::json!({ "tenant": tenant, "service_accounts": accounts });
     fs::write(&staged, body.to_string())
         .map_err(|err| format!("stage identities failed: {err}"))?;
-    let result =
-        identity_command(apply, &staged.display().to_string(), tenant, allow_transfer).await;
+    let result = identity_command(
+        apply,
+        &staged.display().to_string(),
+        tenant,
+        allow_transfer,
+        allow_binding_removal,
+    )
+    .await;
     let _ = fs::remove_file(&staged);
     result
 }
@@ -675,10 +923,18 @@ pub(super) async fn seed_records(
     tenant: &str,
     project: &str,
     dry_run: bool,
+    overwrite: bool,
 ) -> Result<serde_json::Value, String> {
     let staged = std::env::temp_dir().join(format!("udb-up-seed-{}.json", uuid::Uuid::new_v4()));
     fs::write(&staged, seed.to_string()).map_err(|err| format!("stage seed failed: {err}"))?;
-    let result = data_seed_command(&staged.display().to_string(), tenant, project, dry_run).await;
+    let result = data_seed_command(
+        &staged.display().to_string(),
+        tenant,
+        project,
+        dry_run,
+        overwrite,
+    )
+    .await;
     let _ = fs::remove_file(&staged);
     result
 }
@@ -1230,12 +1486,58 @@ mod policy_file_tests {
             Command::Ops(OpsCommand::Policy {
                 apply,
                 additive,
-                allow_removal,
+                removals,
                 ..
             }) => {
-                assert!(apply && additive && !allow_removal);
+                assert!(apply && additive && removals.is_empty());
             }
             _ => panic!("policy apply --additive"),
         }
+    }
+}
+
+#[cfg(test)]
+mod seed_and_declaration_tests {
+    use super::{ProjectFile, same_record, seed_filter};
+    use serde_json::json;
+
+    #[test]
+    fn a_stored_row_with_the_declared_values_is_unchanged() {
+        let declared = json!({"code": "a", "size": 9007199254740993_u64, "meta": {"k": 1}});
+        let stored =
+            json!({"code": "a", "size": "9007199254740993", "meta": "{\"k\":1}", "extra": true});
+        assert!(same_record(&declared, &stored));
+        for edited in [
+            json!({"code": "a", "size": "9007199254740993", "meta": {"k": 2}}),
+            json!({"code": "b", "size": "9007199254740993", "meta": {"k": 1}}),
+            json!({"code": "a", "meta": {"k": 1}}),
+        ] {
+            assert!(!same_record(&declared, &edited), "{edited}");
+        }
+    }
+
+    #[test]
+    fn a_row_is_looked_up_only_when_every_conflict_field_is_declared() {
+        let record = json!({"code": "a", "name": "x"});
+        let filter = seed_filter(&record, &["code".to_string()]).expect("filter");
+        assert_eq!(filter.fields.len(), 1);
+        assert!(seed_filter(&record, &[]).is_none());
+        assert!(seed_filter(&record, &["id".to_string()]).is_none());
+    }
+
+    #[test]
+    fn the_setup_sections_of_udb_yaml_parse() {
+        let file: ProjectFile = serde_yaml::from_str(
+            "admin: {username: root, email: root@example.invalid, tenant_code: acme, password_ref: {file: admin.password, generate: true}}\n\
+             platform_policies_file: platform.yaml\n\
+             vault: {transit_keys: [{name: orders, algorithm: ed25519}]}\n",
+        )
+        .expect("parse");
+        assert_eq!(file.platform_policies_file, "platform.yaml");
+        assert_eq!(file.vault.expect("vault").transit_keys[0].name, "orders");
+        let admin = file.admin.expect("admin");
+        assert!(!admin.platform_admin);
+        assert_eq!(admin.tenant_code, "acme");
+        assert!(serde_yaml::from_str::<ProjectFile>("admin: {username: a}\n").is_err());
     }
 }

@@ -22,7 +22,7 @@ message WebAuthnCredential {
     enable_rls: true
     rls_policies: {
       policy_name: "tenant_isolation"
-      using: "(tenant_id::text = current_setting('app.current_tenant_id', true)::text)"
+      using: "((tenant_id::text = current_setting('app.current_tenant_id', true)::text) OR current_setting('app.platform_admin', true) = 'true')"
       permissive: true
     }
     required_scope: "authn:mfa:write"
@@ -63,7 +63,7 @@ message WebAuthnChallenge {
     enable_rls: true
     rls_policies: {
       policy_name: "tenant_isolation"
-      using: "(tenant_id::text = current_setting('app.current_tenant_id', true)::text)"
+      using: "((tenant_id::text = current_setting('app.current_tenant_id', true)::text) OR current_setting('app.platform_admin', true) = 'true')"
       permissive: true
     }
     required_scope: "authn:mfa:write"

@@ -384,6 +384,9 @@ impl AuditExportSink for WebhookAuditSink {
     }
 
     async fn export(&self, _topic: &str, envelope: &Value) -> Result<(), String> {
+        if !crate::runtime::security::outbound_delivery_enabled() {
+            return Err(crate::runtime::security::OUTBOUND_DELIVERY_OFF.to_string());
+        }
         // Audit events and the bearer token never go out over plaintext to a
         // non-loopback host while UDB_OUTBOUND_TLS_REQUIRED is on; the export
         // fails loudly instead.

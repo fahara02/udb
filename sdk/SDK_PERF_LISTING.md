@@ -6,7 +6,7 @@ Inputs:
 - `docs/generated/bench-bodies.json`
 - `docs/site/bench-results.json`
 
-Current generated RPC surface: 437 RPCs across 29 services.
+Current generated RPC surface: 439 RPCs across 29 services.
 
 Published benchmark artifact: present.
 Release tag: v0.4.28.
@@ -52,7 +52,7 @@ Generated at: 2026-07-26T17:46:09+00:00.
 | AnalyticsService | 7 | 5 | 2 | 0 | 0 |
 | ApiKeyService | 9 | 4 | 4 | 1 | 0 |
 | AssetService | 8 | 4 | 4 | 0 | 0 |
-| AuthnService | 89 | 24 | 50 | 15 | 0 |
+| AuthnService | 90 | 24 | 50 | 16 | 0 |
 | AuthzService | 41 | 18 | 17 | 6 | 0 |
 | BackupService | 8 | 4 | 3 | 1 | 0 |
 | CacheService | 8 | 3 | 4 | 1 | 0 |
@@ -75,7 +75,7 @@ Generated at: 2026-07-26T17:46:09+00:00.
 | TenantService | 8 | 3 | 3 | 2 | 0 |
 | TrackService | 4 | 1 | 3 | 0 | 0 |
 | TurnService | 1 | 0 | 1 | 0 | 0 |
-| VaultService | 23 | 6 | 14 | 3 | 0 |
+| VaultService | 24 | 7 | 14 | 3 | 0 |
 | WebhookService | 6 | 3 | 2 | 1 | 0 |
 | WorkflowService | 6 | 2 | 3 | 1 | 0 |
 
@@ -136,6 +136,7 @@ identity surface available to benchmark reports.
 | `AuthnService/DisableMfaFactor` | `disable_mfa_factor` | `disableMfaFactor` | MUTATION |
 | `AuthnService/EmergencyRevoke` | `emergency_revoke` | `emergencyRevoke` | DESTRUCTIVE |
 | `AuthnService/EnrollMFA` | `enroll_mfa` | `enrollMfa` | MUTATION |
+| `AuthnService/EraseUser` | `erase_user` | `eraseUser` | DESTRUCTIVE |
 | `AuthnService/ExchangeServiceTokenForTenant` | `exchange_service_token_for_tenant` | `exchangeServiceTokenForTenant` | MUTATION |
 | `AuthnService/ExchangeTokenForJob` | `exchange_token_for_job` | `exchangeTokenForJob` | MUTATION |
 | `AuthnService/FinishOidcLogin` | `finish_oidc_login` | `finishOidcLogin` | MUTATION |
@@ -500,6 +501,7 @@ identity surface available to benchmark reports.
 | `VaultService/GenerateDatabaseCredentials` | `generate_database_credentials` | `generateDatabaseCredentials` | MUTATION |
 | `VaultService/GenerateDataKey` | `generate_data_key` | `vaultGenerateDataKey` | MUTATION |
 | `VaultService/GetSecret` | `get_secret` | `getSecret` | READ_ONLY |
+| `VaultService/GetTransitKey` | `get_transit_key` | `vaultGetTransitKey` | READ_ONLY |
 | `VaultService/GetTransitPublicKey` | `get_transit_public_key` | `vaultGetTransitPublicKey` | READ_ONLY |
 | `VaultService/Hmac` | `hmac` | `vaultHmac` | MUTATION |
 | `VaultService/LeaseOAuthToken` | `lease_oauth_token` | `leaseOauthToken` | MUTATION |

@@ -23,8 +23,8 @@ use crate::proto::udb::core::vault::services::v1 as vault_pb;
 use crate::runtime::channels::OperationChannel;
 
 use super::super::native_helpers::{
-    admit_on as native_admit_on, non_empty_json, project_scoped_native_service_context,
-    validate_request_tenant,
+    admit_on as native_admit_on, metadata_tenant_id, non_empty_json,
+    project_scoped_native_service_context, validate_request_tenant,
 };
 use super::VaultServiceImpl;
 use super::config::{
@@ -49,7 +49,7 @@ use super::errors::{
     vault_schema_not_found_status, vault_secret_cas_conflict_status,
 };
 use super::events::enqueue_vault_event_in_tx;
-use super::model::{active_transit, select_readable_secret, transit_version};
+use super::model::{StoredTransitKey, active_transit, select_readable_secret, transit_version};
 use super::quota::admit_transit_op;
 use super::store::{
     like_prefix_pattern, secret_conflict, secret_count_distinct_paths_sql, secret_list_page_sql,
@@ -1386,6 +1386,71 @@ pub(crate) async fn get_transit_public_key(
         message: "ok".to_string(),
         error: None,
     }))
+}
+
+/// Version numbers, states and creation times of one transit key. It never
+/// unwraps: `wrapped_key_material` is not touched.
+pub(crate) async fn get_transit_key(
+    svc: &VaultServiceImpl,
+    request: Request<vault_pb::GetTransitKeyRequest>,
+) -> Result<Response<vault_pb::GetTransitKeyResponse>, Status> {
+    let metadata = request.metadata().clone();
+    let req = request.into_inner();
+    svc.check_seal()?;
+    validate_request_tenant(&metadata, &req.tenant_id)?;
+    let tenant_id = match req.tenant_id.trim() {
+        "" => metadata_tenant_id(&metadata).unwrap_or_default(),
+        tenant_id => tenant_id.to_string(),
+    };
+    let key_name = req.key_name.trim().to_string();
+    if key_name.is_empty() {
+        return Err(vault_required_key_name());
+    }
+    let _admit = native_admit_on(
+        svc.channels.as_ref(),
+        &svc.metrics,
+        "vault",
+        OperationChannel::Read,
+        &tenant_id,
+        None,
+    )
+    .await?;
+    let runtime = svc.require_runtime()?;
+    let context = project_scoped_native_service_context(&metadata, &tenant_id);
+    let (context, _pool) = svc.resolve_project_store(context, true, "get_transit_key")?;
+
+    let versions = svc
+        .read_transit_versions(runtime, &context, &tenant_id, &key_name)
+        .await?;
+    Ok(Response::new(describe_transit_key(key_name, &versions)))
+}
+
+/// The public view of a key's stored versions.
+pub(crate) fn describe_transit_key(
+    key_name: String,
+    versions: &[StoredTransitKey],
+) -> vault_pb::GetTransitKeyResponse {
+    let mut infos: Vec<vault_pb::TransitKeyVersionInfo> = versions
+        .iter()
+        .map(|key| vault_pb::TransitKeyVersionInfo {
+            version: key.version as i32,
+            state: key.state.clone(),
+            created_at: key.created_at,
+        })
+        .collect();
+    infos.sort_by_key(|info| std::cmp::Reverse(info.version));
+    vault_pb::GetTransitKeyResponse {
+        exists: !versions.is_empty(),
+        key_name,
+        algorithm: versions
+            .iter()
+            .max_by_key(|key| key.version)
+            .map(|key| key.algorithm.clone())
+            .unwrap_or_default(),
+        active_version: active_transit(versions).map_or(0, |key| key.version as i32),
+        versions: infos,
+        error: None,
+    }
 }
 
 pub(crate) async fn sign(

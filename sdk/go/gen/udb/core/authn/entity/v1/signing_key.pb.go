@@ -193,7 +193,7 @@ var File_udb_core_authn_entity_v1_signing_key_proto protoreflect.FileDescriptor
 
 const file_udb_core_authn_entity_v1_signing_key_proto_rawDesc = "" +
 	"\n" +
-	"*udb/core/authn/entity/v1/signing_key.proto\x12\x18udb.core.authn.entity.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a$udb/core/authn/entity/v1/enums.proto\x1a\x1budb/core/common/v1/db.proto\x1a!udb/core/common/v1/security.proto\"\xf9\f\n" +
+	"*udb/core/authn/entity/v1/signing_key.proto\x12\x18udb.core.authn.entity.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a$udb/core/authn/entity/v1/enums.proto\x1a\x1budb/core/common/v1/db.proto\x1a!udb/core/common/v1/security.proto\"\x9c\x0f\n" +
 	"\n" +
 	"SigningKey\x124\n" +
 	"\x06key_id\x18\x01 \x01(\tB\x1d\x82\xb7\x18\x19\n" +
@@ -234,8 +234,9 @@ const file_udb_core_authn_entity_v1_signing_key_proto_rawDesc = "" +
 	"\n" +
 	"retired_by\x12\fVARCHAR(160)R\tretiredBy\x12L\n" +
 	"\x0frotation_reason\x18\x0e \x01(\tB#\x82\xb7\x18\x1f\n" +
-	"\x0frotation_reason\x12\fVARCHAR(120)R\x0erotationReason:\xb5\x02\xfa\xb6\x18\xd5\x01\n" +
-	"\fsigning_keys\x12\tudb_authn\x18\x14 \x01*;JWT signing-key registry for issuance and JWKS verification\x8a\x01&\n" +
+	"\x0frotation_reason\x12\fVARCHAR(120)R\x0erotationReason:\xd8\x04\xfa\xb6\x18\xf8\x03\n" +
+	"\fsigning_keys\x12\tudb_authn\x18\x14 \x01*;JWT signing-key registry for issuance and JWKS verification@\x01b\x9e\x02\n" +
+	"\x10tenant_isolation\x1a\x82\x01((tenant_id = NULLIF(current_setting('app.current_tenant_id', true), '')) OR current_setting('app.platform_admin', true) = 'true')\"\x82\x01((tenant_id = NULLIF(current_setting('app.current_tenant_id', true), '')) OR current_setting('app.platform_admin', true) = 'true')(\x01\x8a\x01&\n" +
 	"\x16idx_signing_keys_state\x12\x05BTREEZ\x05state\x8a\x01+\n" +
 	"\x17idx_signing_keys_tenant\x12\x05BTREEZ\ttenant_id\xea\x01\aprimary\xfa\x01\x17authn:signing-keys:read\x8a\xb2\x19W\n" +
 	"\x06tenant\x1a\ttenant_id2\x04none:\x0eauthn.security@\xfb\x13H\x02R\x06tenantZ\bstandardr\x15tenant.data_residencyB\xfa\x01\n" +

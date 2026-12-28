@@ -288,6 +288,9 @@ pub fn current_kafka_tls() -> &'static KafkaTlsConfig {
 /// plaintext.
 #[cfg(feature = "kafka")]
 pub fn kafka_client_config(brokers: &str) -> Result<rdkafka::ClientConfig, String> {
+    if !crate::runtime::security::outbound_delivery_enabled() {
+        return Err(crate::runtime::security::OUTBOUND_DELIVERY_OFF.to_string());
+    }
     let properties = current_kafka_tls()
         .client_properties()
         .map_err(|err| format!("Kafka client settings are invalid: {err}"))?;

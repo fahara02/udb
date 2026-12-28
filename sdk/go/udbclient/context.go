@@ -32,7 +32,7 @@ func (m Metadata) ToRequestContextMeta() RequestContextMeta {
 		CorrelationID:   m.CorrelationID,
 		Purpose:         m.Purpose,
 		ServiceIdentity: m.ServiceIdentity,
-		Scopes:          m.Scopes,
+		Scopes:          m.currentScopes(),
 	}
 }
 

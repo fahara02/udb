@@ -179,7 +179,7 @@ var File_udb_core_authn_entity_v1_device_proto protoreflect.FileDescriptor
 
 const file_udb_core_authn_entity_v1_device_proto_rawDesc = "" +
 	"\n" +
-	"%udb/core/authn/entity/v1/device.proto\x12\x18udb.core.authn.entity.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a$udb/core/authn/entity/v1/enums.proto\x1a\x1budb/core/common/v1/db.proto\x1a!udb/core/common/v1/security.proto\"\x8c\r\n" +
+	"%udb/core/authn/entity/v1/device.proto\x12\x18udb.core.authn.entity.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a$udb/core/authn/entity/v1/enums.proto\x1a\x1budb/core/common/v1/db.proto\x1a!udb/core/common/v1/security.proto\"\xc8\r\n" +
 	"\x06Device\x12I\n" +
 	"\tdevice_id\x18\x01 \x01(\tB,\x82\xb7\x18(\n" +
 	"\tdevice_id\x12\x04UUID\x18\x01(\x01:\x11gen_random_uuid()R\bdeviceId\x126\n" +
@@ -218,9 +218,9 @@ const file_udb_core_authn_entity_v1_device_proto_rawDesc = "" +
 	"\n" +
 	"revoked_by\x18\r \x01(\tB\x1e\x82\xb7\x18\x1a\n" +
 	"\n" +
-	"revoked_by\x12\fVARCHAR(160)R\trevokedBy:\xb8\x03\xfa\xb6\x18\xb6\x02\n" +
-	"\adevices\x12\tudb_authn\x18\x17 \x01*BRegistered user devices for session/refresh binding and revocation@\x01b^\n" +
-	"\x10tenant_isolation\x1aH(tenant_id::text = current_setting('app.current_tenant_id', true)::text)(\x01\x8a\x01\"\n" +
+	"revoked_by\x12\fVARCHAR(160)R\trevokedBy:\xf4\x03\xfa\xb6\x18\xf2\x02\n" +
+	"\adevices\x12\tudb_authn\x18\x17 \x01*BRegistered user devices for session/refresh binding and revocation@\x01b\x99\x01\n" +
+	"\x10tenant_isolation\x1a\x82\x01((tenant_id::text = current_setting('app.current_tenant_id', true)::text) OR current_setting('app.platform_admin', true) = 'true')(\x01\x8a\x01\"\n" +
 	"\x10idx_devices_user\x12\x05BTREEZ\auser_id\x8a\x011\n" +
 	"\x17idx_devices_fingerprint\x12\x04HASHZ\x10fingerprint_hash\xea\x01\aprimary\xfa\x01\x12authn:devices:read\x8a\xb2\x19y\n" +
 	"\x06tenant\x1a\ttenant_id*4tenant_id = current_setting('app.current_tenant_id')2\x04none:\x11authn.operational@\xed\x02H\x02R\x06tenantZ\bstandardB\xf6\x01\n" +

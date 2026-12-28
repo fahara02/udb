@@ -87,3 +87,22 @@ pythonpath = [".", "gen"]
 project-includes = ["udb_client", "tests"]
 python-version = "3.12"
 search-path = [".", "gen"]
+
+[tool.mypy]
+files = ["udb_client"]
+python_version = "3.10"
+mypy_path = "gen"
+explicit_package_bases = true
+namespace_packages = true
+warn_unused_ignores = true
+
+# Optional or unstubbed dependencies of the adapters and the transport.
+[[tool.mypy.overrides]]
+module = ["grpc", "grpc.*", "google.protobuf", "google.protobuf.*", "pydantic", "pydantic.*", "yaml", "fastapi", "fastapi.*", "starlette", "starlette.*"]
+ignore_missing_imports = true
+
+# Generated stubs are checked by their generator, not here.
+[[tool.mypy.overrides]]
+module = ["udb.*", "google.api.*"]
+follow_imports = "silent"
+follow_imports_for_stubs = true

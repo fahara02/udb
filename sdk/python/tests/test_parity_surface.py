@@ -567,7 +567,6 @@ def test_an_expired_unrefreshable_session_is_poisoned_and_refuses_locally(broker
         {"project_id": OTHER},
         {"user_id": OTHER},
         {"service_identity": "other"},
-        {"scopes": ["udb:admin"]},
         {"principal_id": OTHER},
         {"subject": OTHER},
         {"account_kind": 2},
@@ -579,7 +578,7 @@ def test_a_renewal_as_a_different_principal_is_terminal(broker, changed) -> None
         with pytest.raises(UdbCredentialBindingError):
             session.refresh_if_needed(force=True)
         session._record_credential_error(session._terminal_error)
-        # Scope order alone would not have been a change; this is terminal now.
+        # Restoring the identity does not revive the session.
         logins = broker.authn.logins
         broker.authn.principal = _principal()
         with pytest.raises(UdbCredentialBindingError):
@@ -1044,7 +1043,6 @@ def test_derived_api_key_metadata_follows_the_renewed_bearer(broker) -> None:
         {"project_id": OTHER},
         {"user_id": OTHER},
         {"service_identity": "other"},
-        {"scopes": ["udb:admin"]},
         {"principal_id": OTHER},
         {"subject": OTHER},
         {"account_kind": 2},

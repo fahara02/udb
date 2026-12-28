@@ -93,8 +93,9 @@ public interface CatalogVersionRequestOrBuilder extends
 
   /**
    * <pre>
-   * ActivateCatalog only: the same durable reviewed candidate run used at
+   * ActivateCatalog: the same durable reviewed candidate run used at
    * staging. The stored candidate and current ACTIVE base are checked again;
+   * RollbackCatalog: the run a reviewed catalog came from, required to return to it.
    * this reference cannot approve a foreign, stale or unapplied transition.
    * </pre>
    *
@@ -104,8 +105,9 @@ public interface CatalogVersionRequestOrBuilder extends
   java.lang.String getReviewedMigrationRunId();
   /**
    * <pre>
-   * ActivateCatalog only: the same durable reviewed candidate run used at
+   * ActivateCatalog: the same durable reviewed candidate run used at
    * staging. The stored candidate and current ACTIVE base are checked again;
+   * RollbackCatalog: the run a reviewed catalog came from, required to return to it.
    * this reference cannot approve a foreign, stale or unapplied transition.
    * </pre>
    *

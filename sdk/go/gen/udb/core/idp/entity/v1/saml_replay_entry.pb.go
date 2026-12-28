@@ -119,7 +119,7 @@ var File_udb_core_idp_entity_v1_saml_replay_entry_proto protoreflect.FileDescrip
 
 const file_udb_core_idp_entity_v1_saml_replay_entry_proto_rawDesc = "" +
 	"\n" +
-	".udb/core/idp/entity/v1/saml_replay_entry.proto\x12\x16udb.core.idp.entity.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1budb/core/common/v1/db.proto\x1a!udb/core/common/v1/security.proto\"\x8e\t\n" +
+	".udb/core/idp/entity/v1/saml_replay_entry.proto\x12\x16udb.core.idp.entity.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1budb/core/common/v1/db.proto\x1a!udb/core/common/v1/security.proto\"\xca\t\n" +
 	"\x0fSamlReplayEntry\x12h\n" +
 	"\x14saml_replay_entry_id\x18\x01 \x01(\tB7\x82\xb7\x183\n" +
 	"\x14saml_replay_entry_id\x12\x04UUID\x18\x01(\x01:\x11gen_random_uuid()R\x11samlReplayEntryId\x12?\n" +
@@ -134,9 +134,9 @@ const file_udb_core_idp_entity_v1_saml_replay_entry_proto_rawDesc = "" +
 	"\x0fnot_on_or_after\x12\vTIMESTAMPTZ\x18\x01Z9Assertion validity bound; entries are prunable after thisR\fnotOnOrAfter\x12t\n" +
 	"\vconsumed_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampB7\x82\xb7\x183\n" +
 	"\vconsumed_at\x12\vTIMESTAMPTZ\x18\x01:\x11CURRENT_TIMESTAMP`\x01h\x01R\n" +
-	"consumedAt:\xfa\x03\xfa\xb6\x18\xe3\x02\n" +
-	"\x13saml_replay_entries\x12\audb_idp\x18\r \x01*DSingle-use guard for consumed SAML assertion IDs (replay protection)@\x01b^\n" +
-	"\x10tenant_isolation\x1aH(tenant_id::text = current_setting('app.current_tenant_id', true)::text)(\x01\x8a\x01Y\n" +
+	"consumedAt:\xb6\x04\xfa\xb6\x18\x9f\x03\n" +
+	"\x13saml_replay_entries\x12\audb_idp\x18\r \x01*DSingle-use guard for consumed SAML assertion IDs (replay protection)@\x01b\x99\x01\n" +
+	"\x10tenant_isolation\x1a\x82\x01((tenant_id::text = current_setting('app.current_tenant_id', true)::text) OR current_setting('app.platform_admin', true) = 'true')(\x01\x8a\x01Y\n" +
 	"(uq_saml_replay_tenant_provider_assertion\x12\x05BTREE\x18\x01Z\ttenant_idZ\vprovider_idZ\fassertion_id\x8a\x010\n" +
 	"\x16idx_saml_replay_expiry\x12\x05BTREEZ\x0fnot_on_or_after\xea\x01\aprimary\x8a\xb2\x19\x8d\x01\n" +
 	"\x06tenant\x1a\ttenant_id*4tenant_id = current_setting('app.current_tenant_id')2\x04none:\x0fidp.operational@\x1eH\x01R\x06tenantZ\bstandardr\x15tenant.data_residencyB\xf3\x01\n" +

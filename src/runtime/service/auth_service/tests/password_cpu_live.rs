@@ -213,6 +213,11 @@ async fn run_served_burst(workers: usize) {
             ..Default::default()
         })
         .await;
+    // A start does this too; this broker is built without one.
+    runtime
+        .establish_identity_pools()
+        .await
+        .expect("identity pools of the fixture broker");
     let broker = crate::runtime::service::DataBrokerService::with_runtime_and_state(
         fixture_manifest(&schema),
         runtime,

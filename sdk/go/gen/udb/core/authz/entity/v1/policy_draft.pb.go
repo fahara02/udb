@@ -176,7 +176,7 @@ var File_udb_core_authz_entity_v1_policy_draft_proto protoreflect.FileDescriptor
 
 const file_udb_core_authz_entity_v1_policy_draft_proto_rawDesc = "" +
 	"\n" +
-	"+udb/core/authz/entity/v1/policy_draft.proto\x12\x18udb.core.authz.entity.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1budb/core/common/v1/db.proto\x1a!udb/core/common/v1/security.proto\"\xdf\r\n" +
+	"+udb/core/authz/entity/v1/policy_draft.proto\x12\x18udb.core.authz.entity.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1budb/core/common/v1/db.proto\x1a!udb/core/common/v1/security.proto\"\x9b\x0e\n" +
 	"\vPolicyDraft\x12F\n" +
 	"\bdraft_id\x18\x01 \x01(\tB+\x82\xb7\x18'\n" +
 	"\bdraft_id\x12\x04UUID\x18\x01(\x01:\x11gen_random_uuid()R\adraftId\x12a\n" +
@@ -211,9 +211,9 @@ const file_udb_core_authz_entity_v1_policy_draft_proto_rawDesc = "" +
 	"\n" +
 	"updated_at\x18\r \x01(\v2\x1a.google.protobuf.TimestampB\x1d\x82\xb7\x18\x19\n" +
 	"\n" +
-	"updated_at\x12\vTIMESTAMPTZR\tupdatedAt:\x94\x03\xfa\xb6\x18\xfb\x01\n" +
-	"\rpolicy_drafts\x12\tudb_authz\x18\x1f \x01*9Editable draft policy change sets pending review/approval8\x01@\x01b^\n" +
-	"\x10tenant_isolation\x1aH(tenant_id::text = current_setting('app.current_tenant_id', true)::text)(\x01\x8a\x01;\n" +
+	"updated_at\x12\vTIMESTAMPTZR\tupdatedAt:\xd0\x03\xfa\xb6\x18\xb7\x02\n" +
+	"\rpolicy_drafts\x12\tudb_authz\x18\x1f \x01*9Editable draft policy change sets pending review/approval8\x01@\x01b\x99\x01\n" +
+	"\x10tenant_isolation\x1a\x82\x01((tenant_id::text = current_setting('app.current_tenant_id', true)::text) OR current_setting('app.platform_admin', true) = 'true')(\x01\x8a\x01;\n" +
 	"\x1fidx_policy_drafts_tenant_status\x12\x05BTREEZ\ttenant_idZ\x06status\x8a\xb2\x19\x8f\x01\n" +
 	"\x06tenant\x1a\ttenant_id*4tenant_id = current_setting('app.current_tenant_id')2\x04none:\x10authz.governance@\xfb\x13H\x02R\x06tenantZ\bstandardr\x15tenant.data_residencyB\xfb\x01\n" +
 	"\x1ccom.udb.core.authz.entity.v1B\x10PolicyDraftProtoP\x01ZDgithub.com/fahara02/udb/sdk/go/gen/udb/core/authz/entity/v1;entityv1\xa2\x02\x04UCAE\xaa\x02\x18Udb.Core.Authz.Entity.V1\xca\x02\x18Udb\\Core\\Authz\\Entity\\V1\xe2\x02$Udb\\GPBMetadata\\Core\\Authz\\Entity\\V1\xea\x02\x1cUdb::Core::Authz::Entity::V1b\x06proto3"

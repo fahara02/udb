@@ -28,6 +28,7 @@ mod authz_cli;
 mod broker_connect;
 mod catalog_transition;
 mod code_scan;
+mod db_cli;
 mod dev_embedded;
 mod doctor;
 mod env_fill;
@@ -46,9 +47,11 @@ pub(crate) mod native_lint;
 mod ops_cli;
 mod output;
 mod plan_sign;
+mod private_file;
 mod proto_export;
 mod proto_fmt;
 mod scaffold;
+mod schema_change;
 mod sdk_gen;
 mod self_cli;
 mod up;
@@ -343,6 +346,16 @@ pub(super) fn manifest_entities(manifest: &CatalogManifest) -> Vec<(String, Stri
             )
         })
         .collect()
+}
+
+/// `udb serve` exits 78 when the schema refuses the start, so a supervisor can
+/// leave it stopped; 1 for everything a restart may fix.
+pub(super) fn serve_exit_code(err: &str) -> i32 {
+    if err.contains(udb::lifecycle::SCHEMA_REFUSAL_MARKER) {
+        udb::lifecycle::SCHEMA_REFUSAL_EXIT_CODE
+    } else {
+        1
+    }
 }
 
 /// Apply the setting flags (`udb serve --cleanup-retention ...`) as environment
@@ -1001,6 +1014,7 @@ pub fn run() {
             project,
             catalog_id,
             reason,
+            reviewed_run,
             dsn,
         } => {
             if [&project, &catalog_id, &reason]
@@ -1017,7 +1031,13 @@ pub fn run() {
                 dsn.as_deref(),
                 |rt| async move {
                     match rt
-                        .rollback_project_catalog(&project, &catalog_id, &reason, "udb-cli")
+                        .rollback_project_catalog(
+                            &project,
+                            &catalog_id,
+                            &reason,
+                            "udb-cli",
+                            reviewed_run.as_deref(),
+                        )
                         .await
                     {
                         Ok(()) => {
@@ -1714,7 +1734,11 @@ pub fn run() {
             // Load prior manifest from --prior <path> or UDB_PRIOR_MANIFEST_PATH,
             // mirroring the Drift handler. Hardcoding None always emitted a
             // full-create diff, contradicting the documented --prior behaviour.
-            let prior = load_prior_manifest_from_args(&args);
+            let applied = AppliedSchema::from_args(&args);
+            let prior = match &applied {
+                Some(applied) => applied.manifest.clone(),
+                None => load_prior_manifest_from_args(&args),
+            };
             // Merge the embedded native `udb_*` schemas exactly as `serve` does
             // before it diffs/stores its manifest — otherwise the plan's "new"
             // manifest omits them and emits spurious DropTable/DropStore ops that
@@ -1732,6 +1756,10 @@ pub fn run() {
             .unwrap_or_else(|err| fatal_json("failed to build migration plan", err));
 
             warn_new_entities_without_role_grants(&args, &plan);
+            let rows = applied
+                .as_ref()
+                .map(|applied| applied.check_rows(&plan.manifest, &plan.changes));
+            let rows_refuse = rows.as_ref().is_some_and(|rows| !rows.problems.is_empty());
 
             // `--emit-approval-plan <path>`: write the EXACT `ExportedPlan` that
             // `serve`'s approval gate consumes — built with `build_exported_plan`
@@ -1745,6 +1773,10 @@ pub fn run() {
                 .find(|w| w[0] == "--emit-approval-plan")
                 .map(|w| w[1].clone())
             {
+                if rows_refuse {
+                    eprintln!("no approval plan written: the change cannot be applied yet");
+                    process::exit(1);
+                }
                 let exported =
                     udb::control::plan_approval::build_exported_plan(&plan.manifest, &plan.changes);
                 let json = serde_json::to_string_pretty(&exported)
@@ -1762,7 +1794,10 @@ pub fn run() {
                 process::exit(0);
             }
 
-            output_json(&plan, "migration plan");
+            output_json_with_rows(&plan, rows.as_ref(), "migration plan");
+            if rows_refuse {
+                process::exit(1);
+            }
         }
         Command::Lint => {
             let manifest = CatalogManifest::from_schemas(&schemas)
@@ -2113,9 +2148,22 @@ pub fn run() {
             let manifest = effective_manifest(&schemas)
                 .unwrap_or_else(|err| fatal_json("failed to build catalog manifest", err));
             // Load prior manifest from --prior <path> or UDB_PRIOR_MANIFEST_PATH.
-            let prior = load_prior_manifest_from_args(&args);
+            let applied = AppliedSchema::from_args(&args);
+            let prior = match &applied {
+                Some(applied) => applied.manifest.clone(),
+                None => load_prior_manifest_from_args(&args),
+            };
             let report = build_drift_report(prior.as_ref(), &manifest);
-            let exit_code = if report.blocked_count > 0 { 1 } else { 0 };
+            let rows = applied.as_ref().map(|applied| {
+                let changes = udb::migration::plan::canonical_change_set(prior.as_ref(), &manifest);
+                applied.check_rows(&manifest, &changes)
+            });
+            let rows_refuse = rows.as_ref().is_some_and(|rows| !rows.problems.is_empty());
+            let exit_code = if report.blocked_count > 0 || rows_refuse {
+                1
+            } else {
+                0
+            };
             if prior.is_some() {
                 eprintln!(
                     "drift (with prior manifest): {} auto-safe, {} requires-review, {} blocked",
@@ -2132,7 +2180,7 @@ pub fn run() {
                     report.auto_safe_count, report.requires_review_count, report.blocked_count
                 );
             }
-            output_json(&report, "drift report");
+            output_json_with_rows(&report, rows.as_ref(), "drift report");
             process::exit(exit_code);
         }
         Command::Serve => {
@@ -2173,7 +2221,7 @@ pub fn run() {
                 Ok(Ok(())) => {}
                 Ok(Err(err)) => {
                     eprintln!("{err}");
-                    process::exit(1);
+                    process::exit(serve_exit_code(&err));
                 }
                 Err(_) => {
                     eprintln!("udb DataBroker serve thread panicked");

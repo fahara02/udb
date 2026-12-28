@@ -181,7 +181,7 @@ var File_udb_core_notification_entity_v1_notification_template_proto protoreflec
 
 const file_udb_core_notification_entity_v1_notification_template_proto_rawDesc = "" +
 	"\n" +
-	";udb/core/notification/entity/v1/notification_template.proto\x12\x1fudb.core.notification.entity.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1budb/core/common/v1/db.proto\x1a!udb/core/common/v1/security.proto\x1a+udb/core/notification/entity/v1/enums.proto\"\xd3\x16\n" +
+	";udb/core/notification/entity/v1/notification_template.proto\x12\x1fudb.core.notification.entity.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1budb/core/common/v1/db.proto\x1a!udb/core/common/v1/security.proto\x1a+udb/core/notification/entity/v1/enums.proto\"\x8d\x17\n" +
 	"\x14NotificationTemplate\x12O\n" +
 	"\vtemplate_id\x18\x01 \x01(\tB.\x82\xb7\x18*\n" +
 	"\vtemplate_id\x12\x04UUID\x18\x01(\x01:\x11gen_random_uuid()R\n" +
@@ -229,9 +229,10 @@ const file_udb_core_notification_entity_v1_notification_template_proto_rawDesc =
 	"project_id\x18\x0e \x01(\tBP\x82\xb7\x18L\n" +
 	"\n" +
 	"project_id\x12\fVARCHAR(120)\x18\x01:\x02''R'\n" +
-	"\x1eidx_notif_templates_project_id\x12\x05BTREE\xa0\x02\x01R\tprojectId:\xea\t\xfa\xb6\x18\xda\a\n" +
-	"\x16notification_templates\x12\x10udb_notification\x18\x01 \x01*8Message templates for each notification type and channel0\x018\x01@\x01b\xd0\x01\n" +
-	"\x18tenant_project_isolation\x12\x03ALL\x1a\xac\x01((tenant_id IS NULL OR tenant_id::text = current_setting('app.current_tenant_id', true)::text) AND project_id::text = current_setting('app.current_project_id', true)::text)(\x01h\x01\x8a\x01\x8e\x01\n" +
+	"\x1eidx_notif_templates_project_id\x12\x05BTREE\xa0\x02\x01R\tprojectId:\xa4\n" +
+	"\xfa\xb6\x18\x94\b\n" +
+	"\x16notification_templates\x12\x10udb_notification\x18\x01 \x01*8Message templates for each notification type and channel0\x018\x01@\x01b\x8a\x02\n" +
+	"\x18tenant_project_isolation\x12\x03ALL\x1a\xe6\x01(((tenant_id IS NULL OR tenant_id::text = current_setting('app.current_tenant_id', true)::text) AND project_id::text = current_setting('app.current_project_id', true)::text) OR current_setting('app.platform_admin', true) = 'true')(\x01h\x01\x8a\x01\x8e\x01\n" +
 	"0idx_notif_templates_project_global_event_channel\x12\x05BTREE\x18\x01:(tenant_id IS NULL AND deleted_at IS NULLZ\n" +
 	"project_idZ\n" +
 	"event_typeZ\achannelZ\x06locale\x8a\x01\x9d\x01\n" +

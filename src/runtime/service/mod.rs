@@ -1651,14 +1651,14 @@ fn service_policy_denied(
 /// wildcards. On failure returns a `permission_denied` `Status`; call sites map
 /// it through their own `record_grpc(...)` so per-method metrics stay accurate.
 /// Whether operations that change the server for every tenant take a platform admin
-/// (`UDB_SERVER_OPERATIONS_PLATFORM_ADMIN_ONLY`). Off by default in 0.6.31.
+/// (`UDB_SERVER_OPERATIONS_PLATFORM_ADMIN_ONLY`): on unless it is set to `false`.
 fn server_operations_platform_admin_only() -> bool {
     static ENABLED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *ENABLED.get_or_init(|| {
-        std::env::var("UDB_SERVER_OPERATIONS_PLATFORM_ADMIN_ONLY").is_ok_and(|value| {
+        !std::env::var("UDB_SERVER_OPERATIONS_PLATFORM_ADMIN_ONLY").is_ok_and(|value| {
             matches!(
                 value.trim().to_ascii_lowercase().as_str(),
-                "1" | "true" | "yes" | "on"
+                "0" | "false" | "no" | "off"
             )
         })
     })
@@ -1686,8 +1686,9 @@ fn server_operator_decision(
         return Err(service_policy_denied(
             operation,
             "server_operation_platform_admin",
-            "this operation affects every tenant and takes a platform admin \
-             (UDB_SERVER_OPERATIONS_PLATFORM_ADMIN_ONLY)",
+            "this operation affects every tenant and takes a platform admin; until your deploy \
+             credential is one, UDB_SERVER_OPERATIONS_PLATFORM_ADMIN_ONLY=false on the broker \
+             also lets a tenant's administrator run it",
         ));
     }
     tracing::warn!(
@@ -1696,9 +1697,8 @@ fn server_operator_decision(
         tenant_id = %security.tenant_id,
         user_id = %security.user_id,
         service_identity = %security.service_identity,
-        "an administrator of one tenant ran an operation that affects every tenant; this will \
-         take a platform admin from 0.6.32. Set UDB_SERVER_OPERATIONS_PLATFORM_ADMIN_ONLY=true \
-         to require it now"
+        "an administrator of one tenant ran an operation that affects every tenant, because \
+         UDB_SERVER_OPERATIONS_PLATFORM_ADMIN_ONLY is off"
     );
     Ok(())
 }
@@ -2518,9 +2518,17 @@ pub async fn serve(
                 // `organization_owner` role + the `org_owner ⇒ allow(*, *)` policy.
                 // Post-DDL so the tables exist, idempotent, every startup; skipped on
                 // dry-run (it must not write). Non-fatal.
+                // Before anything reads or seeds identity tables: a role that row
+                // security filters there needs the identity pool.
+                runtime
+                    .establish_identity_pools()
+                    .await
+                    .map_err(std::io::Error::other)?;
                 if !startup_dry_run {
                     if let Ok(pool) = runtime.pg_pool() {
-                        if let Err(err) = auth_service::seed_system_authz_defaults(pool).await {
+                        let pool =
+                            crate::runtime::system_scope::identity_pool("authz", pool.clone());
+                        if let Err(err) = auth_service::seed_system_authz_defaults(&pool).await {
                             tracing::warn!(error = %err, "seed system authz defaults failed (non-fatal)");
                         }
                     }
@@ -3894,8 +3902,15 @@ pub async fn serve(
     // joins them to active tenant-bound endpoints, POSTs with HMAC signatures,
     // and writes terminal delivery journal rows. One winner cluster-wide via the
     // singleton lease; no `http-client` feature means no external HTTP worker.
+    let sends = crate::runtime::security::outbound_delivery_enabled();
+    if !sends {
+        tracing::warn!(
+            "UDB_OUTBOUND_DELIVERY is off: no message, code, webhook, Kafka event or export \
+             leaves this broker; what is due stays queued"
+        );
+    }
     #[cfg(feature = "http-client")]
-    {
+    if sends {
         let webhook_runtime = service.runtime.load_full();
         if let Ok(webhook_pool) = webhook_runtime.native_store_pool_for_service("webhook", true, "")
         {
@@ -3995,7 +4010,7 @@ pub async fn serve(
     // SDKs remain out-of-broker sidecars; this worker only uses endpoint +
     // wrapped credential envelopes from the current config.
     #[cfg(feature = "http-client")]
-    {
+    if sends {
         let notification_runtime = service.runtime.load_full();
         let notification_catalog = service.catalog.clone();
         let leader_pool = notification_catalog
@@ -4093,7 +4108,7 @@ pub async fn serve(
     // lease (mirrors the scheduler tick). Off unless explicitly enabled
     // (`UDB_COMPLIANCE_EVIDENCE_EXPORT_ENABLED`) AND a compliance store resolves;
     // exports the auth audit log plus the general Postgres audit sink table.
-    {
+    if sends {
         let evidence_runtime = service.runtime.load_full();
         if let Ok(evidence_pool) =
             evidence_runtime.native_store_pool_for_service("compliance", true, "")
@@ -4120,13 +4135,16 @@ pub async fn serve(
     // is enabled — so UDB_CDC_ENABLED=false silences this consumer too (a no-Kafka
     // deployment would otherwise still spawn it and log resolve failures).
     #[cfg(feature = "kafka")]
-    if crate::runtime::cdc::cdc_delivery_enabled() {
+    if sends && crate::runtime::cdc::cdc_delivery_enabled() {
         if let Some(brokers) = runtime_config.kafka_brokers.clone() {
             std::sync::Arc::new(service.build_asset_service())
                 .spawn_storage_finalized_consumer(brokers);
         }
     } else {
-        tracing::info!("storage→asset auto-trigger consumer disabled: UDB_CDC_ENABLED=false");
+        tracing::info!(
+            "storage→asset auto-trigger consumer disabled: UDB_CDC_ENABLED or \
+             UDB_OUTBOUND_DELIVERY is off"
+        );
     }
 
     // 5.2: leader-elected Kafka trigger-manager — reconciles one consumer per
@@ -4134,7 +4152,7 @@ pub async fn serve(
     // auto-create), so arbitrary topics (not just storage-finalized) can fire
     // pipelines. Leader-only (one set of consumers cluster-wide via the lease).
     #[cfg(feature = "kafka")]
-    if crate::runtime::cdc::cdc_delivery_enabled() {
+    if sends && crate::runtime::cdc::cdc_delivery_enabled() {
         if let Some(brokers) = runtime_config.kafka_brokers.clone() {
             let trigger_runtime = service.runtime.load_full();
             if let Ok(trigger_pool) =
@@ -4423,6 +4441,13 @@ async fn start_cdc_engine(
     // single-node / load-test mitigation). Default = enabled when unset.
     if !crate::runtime::cdc::cdc_delivery_enabled() {
         tracing::info!("CDC tailer disabled: UDB_CDC_ENABLED=false");
+        return None;
+    }
+    // Events are still recorded in the outbox; nothing drains it on this broker.
+    // The journal-only tailer sends nothing: it feeds the journal and local streams.
+    if !crate::runtime::security::outbound_delivery_enabled() && !runtime.config().cdc.journal_only
+    {
+        tracing::info!("CDC tailer disabled: UDB_OUTBOUND_DELIVERY is off");
         return None;
     }
     let kafka_brokers = runtime

@@ -3,8 +3,7 @@
 //! prevent repeating a one-time secret operation; a pending outcome is refused.
 
 use std::collections::{BTreeMap, BTreeSet};
-use std::fs::{self, OpenOptions};
-use std::io::Write;
+use std::fs;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
@@ -19,11 +18,14 @@ use udb::proto::udb::core::apikey::services::v1::api_key_service_client::ApiKeyS
 use udb::proto::udb::core::authn::entity::v1 as user_pb;
 use udb::proto::udb::core::authn::services::v1 as authn_pb;
 use udb::proto::udb::core::authn::services::v1::authn_service_client::AuthnServiceClient;
+use udb::proto::udb::core::authz::services::v1 as authz_pb;
+use udb::proto::udb::core::authz::services::v1::authz_service_client::AuthzServiceClient;
 use udb::proto::udb::core::common::v1 as common;
 
 const MAX_ACCOUNTS: usize = 128;
 const MAX_KEYS: usize = 32;
 const MAX_PAGES: usize = 1024;
+const SELECTOR_KINDS: &[&str] = &["SPIFFE_URI", "DNS_SAN", "SUBJECT_CN", "FINGERPRINT_SHA256"];
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
@@ -32,13 +34,44 @@ pub(super) struct SecretRef {
     env: String,
     #[serde(default)]
     file: String,
+    /// Create the file with a random password when it does not exist yet. An
+    /// existing file is never changed.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    generate: bool,
 }
 
 // No Debug/Serialize implementation: a resolved credential never enters a report.
-struct Secret(String);
+pub(super) struct Secret(String);
+
+impl Secret {
+    pub(super) fn expose(self) -> String {
+        self.0
+    }
+}
 
 impl SecretRef {
-    fn validate(&self) -> Result<(), String> {
+    /// Whether [`Self::resolve`] would have to create the password file.
+    pub(super) fn pending(&self, base: &Path) -> bool {
+        self.generate
+            && !self.file.is_empty()
+            && fs::symlink_metadata(base.join(&self.file)).is_err()
+    }
+
+    pub(super) fn absolute_file(&mut self, base: &Path) -> Result<(), String> {
+        if !self.file.is_empty() {
+            self.file = base
+                .join(&self.file)
+                .to_str()
+                .ok_or("password reference path is not valid UTF-8")?
+                .to_string();
+        }
+        Ok(())
+    }
+
+    pub(super) fn validate(&self) -> Result<(), String> {
+        if self.generate && self.file.is_empty() {
+            return Err("password_ref with generate: true needs a file".into());
+        }
         if self.env.is_empty() == self.file.is_empty()
             || (!self.env.is_empty()
                 && (!self
@@ -52,8 +85,13 @@ impl SecretRef {
         Ok(())
     }
 
-    fn resolve(&self, base: &Path) -> Result<Secret, String> {
+    pub(super) fn resolve(&self, base: &Path) -> Result<Secret, String> {
         self.validate()?;
+        if self.pending(base) {
+            // One character of each class the default password policy asks for.
+            let password = format!("Aa1!{}", super::keygen::generated_secret());
+            super::private_file::publish(&base.join(&self.file), password.as_bytes())?;
+        }
         let raw = if !self.env.is_empty() {
             std::env::var(&self.env).map_err(|_| "password environment reference is unavailable")?
         } else {
@@ -91,6 +129,16 @@ pub(super) struct DeclaredKey {
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
+pub(super) struct DeclaredBinding {
+    selector_kind: String,
+    selector_value: String,
+    /// A subset of the account's scopes; empty means the whole grant.
+    #[serde(default)]
+    scopes: Vec<String>,
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
 pub(super) struct DeclaredAccount {
     #[serde(default)]
     pub(super) account: String,
@@ -104,6 +152,12 @@ pub(super) struct DeclaredAccount {
     provision: Option<ProvisionAccount>,
     #[serde(default)]
     api_keys: Vec<DeclaredKey>,
+    /// Role ids, names or codes. Absent: role bindings are not looked at.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    roles: Option<Vec<String>>,
+    /// Absent: certificate bindings are not looked at.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    cert_bindings: Option<Vec<DeclaredBinding>>,
 }
 
 impl DeclaredAccount {
@@ -117,9 +171,7 @@ impl DeclaredAccount {
                 .ok_or_else(|| "identity reference path is not valid UTF-8".to_string())
         };
         if let Some(provision) = &mut self.provision {
-            if !provision.password_ref.file.is_empty() {
-                provision.password_ref.file = absolute(&provision.password_ref.file)?;
-            }
+            provision.password_ref.absolute_file(base)?;
         }
         for key in &mut self.api_keys {
             key.secret_output = absolute(&key.secret_output)?;
@@ -308,6 +360,24 @@ fn validate_declarations(file: &IdentityFile, tenant: &str, base: &Path) -> Resu
                 || !emails.insert(p.email.to_ascii_lowercase())
             {
                 return Err("duplicate normalized account username or email".into());
+            }
+        }
+        for role in d.roles.iter().flatten() {
+            bounded_field(role, 150, "role", false)?;
+        }
+        let mut selectors = BTreeSet::new();
+        for b in d.cert_bindings.iter().flatten() {
+            if !SELECTOR_KINDS.contains(&b.selector_kind.as_str()) {
+                return Err("selector_kind must be SPIFFE_URI, DNS_SAN, SUBJECT_CN or \
+                            FINGERPRINT_SHA256"
+                    .into());
+            }
+            bounded_field(&b.selector_value, 512, "selector_value", false)?;
+            if !b.scopes.is_empty() {
+                checked_scopes(&b.scopes, &d.scopes)?;
+            }
+            if !selectors.insert((b.selector_kind.as_str(), b.selector_value.as_str())) {
+                return Err("duplicate certificate binding declaration".into());
             }
         }
         if d.api_keys.len() > MAX_KEYS {
@@ -609,31 +679,8 @@ async fn load_keys(
     Err("key inventory exceeded the bounded page limit".into())
 }
 
-fn private_regular(path: &Path) -> Result<(), String> {
-    #[cfg(not(unix))]
-    {
-        let _ = path;
-        return Err("protected file input requires the owner-only Unix file adapter".into());
-    }
-    #[cfg(unix)]
-    {
-        let m = fs::symlink_metadata(path).map_err(|_| "protected file is unavailable")?;
-        if !m.file_type().is_file() {
-            return Err("protected file must be a regular file without a symlink".into());
-        }
-        #[cfg(unix)]
-        {
-            use std::os::unix::fs::PermissionsExt;
-            if m.permissions().mode() & 0o077 != 0 {
-                return Err("protected file must have owner-only permissions".into());
-            }
-        }
-        Ok(())
-    }
-}
-
 fn read_private(path: &Path, limit: u64) -> Result<String, String> {
-    private_regular(path)?;
+    super::private_file::check(path)?;
     if fs::metadata(path)
         .map_err(|_| "protected file metadata unavailable")?
         .len()
@@ -665,12 +712,6 @@ fn output_path(base: &Path, raw: &str) -> Result<PathBuf, String> {
             return Err("secret output directory must have owner-only permissions".into());
         }
     }
-    #[cfg(not(unix))]
-    {
-        let _ = parent;
-        return Err("API-key secret output requires the owner-only Unix file adapter; no credential was created".into());
-    }
-    #[cfg(unix)]
     Ok(parent.join(path.file_name().ok_or("secret output needs a filename")?))
 }
 
@@ -703,37 +744,8 @@ impl KeyReceipt {
     }
 }
 
-fn publish_private(path: &Path, bytes: &[u8]) -> Result<(), String> {
-    // Same-directory temporary file + exclusive hard-link publish: never
-    // overwrite an operator file, and never expose a partially written secret.
-    let tmp = sidecar(path, &format!(".{}.tmp", uuid::Uuid::new_v4()));
-    let mut options = OpenOptions::new();
-    options.write(true).create_new(true);
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::OpenOptionsExt;
-        options.mode(0o600);
-    }
-    let result = (|| {
-        let mut f = options
-            .open(&tmp)
-            .map_err(|_| "cannot create private output temporary file")?;
-        f.write_all(bytes)
-            .map_err(|_| "cannot write private output")?;
-        f.sync_all().map_err(|_| "cannot sync private output")?;
-        fs::hard_link(&tmp, path)
-            .map_err(|_| "private output already exists or could not be published")?;
-        #[cfg(unix)]
-        {
-            fs::File::open(path.parent().ok_or("missing output parent")?)
-                .and_then(|d| d.sync_all())
-                .map_err(|_| "cannot sync private output directory")?;
-        }
-        Ok(())
-    })();
-    let _ = fs::remove_file(&tmp);
-    result
-}
+// Never overwrite an operator file, never expose a partly written secret.
+use super::private_file::publish as publish_private;
 
 #[derive(Serialize)]
 #[serde(tag = "action", rename_all = "snake_case")]
@@ -897,6 +909,198 @@ async fn plan_key(
     }
 }
 
+/// What happens to one role assignment of an account.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+struct RoleStep {
+    role_id: String,
+    #[serde(skip_serializing_if = "String::is_empty")]
+    user_role_id: String,
+    action: &'static str,
+}
+
+/// `wanted` against the account's `live` `(user_role_id, role_id)` assignments.
+/// Additive: an undeclared assignment is only revoked when `remove` is set.
+fn plan_roles(wanted: &[String], live: &[(String, String)], remove: bool) -> Vec<RoleStep> {
+    let mut steps: Vec<RoleStep> = wanted
+        .iter()
+        .map(|role| RoleStep {
+            role_id: role.clone(),
+            user_role_id: String::new(),
+            action: if live.iter().any(|(_, held)| held == role) {
+                "unchanged"
+            } else {
+                "add"
+            },
+        })
+        .collect();
+    steps.extend(live.iter().filter(|(_, held)| !wanted.contains(held)).map(
+        |(user_role_id, role)| RoleStep {
+            role_id: role.clone(),
+            user_role_id: user_role_id.clone(),
+            action: if remove { "remove" } else { "kept_undeclared" },
+        },
+    ));
+    steps
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+struct BindingStep {
+    selector_kind: String,
+    selector_value: String,
+    #[serde(skip_serializing_if = "String::is_empty")]
+    binding_id: String,
+    #[serde(skip)]
+    scopes: Vec<String>,
+    action: &'static str,
+}
+
+/// The declared certificate bindings against the account's live ones. A binding
+/// reviewed at another grant revision, or with other scopes, no longer matches
+/// the declaration; it is re-issued only when `remove` is set, because that
+/// revokes the old one.
+fn plan_bindings(
+    declared: &[DeclaredBinding],
+    live: &[user_pb::CertificateBinding],
+    account: &str,
+    revision: Option<i64>,
+    remove: bool,
+) -> Vec<BindingStep> {
+    let mine: Vec<_> = live
+        .iter()
+        .filter(|b| b.user_id == account && b.status == "ACTIVE")
+        .collect();
+    let mut steps: Vec<BindingStep> = declared
+        .iter()
+        .map(|d| {
+            let held = mine.iter().find(|b| {
+                b.selector_kind == d.selector_kind && b.selector_value == d.selector_value
+            });
+            let action = match held {
+                None => "add",
+                Some(b) => {
+                    let stale = revision.is_some_and(|revision| revision != b.grant_revision);
+                    let other_scopes = !d.scopes.is_empty()
+                        && serde_json::from_str::<Vec<String>>(&b.scope_subset_json)
+                            .map_or(true, |held| {
+                                sorted_scopes(&held) != sorted_scopes(&d.scopes)
+                            });
+                    match (stale || other_scopes, remove) {
+                        (false, _) => "unchanged",
+                        (true, true) => "reissue",
+                        (true, false) => "stale",
+                    }
+                }
+            };
+            BindingStep {
+                selector_kind: d.selector_kind.clone(),
+                selector_value: d.selector_value.clone(),
+                binding_id: held.map(|b| b.binding_id.clone()).unwrap_or_default(),
+                scopes: d.scopes.clone(),
+                action,
+            }
+        })
+        .collect();
+    steps.extend(
+        mine.iter()
+            .filter(|b| {
+                !declared.iter().any(|d| {
+                    b.selector_kind == d.selector_kind && b.selector_value == d.selector_value
+                })
+            })
+            .map(|b| BindingStep {
+                selector_kind: b.selector_kind.clone(),
+                selector_value: b.selector_value.clone(),
+                binding_id: b.binding_id.clone(),
+                scopes: Vec::new(),
+                action: if remove { "remove" } else { "kept_undeclared" },
+            }),
+    );
+    steps
+}
+
+/// The role id a declared role (an id, a code or a name) stands for.
+async fn role_id(
+    client: &mut AuthzServiceClient<Channel>,
+    declared: &str,
+    tenant: &str,
+) -> Result<String, String> {
+    if canonical_uuid(declared).is_ok() {
+        return Ok(declared.to_string());
+    }
+    let mut matches = BTreeSet::new();
+    for page_no in 1..=MAX_PAGES {
+        let response = client
+            .list_roles(req(
+                authz_pb::ListRolesRequest {
+                    active_only: true,
+                    page: Some(common::PageRequest {
+                        page: page_no as i32,
+                        page_size: 100,
+                        ..Default::default()
+                    }),
+                    ..Default::default()
+                },
+                tenant,
+            )?)
+            .await
+            .map_err(|s| rpc_error("list roles", s))?
+            .into_inner();
+        matches.extend(
+            response
+                .roles
+                .iter()
+                .filter(|r| r.role_code == declared || r.name == declared)
+                .map(|r| r.role_id.clone()),
+        );
+        if !response.page.is_some_and(|page| page.has_next) {
+            break;
+        }
+    }
+    match matches.len() {
+        1 => Ok(matches.into_iter().next().unwrap_or_default()),
+        0 => Err(format!("declared role '{declared}' does not exist")),
+        _ => Err(format!(
+            "declared role '{declared}' names more than one role; use its id"
+        )),
+    }
+}
+
+/// The account's active role assignments as `(user_role_id, role_id)`.
+async fn load_roles(
+    client: &mut AuthzServiceClient<Channel>,
+    account: &str,
+    tenant: &str,
+) -> Result<Vec<(String, String)>, String> {
+    let mut assignments = Vec::new();
+    let mut page_token = String::new();
+    for _ in 0..MAX_PAGES {
+        let page = client
+            .list_user_roles(req(
+                authz_pb::ListUserRolesRequest {
+                    user_id: account.into(),
+                    active_only: true,
+                    page_size: 200,
+                    page_token,
+                    ..Default::default()
+                },
+                tenant,
+            )?)
+            .await
+            .map_err(|s| rpc_error("list role assignments", s))?
+            .into_inner();
+        assignments.extend(
+            page.user_roles
+                .into_iter()
+                .map(|r| (r.user_role_id, r.role_id)),
+        );
+        if page.next_page_token.is_empty() {
+            return Ok(assignments);
+        }
+        page_token = page.next_page_token;
+    }
+    Err("role assignments exceeded the bounded page limit".into())
+}
+
 struct AccountPlan {
     declared: DeclaredAccount,
     user: Option<user_pb::User>,
@@ -905,6 +1109,9 @@ struct AccountPlan {
     keys: Vec<KeyStep>,
     /// Every key the account holds now, declared or not.
     live_keys: Vec<key_entity::ApiKey>,
+    /// Declared roles as ids, and the assignments held now.
+    role_ids: Vec<String>,
+    live_roles: Vec<(String, String)>,
 }
 
 /// The operator bearer the native requests carry (`with_metadata` attaches it).
@@ -951,6 +1158,7 @@ pub(super) async fn service_account_create(
     let password = SecretRef {
         env: password_env.trim().to_string(),
         file: password_file.trim().to_string(),
+        generate: false,
     }
     .resolve(&base)
     .map_err(|err| format!("{err} (pass --password-env or --password-file)"))?;
@@ -1054,6 +1262,7 @@ pub(super) async fn service_account_set_password(
     let password = SecretRef {
         env: password_env.trim().to_string(),
         file: password_file.trim().to_string(),
+        generate: false,
     }
     .resolve(&base)
     .map_err(|err| format!("{err} (pass --password-env or --password-file)"))?;
@@ -1279,6 +1488,7 @@ pub(super) async fn identity_command(
     file: &str,
     tenant: &str,
     allow_transfer: bool,
+    allow_binding_removal: bool,
 ) -> Result<Value, String> {
     if file.trim().is_empty() {
         return Err("provide -f <identities.yaml>".into());
@@ -1309,6 +1519,7 @@ pub(super) async fn identity_command(
     let token = operator_bearer()?;
     let channel = connect_native_auth().await?;
     let mut auth = AuthnServiceClient::new(channel.clone());
+    let mut authz = AuthzServiceClient::new(channel.clone());
     let mut key_client = ApiKeyServiceClient::new(channel);
     let principal = auth
         .authenticate(req(
@@ -1349,13 +1560,17 @@ pub(super) async fn identity_command(
         }
         let steps = plan_identity(&d, &live, allow_transfer);
         let password = if user.is_none() {
-            Some(
-                d.provision
-                    .as_ref()
-                    .ok_or("missing explicit account provisioning")?
-                    .password_ref
-                    .resolve(&base)?,
-            )
+            let reference = &d
+                .provision
+                .as_ref()
+                .ok_or("missing explicit account provisioning")?
+                .password_ref;
+            // A diff creates no file.
+            if !apply && reference.pending(&base) {
+                None
+            } else {
+                Some(reference.resolve(&base)?)
+            }
         } else {
             None
         };
@@ -1381,7 +1596,17 @@ pub(super) async fn identity_command(
                 .await?,
             );
         }
+        let mut role_ids = Vec::new();
+        for role in d.roles.iter().flatten() {
+            role_ids.push(role_id(&mut authz, role, &tenant).await?);
+        }
+        let live_roles = match &user {
+            Some(u) if d.roles.is_some() => load_roles(&mut authz, &u.user_id, &tenant).await?,
+            _ => Vec::new(),
+        };
         plans.push(AccountPlan {
+            role_ids,
+            live_roles,
             declared: d,
             user,
             password,
@@ -1398,6 +1623,30 @@ pub(super) async fn identity_command(
     let report: Vec<Value> = plans.iter().map(|p| json!({ "account": p.declared.account, "identity": p.declared.identity,
         "account_action": match &p.user { None => "create", Some(u) if u.status != user_pb::UserStatus::Active as i32 => "activate_owned_pending", _ => "unchanged" },
         "steps": p.steps, "api_keys": p.declared.api_keys.iter().zip(&p.keys).map(|(k,s)| json!({"name":k.name,"step":s})).collect::<Vec<_>>() })).collect();
+    let mut report = report;
+    let planned_bindings = load_bindings(&mut auth, &tenant).await?;
+    for (entry, p) in report.iter_mut().zip(&plans) {
+        if p.declared.roles.is_some() {
+            entry["roles"] = json!(plan_roles(
+                &p.role_ids,
+                &p.live_roles,
+                allow_binding_removal
+            ));
+        }
+        if let Some(declared) = &p.declared.cert_bindings {
+            let revision = live
+                .iter()
+                .find(|g| g.active && g.account == p.declared.account)
+                .map(|g| g.revision);
+            entry["cert_bindings"] = json!(plan_bindings(
+                declared,
+                &planned_bindings,
+                &p.declared.account,
+                revision,
+                allow_binding_removal
+            ));
+        }
+    }
     if apply && refused != 0 {
         return Err("UDB_GRANT_OWNED_BY_OTHER or revoked grant: reconciliation refused before any mutation; run identity diff".into());
     }
@@ -1721,6 +1970,82 @@ pub(super) async fn identity_command(
                     }
                 }
             }
+            if d.roles.is_some() {
+                for step in plan_roles(&p.role_ids, &p.live_roles, allow_binding_removal) {
+                    match step.action {
+                        "add" => {
+                            authz
+                                .assign_role(req(
+                                    authz_pb::AssignRoleRequest {
+                                        user_id: d.account.clone(),
+                                        role_id: step.role_id,
+                                        tenant_id: tenant.clone(),
+                                        project_id: d.project.clone(),
+                                        ..Default::default()
+                                    },
+                                    &tenant,
+                                )?)
+                                .await
+                                .map_err(|s| rpc_error("assign declared role", s))?;
+                        }
+                        "remove" => {
+                            authz
+                                .revoke_role(req(
+                                    authz_pb::RevokeRoleRequest {
+                                        user_id: d.account.clone(),
+                                        user_role_id: step.user_role_id,
+                                        reason: reason.into(),
+                                        ..Default::default()
+                                    },
+                                    &tenant,
+                                )?)
+                                .await
+                                .map_err(|s| rpc_error("revoke undeclared role", s))?;
+                        }
+                        _ => {}
+                    }
+                }
+            }
+            if let Some(declared) = &d.cert_bindings {
+                // Read after the grant changes: they decide what is stale.
+                let current = load_bindings(&mut auth, &tenant).await?;
+                for step in plan_bindings(
+                    declared,
+                    &current,
+                    &d.account,
+                    Some(revision),
+                    allow_binding_removal,
+                ) {
+                    if matches!(step.action, "remove" | "reissue") {
+                        auth.revoke_certificate_binding(req(
+                            authn_pb::RevokeCertificateBindingRequest {
+                                tenant_id: tenant.clone(),
+                                binding_id: step.binding_id.clone(),
+                                reason: reason.into(),
+                            },
+                            &tenant,
+                        )?)
+                        .await
+                        .map_err(|s| rpc_error("revoke certificate binding", s))?;
+                    }
+                    if matches!(step.action, "add" | "reissue") {
+                        auth.create_certificate_binding(req(
+                            authn_pb::CreateCertificateBindingRequest {
+                                tenant_id: tenant.clone(),
+                                user_id: d.account.clone(),
+                                selector_kind: step.selector_kind,
+                                selector_value: step.selector_value,
+                                scope_subset: step.scopes,
+                                reason: reason.into(),
+                                ..Default::default()
+                            },
+                            &tenant,
+                        )?)
+                        .await
+                        .map_err(|s| rpc_error("create certificate binding", s))?;
+                    }
+                }
+            }
             revisions.insert(d.account.clone(), revision);
             // The server names every credential a grant change stopped. The API
             // keys declared here were reviewed again just above.
@@ -1863,6 +2188,8 @@ mod tests {
             reason: String::new(),
             provision: None,
             api_keys: vec![],
+            roles: None,
+            cert_bindings: None,
         }
     }
 
@@ -2151,5 +2478,71 @@ mod tests {
         fs::remove_file(link).unwrap();
         fs::remove_file(path).unwrap();
         fs::remove_dir(directory).unwrap();
+    }
+
+    #[test]
+    fn roles_and_bindings_are_additive_unless_removal_is_asked_for() {
+        let text = |value: &str| value.to_string();
+        let held = vec![(text("a1"), text("r1")), (text("a2"), text("r2"))];
+        let wanted = vec![text("r1"), text("r3")];
+        let actions = |remove| -> Vec<(String, &'static str)> {
+            plan_roles(&wanted, &held, remove)
+                .into_iter()
+                .map(|step| (step.role_id, step.action))
+                .collect()
+        };
+        assert_eq!(
+            actions(false),
+            vec![
+                (text("r1"), "unchanged"),
+                (text("r3"), "add"),
+                (text("r2"), "kept_undeclared")
+            ]
+        );
+        assert_eq!(actions(true)[2], (text("r2"), "remove"));
+
+        let live = |value: &str, revision| user_pb::CertificateBinding {
+            binding_id: format!("id-{value}"),
+            user_id: text("acc"),
+            selector_kind: text("DNS_SAN"),
+            selector_value: text(value),
+            status: text("ACTIVE"),
+            grant_revision: revision,
+            ..Default::default()
+        };
+        let declared = |value: &str| DeclaredBinding {
+            selector_kind: text("DNS_SAN"),
+            selector_value: text(value),
+            scopes: Vec::new(),
+        };
+        let current = [live("same", 2), live("old", 1), live("extra", 2)];
+        let wanted = [declared("same"), declared("old"), declared("new")];
+        let actions = |remove| -> Vec<&'static str> {
+            plan_bindings(&wanted, &current, "acc", Some(2), remove)
+                .iter()
+                .map(|step| step.action)
+                .collect()
+        };
+        assert_eq!(
+            actions(false),
+            vec!["unchanged", "stale", "add", "kept_undeclared"]
+        );
+        assert_eq!(actions(true), vec!["unchanged", "reissue", "add", "remove"]);
+    }
+
+    #[test]
+    fn a_generated_password_is_written_once_and_satisfies_the_policy() {
+        let dir = std::env::temp_dir().join(format!("udb-secret-{}", uuid::Uuid::new_v4()));
+        fs::create_dir_all(&dir).expect("mkdir");
+        let reference: SecretRef =
+            serde_yaml::from_str("{file: svc.password, generate: true}").expect("parse");
+        assert!(reference.pending(&dir));
+        let first = reference.resolve(&dir).expect("generate").expose();
+        assert!(!reference.pending(&dir));
+        assert_eq!(reference.resolve(&dir).expect("reuse").expose(), first);
+        let from_env: SecretRef =
+            serde_yaml::from_str("{env: PASSWORD, generate: true}").expect("parse");
+        assert!(from_env.validate().is_err());
+        let _ = fs::remove_dir_all(dir);
     }
 }

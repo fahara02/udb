@@ -2009,8 +2009,9 @@ type CatalogVersionRequest struct {
 	Reason  string `protobuf:"bytes,4,opt,name=reason,proto3" json:"reason,omitempty"`
 	// Required for ActivateCatalog and RollbackCatalog retries.
 	IdempotencyKey string `protobuf:"bytes,5,opt,name=idempotency_key,json=idempotencyKey,proto3" json:"idempotency_key,omitempty"`
-	// ActivateCatalog only: the same durable reviewed candidate run used at
+	// ActivateCatalog: the same durable reviewed candidate run used at
 	// staging. The stored candidate and current ACTIVE base are checked again;
+	// RollbackCatalog: the run a reviewed catalog came from, required to return to it.
 	// this reference cannot approve a foreign, stale or unapplied transition.
 	ReviewedMigrationRunId string `protobuf:"bytes,6,opt,name=reviewed_migration_run_id,json=reviewedMigrationRunId,proto3" json:"reviewed_migration_run_id,omitempty"`
 	unknownFields          protoimpl.UnknownFields
