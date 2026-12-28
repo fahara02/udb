@@ -8063,7 +8063,7 @@ jobs:
     if: github.event_name == 'push'
     needs: quick-gate
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - name: Reclaim runner disk for live backend stack
         run: |
