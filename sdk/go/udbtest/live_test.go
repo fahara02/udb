@@ -17,6 +17,18 @@ func connectLive(t *testing.T, ctx context.Context) *udbclient.EnterpriseSession
 	return connectLiveIdentity(t, ctx, false)
 }
 
+// connectLivePlatform signs in as the platform admin, which operations that affect
+// every tenant take.
+func connectLivePlatform(t *testing.T, ctx context.Context) *udbclient.EnterpriseSession {
+	t.Helper()
+	for _, name := range []string{"UDB_LIVE_PLATFORM_USERNAME", "UDB_LIVE_PLATFORM_PASSWORD"} {
+		if os.Getenv("UDB_LIVE_SDK_TESTS") == "1" && os.Getenv(name) == "" {
+			t.Fatalf("%s is required when UDB_LIVE_SDK_TESTS=1", name)
+		}
+	}
+	return connectLiveAs(t, ctx, os.Getenv("UDB_LIVE_PLATFORM_USERNAME"), os.Getenv("UDB_LIVE_PLATFORM_PASSWORD"), os.Getenv("UDB_LIVE_TENANT"))
+}
+
 func connectLiveIdentity(t *testing.T, ctx context.Context, peer bool) *udbclient.EnterpriseSession {
 	t.Helper()
 	if os.Getenv("UDB_LIVE_SDK_TESTS") != "1" {
@@ -29,14 +41,25 @@ func connectLiveIdentity(t *testing.T, ctx context.Context, peer bool) *udbclien
 		}
 		return value
 	}
-	target := required("UDB_GRPC_TARGET")
+	username, password, tenant := required("UDB_LIVE_USERNAME"), required("UDB_LIVE_PASSWORD"), os.Getenv("UDB_LIVE_TENANT")
+	if peer {
+		username, password, tenant = required("UDB_LIVE_PEER_USERNAME"), required("UDB_LIVE_PEER_PASSWORD"), required("UDB_LIVE_PEER_TENANT")
+	}
+	return connectLiveAs(t, ctx, username, password, tenant)
+}
+
+func connectLiveAs(t *testing.T, ctx context.Context, username, password, tenant string) *udbclient.EnterpriseSession {
+	t.Helper()
+	if os.Getenv("UDB_LIVE_SDK_TESTS") != "1" {
+		t.Skip("requires a live UDB broker (UDB_LIVE_SDK_TESTS=1)")
+	}
+	target := os.Getenv("UDB_GRPC_TARGET")
+	if target == "" {
+		t.Fatal("UDB_GRPC_TARGET is required when UDB_LIVE_SDK_TESTS=1")
+	}
 	authTarget := os.Getenv("UDB_AUTH_GRPC_TARGET")
 	if authTarget == "" {
 		authTarget = target
-	}
-	username, password, tenant, project := required("UDB_LIVE_USERNAME"), required("UDB_LIVE_PASSWORD"), os.Getenv("UDB_LIVE_TENANT"), os.Getenv("UDB_LIVE_PROJECT")
-	if peer {
-		username, password, tenant = required("UDB_LIVE_PEER_USERNAME"), required("UDB_LIVE_PEER_PASSWORD"), required("UDB_LIVE_PEER_TENANT")
 	}
 	sess, err := udbclient.ConnectEnterprise(ctx, udbclient.EnterpriseConfig{
 		Target:     target,
@@ -44,7 +67,7 @@ func connectLiveIdentity(t *testing.T, ctx context.Context, peer bool) *udbclien
 		Username:   username,
 		Password:   password,
 		TenantCode: tenant,
-		ProjectID:  project,
+		ProjectID:  os.Getenv("UDB_LIVE_PROJECT"),
 		Purpose:    "go.live.table-conformance",
 		Deadline:   30 * time.Second,
 	})

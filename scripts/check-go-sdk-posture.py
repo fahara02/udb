@@ -287,6 +287,7 @@ CHECKS: tuple[SourceCheck, ...] = (
             '--username "${UDB_LIVE_PEER_USERNAME}"',
             '--password "${UDB_LIVE_PEER_PASSWORD}"',
             '--tenant "${UDB_LIVE_PEER_TENANT}"',
+            '--username "${UDB_LIVE_PLATFORM_USERNAME}"',
             # The lane runs every TestLive* proof, not just the table contract:
             # the durable-consumer, bearer-expiry and broker-restart cases gate
             # on UDB_LIVE_CDC_*, which only this workflow sets.
@@ -297,7 +298,18 @@ CHECKS: tuple[SourceCheck, ...] = (
             'cdc_enabled: "true"',
             "node --test dist-test/live-admin.test.js",
         ),
-        ("--platform-admin",),
+        # The two tenants' own logins stay ordinary, or the isolation cases prove
+        # nothing. Only the login that pauses change events is a platform admin.
+        tuple(
+            f'--password "${{{password}}}" \\\n'
+            f'            --tenant "${{{tenant}}}" \\\n'
+            '            --project "${UDB_LIVE_PROJECT}" \\\n'
+            "            --platform-admin"
+            for password, tenant in (
+                ("UDB_LIVE_PASSWORD", "UDB_LIVE_TENANT"),
+                ("UDB_LIVE_PEER_PASSWORD", "UDB_LIVE_PEER_TENANT"),
+            )
+        ),
     ),
 )
 

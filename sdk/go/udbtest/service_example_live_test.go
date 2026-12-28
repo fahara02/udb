@@ -53,10 +53,12 @@ func TestLiveGoServiceExampleCommitsAndAcknowledges(t *testing.T) {
 	fileID := conformance.NewID()
 	name := "go-service-" + fileID
 	control := &entityv1.CdcControlRequest{SlotName: "go-service-proof-" + fileID}
-	if _, err := session.Data.Broker.PauseCdc(ctx, control); err != nil {
+	platform := connectLivePlatform(t, ctx)
+	defer platform.Close()
+	if _, err := platform.Data.Broker.PauseCdc(ctx, control); err != nil {
 		t.Fatal(err)
 	}
-	defer session.Data.Broker.ResumeCdc(context.Background(), control)
+	defer platform.Data.Broker.ResumeCdc(context.Background(), control)
 	logPath := filepath.Join(t.TempDir(), "service.log")
 	log, err := os.Create(logPath)
 	if err != nil {

@@ -53,6 +53,8 @@ jobs:
       UDB_LIVE_PEER_USERNAME: sdk-live-peer
       UDB_LIVE_PEER_PASSWORD: "SdkLivePeer#2026Pass"
       UDB_LIVE_PEER_TENANT: sdk-live-peer
+      UDB_LIVE_PLATFORM_USERNAME: sdk-live-platform
+      UDB_LIVE_PLATFORM_PASSWORD: "SdkLivePlatform#2026"
       # The stream keeps its original bearer while the SDK refreshes the
       # connection's next bearer. Prove actual expiry and reauthentication.
       UDB_JWT_ACCESS_TTL_SECONDS: "20"
@@ -123,6 +125,19 @@ jobs:
             --password "${UDB_LIVE_PASSWORD}" \
             --tenant "${UDB_LIVE_TENANT}" \
             --project "${UDB_LIVE_PROJECT}"
+
+      - name: Provision the platform admin
+        # Pausing change events affects every tenant.
+        shell: bash
+        run: |
+          set -euo pipefail
+          "${UDB_SERVED_BIN}" auth bootstrap user \
+            --username "${UDB_LIVE_PLATFORM_USERNAME}" \
+            --email "${UDB_LIVE_PLATFORM_USERNAME}@udbtest.invalid" \
+            --password "${UDB_LIVE_PLATFORM_PASSWORD}" \
+            --tenant "${UDB_LIVE_TENANT}" \
+            --project "${UDB_LIVE_PROJECT}" \
+            --platform-admin
 
       - name: Provision the second conformance tenant
         shell: bash
