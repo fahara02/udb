@@ -351,6 +351,7 @@ impl AppliedSchema {
             if broker.pg_pool_clone().is_none() {
                 return Err("could not connect to the database of --dsn".to_string());
             }
+            super::upgrade_cli::check_ledger_version(&broker, "plan").await?;
             let checksum = broker
                 .load_last_manifest_checksum_if_exists()
                 .await

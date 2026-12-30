@@ -50,6 +50,57 @@ pub struct CatalogManifest {
     pub projections: Vec<ManifestProjection>,
     pub validation_errors: Vec<String>,
     pub warnings: Vec<String>,
+    /// See [`CatalogManifest::serving_contract_sha256`]. Never stored.
+    #[serde(skip)]
+    pub serving_contract: ServingContract,
+}
+
+/// The computed serving contract of one manifest value. A clone starts empty,
+/// because a cloned manifest is usually cloned to be changed.
+#[derive(Debug, Default)]
+pub struct ServingContract(std::sync::OnceLock<String>);
+
+impl Clone for ServingContract {
+    fn clone(&self) -> Self {
+        Self::default()
+    }
+}
+
+/// Derived from the other fields, so it never makes two manifests differ.
+impl PartialEq for ServingContract {
+    fn eq(&self, _other: &Self) -> bool {
+        true
+    }
+}
+
+impl Eq for ServingContract {}
+
+/// Manifest fields that say where a declaration came from or how a client
+/// language names it. They change nothing a broker serves.
+const NOT_SERVED_FIELDS: [&str; 12] = [
+    "checksum_sha256",
+    "generator_version",
+    "language_classes",
+    "language_options",
+    "php_class",
+    "php_class_prefix",
+    "php_metadata_class",
+    "php_metadata_namespace",
+    "php_namespace",
+    "source_file",
+    "validation_errors",
+    "warnings",
+];
+
+fn strip_not_served(value: &mut serde_json::Value) {
+    match value {
+        serde_json::Value::Object(map) => {
+            map.retain(|key, _| !NOT_SERVED_FIELDS.contains(&key.as_str()));
+            map.values_mut().for_each(strip_not_served);
+        }
+        serde_json::Value::Array(items) => items.iter_mut().for_each(strip_not_served),
+        _ => {}
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default)]
@@ -600,6 +651,28 @@ impl CatalogManifest {
             projections,
             validation_errors,
             warnings,
+            serving_contract: ServingContract::default(),
+        })
+    }
+
+    /// Fingerprint of everything this catalog makes a broker serve.
+    ///
+    /// `checksum_sha256` covers the generated SQL only. A message that moves to
+    /// another package, a renamed field over the same column, a new `cdc_topic`,
+    /// scope or privacy mark leaves it unchanged. Compare this one to decide
+    /// whether a catalog must be activated, and key every cache of something
+    /// derived from a manifest by it. Computed once per value; do not change a
+    /// manifest after calling it (a clone may be changed).
+    pub fn serving_contract_sha256(&self) -> &str {
+        self.serving_contract.0.get_or_init(|| {
+            let mut value = serde_json::to_value(self).unwrap_or_default();
+            strip_not_served(&mut value);
+            // The SQL checksum stays part of it: the renderer can change while
+            // the declarations do not.
+            format!(
+                "{:x}",
+                Sha256::digest(format!("{}\n{value}", self.checksum_sha256))
+            )
         })
     }
 
@@ -678,6 +751,48 @@ pub mod projection_filter;
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// What a broker serves is told apart; where a file lies or how PHP names a
+    /// class is not, and neither makes two manifests unequal.
+    #[test]
+    fn the_serving_contract_covers_names_and_topics_but_not_sources() {
+        let manifest = |change: fn(&mut ManifestTable)| {
+            let mut table = ManifestTable {
+                message_name: "Invoice".into(),
+                proto_package: "acme.v1".into(),
+                schema: "billing".into(),
+                table: "invoices".into(),
+                ..ManifestTable::default()
+            };
+            change(&mut table);
+            CatalogManifest {
+                checksum_sha256: "same".into(),
+                tables: vec![table],
+                ..CatalogManifest::default()
+            }
+        };
+        let base = manifest(|_| {});
+        let contract = base.serving_contract_sha256().to_string();
+        for change in [
+            (|t| t.proto_package = "acme.v2".into()) as fn(&mut ManifestTable),
+            |t| t.message_name = "Bill".into(),
+            |t| t.cdc_topic = "acme.invoices".into(),
+        ] {
+            assert_ne!(manifest(change).serving_contract_sha256(), contract);
+        }
+        let php = manifest(|t| t.php_namespace = "Acme".into());
+        assert_eq!(php.serving_contract_sha256(), contract);
+        // Stored and read back it is the same, and the value itself is not stored.
+        let stored = serde_json::to_string(&base).expect("serializes");
+        assert!(!stored.contains(&contract));
+        let read: CatalogManifest = serde_json::from_str(&stored).expect("reads back");
+        assert_eq!(read, base);
+        assert_eq!(read.serving_contract_sha256(), contract);
+        // A clone that is changed does not keep the old answer.
+        let mut changed = base.clone();
+        changed.tables[0].message_name = "Bill".into();
+        assert_ne!(changed.serving_contract_sha256(), contract);
+    }
 
     /// An array default renders as valid DDL however it was written, and every
     /// spelling of one array literal compares equal.

@@ -408,7 +408,7 @@ fn select_plan_cache_key(manifest: &CatalogManifest, request: &SelectPlanRequest
     let manifest_key = if manifest.checksum_sha256.is_empty() {
         format!("ptr:{:p}:{}", manifest, manifest.tables.len())
     } else {
-        manifest.checksum_sha256.clone()
+        manifest.serving_contract_sha256().to_string()
     };
     let ctx = &request.context;
     let backend = effective_sql_backend(ctx);

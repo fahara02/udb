@@ -269,7 +269,7 @@ async fn refresh_session_extends_active_but_not_expired() {
     };
     store.put(&record).await.unwrap();
     // Active at 1500: refresh with ttl 1000 → new expiry 2500.
-    let r = refresh_session(&store, raw, KEY, 1500, 1000)
+    let r = refresh_session(&store, raw, KEY, 1500, 1000, 0)
         .await
         .unwrap()
         .unwrap();
@@ -281,13 +281,67 @@ async fn refresh_session_extends_active_but_not_expired() {
             .unwrap()
             .is_some()
     );
-    // Once expired, it cannot be refreshed back to life.
+    // Idle for longer than allowed (last used at 1500): over, like for any call.
     assert!(
-        refresh_session(&store, raw, KEY, 3000, 1000)
+        refresh_session(&store, raw, KEY, 2000, 1000, 400)
             .await
             .unwrap()
             .is_none()
     );
+    // Once expired, it cannot be refreshed back to life.
+    assert!(
+        refresh_session(&store, raw, KEY, 3000, 1000, 0)
+            .await
+            .unwrap()
+            .is_none()
+    );
+}
+
+/// A logout and refreshes at the same moment: whatever the order, the session is
+/// over afterwards.
+#[tokio::test]
+#[ignore = "requires Postgres; run with UDB_LIVE_AUTH_TESTS=1 ... -- --ignored"]
+async fn a_refresh_never_brings_a_revoked_session_back() {
+    let Some(pool) = live_auth_pool().await else {
+        eprintln!("skipped: set UDB_LIVE_AUTH_TESTS=1 or UDB_LIVE_AUTH_PG_DSN");
+        return;
+    };
+    let user_id = seed_live_user(&pool, "refresh_race").await;
+    let store = PostgresSessionStore::new(pool, "");
+    for round in 0..40 {
+        let raw = format!("race-{user_id}-{round}");
+        let hash = hash_secret(&raw, KEY);
+        store
+            .put(&SessionRecord {
+                session_id_hash: hash.clone(),
+                principal_id: "u".into(),
+                user_id: user_id.clone(),
+                created_at_unix: test_now_unix(),
+                updated_at_unix: 1000,
+                expires_at_unix: 2000,
+                ..Default::default()
+            })
+            .await
+            .unwrap();
+        let refresh = || refresh_session(&store, &raw, KEY, 1500, 1000, 0);
+        let (first, second, revoked, third) = tokio::join!(
+            refresh(),
+            refresh(),
+            store.revoke(&hash, 1500),
+            refresh()
+        );
+        first.unwrap();
+        second.unwrap();
+        third.unwrap();
+        assert!(revoked.unwrap(), "round {round}: the logout found it");
+        assert!(
+            validate_session(&store, &raw, KEY, 1501, 0)
+                .await
+                .unwrap()
+                .is_none(),
+            "round {round}: a refresh brought the session back"
+        );
+    }
 }
 
 #[tokio::test]

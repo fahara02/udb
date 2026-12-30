@@ -257,6 +257,41 @@ async fn migrate_disabled_holds_project_schema_on_start_live() {
                 .await
                 .expect("step back answers")
         };
+        assert_eq!(
+            runtime.ledger_broker_version().await.expect("ledger"),
+            Some(env!("CARGO_PKG_VERSION").to_string()),
+            "a start records its release"
+        );
+        // A later release that started on this schema without bringing one of its own:
+        // the schema before is not the one to go back to, so none is picked.
+        let versions = async |first: Option<&str>, last: Option<&str>| {
+            sqlx::query(
+                "UPDATE public.proto_schema_versions \
+                 SET first_broker_version = $1, broker_version = $2 \
+                 WHERE id = (SELECT id FROM public.proto_schema_versions \
+                             ORDER BY applied_at DESC NULLS LAST, id DESC LIMIT 1)",
+            )
+            .bind(first)
+            .bind(last)
+            .execute(&gate)
+            .await
+            .expect("set the recorded releases");
+        };
+        for (first, last, said) in [
+            (Some("0.6.33"), Some("0.6.34"), "nothing to step back"),
+            (None, None, "--to"),
+        ] {
+            versions(first, last).await;
+            let refused = crate::migration::step_back::step_back(&runtime, "", true, true)
+                .await
+                .expect_err("no schema is picked");
+            assert!(refused.contains(said), "{refused}");
+        }
+        versions(
+            Some(env!("CARGO_PKG_VERSION")),
+            Some(env!("CARGO_PKG_VERSION")),
+        )
+        .await;
         let report = step_back(false).await;
         assert!(!report.applied && report.blockers.is_empty(), "{report:?}");
         assert!(report.kept.iter().any(|kept| kept.contains("note")));

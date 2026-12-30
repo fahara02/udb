@@ -22,6 +22,50 @@ use std::collections::BTreeSet;
 pub struct RecordedSchema {
     pub checksum: String,
     pub applied_at: String,
+    /// The release that recorded it; empty when a release before 0.6.33 did.
+    pub first_broker_version: String,
+    /// The release that last started on it; empty as above.
+    pub broker_version: String,
+}
+
+/// Why no schema may be picked without `--to`, if so. The one before the current
+/// belongs to the release before the running one only when the running one brought
+/// the current one. Otherwise that release uses the current schema too, and going
+/// back would pass it by.
+fn no_default_target(recorded: &[RecordedSchema]) -> Option<String> {
+    let current = recorded.first()?;
+    let choices = recorded
+        .iter()
+        .skip(1)
+        .map(|entry| {
+            format!(
+                "{} ({}, applied {})",
+                entry.checksum,
+                if entry.first_broker_version.is_empty() {
+                    "release not recorded".to_string()
+                } else {
+                    format!("recorded by {}", entry.first_broker_version)
+                },
+                entry.applied_at
+            )
+        })
+        .collect::<Vec<_>>()
+        .join("; ");
+    if current.first_broker_version.is_empty() {
+        return Some(format!(
+            "the ledger does not say which release recorded the current schema, so the release \
+             you go back to may use it too, and then there is nothing to step back. If it uses an \
+             earlier one, name that with --to: {choices}"
+        ));
+    }
+    (current.first_broker_version != current.broker_version).then(|| {
+        format!(
+            "nothing to step back: release {} brought no schema of its own, it runs on the one \
+             {} recorded. Start {} or a later release as it is. For an older one name its schema \
+             with --to: {choices}",
+            current.broker_version, current.first_broker_version, current.first_broker_version
+        )
+    })
 }
 
 #[derive(Debug, Clone, serde::Serialize)]
@@ -166,7 +210,8 @@ pub fn compare(older: &CatalogManifest, current: &CatalogManifest) -> (Vec<Strin
 }
 
 /// Compare the last recorded schema with an earlier one (`to`, a checksum or
-/// its first characters; default: the one before), and with `apply` make that
+/// its first characters; default: the one before, when the running release brought
+/// the current one), and with `apply` make that
 /// one current again when nothing blocks it. `rederives_plans`: the older broker is
 /// before 0.6.32, or unknown.
 pub async fn step_back(
@@ -180,10 +225,14 @@ pub async fn step_back(
         .await
         .map_err(|err| err.message().to_string())?
         .into_iter()
-        .map(|(checksum, applied_at)| RecordedSchema {
-            checksum,
-            applied_at,
-        })
+        .map(
+            |(checksum, applied_at, first_broker_version, broker_version)| RecordedSchema {
+                checksum,
+                applied_at,
+                first_broker_version,
+                broker_version,
+            },
+        )
         .collect();
     let Some(current) = recorded.first().cloned() else {
         return Err("no broker has recorded a schema in this database".to_string());
@@ -200,6 +249,12 @@ pub async fn step_back(
                     .starts_with(wanted)
         })
         .collect();
+    if wanted.is_empty()
+        && !matches.is_empty()
+        && let Some(reason) = no_default_target(&recorded)
+    {
+        return Err(reason);
+    }
     let target = match (wanted.is_empty(), matches.as_slice()) {
         (_, []) => {
             return Err(if wanted.is_empty() {
@@ -306,6 +361,31 @@ mod tests {
             unique: true,
             ..ManifestIndex::default()
         }]
+    }
+
+    #[test]
+    fn no_schema_is_picked_for_a_release_that_brought_none() {
+        let entry = |checksum: &str, first: &str, last: &str| RecordedSchema {
+            checksum: checksum.to_string(),
+            applied_at: "2026-12-28".to_string(),
+            first_broker_version: first.to_string(),
+            broker_version: last.to_string(),
+        };
+        let older = entry("aa", "", "");
+        // The running release brought the current schema: the one before is meant.
+        assert_eq!(
+            no_default_target(&[entry("bb", "0.6.33", "0.6.33"), older.clone()]),
+            None
+        );
+        let same = no_default_target(&[entry("bb", "0.6.33", "0.6.34"), older.clone()])
+            .expect("0.6.34 runs on 0.6.33's schema");
+        assert!(
+            same.contains("nothing to step back") && same.contains("Start 0.6.33"),
+            "{same}"
+        );
+        let unknown = no_default_target(&[entry("bb", "", "0.6.33"), older])
+            .expect("who recorded it is unknown");
+        assert!(unknown.contains("--to: aa"), "{unknown}");
     }
 
     #[test]

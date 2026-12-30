@@ -1128,6 +1128,16 @@ pub trait SessionStore: Send + Sync {
         record.updated_at_unix = now_unix;
         Ok(Some(record))
     }
+    /// Move an active, not idle session's end to `expires_at_unix` and stamp its
+    /// activity, in one conditional write: a session that is revoked meanwhile
+    /// stays revoked. `None` when it is missing or no longer active.
+    async fn extend(
+        &self,
+        session_id_hash: &str,
+        now_unix: u64,
+        idle_ttl_secs: u64,
+        expires_at_unix: u64,
+    ) -> Result<Option<SessionRecord>, String>;
     async fn revoke_all_for_principal(
         &self,
         principal_id: &str,
@@ -1543,6 +1553,16 @@ impl SessionStore for UnavailableSessionStore {
     }
 
     async fn revoke(&self, _session_id_hash: &str, _now_unix: u64) -> Result<bool, String> {
+        Err("Postgres session store is not configured".to_string())
+    }
+
+    async fn extend(
+        &self,
+        _session_id_hash: &str,
+        _now_unix: u64,
+        _idle_ttl_secs: u64,
+        _expires_at_unix: u64,
+    ) -> Result<Option<SessionRecord>, String> {
         Err("Postgres session store is not configured".to_string())
     }
 
@@ -2132,6 +2152,44 @@ impl SessionStore for PostgresSessionStore {
             .map_err(|err| format!("decode session failed: {err}"))
     }
 
+    async fn extend(
+        &self,
+        session_id_hash: &str,
+        now_unix: u64,
+        idle_ttl_secs: u64,
+        expires_at_unix: u64,
+    ) -> Result<Option<SessionRecord>, String> {
+        let m = &self.model;
+        let last_active = m.q("last_active_at");
+        let expires = m.q("expires_at");
+        // The boundaries `validate_and_touch` checks.
+        let expires_epoch =
+            format!("GREATEST(COALESCE(EXTRACT(EPOCH FROM {expires})::BIGINT, 0), 0)");
+        let active_epoch =
+            format!("GREATEST(COALESCE(EXTRACT(EPOCH FROM {last_active})::BIGINT, 0), 0)");
+        let row = sqlx::query(&format!(
+            "UPDATE {rel} SET {last_active} = to_timestamp($2::BIGINT::DOUBLE PRECISION), \
+                    {expires} = to_timestamp($4::BIGINT::DOUBLE PRECISION) \
+             WHERE {token} = $1 AND {is_active} \
+               AND ({expires_epoch} = 0 OR $2::BIGINT < {expires_epoch}) \
+               AND ($3::BIGINT = 0 OR {active_epoch} = 0 \
+                    OR $2::BIGINT - {active_epoch} <= $3::BIGINT) \
+             RETURNING {projection}",
+            rel = self.relation(),
+            token = m.q("session_token_lookup"),
+            is_active = m.q("is_active"),
+            projection = self.record_projection(),
+        ))
+        .bind(session_id_hash)
+        .bind(i64::try_from(now_unix).unwrap_or(i64::MAX))
+        .bind(i64::try_from(idle_ttl_secs).unwrap_or(i64::MAX))
+        .bind(i64::try_from(expires_at_unix).unwrap_or(i64::MAX))
+        .fetch_optional(&self.pool)
+        .await
+        .map_err(|err| format!("extend session failed: {err}"))?;
+        row.as_ref().map(session_from_row).transpose()
+    }
+
     async fn validate_and_touch(
         &self,
         session_id_hash: &str,
@@ -2151,6 +2209,7 @@ impl SessionStore for PostgresSessionStore {
                 ),
             )
         })?;
+        // `extend` checks the same boundaries; change both together.
         // The decoded epoch values are clamped to zero. Use those same integer
         // expressions in the predicate, including the zero/indefinite and
         // future-last-active cases, rather than changing timestamp boundaries.
@@ -2588,6 +2647,67 @@ impl RedisSessionStore {
 }
 
 #[cfg(feature = "redis")]
+impl RedisSessionStore {
+    /// Stamp an active session's activity and apply `change`, unless the stored
+    /// session changed since it was read. A plain read and write would put back a
+    /// session that a logout ended in between.
+    async fn update_active(
+        &self,
+        session_id_hash: &str,
+        now_unix: u64,
+        idle_ttl_secs: u64,
+        change: impl Fn(&mut SessionRecord) + Send + Sync,
+    ) -> Result<Option<SessionRecord>, String> {
+        const REPLACE_IF_UNCHANGED: &str = "if redis.call('GET', KEYS[1]) ~= ARGV[1] then \
+             return 0 end \
+             redis.call('SET', KEYS[1], ARGV[2], 'EX', ARGV[3]) \
+             redis.call('SADD', KEYS[2], ARGV[4]) \
+             if redis.call('TTL', KEYS[2]) < tonumber(ARGV[3]) then \
+             redis.call('EXPIRE', KEYS[2], ARGV[3]) end \
+             return 1";
+        const ATTEMPTS: usize = 16;
+        let mut conn = self.connection().await?;
+        let key = self.session_key(session_id_hash);
+        for _ in 0..ATTEMPTS {
+            let stored: Option<String> = conn
+                .get(&key)
+                .await
+                .map_err(|err| format!("redis session GET failed: {err}"))?;
+            let Some(stored) = stored else {
+                return Ok(None);
+            };
+            let mut record: SessionRecord = serde_json::from_str(&stored)
+                .map_err(|err| format!("decode redis session failed: {err}"))?;
+            if !record.is_active_with_idle(now_unix, idle_ttl_secs) {
+                return Ok(None);
+            }
+            record.updated_at_unix = now_unix;
+            change(&mut record);
+            let ttl = if record.expires_at_unix > 0 {
+                record.expires_at_unix.saturating_sub(now_unix).max(1)
+            } else {
+                self.ttl_secs.max(1)
+            };
+            let json = serde_json::to_string(&record)
+                .map_err(|err| format!("encode redis session failed: {err}"))?;
+            let replaced: i64 = redis::Script::new(REPLACE_IF_UNCHANGED)
+                .key(&key)
+                .key(self.principal_key(&record.principal_id))
+                .arg(&stored)
+                .arg(&json)
+                .arg(ttl)
+                .arg(&record.session_id_hash)
+                .invoke_async(&mut conn)
+                .await
+                .map_err(|err| format!("redis session update failed: {err}"))?;
+            if replaced == 1 {
+                return Ok(Some(record));
+            }
+        }
+        Err("redis session update kept losing to concurrent updates".to_string())
+    }
+}
+
 #[async_trait]
 impl SessionStore for RedisSessionStore {
     async fn put(&self, record: &SessionRecord) -> Result<(), String> {
@@ -2631,6 +2751,25 @@ impl SessionStore for RedisSessionStore {
             serde_json::from_str(&json).map_err(|err| format!("decode redis session failed: {err}"))
         })
         .transpose()
+    }
+
+    async fn extend(
+        &self,
+        session_id_hash: &str,
+        now_unix: u64,
+        idle_ttl_secs: u64,
+        expires_at_unix: u64,
+    ) -> Result<Option<SessionRecord>, String> {
+        self.update_active(session_id_hash, now_unix, idle_ttl_secs, |record| {
+            record.expires_at_unix = expires_at_unix;
+        })
+        .await
+    }
+
+    async fn touch_last_active(&self, session_id_hash: &str, now_unix: u64) -> Result<(), String> {
+        self.update_active(session_id_hash, now_unix, 0, |_| {})
+            .await
+            .map(|_| ())
     }
 
     async fn revoke(&self, session_id_hash: &str, now_unix: u64) -> Result<bool, String> {
@@ -4540,28 +4679,25 @@ pub async fn validate_session_for_scope(
 
 /// Refresh an active session: extend its absolute expiry to `now_unix +
 /// ttl_secs` and stamp `updated_at`. Returns the refreshed record, or `None`
-/// when the session is missing or already inactive (expired/revoked sessions
-/// cannot be revived).
+/// when the session is missing or already inactive (expired, idle or revoked
+/// sessions cannot be revived, also not by a refresh that races the revocation).
 pub async fn refresh_session(
     store: &dyn SessionStore,
     raw_session_id: &str,
     hash_key: &[u8],
     now_unix: u64,
     ttl_secs: u64,
+    idle_ttl_secs: u64,
 ) -> Result<Option<SessionRecord>, String> {
     let hash = hash_secret(raw_session_id, hash_key);
-    let Some(mut rec) = store.get(&hash).await? else {
-        return Ok(None);
-    };
-    if !rec.is_active(now_unix) {
-        return Ok(None);
-    }
-    rec.updated_at_unix = now_unix;
-    rec.expires_at_unix = now_unix.saturating_add(ttl_secs);
-    // Borrow for the write — only timestamps changed; no need to clone the whole
-    // record just to return it (#104).
-    store.put(&rec).await?;
-    Ok(Some(rec))
+    store
+        .extend(
+            &hash,
+            now_unix,
+            idle_ttl_secs,
+            now_unix.saturating_add(ttl_secs),
+        )
+        .await
 }
 
 /// Validate a raw API key (`<prefix>.<secret>`) against the store: prefix lookup

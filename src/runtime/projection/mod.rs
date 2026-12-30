@@ -75,27 +75,28 @@ pub struct ProjectionTarget {
 impl ProjectionPlan {
     /// Derive plans for every message type that has at least one projection.
     ///
-    /// #213: memoized by manifest checksum. `from_manifest` is called on every
+    /// #213: memoized by the manifest's serving contract. `from_manifest` is called on every
     /// write enqueue (tx_object, setup_data, the projection worker), but the
     /// plan set only changes when the manifest does. A single-entry cache keyed
-    /// by `checksum_sha256` skips the per-call table/projection rebuild; the
+    /// by it skips the per-call table/projection rebuild; the
     /// cache holds one entry (the current manifest) so it cannot grow.
     pub fn from_manifest(manifest: &CatalogManifest) -> Vec<ProjectionPlan> {
         static PLAN_CACHE: std::sync::Mutex<Option<(String, std::sync::Arc<Vec<ProjectionPlan>>)>> =
             std::sync::Mutex::new(None);
-        let checksum = manifest.checksum_sha256.clone();
-        if !checksum.is_empty()
+        let cacheable = !manifest.checksum_sha256.is_empty();
+        if cacheable
             && let Ok(guard) = PLAN_CACHE.lock()
-            && let Some((cached_sum, plans)) = guard.as_ref()
-            && *cached_sum == checksum
+            && let Some((cached, plans)) = guard.as_ref()
+            && cached == manifest.serving_contract_sha256()
         {
             return (**plans).clone();
         }
         let plans = Self::build_from_manifest(manifest);
-        if !checksum.is_empty()
-            && let Ok(mut guard) = PLAN_CACHE.lock()
-        {
-            *guard = Some((checksum, std::sync::Arc::new(plans.clone())));
+        if cacheable && let Ok(mut guard) = PLAN_CACHE.lock() {
+            *guard = Some((
+                manifest.serving_contract_sha256().to_string(),
+                std::sync::Arc::new(plans.clone()),
+            ));
         }
         plans
     }

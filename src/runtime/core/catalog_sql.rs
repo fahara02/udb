@@ -1497,12 +1497,13 @@ impl DataBrokerRuntime {
         }
     }
 
-    /// The recorded schemas, newest first: `(checksum, applied_at)`. The first is
-    /// the one the next start is compared with.
+    /// The recorded schemas, newest first:
+    /// `(checksum, applied_at, first_broker_version, broker_version)`, the versions
+    /// empty when not recorded. The first is the one the next start is compared with.
     pub async fn list_recorded_manifests(
         &self,
         limit: i64,
-    ) -> Result<Vec<(String, String)>, tonic::Status> {
+    ) -> Result<Vec<(String, String, String, String)>, tonic::Status> {
         if self
             .load_last_manifest_checksum_if_exists()
             .await?
@@ -1514,8 +1515,14 @@ impl DataBrokerRuntime {
             &self.config.migration.ledger_schema,
             "proto_schema_versions",
         );
+        // A ledger last touched by an older release has no version columns.
+        let versions = if self.ledger_records_broker_versions().await? {
+            "COALESCE(first_broker_version, ''), COALESCE(broker_version, '')"
+        } else {
+            "'', ''"
+        };
         sqlx::query_as(&format!(
-            "SELECT manifest_checksum, COALESCE(applied_at::TEXT, '') \
+            "SELECT manifest_checksum, COALESCE(applied_at::TEXT, ''), {versions} \
              FROM {proto_schema_versions} \
              ORDER BY applied_at DESC NULLS LAST, id DESC \
              LIMIT $1"
@@ -1527,6 +1534,71 @@ impl DataBrokerRuntime {
             catalog_sql_internal_status(
                 "list_recorded_manifests",
                 format!("proto_schema_versions list query failed: {err}"),
+            )
+        })
+    }
+
+    async fn ledger_records_broker_versions(&self) -> Result<bool, tonic::Status> {
+        sqlx::query_scalar(
+            "SELECT EXISTS (SELECT 1 FROM pg_attribute \
+             WHERE attrelid = to_regclass($1) AND attname = 'broker_version' \
+               AND NOT attisdropped)",
+        )
+        .bind(ledger_regclass_name(
+            &self.config.migration.ledger_schema,
+            "proto_schema_versions",
+        ))
+        .fetch_one(self.pg_pool()?)
+        .await
+        .map_err(|err| {
+            catalog_sql_internal_status(
+                "ledger_records_broker_versions",
+                format!("proto_schema_versions column query failed: {err}"),
+            )
+        })
+    }
+
+    /// The UDB release that last started on the schema recorded as current, when
+    /// the ledger knows it.
+    pub async fn ledger_broker_version(&self) -> Result<Option<String>, tonic::Status> {
+        Ok(self
+            .list_recorded_manifests(1)
+            .await?
+            .into_iter()
+            .next()
+            .map(|(_, _, _, version)| version)
+            .filter(|version| !version.is_empty()))
+    }
+
+    /// Record that this release started on the schema `checksum`. `recorded_it`:
+    /// this start is the one that added the schema to the ledger. Writes nothing
+    /// when the ledger says so already.
+    pub(crate) async fn record_broker_version(
+        &self,
+        checksum: &str,
+        recorded_it: bool,
+    ) -> Result<(), tonic::Status> {
+        let proto_schema_versions = ledger_relation(
+            &self.config.migration.ledger_schema,
+            "proto_schema_versions",
+        );
+        sqlx::query(&format!(
+            "UPDATE {proto_schema_versions} \
+             SET broker_version = $2, \
+                 first_broker_version = CASE WHEN $3 THEN $2 ELSE first_broker_version END \
+             WHERE manifest_checksum = $1 \
+               AND ($3 OR broker_version IS DISTINCT FROM $2)"
+        ))
+        .bind(checksum)
+        .bind(env!("CARGO_PKG_VERSION"))
+        .bind(recorded_it)
+        .execute(self.pg_pool()?)
+        .await
+        .map(|_| ())
+        .map_err(|err| {
+            catalog_sql_internal_status(
+                "record_broker_version",
+                format!("proto_schema_versions broker version update failed: {err}"),
             )
         })
     }
@@ -1622,7 +1694,7 @@ impl DataBrokerRuntime {
     /// Called at the end of every successful migration run so that the next run can
     /// compute a precise diff and generate only the delta ALTER statements needed.
     pub async fn save_manifest(&self, manifest: &CatalogManifest) -> Result<(), tonic::Status> {
-        self.save_manifest_inner(manifest, None).await
+        self.save_manifest_inner(manifest, None).await.map(|_| ())
     }
 
     /// Save the manifest only if the applied-manifest ledger still matches the
@@ -1632,11 +1704,13 @@ impl DataBrokerRuntime {
     /// advances `proto_schema_versions` while this instance is applying or
     /// verifying, the save aborts instead of overwriting the newer manifest's
     /// `applied_at` ordering.
+    ///
+    /// Returns whether the schema was new to the ledger.
     pub async fn save_manifest_if_latest(
         &self,
         manifest: &CatalogManifest,
         expected_latest_checksum: Option<&str>,
-    ) -> Result<(), tonic::Status> {
+    ) -> Result<bool, tonic::Status> {
         self.save_manifest_inner(manifest, Some(expected_latest_checksum))
             .await
     }
@@ -1645,7 +1719,7 @@ impl DataBrokerRuntime {
         &self,
         manifest: &CatalogManifest,
         expected_latest_checksum: Option<Option<&str>>,
-    ) -> Result<(), tonic::Status> {
+    ) -> Result<bool, tonic::Status> {
         let pool = self.pg_pool()?;
         let proto_schema_versions = ledger_relation(
             &self.config.migration.ledger_schema,
@@ -1739,7 +1813,7 @@ impl DataBrokerRuntime {
                     format!("proto_schema_versions touch commit failed: {err}"),
                 )
             })?;
-            return Ok(());
+            return Ok(false);
         }
 
         let json = serde_json::to_string(manifest).map_err(|err| {
@@ -1773,7 +1847,7 @@ impl DataBrokerRuntime {
                 format!("proto_schema_versions upsert commit failed: {err}"),
             )
         })?;
-        Ok(())
+        Ok(true)
     }
 
     /// Verify the live PostgreSQL schema against the manifest, returning

@@ -720,7 +720,8 @@ const COMMANDS: &[CmdHelp] = &[
         usage: "udb upgrade step-back [--to <checksum>] [--older-version <x.y.z>] [--yes] [--dsn <dsn>]",
         details: "  Run it with the NEWER binary, with every newer broker stopped, before you start
   the older one. Without --yes it only reports. It makes an earlier recorded
-  schema (default: the one before the current) the current one again, so the
+  schema (default: the one before the current, only when the running release brought
+  the current one; otherwise name it with --to) the current one again, so the
   older broker no longer reads the added tables and columns as things to drop.
   They stay, with their data, and the newer broker picks them up when it returns.
   Refused (exit 3) when the newer schema did more than add, for example retyped or

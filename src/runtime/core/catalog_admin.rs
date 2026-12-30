@@ -2806,6 +2806,22 @@ impl DataBrokerRuntime {
             .map(|record| (record.catalog_id, record.manifest.checksum_sha256)))
     }
 
+    /// Whether the project's ACTIVE catalog serves exactly what `manifest`
+    /// declares: names, topics, scopes and privacy marks too, not only the SQL
+    /// that [`Self::active_project_catalog_schema_checksum`] compares.
+    pub async fn active_project_catalog_serves(
+        &self,
+        project_id: &str,
+        manifest: &CatalogManifest,
+    ) -> Result<bool, tonic::Status> {
+        Ok(self
+            .load_active_catalog_for_project(project_id)
+            .await?
+            .is_some_and(|record| {
+                record.manifest.serving_contract_sha256() == manifest.serving_contract_sha256()
+            }))
+    }
+
     /// Activate a catalog version (marks it ACTIVE, records activation log).
     pub(crate) async fn activate_catalog(
         &self,

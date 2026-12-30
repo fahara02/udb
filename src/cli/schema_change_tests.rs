@@ -444,6 +444,55 @@ message Invoice {{
         assert!(has_column(&dsn, "memo").await);
     }
 
+    /// A message moved to another package is the same SQL. It must still become the
+    /// ACTIVE catalog, change no table or row, and go back the same way.
+    #[tokio::test]
+    #[ignore = "requires live PostgreSQL with CREATE DATABASE (UDB_PG_DSN)"]
+    async fn a_moved_message_is_activated_and_moved_back() {
+        let Some(server) = server_dsn() else { return };
+        let base = parse(&proto("", ""));
+        let (dsn, runtime) = project(&server, &base).await;
+        sql(&dsn, "INSERT INTO billing.invoices (note) VALUES ('a')").await;
+        let moved = parse(&proto("", "").replace("package acme.billing.v1", "package acme.sales.v1"));
+        assert_eq!(base.manifest.checksum_sha256, moved.manifest.checksum_sha256);
+        // Back again last: a stage of the first catalog is not a replay of it.
+        for target in [&moved, &base, &moved] {
+            assert!(
+                !runtime
+                    .active_project_catalog_serves("default", &target.manifest)
+                    .await
+                    .expect("compare"),
+                "the old names are served until the activation"
+            );
+            let (active_id, _) = runtime
+                .active_project_catalog_schema_checksum("default")
+                .await
+                .expect("active")
+                .expect("a catalog is ACTIVE");
+            super::super::super::up::activate_same_tables(
+                &runtime,
+                "default",
+                &active_id,
+                &target.manifest,
+            )
+            .await
+            .expect("activate");
+            assert!(
+                runtime
+                    .active_project_catalog_serves("default", &target.manifest)
+                    .await
+                    .expect("compare")
+            );
+        }
+        let pool = open(&dsn).await.expect("connect");
+        let rows: i64 = sqlx::query_scalar("SELECT count(*) FROM billing.invoices")
+            .fetch_one(&pool)
+            .await
+            .expect("count");
+        pool.close().await;
+        assert_eq!(rows, 1);
+    }
+
     #[tokio::test]
     #[ignore = "requires live PostgreSQL with CREATE DATABASE (UDB_PG_DSN)"]
     async fn rows_that_break_the_change_refuse_it_before_anything() {

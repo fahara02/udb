@@ -61,6 +61,9 @@ ALTER TABLE public.schema_migrations
 ///
 /// Tracks every compiled proto AST manifest and its SHA-256 checksum.  The
 /// `PROTO_CHECKSUM_LINT` FSM phase queries this table to detect schema drift.
+/// `first_broker_version` is the UDB release that recorded the schema and
+/// `broker_version` the last one that started on it; both are NULL on a row no
+/// release that writes them has touched.
 /// Mirrors `ddlProtoSchemaVersions` in legacy_sql `migrate.go`.
 pub const DDL_PROTO_SCHEMA_VERSIONS: &str = r#"
 CREATE TABLE IF NOT EXISTS public.proto_schema_versions (
@@ -70,8 +73,14 @@ CREATE TABLE IF NOT EXISTS public.proto_schema_versions (
     generator_version TEXT         NOT NULL DEFAULT '1',
     generated_at      TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
     applied_at        TIMESTAMPTZ  NULL,
-    applied_by_file   TEXT         NULL
+    applied_by_file   TEXT         NULL,
+    first_broker_version TEXT      NULL,
+    broker_version    TEXT         NULL
 );
+
+ALTER TABLE public.proto_schema_versions
+    ADD COLUMN IF NOT EXISTS first_broker_version TEXT NULL,
+    ADD COLUMN IF NOT EXISTS broker_version       TEXT NULL;
 
 CREATE INDEX IF NOT EXISTS idx_proto_schema_versions_checksum
     ON public.proto_schema_versions (manifest_checksum);

@@ -511,6 +511,24 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn an_admin_who_names_nobody_ends_their_own_sessions() {
+        use crate::runtime::service::method_security::{
+            scope_claim_context_for_test, test_claim_context,
+        };
+        let err = scope_claim_context_for_test(
+            test_claim_context("admin", "tenant-a", "project-a", &["udb:auth:admin"], &[]),
+            session_test_service().logout(Request::new(authn_pb::LogoutRequest {
+                all_sessions: true,
+                ..Default::default()
+            })),
+        )
+        .await
+        .expect_err("the test service has no store");
+        // The request is complete; only the missing store stops it.
+        assert_ne!(err.code(), tonic::Code::InvalidArgument, "{err:?}");
+    }
+
+    #[tokio::test]
     async fn a_person_ends_only_their_own_sessions() {
         use crate::runtime::service::method_security::{
             scope_claim_context_for_test, test_claim_context,
@@ -981,6 +999,7 @@ impl AuthnServiceImpl {
             &self.hash_key(),
             now,
             ttl,
+            self.config.session_idle_ttl_secs,
         )
         .await
         .map_err(|err| session_internal_status("refresh_session", err))?
@@ -1248,14 +1267,15 @@ impl AuthnServiceImpl {
                 ],
             ));
         }
-        // Sliding refresh: extend the backing session, then mint a fresh
-        // short-lived access token bound to it.
-        let Some(rec) = authn::refresh_session(
+        // Mint a fresh short-lived access token bound to the session. The session
+        // must be alive as for any call, idle time included, and keeps its end:
+        // only RefreshSession moves that.
+        let Some(rec) = authn::validate_session(
             self.sessions.as_ref(),
             &session_ref,
             &self.hash_key(),
             now,
-            self.config.session_ttl_secs,
+            self.config.session_idle_ttl_secs,
         )
         .await
         .map_err(|err| session_internal_status("refresh_token_legacy_session", err))?
@@ -1370,12 +1390,19 @@ impl AuthnServiceImpl {
         let authority = session_revoke_authority()?;
         let count = if req.all_sessions {
             let propagation_started = std::time::Instant::now();
-            let principal_id = authority.principal_target(
+            let mut principal_id = authority.principal_target(
                 &req.context
                     .as_ref()
                     .map(|ctx| ctx.principal_id.clone())
                     .unwrap_or_default(),
             )?;
+            // Naming nobody means yourself, for an administrator too.
+            if principal_id.trim().is_empty() {
+                principal_id = crate::runtime::service::method_security::current_claim_context()
+                    .subject
+                    .trim()
+                    .to_string();
+            }
             if principal_id.trim().is_empty() {
                 return Err(session_invalid_fields(
                     "context.principal_id is required for all_sessions logout",

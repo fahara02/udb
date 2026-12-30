@@ -60,7 +60,8 @@ pub fn table_for_message<'a>(
         .unwrap_or(message_type)
         .to_ascii_lowercase();
     let exact = message_type.to_ascii_lowercase();
-    // A checksum is the only stable identity for a catalog. Never cache by a
+    // Keyed by the serving contract, which covers message names; the SQL checksum
+    // does not, so a renamed message would keep resolving by its old name. Never cache by a
     // borrowed manifest's address: after that value is dropped the allocator
     // may reuse the address for a different same-sized manifest, which would
     // apply stale table indices and can misroute a request. Checksum-less test
@@ -69,16 +70,16 @@ pub fn table_for_message<'a>(
     if !manifest.checksum_sha256.is_empty()
         && let Ok(mut guard) = INDEX.get_or_init(|| Mutex::new(HashMap::new())).lock()
     {
-        let cache_key = manifest.checksum_sha256.clone();
+        let cache_key = manifest.serving_contract_sha256();
         // Bound the process-global cache: manifest checksums change on every
         // schema reload, so without a cap this map grows forever. When a new
         // manifest would exceed the cap, drop the whole cache and rebuild lazily
         // (rebuilding one table's index is cheap) — #136.
         const INDEX_CACHE_CAP: usize = 64;
-        if guard.len() >= INDEX_CACHE_CAP && !guard.contains_key(&cache_key) {
+        if guard.len() >= INDEX_CACHE_CAP && !guard.contains_key(cache_key) {
             guard.clear();
         }
-        let index = guard.entry(cache_key).or_insert_with(|| {
+        let index = guard.entry(cache_key.to_string()).or_insert_with(|| {
             // UDB-SRV-003/CAT-001: an AMBIGUITY-REFUSING index. Exact keys (the
             // protobuf FQN and the schema-qualified physical identity) always
             // resolve deterministically. Convenience keys (bare message name,
@@ -335,6 +336,23 @@ mod tests {
             table: name.to_string(),
             ..ManifestTable::default()
         }
+    }
+
+    /// The SQL checksum does not cover message names. A catalog whose message moved
+    /// to another package has the same one, and must not be answered from the index
+    /// of the catalog before it.
+    #[test]
+    fn a_moved_message_resolves_by_its_new_name_only() {
+        let catalog = |package: &str| CatalogManifest {
+            checksum_sha256: "moved-message-same-sql".to_string(),
+            tables: vec![table(package, "Invoice", "billing", "invoices")],
+            ..CatalogManifest::default()
+        };
+        let before = catalog("acme.old.v1");
+        assert!(table_for_message(&before, "acme.old.v1.Invoice").is_some());
+        let after = catalog("acme.new.v1");
+        assert!(table_for_message(&after, "acme.new.v1.Invoice").is_some());
+        assert!(table_for_message(&after, "acme.old.v1.Invoice").is_none());
     }
 
     /// Two messages that share a short name but belong to different packages must

@@ -543,6 +543,56 @@ pub(crate) fn run_upgrade_command(
     if affected > 0 { 1 } else { 0 }
 }
 
+/// How this `udb` (`own`) relates to the release that last started on the database.
+#[derive(Debug, PartialEq, Eq)]
+pub(crate) enum LedgerVersion {
+    /// The same, or not recorded.
+    Fits,
+    /// This one is newer: normal before an upgrade.
+    Newer(String),
+    /// This one is older: it reads what the newer release added as changes to undo.
+    Older(String),
+}
+
+fn compare_ledger_version(own: &str, recorded: Option<&str>) -> LedgerVersion {
+    let Some(recorded) = recorded else {
+        return LedgerVersion::Fits;
+    };
+    match (parse_version(own), parse_version(recorded)) {
+        (Some(mine), Some(theirs)) if mine < theirs => LedgerVersion::Older(format!(
+            "this udb is {own}, but the broker on this database is {recorded}. An older udb reads \
+             what the newer release added as changes to undo, so its plans are wrong. Use udb \
+             {recorded}"
+        )),
+        (Some(mine), Some(theirs)) if mine > theirs => LedgerVersion::Newer(format!(
+            "this udb is {own}, but the broker on this database is still {recorded}: what is \
+             planned here includes the changes of the upgrade itself"
+        )),
+        _ => LedgerVersion::Fits,
+    }
+}
+
+/// Refuse a command that plans or changes a schema when a newer release runs on the
+/// database; say so when an older one does. `label` starts the messages.
+pub(crate) async fn check_ledger_version(
+    runtime: &udb::DataBrokerRuntime,
+    label: &str,
+) -> Result<(), String> {
+    let recorded = match runtime.ledger_broker_version().await {
+        Ok(recorded) => recorded,
+        // The command itself reports a database it cannot read.
+        Err(_) => return Ok(()),
+    };
+    match compare_ledger_version(env!("CARGO_PKG_VERSION"), recorded.as_deref()) {
+        LedgerVersion::Fits => Ok(()),
+        LedgerVersion::Newer(message) => {
+            eprintln!("{label}: note: {message}");
+            Ok(())
+        }
+        LedgerVersion::Older(message) => Err(message),
+    }
+}
+
 /// Whether the broker to go back to derives stored reviewed plans anew at its start: every
 /// release before 0.6.32, and one that was not named.
 fn rederives_reviewed_plans(older_version: &str) -> Result<bool, String> {
@@ -634,6 +684,24 @@ mod upgrade_cli_tests {
             ]
         );
         assert_eq!(first.fix, "send whole rows, or use Update.");
+    }
+
+    #[test]
+    fn an_older_udb_is_told_from_a_newer_one() {
+        use super::{LedgerVersion, compare_ledger_version};
+        assert_eq!(compare_ledger_version("0.6.33", None), LedgerVersion::Fits);
+        assert_eq!(
+            compare_ledger_version("0.6.33", Some("0.6.33")),
+            LedgerVersion::Fits
+        );
+        assert!(matches!(
+            compare_ledger_version("0.6.33", Some("0.6.34")),
+            LedgerVersion::Older(message) if message.contains("0.6.33") && message.contains("0.6.34")
+        ));
+        assert!(matches!(
+            compare_ledger_version("0.10.0", Some("0.6.34")),
+            LedgerVersion::Newer(_)
+        ));
     }
 
     #[test]

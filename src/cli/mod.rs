@@ -609,6 +609,17 @@ where
             }
             return 1;
         }
+        if let Err(message) = upgrade_cli::check_ledger_version(&rt, label).await {
+            // Looking is harmless, and rolling back or stepping back is refused
+            // like every other change: the newer release does those.
+            const READS: [&str; 3] = ["catalog show-plan", "catalog diff", "catalog status"];
+            if READS.contains(&label) || label.starts_with("cleanup") {
+                eprintln!("{label}: warning: {message}");
+            } else {
+                eprintln!("{label}: refused, nothing changed: {message}");
+                return 1;
+            }
+        }
         body(rt).await
     })
 }
@@ -1476,6 +1487,23 @@ pub fn run() {
                         Ok(Some((catalog_id, active_checksum)))
                             if active_checksum == manifest.checksum_sha256 =>
                         {
+                            match rt.active_project_catalog_serves(&project, &manifest).await {
+                                Ok(true) => {}
+                                Ok(false) => {
+                                    eprintln!(
+                                        "catalog bootstrap: project '{project}' already has an ACTIVE \
+                                         catalog ({catalog_id}) with the same tables, but your protos change \
+                                         names, topics, scopes or privacy marks; bootstrap never replaces it. \
+                                         Next: udb catalog stage --project {project}, then udb catalog activate \
+                                         --project {project} --catalog-id <id> (or `udb up`, which does both)."
+                                    );
+                                    return 3;
+                                }
+                                Err(err) => {
+                                    eprintln!("catalog bootstrap: {err}");
+                                    return 1;
+                                }
+                            }
                             eprintln!(
                                 "catalog bootstrap: project '{project}' unchanged; its ACTIVE catalog \
                                  ({catalog_id}) matches your protos."

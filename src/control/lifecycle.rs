@@ -1255,6 +1255,7 @@ async fn run_startup_lifecycle_core(
                 }
                 report.verified_tables = manifest.tables.len();
                 report.completed = true;
+                note_broker_version(runtime, &mut report, &stored, false).await;
                 tracing::info!(
                     schema_checksum = %stored,
                     "UDB fast start: proto manifest checksum unchanged — skipped \
@@ -2323,10 +2324,11 @@ async fn run_startup_lifecycle_core(
     // Record the current manifest only after live topology verification passes.
     // In dry-run mode, skip the save so the DB state is not mutated.
     if !dry_run {
-        runtime
+        let new_schema = runtime
             .save_manifest_if_latest(manifest, expected_latest_checksum.as_deref())
             .await
             .map_err(|err| fail(runtime, &mut report, "save_manifest", err.to_string()))?;
+        note_broker_version(runtime, &mut report, &manifest.checksum_sha256, new_schema).await;
         // A delta's ledger row only protects recovery from a partial failure. Kept after
         // the manifest advances, it would skip the same change when a revert is reverted.
         if let Err(err) = runtime.forget_applied_deltas().await {
@@ -2681,6 +2683,22 @@ async fn load_prior_manifest_for_dry_run(
                 latest_checksum: Some(prior_checksum),
             })
         }
+    }
+}
+
+/// Put this release next to the schema it started on. `udb upgrade step-back` and
+/// the CLI version check read it; a start does not depend on it.
+async fn note_broker_version(
+    runtime: &DataBrokerRuntime,
+    report: &mut StartupLifecycleReport,
+    checksum: &str,
+    new_schema: bool,
+) {
+    if let Err(err) = runtime.record_broker_version(checksum, new_schema).await {
+        report.warnings.push(format!(
+            "could not record this broker's version in the schema ledger: {}",
+            err.message()
+        ));
     }
 }
 

@@ -914,6 +914,7 @@ async fn connect_runtime(dsn: &str) -> Result<DataBrokerRuntime, String> {
     if runtime.pg_pool_clone().is_none() {
         return Err("PostgreSQL is not reachable".to_string());
     }
+    super::upgrade_cli::check_ledger_version(&runtime, "schema change").await?;
     Ok(runtime)
 }
 

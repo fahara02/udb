@@ -351,6 +351,19 @@ pub(super) trait UpBackend: TransitionRunner {
     async fn active_catalog(&mut self, project: &str) -> Result<Option<(String, String)>, String>;
     /// Stage and activate the project's first catalog; returns its id.
     async fn bootstrap(&mut self, project: &str, manifest_json: &[u8]) -> Result<String, String>;
+    /// Whether the ACTIVE catalog serves exactly what `manifest` declares.
+    async fn active_serves(
+        &mut self,
+        project: &str,
+        manifest: &CatalogManifest,
+    ) -> Result<bool, String>;
+    /// Stage and activate a catalog that changes no table; returns its id.
+    async fn activate_unreviewed(
+        &mut self,
+        project: &str,
+        active_id: &str,
+        manifest: &CatalogManifest,
+    ) -> Result<String, String>;
     async fn reconcile_policies(
         &mut self,
         tenant: &str,
@@ -706,12 +719,66 @@ async fn catalog_step<B: UpBackend>(
         };
     };
     if active_checksum == manifest.checksum_sha256 {
-        return StepOutcome::skipped(
-            "catalog",
-            format!("unchanged; the ACTIVE catalog ({active_id}) matches the protos"),
-        );
+        return same_tables_step(ctx, manifest, &active_id, backend).await;
     }
     transition_step(ctx, manifest, &active_id, backend, approve_prompt).await
+}
+
+/// The ACTIVE catalog and the protos describe the same tables. What is served can
+/// still differ: a message in another package, a renamed field, a topic, a scope
+/// or a privacy mark. That needs a new ACTIVE catalog but no reviewed transition.
+async fn same_tables_step<B: UpBackend>(
+    ctx: &UpContext,
+    manifest: &CatalogManifest,
+    active_id: &str,
+    backend: &mut B,
+) -> StepOutcome {
+    match backend.active_serves(&ctx.project, manifest).await {
+        Ok(true) => {
+            return StepOutcome::skipped(
+                "catalog",
+                format!("unchanged; the ACTIVE catalog ({active_id}) matches the protos"),
+            );
+        }
+        Ok(false) => {}
+        Err(err) => {
+            return StepOutcome::failed(
+                "catalog",
+                format!("could not compare the ACTIVE catalog with the protos: {err}"),
+            );
+        }
+    }
+    const WHAT: &str = "the protos change what is served (names, topics, scopes or privacy \
+                        marks) but no table";
+    if ctx.options.dry_run {
+        return StepOutcome::next(
+            "catalog",
+            format!("{WHAT}; would activate them as a new catalog (dry run)"),
+            ctx.up_command(ctx.yes_flag()),
+            Some(NEEDS_PG),
+        );
+    }
+    if ctx.needs_yes() {
+        return StepOutcome::next(
+            "catalog",
+            format!("{WHAT}; UDB_ENV=production needs --yes for every change"),
+            ctx.up_command("--yes"),
+            Some(NEEDS_PG),
+        );
+    }
+    match backend
+        .activate_unreviewed(&ctx.project, active_id, manifest)
+        .await
+    {
+        Ok(catalog_id) => StepOutcome::done(
+            "catalog",
+            format!("{WHAT}; catalog {catalog_id} is now ACTIVE for project '{}'", ctx.project),
+        ),
+        Err(err) => StepOutcome::failed(
+            "catalog",
+            format!("{WHAT}, and activating them failed because {err}"),
+        ),
+    }
 }
 
 /// Where the response files of one transition (base catalog to manifest) are.
@@ -1194,6 +1261,35 @@ fn runtime_flags_step() -> StepOutcome {
     }
 }
 
+/// Stage and activate a catalog whose tables are the ACTIVE one's; returns its id.
+pub(super) async fn activate_same_tables(
+    runtime: &DataBrokerRuntime,
+    project: &str,
+    active_id: &str,
+    manifest: &CatalogManifest,
+) -> Result<String, String> {
+    const REASON: &str = "udb up: same tables, changed names or marks";
+    let manifest_json = serde_json::to_vec(manifest).map_err(|err| err.to_string())?;
+    // The base is part of the key: going back to earlier protos is a new
+    // stage, not a replay of the catalog that was ACTIVE then.
+    let key = format!("udb-up:{active_id}:{}", manifest.serving_contract_sha256());
+    let (catalog_id, _, _) = runtime
+        .stage_project_catalog_with_idempotency_key(
+            project,
+            &manifest_json,
+            REASON,
+            "udb-up",
+            Some(&key),
+        )
+        .await
+        .map_err(|err| err.message().to_string())?;
+    runtime
+        .activate_project_catalog(project, &catalog_id, REASON, "udb-up")
+        .await
+        .map_err(|err| err.message().to_string())?;
+    Ok(catalog_id)
+}
+
 /// The real backend: the catalog store and the policy rows over `dsn`, the
 /// reviewed transition over the broker.
 struct LiveBackend {
@@ -1352,6 +1448,26 @@ impl UpBackend for LiveBackend {
             .bootstrap_project_catalog(project, manifest_json, "udb up: first catalog", "udb-up")
             .await
             .map_err(|err| err.message().to_string())
+    }
+
+    async fn active_serves(
+        &mut self,
+        project: &str,
+        manifest: &CatalogManifest,
+    ) -> Result<bool, String> {
+        self.runtime
+            .active_project_catalog_serves(project, manifest)
+            .await
+            .map_err(|err| err.message().to_string())
+    }
+
+    async fn activate_unreviewed(
+        &mut self,
+        project: &str,
+        active_id: &str,
+        manifest: &CatalogManifest,
+    ) -> Result<String, String> {
+        activate_same_tables(&self.runtime, project, active_id, manifest).await
     }
 
     async fn reconcile_policies(
@@ -1824,6 +1940,10 @@ pub(crate) async fn run(options: UpOptions) -> i32 {
         );
         return finish(&steps, report);
     }
+    if let Err(message) = super::upgrade_cli::check_ledger_version(&runtime, "up").await {
+        steps.record(StepOutcome::failed("schema", message));
+        return finish(&steps, report);
+    }
     let mut backend = LiveBackend {
         runtime,
         dsn: dsn.clone(),
@@ -2218,6 +2338,8 @@ mod tests {
         role: (bool, bool),
         /// Tables the database already has.
         tables: usize,
+        /// The ACTIVE catalog has the protos' tables but serves something else.
+        serves_other: bool,
         admin: Option<AdminState>,
     }
 
@@ -2280,6 +2402,25 @@ mod tests {
         ) -> Result<String, String> {
             self.calls.push("bootstrap".into());
             Ok("cat-1".into())
+        }
+
+        async fn active_serves(
+            &mut self,
+            _project: &str,
+            _manifest: &CatalogManifest,
+        ) -> Result<bool, String> {
+            Ok(!self.serves_other)
+        }
+
+        async fn activate_unreviewed(
+            &mut self,
+            _project: &str,
+            active_id: &str,
+            _manifest: &CatalogManifest,
+        ) -> Result<String, String> {
+            self.calls.push(format!("activate_unreviewed {active_id}"));
+            self.serves_other = false;
+            Ok("cat-2".into())
         }
 
         async fn reconcile_policies(
@@ -2438,6 +2579,45 @@ mod tests {
                 .any(|call| call.ends_with("apply=true"))
         );
         assert_eq!(steps.exit_code(), 0);
+    }
+
+    /// A moved message or a new topic changes no table, so no review, but the
+    /// broker serves the old names until the new catalog is ACTIVE.
+    #[test]
+    fn same_tables_but_other_names_are_activated_without_a_review() {
+        let changed = || FakeBackend {
+            active: Some(("cat-1".into(), manifest().checksum_sha256)),
+            serves_other: true,
+            ..Default::default()
+        };
+        let mut backend = changed();
+        let ctx = context(UpOptions::default());
+        let (steps, went_on) = block_on(drive_once(&ctx, &mut backend));
+        assert!(went_on);
+        assert_eq!(statuses(&steps)[1], ("catalog", StepStatus::Done));
+        assert!(
+            backend
+                .calls
+                .contains(&"activate_unreviewed cat-1".to_string())
+        );
+        assert!(!backend.calls.iter().any(|c| c.starts_with("transition")));
+        // The next run finds nothing to do.
+        let (steps, _) = block_on(drive_once(&ctx, &mut backend));
+        assert_eq!(statuses(&steps)[1], ("catalog", StepStatus::Skipped));
+
+        // Production and a dry run change nothing without being told to.
+        let mut production = context(UpOptions::default());
+        production.production = true;
+        let dry_run = context(UpOptions {
+            dry_run: true,
+            ..Default::default()
+        });
+        for ctx in [production, dry_run] {
+            let mut backend = changed();
+            let (steps, _) = block_on(drive_once(&ctx, &mut backend));
+            assert_eq!(statuses(&steps)[1], ("catalog", StepStatus::Next));
+            assert!(!backend.calls.iter().any(|c| c.starts_with("activate")));
+        }
     }
 
     #[test]
