@@ -64,9 +64,9 @@ jobs:
           set -euo pipefail
           docker compose -p "$UDB_SFU_PROJECT" \
             -f docker-compose.integration.yml \
-            --profile sfu \
+            --profile sfu --profile sfu-record \
             up -d --wait \
-            postgres redis qdrant minio kafka livekit coturn udb-livekit
+            postgres redis qdrant minio kafka livekit livekit-egress coturn udb-livekit
 
       - name: Bootstrap LiveKit SFU operator
         shell: bash
@@ -74,7 +74,7 @@ jobs:
           set -euo pipefail
           docker compose -p "$UDB_SFU_PROJECT" \
             -f docker-compose.integration.yml \
-            --profile sfu \
+            --profile sfu --profile sfu-record \
             exec -T udb-livekit \
             udb auth bootstrap user \
               --username "$UDB_SFU_OPERATOR_USERNAME" \
@@ -122,7 +122,12 @@ jobs:
           export UDB_CALLS_TENANT="$UDB_SFU_OPERATOR_TENANT" UDB_CALLS_PROJECT="$UDB_SFU_OPERATOR_PROJECT"
           export UDB_CALLS_RESTART_LIVEKIT="$COMPOSE restart livekit"
           export UDB_CALLS_RESTART_BROKER="$COMPOSE restart udb-livekit && $COMPOSE up -d --wait udb-livekit"
+          # The bucket the recording goes to, and the file in it afterwards.
+          mc() { docker run --rm --network udb-sfu-smoke_default -e MC_HOST_s=http://minio:minio123@minio:9000 minio/mc "$@"; }
+          mc mb --ignore-existing s/calls
+          export UDB_CALLS_RECORD=1
           node smoke.mjs
+          mc ls --recursive s/calls/recordings/ | tee /dev/stderr | grep -q '\.mp4$'
 
       - name: Collect LiveKit SFU diagnostics
         if: always()
@@ -133,13 +138,13 @@ jobs:
           docker ps -a > livekit-sfu-smoke-logs/docker-ps.txt 2>&1
           docker compose -p "$UDB_SFU_PROJECT" \
             -f docker-compose.integration.yml \
-            --profile sfu \
+            --profile sfu --profile sfu-record \
             ps > livekit-sfu-smoke-logs/sfu-ps.txt 2>&1
           docker compose -p "$UDB_SFU_PROJECT" \
             -f docker-compose.integration.yml \
-            --profile sfu \
+            --profile sfu --profile sfu-record \
             logs --no-color \
-            postgres redis qdrant minio kafka livekit coturn udb-livekit \
+            postgres redis qdrant minio kafka livekit livekit-egress coturn udb-livekit \
             > livekit-sfu-smoke-logs/sfu.log 2>&1
 
       - name: Upload LiveKit SFU diagnostics
@@ -157,5 +162,5 @@ jobs:
         run: |
           docker compose -p "$UDB_SFU_PROJECT" \
             -f docker-compose.integration.yml \
-            --profile sfu \
+            --profile sfu --profile sfu-record \
             down -v --remove-orphans || true

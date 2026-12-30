@@ -4,13 +4,17 @@
 or through :meth:`CallsHandler.handle` in any other framework. The browser gets a
 place in the room and a media-server token, never a UDB credential.
 
-======================  =====================================
+======================  ======================================================
 ``POST …/join``          ``{ room_id, display_name }``
 ``POST …/resume``        ``{ room_id, resume_token }``
 ``POST …/guest/join``    ``{ guest_token, display_name }``
 ``POST …/guest/resume``  ``{ guest_token, resume_token }``
 ``POST …/leave``         ``{ resume_token }``
-======================  =====================================
+``POST …/control``       ``{ room_id, resume_token, action, peer_id?, role? }``
+======================  ======================================================
+
+A join of someone a host has to let in answers ``{ waiting: true, resume_token }``;
+the page asks again with ``/resume``.
 """
 
 from __future__ import annotations
@@ -44,6 +48,15 @@ _KINDS: dict[str, tuple[int, str]] = {
     "GUEST_PASS_REVOKED": (410, "the link was turned off"),
     "GUEST_PASS_USED_UP": (410, "the link has been used as often as it allows"),
     "RATE_LIMITED": (429, "too many tries, wait a moment"),
+    "ALREADY_IN_CALL": (409, "you are in this call on another device"),
+    "WAITING_ROOM_FULL": (409, "too many people wait for this call"),
+    "LAST_HOST": (409, "make someone else a host first"),
+    "NOT_WAITING": (409, "this person is in the call already"),
+    "NOT_A_HOST": (403, "only a host can do this"),
+    "ADMISSION_DENIED": (403, "you were not let in"),
+    "ADMISSION_TIMEOUT": (410, "nobody let you in"),
+    "REPLACED": (410, "the call continues on your other device"),
+    "REMOVED": (410, "you were removed from the call"),
     "INTERNAL": (500, "the call could not be started"),
     "SFU_NOT_AVAILABLE": (501, "calls are not set up on this server"),
     "TURN_NOT_CONFIGURED": (501, "calls are not set up on this server"),
@@ -60,6 +73,15 @@ _DECISIONS = {
     "guest_pass_expired": "GUEST_PASS_EXPIRED",
     "guest_pass_revoked": "GUEST_PASS_REVOKED",
     "guest_pass_used_up": "GUEST_PASS_USED_UP",
+    "already_in_call": "ALREADY_IN_CALL",
+    "waiting_room_full": "WAITING_ROOM_FULL",
+    "last_host": "LAST_HOST",
+    "not_waiting": "NOT_WAITING",
+    "not_a_host": "NOT_A_HOST",
+    "admission_denied": "ADMISSION_DENIED",
+    "admission_timeout": "ADMISSION_TIMEOUT",
+    "replaced": "REPLACED",
+    "removed": "REMOVED",
     "webrtc_sfu": "SFU_NOT_AVAILABLE",
     "turn_secret": "TURN_NOT_CONFIGURED",
 }
@@ -82,6 +104,13 @@ class CallPerson:
     display_name: str = ""
     #: JSON kept with the peer.
     metadata: str = ""
+    #: What the person may do: "member", "viewer" (only sees and hears) or "host"
+    #: (also lets people in, mutes, removes and ends the call).
+    role: str = "member"
+    #: Your id of the person: they are in the call on one device at a time.
+    person_id: str = ""
+    #: A host lets the person in first.
+    needs_admission: bool = False
     #: Act as this client instead of the handler's (for example the person's own
     #: sign-in instead of a service account).
     webrtc: Any = None
@@ -123,7 +152,20 @@ def _code_of(error: BaseException) -> str:
     return _GRPC_CODES.get(inspect(error).grpc_code, "INTERNAL")  # type: ignore[arg-type]
 
 
+def _short(peer: Any, name: str) -> str:
+    """``PEER_ROLE_HOST`` as ``host``."""
+    values = peer.DESCRIPTOR.fields_by_name[name].enum_type.values_by_number
+    return values[getattr(peer, name)].name.split("_", 2)[2].lower()
+
+
 def _grant(joined: Any, room_id: str, peer_id: str) -> dict[str, Any]:
+    if joined.waiting:
+        return {
+            "room_id": room_id,
+            "peer_id": peer_id,
+            "waiting": True,
+            "resume_token": joined.resume_token,
+        }
     if not joined.sfu_join_token:
         raise CallRefusal("SFU_NOT_AVAILABLE")
     return {
@@ -138,6 +180,19 @@ def _grant(joined: Any, room_id: str, peer_id: str) -> dict[str, Any]:
         ],
         "resume_token": joined.resume_token,
     }
+
+
+#: The page's words and the ones of ``ControlCall``.
+_ACTIONS = {
+    "list": "CALL_ACTION_LIST",
+    "admit": "CALL_ACTION_ADMIT",
+    "deny": "CALL_ACTION_DENY",
+    "role": "CALL_ACTION_SET_ROLE",
+    "mute": "CALL_ACTION_MUTE",
+    "remove": "CALL_ACTION_REMOVE",
+    "end": "CALL_ACTION_END",
+}
+_ROLES = ("host", "member", "guest", "viewer", "listener")
 
 
 class CallsHandler:
@@ -225,7 +280,7 @@ class CallsHandler:
         if step == "leave":
             self._webrtc.peer.leave_session(required("resume_token"))
             return {}
-        if step not in ("join", "resume"):
+        if step not in ("join", "resume") and (guest or step != "control"):
             raise CallRefusal("NOT_FOUND")
         if guest:
             joined = self._webrtc.room.join_room_as_guest(
@@ -245,7 +300,39 @@ class CallsHandler:
                 display_name=person.display_name or text("display_name"),
                 peer_metadata=person.metadata,
                 user_agent=user_agent,
+                role=person.role,
+                person_id=person.person_id,
+                needs_admission=person.needs_admission,
+                take_over=body.get("take_over") is True,
             )
+        elif step == "control":
+            action = _ACTIONS.get(required("action"))
+            if not action:
+                raise CallRefusal("INVALID", "action is not known")
+            role = required("role") if action == "CALL_ACTION_SET_ROLE" else ""
+            if role and role not in _ROLES:
+                raise CallRefusal("INVALID", "role is not known")
+            call = webrtc.peer.control_call(
+                room_id,
+                action,
+                peer_id=text("peer_id"),
+                role=role,
+                # Never without it: the broker would then ask only for the
+                # server's own rights.
+                actor_resume_token=required("resume_token"),
+            )
+            return {
+                "host_present": call.host_present,
+                "people": [
+                    {
+                        "id": peer.peer_id,
+                        "name": peer.display_name,
+                        "role": _short(peer, "role"),
+                        "state": _short(peer, "state"),
+                    }
+                    for peer in call.peers
+                ],
+            }
         else:
             joined = webrtc.peer.resume_session(required("resume_token"))
             # The person was checked for the room they named, not for another one.

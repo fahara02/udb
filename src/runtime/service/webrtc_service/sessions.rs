@@ -40,6 +40,9 @@ pub(super) struct SessionPeer<'a> {
     pub(super) peer_id: &'a str,
     pub(super) display_name: &'a str,
     pub(super) guest: bool,
+    pub(super) role: webrtc_entity_pb::PeerRole,
+    /// Outside until a host lets them in: they get their resume token, no media.
+    pub(super) waiting: bool,
 }
 
 fn resume_digest(peer_id: Uuid, key: &[u8]) -> String {
@@ -129,11 +132,13 @@ fn member_present_sql(pm: &NativeModel, room: &str, tenant: &str) -> String {
     format!(
         "EXISTS (SELECT 1 FROM {rel} member WHERE member.{room_id} = {room} \
            AND member.{tenant_id} = {tenant} AND member.{pass} IS NULL \
+           AND member.{role} IS DISTINCT FROM 'LISTENER' \
            AND member.{state} = 'CONNECTED' AND member.{deleted} IS NULL)",
         rel = pm.relation,
         room_id = pm.q("room_id"),
         tenant_id = pm.q("tenant_id"),
         pass = pm.q("guest_pass_id"),
+        role = pm.q("role"),
         state = pm.q("state"),
         deleted = pm.q("deleted_at"),
     )
@@ -212,6 +217,15 @@ impl WebrtcServiceImpl {
         sfu_ttl: i64,
         now: i64,
     ) -> Result<SessionMedia, Status> {
+        if peer.waiting {
+            return Ok(SessionMedia {
+                resume_token: resume_token(
+                    parse_uuid("peer_id", peer.peer_id)?,
+                    &self.guest_pass_key,
+                ),
+                ..Default::default()
+            });
+        }
         #[allow(unused_mut)]
         let mut media = SessionMedia {
             ice_servers: self.turn_credentials(&peer, ttl, now),
@@ -227,6 +241,7 @@ impl WebrtcServiceImpl {
                     peer_id: peer.peer_id.trim(),
                     display_name: peer.display_name.trim(),
                     guest: peer.guest,
+                    role: peer.role,
                 },
                 sfu_ttl,
                 now,
@@ -241,7 +256,7 @@ impl WebrtcServiceImpl {
             });
         }
         #[cfg(not(feature = "webrtc"))]
-        let _ = (sfu_ttl, peer.display_name, peer.guest);
+        let _ = (sfu_ttl, peer.display_name, peer.guest, peer.role);
         Ok(media)
     }
 
@@ -305,10 +320,31 @@ impl WebrtcServiceImpl {
         .bind(guest_pass)
         .fetch_optional(&mut *tx)
         .await
-        .map_err(|err| fail("lookup", err))?
-        .ok_or_else(call_ended_status)?;
+        .map_err(|err| fail("lookup", err))?;
+        let Some(row) = row else {
+            drop(tx);
+            return Err(self
+                .put_out_reason(tenant_id, peer_id)
+                .await?
+                .unwrap_or_else(call_ended_status));
+        };
         let mut peer = peer_from_row(&row)?;
         let room_id = parse_uuid("room_id", &peer.room_id)?;
+        if peer.state == webrtc_entity_pb::PeerState::Waiting as i32 {
+            // Still outside. Asking is what keeps the person in the queue.
+            sqlx::query(&format!(
+                "UPDATE {} SET {} = CURRENT_TIMESTAMP WHERE {} = $1::UUID",
+                pm.relation,
+                pm.q("updated_at"),
+                pm.q("peer_id"),
+            ))
+            .bind(peer_id)
+            .execute(&mut *tx)
+            .await
+            .map_err(|err| fail("waiting heartbeat", err))?;
+            tx.commit().await.map_err(|err| fail("commit", err))?;
+            return Ok(peer);
+        }
         if wait_for_member
             && !member_present(&mut tx, tenant_id, room_id)
                 .await
@@ -383,9 +419,13 @@ impl WebrtcServiceImpl {
         let _admit = self.admit(&req.tenant_id).await?;
         // A guest comes back through JoinRoomAsGuest, with the pass.
         let peer = self.return_peer(tenant_id, peer_id, None).await?;
-        let existing_peers = self
-            .other_peers(tenant_id, parse_uuid("room_id", &peer.room_id)?, peer_id)
-            .await?;
+        let waiting = peer.state == webrtc_entity_pb::PeerState::Waiting as i32;
+        let existing_peers = if waiting {
+            Vec::new()
+        } else {
+            self.other_peers(tenant_id, parse_uuid("room_id", &peer.room_id)?, peer_id)
+                .await?
+        };
         let now = chrono::Utc::now().timestamp();
         let ttl = self.session_ttl(req.ttl_seconds);
         let media = self
@@ -396,6 +436,8 @@ impl WebrtcServiceImpl {
                     peer_id: &peer.peer_id,
                     display_name: &peer.display_name,
                     guest: false,
+                    role: webrtc_entity_pb::PeerRole::try_from(peer.role).unwrap_or_default(),
+                    waiting,
                 },
                 ttl,
                 ttl,
@@ -415,6 +457,7 @@ impl WebrtcServiceImpl {
             sfu_join_token: media.sfu_join_token,
             sfu_token_expires_at: media.sfu_token_expires_at,
             resume_token: media.resume_token,
+            waiting,
         }))
     }
 
@@ -457,6 +500,7 @@ impl WebrtcServiceImpl {
                     parse_uuid("tenant_id", &tenant_id)?,
                     parse_uuid("room_id", &text("room_id")?)?,
                     peer_id,
+                    None,
                 )
                 .await?
             }
@@ -573,6 +617,7 @@ impl WebrtcServiceImpl {
         tenant_id: Uuid,
         room_id: Uuid,
         peer_id: Uuid,
+        reason: Option<&str>,
     ) -> Result<bool, Status> {
         forget_peer_touch(peer_id);
         let pool = self.require_pool()?;
@@ -589,12 +634,14 @@ impl WebrtcServiceImpl {
                 WHERE {peer} = $1::UUID AND {room} = $2::UUID AND {tenant} = $3::UUID \
                   AND {deleted} IS NULL FOR UPDATE) \
              UPDATE {rel} p SET {state} = 'CLOSED', \
-               {left} = COALESCE(p.{left}, CURRENT_TIMESTAMP), {deleted} = CURRENT_TIMESTAMP \
+               {left} = COALESCE(p.{left}, CURRENT_TIMESTAMP), {deleted} = CURRENT_TIMESTAMP, \
+               {reason} = $4 \
              FROM leaving l WHERE p.{peer} = l.leaving_peer_id \
              RETURNING l.old_state = 'CONNECTED'",
             rel = m.relation,
             state = m.q("state"),
             left = m.q("left_at"),
+            reason = m.q("left_reason"),
             deleted = m.q("deleted_at"),
             peer = m.q("peer_id"),
             room = m.q("room_id"),
@@ -603,6 +650,7 @@ impl WebrtcServiceImpl {
         .bind(peer_id)
         .bind(room_id)
         .bind(tenant_id)
+        .bind(reason)
         .fetch_optional(&mut *tx)
         .await
         .map_err(|err| fail("update", err))?;
@@ -623,7 +671,7 @@ impl WebrtcServiceImpl {
             &tenant_id.to_string(),
             &room_id.to_string(),
             &peer_id.to_string(),
-            None,
+            reason,
         )
         .await;
         // The peer has left whatever happens to the guests; the sweep retries.

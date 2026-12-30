@@ -60,10 +60,15 @@ mod sessions;
 #[cfg(all(test, feature = "webrtc"))]
 mod sessions_live;
 
+mod controls;
+mod recording;
+
 #[cfg(feature = "webrtc")]
 mod sfu;
 #[cfg(feature = "webrtc")]
 mod sfu_livekit;
+#[cfg(feature = "webrtc")]
+mod sfu_livekit_egress;
 
 #[cfg(feature = "webrtc")]
 #[async_trait::async_trait]
@@ -112,6 +117,55 @@ pub(crate) trait SfuBridge: Send + Sync {
     async fn kick_peer(&self, tenant_id: &str, room_id: &str, peer_id: &str) -> Result<(), String>;
 
     async fn close_room_hook(&self, room_id: &str) -> Result<(), String>;
+
+    /// Apply a changed role to someone who may be connected.
+    async fn apply_role(
+        &self,
+        _tenant_id: &str,
+        _room_id: &str,
+        _participant: SfuParticipant<'_>,
+    ) -> Result<(), String> {
+        Ok(())
+    }
+
+    async fn mute_microphone(
+        &self,
+        _tenant_id: &str,
+        _room_id: &str,
+        _peer_id: &str,
+    ) -> Result<(), String> {
+        Err("this media server cannot mute a participant".to_string())
+    }
+
+    /// Tell the pages in the call that who is in it, or waits, has changed.
+    async fn notify_room(&self, _room_id: &str) -> Result<(), String> {
+        Ok(())
+    }
+
+    /// What is missing before the SFU can record; `None`: it can.
+    fn recording_gap(&self) -> Option<String> {
+        Some("the media server of this broker cannot record".to_string())
+    }
+
+    async fn start_recording(
+        &self,
+        _recording: SfuRecording,
+    ) -> Result<SfuRecordingState, String> {
+        Err("the media server of this broker cannot record".to_string())
+    }
+
+    async fn stop_recording(&self, _id: &str) -> Result<SfuRecordingState, String> {
+        Err("the media server of this broker cannot record".to_string())
+    }
+
+    /// The recordings with this id, of this room, or all (both empty).
+    async fn recordings(
+        &self,
+        _id: &str,
+        _room_id: &str,
+    ) -> Result<Vec<SfuRecordingState>, String> {
+        Err("the media server of this broker cannot record".to_string())
+    }
 }
 
 /// Whom an SFU join token is for.
@@ -123,6 +177,34 @@ pub(crate) struct SfuParticipant<'a> {
     pub(crate) display_name: &'a str,
     /// Joined with a guest pass: the name is what the guest typed.
     pub(crate) guest: bool,
+    pub(crate) role: webrtc_entity_pb::PeerRole,
+}
+
+/// A recording to start: one room, or one person's track in it.
+#[cfg(feature = "webrtc")]
+#[derive(Clone, Debug)]
+pub(crate) struct SfuRecording {
+    pub(crate) tenant_id: String,
+    pub(crate) room_id: String,
+    /// The peer and what it sends: `AUDIO`, `VIDEO` or `SCREEN`.
+    pub(crate) track: Option<(String, String)>,
+    /// Object key.
+    pub(crate) path: String,
+    pub(crate) audio_only: bool,
+    pub(crate) layout: String,
+}
+
+/// A recording as the SFU knows it. `room_id` is what it was started for.
+#[cfg(feature = "webrtc")]
+#[derive(Clone, Debug, Default, PartialEq)]
+pub(crate) struct SfuRecordingState {
+    pub(crate) id: String,
+    pub(crate) room_id: String,
+    pub(crate) status: i32,
+    pub(crate) kind: &'static str,
+    pub(crate) path: String,
+    pub(crate) started_at: i64,
+    pub(crate) ended_at: i64,
 }
 
 #[cfg(feature = "webrtc")]
@@ -306,11 +388,11 @@ const SFU_NOT_AVAILABLE_MESSAGE: &str = "WebRTC SFU is not available: this UDB b
 /// Egress requested but the operator has not enabled it (`UDB_WEBRTC_EGRESS_ENABLED` unset).
 const EGRESS_NOT_ENABLED: &str = "EGRESS_NOT_ENABLED";
 const EGRESS_NOT_ENABLED_MESSAGE: &str =
-    "webrtc egress is not enabled; set UDB_WEBRTC_EGRESS_ENABLED=1 and wire an egress backend";
-/// Egress enabled but no recording/egress backend is wired (mounted but degraded).
+    "webrtc egress is not enabled; set UDB_WEBRTC_EGRESS_ENABLED=1";
+/// Egress enabled, but nothing in this broker can record.
 const EGRESS_BACKEND_UNAVAILABLE: &str = "EGRESS_BACKEND_UNAVAILABLE";
 const EGRESS_BACKEND_UNAVAILABLE_MESSAGE: &str =
-    "webrtc egress is enabled but no egress backend is wired (mounted but degraded)";
+    "webrtc egress is enabled, but recording needs a LiveKit media server with its Egress service";
 /// Egress id belongs to a different tenant than the authenticated request.
 const EGRESS_TENANT_SCOPE_MISMATCH: &str = "EGRESS_TENANT_SCOPE_MISMATCH";
 const EGRESS_TENANT_SCOPE_MISMATCH_MESSAGE: &str =
@@ -332,14 +414,11 @@ const EGRESS_ID_PREFIX: &str = "eg";
 enum EgressCapability {
     /// `UDB_WEBRTC_EGRESS_ENABLED` unset/false — egress is off (fail closed).
     Disabled,
-    /// Flag set, but no recording/egress backend is wired yet — the capability
-    /// is mounted but degraded; start/stop/list fail closed honestly.
-    EnabledNoBackend,
+    /// Flag set. Whether a recording can be made is up to the media server.
+    Enabled,
 }
 
-/// Resolve the egress capability once from the environment. Default (unset) is
-/// [`EgressCapability::Disabled`] — fail closed. A real backend would upgrade the
-/// returned state to a future `Ready` variant.
+/// Resolve the egress capability once from the environment; unset is off.
 fn resolve_egress_capability() -> EgressCapability {
     let enabled = std::env::var("UDB_WEBRTC_EGRESS_ENABLED")
         .ok()
@@ -351,27 +430,10 @@ fn resolve_egress_capability() -> EgressCapability {
         })
         .unwrap_or(false);
     if enabled {
-        EgressCapability::EnabledNoBackend
+        EgressCapability::Enabled
     } else {
         EgressCapability::Disabled
     }
-}
-
-/// Server-derived, tenant-scoped egress id. Encodes the verified tenant so a
-/// later Stop/List can reject an id that is not scoped to the caller's tenant
-/// (cross-tenant leak guard). The caller NEVER supplies an egress_id on start.
-fn new_egress_id(tenant_id: &str) -> String {
-    format!("{EGRESS_ID_PREFIX}-{}-{}", tenant_id.trim(), Uuid::new_v4())
-}
-
-/// True iff `egress_id` was minted for `tenant_id` (see [`new_egress_id`]): it
-/// must carry the `eg-<tenant>-` prefix and a parseable UUID suffix.
-fn egress_id_is_tenant_scoped(egress_id: &str, tenant_id: &str) -> bool {
-    let want = format!("{EGRESS_ID_PREFIX}-{}-", tenant_id.trim());
-    egress_id
-        .strip_prefix(&want)
-        .map(|rest| Uuid::parse_str(rest).is_ok())
-        .unwrap_or(false)
 }
 
 fn webrtc_policy_status_with_reason(
@@ -630,6 +692,12 @@ struct JoinInput<'a> {
     guest_pass_id: Option<Uuid>,
     /// The pass admits guests only while a member is in the room.
     wait_for_member: bool,
+    role: webrtc_entity_pb::PeerRole,
+    /// The application's id of the person; at most one peer per person is in.
+    person_id: &'a str,
+    take_over: bool,
+    /// A host lets the person in first.
+    needs_admission: bool,
 }
 
 fn webrtc_capability_status(
@@ -873,14 +941,21 @@ impl WebrtcServiceImpl {
 
     // ── Egress capability (master-plan 5.5) ──────────────────────────────────
 
-    /// Honest egress capability label for health/capabilities reporting:
-    /// `"disabled"` (flag unset) or `"degraded"` (flag set but no egress backend
-    /// wired — mounted but degraded). Becomes `"ready"` once a backend exists.
+    /// `"disabled"` (flag unset), `"degraded"` (flag set, but nothing here can
+    /// record) or `"ready"`.
     pub(crate) fn egress_capability_label(&self) -> &'static str {
-        match self.egress {
-            EgressCapability::Disabled => "disabled",
-            EgressCapability::EnabledNoBackend => "degraded",
+        if self.egress == EgressCapability::Disabled {
+            return "disabled";
         }
+        #[cfg(feature = "webrtc")]
+        if self
+            .sfu_bridge
+            .as_ref()
+            .is_some_and(|bridge| bridge.recording_gap().is_none())
+        {
+            return "ready";
+        }
+        "degraded"
     }
 
     /// Flag gate: fail closed with `FAILED_PRECONDITION`/`EGRESS_NOT_ENABLED`
@@ -889,49 +964,8 @@ impl WebrtcServiceImpl {
     fn require_egress_enabled(&self, operation: &'static str) -> Result<(), Status> {
         match self.egress {
             EgressCapability::Disabled => Err(egress_not_enabled_status(operation)),
-            EgressCapability::EnabledNoBackend => Ok(()),
+            EgressCapability::Enabled => Ok(()),
         }
-    }
-
-    /// `FAILED_PRECONDITION`/`EGRESS_BACKEND_UNAVAILABLE` — egress is enabled but
-    /// no recording/egress backend is wired (mounted but degraded).
-    fn egress_backend_unavailable(operation: &'static str) -> Status {
-        egress_backend_unavailable_status(operation)
-    }
-
-    /// Backend seam: start a recording/egress job. Returns the lifecycle status
-    /// (`EgressStatus::Starting`) once a real backend is wired; until then it is
-    /// the mounted-but-degraded fail-closed path.
-    async fn start_egress_backend(
-        &self,
-        _egress_id: &str,
-        _room_id: &str,
-        _track_id: Option<&str>,
-        operation: &'static str,
-        _kind: &str,
-    ) -> Result<i32, Status> {
-        Err(Self::egress_backend_unavailable(operation))
-    }
-
-    /// Backend seam: stop a running egress job. Returns `EgressStatus::Stopping`
-    /// once a real backend is wired.
-    async fn stop_egress_backend(
-        &self,
-        _egress_id: &str,
-        operation: &'static str,
-    ) -> Result<i32, Status> {
-        Err(Self::egress_backend_unavailable(operation))
-    }
-
-    /// Backend seam: list the tenant's egress jobs. Returns the live jobs once a
-    /// real backend is wired; until then it fails closed (degraded).
-    async fn list_egress_backend(
-        &self,
-        _tenant_id: &str,
-        _room_id: &str,
-        operation: &'static str,
-    ) -> Result<Vec<webrtc_pb::EgressInfo>, Status> {
-        Err(Self::egress_backend_unavailable(operation))
     }
 
     /// Emit the `EgressStarted` outbox event (partition by room).
@@ -1012,25 +1046,29 @@ impl WebrtcServiceImpl {
         .await;
     }
 
+    /// The peer's display name, whether it joined with a guest pass, and its role.
     async fn require_active_peer_membership(
         &self,
         pool: &PgPool,
         tenant_id: Uuid,
         room_id: Uuid,
         peer_id: Uuid,
-    ) -> Result<(), Status> {
+    ) -> Result<(String, bool, webrtc_entity_pb::PeerRole), Status> {
         let pm = peer_model();
         let rm = room_model();
         // Transitional P4 gate: membership validation is a cross-entity join with
         // state guards; keep it on the Postgres-native path until typed native
         // reads expose a portable join/capability contract.
-        let member: Option<i32> = sqlx::query_scalar(&format!(
-            "SELECT 1 FROM {prel} p \
+        let member: Option<(String, bool, String)> = sqlx::query_as(&format!(
+            "SELECT COALESCE(p.{pname}, ''), p.{ppass} IS NOT NULL, COALESCE(p.{prole}, '') FROM {prel} p \
              JOIN {rrel} r ON r.{rrid} = p.{prid} AND r.{rtid} = p.{ptid} \
              WHERE p.{ppid} = $1::UUID AND p.{prid} = $2::UUID AND p.{ptid} = $3::UUID \
                AND p.{pdel} IS NULL AND p.{pstate} = 'CONNECTED' \
                AND r.{rdel} IS NULL AND r.{rstate} = 'ACTIVE' \
              LIMIT 1",
+            pname = pm.q("display_name"),
+            ppass = pm.q("guest_pass_id"),
+            prole = pm.q("role"),
             prel = pm.relation,
             rrel = rm.relation,
             rrid = rm.q("room_id"),
@@ -1057,10 +1095,8 @@ impl WebrtcServiceImpl {
                 format!("verify peer membership failed: {err}"),
             )
         })?;
-        if member.is_none() {
-            return Err(peer_not_active_status());
-        }
-        Ok(())
+        let (name, guest, role) = member.ok_or_else(peer_not_active_status)?;
+        Ok((name, guest, controls::role_from_db(&role, guest)))
     }
 
     /// Shared join body for `join_room` and `join_session`: atomically claim a
@@ -1097,17 +1133,30 @@ impl WebrtcServiceImpl {
             return Err(guest_passes::guest_pass_exhausted_status());
         }
 
+        let replaced = controls::one_place_per_person(
+            &mut tx,
+            tenant_id,
+            room_id,
+            input.person_id,
+            input.take_over,
+        )
+        .await?;
+
         // Atomically claim a participant slot: increment participant_count only if
         // the room exists, belongs to the tenant, is open, and has capacity. 0 rows
         // ⇒ reject — no peer is inserted into a missing/foreign/closed/full room,
         // and capacity is enforced atomically (no TOCTOU).
-        if !sessions::claim_room_place(&mut tx, tenant_id, room_id)
+        // Someone who waits outside takes none before a host lets them in.
+        if input.needs_admission {
+            controls::claim_waiting_place(&mut tx, tenant_id, room_id).await?;
+        } else if !sessions::claim_room_place(&mut tx, tenant_id, room_id)
             .await
             .map_err(|err| fail("slot claim", err))?
         {
             return Err(room_not_joinable_status());
         }
         if input.wait_for_member
+            && !input.needs_admission
             && !sessions::member_present(&mut tx, tenant_id, room_id)
                 .await
                 .map_err(|err| fail("member check", err))?
@@ -1117,8 +1166,8 @@ impl WebrtcServiceImpl {
 
         sqlx::query(&format!(
             "INSERT INTO {rel} \
-             ({peer_id}, {room_id}, {tenant_id}, {display_name}, {state}, {metadata}, {user_agent}, {joined_at}, {guest_pass_id}) \
-             VALUES ($1::UUID, $2::UUID, $3::UUID, $4, 'CONNECTED', $5::JSONB, $6, CURRENT_TIMESTAMP, $7::UUID)",
+             ({peer_id}, {room_id}, {tenant_id}, {display_name}, {state}, {metadata}, {user_agent}, {joined_at}, {guest_pass_id}, {role}, {person_id}, {updated_at}) \
+             VALUES ($1::UUID, $2::UUID, $3::UUID, $4, $8, $5::JSONB, $6, CURRENT_TIMESTAMP, $7::UUID, $9, NULLIF($10, ''), CURRENT_TIMESTAMP)",
             peer_id = m.q("peer_id"),
             room_id = m.q("room_id"),
             tenant_id = m.q("tenant_id"),
@@ -1128,6 +1177,9 @@ impl WebrtcServiceImpl {
             user_agent = m.q("user_agent"),
             joined_at = m.q("joined_at"),
             guest_pass_id = m.q("guest_pass_id"),
+            role = m.q("role"),
+            person_id = m.q("person_id"),
+            updated_at = m.q("updated_at"),
         ))
         .bind(&peer_id)
         .bind(room_id)
@@ -1136,10 +1188,35 @@ impl WebrtcServiceImpl {
         .bind(&metadata)
         .bind(input.user_agent)
         .bind(input.guest_pass_id)
+        .bind(if input.needs_admission {
+            "WAITING"
+        } else {
+            "CONNECTED"
+        })
+        .bind(controls::role_to_db(input.role))
+        .bind(input.person_id)
         .execute(&mut *tx)
         .await
         .map_err(|err| fail("peer insert", err))?;
+        if input.needs_admission {
+            self.record_peer_change(
+                &mut tx,
+                &tenant_id.to_string(),
+                &room_id.to_string(),
+                &peer_id,
+                None,
+                serde_json::json!({
+                    "change": "waiting",
+                    "role": controls::role_name(input.role),
+                }),
+            )
+            .await?;
+        }
         tx.commit().await.map_err(|err| fail("commit", err))?;
+        for old in &replaced {
+            self.announce_peer_left(pool, tenant_id_str, room_id_str, old, Some(controls::REPLACED))
+                .await;
+        }
 
         // Fetch the freshly-created peer + the other peers already in the room.
         let projection = peer_select_projection(&m);
@@ -1155,6 +1232,11 @@ impl WebrtcServiceImpl {
         .await
         .map_err(|err| webrtc_internal_status("join_room", format!("reload peer failed: {err}")))?;
         let peer = peer_from_row(&self_row)?;
+        if input.needs_admission {
+            // Outside: nobody but a host learns of them, and they of nobody.
+            self.notify_call(room_id_str).await;
+            return Ok((peer, Vec::new()));
+        }
 
         let existing_peers = self
             .other_peers(tenant_id, room_id, parse_uuid("peer_id", &peer_id)?)
@@ -1617,6 +1699,8 @@ impl WebrtcServiceImpl {
             }
         }
 
+        self.forget_waiting_peers().await?;
+
         // Rooms that lost someone may hold guests that wait for a member.
         let rooms: std::collections::BTreeSet<(Uuid, Uuid)> = rows
             .iter()
@@ -1631,7 +1715,8 @@ impl WebrtcServiceImpl {
         #[cfg(feature = "webrtc")]
         {
             self.return_peers_seen_in_sfu(batch_size).await?;
-            self.evict_revoked_guests().await?;
+            self.keep_changed_roles().await?;
+            self.evict_put_out_peers().await?;
         }
 
         Ok(rows.len())
@@ -1662,6 +1747,7 @@ impl WebrtcServiceImpl {
         let rows = sqlx::query(&format!(
             "SELECT {peer}::TEXT AS peer_id, {room}::TEXT AS room_id, {tenant}::TEXT AS tenant_id \
              FROM {rel} WHERE {state} = 'CONNECTED' AND {deleted} IS NULL \
+               AND {role} IS DISTINCT FROM 'LISTENER' \
                AND {updated} < NOW() - make_interval(secs => $1::DOUBLE PRECISION) \
              ORDER BY {updated} LIMIT $2",
             peer = pm.q("peer_id"),
@@ -1670,6 +1756,7 @@ impl WebrtcServiceImpl {
             rel = pm.relation,
             state = pm.q("state"),
             deleted = pm.q("deleted_at"),
+            role = pm.q("role"),
             updated = pm.q("updated_at"),
         ))
         .bind(stale_after_secs as f64)
@@ -1760,6 +1847,10 @@ fn peer_model() -> NativeModel {
             "joined_at",
             "left_at",
             "guest_pass_id",
+            "role",
+            "person_id",
+            "left_reason",
+            "role_changed_at",
             "deleted_at",
             // Auto-injected audit column (Peer has `audit_fields: true`); used as
             // the signaling last-seen heartbeat by the stale-peer reaper, not a
@@ -1930,6 +2021,7 @@ fn peer_state_from_db(value: &str) -> i32 {
         "DISCONNECTED" | "PEER_STATE_DISCONNECTED" => S::Disconnected as i32,
         "FAILED" | "PEER_STATE_FAILED" => S::Failed as i32,
         "CLOSED" | "PEER_STATE_CLOSED" => S::Closed as i32,
+        "WAITING" | "PEER_STATE_WAITING" => S::Waiting as i32,
         _ => S::Unspecified as i32,
     }
 }
@@ -1946,6 +2038,7 @@ fn peer_state_to_db(value: &str, default: &str) -> Result<String, Status> {
         "DISCONNECTED" | "PEER_STATE_DISCONNECTED" => "DISCONNECTED",
         "FAILED" | "PEER_STATE_FAILED" => "FAILED",
         "CLOSED" | "PEER_STATE_CLOSED" => "CLOSED",
+        "WAITING" | "PEER_STATE_WAITING" => "WAITING",
         other => {
             return Err(webrtc_validation_fields(
                 format!("unknown peer state: {other}"),
@@ -2039,6 +2132,8 @@ fn peer_select_projection(m: &NativeModel) -> String {
         m.text_or_empty("metadata"),
         m.text_or_empty("user_agent"),
         m.text_or_empty("guest_pass_id"),
+        m.text_or_empty("role"),
+        m.text_or_empty("person_id"),
     ]
     .join(", ")
 }
@@ -2046,6 +2141,8 @@ fn peer_select_projection(m: &NativeModel) -> String {
 fn peer_from_row(row: &sqlx::postgres::PgRow) -> Result<webrtc_entity_pb::Peer, Status> {
     let map =
         |e: sqlx::Error| webrtc_internal_status("decode_peer", format!("decode peer failed: {e}"));
+    let guest_pass_id: String = row.try_get("guest_pass_id").map_err(map)?;
+    let role: String = row.try_get("role").map_err(map)?;
     Ok(webrtc_entity_pb::Peer {
         peer_id: row.try_get("peer_id").map_err(map)?,
         room_id: row.try_get("room_id").map_err(map)?,
@@ -2054,7 +2151,9 @@ fn peer_from_row(row: &sqlx::postgres::PgRow) -> Result<webrtc_entity_pb::Peer, 
         state: peer_state_from_db(&row.try_get::<String, _>("state").map_err(map)?),
         metadata: row.try_get("metadata").map_err(map)?,
         user_agent: row.try_get("user_agent").map_err(map)?,
-        guest_pass_id: row.try_get("guest_pass_id").map_err(map)?,
+        role: controls::role_from_db(&role, !guest_pass_id.is_empty()) as i32,
+        person_id: row.try_get("person_id").map_err(map)?,
+        guest_pass_id,
         ..Default::default()
     })
 }
@@ -2172,6 +2271,8 @@ fn peer_projection() -> LogicalProjection {
             "metadata",
             "user_agent",
             "guest_pass_id",
+            "role",
+            "person_id",
         ]
         .into_iter()
         .map(String::from),
@@ -2227,6 +2328,11 @@ fn peer_from_json(row: &serde_json::Value) -> webrtc_entity_pb::Peer {
         state: peer_state_from_db(&webrtc_json_str(row, "state")),
         metadata: webrtc_json_str(row, "metadata"),
         user_agent: webrtc_json_str(row, "user_agent"),
+        role: controls::role_from_db(
+            &webrtc_json_str(row, "role"),
+            !webrtc_json_str(row, "guest_pass_id").is_empty(),
+        ) as i32,
+        person_id: webrtc_json_str(row, "person_id"),
         guest_pass_id: webrtc_json_str(row, "guest_pass_id"),
         ..Default::default()
     }
@@ -2835,203 +2941,34 @@ impl RoomService for WebrtcServiceImpl {
         }))
     }
 
-    // ── Recording / egress (master-plan 5.5) ─────────────────────────────────
-    // Proto-first, fail-closed handlers. Gated ONCE at construction on
-    // `UDB_WEBRTC_EGRESS_ENABLED` (default unset = disabled). Disabled →
-    // FAILED_PRECONDITION/EGRESS_NOT_ENABLED; enabled-but-no-backend →
-    // FAILED_PRECONDITION/EGRESS_BACKEND_UNAVAILABLE (mounted-but-degraded
-    // honesty). NEVER UNIMPLEMENTED — the capability-lie / retry-storm guard.
-    // The code after each gate is the real wiring point and activates the moment
-    // a backend makes the `*_egress_backend` seam return Ok.
+    // ── Recording (recording.rs) ─────────────────────────────────────────────
 
     async fn start_room_composite(
         &self,
         request: Request<webrtc_pb::StartRoomCompositeRequest>,
     ) -> Result<Response<webrtc_pb::StartRoomCompositeResponse>, Status> {
-        let metadata = request.metadata().clone();
-        let req = request.into_inner();
-        validate_request_tenant(&metadata, &req.tenant_id)?;
-        let _admit = self.admit(&req.tenant_id).await?;
-        // Validate the room reference; tenant comes only from the validated input.
-        let _room_id = parse_uuid("room_id", &req.room_id)?;
-        // Fail closed unless the operator has enabled egress.
-        self.require_egress_enabled("start_room_composite")?;
-        // egress_id is SERVER-derived and bound to the verified tenant so it can
-        // never reference another tenant's session (cross-tenant leak guard).
-        let egress_id = new_egress_id(&req.tenant_id);
-        let pool = self.require_pool()?;
-        match self
-            .start_egress_backend(
-                &egress_id,
-                &req.room_id,
-                None,
-                "start_room_composite",
-                "room_composite",
-            )
-            .await
-        {
-            Ok(status) => {
-                self.emit_egress_started(
-                    pool,
-                    &egress_id,
-                    &req.tenant_id,
-                    &req.room_id,
-                    None,
-                    "room_composite",
-                )
-                .await;
-                Ok(Response::new(webrtc_pb::StartRoomCompositeResponse {
-                    egress_id,
-                    status,
-                    message: "egress starting".to_string(),
-                    error: None,
-                }))
-            }
-            Err(status) => {
-                self.emit_egress_failed(
-                    pool,
-                    &egress_id,
-                    &req.tenant_id,
-                    &req.room_id,
-                    &status.message().to_string(),
-                )
-                .await;
-                Err(status)
-            }
-        }
+        self.start_room_composite_impl(request).await
     }
 
     async fn start_track_egress(
         &self,
         request: Request<webrtc_pb::StartTrackEgressRequest>,
     ) -> Result<Response<webrtc_pb::StartTrackEgressResponse>, Status> {
-        let metadata = request.metadata().clone();
-        let req = request.into_inner();
-        validate_request_tenant(&metadata, &req.tenant_id)?;
-        let _admit = self.admit(&req.tenant_id).await?;
-        let _room_id = parse_uuid("room_id", &req.room_id)?;
-        let _track_id = parse_uuid("track_id", &req.track_id)?;
-        self.require_egress_enabled("start_track_egress")?;
-        let egress_id = new_egress_id(&req.tenant_id);
-        let pool = self.require_pool()?;
-        match self
-            .start_egress_backend(
-                &egress_id,
-                &req.room_id,
-                Some(req.track_id.as_str()),
-                "start_track_egress",
-                "track",
-            )
-            .await
-        {
-            Ok(status) => {
-                self.emit_egress_started(
-                    pool,
-                    &egress_id,
-                    &req.tenant_id,
-                    &req.room_id,
-                    Some(req.track_id.as_str()),
-                    "track",
-                )
-                .await;
-                Ok(Response::new(webrtc_pb::StartTrackEgressResponse {
-                    egress_id,
-                    status,
-                    message: "egress starting".to_string(),
-                    error: None,
-                }))
-            }
-            Err(status) => {
-                self.emit_egress_failed(
-                    pool,
-                    &egress_id,
-                    &req.tenant_id,
-                    &req.room_id,
-                    &status.message().to_string(),
-                )
-                .await;
-                Err(status)
-            }
-        }
+        self.start_track_egress_impl(request).await
     }
 
     async fn stop_egress(
         &self,
         request: Request<webrtc_pb::StopEgressRequest>,
     ) -> Result<Response<webrtc_pb::StopEgressResponse>, Status> {
-        let metadata = request.metadata().clone();
-        let req = request.into_inner();
-        validate_request_tenant(&metadata, &req.tenant_id)?;
-        let _admit = self.admit(&req.tenant_id).await?;
-        // Cross-tenant guard: the egress_id MUST be one minted for this tenant
-        // (see `new_egress_id`). Reject an id scoped to a different tenant before
-        // touching any backend — a tenant can never stop another's egress.
-        if !egress_id_is_tenant_scoped(&req.egress_id, &req.tenant_id) {
-            return Err(egress_tenant_scope_mismatch_status());
-        }
-        self.require_egress_enabled("stop_egress")?;
-        let pool = self.require_pool()?;
-        match self
-            .stop_egress_backend(&req.egress_id, "stop_egress")
-            .await
-        {
-            Ok(status) => {
-                self.emit_egress_stopped(pool, &req.egress_id, &req.tenant_id, "")
-                    .await;
-                Ok(Response::new(webrtc_pb::StopEgressResponse {
-                    egress_id: req.egress_id,
-                    status,
-                    message: "egress stopped".to_string(),
-                    error: None,
-                }))
-            }
-            Err(status) => {
-                self.emit_egress_failed(
-                    pool,
-                    &req.egress_id,
-                    &req.tenant_id,
-                    "",
-                    &status.message().to_string(),
-                )
-                .await;
-                Err(status)
-            }
-        }
+        self.stop_egress_impl(request).await
     }
 
     async fn list_egress(
         &self,
         request: Request<webrtc_pb::ListEgressRequest>,
     ) -> Result<Response<webrtc_pb::ListEgressResponse>, Status> {
-        let metadata = request.metadata().clone();
-        let req = request.into_inner();
-        validate_request_tenant(&metadata, &req.tenant_id)?;
-        let _admit = self.admit_read(&req.tenant_id).await?;
-        // Fail closed both when egress is disabled (EGRESS_NOT_ENABLED) and when
-        // it is enabled but no backend is wired (EGRESS_BACKEND_UNAVAILABLE) —
-        // a read must not silently advertise an empty list as "no jobs" while
-        // the subsystem is degraded.
-        self.require_egress_enabled("list_egress")?;
-        let page_window = native_offset_page_window(1, req.page_size, &req.page_token, 50);
-        let egresses = self
-            .list_egress_backend(&req.tenant_id, &req.room_id, "list_egress")
-            .await?;
-        let total_count = egresses.len() as i32;
-        let egresses = egresses
-            .into_iter()
-            .skip(page_window.offset)
-            .take(page_window.limit)
-            .collect::<Vec<_>>();
-        Ok(Response::new(webrtc_pb::ListEgressResponse {
-            next_page_token: native_next_page_token_for_total(
-                page_window.offset,
-                page_window.limit,
-                total_count as i64,
-            ),
-            egresses,
-            total_count,
-            error: None,
-        }))
+        self.list_egress_impl(request).await
     }
 }
 
@@ -3060,6 +2997,10 @@ impl PeerService for WebrtcServiceImpl {
                 user_agent: &req.user_agent,
                 guest_pass_id: None,
                 wait_for_member: false,
+                role: webrtc_entity_pb::PeerRole::Member,
+                person_id: "",
+                take_over: false,
+                needs_admission: false,
             })
             .await?;
 
@@ -3082,6 +3023,14 @@ impl PeerService for WebrtcServiceImpl {
         // Before the durable join: a session nothing can carry must not take a
         // place in the room.
         self.require_session_media("join_session")?;
+        let role = controls::requested_role(req.role)?;
+        let person_id = controls::person_id(&req.person_id)?;
+        if req.needs_admission && role == webrtc_entity_pb::PeerRole::Host {
+            return Err(webrtc_validation_fields(
+                "a host is not let in by a host",
+                [("needs_admission", "must be false for the HOST role")],
+            ));
+        }
         // Run the SAME atomic join (capacity-CAS + insert + reload + signal +
         // event) as join_room. Over-full/closed/foreign rooms reject here with
         // FailedPrecondition + ROOM_FULL.
@@ -3096,11 +3045,16 @@ impl PeerService for WebrtcServiceImpl {
                 user_agent: &req.user_agent,
                 guest_pass_id: None,
                 wait_for_member: false,
+                role,
+                person_id: &person_id,
+                take_over: req.take_over,
+                needs_admission: req.needs_admission,
             })
             .await?;
 
         let ttl = self.session_ttl(req.ttl_seconds);
         let now = chrono::Utc::now().timestamp();
+        let waiting = req.needs_admission;
         let media = self
             .session_media(
                 sessions::SessionPeer {
@@ -3109,6 +3063,8 @@ impl PeerService for WebrtcServiceImpl {
                     peer_id: &peer_id,
                     display_name: &req.display_name,
                     guest: false,
+                    role,
+                    waiting,
                 },
                 ttl,
                 ttl,
@@ -3138,6 +3094,7 @@ impl PeerService for WebrtcServiceImpl {
             sfu_join_token: media.sfu_join_token,
             sfu_token_expires_at: media.sfu_token_expires_at,
             resume_token: media.resume_token,
+            waiting,
         });
         // Clients from before the body carried these read them here.
         #[cfg(feature = "webrtc")]
@@ -3161,6 +3118,13 @@ impl PeerService for WebrtcServiceImpl {
         self.leave_session_impl(request).await
     }
 
+    async fn control_call(
+        &self,
+        request: Request<webrtc_pb::ControlCallRequest>,
+    ) -> Result<Response<webrtc_pb::ControlCallResponse>, Status> {
+        self.control_call_impl(request).await
+    }
+
     async fn leave_room(
         &self,
         request: Request<webrtc_pb::LeaveRoomRequest>,
@@ -3172,7 +3136,9 @@ impl PeerService for WebrtcServiceImpl {
         let tenant_id = parse_uuid("tenant_id", &req.tenant_id)?;
         let room_id = parse_uuid("room_id", &req.room_id)?;
         let peer_id = parse_uuid("peer_id", &req.peer_id)?;
-        let success = self.close_peer(tenant_id, room_id, peer_id).await?;
+        let success = self
+            .close_peer(tenant_id, room_id, peer_id, None)
+            .await?;
         Ok(Response::new(webrtc_pb::LeaveRoomResponse {
             success,
             error: None,
@@ -3480,7 +3446,9 @@ impl TurnService for WebrtcServiceImpl {
         let room_id = parse_uuid("room_id", &req.room_id)?;
         let peer_id = parse_uuid("peer_id", &req.peer_id)?;
         let pool = self.require_pool()?;
-        self.require_active_peer_membership(pool, tenant_id, room_id, peer_id)
+        #[cfg_attr(not(feature = "webrtc"), allow(unused_variables))]
+        let (display_name, guest, role) = self
+            .require_active_peer_membership(pool, tenant_id, room_id, peer_id)
             .await?;
         let ttl = if req.ttl_seconds > 0 {
             (req.ttl_seconds as i64).min(self.turn.default_ttl)
@@ -3515,7 +3483,18 @@ impl TurnService for WebrtcServiceImpl {
         };
         #[cfg(feature = "webrtc")]
         let sfu_join = self
-            .sfu_join_token(&req.tenant_id, &req.room_id, &req.peer_id, ttl, now)
+            .sfu_join_token(
+                &req.tenant_id,
+                &req.room_id,
+                SfuParticipant {
+                    peer_id: req.peer_id.trim(),
+                    display_name: display_name.trim(),
+                    guest,
+                    role,
+                },
+                ttl,
+                now,
+            )
             .await?;
 
         let response = Response::new(webrtc_pb::IssueCredentialsResponse {
@@ -4789,7 +4768,7 @@ mod tenant_scope_tests {
     #[tokio::test]
     async fn egress_enabled_without_backend_carries_capability_detail() {
         let mut svc = WebrtcServiceImpl::new();
-        svc.egress = EgressCapability::EnabledNoBackend;
+        svc.egress = EgressCapability::Enabled;
         let mut request = Request::new(webrtc_pb::ListEgressRequest {
             tenant_id: "tenant-a".to_string(),
             room_id: "room-a".to_string(),
@@ -4845,8 +4824,8 @@ mod tenant_scope_tests {
     #[tokio::test]
     async fn stop_egress_rejects_cross_tenant_egress_id() {
         let mut svc = WebrtcServiceImpl::new();
-        svc.egress = EgressCapability::EnabledNoBackend;
-        let foreign_id = new_egress_id("tenant-b");
+        svc.egress = EgressCapability::Enabled;
+        let foreign_id = "eg-tenant-b-EG_1".to_string();
         let mut request = Request::new(webrtc_pb::StopEgressRequest {
             tenant_id: "tenant-a".to_string(),
             egress_id: foreign_id,

@@ -1,14 +1,17 @@
 package udbclient
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"log/slog"
 	"mime"
 	"net/http"
 	"strings"
 
+	webrtcentityv1 "github.com/fahara02/udb/sdk/go/gen/udb/core/webrtc/entity/v1"
 	webrtcv1 "github.com/fahara02/udb/sdk/go/gen/udb/core/webrtc/services/v1"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -23,6 +26,10 @@ import (
 //	POST …/guest/join    { guest_token, display_name }
 //	POST …/guest/resume  { guest_token, resume_token }
 //	POST …/leave         { resume_token }
+//	POST …/control       { room_id, resume_token, action, peer_id?, role? }
+//
+// A join of someone a host has to let in answers { waiting: true, resume_token };
+// the page asks again with /resume.
 
 // CallPerson is what the server says about the person who joins.
 type CallPerson struct {
@@ -31,6 +38,15 @@ type CallPerson struct {
 	DisplayName string
 	// MetadataJSON is kept with the peer.
 	MetadataJSON string
+	// Role is what the person may do: "member" (or empty), "viewer", who only
+	// sees and hears, or "host", who also lets people in, mutes, removes and
+	// ends the call.
+	Role string
+	// PersonID is your id of the person: they are in the call on one device at a
+	// time.
+	PersonID string
+	// NeedsAdmission: a host lets the person in first.
+	NeedsAdmission bool
 	// WebRTC acts as this client instead of CallsConfig.WebRTC, for example the
 	// person's own sign-in instead of a service account.
 	WebRTC *WebRTCFacade
@@ -85,6 +101,15 @@ var callKinds = map[string]callKind{
 	"GUEST_PASS_REVOKED":   {http.StatusGone, "the link was turned off"},
 	"GUEST_PASS_USED_UP":   {http.StatusGone, "the link has been used as often as it allows"},
 	"RATE_LIMITED":         {http.StatusTooManyRequests, "too many tries, wait a moment"},
+	"ALREADY_IN_CALL":      {http.StatusConflict, "you are in this call on another device"},
+	"WAITING_ROOM_FULL":    {http.StatusConflict, "too many people wait for this call"},
+	"LAST_HOST":            {http.StatusConflict, "make someone else a host first"},
+	"NOT_WAITING":          {http.StatusConflict, "this person is in the call already"},
+	"NOT_A_HOST":           {http.StatusForbidden, "only a host can do this"},
+	"ADMISSION_DENIED":     {http.StatusForbidden, "you were not let in"},
+	"ADMISSION_TIMEOUT":    {http.StatusGone, "nobody let you in"},
+	"REPLACED":             {http.StatusGone, "the call continues on your other device"},
+	"REMOVED":              {http.StatusGone, "you were removed from the call"},
 	"INTERNAL":             {http.StatusInternalServerError, "the call could not be started"},
 	"SFU_NOT_AVAILABLE":    {http.StatusNotImplemented, "calls are not set up on this server"},
 	"TURN_NOT_CONFIGURED":  {http.StatusNotImplemented, "calls are not set up on this server"},
@@ -101,6 +126,15 @@ var callDecisions = map[string]string{
 	"guest_pass_expired":   "GUEST_PASS_EXPIRED",
 	"guest_pass_revoked":   "GUEST_PASS_REVOKED",
 	"guest_pass_used_up":   "GUEST_PASS_USED_UP",
+	"already_in_call":      "ALREADY_IN_CALL",
+	"waiting_room_full":    "WAITING_ROOM_FULL",
+	"last_host":            "LAST_HOST",
+	"not_waiting":          "NOT_WAITING",
+	"not_a_host":           "NOT_A_HOST",
+	"admission_denied":     "ADMISSION_DENIED",
+	"admission_timeout":    "ADMISSION_TIMEOUT",
+	"replaced":             "REPLACED",
+	"removed":              "REMOVED",
 	"webrtc_sfu":           "SFU_NOT_AVAILABLE",
 	"turn_secret":          "TURN_NOT_CONFIGURED",
 }
@@ -166,9 +200,47 @@ type callAnswer interface {
 	GetSfuTokenExpiresAt() *timestamppb.Timestamp
 	GetIceServers() []*webrtcv1.IceServer
 	GetResumeToken() string
+	GetWaiting() bool
 }
 
-func newCallGrant(answer callAnswer, roomID, peerID string) (*callGrant, error) {
+type callWaiting struct {
+	RoomID      string `json:"room_id"`
+	PeerID      string `json:"peer_id"`
+	Waiting     bool   `json:"waiting"`
+	ResumeToken string `json:"resume_token"`
+}
+
+type callPeer struct {
+	ID    string `json:"id"`
+	Name  string `json:"name"`
+	Role  string `json:"role"`
+	State string `json:"state"`
+}
+
+type callPeople struct {
+	HostPresent bool       `json:"host_present"`
+	People      []callPeer `json:"people"`
+}
+
+var callActions = map[string]webrtcv1.CallAction{
+	"list":   webrtcv1.CallAction_CALL_ACTION_LIST,
+	"admit":  webrtcv1.CallAction_CALL_ACTION_ADMIT,
+	"deny":   webrtcv1.CallAction_CALL_ACTION_DENY,
+	"role":   webrtcv1.CallAction_CALL_ACTION_SET_ROLE,
+	"mute":   webrtcv1.CallAction_CALL_ACTION_MUTE,
+	"remove": webrtcv1.CallAction_CALL_ACTION_REMOVE,
+	"end":    webrtcv1.CallAction_CALL_ACTION_END,
+}
+
+func callRole(name string) (webrtcentityv1.PeerRole, bool) {
+	value, ok := webrtcentityv1.PeerRole_value["PEER_ROLE_"+strings.ToUpper(name)]
+	return webrtcentityv1.PeerRole(value), ok && value != 0
+}
+
+func newCallGrant(answer callAnswer, roomID, peerID string) (any, error) {
+	if answer.GetWaiting() {
+		return callWaiting{RoomID: roomID, PeerID: peerID, Waiting: true, ResumeToken: answer.GetResumeToken()}, nil
+	}
 	if answer.GetSfuJoinToken() == "" {
 		return nil, &CallRefusal{Code: "SFU_NOT_AVAILABLE"}
 	}
@@ -196,6 +268,10 @@ type callRequest struct {
 	DisplayName string `json:"display_name"`
 	GuestToken  string `json:"guest_token"`
 	ResumeToken string `json:"resume_token"`
+	TakeOver    bool   `json:"take_over"`
+	Action      string `json:"action"`
+	PeerID      string `json:"peer_id"`
+	Role        string `json:"role"`
 }
 
 // NewCallsHandler answers the browser's call client. Mount it so that the
@@ -268,7 +344,7 @@ func (config CallsConfig) answer(w http.ResponseWriter, r *http.Request) (any, e
 	if err := json.Unmarshal(raw, &body); err != nil {
 		return nil, &CallRefusal{Code: "INVALID"}
 	}
-	for _, field := range []*string{&body.RoomID, &body.DisplayName, &body.GuestToken, &body.ResumeToken} {
+	for _, field := range []*string{&body.RoomID, &body.DisplayName, &body.GuestToken, &body.ResumeToken, &body.Action, &body.PeerID, &body.Role} {
 		*field = strings.TrimSpace(*field)
 	}
 	userAgent := strings.ToValidUTF8(r.UserAgent(), "")
@@ -305,7 +381,7 @@ func (config CallsConfig) answer(w http.ResponseWriter, r *http.Request) (any, e
 			return nil, err
 		}
 		return newCallGrant(joined, joined.GetRoomId(), joined.GetPeerId())
-	case "join", "resume":
+	case "join", "resume", "control":
 	default:
 		return nil, &CallRefusal{Code: "NOT_FOUND"}
 	}
@@ -329,7 +405,17 @@ func (config CallsConfig) answer(w http.ResponseWriter, r *http.Request) (any, e
 		if name == "" {
 			name = body.DisplayName
 		}
-		joined, err := webrtc.Peer.JoinSession(ctx, body.RoomID, name, person.MetadataJSON, userAgent, 0)
+		role := webrtcentityv1.PeerRole_PEER_ROLE_MEMBER
+		if person.Role != "" {
+			known := false
+			if role, known = callRole(person.Role); !known {
+				return nil, fmt.Errorf("Authorize gave the unknown role %q", person.Role)
+			}
+		}
+		joined, err := webrtc.Peer.Join(ctx, &webrtcv1.JoinSessionRequest{
+			RoomId: body.RoomID, DisplayName: name, Metadata: person.MetadataJSON, UserAgent: userAgent,
+			Role: role, PersonId: person.PersonID, NeedsAdmission: person.NeedsAdmission, TakeOver: body.TakeOver,
+		})
 		if err != nil {
 			return nil, err
 		}
@@ -337,6 +423,9 @@ func (config CallsConfig) answer(w http.ResponseWriter, r *http.Request) (any, e
 	}
 	if err := requireCallFields("resume_token", body.ResumeToken); err != nil {
 		return nil, err
+	}
+	if step == "control" {
+		return controlCall(ctx, webrtc, body)
 	}
 	back, err := webrtc.Peer.ResumeSession(ctx, body.ResumeToken)
 	if err != nil {
@@ -347,4 +436,40 @@ func (config CallsConfig) answer(w http.ResponseWriter, r *http.Request) (any, e
 		return nil, &CallRefusal{Code: "RESUME_TOKEN_INVALID"}
 	}
 	return newCallGrant(back, back.GetPeer().GetRoomId(), back.GetPeer().GetPeerId())
+}
+
+// controlCall is what the page's own person may do as a host: their resume token
+// always goes along, or the broker would ask only for the server's rights.
+func controlCall(ctx context.Context, webrtc *WebRTCFacade, body callRequest) (any, error) {
+	if err := requireCallFields("action", body.Action); err != nil {
+		return nil, err
+	}
+	action, ok := callActions[body.Action]
+	if !ok {
+		return nil, &CallRefusal{Code: "INVALID", Message: "action is not known"}
+	}
+	request := &webrtcv1.ControlCallRequest{
+		RoomId: body.RoomID, Action: action, PeerId: body.PeerID, ActorResumeToken: body.ResumeToken,
+	}
+	if action == webrtcv1.CallAction_CALL_ACTION_SET_ROLE {
+		if err := requireCallFields("role", body.Role); err != nil {
+			return nil, err
+		}
+		if request.Role, ok = callRole(body.Role); !ok {
+			return nil, &CallRefusal{Code: "INVALID", Message: "role is not known"}
+		}
+	}
+	call, err := webrtc.Peer.ControlCall(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	answer := callPeople{HostPresent: call.GetHostPresent(), People: []callPeer{}}
+	for _, peer := range call.GetPeers() {
+		answer.People = append(answer.People, callPeer{
+			ID: peer.GetPeerId(), Name: peer.GetDisplayName(),
+			Role:  strings.ToLower(strings.TrimPrefix(peer.GetRole().String(), "PEER_ROLE_")),
+			State: strings.ToLower(strings.TrimPrefix(peer.GetState().String(), "PEER_STATE_")),
+		})
+	}
+	return answer, nil
 }

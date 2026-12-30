@@ -922,6 +922,482 @@
           "message": "calls are not set up on this server"
         }
       }
+    },
+    {
+      "name": "the server's rules about the person go along, and who has to wait gets no media",
+      "path": "/join",
+      "body": {
+        "room_id": "r1",
+        "display_name": "Rina",
+        "take_over": true
+      },
+      "authorize": "waits",
+      "rpc": {
+        "method": "JoinSession",
+        "request": {
+          "role": "PEER_ROLE_HOST",
+          "person_id": "u1",
+          "needs_admission": true,
+          "take_over": true
+        },
+        "answer": {
+          "waiting": true,
+          "resume_token": "udbrs_p1.k",
+          "peer": {
+            "room_id": "r1",
+            "peer_id": "p1"
+          }
+        }
+      },
+      "status": 200,
+      "answer": {
+        "room_id": "r1",
+        "peer_id": "p1",
+        "waiting": true,
+        "resume_token": "udbrs_p1.k"
+      }
+    },
+    {
+      "name": "a page cannot choose its role",
+      "path": "/join",
+      "body": {
+        "room_id": "r1",
+        "display_name": "Rina",
+        "role": "host",
+        "take_over": "yes"
+      },
+      "rpc": {
+        "method": "JoinSession",
+        "request": {
+          "role": "PEER_ROLE_MEMBER",
+          "person_id": "",
+          "needs_admission": false,
+          "take_over": false
+        },
+        "answer": {
+          "waiting": true,
+          "resume_token": "udbrs_p1.k",
+          "peer": {
+            "room_id": "r1",
+            "peer_id": "p1"
+          }
+        }
+      },
+      "status": 200,
+      "answer": {
+        "room_id": "r1",
+        "peer_id": "p1",
+        "waiting": true,
+        "resume_token": "udbrs_p1.k"
+      }
+    },
+    {
+      "name": "a waiting guest asks again",
+      "path": "/guest/resume",
+      "body": {
+        "guest_token": "udbgp_1.k",
+        "resume_token": "udbrs_p1.k"
+      },
+      "rpc": {
+        "method": "JoinRoomAsGuest",
+        "request": {
+          "resume_token": "udbrs_p1.k"
+        },
+        "answer": {
+          "room_id": "r1",
+          "peer_id": "p1",
+          "waiting": true,
+          "resume_token": "udbrs_p1.k"
+        }
+      },
+      "status": 200,
+      "answer": {
+        "room_id": "r1",
+        "peer_id": "p1",
+        "waiting": true,
+        "resume_token": "udbrs_p1.k"
+      }
+    },
+    {
+      "name": "a host lets someone in",
+      "path": "/calls/control",
+      "body": {
+        "room_id": "r1",
+        "resume_token": "udbrs_p1.k",
+        "action": "admit",
+        "peer_id": "p2"
+      },
+      "rpc": {
+        "method": "ControlCall",
+        "request": {
+          "tenant_id": "11111111-1111-4111-8111-111111111111",
+          "room_id": "r1",
+          "action": "CALL_ACTION_ADMIT",
+          "peer_id": "p2",
+          "role": "PEER_ROLE_UNSPECIFIED",
+          "actor_resume_token": "udbrs_p1.k"
+        },
+        "answer": {
+          "host_present": true,
+          "peers": [
+            {
+              "peer_id": "p2",
+              "display_name": "Guest",
+              "role": "PEER_ROLE_GUEST",
+              "state": "PEER_STATE_WAITING",
+              "person_id": "secret"
+            },
+            {
+              "peer_id": "p1",
+              "display_name": "Rina",
+              "role": "PEER_ROLE_HOST",
+              "state": "PEER_STATE_CONNECTED"
+            }
+          ]
+        }
+      },
+      "status": 200,
+      "answer": {
+        "host_present": true,
+        "people": [
+          {
+            "id": "p2",
+            "name": "Guest",
+            "role": "guest",
+            "state": "waiting"
+          },
+          {
+            "id": "p1",
+            "name": "Rina",
+            "role": "host",
+            "state": "connected"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a host changes a role",
+      "path": "/control",
+      "body": {
+        "room_id": "r1",
+        "resume_token": "udbrs_p1.k",
+        "action": "role",
+        "peer_id": "p2",
+        "role": "viewer"
+      },
+      "rpc": {
+        "method": "ControlCall",
+        "request": {
+          "action": "CALL_ACTION_SET_ROLE",
+          "role": "PEER_ROLE_VIEWER"
+        },
+        "answer": {
+          "host_present": true
+        }
+      },
+      "status": 200,
+      "answer": {
+        "host_present": true,
+        "people": []
+      }
+    },
+    {
+      "name": "control without the page's own token never reaches the broker",
+      "path": "/control",
+      "body": {
+        "room_id": "r1",
+        "action": "end"
+      },
+      "status": 400,
+      "answer": {
+        "error": {
+          "code": "INVALID",
+          "message": "resume_token is required"
+        }
+      }
+    },
+    {
+      "name": "control asks the server first",
+      "path": "/control",
+      "body": {
+        "room_id": "r1",
+        "resume_token": "udbrs_p1.k",
+        "action": "end"
+      },
+      "authorize": "forbid",
+      "status": 403,
+      "answer": {
+        "error": {
+          "code": "FORBIDDEN",
+          "message": "you may not join this call"
+        }
+      }
+    },
+    {
+      "name": "an unknown action",
+      "path": "/control",
+      "body": {
+        "room_id": "r1",
+        "resume_token": "udbrs_p1.k",
+        "action": "explode"
+      },
+      "status": 400,
+      "answer": {
+        "error": {
+          "code": "INVALID",
+          "message": "action is not known"
+        }
+      }
+    },
+    {
+      "name": "an unknown role",
+      "path": "/control",
+      "body": {
+        "room_id": "r1",
+        "resume_token": "udbrs_p1.k",
+        "action": "role",
+        "role": "king"
+      },
+      "status": 400,
+      "answer": {
+        "error": {
+          "code": "INVALID",
+          "message": "role is not known"
+        }
+      }
+    },
+    {
+      "name": "a guest has no control route",
+      "path": "/guest/control",
+      "body": {
+        "room_id": "r1",
+        "resume_token": "udbrs_p1.k",
+        "action": "list"
+      },
+      "status": 404,
+      "answer": {
+        "error": {
+          "code": "NOT_FOUND",
+          "message": "there is no such call"
+        }
+      }
+    },
+    {
+      "name": "refused: ALREADY_IN_CALL",
+      "path": "/join",
+      "body": {
+        "room_id": "r1"
+      },
+      "rpc": {
+        "method": "JoinSession",
+        "request": {},
+        "error": {
+          "code": "FAILED_PRECONDITION",
+          "policy_decision_id": "already_in_call",
+          "capability_required": ""
+        }
+      },
+      "status": 409,
+      "answer": {
+        "error": {
+          "code": "ALREADY_IN_CALL",
+          "message": "you are in this call on another device"
+        }
+      }
+    },
+    {
+      "name": "refused: WAITING_ROOM_FULL",
+      "path": "/join",
+      "body": {
+        "room_id": "r1"
+      },
+      "rpc": {
+        "method": "JoinSession",
+        "request": {},
+        "error": {
+          "code": "FAILED_PRECONDITION",
+          "policy_decision_id": "waiting_room_full",
+          "capability_required": ""
+        }
+      },
+      "status": 409,
+      "answer": {
+        "error": {
+          "code": "WAITING_ROOM_FULL",
+          "message": "too many people wait for this call"
+        }
+      }
+    },
+    {
+      "name": "refused: REPLACED",
+      "path": "/resume",
+      "body": {
+        "room_id": "r1",
+        "resume_token": "udbrs_p1.k"
+      },
+      "rpc": {
+        "method": "ResumeSession",
+        "request": {},
+        "error": {
+          "code": "FAILED_PRECONDITION",
+          "policy_decision_id": "replaced",
+          "capability_required": ""
+        }
+      },
+      "status": 410,
+      "answer": {
+        "error": {
+          "code": "REPLACED",
+          "message": "the call continues on your other device"
+        }
+      }
+    },
+    {
+      "name": "refused: REMOVED",
+      "path": "/resume",
+      "body": {
+        "room_id": "r1",
+        "resume_token": "udbrs_p1.k"
+      },
+      "rpc": {
+        "method": "ResumeSession",
+        "request": {},
+        "error": {
+          "code": "FAILED_PRECONDITION",
+          "policy_decision_id": "removed",
+          "capability_required": ""
+        }
+      },
+      "status": 410,
+      "answer": {
+        "error": {
+          "code": "REMOVED",
+          "message": "you were removed from the call"
+        }
+      }
+    },
+    {
+      "name": "refused: ADMISSION_DENIED",
+      "path": "/resume",
+      "body": {
+        "room_id": "r1",
+        "resume_token": "udbrs_p1.k"
+      },
+      "rpc": {
+        "method": "ResumeSession",
+        "request": {},
+        "error": {
+          "code": "FAILED_PRECONDITION",
+          "policy_decision_id": "admission_denied",
+          "capability_required": ""
+        }
+      },
+      "status": 403,
+      "answer": {
+        "error": {
+          "code": "ADMISSION_DENIED",
+          "message": "you were not let in"
+        }
+      }
+    },
+    {
+      "name": "refused: ADMISSION_TIMEOUT",
+      "path": "/resume",
+      "body": {
+        "room_id": "r1",
+        "resume_token": "udbrs_p1.k"
+      },
+      "rpc": {
+        "method": "ResumeSession",
+        "request": {},
+        "error": {
+          "code": "FAILED_PRECONDITION",
+          "policy_decision_id": "admission_timeout",
+          "capability_required": ""
+        }
+      },
+      "status": 410,
+      "answer": {
+        "error": {
+          "code": "ADMISSION_TIMEOUT",
+          "message": "nobody let you in"
+        }
+      }
+    },
+    {
+      "name": "refused: LAST_HOST",
+      "path": "/control",
+      "body": {
+        "room_id": "r1",
+        "resume_token": "udbrs_p1.k",
+        "action": "list"
+      },
+      "rpc": {
+        "method": "ControlCall",
+        "request": {},
+        "error": {
+          "code": "FAILED_PRECONDITION",
+          "policy_decision_id": "last_host",
+          "capability_required": ""
+        }
+      },
+      "status": 409,
+      "answer": {
+        "error": {
+          "code": "LAST_HOST",
+          "message": "make someone else a host first"
+        }
+      }
+    },
+    {
+      "name": "refused: NOT_WAITING",
+      "path": "/control",
+      "body": {
+        "room_id": "r1",
+        "resume_token": "udbrs_p1.k",
+        "action": "list"
+      },
+      "rpc": {
+        "method": "ControlCall",
+        "request": {},
+        "error": {
+          "code": "FAILED_PRECONDITION",
+          "policy_decision_id": "not_waiting",
+          "capability_required": ""
+        }
+      },
+      "status": 409,
+      "answer": {
+        "error": {
+          "code": "NOT_WAITING",
+          "message": "this person is in the call already"
+        }
+      }
+    },
+    {
+      "name": "refused: NOT_A_HOST",
+      "path": "/control",
+      "body": {
+        "room_id": "r1",
+        "resume_token": "udbrs_p1.k",
+        "action": "list"
+      },
+      "rpc": {
+        "method": "ControlCall",
+        "request": {},
+        "error": {
+          "code": "PERMISSION_DENIED",
+          "policy_decision_id": "not_a_host",
+          "capability_required": ""
+        }
+      },
+      "status": 403,
+      "answer": {
+        "error": {
+          "code": "NOT_A_HOST",
+          "message": "only a host can do this"
+        }
+      }
     }
   ]
 }

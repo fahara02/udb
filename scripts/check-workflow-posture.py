@@ -560,7 +560,7 @@ TARGETED_PROOF_WORKFLOW_REQUIREMENTS = {
         ('python -m pip install -e "sdk/python"', "Python SDK editable install"),
         ("python scripts/livekit_sfu_smoke.py --selftest", "LiveKit smoke harness selftest"),
         ("--profile sfu", "SFU compose profile"),
-        ("postgres redis qdrant minio kafka livekit coturn udb-livekit", "SFU compose services"),
+        ("postgres redis qdrant minio kafka livekit livekit-egress coturn udb-livekit", "SFU compose services"),
         ("Bootstrap LiveKit SFU operator", "SFU operator bootstrap step"),
         ("udb auth bootstrap user", "SFU operator bootstrap command"),
         ("--username \"$UDB_SFU_OPERATOR_USERNAME\"", "SFU operator bootstrap username"),
@@ -571,7 +571,7 @@ TARGETED_PROOF_WORKFLOW_REQUIREMENTS = {
         ("--username \"$UDB_SFU_OPERATOR_USERNAME\"", "LiveKit smoke login username"),
         ("--password \"$UDB_SFU_OPERATOR_PASSWORD\"", "LiveKit smoke login password"),
         ("--livekit-http http://127.0.0.1:57880", "LiveKit HTTP target"),
-        ("--livekit-url ws://livekit:7880", "LiveKit internal URL"),
+        ("--livekit-url ws://127.0.0.1:57880", "LiveKit public URL"),
         ("livekit-sfu-smoke-logs", "LiveKit diagnostics artifact"),
         ('docker compose -p "$UDB_SFU_PROJECT"', "SFU compose scope"),
         ("down -v --remove-orphans", "SFU teardown"),
@@ -4382,6 +4382,8 @@ LINT_WORKFLOW_TRIGGER_PATHS = (
     ("scripts/generate-error-reasons.py", "error reason registry generator"),
     ("scripts/run-live-tests.py", "live test stall watchdog"),
     ("scripts/check-embedded-dev.py", "embedded developer-mode live proof"),
+    ("scripts/check-call-templates.py", "call template check"),
+    ("scripts/calls-smoke/**", "browser call smoke"),
     ("scripts/check-vendored-ffmpeg.py", "vendored ffmpeg guard"),
     ("scripts/gen-release-manifest.mjs", "release manifest generator"),
     ("scripts/gen-bench-bodies-skeleton.mjs", "benchmark body skeleton generator"),
@@ -4462,6 +4464,9 @@ LINT_WORKFLOW_TRIGGER_PATHS = (
 
 WORKFLOW_SCRIPT_REF_RE = re.compile(r"scripts/[A-Za-z0-9_.\-/]+")
 WORKFLOW_SCRIPT_REF_ALLOWLIST = {
+    # The directory of scripts/calls-smoke/**.
+    "scripts/calls-smoke",
+    "scripts/calls-smoke/",
     "scripts/download-actionlint.bash",  # External URL in lint-workflows.yml.
     "scripts/udb.ps1",  # Release asset name, not an in-repo helper.
 }
@@ -7142,11 +7147,11 @@ jobs:
           cargo test --locked --lib --features webrtc signal_offer_uses_injected_sfu_bridge -- --nocapture
       - run: python -m pip install -e "sdk/python"
       - run: python scripts/livekit_sfu_smoke.py --selftest
-      - run: docker compose -p "$UDB_SFU_PROJECT" -f docker-compose.integration.yml --profile sfu up -d --wait postgres redis qdrant minio kafka livekit coturn udb-livekit
+      - run: docker compose -p "$UDB_SFU_PROJECT" -f docker-compose.integration.yml --profile sfu up -d --wait postgres redis qdrant minio kafka livekit livekit-egress coturn udb-livekit
       - name: Bootstrap LiveKit SFU operator
         run: |
           docker compose -p "$UDB_SFU_PROJECT" -f docker-compose.integration.yml --profile sfu exec -T udb-livekit udb auth bootstrap user --username "$UDB_SFU_OPERATOR_USERNAME" --email "sfu-smoke@example.com" --password "$UDB_SFU_OPERATOR_PASSWORD" --tenant "$UDB_SFU_OPERATOR_TENANT" --project "$UDB_SFU_OPERATOR_PROJECT"
-      - run: python scripts/livekit_sfu_smoke.py --broker 127.0.0.1:50082 --auth-broker 127.0.0.1:50081 --username "$UDB_SFU_OPERATOR_USERNAME" --password "$UDB_SFU_OPERATOR_PASSWORD" --livekit-http http://127.0.0.1:57880 --livekit-url ws://livekit:7880 --api-key devkey --api-secret secret
+      - run: python scripts/livekit_sfu_smoke.py --broker 127.0.0.1:50082 --auth-broker 127.0.0.1:50081 --username "$UDB_SFU_OPERATOR_USERNAME" --password "$UDB_SFU_OPERATOR_PASSWORD" --livekit-http http://127.0.0.1:57880 --livekit-url ws://127.0.0.1:57880 --api-key devkey --api-secret secret
       - if: always()
         uses: actions/upload-artifact@v4
         with:

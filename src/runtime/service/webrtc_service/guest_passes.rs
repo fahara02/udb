@@ -58,6 +58,7 @@ fn guest_pass_model() -> NativeModel {
             "revoked_at",
             "last_used_at",
             "wait_for_member",
+            "needs_admission",
             "created_at",
             "updated_at",
         ],
@@ -200,6 +201,7 @@ struct GuestPassRecord {
     revoked_by: String,
     last_used_at: i64,
     wait_for_member: bool,
+    needs_admission: bool,
 }
 
 fn optional_timestamp(seconds: i64) -> Option<prost_types::Timestamp> {
@@ -229,6 +231,7 @@ impl GuestPassRecord {
             revoked_by: row.try_get("revoked_by").map_err(map)?,
             last_used_at: row.try_get("last_used_at_unix").map_err(map)?,
             wait_for_member: row.try_get("wait_for_member").map_err(map)?,
+            needs_admission: row.try_get("needs_admission").map_err(map)?,
         })
     }
 
@@ -260,6 +263,7 @@ impl GuestPassRecord {
             last_used_at: optional_timestamp(self.last_used_at),
             status: self.state(now).as_str().to_string(),
             wait_for_member: self.wait_for_member,
+            needs_admission: self.needs_admission,
         }
     }
 }
@@ -280,6 +284,7 @@ fn guest_pass_projection(m: &NativeModel) -> String {
         m.text_or_empty("revoked_by"),
         m.timestamp_unix_as("last_used_at", "last_used_at_unix"),
         m.q("wait_for_member"),
+        m.q("needs_admission"),
     ]
     .join(", ")
 }
@@ -456,9 +461,9 @@ impl WebrtcServiceImpl {
             .map_err(|err| fail("begin", err))?;
         // The pass exists only for an open room of this tenant.
         let row = sqlx::query(&format!(
-            "INSERT INTO {rel} ({id}, {tenant}, {room}, {label}, {hash}, {max}, {expires}, {by}, {wait}) \
+            "INSERT INTO {rel} ({id}, {tenant}, {room}, {label}, {hash}, {max}, {expires}, {by}, {wait}, {admission}) \
              SELECT $1::UUID, r.{rtenant}, r.{rroom}, $4, $5, $6, \
-                    now() + make_interval(secs => $7::DOUBLE PRECISION), $8, $9 \
+                    now() + make_interval(secs => $7::DOUBLE PRECISION), $8, $9, $10 \
              FROM {rooms} r WHERE r.{rroom} = $3::UUID AND r.{rtenant} = $2::UUID \
                AND r.{rdeleted} IS NULL AND r.{rstate} <> 'CLOSED' \
              RETURNING {projection}",
@@ -472,6 +477,7 @@ impl WebrtcServiceImpl {
             expires = m.q("expires_at"),
             by = m.q("created_by"),
             wait = m.q("wait_for_member"),
+            admission = m.q("needs_admission"),
             rooms = rm.relation,
             rroom = rm.q("room_id"),
             rtenant = rm.q("tenant_id"),
@@ -488,6 +494,7 @@ impl WebrtcServiceImpl {
         .bind(ttl as f64)
         .bind(created_by.trim())
         .bind(req.wait_for_member)
+        .bind(req.needs_admission)
         .fetch_optional(&mut *tx)
         .await
         .map_err(|err| fail("insert", err))?
@@ -769,7 +776,13 @@ impl WebrtcServiceImpl {
         // Mint first: a guest who cannot get media must not take a place or a use.
         let peer_id = Uuid::new_v4().to_string();
         let media = self
-            .guest_media(&record, &peer_id, &display_name, now)
+            .guest_media(
+                &record,
+                &peer_id,
+                &display_name,
+                webrtc_entity_pb::PeerRole::Guest,
+                now,
+            )
             .await?;
         self.join_room_inner(JoinInput {
             tenant_id: &record.tenant_id,
@@ -780,9 +793,14 @@ impl WebrtcServiceImpl {
             user_agent: &user_agent,
             guest_pass_id: Some(guest_pass_id),
             wait_for_member: record.wait_for_member,
+            role: webrtc_entity_pb::PeerRole::Guest,
+            person_id: "",
+            take_over: false,
+            needs_admission: record.needs_admission,
         })
         .await?;
-        Ok(Self::guest_answer(record, peer_id, media))
+        let waiting = record.needs_admission;
+        Ok(Self::guest_answer(record, peer_id, media, waiting))
     }
 
     /// The same guest again, after a reload or a lost network.
@@ -801,31 +819,47 @@ impl WebrtcServiceImpl {
                 Some(guest_pass_id),
             )
             .await?;
+        let waiting = peer.state == webrtc_entity_pb::PeerState::Waiting as i32;
         let media = self
             .guest_media(
                 &record,
                 &peer.peer_id,
                 &peer.display_name,
+                webrtc_entity_pb::PeerRole::try_from(peer.role).unwrap_or_default(),
                 chrono::Utc::now().timestamp(),
             )
             .await?;
-        Ok(Self::guest_answer(record, peer.peer_id, media))
+        Ok(Self::guest_answer(record, peer.peer_id, media, waiting))
     }
 
     fn guest_answer(
         record: GuestPassRecord,
         peer_id: String,
         media: sessions::SessionMedia,
+        waiting: bool,
     ) -> Response<webrtc_pb::JoinRoomAsGuestResponse> {
         Response::new(webrtc_pb::JoinRoomAsGuestResponse {
             room_id: record.room_id,
             peer_id,
             guest_pass_id: record.guest_pass_id,
-            sfu_url: media.sfu_url,
-            sfu_join_token: media.sfu_join_token,
-            sfu_token_expires_at: media.sfu_token_expires_at,
+            sfu_url: if waiting {
+                String::new()
+            } else {
+                media.sfu_url
+            },
+            sfu_join_token: if waiting {
+                String::new()
+            } else {
+                media.sfu_join_token
+            },
+            sfu_token_expires_at: media.sfu_token_expires_at.filter(|_| !waiting),
             error: None,
-            ice_servers: media.ice_servers,
+            waiting,
+            ice_servers: if waiting {
+                Vec::new()
+            } else {
+                media.ice_servers
+            },
             resume_token: media.resume_token,
         })
     }
@@ -836,6 +870,7 @@ impl WebrtcServiceImpl {
         record: &GuestPassRecord,
         peer_id: &str,
         display_name: &str,
+        role: webrtc_entity_pb::PeerRole,
         now: i64,
     ) -> Result<sessions::SessionMedia, Status> {
         let media = self
@@ -846,6 +881,10 @@ impl WebrtcServiceImpl {
                     peer_id,
                     display_name,
                     guest: true,
+                    role,
+                    // Minted also for a guest who waits, so that a server that
+                    // cannot carry the call refuses at once.
+                    waiting: false,
                 },
                 self.session_ttl(0),
                 GUEST_SFU_TOKEN_TTL_SECS,
@@ -858,10 +897,11 @@ impl WebrtcServiceImpl {
         Ok(media)
     }
 
-    /// Remove guests of recently revoked passes who came back into the SFU room
-    /// with a LiveKit token they were given before the revocation.
+    /// Remove whoever was put out of a call and came back into the SFU room with a
+    /// LiveKit token from before: guests of a revoked pass, people a host removed,
+    /// a device another one replaced.
     #[cfg(feature = "webrtc")]
-    pub(super) async fn evict_revoked_guests(&self) -> Result<(), Status> {
+    pub(super) async fn evict_put_out_peers(&self) -> Result<(), Status> {
         let Some(bridge) = self.sfu_bridge.as_ref() else {
             return Ok(());
         };
@@ -871,9 +911,12 @@ impl WebrtcServiceImpl {
         let rows = sqlx::query(&format!(
             "SELECT p.{peer}::TEXT AS peer_id, p.{room}::TEXT AS room_id, \
                     p.{tenant}::TEXT AS tenant_id \
-             FROM {passes} g JOIN {peers} p ON p.{pass} = g.{gid} AND p.{tenant} = g.{gtenant} \
-             WHERE g.{revoked} > now() - make_interval(secs => $1::DOUBLE PRECISION) \
-               AND p.{state} = 'CLOSED' \
+             FROM {peers} p \
+             WHERE p.{state} = 'CLOSED' AND ( \
+               p.{pass} IN (SELECT g.{gid} FROM {passes} g \
+                 WHERE g.{revoked} > now() - make_interval(secs => $1::DOUBLE PRECISION)) \
+               OR (p.{reason} IN ('REMOVED', 'REPLACED') \
+                 AND p.{left} > now() - make_interval(secs => $1::DOUBLE PRECISION))) \
              ORDER BY p.{left} DESC LIMIT $2",
             peer = pm.q("peer_id"),
             room = pm.q("room_id"),
@@ -882,7 +925,7 @@ impl WebrtcServiceImpl {
             peers = pm.relation,
             pass = pm.q("guest_pass_id"),
             gid = m.q("guest_pass_id"),
-            gtenant = m.q("tenant_id"),
+            reason = pm.q("left_reason"),
             revoked = m.q("revoked_at"),
             state = pm.q("state"),
             left = pm.q("left_at"),
@@ -893,7 +936,7 @@ impl WebrtcServiceImpl {
         .await
         .map_err(|err| {
             webrtc_internal_status(
-                "evict_revoked_guests",
+                "evict_put_out_peers",
                 format!("list revoked guests failed: {err}"),
             )
         })?;
@@ -950,6 +993,7 @@ mod tests {
             revoked_by: String::new(),
             last_used_at: 0,
             wait_for_member: false,
+            needs_admission: false,
         }
     }
 

@@ -11,7 +11,7 @@ const RoomEvent = names([
   "ParticipantConnected", "ParticipantDisconnected", "ParticipantNameChanged", "TrackPublished", "TrackUnpublished",
   "LocalTrackPublished", "LocalTrackUnpublished", "TrackMuted", "TrackUnmuted", "ActiveSpeakersChanged",
   "ConnectionQualityChanged", "TrackSubscribed", "TrackUnsubscribed", "Reconnecting", "Reconnected",
-  "AudioPlaybackStatusChanged", "Disconnected",
+  "AudioPlaybackStatusChanged", "Disconnected", "ParticipantMetadataChanged", "ParticipantPermissionsChanged", "DataReceived",
 ]);
 
 class FakeRoom {
@@ -40,11 +40,18 @@ class FakeRoom {
       setMicrophoneEnabled: enable("microphone"),
       setCameraEnabled: enable("camera"),
       setScreenShareEnabled: enable("screen_share"),
+      publishData: async (bytes, options) => void this.sent.push([new TextDecoder().decode(bytes), options]),
+      sendFile: async (file, options) => void this.sent.push([file.name, options]),
     };
+    this.sent = [];
+    this.streams = {};
   }
   on(event, handler) {
     assert.ok(event, "an event livekit-client does not have");
     (this.handlers[event] ??= []).push(handler);
+  }
+  registerByteStreamHandler(topic, handler) {
+    this.streams[topic] = handler;
   }
   emit(event, ...args) {
     for (const handler of this.handlers[event] ?? []) handler(...args);
@@ -81,7 +88,7 @@ function serverOf(script) {
     if (answer instanceof Error) throw answer;
     return typeof answer === "function" ? answer() : (answer ?? {});
   };
-  return { asked, join: step("join"), resume: step("resume"), guestJoin: step("guestJoin"), guestResume: step("guestResume"), leave: step("leave") };
+  return { asked, join: step("join"), resume: step("resume"), guestJoin: step("guestJoin"), guestResume: step("guestResume"), leave: step("leave"), control: step("control") };
 }
 
 const grant = (n = 1, more = {}) => ({
@@ -277,4 +284,102 @@ test("the http transport sends JSON and turns answers into codes", async () => {
   } finally {
     globalThis.fetch = real;
   }
+});
+
+const waiting = { room_id: "r1", peer_id: "p1", waiting: true, resume_token: "udbrs_p1.k" };
+
+for (const storage of [memory(), null]) {
+  test(`someone who waits for a host asks for the same place (storage ${storage ? "works" : "is blocked"})`, async () => {
+    const { call, transport, room } = callWith({ join: [waiting], resume: [waiting, waiting, grant()] }, { storage });
+    const seen = [];
+    call.subscribe(() => seen.push([call.getSnapshot().state, call.getSnapshot().waitingFor].join()));
+    if (storage === null) call.storage = null;
+    await call.join();
+    assert.deepEqual(steps(transport), ["join", "resume", "resume", "resume"]);
+    assert.ok(transport.asked.slice(1).every(([, body]) => body.resume_token === "udbrs_p1.k"));
+    assert.ok(seen.includes("waiting,host"));
+    assert.equal(call.getSnapshot().waitingFor, null);
+    assert.equal(room.connections.length, 1);
+  });
+}
+
+test("turned away, removed and replaced end the call with their own reason", async () => {
+  for (const [code, reason] of [["ADMISSION_DENIED", "denied"], ["REMOVED", "removed"], ["REPLACED", "replaced"]]) {
+    const { call, storage, transport } = callWith({ join: [waiting], resume: [refused(code)] });
+    await assert.rejects(call.join(), { code });
+    assert.equal(call.getSnapshot().endedReason, reason);
+    assert.equal(storage.map.size, 0);
+    assert.deepEqual(steps(transport), ["join", "resume"], "no second try");
+  }
+});
+
+test("leaving while waiting gives the place in the queue back", async () => {
+  const { call, transport } = callWith({ join: [waiting], resume: [waiting] });
+  const joining = call.join();
+  await until(call, "waiting");
+  await call.leave();
+  await joining;
+  assert.deepEqual(transport.asked.at(-1), ["leave", { resume_token: "udbrs_p1.k" }]);
+  assert.equal(call.getSnapshot().state, "ended");
+});
+
+test("a second device is refused and may take over", async () => {
+  const { call, transport } = callWith({ join: [refused("ALREADY_IN_CALL"), grant(2)] });
+  await assert.rejects(call.join(), { code: "ALREADY_IN_CALL" });
+  assert.equal(call.getSnapshot().endedReason, "refused");
+  await call.takeOver();
+  assert.equal(call.getSnapshot().state, "connected");
+  assert.deepEqual(transport.asked.map(([, body]) => body.take_over), [undefined, true]);
+});
+
+test("a host sees who waits, decides, and stops looking when no longer a host", async () => {
+  const guest = { id: "p9", name: "Guest", role: "guest", state: "waiting" };
+  const { call, transport, room } = callWith(
+    { join: [grant()], control: [{ people: [guest] }, { people: [{ ...guest, state: "connecting" }] }, { people: [guest] }] },
+    { peoplePollMs: 100000 },
+  );
+  room.localParticipant.metadata = JSON.stringify({ peer_id: "p1", role: "host" });
+  await call.join();
+  await new Promise((resolve) => setTimeout(resolve, 5));
+  assert.equal(call.getSnapshot().role, "host");
+  assert.deepEqual(call.getSnapshot().waitingPeople, [guest]);
+  await call.admit("p9");
+  assert.deepEqual(transport.asked.at(-1), ["control", { room_id: "r1", resume_token: "udbrs_p1.k", action: "admit", peer_id: "p9" }]);
+  assert.deepEqual(call.getSnapshot().waitingPeople, []);
+  // The broker's note, which no participant can send in its name.
+  const asked = transport.asked.length;
+  room.emit("DataReceived", new Uint8Array(), { identity: "someone" }, 0, "udb.calls");
+  assert.equal(transport.asked.length, asked);
+  room.emit("DataReceived", new Uint8Array(), undefined, 0, "udb.calls");
+  assert.equal(transport.asked.length, asked + 1);
+  room.localParticipant.metadata = JSON.stringify({ peer_id: "p1", role: "member" });
+  room.emit("ParticipantMetadataChanged");
+  assert.deepEqual([call.getSnapshot().role, call.getSnapshot().waitingPeople, call.peoplePoll], ["member", [], null]);
+  await call.leave();
+});
+
+test("messages and photos reach the snapshot, foreign data does not", async () => {
+  const { call, room } = callWith({ join: [grant()] }, { maxFileBytes: 4 });
+  await call.join();
+  const other = { identity: "x", name: "Bo", metadata: JSON.stringify({ peer_id: "p2" }) };
+  room.remoteParticipants.set("x", { ...other, getTrackPublication: () => undefined });
+  await call.sendMessage("  hello ");
+  await call.sendMessage(" ");
+  assert.deepEqual([room.sent.length, room.sent[0][1]], [1, { reliable: true, topic: "udb.chat" }]);
+  const data = (text) => new TextEncoder().encode(text);
+  room.emit("DataReceived", data('{"id":"m1","text":"hi","at":5}'), other, 0, "udb.chat");
+  room.emit("DataReceived", data("not json"), other, 0, "udb.chat");
+  room.emit("DataReceived", data('{"text":"other app"}'), other, 0, "another-topic");
+  const stream = (bytes, size) => ({
+    info: { name: "x-ray.png", mimeType: "image/png", size },
+    async *[Symbol.asyncIterator]() {
+      yield new Uint8Array(bytes);
+    },
+  });
+  await room.streams["udb.file"](stream(3, 3), { identity: "x" });
+  await room.streams["udb.file"](stream(9, 3), { identity: "x" }); // larger than it says
+  await room.streams["udb.file"](stream(3, 900), { identity: "x" });
+  const got = call.getSnapshot().messages.map(({ from, isLocal, text, file }) => [from.id, isLocal, text, file?.name ?? null, file?.size ?? 0]);
+  assert.deepEqual(got, [["p1", true, "hello", null, 0], ["p2", false, "hi", null, 0], ["p2", false, "", "x-ray.png", 3]]);
+  await assert.rejects(call.sendFile({ name: "big", size: 5, type: "" }), { code: "FILE_TOO_LARGE" });
 });

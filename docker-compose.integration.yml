@@ -146,6 +146,8 @@ services:
       UDB_LIVEKIT_API_KEY: devkey
       UDB_LIVEKIT_API_SECRET: secret
       UDB_LIVEKIT_ALLOW_INSECURE: "1"
+      UDB_WEBRTC_EGRESS_ENABLED: "1"
+      UDB_WEBRTC_EGRESS_S3_BUCKET: calls
       UDB_SESSION_ENABLED: "true"
       UDB_SESSION_HASH_SECRET: local-sfu-session-secret
       UDB_PASSWORD_HASH_SECRET: local-sfu-password-secret
@@ -247,13 +249,35 @@ services:
 
   livekit:
     profiles: ["sfu"]
-    image: livekit/livekit-server:v1.8.4
-    command: ["--dev", "--bind", "0.0.0.0", "--node-ip", "127.0.0.1"]
+    image: ${UDB_INTEGRATION_LIVEKIT_IMAGE:-livekit/livekit-server:v1.14.1}
+    # Redis is how LiveKit and its recorder find each other.
+    command: ["--dev", "--bind", "0.0.0.0", "--node-ip", "127.0.0.1", "--redis-host", "redis:6379"]
+    depends_on:
+      redis:
+        condition: service_healthy
     # The media ports are told to the browser as they are here: the same outside.
     ports:
       - "57880:7880"
       - "7881:7881"
       - "7882:7882/udp"
+
+  # In LiveKit's own network: the media address above is 127.0.0.1.
+  livekit-egress:
+    profiles: ["sfu-record"]
+    image: ${UDB_INTEGRATION_EGRESS_IMAGE:-livekit/egress:v1.14.1}
+    network_mode: "service:livekit"
+    cap_add: ["SYS_ADMIN"]
+    environment:
+      EGRESS_CONFIG_BODY: |
+        api_key: devkey
+        api_secret: secret
+        ws_url: ws://127.0.0.1:7880
+        insecure: true
+        redis:
+          address: redis:6379
+    depends_on:
+      livekit:
+        condition: service_started
 
   coturn:
     profiles: ["sfu"]

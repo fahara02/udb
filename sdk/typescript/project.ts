@@ -827,6 +827,12 @@ export class WebRtcPeerFacade {
   joinSession(request: any, call?: CallOptions): Promise<any> {
     return this.core.unary(this.service, "JoinSession", withTenant(this.core, request), call);
   }
+  /** List a call, let people in or turn them away, change a role, mute, remove or
+   *  end it. With `actor_resume_token` the holder must be a host of the room;
+   *  without it this client's own rights decide. */
+  controlCall(request: any, call?: CallOptions): Promise<any> {
+    return this.core.unary(this.service, "ControlCall", withTenant(this.core, request), call);
+  }
   /** Come back as the same peer with the `resume_token` of a join. */
   resumeSession(request: any, call?: CallOptions): Promise<any> {
     const req = typeof request === "string" ? { resume_token: request } : request;

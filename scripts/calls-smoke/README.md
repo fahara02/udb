@@ -15,4 +15,6 @@ Settings, with the compose file's values as defaults: `UDB_CALLS_DATA`,
 `UDB_CALLS_NATIVE`, `UDB_CALLS_TENANT`, `UDB_CALLS_PROJECT`, `UDB_CALLS_USERNAME`,
 `UDB_CALLS_PASSWORD`. With `UDB_CALLS_RESTART_BROKER` and
 `UDB_CALLS_RESTART_LIVEKIT` (shell commands that return when the server is up
-again) the call has to survive those restarts too.
+again) the call has to survive those restarts too. With `UDB_CALLS_RECORD=1` it is
+recorded as well: start the compose file's `sfu-record` profile and create the bucket
+`calls` first.

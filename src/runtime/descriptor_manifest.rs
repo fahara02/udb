@@ -1675,6 +1675,15 @@ mod tests {
                 &["udb.webrtc.peer.left.v1"],
             ),
             (
+                "/udb.core.webrtc.services.v1.PeerService/ControlCall",
+                &[
+                    "udb.webrtc.peer.changed.v1",
+                    "udb.webrtc.peer.left.v1",
+                    "udb.webrtc.room.closed.v1",
+                    "udb.webrtc.track.ended.v1",
+                ],
+            ),
+            (
                 "/udb.core.webrtc.services.v1.TrackService/PublishTrack",
                 &["udb.webrtc.track.published.v1"],
             ),

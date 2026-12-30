@@ -40,7 +40,8 @@ const calls = nodeCallsHandler(
     authorize(request) {
       const person = /person=(\w+)/.exec(request.headers.get("cookie") ?? "")?.[1];
       if (!person) throw new CallRefusal("UNAUTHENTICATED");
-      return { displayName: person };
+      // Hana is the host. Everyone is in a call on one device.
+      return { displayName: person, personId: person, role: person === "Hana" ? "host" : "member" };
     },
   }),
 );
@@ -75,8 +76,8 @@ async function open(name, query, signedIn = true) {
     join: () => page.evaluate(() => void call.join().catch(() => {})),
     now: () =>
       page.evaluate(() => {
-        const { state, endedReason, error, deviceError, peerId, participants } = call.getSnapshot();
-        return { state, endedReason, error: error?.code, detail: error?.message, deviceError, peerId, others: participants.slice(1).map((p) => [p.name, p.guest]) };
+        const { state, endedReason, error, deviceError, peerId, participants, role, microphone, camera, waitingFor, waitingPeople, messages } = call.getSnapshot();
+        return { role, microphone, camera, waitingFor, waitingPeople, messages, state, endedReason, error: error?.code, detail: error?.message, deviceError, peerId, others: participants.slice(1).map((p) => [p.name, p.guest]) };
       }),
     received: () => page.evaluate(() => received()),
   };
@@ -118,6 +119,118 @@ const counted = (roomId, wanted) => until(`${wanted} counted`, async () => {
   const now = await count(roomId);
   return now === wanted || now;
 }, 90);
+
+/** A call with a host: who gets in, on which device, and what the host decides. */
+async function hosted() {
+  const { room_id: roomId } = await udb.webrtc.room.createRoom({ name: "hosted", max_participants: 5 });
+  const pass = await udb.webrtc.room.createGuestPass({ room_id: roomId, label: "link", needs_admission: true });
+  const is = (who, what, check) => until(`${who.name}: ${what}`, async () => {
+    const now = await who.now();
+    return check(now) === true || now;
+  });
+  const act = (who, ...args) => who.page.evaluate(([name, ...rest]) => call[name](...rest), args);
+
+  step("a guest link lets nobody in by itself; the host does");
+  const guest = await open("Visitor", { guest: pass.guest_token }, false);
+  people.push(guest);
+  await guest.join();
+  await is(guest, "waits for the host", (now) => now.state === "waiting" && now.waitingFor === "host");
+  const host = await open("Hana", { room: roomId });
+  people.push(host);
+  await host.join();
+  await is(host, "sees who waits", (now) => now.role === "host" && now.waitingPeople.length === 1);
+  assert.equal(await count(roomId), 1);
+  await act(host, "admit", (await host.now()).waitingPeople[0].id);
+  await state(guest, "connected");
+  await hears(host, guest);
+  await hears(guest, host);
+
+  step("a second guest is turned away");
+  const other = await open("Stranger", { guest: pass.guest_token }, false);
+  people.push(other);
+  await other.join();
+  await is(host, "sees the second", (now) => now.waitingPeople.length === 1);
+  await act(host, "deny", (await host.now()).waitingPeople[0].id);
+  await is(other, "is told", (now) => now.state === "ended" && now.endedReason === "denied");
+
+  step("messages and a photo");
+  await act(host, "sendMessage", "hello");
+  await guest.page.evaluate(() => call.sendFile(new File([new Uint8Array(300000)], "photo.png", { type: "image/png" })));
+  await is(guest, "reads the message", (now) => now.messages[0]?.text === "hello" && now.messages[0].from.name === "Hana");
+  await is(host, "has the photo", (now) => now.messages[1]?.file?.size === 300000 && now.messages[1].from.name === "Visitor");
+
+  step("the host mutes the guest, who can speak again");
+  await act(host, "mute", (await guest.now()).peerId);
+  await is(guest, "is muted", (now) => now.microphone === false);
+  await act(guest, "setMicrophone", true);
+  await is(guest, "speaks", (now) => now.microphone === true);
+
+  step("a viewer cannot send, and a page cannot give itself the right");
+  const rina = await open("Rina", { room: roomId });
+  people.push(rina);
+  await rina.join();
+  await is(rina, "sends", (now) => now.state === "connected" && now.camera);
+  await act(host, "setRole", (await rina.now()).peerId, "viewer");
+  await is(rina, "sends nothing", (now) => now.role === "viewer" && !now.camera && !now.microphone);
+  await act(rina, "setCamera", true).catch(() => {});
+  assert.equal((await rina.now()).camera, false);
+  const refused = await act(rina, "remove", (await guest.now()).peerId).then(() => null, (error) => error.message);
+  assert.match(refused, /only a host/);
+
+  step("a program listens unseen and stays");
+  const tap = await udb.webrtc.peer.joinSession({ room_id: roomId, display_name: "tap", role: "PEER_ROLE_LISTENER" });
+  const ear = await open("ear", {}, false);
+  people.push(ear);
+  await ear.page.evaluate(([url, token]) => listen(url, token), [tap.sfu_url, tap.sfu_join_token]);
+  await until("the listener hears", async () => (await ear.page.evaluate(() => listened())) > 0);
+  assert.deepEqual((await host.now()).others.map(([name]) => name).sort(), ["Rina", "Visitor"]);
+
+  step("a phone whose screen is off for 65 seconds comes back as the same person");
+  const before = (await guest.now()).peerId;
+  const phone = await guest.page.context().newCDPSession(guest.page);
+  await guest.page.context().setOffline(true);
+  await phone.send("Page.setWebLifecycleState", { state: "frozen" });
+  await new Promise((resolve) => setTimeout(resolve, 65000));
+  await guest.page.context().setOffline(false);
+  await phone.send("Page.setWebLifecycleState", { state: "active" });
+  await state(guest, "connected");
+  assert.equal((await guest.now()).peerId, before);
+  await hears(host, guest);
+  await counted(roomId, 4); // the listener is still there, too
+
+  step("a second device is refused, then takes over; the first one ends");
+  const second = await open("Hana", { room: roomId });
+  people.push(second);
+  await second.join();
+  await is(second, "is refused", (now) => now.error === "ALREADY_IN_CALL");
+  assert.equal((await host.now()).state, "connected");
+  await second.page.evaluate(() => call.takeOver());
+  await is(host, "ends", (now) => now.state === "ended" && now.endedReason === "replaced");
+  await hears(second, guest);
+  await counted(roomId, 4);
+
+  if (process.env.UDB_CALLS_RECORD) {
+    step("the call is recorded");
+    const started = await udb.webrtc.room.startRoomComposite({ room_id: roomId, options: '{"layout":"speaker"}' });
+    const recording = async () => (await udb.webrtc.room.listEgress({ room_id: roomId })).egresses.find((e) => e.egress_id === started.egress_id);
+    const reaches = (wanted) => until(`recording ${wanted}`, async () => {
+      const now = await recording();
+      return now?.status === `EGRESS_STATUS_${wanted}` || now;
+    }, 90);
+    await reaches("ACTIVE");
+    await new Promise((resolve) => setTimeout(resolve, 5000));
+    await udb.webrtc.room.stopEgress({ egress_id: started.egress_id });
+    await reaches("STOPPED");
+    console.log(`  written to ${(await recording()).destination}`);
+  }
+
+  step("removed is out; ended is over for everyone");
+  await act(second, "remove", before);
+  await is(guest, "is out", (now) => now.state === "ended" && now.endedReason === "removed");
+  await act(second, "endForAll");
+  await is(rina, "is over", (now) => now.state === "ended" && now.endedReason === "closed");
+  await is(second, "is over", (now) => now.state === "ended");
+}
 
 const step = (text) => console.log(`- ${text}`);
 let failed = null;
@@ -210,6 +323,10 @@ try {
   await udb.webrtc.room.closeRoom(roomId);
   await state(rina, "ended");
   assert.equal((await rina.now()).endedReason, "closed");
+  await guest.page.context().close();
+  await nobody.page.context().close();
+
+  await hosted();
   console.log("calls smoke passed");
 } catch (error) {
   failed = error;

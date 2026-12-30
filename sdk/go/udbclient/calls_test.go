@@ -93,6 +93,11 @@ func (b *callsBroker) LeaveSession(ctx context.Context, r *webrtcv1.LeaveSession
 	return out, b.answer(ctx, "LeaveSession", r, out)
 }
 
+func (b *callsBroker) ControlCall(ctx context.Context, r *webrtcv1.ControlCallRequest) (*webrtcv1.ControlCallResponse, error) {
+	out := &webrtcv1.ControlCallResponse{}
+	return out, b.answer(ctx, "ControlCall", r, out)
+}
+
 func (b *callsBroker) JoinRoomAsGuest(ctx context.Context, r *webrtcv1.JoinRoomAsGuestRequest) (*webrtcv1.JoinRoomAsGuestResponse, error) {
 	out := &webrtcv1.JoinRoomAsGuestResponse{}
 	return out, b.answer(ctx, "JoinRoomAsGuest", r, out)
@@ -102,6 +107,8 @@ func callsAuthorize(kind string) (CallPerson, error) {
 	switch kind {
 	case "named":
 		return CallPerson{DisplayName: "Rina", MetadataJSON: `{"role":"doctor"}`}, nil
+	case "waits":
+		return CallPerson{Role: "host", PersonID: "u1", NeedsAdmission: true}, nil
 	case "forbid":
 		return CallPerson{}, ErrCallForbidden
 	case "unauthenticated":

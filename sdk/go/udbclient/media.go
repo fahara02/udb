@@ -14,6 +14,7 @@ import (
 	storagev1 "github.com/fahara02/udb/sdk/go/gen/udb/core/storage/services/v1"
 	webrtcv1 "github.com/fahara02/udb/sdk/go/gen/udb/core/webrtc/services/v1"
 	"google.golang.org/grpc"
+	"google.golang.org/protobuf/proto"
 )
 
 // httpDoer is the minimal HTTP client interface UploadFile uses for the
@@ -666,18 +667,21 @@ type GuestPassOptions struct {
 	MaxUses int32
 	// WaitForMember keeps guests outside until a member is in the call.
 	WaitForMember bool
+	// NeedsAdmission: a host lets each guest in.
+	NeedsAdmission bool
 }
 
 // CreateGuestPass lets people without an account into a room. The GuestToken is
 // in this answer only.
 func (f *WebRTCRoomFacade) CreateGuestPass(ctx context.Context, roomID string, options GuestPassOptions) (*webrtcv1.CreateGuestPassResponse, error) {
 	return f.Raw.CreateGuestPass(ctx, &webrtcv1.CreateGuestPassRequest{
-		TenantId:      f.meta.TenantID,
-		RoomId:        roomID,
-		Label:         options.Label,
-		TtlSeconds:    int64(options.TTL / time.Second),
-		MaxUses:       options.MaxUses,
-		WaitForMember: options.WaitForMember,
+		TenantId:       f.meta.TenantID,
+		RoomId:         roomID,
+		Label:          options.Label,
+		TtlSeconds:     int64(options.TTL / time.Second),
+		MaxUses:        options.MaxUses,
+		WaitForMember:  options.WaitForMember,
+		NeedsAdmission: options.NeedsAdmission,
 	})
 }
 
@@ -729,6 +733,28 @@ func (f *WebRTCPeerFacade) JoinSession(ctx context.Context, roomID, displayName,
 		UserAgent:   userAgent,
 		TtlSeconds:  ttlSeconds,
 	})
+}
+
+// Join is JoinSession with every choice: role, one device per person, takeover,
+// and waiting for a host. The tenant defaults to the Metadata.
+func (f *WebRTCPeerFacade) Join(ctx context.Context, request *webrtcv1.JoinSessionRequest) (*webrtcv1.JoinSessionResponse, error) {
+	request = proto.Clone(request).(*webrtcv1.JoinSessionRequest)
+	if request.GetTenantId() == "" {
+		request.TenantId = f.meta.TenantID
+	}
+	return f.Raw.JoinSession(ctx, request)
+}
+
+// ControlCall lists a call, lets people in or turns them away, changes a role,
+// mutes, removes, or ends it. With ActorResumeToken the holder must be a host of
+// the room; without it the client's own rights decide. The tenant defaults to
+// the Metadata.
+func (f *WebRTCPeerFacade) ControlCall(ctx context.Context, request *webrtcv1.ControlCallRequest) (*webrtcv1.ControlCallResponse, error) {
+	request = proto.Clone(request).(*webrtcv1.ControlCallRequest)
+	if request.GetTenantId() == "" {
+		request.TenantId = f.meta.TenantID
+	}
+	return f.Raw.ControlCall(ctx, request)
 }
 
 // ResumeSession comes back as the peer the resume token belongs to.

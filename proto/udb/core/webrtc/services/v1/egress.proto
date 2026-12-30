@@ -80,11 +80,11 @@ message StartRoomCompositeRequest {
   };
   string tenant_id = 1;
   string room_id = 2;
-  // Output container/format hint (e.g. "mp4", "hls"); backend-validated.
+  // "mp4" (default), or "ogg" for sound only.
   string format = 3;
-  // Output destination URI (e.g. object-store key); backend-validated.
+  // File name under recordings/<tenant>/<room>/; empty: one is made from the time.
   string destination = 4;
-  // Optional layout/options as JSON.
+  // JSON: {"layout": "grid" | "speaker" | "single-speaker", "audio_only": true}
   string options = 5;
 }
 
@@ -104,6 +104,8 @@ message StartRoomCompositeResponse {
   string message = 3;
   // Error information if operation failed.
   udb.core.common.v1.ApiError error = 4;
+  // Where the recording is written, in the bucket of the object store.
+  string destination = 5;
 }
 
 // Start an egress of a single published track.
@@ -120,11 +122,11 @@ message StartTrackEgressRequest {
   string tenant_id = 1;
   string room_id = 2;
   string track_id = 3;
-  // Output container/format hint; backend-validated.
+  // Leave empty: a track is written as it was sent.
   string format = 4;
-  // Output destination URI; backend-validated.
+  // File name under recordings/<tenant>/<room>/; empty: one is made from the time.
   string destination = 5;
-  // Optional options as JSON.
+  // Not used.
   string options = 6;
 }
 
@@ -143,6 +145,8 @@ message StartTrackEgressResponse {
   string message = 3;
   // Error information if operation failed.
   udb.core.common.v1.ApiError error = 4;
+  // Where the recording is written, in the bucket of the object store.
+  string destination = 5;
 }
 
 // Stop a running egress. `egress_id` MUST be one returned to this tenant; the

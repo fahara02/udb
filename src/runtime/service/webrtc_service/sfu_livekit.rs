@@ -7,7 +7,11 @@
 use jsonwebtoken::{Algorithm, EncodingKey, Header};
 use serde::Serialize;
 
-use super::{SfuBridge, SfuJoinToken, SfuParticipant};
+use super::sfu_livekit_egress::{EgressStore, may_publish};
+use super::{
+    SfuBridge, SfuJoinToken, SfuParticipant, SfuRecording, SfuRecordingState, controls,
+};
+use crate::proto::udb::core::webrtc::entity::v1::PeerRole;
 
 #[derive(Clone)]
 pub(crate) struct LiveKitSfuBridge {
@@ -17,6 +21,8 @@ pub(crate) struct LiveKitSfuBridge {
     public_url: String,
     api_key: String,
     api_secret: String,
+    /// Where recordings go, or what is missing.
+    egress_store: Result<EgressStore, String>,
 }
 
 impl std::fmt::Debug for LiveKitSfuBridge {
@@ -43,18 +49,25 @@ struct LiveKitClaims<'a> {
     metadata: Option<&'a str>,
 }
 
-#[derive(Serialize)]
+#[derive(Default, Serialize)]
 struct LiveKitVideoGrant<'a> {
     #[serde(rename = "roomJoin", skip_serializing_if = "is_false")]
     room_join: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     room: Option<&'a str>,
-    #[serde(rename = "canPublish", skip_serializing_if = "is_false")]
-    can_publish: bool,
-    #[serde(rename = "canSubscribe", skip_serializing_if = "is_false")]
-    can_subscribe: bool,
+    // LiveKit reads a right that is not named as granted: a refusal is spelled out.
+    #[serde(rename = "canPublish", skip_serializing_if = "Option::is_none")]
+    can_publish: Option<bool>,
+    #[serde(rename = "canSubscribe", skip_serializing_if = "Option::is_none")]
+    can_subscribe: Option<bool>,
+    #[serde(rename = "canPublishData", skip_serializing_if = "Option::is_none")]
+    can_publish_data: Option<bool>,
+    #[serde(skip_serializing_if = "is_false")]
+    hidden: bool,
     #[serde(rename = "roomAdmin", skip_serializing_if = "is_false")]
     room_admin: bool,
+    #[serde(rename = "roomRecord", skip_serializing_if = "is_false")]
+    room_record: bool,
 }
 
 fn is_false(value: &bool) -> bool {
@@ -126,7 +139,12 @@ impl LiveKitSfuBridge {
             public_url,
             api_key: api_key.trim().to_string(),
             api_secret: api_secret.trim().to_string(),
+            egress_store: EgressStore::from_env(),
         })
+    }
+
+    pub(super) fn egress_store(&self) -> Result<&EgressStore, String> {
+        self.egress_store.as_ref().map_err(Clone::clone)
     }
 
     #[cfg(test)]
@@ -166,7 +184,7 @@ impl LiveKitSfuBridge {
         .to_string()
     }
 
-    fn participant_identity(tenant_id: &str, room_id: &str, peer_id: &str) -> String {
+    pub(super) fn participant_identity(tenant_id: &str, room_id: &str, peer_id: &str) -> String {
         format!(
             "udb:{}:{}:{}",
             tenant_id.trim(),
@@ -176,7 +194,7 @@ impl LiveKitSfuBridge {
     }
 
     /// `guest` is there only for a guest: their name is what they typed.
-    fn participant_metadata(
+    pub(super) fn participant_metadata(
         tenant_id: &str,
         room_id: &str,
         participant: SfuParticipant<'_>,
@@ -185,6 +203,7 @@ impl LiveKitSfuBridge {
             "tenant_id": tenant_id.trim(),
             "room_id": room_id.trim(),
             "peer_id": participant.peer_id.trim(),
+            "role": controls::role_name(participant.role),
         });
         if participant.guest {
             metadata["guest"] = true.into();
@@ -241,9 +260,11 @@ impl LiveKitSfuBridge {
             LiveKitVideoGrant {
                 room_join: true,
                 room: Some(room_id.trim()),
-                can_publish: true,
-                can_subscribe: true,
-                room_admin: false,
+                can_publish: Some(may_publish(participant.role)),
+                can_subscribe: Some(true),
+                can_publish_data: Some(participant.role != PeerRole::Listener),
+                hidden: participant.role == PeerRole::Listener,
+                ..Default::default()
             },
             Some(participant.display_name.trim()).filter(|name| !name.is_empty()),
             Some(&metadata),
@@ -257,11 +278,9 @@ impl LiveKitSfuBridge {
             300,
             now_unix,
             LiveKitVideoGrant {
-                room_join: false,
                 room: Some(room_id.trim()),
-                can_publish: false,
-                can_subscribe: false,
                 room_admin: true,
+                ..Default::default()
             },
             None,
             None,
@@ -270,7 +289,7 @@ impl LiveKitSfuBridge {
     }
 
     #[cfg(feature = "http-client")]
-    async fn post_room_service(
+    pub(super) async fn post_room_service(
         &self,
         method: &str,
         room_id: &str,
@@ -284,7 +303,7 @@ impl LiveKitSfuBridge {
 
     /// The answer's body, or the HTTP status (0 = no answer) and what went wrong.
     #[cfg(feature = "http-client")]
-    async fn call_room_service(
+    pub(super) async fn call_room_service(
         &self,
         method: &str,
         room_id: &str,
@@ -293,8 +312,45 @@ impl LiveKitSfuBridge {
         let token = self
             .admin_token(room_id, chrono::Utc::now().timestamp())
             .map_err(|err| (0, err))?;
+        self.call_service("RoomService", method, token, body).await
+    }
+
+    /// LiveKit Egress, with a token that may do nothing but record.
+    #[cfg(feature = "http-client")]
+    pub(super) async fn post_egress(
+        &self,
+        method: &str,
+        body: serde_json::Value,
+    ) -> Result<serde_json::Value, String> {
+        let token = self.sign_token(
+            "udb:sfu-egress",
+            300,
+            chrono::Utc::now().timestamp(),
+            LiveKitVideoGrant {
+                room_record: true,
+                ..Default::default()
+            },
+            None,
+            None,
+        )?;
+        let answer = self
+            .call_service("Egress", method, token.token, body)
+            .await
+            .map_err(|(_, message)| message)?;
+        serde_json::from_str(&answer)
+            .map_err(|err| format!("LiveKit {method} answer is not JSON: {err}"))
+    }
+
+    #[cfg(feature = "http-client")]
+    async fn call_service(
+        &self,
+        service: &str,
+        method: &str,
+        token: String,
+        body: serde_json::Value,
+    ) -> Result<String, (u16, String)> {
         let url = format!(
-            "{}/twirp/livekit.RoomService/{method}",
+            "{}/twirp/livekit.{service}/{method}",
             self.room_service_base()
         );
         let response = reqwest::Client::new()
@@ -479,6 +535,51 @@ impl SfuBridge for LiveKitSfuBridge {
             Err("LiveKit room close requires the http-client feature".to_string())
         }
     }
+
+    #[cfg(feature = "http-client")]
+    async fn apply_role(
+        &self,
+        tenant_id: &str,
+        room_id: &str,
+        participant: SfuParticipant<'_>,
+    ) -> Result<(), String> {
+        self.update_role(tenant_id, room_id, participant).await
+    }
+
+    #[cfg(feature = "http-client")]
+    async fn mute_microphone(
+        &self,
+        tenant_id: &str,
+        room_id: &str,
+        peer_id: &str,
+    ) -> Result<(), String> {
+        self.mute(tenant_id, room_id, peer_id).await
+    }
+
+    #[cfg(feature = "http-client")]
+    async fn notify_room(&self, room_id: &str) -> Result<(), String> {
+        self.send_note(room_id).await
+    }
+
+    #[cfg(feature = "http-client")]
+    fn recording_gap(&self) -> Option<String> {
+        self.egress_store().err()
+    }
+
+    #[cfg(feature = "http-client")]
+    async fn start_recording(&self, recording: SfuRecording) -> Result<SfuRecordingState, String> {
+        self.record(recording).await
+    }
+
+    #[cfg(feature = "http-client")]
+    async fn stop_recording(&self, id: &str) -> Result<SfuRecordingState, String> {
+        self.stop_record(id).await
+    }
+
+    #[cfg(feature = "http-client")]
+    async fn recordings(&self, id: &str, room_id: &str) -> Result<Vec<SfuRecordingState>, String> {
+        self.records(id, room_id).await
+    }
 }
 
 #[cfg(test)]
@@ -508,6 +609,7 @@ mod tests {
                     peer_id: "peer-a",
                     display_name: " Rina ",
                     guest: false,
+                    role: PeerRole::Member,
                 },
                 60,
                 1_700_000_000,
@@ -555,6 +657,7 @@ mod tests {
                 peer_id: "p",
                 display_name: "Dr. Who",
                 guest: true,
+                role: PeerRole::Member,
             },
         );
         let metadata: serde_json::Value = serde_json::from_str(&metadata).unwrap();
@@ -595,6 +698,7 @@ mod tests {
                     peer_id: "p",
                     display_name: "",
                     guest: false,
+                    role: PeerRole::Member,
                 },
                 60,
                 1,

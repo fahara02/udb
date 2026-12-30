@@ -38,10 +38,60 @@ export function Video({ track, muted = false, ...props }) {
   return <video ref={element} autoPlay playsInline muted={muted} {...props} />;
 }
 
+function Messages({ messages, call }) {
+  const [text, setText] = useState("");
+  const [problem, setProblem] = useState("");
+  const send = (step) =>
+    step.then(
+      () => setProblem(""),
+      (cause) => setProblem(cause.message),
+    );
+  return (
+    <section aria-label="Messages">
+      <ul>
+        {messages.map(({ id, from, isLocal, text: words, file }) => (
+          <li key={id}>
+            <b>{isLocal ? "You" : from.name || "Someone"}:</b> {words}
+            {file && /^image\/(png|jpeg|gif|webp)$/.test(file.type) && (
+              <img src={file.url} alt={file.name} style={{ maxWidth: 240, display: "block" }} />
+            )}
+            {file && (
+              <a href={file.url} download={file.name}>
+                {file.name}
+              </a>
+            )}
+          </li>
+        ))}
+      </ul>
+      {problem && <p role="alert">{problem}</p>}
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          send(call.sendMessage(text).then(() => setText("")));
+        }}
+      >
+        <input aria-label="Message" value={text} onChange={(event) => setText(event.target.value)} />
+        <button type="submit">Send</button>
+      </form>
+      <input
+        type="file"
+        aria-label="Send a file"
+        onChange={(event) => {
+          const [file] = event.target.files;
+          event.target.value = "";
+          if (file) send(call.sendFile(file));
+        }}
+      />
+    </section>
+  );
+}
+
 const ENDED = {
   left: "You left the call.",
   closed: "The call has ended.",
-  replaced: "The call continues in another tab.",
+  removed: "You were removed from the call.",
+  replaced: "The call continues on your other device.",
+  denied: "You were not let in.",
   refused: "You cannot join this call.",
   failed: "The connection was lost.",
 };
@@ -49,8 +99,14 @@ const ENDED = {
 /** `<UdbCallView endpoint="/calls" roomId={id} displayName="Rina" />`, or with
  *  `guestToken` in place of `roomId` for a guest. */
 export function UdbCallView(options) {
-  const { call, state, endedReason, error, deviceError, participants, audioBlocked, ...on } = useUdbCall(options);
+  const { call, state, endedReason, error, deviceError, participants, audioBlocked, role, waitingFor, waitingPeople, messages, ...on } = useUdbCall(options);
   const join = () => call.join().catch(() => {});
+  const [failure, setFailure] = useState("");
+  const host = (step) => () =>
+    step().then(
+      () => setFailure(""),
+      (cause) => setFailure(cause.message),
+    );
 
   if (state === "idle" || state === "ended") {
     return (
@@ -59,15 +115,40 @@ export function UdbCallView(options) {
         <button type="button" onClick={join}>
           {state === "ended" ? "Join again" : "Join the call"}
         </button>
+        {error?.code === "ALREADY_IN_CALL" && (
+          <button type="button" onClick={() => call.takeOver().catch(() => {})}>
+            Move the call here
+          </button>
+        )}
       </div>
     );
   }
   return (
     <div>
       {state === "joining" && <p role="status">Joining…</p>}
-      {state === "waiting" && <p role="status">You will be let in when someone is there.</p>}
+      {state === "waiting" && (
+        <p role="status">
+          {waitingFor === "host" ? "Please wait, the host will let you in." : "You will be let in when someone is there."}
+        </p>
+      )}
       {state === "reconnecting" && <p role="status">Connection lost, reconnecting…</p>}
       {deviceError && <p role="alert">{deviceError.message}</p>}
+      {failure && <p role="alert">{failure}</p>}
+      {role === "host" && waitingPeople.length > 0 && (
+        <ul aria-label="Waiting to be let in">
+          {waitingPeople.map((person) => (
+            <li key={person.id}>
+              {person.name || "Someone"}
+              <button type="button" onClick={host(() => call.admit(person.id))}>
+                Let in
+              </button>
+              <button type="button" onClick={host(() => call.deny(person.id))}>
+                Turn away
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
       {audioBlocked && (
         <button type="button" onClick={() => call.startAudio()}>
           Turn on sound
@@ -84,21 +165,41 @@ export function UdbCallView(options) {
               {person.guest && " (guest)"}
               {!person.microphone && ", muted"}
             </span>
+            {role === "host" && !person.isLocal && (
+              <>
+                <button type="button" disabled={!person.microphone} onClick={host(() => call.mute(person.id))}>
+                  Mute
+                </button>
+                <button type="button" onClick={host(() => call.remove(person.id))}>
+                  Remove
+                </button>
+              </>
+            )}
           </li>
         ))}
       </ul>
-      <button type="button" aria-pressed={on.microphone} onClick={() => call.setMicrophone(!on.microphone)}>
-        Microphone
-      </button>
-      <button type="button" aria-pressed={on.camera} onClick={() => call.setCamera(!on.camera)}>
-        Camera
-      </button>
-      <button type="button" aria-pressed={on.screenShare} onClick={() => call.setScreenShare(!on.screenShare)}>
-        Share screen
-      </button>
+      {role !== "viewer" && (
+        <>
+          <button type="button" aria-pressed={on.microphone} onClick={() => call.setMicrophone(!on.microphone)}>
+            Microphone
+          </button>
+          <button type="button" aria-pressed={on.camera} onClick={() => call.setCamera(!on.camera)}>
+            Camera
+          </button>
+          <button type="button" aria-pressed={on.screenShare} onClick={() => call.setScreenShare(!on.screenShare)}>
+            Share screen
+          </button>
+        </>
+      )}
       <button type="button" onClick={() => call.leave()}>
         Leave
       </button>
+      {role === "host" && (
+        <button type="button" onClick={host(() => call.endForAll())}>
+          End for everyone
+        </button>
+      )}
+      {state === "connected" && <Messages messages={messages} call={call} />}
     </div>
   );
 }

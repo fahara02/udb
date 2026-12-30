@@ -90,4 +90,14 @@ message Peer {
 
   // The guest pass this peer joined with; empty for a signed-in person.
   string guest_pass_id = 13 [(udb.core.common.v1.pg_column) = { column_name: "guest_pass_id" sql_type: "UUID" comment: "Guest pass the peer joined with (NULL = signed-in person)" }];
+
+  // NULL in rows from before roles: a member, or a guest when guest_pass_id is set.
+  PeerRole role = 14 [(udb.core.common.v1.pg_column) = { column_name: "role" sql_type: "VARCHAR(20)" comment: "What the person may do in the call" }];
+  // @inject_tag: gorm:"column:role;serializer:proto_enum"
+
+  // Who the person is to the application. At most one peer per person is in a room.
+  string person_id = 15 [(udb.core.common.v1.pg_column) = { column_name: "person_id" sql_type: "VARCHAR(255)" comment: "The application's id of the person (NULL = not given)" }];
+  // Why the peer is out: REMOVED, REPLACED, ADMISSION_DENIED; empty when the person left.
+  string left_reason = 16 [(udb.core.common.v1.pg_column) = { column_name: "left_reason" sql_type: "VARCHAR(40)" comment: "Why the peer was put out (NULL = left)" }];
+  google.protobuf.Timestamp role_changed_at = 17 [(udb.core.common.v1.pg_column) = { column_name: "role_changed_at" sql_type: "TIMESTAMPTZ" comment: "When a host last changed the role" }];
 }

@@ -17,6 +17,21 @@
     camera: true,
     waitPollMs: 500,
   });
+  /** What a program that only listens does with its token; counts the sound. */
+  window.listen = async (url, token) => {
+    const room = new livekit.Room();
+    window.listener = room;
+    await room.connect(url, token);
+  };
+  window.listened = async () => {
+    let samples = 0;
+    for (const participant of listener.remoteParticipants.values())
+      for (const publication of participant.audioTrackPublications.values())
+        (await publication.track?.getRTCStatsReport())?.forEach((stat) => {
+          if (stat.type === "inbound-rtp") samples += stat.totalSamplesReceived ?? 0;
+        });
+    return samples;
+  };
   /** Frames and sound of the others that really arrive here. */
   window.received = async () => {
     const seen = {};

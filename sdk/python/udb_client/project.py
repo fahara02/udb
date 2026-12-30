@@ -930,6 +930,7 @@ class _WebRtcRoomFacade:
         ttl_seconds: int = 0,
         max_uses: int = 0,
         wait_for_member: bool = False,
+        needs_admission: bool = False,
         metadata: Metadata | None = None,
     ) -> Any:
         """``RoomService.CreateGuestPass``: let people without an account into
@@ -942,6 +943,7 @@ class _WebRtcRoomFacade:
             ttl_seconds=ttl_seconds,
             max_uses=max_uses,
             wait_for_member=wait_for_member,
+            needs_admission=needs_admission,
         )
         return self._call("CreateGuestPass", request, metadata)
 
@@ -994,6 +996,11 @@ class _WebRtcRoomFacade:
         return self._call("JoinRoomAsGuest", request, metadata)
 
 
+def _peer_role(name: str) -> str:
+    """``host`` as the name of its ``PeerRole``."""
+    return f"PEER_ROLE_{(name or 'unspecified').upper().removeprefix('PEER_ROLE_')}"
+
+
 class _WebRtcPeerFacade:
     """``project.webrtc.peer`` — PeerService."""
 
@@ -1041,11 +1048,20 @@ class _WebRtcPeerFacade:
         peer_metadata: str = "",
         user_agent: str = "",
         ttl_seconds: int = 0,
+        role: str = "",
+        person_id: str = "",
+        take_over: bool = False,
+        needs_admission: bool = False,
         metadata: Metadata | None = None,
     ) -> Any:
         """``PeerService.JoinSession``: join and get everything the call needs in
         one answer (peer, ICE servers, media-server address and token, resume
-        token)."""
+        token).
+
+        ``role`` is ``host``, ``member``, ``viewer`` or ``listener``. With
+        ``person_id`` the person is in the room on one device; ``take_over`` puts
+        the other one out. With ``needs_admission`` the answer has ``waiting`` set
+        and no media until a host lets the person in (:meth:`control_call`)."""
         meta = metadata or self._owner._metadata
         request = _webrtc.JoinSessionRequest(
             tenant_id=meta.tenant_id,
@@ -1054,8 +1070,38 @@ class _WebRtcPeerFacade:
             metadata=peer_metadata,
             user_agent=user_agent,
             ttl_seconds=ttl_seconds,
+            role=_peer_role(role),
+            person_id=person_id,
+            take_over=take_over,
+            needs_admission=needs_admission,
         )
         return self._call("JoinSession", request, metadata)
+
+    def control_call(
+        self,
+        room_id: str,
+        action: str,
+        *,
+        peer_id: str = "",
+        role: str = "",
+        actor_resume_token: str = "",
+        metadata: Metadata | None = None,
+    ) -> Any:
+        """``PeerService.ControlCall``: list a call, let people in or turn them
+        away, change a role, mute, remove, or end it. ``action`` is a
+        ``CallAction`` name such as ``CALL_ACTION_ADMIT``. With
+        ``actor_resume_token`` the holder must be a host of the room; without it
+        this client's own rights decide."""
+        meta = metadata or self._owner._metadata
+        request = _webrtc.ControlCallRequest(
+            tenant_id=meta.tenant_id,
+            room_id=room_id,
+            action=action,
+            peer_id=peer_id,
+            role=_peer_role(role),
+            actor_resume_token=actor_resume_token,
+        )
+        return self._call("ControlCall", request, metadata)
 
     def resume_session(
         self, resume_token: str, *, ttl_seconds: int = 0, metadata: Metadata | None = None

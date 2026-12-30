@@ -77,6 +77,7 @@ before(async () => {
     JoinSession: answer("JoinSession"),
     ResumeSession: answer("ResumeSession"),
     LeaveSession: answer("LeaveSession"),
+    ControlCall: answer("ControlCall"),
   } as any);
   server.addService(services.RoomService.service, { JoinRoomAsGuest: answer("JoinRoomAsGuest") } as any);
   const port = await new Promise<number>((resolve, reject) =>
@@ -100,6 +101,8 @@ function authorize(kind?: string): CallPerson {
   switch (kind) {
     case "named":
       return { displayName: "Rina", metadata: '{"role":"doctor"}' };
+    case "waits":
+      return { role: "host", personId: "u1", needsAdmission: true };
     case "forbid":
       throw new CallRefusal("FORBIDDEN");
     case "unauthenticated":

@@ -26,6 +26,15 @@ const FINAL = new Set([
   "GUEST_PASS_EXPIRED",
   "GUEST_PASS_REVOKED",
   "GUEST_PASS_USED_UP",
+  "ALREADY_IN_CALL",
+  "WAITING_ROOM_FULL",
+  "ADMISSION_DENIED",
+  "ADMISSION_TIMEOUT",
+  "REPLACED",
+  "REMOVED",
+  "NOT_A_HOST",
+  "LAST_HOST",
+  "NOT_WAITING",
   "SFU_NOT_AVAILABLE",
   "TURN_NOT_CONFIGURED",
   "UNAUTHENTICATED",
@@ -36,6 +45,14 @@ const FINAL = new Set([
 
 /** The stored place in the call is gone, a new join may still work. */
 const STALE_PLACE = new Set(["CALL_ENDED", "RESUME_TOKEN_INVALID"]);
+
+/** How a refusal ends the call. */
+const ENDINGS = { CALL_ENDED: "closed", REMOVED: "removed", REPLACED: "replaced", ADMISSION_DENIED: "denied" };
+
+const CHAT_TOPIC = "udb.chat";
+const FILE_TOPIC = "udb.file";
+/** The broker's note that who is in the call, or waits, has changed. */
+const NOTE_TOPIC = "udb.calls";
 
 export class CallError extends Error {
   constructor(code, message, status = 0) {
@@ -79,6 +96,7 @@ export function httpTransport(endpoint, init = {}) {
     guestJoin: (body) => post("/guest/join", body),
     guestResume: (body) => post("/guest/resume", body),
     leave: (body) => post("/leave", body),
+    control: (body) => post("/control", body),
   };
 }
 
@@ -113,6 +131,8 @@ export class UdbCall {
       playAudio: true,
       waitPollMs: 3000,
       giveUpAfterMs: 10 * 60 * 1000,
+      peoplePollMs: 5000,
+      maxFileBytes: 20 * 1024 * 1024,
       ...options,
     };
     this.livekit = options.livekit;
@@ -125,6 +145,9 @@ export class UdbCall {
     this.attempt = 0; // a newer join or a leave makes older ones stop
     this.wake = null;
     this.grant = null;
+    this.waitToken = null; // the place in the queue
+    this.takeOverNext = false;
+    this.peoplePoll = null;
     this.room = this.#createRoom();
     this.snapshot = {
       state: "idle",
@@ -138,6 +161,10 @@ export class UdbCall {
       microphone: false,
       camera: false,
       screenShare: false,
+      role: "member",
+      waitingFor: null,
+      waitingPeople: [],
+      messages: [],
     };
   }
 
@@ -174,6 +201,17 @@ export class UdbCall {
     await this.#enter(attempt, false);
   }
 
+  /** The person is in the call on another device (`ALREADY_IN_CALL`): end it
+   *  there and go on here. */
+  async takeOver() {
+    this.takeOverNext = true;
+    try {
+      await this.join();
+    } finally {
+      this.takeOverNext = false;
+    }
+  }
+
   /** Hang up. */
   async leave() {
     const token = this.#stored();
@@ -208,18 +246,119 @@ export class UdbCall {
   devices = (kind) => this.livekit.Room.getLocalDevices(kind);
   switchDevice = (kind, deviceId) => this.room.switchActiveDevice(kind, deviceId);
 
+  // ── what a host does ───────────────────────────────────────────────────────
+  // UDB checks each of these again; the page only offers them.
+
+  admit = (peerId) => this.#control("admit", { peer_id: peerId });
+  deny = (peerId) => this.#control("deny", { peer_id: peerId });
+  /** "host", "member", "guest" or "viewer". */
+  setRole = (peerId, role) => this.#control("role", { peer_id: peerId, role });
+  /** Mute one person's microphone, or without an id everyone's but this one. */
+  mute = (peerId) => this.#control("mute", peerId ? { peer_id: peerId } : {});
+  remove = (peerId) => this.#control("remove", { peer_id: peerId });
+  /** End the call for everyone. */
+  endForAll = () => this.#control("end");
+
+  async #control(action, body = {}) {
+    const grant = this.grant;
+    if (!grant) throw new CallError("CALL_ENDED", "not in the call");
+    const answer = await this.transport.control({
+      room_id: grant.room_id,
+      resume_token: grant.resume_token,
+      action,
+      ...body,
+    });
+    if (this.grant === grant) {
+      this.#set({ waitingPeople: (answer.people ?? []).filter((person) => person.state === "waiting") });
+    }
+    return answer;
+  }
+
+  /** Who waits outside; only a host is told. */
+  async #lookOutside() {
+    if (this.snapshot.role !== "host" || this.snapshot.state !== "connected") return;
+    await this.#control("list").catch(() => {}); // the next look may work
+  }
+
+  // ── messages ───────────────────────────────────────────────────────────────
+  // They go through the media server to whoever is in the call now. Nothing is
+  // stored: keep what you need from `messages`.
+
+  async sendMessage(text) {
+    const words = String(text).trim();
+    if (!words) return;
+    const message = { id: newId(), text: words, at: Date.now() };
+    await this.room.localParticipant.publishData(new TextEncoder().encode(JSON.stringify(message)), {
+      reliable: true,
+      topic: CHAT_TOPIC,
+    });
+    this.#receive({ ...message, file: null }, this.room.localParticipant, true);
+  }
+
+  /** Send a photo or another file to everyone in the call. */
+  async sendFile(file) {
+    if (file.size > this.options.maxFileBytes) throw new CallError("FILE_TOO_LARGE", "this file is too large to send");
+    await this.room.localParticipant.sendFile(file, { topic: FILE_TOPIC, mimeType: file.type });
+    this.#receive({ id: newId(), text: "", at: Date.now(), file: describeFile(file, file) }, this.room.localParticipant, true);
+  }
+
+  #receive(message, participant, isLocal) {
+    const from = { id: this.#about(participant).peer_id ?? participant?.identity ?? "", name: participant?.name ?? "" };
+    this.#set({ messages: [...this.snapshot.messages, { ...message, from, isLocal }] });
+  }
+
+  #onData(payload, participant, topic) {
+    if (topic === NOTE_TOPIC && !participant) return void this.#lookOutside();
+    if (topic !== CHAT_TOPIC || !participant) return;
+    try {
+      const { id, text, at } = JSON.parse(new TextDecoder().decode(payload));
+      if (typeof text !== "string" || !text) return;
+      this.#receive({ id: String(id), text, at: Number(at) || Date.now(), file: null }, participant, false);
+    } catch {
+      // Not one of our messages.
+    }
+  }
+
+  async #onFile(reader, identity) {
+    const { name, mimeType, size = 0 } = reader.info;
+    if (size > this.options.maxFileBytes) return;
+    try {
+      const chunks = [];
+      let received = 0;
+      for await (const chunk of reader) {
+        received += chunk.byteLength;
+        if (received > this.options.maxFileBytes) return;
+        chunks.push(chunk);
+      }
+      const blob = new Blob(chunks, { type: mimeType });
+      const participant = this.room.remoteParticipants.get(identity) ?? { identity };
+      this.#receive({ id: newId(), text: "", at: Date.now(), file: describeFile(blob, { name, type: mimeType }) }, participant, false);
+    } catch {
+      // The sender left in the middle of it.
+    }
+  }
+
   // ── joining and staying ────────────────────────────────────────────────────
 
   async #enter(attempt, returning) {
-    const startedAt = Date.now();
+    let startedAt = Date.now();
     let delay = 500;
     for (;;) {
       try {
         const grant = await this.#place();
         if (attempt !== this.attempt) return this.#giveBack(grant);
+        if (grant.waiting) {
+          this.waitToken = grant.resume_token;
+          this.#set({ state: "waiting", waitingFor: "host", error: null, roomId: grant.room_id, peerId: grant.peer_id });
+          await this.#pause(this.options.waitPollMs);
+          if (attempt !== this.attempt) return;
+          startedAt = Date.now(); // waiting is not failing
+          delay = 500;
+          continue;
+        }
         await this.#connect(grant);
         if (attempt !== this.attempt) return this.room.disconnect();
-        this.#set({ state: "connected", error: null });
+        this.#set({ state: "connected", waitingFor: null, error: null });
         this.#refresh();
         await this.#restoreDevices();
         return;
@@ -227,10 +366,10 @@ export class UdbCall {
         if (attempt !== this.attempt) return;
         const refusal = error instanceof CallError ? error : new CallError("MEDIA", String(error?.message ?? error));
         if (refusal.code === "NO_MEMBER_PRESENT") {
-          this.#set({ state: "waiting", error: null });
+          this.#set({ state: "waiting", waitingFor: "member", error: null });
           await this.#pause(this.options.waitPollMs);
         } else if (refusal.final) {
-          const reason = refusal.code === "CALL_ENDED" ? "closed" : "refused";
+          const reason = ENDINGS[refusal.code] ?? "refused";
           this.#end(reason, refusal);
           throw refusal;
         } else if (Date.now() - startedAt > (returning ? this.options.giveUpAfterMs : 30000)) {
@@ -261,6 +400,7 @@ export class UdbCall {
       } catch (error) {
         if (!(error instanceof CallError) || !STALE_PLACE.has(error.code)) throw error;
         this.#keep(null);
+        this.waitToken = null;
         // Removed or closed while in the call: that is the end of it, not a
         // reason to walk in again. After a reload it is a new join.
         if (this.grant) throw new CallError("CALL_ENDED", error.message, error.status);
@@ -269,12 +409,17 @@ export class UdbCall {
     return this.#keep(
       guestToken
         ? await this.transport.guestJoin({ guest_token: guestToken, display_name: displayName })
-        : await this.transport.join({ room_id: roomId, display_name: displayName }),
+        : await this.transport.join({
+            room_id: roomId,
+            display_name: displayName,
+            ...(this.takeOverNext ? { take_over: true } : {}),
+          }),
     );
   }
 
   async #connect(grant) {
     this.grant = grant;
+    this.waitToken = null;
     this.#set({ roomId: grant.room_id, peerId: grant.peer_id });
     // LiveKit brings its own relay; UDB's is used only when one is configured.
     const iceServers = (grant.ice_servers ?? []).filter((server) => server.urls.some((url) => /^turns?:/.test(url)));
@@ -310,9 +455,12 @@ export class UdbCall {
   #end(reason, error) {
     this.attempt++;
     this.grant = null;
+    this.waitToken = null;
+    clearInterval(this.peoplePoll);
+    this.peoplePoll = null;
     if (reason !== "failed") this.#keep(null);
     this.wake?.();
-    this.#set({ state: "ended", endedReason: reason, error });
+    this.#set({ state: "ended", endedReason: reason, error, waitingFor: null, waitingPeople: [] });
     this.room.disconnect();
     this.#refresh();
   }
@@ -373,6 +521,8 @@ export class UdbCall {
       RoomEvent.TrackUnmuted,
       RoomEvent.ActiveSpeakersChanged,
       RoomEvent.ConnectionQualityChanged,
+      RoomEvent.ParticipantMetadataChanged,
+      RoomEvent.ParticipantPermissionsChanged,
     ]) {
       room.on(event, refresh);
     }
@@ -392,6 +542,8 @@ export class UdbCall {
       refresh();
     });
     room.on(RoomEvent.AudioPlaybackStatusChanged, () => this.#set({ audioBlocked: !room.canPlaybackAudio }));
+    room.on(RoomEvent.DataReceived, (payload, participant, _kind, topic) => this.#onData(payload, participant, topic));
+    room.registerByteStreamHandler(FILE_TOPIC, (reader, from) => this.#onFile(reader, from.identity));
     room.on(RoomEvent.Disconnected, (reason) => this.#onDisconnected(reason));
     return room;
   }
@@ -411,6 +563,15 @@ export class UdbCall {
     this.audio.delete(track);
   }
 
+  /** What UDB says about a participant; empty for one that is not UDB's. */
+  #about(participant) {
+    try {
+      return JSON.parse(participant?.metadata || "{}");
+    } catch {
+      return {};
+    }
+  }
+
   #refresh() {
     const { Source } = this.livekit.Track;
     const inCall = ["connected", "reconnecting"].includes(this.snapshot.state);
@@ -419,17 +580,13 @@ export class UdbCall {
         const publication = participant.getTrackPublication(source);
         return publication && !publication.isMuted ? (publication.track ?? null) : null;
       };
-      let about = {};
-      try {
-        about = JSON.parse(participant.metadata || "{}");
-      } catch {
-        // Not a UDB participant.
-      }
+      const about = this.#about(participant);
       const microphone = participant.getTrackPublication(Source.Microphone);
       return {
         id: about.peer_id ?? participant.identity,
         name: participant.name ?? "",
         guest: about.guest === true,
+        role: about.role ?? "member",
         isLocal,
         speaking: participant.isSpeaking,
         connectionQuality: participant.connectionQuality,
@@ -450,7 +607,17 @@ export class UdbCall {
       microphone: Boolean(me?.microphone),
       camera: Boolean(me?.cameraTrack),
       screenShare: Boolean(me?.screenTrack),
+      role: me?.role ?? this.snapshot.role,
     });
+    const watching = inCall && me?.role === "host";
+    if (watching && !this.peoplePoll) {
+      this.peoplePoll = setInterval(() => this.#lookOutside(), this.options.peoplePollMs);
+      this.#lookOutside();
+    } else if (!watching && this.peoplePoll) {
+      clearInterval(this.peoplePoll);
+      this.peoplePoll = null;
+      this.#set({ waitingPeople: [] });
+    }
   }
 
   // ── state ──────────────────────────────────────────────────────────────────
@@ -462,6 +629,7 @@ export class UdbCall {
 
   #stored() {
     if (this.grant) return this.grant.resume_token;
+    if (this.waitToken) return this.waitToken;
     try {
       return this.storage?.getItem(this.key) ?? null;
     } catch {
@@ -484,4 +652,13 @@ function deviceError(kind, error) {
   const code =
     { NotAllowedError: "DENIED", NotFoundError: "NOT_FOUND", NotReadableError: "IN_USE" }[error?.name] ?? "FAILED";
   return { kind, code, message: String(error?.message ?? error) };
+}
+
+function newId() {
+  return globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`;
+}
+
+/** `url` shows or downloads it until the page closes. */
+function describeFile(blob, { name, type }) {
+  return { name: name || "file", type: type || "application/octet-stream", size: blob.size, url: URL.createObjectURL(blob) };
 }

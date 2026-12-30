@@ -36,8 +36,12 @@ class Broker(pb_grpc.PeerServiceServicer, pb_grpc.RoomServiceServicer):
         if rpc.get("method") != method:
             context.abort(grpc.StatusCode.INTERNAL, "not the expected call")
         for name, want in rpc["request"].items():
-            if getattr(request, name) != want:
-                self.wrong.append(f"{name}: {getattr(request, name)!r} != {want!r}")
+            got = getattr(request, name)
+            enum = request.DESCRIPTOR.fields_by_name[name].enum_type
+            if enum:
+                got = enum.values_by_number[got].name
+            if got != want:
+                self.wrong.append(f"{name}: {got!r} != {want!r}")
         error = rpc.get("error")
         if error:
             detail = error_pb2.ErrorDetail(
@@ -56,6 +60,9 @@ class Broker(pb_grpc.PeerServiceServicer, pb_grpc.RoomServiceServicer):
 
     def LeaveSession(self, request, context):
         return self._answer("LeaveSession", request, context, pb.LeaveSessionResponse())
+
+    def ControlCall(self, request, context):
+        return self._answer("ControlCall", request, context, pb.ControlCallResponse())
 
     def JoinRoomAsGuest(self, request, context):
         return self._answer("JoinRoomAsGuest", request, context, pb.JoinRoomAsGuestResponse())
@@ -83,6 +90,8 @@ def served():
 def authorize(kind: str | None) -> CallPerson:
     if kind == "named":
         return CallPerson(display_name="Rina", metadata='{"role":"doctor"}')
+    if kind == "waits":
+        return CallPerson(role="host", person_id="u1", needs_admission=True)
     if kind == "forbid":
         raise CallRefusal("FORBIDDEN")
     if kind == "unauthenticated":

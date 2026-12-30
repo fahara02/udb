@@ -2,10 +2,35 @@
 
 export type CallState = "idle" | "joining" | "waiting" | "connected" | "reconnecting" | "ended";
 
-/** left: hung up. closed: removed from the call, or the room is closed.
- *  replaced: this place was opened in another tab. refused: see `error`.
- *  failed: gave up reconnecting; `join()` tries again. */
-export type EndedReason = "left" | "closed" | "replaced" | "refused" | "failed";
+/** left: hung up. closed: the call is over. removed: a host removed this person.
+ *  replaced: the call goes on in another tab or on another device. denied: a host
+ *  did not let this person in. refused: see `error`; with the code
+ *  "ALREADY_IN_CALL" offer `takeOver()`. failed: gave up reconnecting; `join()`
+ *  tries again. */
+export type EndedReason = "left" | "closed" | "removed" | "replaced" | "denied" | "refused" | "failed";
+
+/** A viewer sees, hears and writes messages; a host also controls the call. */
+export type CallRole = "host" | "member" | "guest" | "viewer" | "listener";
+
+/** Someone as UDB knows them, for a host. */
+export interface CallPerson {
+  id: string;
+  name: string;
+  role: CallRole;
+  state: "waiting" | "connecting" | "connected";
+}
+
+export interface CallMessage {
+  id: string;
+  from: { id: string; name: string };
+  isLocal: boolean;
+  text: string;
+  /** Unix time in milliseconds. */
+  at: number;
+  /** A photo or another file; `url` works until the page closes. The name and
+   *  type are the sender's: show it as text, open only what you expect. */
+  file: { name: string; type: string; size: number; url: string } | null;
+}
 
 /** A LiveKit track: `track.attach(videoElement)` shows it. */
 export interface CallTrack {
@@ -19,6 +44,7 @@ export interface CallParticipant {
   name: string;
   /** Joined with a guest pass: the name is what they typed. */
   guest: boolean;
+  role: CallRole;
   isLocal: boolean;
   speaking: boolean;
   connectionQuality: string;
@@ -47,6 +73,14 @@ export interface CallSnapshot {
   microphone: boolean;
   camera: boolean;
   screenShare: boolean;
+  /** This person's role; it can change during the call. */
+  role: CallRole;
+  /** In the state "waiting": for a host to let them in, or for a member to come. */
+  waitingFor: "host" | "member" | null;
+  /** For a host: who waits outside. */
+  waitingPeople: CallPerson[];
+  /** Since this page joined; nothing is stored. */
+  messages: CallMessage[];
 }
 
 export interface CallGrant {
@@ -59,13 +93,33 @@ export interface CallGrant {
   resume_token: string;
 }
 
+/** Outside until a host lets the person in. */
+export interface CallWait {
+  room_id: string;
+  peer_id: string;
+  waiting: true;
+  resume_token: string;
+}
+
+export interface CallControl {
+  host_present: boolean;
+  people: CallPerson[];
+}
+
 /** Bring your own requests in place of `endpoint`; refuse with a `CallError`. */
 export interface CallTransport {
-  join(body: { room_id: string; display_name: string }): Promise<CallGrant>;
-  resume(body: { room_id: string; resume_token: string }): Promise<CallGrant>;
-  guestJoin(body: { guest_token: string; display_name: string }): Promise<CallGrant>;
-  guestResume(body: { guest_token: string; resume_token: string }): Promise<CallGrant>;
+  join(body: { room_id: string; display_name: string; take_over?: true }): Promise<CallGrant | CallWait>;
+  resume(body: { room_id: string; resume_token: string }): Promise<CallGrant | CallWait>;
+  guestJoin(body: { guest_token: string; display_name: string }): Promise<CallGrant | CallWait>;
+  guestResume(body: { guest_token: string; resume_token: string }): Promise<CallGrant | CallWait>;
   leave(body: { resume_token: string }): Promise<unknown>;
+  control(body: {
+    room_id: string;
+    resume_token: string;
+    action: "list" | "admit" | "deny" | "role" | "mute" | "remove" | "end";
+    peer_id?: string;
+    role?: CallRole;
+  }): Promise<CallControl>;
 }
 
 export interface CallOptions {
@@ -86,8 +140,13 @@ export interface CallOptions {
   camera?: boolean;
   /** Play everyone's sound without an element of yours (default true). */
   playAudio?: boolean;
-  /** How often a waiting guest asks whether a member is there. */
+  /** How often someone who waits asks again (default 3000). Keep it well under
+   *  two minutes: whoever stops asking is taken off the list. */
   waitPollMs?: number;
+  /** How often a host looks who waits, besides being told (default 5000). */
+  peoplePollMs?: number;
+  /** The largest file sent or accepted (default 20 MiB). */
+  maxFileBytes?: number;
   /** How long a lost connection is retried. */
   giveUpAfterMs?: number;
   /** Where this tab keeps its place in the call; null: a reload joins anew. */
@@ -112,7 +171,17 @@ export class UdbCall {
   subscribe: (listener: () => void) => () => void;
   getSnapshot: () => CallSnapshot;
   join(): Promise<void>;
+  /** End the call on this person's other device and go on here. */
+  takeOver(): Promise<void>;
   leave(): Promise<void>;
+  admit: (peerId: string) => Promise<CallControl>;
+  deny: (peerId: string) => Promise<CallControl>;
+  setRole: (peerId: string, role: "host" | "member" | "guest" | "viewer") => Promise<CallControl>;
+  mute: (peerId?: string) => Promise<CallControl>;
+  remove: (peerId: string) => Promise<CallControl>;
+  endForAll: () => Promise<CallControl>;
+  sendMessage(text: string): Promise<void>;
+  sendFile(file: File): Promise<void>;
   setMicrophone: (on: boolean) => Promise<void>;
   setCamera: (on: boolean) => Promise<void>;
   setScreenShare(on: boolean): Promise<void>;

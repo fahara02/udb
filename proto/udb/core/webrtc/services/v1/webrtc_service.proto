@@ -8,6 +8,7 @@ import "google/protobuf/timestamp.proto";
 import "udb/core/common/v1/dto.proto";
 import "udb/core/common/v1/security.proto";
 import "udb/core/webrtc/entity/v1/room.proto";
+import "udb/core/webrtc/entity/v1/enums.proto";
 import "udb/core/webrtc/entity/v1/peer.proto";
 import "udb/core/webrtc/entity/v1/track.proto";
 import "udb/core/webrtc/services/v1/egress.proto";
@@ -859,6 +860,7 @@ service RoomService {
       delivery_guarantee: "at_least_once"
       replay_compatibility: "stable"
       emits: { topic: "udb.webrtc.peer.joined.v1" partition_key_field: "room_id" delivery_guarantee: "at_least_once" payload_redaction_profile: "standard" conditional: false }
+      emits: { topic: "udb.webrtc.peer.changed.v1" partition_key_field: "room_id" delivery_guarantee: "at_least_once" payload_redaction_profile: "standard" conditional: true }
     };
     option (udb.core.common.v1.rest_contract) = {
       response_envelope: true
@@ -1127,6 +1129,73 @@ service PeerService {
     };
     option (google.api.http) = {
       post: "/v1/webrtc/sessions:leave"
+      body: "*"
+    };
+  }
+
+  // Control a call: see who is in it and who waits, let a person in or turn them
+  // away, change a role, mute, remove, end it for everyone. With
+  // actor_resume_token the holder must be a host of the room; without it the
+  // caller's own scope decides.
+  rpc ControlCall(ControlCallRequest) returns (ControlCallResponse) {
+    option (udb.core.common.v1.operation_kind) = OPERATION_KIND_MUTATION;
+    option (udb.core.common.v1.endpoint_security) = {
+      mode: AUTH_MODE_BEARER
+      scopes: "udb:webrtc:peer:control-call"
+      allowed_credential_types: CREDENTIAL_TYPE_BEARER_JWT
+      allowed_credential_types: CREDENTIAL_TYPE_SESSION
+      allowed_credential_types: CREDENTIAL_TYPE_SERVICE_ACCOUNT // a backend that has checked the person
+      decision_resource: "webrtc.peer.ControlCall"
+      request_context_required: true
+      tenant_required: true
+    };
+    option (udb.core.common.v1.sdk_surface) = {
+      include_in_facade: true
+      method_alias: "control_call" rest_operation_id: "controlCall"
+      required_credential_provider: "udb"
+      default_deadline_ms: 30000
+      default_max_attempts: 1
+      server_only: true
+      boilerplate_recipe_tags: "webrtc"
+      generate_minimal_example: true
+    };
+    option (udb.core.common.v1.method_cli_scaffold) = {
+      scaffold_package: "webrtc"
+      import_path: "udb/native/webrtc"
+      required_env: "UDB_NATIVE_SERVICES_ENABLED"
+      required_env: "UDB_GRPC_TARGET"
+      generated_files: "udb.native.webrtc.control_call.boilerplate"
+      route_name: "control_call"
+      middleware_name: "udb_webrtc"
+      required_native_services: "webrtc.peer"
+      secret_placeholders: "UDB_API_KEY"
+      smoke_test_command: "udb native smoke"
+    };
+    option (udb.core.common.v1.method_dependency_contract) = {
+      required_native_services: "webrtc.peer"
+      required_backends: "postgres"
+      required_env: "UDB_NATIVE_SERVICES_ENABLED"
+      required_env: "UDB_GRPC_TARGET"
+    };
+    option (udb.core.common.v1.method_event_contract) = {
+      event_type: "webrtc.peer.ControlCall"
+      outbox_topic: "webrtc.peer.events"
+      partition_key_field: "tenant_id"
+      payload_redaction_profile: "standard"
+      delivery_guarantee: "at_least_once"
+      replay_compatibility: "stable"
+      emits: { topic: "udb.webrtc.peer.changed.v1" partition_key_field: "room_id" delivery_guarantee: "at_least_once" payload_redaction_profile: "standard" conditional: true }
+      emits: { topic: "udb.webrtc.peer.left.v1" partition_key_field: "room_id" delivery_guarantee: "at_least_once" payload_redaction_profile: "standard" conditional: true }
+      emits: { topic: "udb.webrtc.room.closed.v1" partition_key_field: "room_id" delivery_guarantee: "at_least_once" payload_redaction_profile: "standard" conditional: true }
+      emits: { topic: "udb.webrtc.track.ended.v1" partition_key_field: "room_id" delivery_guarantee: "at_least_once" payload_redaction_profile: "standard" conditional: true }
+    };
+    option (udb.core.common.v1.rest_contract) = {
+      response_envelope: true
+      api_error: true
+      explicit_nulls: true
+    };
+    option (google.api.http) = {
+      post: "/v1/webrtc/rooms/{room_id}:control"
       body: "*"
     };
   }
@@ -1980,6 +2049,7 @@ message GuestPassInfo {
   // ACTIVE | EXPIRED | REVOKED | USED_UP, at the time of the answer.
   string status = 13;
   bool wait_for_member = 14;
+  bool needs_admission = 15;
 }
 
 message CreateGuestPassRequest {
@@ -2005,6 +2075,9 @@ message CreateGuestPassRequest {
   // the call, and are put back outside when the last member leaves. The refusal
   // while waiting is NO_MEMBER_PRESENT.
   bool wait_for_member = 6;
+  // A host lets each guest in (PeerService/ControlCall). Until then the join
+  // answers with waiting = true and without media.
+  bool needs_admission = 7;
 }
 
 message CreateGuestPassResponse {
@@ -2137,6 +2210,10 @@ message JoinRoomAsGuestResponse {
   // Proof that the holder is this guest: a later JoinRoomAsGuest and
   // LeaveSession take it.
   string resume_token = 9 [(udb.core.common.v1.sensitive) = true, (udb.core.common.v1.log_redacted) = true, (udb.core.common.v1.security_classification) = SECURITY_CLASSIFICATION_RESTRICTED];
+  // A host has not let the person in yet: there is no media in this answer. Ask
+  // again with the resume_token every few seconds; a person who does not is
+  // forgotten after a while.
+  bool waiting = 10;
 }
 
 // ============================================================
@@ -2192,6 +2269,15 @@ message JoinSessionRequest {
   string metadata = 4; // JSON
   string user_agent = 5;
   int32 ttl_seconds = 6;
+  // What the person may do in the call; MEMBER when not given.
+  entity.v1.PeerRole role = 7;
+  // Your id of the person. One person is in a room once: a second join is refused
+  // with ALREADY_IN_CALL unless take_over is set. Empty: any number of times.
+  string person_id = 8;
+  // Put the person's other device out of the call and take its place.
+  bool take_over = 9;
+  // A host lets the person in first (PeerService/ControlCall).
+  bool needs_admission = 10;
 }
 
 message JoinSessionResponse {
@@ -2221,6 +2307,10 @@ message JoinSessionResponse {
   // Proof that the holder is this peer: ResumeSession and LeaveSession take it.
   // Keep it as long as the call.
   string resume_token = 9 [(udb.core.common.v1.sensitive) = true, (udb.core.common.v1.log_redacted) = true, (udb.core.common.v1.security_classification) = SECURITY_CLASSIFICATION_RESTRICTED];
+  // A host has not let the person in yet: there is no media in this answer. Ask
+  // again with the resume_token every few seconds; a person who does not is
+  // forgotten after a while.
+  bool waiting = 10;
 }
 
 message ResumeSessionRequest {
@@ -2264,6 +2354,10 @@ message ResumeSessionResponse {
   // Proof that the holder is this peer: ResumeSession and LeaveSession take it.
   // Keep it as long as the call.
   string resume_token = 9 [(udb.core.common.v1.sensitive) = true, (udb.core.common.v1.log_redacted) = true, (udb.core.common.v1.security_classification) = SECURITY_CLASSIFICATION_RESTRICTED];
+  // A host has not let the person in yet: there is no media in this answer. Ask
+  // again with the resume_token every few seconds; a person who does not is
+  // forgotten after a while.
+  bool waiting = 10;
 }
 
 message LeaveSessionRequest {
@@ -2324,6 +2418,63 @@ message LeaveRoomResponse {
   bool success = 1;
   // Error information if operation failed
   udb.core.common.v1.ApiError error = 2;
+}
+
+enum CallAction {
+  CALL_ACTION_UNSPECIFIED = 0;
+  // Change nothing; the answer lists who is in the call and who waits.
+  CALL_ACTION_LIST = 1;
+  // Let a waiting person in. Letting them in twice is the same as once.
+  CALL_ACTION_ADMIT = 2;
+  // Turn a waiting person away.
+  CALL_ACTION_DENY = 3;
+  // Give peer_id the role in `role`; what the role may do applies at once.
+  CALL_ACTION_SET_ROLE = 4;
+  // Mute the microphone of peer_id, or of everyone but the host asking when
+  // peer_id is empty. A person can turn their own microphone on again.
+  CALL_ACTION_MUTE = 5;
+  CALL_ACTION_REMOVE = 6;
+  // Close the room for everyone.
+  CALL_ACTION_END = 7;
+}
+
+message ControlCallRequest {
+  option (udb.core.common.v1.message_sdk_surface) = {
+    include_in_facade: true
+    required_credential_provider: "udb"
+    default_deadline_ms: 30000
+    default_max_attempts: 3
+    server_only: true
+    boilerplate_recipe_tags: "webrtc"
+    generate_minimal_example: true
+  };
+  string tenant_id = 1;
+  string room_id = 2;
+  CallAction action = 3;
+  // Whom the action is about; empty for LIST, END and muting everyone.
+  string peer_id = 4;
+  // For SET_ROLE: HOST, MEMBER, GUEST or VIEWER. A guest cannot be made a host.
+  entity.v1.PeerRole role = 5;
+  // The resume_token of the host who asks.
+  string actor_resume_token = 6 [(udb.core.common.v1.sensitive) = true, (udb.core.common.v1.log_redacted) = true, (udb.core.common.v1.security_classification) = SECURITY_CLASSIFICATION_RESTRICTED];
+}
+
+message ControlCallResponse {
+  option (udb.core.common.v1.message_sdk_surface) = {
+    include_in_facade: true
+    required_credential_provider: "udb"
+    default_deadline_ms: 30000
+    default_max_attempts: 3
+    server_only: true
+    boilerplate_recipe_tags: "webrtc"
+    generate_minimal_example: true
+  };
+  // Who is in the call or waits outside (state WAITING), at most 500; empty after END.
+  repeated entity.v1.Peer peers = 1;
+  // A host is in the call. Without one, people who wait keep waiting.
+  bool host_present = 2;
+  // Error information if operation failed
+  udb.core.common.v1.ApiError error = 3;
 }
 
 message GetPeerRequest {
