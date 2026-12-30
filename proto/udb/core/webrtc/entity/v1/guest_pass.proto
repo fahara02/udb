@@ -1,0 +1,87 @@
+syntax = "proto3";
+
+package udb.core.webrtc.entity.v1;
+
+import "google/protobuf/timestamp.proto";
+import "udb/core/common/v1/db.proto";
+import "udb/core/common/v1/security.proto";
+
+option csharp_namespace = "Udb.Core.Webrtc.Entity.V1";
+option go_package = "github.com/udb-project/udb/gen/go/udb/core/webrtc/entity/v1;webrtcv1";
+option java_package = "com.udb.core.webrtc.entity.v1";
+option php_metadata_namespace = "Udb\\GPBMetadata\\Core\\Webrtc\\Entity\\V1";
+option php_namespace = "Udb\\Core\\Webrtc\\Entity\\V1";
+
+// GuestPass: lets people without an account join ONE room until it expires, is
+// used up or is revoked. The pass itself is shown once, when it is created;
+// only its keyed hash is stored. It opens no other room and no other RPC.
+message GuestPass {
+  option (udb.core.common.v1.pg_table) = {
+    table_name: "guest_passes"
+    schema_name: "udb_webrtc"
+    migration_order: 4
+    is_table: true
+    comment: "Passes that let guests without an account join one room"
+    soft_delete: false
+    audit_fields: true
+    enable_rls: true
+    force_rls: true
+    rls_policies: {
+      policy_name: "guest_passes_tenant_isolation"
+      using: "(tenant_id = NULLIF(current_setting('app.current_tenant_id', true), '')::uuid OR current_setting('app.platform_admin', true) = 'true')"
+      permissive: true
+    }
+    indexes: {
+      index_name: "idx_guest_passes_tenant_room"
+      index_type: "BTREE"
+      columns: "tenant_id"
+      columns: "room_id"
+      columns: "created_at"
+    }
+    cdc_topic: "udb.webrtc.guest_passes.cdc"
+    required_scope: "webrtc:read"
+    replica_hint: "primary"
+  };
+  option (udb.core.common.v1.db_table_security) = {
+    tenant_isolation_mode: "tenant"
+    tenant_column: "tenant_id"
+    rls_policy_template: "tenant_id = current_setting('app.current_tenant_id')"
+    soft_delete_mode: "none"
+    retention_class: "webrtc.operational"
+    retention_days: 2555
+    audit_mode: AUDIT_MODE_MUTATION
+    encryption_profile: "tenant"
+    pii_profile: "standard"
+    export_eligible: false
+    data_residency_policy_ref: "tenant.data_residency"
+  };
+
+  string guest_pass_id = 1 [(udb.core.common.v1.pg_column) = { column_name: "guest_pass_id" sql_type: "UUID" primary_key: true not_null: true default_value: "gen_random_uuid()" }];
+  string tenant_id = 2 [(udb.core.common.v1.pg_column) = { column_name: "tenant_id" tenant_column: true sql_type: "UUID" not_null: true }];
+
+  // The one room this pass opens.
+  string room_id = 3 [(udb.core.common.v1.pg_column) = { column_name: "room_id" sql_type: "UUID" not_null: true }];
+
+  // What the pass is for, as its creator wrote it ("Interview, 3 March").
+  string label = 4 [(udb.core.common.v1.pg_column) = { column_name: "label" sql_type: "VARCHAR(255)" not_null: true default_value: "''" }];
+
+  // Keyed HMAC of the pass. The pass itself is never stored.
+  string token_hash = 5 [(udb.core.common.v1.pg_column) = { column_name: "token_hash" sql_type: "VARCHAR(128)" not_null: true comment: "Keyed HMAC digest of the guest pass" }, (udb.core.common.v1.sensitive) = true, (udb.core.common.v1.log_redacted) = true, (udb.core.common.v1.db_column_security) = { secret_classification: SECRET_CLASSIFICATION_TOKEN output_view: OUTPUT_VIEW_STORAGE_ONLY redaction_strategy: REDACTION_STRATEGY_REDACT hashing_algorithm: "hmac-sha256" encryption_key_class: "authn-token" uniqueness_scope: "tenant" }];
+
+  // How many joins the pass allows (0 = any number until it expires), and how
+  // many it has served.
+  int32 max_uses = 6 [(udb.core.common.v1.pg_column) = { column_name: "max_uses" sql_type: "INTEGER" not_null: true default_value: "0" }];
+  int32 use_count = 7 [(udb.core.common.v1.pg_column) = { column_name: "use_count" sql_type: "INTEGER" not_null: true default_value: "0" }];
+
+  // No join after this moment. A guest already in the call stays.
+  google.protobuf.Timestamp expires_at = 8 [(udb.core.common.v1.pg_column) = { column_name: "expires_at" sql_type: "TIMESTAMPTZ" not_null: true }];
+
+  // Verified subject of the caller who created it, and of the one who revoked it.
+  string created_by = 9 [(udb.core.common.v1.pg_column) = { column_name: "created_by" sql_type: "VARCHAR(255)" not_null: true default_value: "''" }];
+  string revoked_by = 10 [(udb.core.common.v1.pg_column) = { column_name: "revoked_by" sql_type: "VARCHAR(255)" not_null: true default_value: "''" }];
+  google.protobuf.Timestamp revoked_at = 11 [(udb.core.common.v1.pg_column) = { column_name: "revoked_at" sql_type: "TIMESTAMPTZ" }];
+  google.protobuf.Timestamp last_used_at = 12 [(udb.core.common.v1.pg_column) = { column_name: "last_used_at" sql_type: "TIMESTAMPTZ" }];
+
+  google.protobuf.Timestamp created_at = 13 [(udb.core.common.v1.pg_column) = { column_name: "created_at" sql_type: "TIMESTAMPTZ" not_null: true default_value: "now()" }];
+  google.protobuf.Timestamp updated_at = 14 [(udb.core.common.v1.pg_column) = { column_name: "updated_at" sql_type: "TIMESTAMPTZ" not_null: true default_value: "now()" }];
+}

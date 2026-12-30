@@ -577,6 +577,10 @@ async fn live_postgres_authz_create_policy_rule_read_after_write() {
 #[tokio::test]
 #[ignore = "requires live Postgres; run with UDB_LIVE_AUTH_TESTS=1 cargo test --lib live_postgres_authz_governance_activate_policy_read_after_write -- --ignored --nocapture"]
 async fn live_postgres_authz_governance_activate_policy_read_after_write() {
+    use crate::runtime::service::method_security::{
+        scope_claim_context_for_test, test_claim_context,
+    };
+
     let _guard = live_auth_db_lock().lock().await;
     let pool = live_pg_pool().await;
     migrate_native_auth_db(&pool).await;
@@ -588,11 +592,19 @@ async fn live_postgres_authz_governance_activate_policy_read_after_write() {
     let policy_id = Uuid::new_v4().to_string();
     let governed_resource = format!("governed-ledger-{suffix}");
 
-    let draft = authz
-        .create_policy_draft(Request::new(authz_pb::CreatePolicyDraftRequest {
-            actor: Some(live_governance_actor(&author.user_id)),
+    let author_claim = test_claim_context(
+        &author.user_id,
+        "acme",
+        "billing",
+        &["authz:policy:write"],
+        &[],
+    );
+    let created = scope_claim_context_for_test(
+        author_claim,
+        authz.create_policy_draft(Request::new(authz_pb::CreatePolicyDraftRequest {
+            actor: Some(authz_pb::GovernanceActor::default()),
             tenant_id: "acme".to_string(),
-            project_id: "billing".to_string(),
+            project_id: String::new(),
             policy_set_name: format!("ryw-governance-{suffix}"),
             title: "Governed RYW live permission".to_string(),
             change_reason: "prove activation preserves policy id".to_string(),
@@ -610,19 +622,105 @@ async fn live_postgres_authz_governance_activate_policy_read_after_write() {
                     required_scopes: vec!["ledger:read".to_string()],
                     ..Default::default()
                 }],
-                ..Default::default()
+                role_bindings: vec![authz_pb::RoleBinding {
+                    tenant: "acme".to_string(),
+                    project: "billing".to_string(),
+                    subject: author.user_id.clone(),
+                    role: format!("draft-role-{suffix}"),
+                    ..Default::default()
+                }],
+                relationship_tuples: vec![authz_pb::RelationshipTuple {
+                    tenant: "acme".to_string(),
+                    project: "billing".to_string(),
+                    subject: author.user_id.clone(),
+                    relation: "reviewer".to_string(),
+                    object: governed_resource.clone(),
+                    ..Default::default()
+                }],
             }),
             branch_from_active: false,
+        })),
+    )
+    .await
+    .expect("CreatePolicyDraft must save in the verified project when omitted")
+    .into_inner();
+    let draft = created.draft.expect("created policy draft");
+    assert_eq!(draft.project_id, "billing");
+    let stored_relationships: serde_json::Value = serde_json::from_str(&draft.proposed_tuples_json)
+        .expect("read persisted draft relationships");
+    let role = format!("draft-role-{suffix}");
+    assert_eq!(
+        stored_relationships["role_bindings"][0]["role"].as_str(),
+        Some(role.as_str())
+    );
+    assert_eq!(
+        stored_relationships["relationship_tuples"][0]["object"].as_str(),
+        Some(governed_resource.as_str())
+    );
+
+    let mut amended = created.document.expect("returned policy document");
+    let edited_object = format!("{governed_resource}-review");
+    amended.relationship_tuples[0].object = edited_object.clone();
+    let draft = authz
+        .update_policy_draft(Request::new(authz_pb::UpdatePolicyDraftRequest {
+            actor: Some(live_governance_actor(&author.user_id)),
+            draft_id: draft.draft_id.clone(),
+            document: Some(amended),
+            expected_updated_at_unix: draft.updated_at.expect("draft update time").seconds,
+            high_risk: true,
+            ..Default::default()
         }))
         .await
-        .expect("CreatePolicyDraft must accept the frozen policy document")
+        .expect("UpdatePolicyDraft must persist the complete edited document")
         .into_inner()
         .draft
-        .expect("created policy draft");
+        .expect("updated policy draft");
+    let saved_edit: serde_json::Value =
+        serde_json::from_str(&draft.proposed_tuples_json).expect("read edited draft relationships");
+    assert_eq!(
+        saved_edit["role_bindings"][0]["role"].as_str(),
+        Some(role.as_str())
+    );
+    assert_eq!(
+        saved_edit["relationship_tuples"][0]["object"].as_str(),
+        Some(edited_object.as_str())
+    );
+
+    let diff_request = || {
+        Request::new(authz_pb::DiffPolicyDraftRequest {
+            actor: Some(authz_pb::GovernanceActor::default()),
+            draft_id: draft.draft_id.clone(),
+            ..Default::default()
+        })
+    };
+    let reader_claim = |tenant, project| {
+        test_claim_context(
+            &author.user_id,
+            tenant,
+            project,
+            &["authz:policy:read"],
+            &[],
+        )
+    };
+    scope_claim_context_for_test(
+        reader_claim("acme", "billing"),
+        authz.diff_policy_draft(diff_request()),
+    )
+    .await
+    .expect("the draft must be visible in its exact workspace");
+    for (tenant, project) in [("another-tenant", "billing"), ("acme", "another-project")] {
+        let err = scope_claim_context_for_test(
+            reader_claim(tenant, project),
+            authz.diff_policy_draft(diff_request()),
+        )
+        .await
+        .expect_err("the same policy-read credential may only diff drafts in its workspace");
+        assert_eq!(err.code(), tonic::Code::NotFound);
+    }
 
     let drafts = crate::runtime::native_catalog::native_model(
         "udb.core.authz.entity.v1.PolicyDraft",
-        &["draft_id", "proposed_policies_json", "updated_at"],
+        &["draft_id", "proposed_policies_json", "status", "updated_at"],
     );
     let draft_state_sql = format!(
         "SELECT {}, {} FROM {} WHERE {} = $1::UUID",
@@ -739,34 +837,132 @@ async fn live_postgres_authz_governance_activate_policy_read_after_write() {
         "invalid effect must not advance draft update time"
     );
 
-    authz
-        .submit_policy_draft(Request::new(authz_pb::SubmitPolicyDraftRequest {
+    let expected = draft
+        .updated_at
+        .as_ref()
+        .expect("edited draft revision")
+        .seconds;
+    let submit = |updated_at| {
+        Request::new(authz_pb::SubmitPolicyDraftRequest {
             actor: Some(live_governance_actor(&author.user_id)),
             draft_id: draft.draft_id.clone(),
-            expected_updated_at_unix: draft.updated_at.as_ref().map(|ts| ts.seconds).unwrap_or(0),
-        }))
+            expected_updated_at_unix: updated_at,
+        })
+    };
+    let stale = authz
+        .submit_policy_draft(submit(expected - 1))
         .await
-        .expect("SubmitPolicyDraft must move the draft into review");
+        .expect_err("stale submission must leave the candidate editable");
+    assert_eq!(stale.code(), tonic::Code::Aborted);
 
-    let version = authz
-        .approve_policy_draft(Request::new(authz_pb::ApprovePolicyDraftRequest {
+    let (first, second) = tokio::join!(
+        authz.submit_policy_draft(submit(expected)),
+        authz.submit_policy_draft(submit(expected)),
+    );
+    assert!(
+        first.is_ok() ^ second.is_ok(),
+        "exactly one submission must win"
+    );
+    let submitted = first
+        .or(second)
+        .expect("SubmitPolicyDraft must move the draft into review")
+        .into_inner()
+        .draft
+        .expect("submitted draft");
+    assert_eq!(submitted.status, "IN_REVIEW");
+    assert_eq!(submitted.proposed_tuples_json, draft.proposed_tuples_json);
+
+    let approval_request = || {
+        Request::new(authz_pb::ApprovePolicyDraftRequest {
             actor: Some(live_governance_actor(&reviewer.user_id)),
-            draft_id: draft.draft_id,
+            draft_id: draft.draft_id.clone(),
             reviewer: reviewer.user_id.clone(),
             reason: "distinct reviewer approves governed RYW proof".to_string(),
-        }))
+        })
+    };
+    let approvals = crate::runtime::native_catalog::native_model(
+        "udb.core.authz.entity.v1.PolicyApproval",
+        &["draft_id"],
+    );
+    let approval_count = format!(
+        "SELECT COUNT(*) FROM {} WHERE {} = $1::UUID",
+        approvals.relation,
+        approvals.q("draft_id"),
+    );
+
+    let versions = crate::runtime::native_catalog::native_model(
+        "udb.core.authz.entity.v1.PolicyVersion",
+        &[
+            "policy_version_id",
+            "payload_json",
+            "state",
+            "source_draft_id",
+        ],
+    );
+    let fixture_draft_id = Uuid::parse_str(&draft.draft_id).expect("stored draft UUID");
+    sqlx::query(&format!(
+        "ALTER TABLE {} ADD CONSTRAINT reject_fixture_promotion CHECK ({} <> '{}'::UUID) NOT VALID",
+        versions.relation,
+        versions.q("source_draft_id"),
+        fixture_draft_id,
+    ))
+    .execute(&pool)
+    .await
+    .expect("install isolated promotion failure");
+    let failed = authz.approve_policy_draft(approval_request()).await;
+    sqlx::query(&format!(
+        "ALTER TABLE {} DROP CONSTRAINT reject_fixture_promotion",
+        versions.relation,
+    ))
+    .execute(&pool)
+    .await
+    .expect("remove isolated promotion failure");
+    assert!(
+        failed.is_err(),
+        "the fixture must refuse the promoted version"
+    );
+    let state: String = sqlx::query_scalar(&format!(
+        "SELECT {} FROM {} WHERE {} = $1::UUID",
+        drafts.q("status"),
+        drafts.relation,
+        drafts.q("draft_id"),
+    ))
+    .bind(&draft.draft_id)
+    .fetch_one(&pool)
+    .await
+    .expect("read review state after failed promotion");
+    assert_eq!(state, "IN_REVIEW");
+    let rolled_back: i64 = sqlx::query_scalar(&approval_count)
+        .bind(&draft.draft_id)
+        .fetch_one(&pool)
         .await
-        .expect("ApprovePolicyDraft must promote the approved draft")
-        .into_inner()
-        .version
-        .expect("approved draft must produce a policy version");
+        .expect("count decisions after failed promotion");
+    assert_eq!(rolled_back, 0);
+
+    let (first, second) = tokio::join!(
+        authz.approve_policy_draft(approval_request()),
+        authz.approve_policy_draft(approval_request()),
+    );
+    assert!(
+        first.is_ok() ^ second.is_ok(),
+        "exactly one review must win"
+    );
+    let approved = first.or(second).expect("approved draft").into_inner();
+    let version = approved.version.expect("approved policy version");
+    assert_eq!(version.source_draft_id, draft.draft_id);
+    assert_eq!(
+        approved.approval.expect("persisted approval").actor,
+        reviewer.user_id
+    );
+    let committed: i64 = sqlx::query_scalar(&approval_count)
+        .bind(&draft.draft_id)
+        .fetch_one(&pool)
+        .await
+        .expect("count decisions after the concurrent reviews");
+    assert_eq!(committed, 1);
 
     // Corrupt the actual frozen store value, then call the served activation
     // handler. No partial document may activate or advance durable revisions.
-    let versions = crate::runtime::native_catalog::native_model(
-        "udb.core.authz.entity.v1.PolicyVersion",
-        &["policy_version_id", "payload_json", "state"],
-    );
     let revisions = crate::runtime::native_catalog::native_model(
         "udb.core.authz.entity.v1.AuthzRevision",
         &["tenant_id"],
@@ -918,7 +1114,58 @@ async fn live_postgres_authz_governance_activate_policy_read_after_write() {
     assert_eq!(got.object, governed_resource);
     assert_eq!(got.action, "data.read");
 
+    let other_set = authz
+        .create_policy_draft(Request::new(authz_pb::CreatePolicyDraftRequest {
+            actor: Some(live_governance_actor(&author.user_id)),
+            tenant_id: version.tenant_id.clone(),
+            project_id: version.project_id.clone(),
+            policy_set_name: format!("rollback-sibling-{suffix}"),
+            title: "Sibling rollback fixture".to_string(),
+            change_reason: "Verify the selected policy set binding".to_string(),
+            ..Default::default()
+        }))
+        .await
+        .expect("create another set in the same workspace")
+        .into_inner()
+        .policy_set
+        .expect("sibling policy set");
+    assert_ne!(other_set.policy_set_id, version.policy_set_id);
+    let live_revisions = || {
+        authz.get_authz_revision(Request::new(authz_pb::GetAuthzRevisionRequest {
+            tenant_id: version.tenant_id.clone(),
+            project_id: version.project_id.clone(),
+        }))
+    };
+    let before_wrong_set = live_revisions()
+        .await
+        .expect("read revisions before attempting rollback through another set")
+        .into_inner();
+    let wrong_set = authz
+        .rollback_policy_version(Request::new(authz_pb::RollbackPolicyVersionRequest {
+            actor: Some(live_governance_actor(&reviewer.user_id)),
+            policy_set_id: other_set.policy_set_id,
+            target_version_id: version.policy_version_id.clone(),
+            change_reason: "Restore the selected version".to_string(),
+        }))
+        .await;
+    let after_wrong_set = live_revisions()
+        .await
+        .expect("read revisions after attempting rollback through another set")
+        .into_inner();
+    let after_wrong_set_state: String = sqlx::query_scalar(&state_sql)
+        .bind(&version.policy_version_id)
+        .fetch_one(&pool)
+        .await
+        .expect("read the unchanged active version");
     cleanup_native_auth_db(&pool).await;
+    assert_eq!(
+        wrong_set
+            .expect_err("a sibling set must not restore this version")
+            .code(),
+        tonic::Code::NotFound
+    );
+    assert_eq!(after_wrong_set, before_wrong_set);
+    assert_eq!(after_wrong_set_state, "POLICY_VERSION_STATE_ACTIVE");
 }
 
 #[tokio::test]

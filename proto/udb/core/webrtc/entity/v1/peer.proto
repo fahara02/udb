@@ -87,4 +87,7 @@ message Peer {
 
   google.protobuf.Timestamp deleted_at = 11 [(udb.core.common.v1.pg_column) = { column_name: "deleted_at" sql_type: "TIMESTAMPTZ" comment: "Soft delete timestamp" }];
   string deleted_by = 12 [(udb.core.common.v1.pg_column) = { column_name: "deleted_by" sql_type: "UUID" comment: "Soft delete actor" }];
+
+  // The guest pass this peer joined with; empty for a signed-in person.
+  string guest_pass_id = 13 [(udb.core.common.v1.pg_column) = { column_name: "guest_pass_id" sql_type: "UUID" comment: "Guest pass the peer joined with (NULL = signed-in person)" }];
 }

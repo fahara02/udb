@@ -7,7 +7,7 @@
 use jsonwebtoken::{Algorithm, EncodingKey, Header};
 use serde::Serialize;
 
-use super::{SfuBridge, SfuJoinToken};
+use super::{SfuBridge, SfuJoinToken, SfuParticipant};
 
 #[derive(Clone)]
 pub(crate) struct LiveKitSfuBridge {
@@ -33,6 +33,8 @@ struct LiveKitClaims<'a> {
     exp: i64,
     nbf: i64,
     video: LiveKitVideoGrant<'a>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    name: Option<&'a str>,
     #[serde(skip_serializing_if = "Option::is_none")]
     metadata: Option<&'a str>,
 }
@@ -159,13 +161,21 @@ impl LiveKitSfuBridge {
         )
     }
 
-    fn participant_metadata(tenant_id: &str, room_id: &str, peer_id: &str) -> String {
-        serde_json::json!({
+    /// `guest` is there only for a guest: their name is what they typed.
+    fn participant_metadata(
+        tenant_id: &str,
+        room_id: &str,
+        participant: SfuParticipant<'_>,
+    ) -> String {
+        let mut metadata = serde_json::json!({
             "tenant_id": tenant_id.trim(),
             "room_id": room_id.trim(),
-            "peer_id": peer_id.trim(),
-        })
-        .to_string()
+            "peer_id": participant.peer_id.trim(),
+        });
+        if participant.guest {
+            metadata["guest"] = true.into();
+        }
+        metadata.to_string()
     }
 
     fn sign_token(
@@ -174,6 +184,7 @@ impl LiveKitSfuBridge {
         ttl_seconds: i64,
         now_unix: i64,
         grant: LiveKitVideoGrant<'_>,
+        name: Option<&str>,
         metadata: Option<&str>,
     ) -> Result<SfuJoinToken, String> {
         let ttl_seconds = ttl_seconds.max(1);
@@ -183,6 +194,7 @@ impl LiveKitSfuBridge {
             exp: now_unix + ttl_seconds,
             nbf: now_unix.saturating_sub(5),
             video: grant,
+            name,
             metadata,
         };
         let token = jsonwebtoken::encode(
@@ -202,12 +214,12 @@ impl LiveKitSfuBridge {
         &self,
         tenant_id: &str,
         room_id: &str,
-        peer_id: &str,
+        participant: SfuParticipant<'_>,
         ttl_seconds: i64,
         now_unix: i64,
     ) -> Result<SfuJoinToken, String> {
-        let identity = Self::participant_identity(tenant_id, room_id, peer_id);
-        let metadata = Self::participant_metadata(tenant_id, room_id, peer_id);
+        let identity = Self::participant_identity(tenant_id, room_id, participant.peer_id);
+        let metadata = Self::participant_metadata(tenant_id, room_id, participant);
         self.sign_token(
             &identity,
             ttl_seconds,
@@ -219,6 +231,7 @@ impl LiveKitSfuBridge {
                 can_subscribe: true,
                 room_admin: false,
             },
+            Some(participant.display_name.trim()).filter(|name| !name.is_empty()),
             Some(&metadata),
         )
     }
@@ -237,6 +250,7 @@ impl LiveKitSfuBridge {
                 room_admin: true,
             },
             None,
+            None,
         )?;
         Ok(token.token)
     }
@@ -248,27 +262,68 @@ impl LiveKitSfuBridge {
         room_id: &str,
         body: serde_json::Value,
     ) -> Result<(), String> {
-        let token = self.admin_token(room_id, chrono::Utc::now().timestamp())?;
+        self.call_room_service(method, room_id, body)
+            .await
+            .map(|_| ())
+            .map_err(|(_, message)| message)
+    }
+
+    /// The answer's body, or the HTTP status (0 = no answer) and what went wrong.
+    #[cfg(feature = "http-client")]
+    async fn call_room_service(
+        &self,
+        method: &str,
+        room_id: &str,
+        body: serde_json::Value,
+    ) -> Result<String, (u16, String)> {
+        let token = self
+            .admin_token(room_id, chrono::Utc::now().timestamp())
+            .map_err(|err| (0, err))?;
         let url = format!(
             "{}/twirp/livekit.RoomService/{method}",
             self.room_service_base()
         );
         let response = reqwest::Client::new()
             .post(url)
+            .timeout(std::time::Duration::from_secs(10))
             .bearer_auth(token)
             .json(&body)
             .send()
             .await
-            .map_err(|err| format!("LiveKit {method} request failed: {err}"))?;
+            .map_err(|err| (0, format!("LiveKit {method} request failed: {err}")))?;
         let status = response.status();
+        let body = response
+            .text()
+            .await
+            .map_err(|err| (0, format!("LiveKit {method} answer was cut off: {err}")))?;
         if status.is_success() {
-            return Ok(());
+            return Ok(body);
         }
-        let body = response.text().await.unwrap_or_default();
-        Err(format!(
-            "LiveKit {method} failed with HTTP {status}: {body}"
+        Err((
+            status.as_u16(),
+            format!("LiveKit {method} failed with HTTP {status}: {body}"),
         ))
     }
+}
+
+/// The peer ids in a ListParticipants answer: identities under `prefix`
+/// (`udb:<tenant>:<room>:`); other participants are not UDB's.
+#[cfg(feature = "http-client")]
+fn peers_in_answer(
+    answer: &str,
+    prefix: &str,
+) -> Result<std::collections::HashSet<String>, String> {
+    let answer: serde_json::Value = serde_json::from_str(answer)
+        .map_err(|err| format!("LiveKit ListParticipants answer is not JSON: {err}"))?;
+    Ok(answer
+        .get("participants")
+        .and_then(|list| list.as_array())
+        .into_iter()
+        .flatten()
+        .filter_map(|participant| participant.get("identity")?.as_str())
+        .filter_map(|identity| identity.strip_prefix(prefix))
+        .map(str::to_string)
+        .collect())
 }
 
 fn required(name: &str, value: Option<String>) -> Result<String, String> {
@@ -296,12 +351,44 @@ impl SfuBridge for LiveKitSfuBridge {
         &self,
         tenant_id: &str,
         room_id: &str,
-        peer_id: &str,
+        participant: SfuParticipant<'_>,
         ttl_seconds: i64,
         now_unix: i64,
     ) -> Result<Option<SfuJoinToken>, String> {
-        self.join_token(tenant_id, room_id, peer_id, ttl_seconds, now_unix)
+        self.join_token(tenant_id, room_id, participant, ttl_seconds, now_unix)
             .map(Some)
+    }
+
+    async fn connected_peers(
+        &self,
+        tenant_id: &str,
+        room_id: &str,
+    ) -> Result<Option<std::collections::HashSet<String>>, String> {
+        #[cfg(feature = "http-client")]
+        {
+            let answer = match self
+                .call_room_service(
+                    "ListParticipants",
+                    room_id,
+                    serde_json::json!({ "room": room_id }),
+                )
+                .await
+            {
+                Ok(answer) => answer,
+                // LiveKit has no such room (any more): nobody is in it.
+                Err((404, message)) if message.contains("not_found") => {
+                    return Ok(Some(Default::default()));
+                }
+                Err((_, message)) => return Err(message),
+            };
+            return peers_in_answer(&answer, &Self::participant_identity(tenant_id, room_id, ""))
+                .map(Some);
+        }
+        #[cfg(not(feature = "http-client"))]
+        {
+            let _ = (tenant_id, room_id);
+            Ok(None)
+        }
     }
 
     async fn register_published_track(
@@ -367,6 +454,7 @@ mod tests {
 
     #[derive(Clone, Debug, Deserialize)]
     struct DecodedClaims {
+        name: String,
         iss: String,
         sub: String,
         exp: i64,
@@ -378,7 +466,17 @@ mod tests {
     async fn livekit_join_token_binds_tenant_room_and_peer() {
         let bridge = LiveKitSfuBridge::for_test("wss://livekit.example", "api-key", "secret");
         let token = bridge
-            .mint_join_token("tenant-a", "room-a", "peer-a", 60, 1_700_000_000)
+            .mint_join_token(
+                "tenant-a",
+                "room-a",
+                SfuParticipant {
+                    peer_id: "peer-a",
+                    display_name: " Rina ",
+                    guest: false,
+                },
+                60,
+                1_700_000_000,
+            )
             .await
             .expect("token minted")
             .expect("LiveKit bridge returns a token");
@@ -394,6 +492,7 @@ mod tests {
         )
         .expect("valid LiveKit JWT");
         assert_eq!(decoded.claims.iss, "api-key");
+        assert_eq!(decoded.claims.name, "Rina");
         assert_eq!(decoded.claims.sub, "udb:tenant-a:room-a:peer-a");
         assert_eq!(decoded.claims.exp, 1_700_000_060);
         assert_eq!(decoded.claims.video["roomJoin"], true);
@@ -410,6 +509,32 @@ mod tests {
                 "tenant_id": "tenant-a",
             })
         );
+    }
+
+    #[test]
+    fn a_guest_is_marked_in_the_metadata() {
+        let metadata = LiveKitSfuBridge::participant_metadata(
+            "t",
+            "r",
+            SfuParticipant {
+                peer_id: "p",
+                display_name: "Dr. Who",
+                guest: true,
+            },
+        );
+        let metadata: serde_json::Value = serde_json::from_str(&metadata).unwrap();
+        assert_eq!(metadata["guest"], true);
+    }
+
+    #[cfg(feature = "http-client")]
+    #[test]
+    fn a_participant_list_gives_the_rooms_own_peers() {
+        let answer = r#"{"participants":[{"identity":"udb:t:r:p1","state":"ACTIVE"},
+            {"identity":"udb:t:other:p2"},{"identity":"recorder"}]}"#;
+        let peers = peers_in_answer(answer, "udb:t:r:").unwrap();
+        assert_eq!(peers.into_iter().collect::<Vec<_>>(), ["p1"]);
+        assert!(peers_in_answer("{}", "udb:t:r:").unwrap().is_empty());
+        assert!(peers_in_answer("<html>", "udb:t:r:").is_err());
     }
 
     #[test]

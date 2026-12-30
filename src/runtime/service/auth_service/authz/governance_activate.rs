@@ -276,6 +276,16 @@ impl AuthzServiceImpl {
             return Err(rollback_target_required_status());
         }
         let target = self.load_version(&target_id).await?;
+        if target.policy_set_id != policy_set.policy_set_id
+            || target.tenant_id != policy_set.tenant_id
+            || target.project_id != policy_set.project_id
+        {
+            return Err(authz_not_found_status(
+                "rollback_policy_version",
+                "policy_version_not_found",
+                "policy version not found in the selected policy set",
+            ));
+        }
         // A3: bind the caller claim to the TARGET version's tenant/project before
         // rollback replaces the live policy set (cross-tenant admins still pass).
         crate::runtime::service::method_security::enforce_body_tenant_matches_claim(

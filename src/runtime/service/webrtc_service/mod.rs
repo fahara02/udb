@@ -55,6 +55,8 @@ pub use webrtc_pb::turn_service_server::TurnServiceServer;
 
 use super::DataBrokerService;
 
+mod guest_passes;
+
 #[cfg(feature = "webrtc")]
 mod sfu;
 #[cfg(feature = "webrtc")]
@@ -74,10 +76,20 @@ pub(crate) trait SfuBridge: Send + Sync {
         &self,
         tenant_id: &str,
         room_id: &str,
-        peer_id: &str,
+        participant: SfuParticipant<'_>,
         ttl_seconds: i64,
         now_unix: i64,
     ) -> Result<Option<SfuJoinToken>, String>;
+
+    /// Who is in the room's media session now, by peer id. `None`: this bridge
+    /// cannot tell, so signaling activity alone decides who is still there.
+    async fn connected_peers(
+        &self,
+        _tenant_id: &str,
+        _room_id: &str,
+    ) -> Result<Option<std::collections::HashSet<String>>, String> {
+        Ok(None)
+    }
 
     async fn register_published_track(
         &self,
@@ -92,6 +104,17 @@ pub(crate) trait SfuBridge: Send + Sync {
     async fn kick_peer(&self, tenant_id: &str, room_id: &str, peer_id: &str) -> Result<(), String>;
 
     async fn close_room_hook(&self, room_id: &str) -> Result<(), String>;
+}
+
+/// Whom an SFU join token is for.
+#[cfg(feature = "webrtc")]
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct SfuParticipant<'a> {
+    pub(crate) peer_id: &'a str,
+    /// The name the others in the call see.
+    pub(crate) display_name: &'a str,
+    /// Joined with a guest pass: the name is what the guest typed.
+    pub(crate) guest: bool,
 }
 
 #[cfg(feature = "webrtc")]
@@ -124,7 +147,7 @@ impl SfuBridge for UnavailableSfuBridge {
         &self,
         _tenant_id: &str,
         _room_id: &str,
-        _peer_id: &str,
+        _participant: SfuParticipant<'_>,
         _ttl_seconds: i64,
         _now_unix: i64,
     ) -> Result<Option<SfuJoinToken>, String> {
@@ -577,6 +600,19 @@ pub struct WebrtcServiceImpl {
     /// Recording/egress capability, resolved ONCE at construction from
     /// `UDB_WEBRTC_EGRESS_ENABLED` (master-plan 5.5). Default = disabled.
     egress: EgressCapability,
+    /// Key guest passes are hashed with; empty = guest passes are refused.
+    guest_pass_key: Vec<u8>,
+}
+
+/// One join: a signed-in person's, or a guest's with the pass they hold.
+struct JoinInput<'a> {
+    tenant_id: &'a str,
+    room_id: &'a str,
+    peer_id: &'a str,
+    display_name: &'a str,
+    metadata: &'a str,
+    user_agent: &'a str,
+    guest_pass_id: Option<Uuid>,
 }
 
 fn webrtc_capability_status(
@@ -696,6 +732,7 @@ impl WebrtcServiceImpl {
             channels: None,
             metrics: Arc::new(NoopMetrics),
             egress: resolve_egress_capability(),
+            guest_pass_key: guest_passes::guest_pass_key_from_env(),
         }
     }
 
@@ -993,24 +1030,36 @@ impl WebrtcServiceImpl {
     /// Shared join body for `join_room` and `join_session`: atomically claim a
     /// participant slot (capacity-CAS), insert the peer, reload the self + other
     /// peers, fan out the `PeerJoined` signal, and emit the join outbox event.
-    /// Returns the freshly-inserted peer, the other room peers, and the new
-    /// peer_id. Callers MUST have already validated the tenant and acquired the
+    /// Returns the freshly-inserted peer and the other room peers. Callers MUST have already validated the tenant and acquired the
     /// admission permit; identity/tenant come only from the validated inputs.
     async fn join_room_inner(
         &self,
-        tenant_id_str: &str,
-        room_id_str: &str,
-        display_name: &str,
-        metadata_raw: &str,
-        user_agent: &str,
-    ) -> Result<(webrtc_entity_pb::Peer, Vec<webrtc_entity_pb::Peer>, String), Status> {
+        input: JoinInput<'_>,
+    ) -> Result<(webrtc_entity_pb::Peer, Vec<webrtc_entity_pb::Peer>), Status> {
+        let tenant_id_str = input.tenant_id;
+        let room_id_str = input.room_id;
         let tenant_id = parse_uuid("tenant_id", tenant_id_str)?;
         let room_id = parse_uuid("room_id", room_id_str)?;
         let pool = self.require_pool()?;
         let m = peer_model();
         let rel = m.relation.clone();
-        let peer_id = Uuid::new_v4().to_string();
-        let metadata = non_empty_json(metadata_raw);
+        let peer_id = input.peer_id.to_string();
+        let metadata = non_empty_json(input.metadata);
+        let fail = |step: &str, err: sqlx::Error| {
+            webrtc_internal_status("join_room", format!("join room {step} failed: {err}"))
+        };
+
+        // The guest pass use, the participant slot and the peer commit together:
+        // a refused or failed join takes none of them.
+        let mut tx = crate::runtime::system_scope::tenant(pool, &tenant_id.to_string())
+            .begin()
+            .await
+            .map_err(|err| fail("begin", err))?;
+        if let Some(guest_pass_id) = input.guest_pass_id
+            && !guest_passes::claim_guest_pass_use(&mut tx, tenant_id, guest_pass_id).await?
+        {
+            return Err(guest_passes::guest_pass_exhausted_status());
+        }
 
         // Atomically claim a participant slot: increment participant_count only if
         // the room exists, belongs to the tenant, is open, and has capacity. 0 rows
@@ -1034,23 +1083,17 @@ impl WebrtcServiceImpl {
         ))
         .bind(room_id)
         .bind(tenant_id)
-        .execute(crate::runtime::system_scope::tenant(
-            pool,
-            &tenant_id.to_string(),
-        ))
+        .execute(&mut *tx)
         .await
-        .map_err(|err| {
-            webrtc_internal_status("join_room", format!("claim room slot failed: {err}"))
-        })?;
+        .map_err(|err| fail("slot claim", err))?;
         if claimed.rows_affected() == 0 {
             return Err(room_not_joinable_status());
         }
 
-        // Insert the peer; release the claimed slot on failure.
-        if let Err(err) = sqlx::query(&format!(
+        sqlx::query(&format!(
             "INSERT INTO {rel} \
-             ({peer_id}, {room_id}, {tenant_id}, {display_name}, {state}, {metadata}, {user_agent}, {joined_at}) \
-             VALUES ($1::UUID, $2::UUID, $3::UUID, $4, 'CONNECTED', $5::JSONB, $6, CURRENT_TIMESTAMP)",
+             ({peer_id}, {room_id}, {tenant_id}, {display_name}, {state}, {metadata}, {user_agent}, {joined_at}, {guest_pass_id}) \
+             VALUES ($1::UUID, $2::UUID, $3::UUID, $4, 'CONNECTED', $5::JSONB, $6, CURRENT_TIMESTAMP, $7::UUID)",
             peer_id = m.q("peer_id"),
             room_id = m.q("room_id"),
             tenant_id = m.q("tenant_id"),
@@ -1059,32 +1102,19 @@ impl WebrtcServiceImpl {
             metadata = m.q("metadata"),
             user_agent = m.q("user_agent"),
             joined_at = m.q("joined_at"),
+            guest_pass_id = m.q("guest_pass_id"),
         ))
         .bind(&peer_id)
         .bind(room_id)
         .bind(tenant_id)
-        .bind(display_name)
+        .bind(input.display_name)
         .bind(&metadata)
-        .bind(user_agent)
-        .execute(crate::runtime::system_scope::tenant(pool, &tenant_id.to_string()))
+        .bind(input.user_agent)
+        .bind(input.guest_pass_id)
+        .execute(&mut *tx)
         .await
-        {
-            let _ = sqlx::query(&format!(
-                "UPDATE {room_rel} SET {count} = GREATEST({count} - 1, 0) \
-                 WHERE {rid} = $1::UUID AND {deleted} IS NULL",
-                room_rel = rm.relation,
-                count = rm.q("participant_count"),
-                rid = rm.q("room_id"),
-                deleted = rm.q("deleted_at"),
-            ))
-            .bind(room_id)
-            .execute(crate::runtime::system_scope::tenant(pool, &tenant_id.to_string()))
-            .await;
-            return Err(webrtc_internal_status(
-                "join_room",
-                format!("join room failed: {err}"),
-            ));
-        }
+        .map_err(|err| fail("peer insert", err))?;
+        tx.commit().await.map_err(|err| fail("commit", err))?;
 
         // Fetch the freshly-created peer + the other peers already in the room.
         let projection = peer_select_projection(&m);
@@ -1135,21 +1165,25 @@ impl WebrtcServiceImpl {
             )),
         });
 
+        let mut joined = serde_json::json!({
+            "room_id": room_id_str.to_string(),
+            "peer_id": peer_id.clone(),
+            "tenant_id": tenant_id_str.to_string(),
+        });
+        if let Some(guest_pass_id) = input.guest_pass_id {
+            joined["guest_pass_id"] = guest_pass_id.to_string().into();
+        }
         emit_payload_event(
             pool,
             self.outbox_relation.as_deref(),
             "udb.webrtc.peer.joined.v1",
             room_id_str,
-            serde_json::json!({
-                "room_id": room_id_str.to_string(),
-                "peer_id": peer_id.clone(),
-                "tenant_id": tenant_id_str.to_string(),
-            }),
+            joined,
             Some(&self.metrics),
         )
         .await;
 
-        Ok((peer, existing_peers, peer_id))
+        Ok((peer, existing_peers))
     }
 
     pub(crate) async fn require_active_signal_membership(
@@ -1267,7 +1301,7 @@ impl WebrtcServiceImpl {
         &self,
         tenant_id: &str,
         room_id: &str,
-        peer_id: &str,
+        participant: SfuParticipant<'_>,
         ttl_seconds: i64,
         now_unix: i64,
     ) -> Result<Option<SfuJoinToken>, Status> {
@@ -1275,7 +1309,7 @@ impl WebrtcServiceImpl {
             return Ok(None);
         };
         bridge
-            .mint_join_token(tenant_id, room_id, peer_id, ttl_seconds, now_unix)
+            .mint_join_token(tenant_id, room_id, participant, ttl_seconds, now_unix)
             .await
             .map_err(sfu_backend_unavailable_status)
     }
@@ -1461,6 +1495,13 @@ impl WebrtcServiceImpl {
         let pool = self.require_pool()?;
         let pm = peer_model();
         let rm = room_model();
+        // `None`: signaling activity alone decides, for every stale peer.
+        #[cfg(feature = "webrtc")]
+        let gone = self
+            .stale_peers_gone_from_sfu(pool, stale_after_secs, batch_size)
+            .await?;
+        #[cfg(not(feature = "webrtc"))]
+        let gone: Option<Vec<Uuid>> = None;
         let mut tx = crate::runtime::system_scope::system(pool)
             .begin()
             .await
@@ -1473,6 +1514,7 @@ impl WebrtcServiceImpl {
         let rows = sqlx::query(&stale_peer_reap_sql(&pm))
             .bind(stale_after_secs as f64)
             .bind(batch_size)
+            .bind(gone)
             .fetch_all(&mut *tx)
             .await
             .map_err(|err| {
@@ -1530,7 +1572,93 @@ impl WebrtcServiceImpl {
             }
         }
 
+        #[cfg(feature = "webrtc")]
+        self.evict_revoked_guests().await?;
+
         Ok(rows.len())
+    }
+
+    /// The stale peers that are not in the SFU's room either. A client that only
+    /// speaks to the SFU opens no signaling stream, so its heartbeat says
+    /// nothing: whoever the SFU still has gets a new heartbeat and stays.
+    /// `None` when the SFU cannot tell. A room the SFU did not answer for keeps
+    /// its peers until the next sweep.
+    #[cfg(feature = "webrtc")]
+    async fn stale_peers_gone_from_sfu(
+        &self,
+        pool: &PgPool,
+        stale_after_secs: i64,
+        batch_size: i64,
+    ) -> Result<Option<Vec<Uuid>>, Status> {
+        let Some(bridge) = self.sfu_bridge.as_ref() else {
+            return Ok(None);
+        };
+        let pm = peer_model();
+        let fail = |step: &str, err: sqlx::Error| {
+            webrtc_internal_status(
+                "reap_stale_peers",
+                format!("stale peer {step} failed: {err}"),
+            )
+        };
+        let rows = sqlx::query(&format!(
+            "SELECT {peer}::TEXT AS peer_id, {room}::TEXT AS room_id, {tenant}::TEXT AS tenant_id \
+             FROM {rel} WHERE {state} = 'CONNECTED' AND {deleted} IS NULL \
+               AND {updated} < NOW() - make_interval(secs => $1::DOUBLE PRECISION) \
+             ORDER BY {updated} LIMIT $2",
+            peer = pm.q("peer_id"),
+            room = pm.q("room_id"),
+            tenant = pm.q("tenant_id"),
+            rel = pm.relation,
+            state = pm.q("state"),
+            deleted = pm.q("deleted_at"),
+            updated = pm.q("updated_at"),
+        ))
+        .bind(stale_after_secs as f64)
+        .bind(batch_size)
+        .fetch_all(crate::runtime::system_scope::system(pool))
+        .await
+        .map_err(|err| fail("listing", err))?;
+        let mut gone = Vec::new();
+        let mut present = Vec::new();
+        for ((tenant_id, room_id), peers) in guest_passes::peers_by_room(&rows) {
+            match bridge.connected_peers(&tenant_id, &room_id).await {
+                Ok(Some(in_room)) => {
+                    for peer_id in peers {
+                        let Ok(id) = Uuid::parse_str(&peer_id) else {
+                            continue;
+                        };
+                        if in_room.contains(&peer_id) {
+                            present.push(id);
+                        } else {
+                            gone.push(id);
+                        }
+                    }
+                }
+                Ok(None) => return Ok(None),
+                Err(err) => {
+                    tracing::warn!(
+                        room_id,
+                        error = %err,
+                        "the SFU did not say who is in the room; its stale peers stay until the next sweep"
+                    );
+                }
+            }
+        }
+        if !present.is_empty() {
+            sqlx::query(&format!(
+                "UPDATE {rel} SET {updated} = CURRENT_TIMESTAMP \
+                 WHERE {peer} = ANY($1::UUID[]) AND {state} = 'CONNECTED'",
+                rel = pm.relation,
+                updated = pm.q("updated_at"),
+                peer = pm.q("peer_id"),
+                state = pm.q("state"),
+            ))
+            .bind(&present)
+            .execute(crate::runtime::system_scope::system(pool))
+            .await
+            .map_err(|err| fail("heartbeat", err))?;
+        }
+        Ok(Some(gone))
     }
 }
 
@@ -1572,6 +1700,7 @@ fn peer_model() -> NativeModel {
             "user_agent",
             "joined_at",
             "left_at",
+            "guest_pass_id",
             "deleted_at",
             // Auto-injected audit column (Peer has `audit_fields: true`); used as
             // the signaling last-seen heartbeat by the stale-peer reaper, not a
@@ -1652,6 +1781,7 @@ fn stale_peer_reap_sql(pm: &NativeModel) -> String {
             SELECT {peer_id} AS doomed_peer_id FROM {rel} \
             WHERE {state} = 'CONNECTED' AND {deleted} IS NULL \
               AND {updated} < NOW() - make_interval(secs => $1::DOUBLE PRECISION) \
+              AND ($3::UUID[] IS NULL OR {peer_id} = ANY($3::UUID[])) \
             ORDER BY {updated} \
             LIMIT $2 \
          ) \
@@ -1849,6 +1979,7 @@ fn peer_select_projection(m: &NativeModel) -> String {
         m.text_or_empty("state"),
         m.text_or_empty("metadata"),
         m.text_or_empty("user_agent"),
+        m.text_or_empty("guest_pass_id"),
     ]
     .join(", ")
 }
@@ -1864,6 +1995,7 @@ fn peer_from_row(row: &sqlx::postgres::PgRow) -> Result<webrtc_entity_pb::Peer, 
         state: peer_state_from_db(&row.try_get::<String, _>("state").map_err(map)?),
         metadata: row.try_get("metadata").map_err(map)?,
         user_agent: row.try_get("user_agent").map_err(map)?,
+        guest_pass_id: row.try_get("guest_pass_id").map_err(map)?,
         ..Default::default()
     })
 }
@@ -1980,6 +2112,7 @@ fn peer_projection() -> LogicalProjection {
             "state",
             "metadata",
             "user_agent",
+            "guest_pass_id",
         ]
         .into_iter()
         .map(String::from),
@@ -2035,6 +2168,7 @@ fn peer_from_json(row: &serde_json::Value) -> webrtc_entity_pb::Peer {
         state: peer_state_from_db(&webrtc_json_str(row, "state")),
         metadata: webrtc_json_str(row, "metadata"),
         user_agent: webrtc_json_str(row, "user_agent"),
+        guest_pass_id: webrtc_json_str(row, "guest_pass_id"),
         ..Default::default()
     }
 }
@@ -2260,6 +2394,34 @@ impl RoomService for WebrtcServiceImpl {
             message: "room created".to_string(),
             error: None,
         }))
+    }
+
+    async fn create_guest_pass(
+        &self,
+        request: Request<webrtc_pb::CreateGuestPassRequest>,
+    ) -> Result<Response<webrtc_pb::CreateGuestPassResponse>, Status> {
+        self.create_guest_pass_impl(request).await
+    }
+
+    async fn list_guest_passes(
+        &self,
+        request: Request<webrtc_pb::ListGuestPassesRequest>,
+    ) -> Result<Response<webrtc_pb::ListGuestPassesResponse>, Status> {
+        self.list_guest_passes_impl(request).await
+    }
+
+    async fn revoke_guest_pass(
+        &self,
+        request: Request<webrtc_pb::RevokeGuestPassRequest>,
+    ) -> Result<Response<webrtc_pb::RevokeGuestPassResponse>, Status> {
+        self.revoke_guest_pass_impl(request).await
+    }
+
+    async fn join_room_as_guest(
+        &self,
+        request: Request<webrtc_pb::JoinRoomAsGuestRequest>,
+    ) -> Result<Response<webrtc_pb::JoinRoomAsGuestResponse>, Status> {
+        self.join_room_as_guest_impl(request).await
     }
 
     async fn get_room(
@@ -2828,14 +2990,17 @@ impl PeerService for WebrtcServiceImpl {
         // Per-tenant fair admission (held for the whole RPC) — one tenant's join
         // flood can't starve the shared control plane.
         let _admit = self.admit(&req.tenant_id).await?;
-        let (peer, existing_peers, _peer_id) = self
-            .join_room_inner(
-                &req.tenant_id,
-                &req.room_id,
-                &req.display_name,
-                &req.metadata,
-                &req.user_agent,
-            )
+        let peer_id = Uuid::new_v4().to_string();
+        let (peer, existing_peers) = self
+            .join_room_inner(JoinInput {
+                tenant_id: &req.tenant_id,
+                room_id: &req.room_id,
+                peer_id: &peer_id,
+                display_name: &req.display_name,
+                metadata: &req.metadata,
+                user_agent: &req.user_agent,
+                guest_pass_id: None,
+            })
             .await?;
 
         Ok(Response::new(webrtc_pb::JoinRoomResponse {
@@ -2868,14 +3033,17 @@ impl PeerService for WebrtcServiceImpl {
         // Run the SAME atomic join (capacity-CAS + insert + reload + signal +
         // event) as join_room. Over-full/closed/foreign rooms reject here with
         // FailedPrecondition + ROOM_FULL.
-        let (peer, existing_peers, peer_id) = self
-            .join_room_inner(
-                &req.tenant_id,
-                &req.room_id,
-                &req.display_name,
-                &req.metadata,
-                &req.user_agent,
-            )
+        let peer_id = Uuid::new_v4().to_string();
+        let (peer, existing_peers) = self
+            .join_room_inner(JoinInput {
+                tenant_id: &req.tenant_id,
+                room_id: &req.room_id,
+                peer_id: &peer_id,
+                display_name: &req.display_name,
+                metadata: &req.metadata,
+                user_agent: &req.user_agent,
+                guest_pass_id: None,
+            })
             .await?;
 
         // Mint TURN credentials for the just-inserted peer. The peer was inserted
@@ -2908,7 +3076,17 @@ impl PeerService for WebrtcServiceImpl {
 
         #[cfg(feature = "webrtc")]
         let sfu_join = self
-            .sfu_join_token(&req.tenant_id, &req.room_id, peer_id.trim(), ttl, now)
+            .sfu_join_token(
+                &req.tenant_id,
+                &req.room_id,
+                SfuParticipant {
+                    peer_id: peer_id.trim(),
+                    display_name: req.display_name.trim(),
+                    guest: false,
+                },
+                ttl,
+                now,
+            )
             .await?;
 
         let response = Response::new(webrtc_pb::JoinSessionResponse {
@@ -2952,11 +3130,14 @@ impl PeerService for WebrtcServiceImpl {
         // Transitional P4 gate: leave_room couples a guarded peer transition with
         // a room counter decrement and signaling teardown; keep the durable part
         // on the current transactional Postgres path.
-        let result = sqlx::query(&format!(
-            "UPDATE {rel} SET {state} = 'CLOSED', {left_at} = CURRENT_TIMESTAMP, \
-               {deleted} = CURRENT_TIMESTAMP \
-             WHERE {peer_id} = $1::UUID AND {room_id} = $2::UUID AND {tenant_id} = $3::UUID \
-               AND {deleted} IS NULL",
+        let held_place: Option<bool> = sqlx::query_scalar(&format!(
+            "WITH leaving AS (SELECT {peer_id} AS leaving_peer_id, {state} AS old_state FROM {rel} \
+                WHERE {peer_id} = $1::UUID AND {room_id} = $2::UUID AND {tenant_id} = $3::UUID \
+                  AND {deleted} IS NULL FOR UPDATE) \
+             UPDATE {rel} p SET {state} = 'CLOSED', \
+               {left_at} = COALESCE(p.{left_at}, CURRENT_TIMESTAMP), {deleted} = CURRENT_TIMESTAMP \
+             FROM leaving l WHERE p.{peer_id} = l.leaving_peer_id \
+             RETURNING l.old_state = 'CONNECTED'",
             state = m.q("state"),
             left_at = m.q("left_at"),
             deleted = m.q("deleted_at"),
@@ -2967,28 +3148,30 @@ impl PeerService for WebrtcServiceImpl {
         .bind(peer_id)
         .bind(room_id)
         .bind(tenant_id)
-        .execute(crate::runtime::system_scope::tenant(
+        .fetch_optional(crate::runtime::system_scope::tenant(
             pool,
             &tenant_id.to_string(),
         ))
         .await
         .map_err(|err| webrtc_internal_status("leave_room", format!("leave room failed: {err}")))?;
-        if result.rows_affected() == 0 {
+        let Some(held_place) = held_place else {
             return Ok(Response::new(webrtc_pb::LeaveRoomResponse {
                 success: false,
                 error: None,
             }));
-        }
+        };
         let rm = room_model();
+        // A peer the sweep already counted out holds no place to give back.
         let _ = sqlx::query(&format!(
             "UPDATE {room_rel} SET {count} = GREATEST({count} - 1, 0) \
-             WHERE {rid} = $1::UUID AND {rdeleted} IS NULL",
+             WHERE {rid} = $1::UUID AND {rdeleted} IS NULL AND $2",
             room_rel = rm.relation,
             count = rm.q("participant_count"),
             rid = rm.q("room_id"),
             rdeleted = rm.q("deleted_at"),
         ))
         .bind(room_id)
+        .bind(held_place)
         .execute(crate::runtime::system_scope::tenant(
             pool,
             &tenant_id.to_string(),
@@ -3787,7 +3970,7 @@ mod tenant_scope_tests {
             &self,
             _tenant_id: &str,
             _room_id: &str,
-            _peer_id: &str,
+            _participant: SfuParticipant<'_>,
             _ttl_seconds: i64,
             _now_unix: i64,
         ) -> Result<Option<SfuJoinToken>, String> {

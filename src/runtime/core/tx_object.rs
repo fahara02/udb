@@ -1032,9 +1032,11 @@ impl DataBrokerRuntime {
                 {
                     Ok(policy_decision) => {
                         if policy_decision == Some(false)
-                            || (!cdc_config.valid_topics.is_empty()
-                                && !cdc_config.valid_topics.iter().any(|t| t == topic)
-                                && policy_decision.is_none())
+                            || (policy_decision.is_none()
+                                && !crate::runtime::cdc::topic_in_allowlist(
+                                    &cdc_config.valid_topics,
+                                    topic,
+                                ))
                         {
                             Err(tx_object_invalid_field(
                                 "topic",

@@ -621,6 +621,252 @@ service RoomService {
     };
     option (google.api.http) = {get: "/v1/webrtc/egress"};
   }
+
+  // Create a pass that lets people without an account join ONE room. The pass is
+  // returned once and is not stored; put it in the link you send the guest.
+  rpc CreateGuestPass(CreateGuestPassRequest) returns (CreateGuestPassResponse) {
+    option (udb.core.common.v1.operation_kind) = OPERATION_KIND_MUTATION;
+    option (udb.core.common.v1.endpoint_security) = {
+      mode: AUTH_MODE_BEARER
+      scopes: "udb:webrtc:room:create-guest-pass"
+      allowed_credential_types: CREDENTIAL_TYPE_BEARER_JWT
+      allowed_credential_types: CREDENTIAL_TYPE_SESSION
+      allowed_credential_types: CREDENTIAL_TYPE_SERVICE_ACCOUNT
+      tenant_required: true
+      decision_resource: "webrtc.room.CreateGuestPass"
+      request_context_required: true
+    };
+    option (udb.core.common.v1.sdk_surface) = {
+      include_in_facade: true
+      method_alias: "create_guest_pass" rest_operation_id: "createGuestPass"
+      required_credential_provider: "udb"
+      default_deadline_ms: 30000
+      default_max_attempts: 1
+      server_only: true
+      boilerplate_recipe_tags: "webrtc"
+      generate_minimal_example: true
+    };
+    option (udb.core.common.v1.method_cli_scaffold) = {
+      scaffold_package: "webrtc"
+      import_path: "udb/native/webrtc"
+      required_env: "UDB_NATIVE_SERVICES_ENABLED"
+      required_env: "UDB_GRPC_TARGET"
+      generated_files: "udb.native.webrtc.create_guest_pass.boilerplate"
+      route_name: "create_guest_pass"
+      middleware_name: "udb_webrtc"
+      required_native_services: "webrtc.room"
+      secret_placeholders: "UDB_API_KEY"
+      smoke_test_command: "udb native smoke"
+    };
+    option (udb.core.common.v1.method_dependency_contract) = {
+      required_native_services: "webrtc.room"
+      required_backends: "postgres"
+      required_env: "UDB_NATIVE_SERVICES_ENABLED"
+      required_env: "UDB_GRPC_TARGET"
+    };
+    option (udb.core.common.v1.method_event_contract) = {
+      event_type: "webrtc.room.CreateGuestPass"
+      outbox_topic: "webrtc.room.events"
+      partition_key_field: "tenant_id"
+      payload_redaction_profile: "standard"
+      delivery_guarantee: "at_least_once"
+      replay_compatibility: "stable"
+      emits: { topic: "udb.webrtc.guest_pass.created.v1" partition_key_field: "room_id" delivery_guarantee: "at_least_once" payload_redaction_profile: "standard" conditional: false }
+    };
+    option (udb.core.common.v1.rest_contract) = {
+      response_envelope: true
+      api_error: true
+      explicit_nulls: true
+    };
+    option (google.api.http) = {
+      post: "/v1/webrtc/rooms/{room_id}/guest-passes"
+      body: "*"
+    };
+  }
+
+  // List a room's guest passes, newest first. The passes themselves are not returned.
+  rpc ListGuestPasses(ListGuestPassesRequest) returns (ListGuestPassesResponse) {
+    option (udb.core.common.v1.operation_kind) = OPERATION_KIND_READ_ONLY;
+    option (udb.core.common.v1.endpoint_security) = {
+      mode: AUTH_MODE_BEARER
+      scopes: "udb:webrtc:room:list-guest-passes"
+      allowed_credential_types: CREDENTIAL_TYPE_BEARER_JWT
+      allowed_credential_types: CREDENTIAL_TYPE_SESSION
+      allowed_credential_types: CREDENTIAL_TYPE_SERVICE_ACCOUNT
+      tenant_required: true
+      decision_resource: "webrtc.room.ListGuestPasses"
+      request_context_required: true
+    };
+    option (udb.core.common.v1.sdk_surface) = {
+      include_in_facade: true
+      method_alias: "list_guest_passes" rest_operation_id: "listGuestPasses"
+      required_credential_provider: "udb"
+      default_deadline_ms: 30000
+      default_max_attempts: 3
+      server_only: true
+      boilerplate_recipe_tags: "webrtc"
+      generate_minimal_example: true
+    };
+    option (udb.core.common.v1.method_cli_scaffold) = {
+      scaffold_package: "webrtc"
+      import_path: "udb/native/webrtc"
+      required_env: "UDB_NATIVE_SERVICES_ENABLED"
+      required_env: "UDB_GRPC_TARGET"
+      generated_files: "udb.native.webrtc.list_guest_passes.boilerplate"
+      route_name: "list_guest_passes"
+      middleware_name: "udb_webrtc"
+      required_native_services: "webrtc.room"
+      secret_placeholders: "UDB_API_KEY"
+      smoke_test_command: "udb native smoke"
+    };
+    option (udb.core.common.v1.method_dependency_contract) = {
+      required_native_services: "webrtc.room"
+      required_backends: "postgres"
+      required_env: "UDB_NATIVE_SERVICES_ENABLED"
+      required_env: "UDB_GRPC_TARGET"
+    };
+    option (udb.core.common.v1.rest_contract) = {
+      response_envelope: true
+      api_error: true
+      explicit_nulls: true
+    };
+    option (google.api.http) = {
+      get: "/v1/webrtc/rooms/{room_id}/guest-passes"
+    };
+  }
+
+  // Revoke a guest pass: nobody joins with it again, and guests who joined with
+  // it are removed from the call unless keep_connected is set.
+  rpc RevokeGuestPass(RevokeGuestPassRequest) returns (RevokeGuestPassResponse) {
+    option (udb.core.common.v1.operation_kind) = OPERATION_KIND_MUTATION;
+    option (udb.core.common.v1.endpoint_security) = {
+      mode: AUTH_MODE_BEARER
+      scopes: "udb:webrtc:room:revoke-guest-pass"
+      allowed_credential_types: CREDENTIAL_TYPE_BEARER_JWT
+      allowed_credential_types: CREDENTIAL_TYPE_SESSION
+      allowed_credential_types: CREDENTIAL_TYPE_SERVICE_ACCOUNT
+      tenant_required: true
+      decision_resource: "webrtc.room.RevokeGuestPass"
+      request_context_required: true
+    };
+    option (udb.core.common.v1.sdk_surface) = {
+      include_in_facade: true
+      method_alias: "revoke_guest_pass" rest_operation_id: "revokeGuestPass"
+      required_credential_provider: "udb"
+      default_deadline_ms: 30000
+      default_max_attempts: 3
+      server_only: true
+      boilerplate_recipe_tags: "webrtc"
+      generate_minimal_example: true
+    };
+    option (udb.core.common.v1.method_cli_scaffold) = {
+      scaffold_package: "webrtc"
+      import_path: "udb/native/webrtc"
+      required_env: "UDB_NATIVE_SERVICES_ENABLED"
+      required_env: "UDB_GRPC_TARGET"
+      generated_files: "udb.native.webrtc.revoke_guest_pass.boilerplate"
+      route_name: "revoke_guest_pass"
+      middleware_name: "udb_webrtc"
+      required_native_services: "webrtc.room"
+      secret_placeholders: "UDB_API_KEY"
+      smoke_test_command: "udb native smoke"
+    };
+    option (udb.core.common.v1.method_dependency_contract) = {
+      required_native_services: "webrtc.room"
+      required_backends: "postgres"
+      required_env: "UDB_NATIVE_SERVICES_ENABLED"
+      required_env: "UDB_GRPC_TARGET"
+    };
+    option (udb.core.common.v1.method_event_contract) = {
+      event_type: "webrtc.room.RevokeGuestPass"
+      outbox_topic: "webrtc.room.events"
+      partition_key_field: "tenant_id"
+      payload_redaction_profile: "standard"
+      delivery_guarantee: "at_least_once"
+      replay_compatibility: "stable"
+      emits: { topic: "udb.webrtc.guest_pass.revoked.v1" partition_key_field: "room_id" delivery_guarantee: "at_least_once" payload_redaction_profile: "standard" conditional: true }
+      emits: { topic: "udb.webrtc.peer.left.v1" partition_key_field: "room_id" delivery_guarantee: "at_least_once" payload_redaction_profile: "standard" conditional: true }
+    };
+    option (udb.core.common.v1.rest_contract) = {
+      response_envelope: true
+      api_error: true
+      explicit_nulls: true
+    };
+    option (google.api.http) = {
+      post: "/v1/webrtc/guest-passes/{guest_pass_id}:revoke"
+      body: "*"
+    };
+  }
+
+  // Join the pass's room as a guest, without an account or a bearer: the pass is
+  // the credential. Needs a LiveKit SFU; the answer carries the LiveKit URL and a
+  // short-lived token for this room and this guest only.
+  rpc JoinRoomAsGuest(JoinRoomAsGuestRequest) returns (JoinRoomAsGuestResponse) {
+    option (udb.core.common.v1.operation_kind) = OPERATION_KIND_MUTATION;
+    option (udb.core.common.v1.method_error_contract) = {
+      cases: { canonical_code: "GUEST_PASS_INVALID" grpc_status: "PERMISSION_DENIED" retryable: false }
+      cases: { canonical_code: "GUEST_PASS_EXPIRED" grpc_status: "FAILED_PRECONDITION" retryable: false }
+      cases: { canonical_code: "GUEST_PASS_REVOKED" grpc_status: "FAILED_PRECONDITION" retryable: false }
+      cases: { canonical_code: "GUEST_PASS_USED_UP" grpc_status: "FAILED_PRECONDITION" retryable: false }
+      cases: { canonical_code: "ROOM_FULL" grpc_status: "FAILED_PRECONDITION" retryable: false }
+      cases: { canonical_code: "SFU_NOT_AVAILABLE" grpc_status: "FAILED_PRECONDITION" retryable: false }
+    };
+    option (udb.core.common.v1.endpoint_security) = {
+      mode: AUTH_MODE_PUBLIC
+      tenant_required: false
+      rate_limit_policy_ref: "webrtc.guest_pass.join.public"
+      abuse_policy_ref: "webrtc.guest_pass.abuse"
+      audit_event_type: "webrtc.guest_joined"
+      decision_resource: "webrtc.room.JoinRoomAsGuest"
+      request_context_required: true
+    };
+    option (udb.core.common.v1.sdk_surface) = {
+      include_in_facade: true
+      method_alias: "join_room_as_guest" rest_operation_id: "joinRoomAsGuest"
+      required_credential_provider: "udb"
+      default_deadline_ms: 30000
+      default_max_attempts: 1
+      server_only: true
+      boilerplate_recipe_tags: "webrtc"
+      generate_minimal_example: true
+    };
+    option (udb.core.common.v1.method_cli_scaffold) = {
+      scaffold_package: "webrtc"
+      import_path: "udb/native/webrtc"
+      required_env: "UDB_NATIVE_SERVICES_ENABLED"
+      required_env: "UDB_GRPC_TARGET"
+      generated_files: "udb.native.webrtc.join_room_as_guest.boilerplate"
+      route_name: "join_room_as_guest"
+      middleware_name: "udb_webrtc"
+      required_native_services: "webrtc.room"
+      secret_placeholders: "UDB_API_KEY"
+      smoke_test_command: "udb native smoke"
+    };
+    option (udb.core.common.v1.method_dependency_contract) = {
+      required_native_services: "webrtc.room"
+      required_backends: "postgres"
+      required_env: "UDB_NATIVE_SERVICES_ENABLED"
+      required_env: "UDB_GRPC_TARGET"
+    };
+    option (udb.core.common.v1.method_event_contract) = {
+      event_type: "webrtc.room.JoinRoomAsGuest"
+      outbox_topic: "webrtc.room.events"
+      partition_key_field: "tenant_id"
+      payload_redaction_profile: "standard"
+      delivery_guarantee: "at_least_once"
+      replay_compatibility: "stable"
+      emits: { topic: "udb.webrtc.peer.joined.v1" partition_key_field: "room_id" delivery_guarantee: "at_least_once" payload_redaction_profile: "standard" conditional: false }
+    };
+    option (udb.core.common.v1.rest_contract) = {
+      response_envelope: true
+      api_error: true
+      explicit_nulls: true
+    };
+    option (google.api.http) = {
+      post: "/v1/webrtc/guest-passes:join"
+      body: "*"
+    };
+  }
 }
 
 service PeerService {
@@ -1592,6 +1838,183 @@ message ListRoomsResponse {
   udb.core.common.v1.ApiError error = 3;
   // Opaque token for the next page; empty when no more rooms are available.
   string next_page_token = 4;
+}
+
+// ============================================================
+// Guest pass messages (RoomService)
+// ============================================================
+
+message GuestPassInfo {
+  option (udb.core.common.v1.message_sdk_surface) = {
+    include_in_facade: true
+    required_credential_provider: "udb"
+    default_deadline_ms: 30000
+    default_max_attempts: 3
+    server_only: true
+    boilerplate_recipe_tags: "webrtc"
+    generate_minimal_example: true
+  };
+  string guest_pass_id = 1;
+  string tenant_id = 2;
+  string room_id = 3;
+  string label = 4;
+  // Joins allowed (0 = any number until expires_at) and joins served.
+  int32 max_uses = 5;
+  int32 use_count = 6;
+  google.protobuf.Timestamp expires_at = 7;
+  google.protobuf.Timestamp created_at = 8;
+  string created_by = 9;
+  // Unset while the pass is not revoked / was never used.
+  google.protobuf.Timestamp revoked_at = 10;
+  string revoked_by = 11;
+  google.protobuf.Timestamp last_used_at = 12;
+  // ACTIVE | EXPIRED | REVOKED | USED_UP, at the time of the answer.
+  string status = 13;
+}
+
+message CreateGuestPassRequest {
+  option (udb.core.common.v1.message_sdk_surface) = {
+    include_in_facade: true
+    required_credential_provider: "udb"
+    default_deadline_ms: 30000
+    default_max_attempts: 3
+    server_only: true
+    boilerplate_recipe_tags: "webrtc"
+    generate_minimal_example: true
+  };
+  string tenant_id = 1;
+  string room_id = 2;
+  // What the pass is for, at most 255 characters. Guests do not see it.
+  string label = 3;
+  // How long guests can join with it: 0 = 24 hours; at most 30 days.
+  int64 ttl_seconds = 4;
+  // How many joins it allows: 0 = any number until it expires. A guest who
+  // reloads the page joins again, so 1 is strict.
+  int32 max_uses = 5;
+}
+
+message CreateGuestPassResponse {
+  option (udb.core.common.v1.message_sdk_surface) = {
+    include_in_facade: true
+    required_credential_provider: "udb"
+    default_deadline_ms: 30000
+    default_max_attempts: 3
+    server_only: true
+    boilerplate_recipe_tags: "webrtc"
+    generate_minimal_example: true
+  };
+  GuestPassInfo guest_pass = 1;
+  // The pass itself, shown only here. Whoever has it can join the room.
+  string guest_token = 2 [(udb.core.common.v1.sensitive) = true, (udb.core.common.v1.log_redacted) = true];
+  // Error information if operation failed
+  udb.core.common.v1.ApiError error = 3;
+}
+
+message ListGuestPassesRequest {
+  option (udb.core.common.v1.message_sdk_surface) = {
+    include_in_facade: true
+    required_credential_provider: "udb"
+    default_deadline_ms: 30000
+    default_max_attempts: 3
+    server_only: true
+    boilerplate_recipe_tags: "webrtc"
+    generate_minimal_example: true
+  };
+  string tenant_id = 1;
+  string room_id = 2;
+  int32 page_size = 3;
+  // Opaque pagination token returned by ListGuestPassesResponse.next_page_token.
+  string page_token = 4;
+}
+
+message ListGuestPassesResponse {
+  option (udb.core.common.v1.message_sdk_surface) = {
+    include_in_facade: true
+    required_credential_provider: "udb"
+    default_deadline_ms: 30000
+    default_max_attempts: 3
+    server_only: true
+    boilerplate_recipe_tags: "webrtc"
+    generate_minimal_example: true
+  };
+  repeated GuestPassInfo guest_passes = 1;
+  // Opaque token for the next page; empty when no more passes are available.
+  string next_page_token = 2;
+  // Error information if operation failed
+  udb.core.common.v1.ApiError error = 3;
+}
+
+message RevokeGuestPassRequest {
+  option (udb.core.common.v1.message_sdk_surface) = {
+    include_in_facade: true
+    required_credential_provider: "udb"
+    default_deadline_ms: 30000
+    default_max_attempts: 3
+    server_only: true
+    boilerplate_recipe_tags: "webrtc"
+    generate_minimal_example: true
+  };
+  string tenant_id = 1;
+  string guest_pass_id = 2;
+  // Leave guests who already joined with this pass in the call.
+  bool keep_connected = 3;
+}
+
+message RevokeGuestPassResponse {
+  option (udb.core.common.v1.message_sdk_surface) = {
+    include_in_facade: true
+    required_credential_provider: "udb"
+    default_deadline_ms: 30000
+    default_max_attempts: 3
+    server_only: true
+    boilerplate_recipe_tags: "webrtc"
+    generate_minimal_example: true
+  };
+  GuestPassInfo guest_pass = 1;
+  // Guests removed from the call.
+  int32 removed_peer_count = 2;
+  // Error information if operation failed
+  udb.core.common.v1.ApiError error = 3;
+}
+
+message JoinRoomAsGuestRequest {
+  option (udb.core.common.v1.message_sdk_surface) = {
+    include_in_facade: true
+    required_credential_provider: "udb"
+    default_deadline_ms: 30000
+    default_max_attempts: 3
+    server_only: true
+    boilerplate_recipe_tags: "webrtc"
+    generate_minimal_example: true
+  };
+  // The pass from CreateGuestPassResponse.guest_token.
+  string guest_token = 1 [(udb.core.common.v1.sensitive) = true, (udb.core.common.v1.log_redacted) = true];
+  // The name the others in the call see, as the guest typed it. Required.
+  string display_name = 2;
+  string user_agent = 3;
+}
+
+message JoinRoomAsGuestResponse {
+  option (udb.core.common.v1.message_sdk_surface) = {
+    include_in_facade: true
+    required_credential_provider: "udb"
+    default_deadline_ms: 30000
+    default_max_attempts: 3
+    server_only: true
+    boilerplate_recipe_tags: "webrtc"
+    generate_minimal_example: true
+  };
+  string room_id = 1;
+  // This guest in the call; PeerService/LeaveRoom ends it.
+  string peer_id = 2;
+  string guest_pass_id = 3;
+  // Connect the LiveKit client with these two. The token must be used before
+  // sfu_token_expires_at; an open call goes on after it.
+  string sfu_url = 4;
+  string sfu_join_token = 5 [(udb.core.common.v1.sensitive) = true, (udb.core.common.v1.log_redacted) = true];
+  google.protobuf.Timestamp sfu_token_expires_at = 6;
+  // Error information if operation failed
+  udb.core.common.v1.ApiError error = 7;
 }
 
 // ============================================================

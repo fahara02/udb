@@ -640,8 +640,7 @@ impl DataBrokerRuntime {
             .await?;
         if policy_decision == Some(false)
             || (policy_decision.is_none()
-                && !valid_topics.is_empty()
-                && !valid_topics.iter().any(|t| t == topic))
+                && !crate::runtime::cdc::topic_in_allowlist(valid_topics, topic))
         {
             return Err(outbox_topic_not_allowed_status(topic));
         }

@@ -659,6 +659,21 @@ pub(super) fn caller_owns_tenant_record(tenant: &str) -> bool {
     }
 }
 
+/// [`caller_owns_tenant_record`] for a record that also names a project: a
+/// caller bound to a project does not reach another project's record. A record
+/// of the whole tenant (no project) stays reachable.
+pub(super) fn caller_owns_workspace_record(tenant: &str, project: &str) -> bool {
+    if !caller_owns_tenant_record(tenant) {
+        return false;
+    }
+    if authz_record_tenant_scope().is_none() {
+        return true;
+    }
+    let caller = crate::runtime::service::method_security::current_claim_context().project_id;
+    let (caller, project) = (caller.trim(), project.trim());
+    caller.is_empty() || project.is_empty() || caller == project
+}
+
 /// [`caller_owns_tenant_record`], plus records that apply to every tenant
 /// (stored under an empty or `*` tenant), which shape the caller's own access.
 fn caller_sees_tenant_record(tenant: &str) -> bool {

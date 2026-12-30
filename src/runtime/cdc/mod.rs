@@ -1001,12 +1001,18 @@ impl CdcConfig {
 
     #[cfg(any(feature = "kafka", test))]
     fn topic_allowed(&self, topic: &str) -> bool {
-        self.valid_topics.is_empty()
-            || self
-                .valid_topics
-                .iter()
-                .any(|valid| WildMatch::new(valid).matches(topic))
+        topic_in_allowlist(&self.valid_topics, topic)
     }
+}
+
+/// Whether the `UDB_CDC_VALID_TOPICS` entries (names or patterns such as
+/// `billing.*`) allow `topic`; an empty list allows every topic. One rule for
+/// storing an event and for delivering it.
+pub(crate) fn topic_in_allowlist(valid_topics: &[String], topic: &str) -> bool {
+    valid_topics.is_empty()
+        || valid_topics
+            .iter()
+            .any(|valid| WildMatch::new(valid).matches(topic))
 }
 
 fn utc_now() -> DateTime<Utc> {

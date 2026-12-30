@@ -199,7 +199,7 @@ impl SfuBridge for EmbeddedSfu {
         &self,
         _tenant_id: &str,
         _room_id: &str,
-        _peer_id: &str,
+        _participant: super::SfuParticipant<'_>,
         _ttl_seconds: i64,
         _now_unix: i64,
     ) -> Result<Option<SfuJoinToken>, String> {

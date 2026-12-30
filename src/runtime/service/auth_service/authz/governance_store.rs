@@ -10,6 +10,7 @@
 use super::governance_logic::{self as glogic, PolicyDocument};
 use super::*;
 use crate::proto::udb::core::authz::entity::v1 as authz_entity_pb;
+use crate::runtime::native_catalog::NativeModel;
 
 fn governance_store_internal_status(
     operation: impl Into<String>,
@@ -37,50 +38,39 @@ pub(super) fn draft_document_columns(document: &PolicyDocument) -> (String, Stri
     (policies.to_string(), tuples.to_string())
 }
 
-impl AuthzServiceImpl {
-    /// Load a `PolicyDraft` row as the proto entity.
-    pub(super) async fn load_draft(
-        &self,
-        draft_id: &str,
-    ) -> Result<authz_entity_pb::PolicyDraft, Status> {
-        let pool = self.require_pool()?;
-        let m = self.policy_drafts_model();
-        let rel = m.relation.clone();
-        let row = sqlx::query(&format!(
-            "SELECT {draft_id}::TEXT AS draft_id, {tenant_id}::TEXT AS tenant_id, \
-                    COALESCE({project_id}, '') AS project_id, {title}, COALESCE({description}, '') AS description, \
-                    {proposed_policies_json}::TEXT AS proposed_policies_json, COALESCE({proposed_tuples_json}::TEXT, '') AS proposed_tuples_json, \
-                    COALESCE({base_version_id}::TEXT, '') AS base_version_id, {status}, {author}, {high_risk}, \
-                    COALESCE(EXTRACT(EPOCH FROM {updated_at})::BIGINT, 0) AS updated_at_unix \
-             FROM {rel} WHERE {draft_id} = $1::UUID",
-            draft_id = m.q("draft_id"),
-            tenant_id = m.q("tenant_id"),
-            project_id = m.q("project_id"),
-            title = m.q("title"),
-            description = m.q("description"),
-            proposed_policies_json = m.q("proposed_policies_json"),
-            proposed_tuples_json = m.q("proposed_tuples_json"),
-            base_version_id = m.q("base_version_id"),
-            status = m.q("status"),
-            author = m.q("author"),
-            high_risk = m.q("high_risk"),
-            updated_at = m.q("updated_at"),
-        ))
-        .bind(draft_id)
-        .fetch_optional(pool)
-        .await
-        .map_err(|err| {
-            crate::runtime::executor_utils::sqlx_error_to_status("load_draft", &err)
-        })?
-        .ok_or_else(|| {
-            authz_not_found_status(
-                "load_policy_draft",
-                "policy_draft_not_found",
-                "policy draft not found",
-            )
-        })?;
-        let updated_unix: i64 = row.try_get("updated_at_unix").map_err(decode_err)?;
-        let draft = authz_entity_pb::PolicyDraft {
+/// A draft with the exact time of its last change, which a write compares.
+pub(super) struct DraftRow {
+    pub(super) draft: authz_entity_pb::PolicyDraft,
+    pub(super) updated_at: Option<chrono::DateTime<chrono::Utc>>,
+}
+
+pub(super) fn draft_columns(m: &NativeModel) -> String {
+    format!(
+        "{draft_id}::TEXT AS draft_id, {tenant_id}::TEXT AS tenant_id, \
+         COALESCE({project_id}, '') AS project_id, {title}, COALESCE({description}, '') AS description, \
+         {proposed_policies_json}::TEXT AS proposed_policies_json, COALESCE({proposed_tuples_json}::TEXT, '') AS proposed_tuples_json, \
+         COALESCE({base_version_id}::TEXT, '') AS base_version_id, {status}, {author}, {high_risk}, \
+         {updated_at} AS exact_updated_at, COALESCE(EXTRACT(EPOCH FROM {updated_at})::BIGINT, 0) AS updated_at_unix",
+        draft_id = m.q("draft_id"),
+        tenant_id = m.q("tenant_id"),
+        project_id = m.q("project_id"),
+        title = m.q("title"),
+        description = m.q("description"),
+        proposed_policies_json = m.q("proposed_policies_json"),
+        proposed_tuples_json = m.q("proposed_tuples_json"),
+        base_version_id = m.q("base_version_id"),
+        status = m.q("status"),
+        author = m.q("author"),
+        high_risk = m.q("high_risk"),
+        updated_at = m.q("updated_at"),
+    )
+}
+
+pub(super) fn draft_from_row(row: &sqlx::postgres::PgRow) -> Result<DraftRow, Status> {
+    let updated_unix: i64 = row.try_get("updated_at_unix").map_err(decode_err)?;
+    Ok(DraftRow {
+        updated_at: row.try_get("exact_updated_at").map_err(decode_err)?,
+        draft: authz_entity_pb::PolicyDraft {
             draft_id: row.try_get("draft_id").map_err(decode_err)?,
             tenant_id: row.try_get("tenant_id").map_err(decode_err)?,
             project_id: row.try_get("project_id").map_err(decode_err)?,
@@ -96,17 +86,47 @@ impl AuthzServiceImpl {
             updated_at: crate::runtime::service::auth_service::mappings::timestamp_from_unix(
                 updated_unix.max(0) as u64,
             ),
-        };
-        // Checked in the loader so that no call that takes a draft id can read,
-        // edit or approve another tenant's draft. Same answer as a missing id.
-        if !super::caller_owns_tenant_record(&draft.tenant_id) {
-            return Err(authz_not_found_status(
+        },
+    })
+}
+
+impl AuthzServiceImpl {
+    /// Load a `PolicyDraft` row as the proto entity.
+    pub(super) async fn load_draft(
+        &self,
+        draft_id: &str,
+    ) -> Result<authz_entity_pb::PolicyDraft, Status> {
+        Ok(self.load_draft_row(draft_id).await?.draft)
+    }
+
+    pub(super) async fn load_draft_row(&self, draft_id: &str) -> Result<DraftRow, Status> {
+        let not_found = || {
+            authz_not_found_status(
                 "load_policy_draft",
                 "policy_draft_not_found",
                 "policy draft not found",
-            ));
+            )
+        };
+        let pool = self.require_pool()?;
+        let m = self.policy_drafts_model();
+        let row = sqlx::query(&format!(
+            "SELECT {columns} FROM {rel} WHERE {draft_id} = $1::UUID",
+            columns = draft_columns(&m),
+            rel = m.relation,
+            draft_id = m.q("draft_id"),
+        ))
+        .bind(draft_id)
+        .fetch_optional(pool)
+        .await
+        .map_err(|err| crate::runtime::executor_utils::sqlx_error_to_status("load_draft", &err))?
+        .ok_or_else(not_found)?;
+        let row = draft_from_row(&row)?;
+        // Checked in the loader so that no call that takes a draft id can read,
+        // edit or approve another workspace's draft. Same answer as a missing id.
+        if !super::caller_owns_workspace_record(&row.draft.tenant_id, &row.draft.project_id) {
+            return Err(not_found());
         }
-        Ok(draft)
+        Ok(row)
     }
 
     /// Reconstruct the candidate document from a draft row.
@@ -166,7 +186,7 @@ impl AuthzServiceImpl {
         })
         .transpose()
         .map(|set: Option<authz_entity_pb::PolicySet>| {
-            set.filter(|set| super::caller_owns_tenant_record(&set.tenant_id))
+            set.filter(|set| super::caller_owns_workspace_record(&set.tenant_id, &set.project_id))
         })
     }
 
@@ -218,7 +238,7 @@ impl AuthzServiceImpl {
             )
         })?;
         let version = version_from_row(&row)?;
-        if !super::caller_owns_tenant_record(&version.tenant_id) {
+        if !super::caller_owns_workspace_record(&version.tenant_id, &version.project_id) {
             return Err(authz_not_found_status(
                 "load_policy_version",
                 "policy_version_not_found",
@@ -248,60 +268,43 @@ impl AuthzServiceImpl {
         Ok(document)
     }
 
-    pub(super) async fn load_approval(
-        &self,
-        approval_id: &str,
-    ) -> Result<Option<authz_entity_pb::PolicyApproval>, Status> {
-        let pool = self.require_pool()?;
-        let m = self.policy_approvals_model();
-        let rel = m.relation.clone();
-        let row = sqlx::query(&format!(
-            "SELECT {approval_id}::TEXT AS approval_id, {draft_id}::TEXT AS draft_id, {tenant_id}::TEXT AS tenant_id, \
-                    {actor}, {role}, {decision}, {reason} \
-             FROM {rel} WHERE {approval_id} = $1::UUID",
-            approval_id = m.q("approval_id"),
-            draft_id = m.q("draft_id"),
-            tenant_id = m.q("tenant_id"),
-            actor = m.q("actor"),
-            role = m.q("role"),
-            decision = m.q("decision"),
-            reason = m.q("reason"),
-        ))
-        .bind(approval_id)
-        .fetch_optional(pool)
-        .await
-        .map_err(|err| {
-            crate::runtime::executor_utils::sqlx_error_to_status("load_approval", &err)
-        })?;
-        row.map(|row| {
-            Ok(authz_entity_pb::PolicyApproval {
-                approval_id: row.try_get("approval_id").map_err(decode_err)?,
-                draft_id: row.try_get("draft_id").map_err(decode_err)?,
-                tenant_id: row.try_get("tenant_id").map_err(decode_err)?,
-                actor: row.try_get("actor").map_err(decode_err)?,
-                role: row.try_get("role").map_err(decode_err)?,
-                decision: row.try_get("decision").map_err(decode_err)?,
-                reason: row.try_get("reason").map_err(decode_err)?,
-                created_at: None,
-            })
-        })
-        .transpose()
-    }
-
     /// Promote an approved draft into an immutable APPROVED `PolicyVersion`,
-    /// numbering it monotonically within its policy set and freezing the
-    /// document into `payload_json`. Returns the created version.
+    /// serializing version allocation on the selected policy set row.
     pub(super) async fn promote_draft_to_version(
         &self,
+        connection: &mut sqlx::PgConnection,
         draft: &authz_entity_pb::PolicyDraft,
         actor: &str,
+        policy_set_id: String,
+        document: &PolicyDocument,
     ) -> Result<authz_entity_pb::PolicyVersion, Status> {
-        let document = draft_to_document(draft)?;
+        let sets = self.policy_sets_model();
+        sqlx::query_scalar::<_, i32>(&format!(
+            "SELECT 1 FROM {relation} WHERE {set_id} = $1::UUID AND {tenant_id} = $2 \
+               AND COALESCE({project_id}, '') = $3 AND {deleted_at} IS NULL FOR UPDATE",
+            relation = &sets.relation,
+            set_id = sets.q("policy_set_id"),
+            tenant_id = sets.q("tenant_id"),
+            project_id = sets.q("project_id"),
+            deleted_at = sets.q("deleted_at"),
+        ))
+        .bind(&policy_set_id)
+        .bind(&draft.tenant_id)
+        .bind(&draft.project_id)
+        .fetch_optional(&mut *connection)
+        .await
+        .map_err(|err| {
+            crate::runtime::executor_utils::sqlx_error_to_status("lock_policy_set", &err)
+        })?
+        .ok_or_else(|| {
+            authz_not_found_status(
+                "lock_policy_set",
+                "policy_set_not_found",
+                "policy set not found in the reviewed draft workspace",
+            )
+        })?;
+
         let content_hash = document.content_hash();
-        let policy_set_id = self
-            .ensure_policy_set(&draft.tenant_id, &draft.project_id, "default", actor)
-            .await?;
-        let pool = self.require_pool()?;
         let m = self.policy_versions_model();
         let rel = m.relation.clone();
         let version_id = Uuid::new_v4().to_string();
@@ -340,7 +343,7 @@ impl AuthzServiceImpl {
         .bind(&payload_json)
         .bind(draft.high_risk)
         .bind(&draft.draft_id)
-        .fetch_one(pool)
+        .fetch_one(connection)
         .await
         .map_err(|err| {
             crate::runtime::executor_utils::sqlx_error_to_status("promote_draft_to_version", &err)
@@ -368,6 +371,21 @@ impl AuthzServiceImpl {
             source_draft_id: draft.draft_id.clone(),
         })
     }
+}
+
+pub(super) fn approval_from_row(
+    row: &sqlx::postgres::PgRow,
+) -> Result<authz_entity_pb::PolicyApproval, Status> {
+    Ok(authz_entity_pb::PolicyApproval {
+        approval_id: row.try_get("approval_id").map_err(decode_err)?,
+        draft_id: row.try_get("draft_id").map_err(decode_err)?,
+        tenant_id: row.try_get("tenant_id").map_err(decode_err)?,
+        actor: row.try_get("actor").map_err(decode_err)?,
+        role: row.try_get("role").map_err(decode_err)?,
+        decision: row.try_get("decision").map_err(decode_err)?,
+        reason: row.try_get("reason").map_err(decode_err)?,
+        created_at: None,
+    })
 }
 
 fn decode_err(e: sqlx::Error) -> Status {
