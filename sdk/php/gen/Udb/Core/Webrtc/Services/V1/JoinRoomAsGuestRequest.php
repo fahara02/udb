@@ -17,7 +17,7 @@ class JoinRoomAsGuestRequest extends \Google\Protobuf\Internal\Message
     /**
      * The pass from CreateGuestPassResponse.guest_token.
      *
-     * Generated from protobuf field <code>string guest_token = 1 [json_name = "guestToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true];</code>
+     * Generated from protobuf field <code>string guest_token = 1 [json_name = "guestToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true, (.udb.core.common.v1.security_classification) = SECURITY_CLASSIFICATION_RESTRICTED];</code>
      */
     protected $guest_token = '';
     /**
@@ -35,7 +35,7 @@ class JoinRoomAsGuestRequest extends \Google\Protobuf\Internal\Message
      * use of the pass is counted, and an expired pass does not matter while the
      * call goes on. display_name may then be empty.
      *
-     * Generated from protobuf field <code>string resume_token = 4 [json_name = "resumeToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true];</code>
+     * Generated from protobuf field <code>string resume_token = 4 [json_name = "resumeToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true, (.udb.core.common.v1.security_classification) = SECURITY_CLASSIFICATION_RESTRICTED];</code>
      */
     protected $resume_token = '';
 
@@ -64,7 +64,7 @@ class JoinRoomAsGuestRequest extends \Google\Protobuf\Internal\Message
     /**
      * The pass from CreateGuestPassResponse.guest_token.
      *
-     * Generated from protobuf field <code>string guest_token = 1 [json_name = "guestToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true];</code>
+     * Generated from protobuf field <code>string guest_token = 1 [json_name = "guestToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true, (.udb.core.common.v1.security_classification) = SECURITY_CLASSIFICATION_RESTRICTED];</code>
      * @return string
      */
     public function getGuestToken()
@@ -75,7 +75,7 @@ class JoinRoomAsGuestRequest extends \Google\Protobuf\Internal\Message
     /**
      * The pass from CreateGuestPassResponse.guest_token.
      *
-     * Generated from protobuf field <code>string guest_token = 1 [json_name = "guestToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true];</code>
+     * Generated from protobuf field <code>string guest_token = 1 [json_name = "guestToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true, (.udb.core.common.v1.security_classification) = SECURITY_CLASSIFICATION_RESTRICTED];</code>
      * @param string $var
      * @return $this
      */
@@ -140,7 +140,7 @@ class JoinRoomAsGuestRequest extends \Google\Protobuf\Internal\Message
      * use of the pass is counted, and an expired pass does not matter while the
      * call goes on. display_name may then be empty.
      *
-     * Generated from protobuf field <code>string resume_token = 4 [json_name = "resumeToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true];</code>
+     * Generated from protobuf field <code>string resume_token = 4 [json_name = "resumeToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true, (.udb.core.common.v1.security_classification) = SECURITY_CLASSIFICATION_RESTRICTED];</code>
      * @return string
      */
     public function getResumeToken()
@@ -153,7 +153,7 @@ class JoinRoomAsGuestRequest extends \Google\Protobuf\Internal\Message
      * use of the pass is counted, and an expired pass does not matter while the
      * call goes on. display_name may then be empty.
      *
-     * Generated from protobuf field <code>string resume_token = 4 [json_name = "resumeToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true];</code>
+     * Generated from protobuf field <code>string resume_token = 4 [json_name = "resumeToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true, (.udb.core.common.v1.security_classification) = SECURITY_CLASSIFICATION_RESTRICTED];</code>
      * @param string $var
      * @return $this
      */

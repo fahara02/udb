@@ -55,7 +55,7 @@ private static final long serialVersionUID = 0L;
    * The pass from CreateGuestPassResponse.guest_token.
    * </pre>
    *
-   * <code>string guest_token = 1 [json_name = "guestToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true];</code>
+   * <code>string guest_token = 1 [json_name = "guestToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true, (.udb.core.common.v1.security_classification) = SECURITY_CLASSIFICATION_RESTRICTED];</code>
    * @return The guestToken.
    */
   @java.lang.Override
@@ -76,7 +76,7 @@ private static final long serialVersionUID = 0L;
    * The pass from CreateGuestPassResponse.guest_token.
    * </pre>
    *
-   * <code>string guest_token = 1 [json_name = "guestToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true];</code>
+   * <code>string guest_token = 1 [json_name = "guestToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true, (.udb.core.common.v1.security_classification) = SECURITY_CLASSIFICATION_RESTRICTED];</code>
    * @return The bytes for guestToken.
    */
   @java.lang.Override
@@ -190,7 +190,7 @@ private static final long serialVersionUID = 0L;
    * call goes on. display_name may then be empty.
    * </pre>
    *
-   * <code>string resume_token = 4 [json_name = "resumeToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true];</code>
+   * <code>string resume_token = 4 [json_name = "resumeToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true, (.udb.core.common.v1.security_classification) = SECURITY_CLASSIFICATION_RESTRICTED];</code>
    * @return The resumeToken.
    */
   @java.lang.Override
@@ -213,7 +213,7 @@ private static final long serialVersionUID = 0L;
    * call goes on. display_name may then be empty.
    * </pre>
    *
-   * <code>string resume_token = 4 [json_name = "resumeToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true];</code>
+   * <code>string resume_token = 4 [json_name = "resumeToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true, (.udb.core.common.v1.security_classification) = SECURITY_CLASSIFICATION_RESTRICTED];</code>
    * @return The bytes for resumeToken.
    */
   @java.lang.Override
@@ -603,7 +603,7 @@ private static final long serialVersionUID = 0L;
      * The pass from CreateGuestPassResponse.guest_token.
      * </pre>
      *
-     * <code>string guest_token = 1 [json_name = "guestToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true];</code>
+     * <code>string guest_token = 1 [json_name = "guestToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true, (.udb.core.common.v1.security_classification) = SECURITY_CLASSIFICATION_RESTRICTED];</code>
      * @return The guestToken.
      */
     public java.lang.String getGuestToken() {
@@ -623,7 +623,7 @@ private static final long serialVersionUID = 0L;
      * The pass from CreateGuestPassResponse.guest_token.
      * </pre>
      *
-     * <code>string guest_token = 1 [json_name = "guestToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true];</code>
+     * <code>string guest_token = 1 [json_name = "guestToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true, (.udb.core.common.v1.security_classification) = SECURITY_CLASSIFICATION_RESTRICTED];</code>
      * @return The bytes for guestToken.
      */
     public com.google.protobuf.ByteString
@@ -644,7 +644,7 @@ private static final long serialVersionUID = 0L;
      * The pass from CreateGuestPassResponse.guest_token.
      * </pre>
      *
-     * <code>string guest_token = 1 [json_name = "guestToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true];</code>
+     * <code>string guest_token = 1 [json_name = "guestToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true, (.udb.core.common.v1.security_classification) = SECURITY_CLASSIFICATION_RESTRICTED];</code>
      * @param value The guestToken to set.
      * @return This builder for chaining.
      */
@@ -661,7 +661,7 @@ private static final long serialVersionUID = 0L;
      * The pass from CreateGuestPassResponse.guest_token.
      * </pre>
      *
-     * <code>string guest_token = 1 [json_name = "guestToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true];</code>
+     * <code>string guest_token = 1 [json_name = "guestToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true, (.udb.core.common.v1.security_classification) = SECURITY_CLASSIFICATION_RESTRICTED];</code>
      * @return This builder for chaining.
      */
     public Builder clearGuestToken() {
@@ -675,7 +675,7 @@ private static final long serialVersionUID = 0L;
      * The pass from CreateGuestPassResponse.guest_token.
      * </pre>
      *
-     * <code>string guest_token = 1 [json_name = "guestToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true];</code>
+     * <code>string guest_token = 1 [json_name = "guestToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true, (.udb.core.common.v1.security_classification) = SECURITY_CLASSIFICATION_RESTRICTED];</code>
      * @param value The bytes for guestToken to set.
      * @return This builder for chaining.
      */
@@ -861,7 +861,7 @@ private static final long serialVersionUID = 0L;
      * call goes on. display_name may then be empty.
      * </pre>
      *
-     * <code>string resume_token = 4 [json_name = "resumeToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true];</code>
+     * <code>string resume_token = 4 [json_name = "resumeToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true, (.udb.core.common.v1.security_classification) = SECURITY_CLASSIFICATION_RESTRICTED];</code>
      * @return The resumeToken.
      */
     public java.lang.String getResumeToken() {
@@ -883,7 +883,7 @@ private static final long serialVersionUID = 0L;
      * call goes on. display_name may then be empty.
      * </pre>
      *
-     * <code>string resume_token = 4 [json_name = "resumeToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true];</code>
+     * <code>string resume_token = 4 [json_name = "resumeToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true, (.udb.core.common.v1.security_classification) = SECURITY_CLASSIFICATION_RESTRICTED];</code>
      * @return The bytes for resumeToken.
      */
     public com.google.protobuf.ByteString
@@ -906,7 +906,7 @@ private static final long serialVersionUID = 0L;
      * call goes on. display_name may then be empty.
      * </pre>
      *
-     * <code>string resume_token = 4 [json_name = "resumeToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true];</code>
+     * <code>string resume_token = 4 [json_name = "resumeToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true, (.udb.core.common.v1.security_classification) = SECURITY_CLASSIFICATION_RESTRICTED];</code>
      * @param value The resumeToken to set.
      * @return This builder for chaining.
      */
@@ -925,7 +925,7 @@ private static final long serialVersionUID = 0L;
      * call goes on. display_name may then be empty.
      * </pre>
      *
-     * <code>string resume_token = 4 [json_name = "resumeToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true];</code>
+     * <code>string resume_token = 4 [json_name = "resumeToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true, (.udb.core.common.v1.security_classification) = SECURITY_CLASSIFICATION_RESTRICTED];</code>
      * @return This builder for chaining.
      */
     public Builder clearResumeToken() {
@@ -941,7 +941,7 @@ private static final long serialVersionUID = 0L;
      * call goes on. display_name may then be empty.
      * </pre>
      *
-     * <code>string resume_token = 4 [json_name = "resumeToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true];</code>
+     * <code>string resume_token = 4 [json_name = "resumeToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true, (.udb.core.common.v1.security_classification) = SECURITY_CLASSIFICATION_RESTRICTED];</code>
      * @param value The bytes for resumeToken to set.
      * @return This builder for chaining.
      */

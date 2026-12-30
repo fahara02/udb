@@ -324,12 +324,8 @@ async fn a_refresh_never_brings_a_revoked_session_back() {
             .await
             .unwrap();
         let refresh = || refresh_session(&store, &raw, KEY, 1500, 1000, 0);
-        let (first, second, revoked, third) = tokio::join!(
-            refresh(),
-            refresh(),
-            store.revoke(&hash, 1500),
-            refresh()
-        );
+        let (first, second, revoked, third) =
+            tokio::join!(refresh(), refresh(), store.revoke(&hash, 1500), refresh());
         first.unwrap();
         second.unwrap();
         third.unwrap();

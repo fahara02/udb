@@ -755,7 +755,9 @@ impl WebrtcServiceImpl {
             return Err(guest_pass_invalid_status());
         }
         if resuming {
-            return self.return_guest(record, guest_pass_id, &req.resume_token).await;
+            return self
+                .return_guest(record, guest_pass_id, &req.resume_token)
+                .await;
         }
         let now = chrono::Utc::now().timestamp();
         let state = record.state(now);

@@ -21,7 +21,7 @@ class CreateGuestPassResponse extends \Google\Protobuf\Internal\Message
     /**
      * The pass itself, shown only here. Whoever has it can join the room.
      *
-     * Generated from protobuf field <code>string guest_token = 2 [json_name = "guestToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true];</code>
+     * Generated from protobuf field <code>string guest_token = 2 [json_name = "guestToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true, (.udb.core.common.v1.security_classification) = SECURITY_CLASSIFICATION_RESTRICTED];</code>
      */
     protected $guest_token = '';
     /**
@@ -84,7 +84,7 @@ class CreateGuestPassResponse extends \Google\Protobuf\Internal\Message
     /**
      * The pass itself, shown only here. Whoever has it can join the room.
      *
-     * Generated from protobuf field <code>string guest_token = 2 [json_name = "guestToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true];</code>
+     * Generated from protobuf field <code>string guest_token = 2 [json_name = "guestToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true, (.udb.core.common.v1.security_classification) = SECURITY_CLASSIFICATION_RESTRICTED];</code>
      * @return string
      */
     public function getGuestToken()
@@ -95,7 +95,7 @@ class CreateGuestPassResponse extends \Google\Protobuf\Internal\Message
     /**
      * The pass itself, shown only here. Whoever has it can join the room.
      *
-     * Generated from protobuf field <code>string guest_token = 2 [json_name = "guestToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true];</code>
+     * Generated from protobuf field <code>string guest_token = 2 [json_name = "guestToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true, (.udb.core.common.v1.security_classification) = SECURITY_CLASSIFICATION_RESTRICTED];</code>
      * @param string $var
      * @return $this
      */

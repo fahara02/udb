@@ -27,7 +27,7 @@ public interface ResumeSessionRequestOrBuilder extends
    * From JoinSessionResponse.
    * </pre>
    *
-   * <code>string resume_token = 2 [json_name = "resumeToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true];</code>
+   * <code>string resume_token = 2 [json_name = "resumeToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true, (.udb.core.common.v1.security_classification) = SECURITY_CLASSIFICATION_RESTRICTED];</code>
    * @return The resumeToken.
    */
   java.lang.String getResumeToken();
@@ -36,7 +36,7 @@ public interface ResumeSessionRequestOrBuilder extends
    * From JoinSessionResponse.
    * </pre>
    *
-   * <code>string resume_token = 2 [json_name = "resumeToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true];</code>
+   * <code>string resume_token = 2 [json_name = "resumeToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true, (.udb.core.common.v1.security_classification) = SECURITY_CLASSIFICATION_RESTRICTED];</code>
    * @return The bytes for resumeToken.
    */
   com.google.protobuf.ByteString

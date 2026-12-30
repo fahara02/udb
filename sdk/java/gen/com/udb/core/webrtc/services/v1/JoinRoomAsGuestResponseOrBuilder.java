@@ -77,12 +77,12 @@ public interface JoinRoomAsGuestResponseOrBuilder extends
       getSfuUrlBytes();
 
   /**
-   * <code>string sfu_join_token = 5 [json_name = "sfuJoinToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true];</code>
+   * <code>string sfu_join_token = 5 [json_name = "sfuJoinToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true, (.udb.core.common.v1.security_classification) = SECURITY_CLASSIFICATION_RESTRICTED];</code>
    * @return The sfuJoinToken.
    */
   java.lang.String getSfuJoinToken();
   /**
-   * <code>string sfu_join_token = 5 [json_name = "sfuJoinToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true];</code>
+   * <code>string sfu_join_token = 5 [json_name = "sfuJoinToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true, (.udb.core.common.v1.security_classification) = SECURITY_CLASSIFICATION_RESTRICTED];</code>
    * @return The bytes for sfuJoinToken.
    */
   com.google.protobuf.ByteString
@@ -160,7 +160,7 @@ public interface JoinRoomAsGuestResponseOrBuilder extends
    * LeaveSession take it.
    * </pre>
    *
-   * <code>string resume_token = 9 [json_name = "resumeToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true];</code>
+   * <code>string resume_token = 9 [json_name = "resumeToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true, (.udb.core.common.v1.security_classification) = SECURITY_CLASSIFICATION_RESTRICTED];</code>
    * @return The resumeToken.
    */
   java.lang.String getResumeToken();
@@ -170,7 +170,7 @@ public interface JoinRoomAsGuestResponseOrBuilder extends
    * LeaveSession take it.
    * </pre>
    *
-   * <code>string resume_token = 9 [json_name = "resumeToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true];</code>
+   * <code>string resume_token = 9 [json_name = "resumeToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true, (.udb.core.common.v1.security_classification) = SECURITY_CLASSIFICATION_RESTRICTED];</code>
    * @return The bytes for resumeToken.
    */
   com.google.protobuf.ByteString

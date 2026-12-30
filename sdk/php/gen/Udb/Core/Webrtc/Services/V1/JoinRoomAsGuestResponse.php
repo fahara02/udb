@@ -36,7 +36,7 @@ class JoinRoomAsGuestResponse extends \Google\Protobuf\Internal\Message
      */
     protected $sfu_url = '';
     /**
-     * Generated from protobuf field <code>string sfu_join_token = 5 [json_name = "sfuJoinToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true];</code>
+     * Generated from protobuf field <code>string sfu_join_token = 5 [json_name = "sfuJoinToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true, (.udb.core.common.v1.security_classification) = SECURITY_CLASSIFICATION_RESTRICTED];</code>
      */
     protected $sfu_join_token = '';
     /**
@@ -57,7 +57,7 @@ class JoinRoomAsGuestResponse extends \Google\Protobuf\Internal\Message
      * Proof that the holder is this guest: a later JoinRoomAsGuest and
      * LeaveSession take it.
      *
-     * Generated from protobuf field <code>string resume_token = 9 [json_name = "resumeToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true];</code>
+     * Generated from protobuf field <code>string resume_token = 9 [json_name = "resumeToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true, (.udb.core.common.v1.security_classification) = SECURITY_CLASSIFICATION_RESTRICTED];</code>
      */
     protected $resume_token = '';
 
@@ -188,7 +188,7 @@ class JoinRoomAsGuestResponse extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Generated from protobuf field <code>string sfu_join_token = 5 [json_name = "sfuJoinToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true];</code>
+     * Generated from protobuf field <code>string sfu_join_token = 5 [json_name = "sfuJoinToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true, (.udb.core.common.v1.security_classification) = SECURITY_CLASSIFICATION_RESTRICTED];</code>
      * @return string
      */
     public function getSfuJoinToken()
@@ -197,7 +197,7 @@ class JoinRoomAsGuestResponse extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Generated from protobuf field <code>string sfu_join_token = 5 [json_name = "sfuJoinToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true];</code>
+     * Generated from protobuf field <code>string sfu_join_token = 5 [json_name = "sfuJoinToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true, (.udb.core.common.v1.security_classification) = SECURITY_CLASSIFICATION_RESTRICTED];</code>
      * @param string $var
      * @return $this
      */
@@ -303,7 +303,7 @@ class JoinRoomAsGuestResponse extends \Google\Protobuf\Internal\Message
      * Proof that the holder is this guest: a later JoinRoomAsGuest and
      * LeaveSession take it.
      *
-     * Generated from protobuf field <code>string resume_token = 9 [json_name = "resumeToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true];</code>
+     * Generated from protobuf field <code>string resume_token = 9 [json_name = "resumeToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true, (.udb.core.common.v1.security_classification) = SECURITY_CLASSIFICATION_RESTRICTED];</code>
      * @return string
      */
     public function getResumeToken()
@@ -315,7 +315,7 @@ class JoinRoomAsGuestResponse extends \Google\Protobuf\Internal\Message
      * Proof that the holder is this guest: a later JoinRoomAsGuest and
      * LeaveSession take it.
      *
-     * Generated from protobuf field <code>string resume_token = 9 [json_name = "resumeToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true];</code>
+     * Generated from protobuf field <code>string resume_token = 9 [json_name = "resumeToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true, (.udb.core.common.v1.security_classification) = SECURITY_CLASSIFICATION_RESTRICTED];</code>
      * @param string $var
      * @return $this
      */

@@ -1056,7 +1056,11 @@ async fn live_postgres_a_broker_starts_after_cleanup_of_old_catalogs() {
             .expect("read a status")
         }
     };
-    assert_ne!(status(unproven.clone()).await, "REJECTED", "a check changes nothing");
+    assert_ne!(
+        status(unproven.clone()).await,
+        "REJECTED",
+        "a check changes nothing"
+    );
     runtime
         .upgrade_and_validate_catalog_provenance()
         .await

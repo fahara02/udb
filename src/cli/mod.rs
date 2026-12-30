@@ -1258,19 +1258,17 @@ pub fn run() {
         Command::SelfUpdate(self_command) => {
             process::exit(self_cli::run_self_command(self_command));
         }
-        Command::GenCalls(plan) => {
-            match gen_calls::generate(std::path::Path::new("."), &plan) {
-                Ok(report) => {
-                    println!("{}", report.join("\n"));
-                    print!("{}", gen_calls::next_steps(&plan));
-                    process::exit(0);
-                }
-                Err(err) => {
-                    eprintln!("udb gen calls: {err}");
-                    process::exit(2);
-                }
+        Command::GenCalls(plan) => match gen_calls::generate(std::path::Path::new("."), &plan) {
+            Ok(report) => {
+                println!("{}", report.join("\n"));
+                print!("{}", gen_calls::next_steps(&plan));
+                process::exit(0);
             }
-        }
+            Err(err) => {
+                eprintln!("udb gen calls: {err}");
+                process::exit(2);
+            }
+        },
         Command::GenEdge {
             spec,
             package,

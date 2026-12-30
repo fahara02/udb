@@ -588,7 +588,17 @@ mod tests {
             .expect("loopback behind a TLS proxy");
         assert_eq!(split.url, "http://127.0.0.1:7880");
         let token = split
-            .join_token("t", "r", SfuParticipant { peer_id: "p", display_name: "", guest: false }, 60, 1)
+            .join_token(
+                "t",
+                "r",
+                SfuParticipant {
+                    peer_id: "p",
+                    display_name: "",
+                    guest: false,
+                },
+                60,
+                1,
+            )
             .unwrap();
         assert_eq!(token.url, "wss://calls.example/rtc");
         assert!(configured("http://127.0.0.1:7880", None).is_err());
@@ -596,7 +606,7 @@ mod tests {
         assert!(configured("http://livekit:7880", Some("wss://calls.example")).is_err());
 
         let err = configured("ws://livekit:7880", None)
-        .expect_err("plaintext LiveKit must be opt-in only");
+            .expect_err("plaintext LiveKit must be opt-in only");
         assert!(err.contains("UDB_LIVEKIT_ALLOW_INSECURE=1"));
 
         let bridge = LiveKitSfuBridge::for_test_insecure("ws://livekit:7880", "devkey", "secret");

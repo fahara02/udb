@@ -3116,11 +3116,14 @@ impl PeerService for WebrtcServiceImpl {
             )
             .await?;
         #[cfg(feature = "webrtc")]
-        let sfu_headers = media.sfu_token_expires_at.as_ref().map(|expires| SfuJoinToken {
-            url: media.sfu_url.clone(),
-            token: media.sfu_join_token.clone(),
-            expires_at: expires.seconds,
-        });
+        let sfu_headers = media
+            .sfu_token_expires_at
+            .as_ref()
+            .map(|expires| SfuJoinToken {
+                url: media.sfu_url.clone(),
+                token: media.sfu_join_token.clone(),
+                expires_at: expires.seconds,
+            });
         #[allow(unused_mut)]
         let mut response = Response::new(webrtc_pb::JoinSessionResponse {
             peer: Some(peer),

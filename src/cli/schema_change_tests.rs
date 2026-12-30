@@ -453,8 +453,12 @@ message Invoice {{
         let base = parse(&proto("", ""));
         let (dsn, runtime) = project(&server, &base).await;
         sql(&dsn, "INSERT INTO billing.invoices (note) VALUES ('a')").await;
-        let moved = parse(&proto("", "").replace("package acme.billing.v1", "package acme.sales.v1"));
-        assert_eq!(base.manifest.checksum_sha256, moved.manifest.checksum_sha256);
+        let moved =
+            parse(&proto("", "").replace("package acme.billing.v1", "package acme.sales.v1"));
+        assert_eq!(
+            base.manifest.checksum_sha256,
+            moved.manifest.checksum_sha256
+        );
         // Back again last: a stage of the first catalog is not a replay of it.
         for target in [&moved, &base, &moved] {
             assert!(

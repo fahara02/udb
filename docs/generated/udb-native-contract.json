@@ -1,6 +1,6 @@
 {
   "schema_version": "1",
-  "descriptor_sha256": "9111ec773fc21164dc862d749bcc7c1363cad3b2577182f97830b41862da2376",
+  "descriptor_sha256": "5d175943ef96dee18a0e37c635dfd349d439f4495dc7794ce5ab95bc77c8f7ae",
   "contract_version": "11.0.0",
   "udb_version": "0.6.32",
   "protocol_version": "1.0.0",
@@ -160597,7 +160597,7 @@
             "data_purpose": "",
             "retention_days": 0,
             "tokenized": false,
-            "security_classification": 0,
+            "security_classification": 4,
             "data_category": 0
           }
         },
@@ -161942,7 +161942,7 @@
             "data_purpose": "",
             "retention_days": 0,
             "tokenized": false,
-            "security_classification": 0,
+            "security_classification": 4,
             "data_category": 0
           }
         },
@@ -161999,7 +161999,7 @@
             "data_purpose": "",
             "retention_days": 0,
             "tokenized": false,
-            "security_classification": 0,
+            "security_classification": 4,
             "data_category": 0
           }
         }
@@ -162119,7 +162119,7 @@
             "data_purpose": "",
             "retention_days": 0,
             "tokenized": false,
-            "security_classification": 0,
+            "security_classification": 4,
             "data_category": 0
           }
         },
@@ -162195,7 +162195,7 @@
             "data_purpose": "",
             "retention_days": 0,
             "tokenized": false,
-            "security_classification": 0,
+            "security_classification": 4,
             "data_category": 0
           }
         }
@@ -162694,7 +162694,7 @@
             "data_purpose": "",
             "retention_days": 0,
             "tokenized": false,
-            "security_classification": 0,
+            "security_classification": 4,
             "data_category": 0
           }
         },
@@ -162732,7 +162732,7 @@
             "data_purpose": "",
             "retention_days": 0,
             "tokenized": false,
-            "security_classification": 0,
+            "security_classification": 4,
             "data_category": 0
           }
         }
@@ -162921,7 +162921,7 @@
             "data_purpose": "",
             "retention_days": 0,
             "tokenized": false,
-            "security_classification": 0,
+            "security_classification": 4,
             "data_category": 0
           }
         }
@@ -164480,7 +164480,7 @@
             "data_purpose": "",
             "retention_days": 0,
             "tokenized": false,
-            "security_classification": 0,
+            "security_classification": 4,
             "data_category": 0
           }
         },
@@ -164657,7 +164657,7 @@
             "data_purpose": "",
             "retention_days": 0,
             "tokenized": false,
-            "security_classification": 0,
+            "security_classification": 4,
             "data_category": 0
           }
         },
@@ -164695,7 +164695,7 @@
             "data_purpose": "",
             "retention_days": 0,
             "tokenized": false,
-            "security_classification": 0,
+            "security_classification": 4,
             "data_category": 0
           }
         }

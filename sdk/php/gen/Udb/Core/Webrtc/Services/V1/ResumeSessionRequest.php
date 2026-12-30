@@ -21,7 +21,7 @@ class ResumeSessionRequest extends \Google\Protobuf\Internal\Message
     /**
      * From JoinSessionResponse.
      *
-     * Generated from protobuf field <code>string resume_token = 2 [json_name = "resumeToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true];</code>
+     * Generated from protobuf field <code>string resume_token = 2 [json_name = "resumeToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true, (.udb.core.common.v1.security_classification) = SECURITY_CLASSIFICATION_RESTRICTED];</code>
      */
     protected $resume_token = '';
     /**
@@ -71,7 +71,7 @@ class ResumeSessionRequest extends \Google\Protobuf\Internal\Message
     /**
      * From JoinSessionResponse.
      *
-     * Generated from protobuf field <code>string resume_token = 2 [json_name = "resumeToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true];</code>
+     * Generated from protobuf field <code>string resume_token = 2 [json_name = "resumeToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true, (.udb.core.common.v1.security_classification) = SECURITY_CLASSIFICATION_RESTRICTED];</code>
      * @return string
      */
     public function getResumeToken()
@@ -82,7 +82,7 @@ class ResumeSessionRequest extends \Google\Protobuf\Internal\Message
     /**
      * From JoinSessionResponse.
      *
-     * Generated from protobuf field <code>string resume_token = 2 [json_name = "resumeToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true];</code>
+     * Generated from protobuf field <code>string resume_token = 2 [json_name = "resumeToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true, (.udb.core.common.v1.security_classification) = SECURITY_CLASSIFICATION_RESTRICTED];</code>
      * @param string $var
      * @return $this
      */

@@ -1807,6 +1807,10 @@ pub struct CdcEngine {
     /// Live topic-policy world. Readers take one immutable snapshot per logical
     /// operation, while the reloader atomically publishes complete generations.
     topic_policies: Arc<ArcSwap<TopicPolicySnapshot>>,
+    /// Set by `stop_tailer`; the lock loop ends and lets go of the lock.
+    stopping: tokio::sync::watch::Sender<bool>,
+    /// Held by the lock loop while it runs.
+    tailer: tokio::sync::Mutex<()>,
 }
 
 impl fmt::Debug for CdcEngine {

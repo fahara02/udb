@@ -772,7 +772,10 @@ async fn same_tables_step<B: UpBackend>(
     {
         Ok(catalog_id) => StepOutcome::done(
             "catalog",
-            format!("{WHAT}; catalog {catalog_id} is now ACTIVE for project '{}'", ctx.project),
+            format!(
+                "{WHAT}; catalog {catalog_id} is now ACTIVE for project '{}'",
+                ctx.project
+            ),
         ),
         Err(err) => StepOutcome::failed(
             "catalog",

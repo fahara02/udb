@@ -15,7 +15,7 @@ public interface JoinRoomAsGuestRequestOrBuilder extends
    * The pass from CreateGuestPassResponse.guest_token.
    * </pre>
    *
-   * <code>string guest_token = 1 [json_name = "guestToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true];</code>
+   * <code>string guest_token = 1 [json_name = "guestToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true, (.udb.core.common.v1.security_classification) = SECURITY_CLASSIFICATION_RESTRICTED];</code>
    * @return The guestToken.
    */
   java.lang.String getGuestToken();
@@ -24,7 +24,7 @@ public interface JoinRoomAsGuestRequestOrBuilder extends
    * The pass from CreateGuestPassResponse.guest_token.
    * </pre>
    *
-   * <code>string guest_token = 1 [json_name = "guestToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true];</code>
+   * <code>string guest_token = 1 [json_name = "guestToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true, (.udb.core.common.v1.security_classification) = SECURITY_CLASSIFICATION_RESTRICTED];</code>
    * @return The bytes for guestToken.
    */
   com.google.protobuf.ByteString
@@ -69,7 +69,7 @@ public interface JoinRoomAsGuestRequestOrBuilder extends
    * call goes on. display_name may then be empty.
    * </pre>
    *
-   * <code>string resume_token = 4 [json_name = "resumeToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true];</code>
+   * <code>string resume_token = 4 [json_name = "resumeToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true, (.udb.core.common.v1.security_classification) = SECURITY_CLASSIFICATION_RESTRICTED];</code>
    * @return The resumeToken.
    */
   java.lang.String getResumeToken();
@@ -80,7 +80,7 @@ public interface JoinRoomAsGuestRequestOrBuilder extends
    * call goes on. display_name may then be empty.
    * </pre>
    *
-   * <code>string resume_token = 4 [json_name = "resumeToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true];</code>
+   * <code>string resume_token = 4 [json_name = "resumeToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true, (.udb.core.common.v1.security_classification) = SECURITY_CLASSIFICATION_RESTRICTED];</code>
    * @return The bytes for resumeToken.
    */
   com.google.protobuf.ByteString

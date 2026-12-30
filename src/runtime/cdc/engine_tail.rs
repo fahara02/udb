@@ -141,6 +141,10 @@ async fn resolve_cdc_stream_cursor(
         .map_err(|err| cdc_stream_journal_unavailable("resolve_fresh_cursor", &err))
 }
 
+async fn stop_requested(stopping: &mut tokio::sync::watch::Receiver<bool>) {
+    let _ = stopping.wait_for(|stop| *stop).await;
+}
+
 /// Per-process CDC leader-lease identity (F-4). `HOSTNAME` alone is not a fencing
 /// token: two brokers with `HOSTNAME` unset both resolve to `"unknown"`, so each
 /// satisfies the other's heartbeat `WHERE holder_host = $2` and both believe they
@@ -1479,6 +1483,8 @@ impl CdcEngine {
             dsn,
             metrics,
             config,
+            stopping: tokio::sync::watch::Sender::new(false),
+            tailer: tokio::sync::Mutex::new(()),
             topic_policies: std::sync::Arc::new(arc_swap::ArcSwap::from_pointee(
                 TopicPolicySnapshot::unavailable(),
             )),
@@ -1507,6 +1513,8 @@ impl CdcEngine {
             dsn,
             metrics,
             config,
+            stopping: tokio::sync::watch::Sender::new(false),
+            tailer: tokio::sync::Mutex::new(()),
             topic_policies: std::sync::Arc::new(arc_swap::ArcSwap::from_pointee(
                 TopicPolicySnapshot::unavailable(),
             )),
@@ -2555,9 +2563,14 @@ impl CdcEngine {
             crate::runtime::singleton::periodic_worker_interval(Duration::from_secs(30));
         let lock_rel = self.config.lock_log_relation();
         let hostname = cdc_lease_identity();
+        let _running = self.tailer.lock().await;
+        let mut stopping = self.stopping.subscribe();
 
         loop {
-            check_interval.tick().await;
+            tokio::select! {
+                _ = check_interval.tick() => {}
+                _ = stop_requested(&mut stopping) => return,
+            }
 
             match PgConnection::connect(&self.dsn).await {
                 Ok(mut conn) => {
@@ -2600,6 +2613,19 @@ impl CdcEngine {
         }
     }
 
+    /// End the tailer and let go of its lock, so that the broker which starts next
+    /// delivers at once instead of waiting for the lock to go stale. Events that are
+    /// not delivered yet stay in the outbox.
+    pub(crate) async fn stop_tailer(&self) {
+        self.stopping.send_replace(true);
+        if tokio::time::timeout(Duration::from_secs(5), self.tailer.lock())
+            .await
+            .is_err()
+        {
+            warn!("[cdc] the tailer did not stop in time; its lock goes stale in 30 s");
+        }
+    }
+
     pub(crate) async fn run_tailer(&self, mut lock_conn: PgConnection) {
         info!(
             journal_only = self.config.journal_only,
@@ -2637,9 +2663,14 @@ impl CdcEngine {
         const CONTROL_READ_FAILURE_LIMIT: u32 = 3;
         let mut control_read_failures: u32 = 0;
         let mut last_known_paused = false;
+        let mut stopping = self.stopping.subscribe();
 
         loop {
             tokio::select! {
+                _ = stop_requested(&mut stopping) => {
+                    info!("[cdc] the broker is stopping; tailer lets go of its lock");
+                    break;
+                }
                 _ = heartbeat.tick() => {
                     // GAP 9b: Heartbeat the row-level lock instead of SELECT 1.
                     // If 0 rows are updated, another instance stole the lock → step down.

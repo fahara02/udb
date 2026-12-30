@@ -3168,6 +3168,7 @@ pub async fn serve(
             grpc_max_concurrent,
             grpc_max_message_bytes,
         );
+        let cdc_engine = service.cdc_engine.clone();
         let routes = tonic::service::Routes::new(reflection_service)
             .add_service(health_service)
             .add_service(
@@ -3179,6 +3180,9 @@ pub async fn serve(
             .serve(routes, addr, shutdown_signal())
             .await
             .map_err(|err| -> Box<dyn std::error::Error> { err })?;
+        if let Some(engine) = cdc_engine {
+            engine.stop_tailer().await;
+        }
         return Ok(());
     }
 
@@ -4336,6 +4340,7 @@ pub async fn serve(
         grpc_max_concurrent,
         grpc_max_message_bytes,
     );
+    let cdc_engine = service.cdc_engine.clone();
     let data_routes = tonic::service::Routes::new(reflection_service)
         .add_service(health_service)
         .add_service(
@@ -4400,6 +4405,9 @@ pub async fn serve(
             }
         }
         (false, false) => unreachable!("handled before native service construction"),
+    }
+    if let Some(engine) = cdc_engine {
+        engine.stop_tailer().await;
     }
     Ok(())
 }
@@ -4569,6 +4577,13 @@ async fn start_cdc_engine(
                 let engine = engine.clone();
                 async move {
                     engine.run_advisory_lock_loop().await;
+                }
+            });
+            tokio::spawn({
+                let engine = engine.clone();
+                async move {
+                    shutdown_signal().await;
+                    engine.stop_tailer().await;
                 }
             });
             // Item 6: wire the generic `CdcSource` path for configured native

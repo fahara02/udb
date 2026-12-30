@@ -2570,6 +2570,40 @@ impl DataBrokerRuntime {
         .map_err(failed)
     }
 
+    /// Stored catalogs whose baseline row is gone. A broker before 0.6.33 judges every
+    /// one of them at its start and refuses to start on the first.
+    pub(crate) async fn catalogs_without_baseline(&self) -> Result<Vec<String>, tonic::Status> {
+        let failed = |err: sqlx::Error| {
+            catalog_admin_internal_status("catalogs_without_baseline", err.to_string())
+        };
+        let pool = self.pg_pool()?;
+        let versions = crate::runtime::system::SystemCatalogConfig::default()
+            .catalog_versions_relation();
+        let present: bool = sqlx::query_scalar("SELECT to_regclass($1) IS NOT NULL")
+            .bind(&versions)
+            .fetch_one(pool)
+            .await
+            .map_err(failed)?;
+        if !present {
+            return Ok(Vec::new());
+        }
+        sqlx::query_scalar(&format!(
+            "SELECT format('the %s catalog %s (version %L) of project %L needs %s', \
+                    v.status, v.catalog_id, v.version, v.project_id, \
+                    v.validated_against_catalog_id) \
+             FROM {versions} v \
+             WHERE v.validated_against_catalog_id IS NOT NULL \
+               AND v.compatibility_evidence_sha256 <> '' \
+               AND NOT EXISTS (SELECT 1 FROM {versions} b \
+                   WHERE b.catalog_id = v.validated_against_catalog_id \
+                     AND b.project_id = v.project_id) \
+             ORDER BY v.created_at"
+        ))
+        .fetch_all(pool)
+        .await
+        .map_err(failed)
+    }
+
     /// Rewords the changes of a stored plan, as if another release had made it.
     #[cfg(test)]
     pub(crate) async fn reword_reviewed_plan(&self, run_id: &str) {

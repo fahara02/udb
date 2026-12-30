@@ -52,7 +52,7 @@ private static final long serialVersionUID = 0L;
    * From the join.
    * </pre>
    *
-   * <code>string resume_token = 1 [json_name = "resumeToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true];</code>
+   * <code>string resume_token = 1 [json_name = "resumeToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true, (.udb.core.common.v1.security_classification) = SECURITY_CLASSIFICATION_RESTRICTED];</code>
    * @return The resumeToken.
    */
   @java.lang.Override
@@ -73,7 +73,7 @@ private static final long serialVersionUID = 0L;
    * From the join.
    * </pre>
    *
-   * <code>string resume_token = 1 [json_name = "resumeToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true];</code>
+   * <code>string resume_token = 1 [json_name = "resumeToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true, (.udb.core.common.v1.security_classification) = SECURITY_CLASSIFICATION_RESTRICTED];</code>
    * @return The bytes for resumeToken.
    */
   @java.lang.Override
@@ -391,7 +391,7 @@ private static final long serialVersionUID = 0L;
      * From the join.
      * </pre>
      *
-     * <code>string resume_token = 1 [json_name = "resumeToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true];</code>
+     * <code>string resume_token = 1 [json_name = "resumeToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true, (.udb.core.common.v1.security_classification) = SECURITY_CLASSIFICATION_RESTRICTED];</code>
      * @return The resumeToken.
      */
     public java.lang.String getResumeToken() {
@@ -411,7 +411,7 @@ private static final long serialVersionUID = 0L;
      * From the join.
      * </pre>
      *
-     * <code>string resume_token = 1 [json_name = "resumeToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true];</code>
+     * <code>string resume_token = 1 [json_name = "resumeToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true, (.udb.core.common.v1.security_classification) = SECURITY_CLASSIFICATION_RESTRICTED];</code>
      * @return The bytes for resumeToken.
      */
     public com.google.protobuf.ByteString
@@ -432,7 +432,7 @@ private static final long serialVersionUID = 0L;
      * From the join.
      * </pre>
      *
-     * <code>string resume_token = 1 [json_name = "resumeToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true];</code>
+     * <code>string resume_token = 1 [json_name = "resumeToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true, (.udb.core.common.v1.security_classification) = SECURITY_CLASSIFICATION_RESTRICTED];</code>
      * @param value The resumeToken to set.
      * @return This builder for chaining.
      */
@@ -449,7 +449,7 @@ private static final long serialVersionUID = 0L;
      * From the join.
      * </pre>
      *
-     * <code>string resume_token = 1 [json_name = "resumeToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true];</code>
+     * <code>string resume_token = 1 [json_name = "resumeToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true, (.udb.core.common.v1.security_classification) = SECURITY_CLASSIFICATION_RESTRICTED];</code>
      * @return This builder for chaining.
      */
     public Builder clearResumeToken() {
@@ -463,7 +463,7 @@ private static final long serialVersionUID = 0L;
      * From the join.
      * </pre>
      *
-     * <code>string resume_token = 1 [json_name = "resumeToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true];</code>
+     * <code>string resume_token = 1 [json_name = "resumeToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true, (.udb.core.common.v1.security_classification) = SECURITY_CLASSIFICATION_RESTRICTED];</code>
      * @param value The bytes for resumeToken to set.
      * @return This builder for chaining.
      */

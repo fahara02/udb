@@ -155,7 +155,12 @@ pub(super) async fn member_present(
 }
 
 impl WebrtcServiceImpl {
-    fn turn_credentials(&self, peer: &SessionPeer<'_>, ttl: i64, now: i64) -> Vec<webrtc_pb::IceServer> {
+    fn turn_credentials(
+        &self,
+        peer: &SessionPeer<'_>,
+        ttl: i64,
+        now: i64,
+    ) -> Vec<webrtc_pb::IceServer> {
         let Some(secret) = self.turn.secret.as_ref() else {
             return Vec::new();
         };
@@ -417,7 +422,8 @@ impl WebrtcServiceImpl {
         &self,
         request: Request<webrtc_pb::LeaveSessionRequest>,
     ) -> Result<Response<webrtc_pb::LeaveSessionResponse>, Status> {
-        let peer_id = self.verified_resume_peer(&request.into_inner().resume_token, "leave_session")?;
+        let peer_id =
+            self.verified_resume_peer(&request.into_inner().resume_token, "leave_session")?;
         let pool = self.require_pool()?;
         let pm = peer_model();
         // The token names the peer; its tenant is not known before the row is.

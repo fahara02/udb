@@ -295,6 +295,19 @@ pub async fn step_back(
                 }),
         );
     }
+    blockers.extend(
+        runtime
+            .catalogs_without_baseline()
+            .await
+            .map_err(|err| err.message().to_string())?
+            .into_iter()
+            .map(|catalog| {
+                format!(
+                    "{catalog}, which is gone: a broker before 0.6.33 does not start without \
+                     it; restore that row of udb_catalog_versions from a backup"
+                )
+            }),
+    );
     let applied = apply && blockers.is_empty();
     if applied {
         // Fails when a broker recorded another schema in the meantime.
