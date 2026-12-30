@@ -5,6 +5,51 @@ the package version in `Cargo.toml`; historical v0.3.2 audit material is folded
 into the v0.3.x entries because the codebase advanced to v0.3.7 before that
 release line was tagged.
 
+## [0.6.33] - Unreleased
+
+### Breaking for callers
+
+- **`RefreshToken` with a session id no longer moves the session's end.** It also refuses a
+  session that was idle for longer than `UDB_SESSION_IDLE_TTL_SECONDS`, as every other call
+  does. Refresh tokens are not affected.
+  - fix: call `RefreshSession` to keep a session longer, or use the refresh token.
+
+### Security
+
+- **A session that was ended stays ended.** A `RefreshSession` at the same moment as a logout
+  could make the session active again; with sessions in Redis any call could.
+
+### Added
+
+- **Guests can join a call without an account.** `RoomService` has `CreateGuestPass`,
+  `ListGuestPasses`, `RevokeGuestPass` and `JoinRoomAsGuest`. See "Guests without an account"
+  in `docs/native-services.md`.
+- **`udb auth role revoke`** ends a role that was given with `udb auth role bind --user`.
+- **The schema ledger records the UDB release** that recorded a schema and the last one that
+  started on it. `udb upgrade step-back` shows both.
+
+### Fixed
+
+- **`udb up` activates proto changes that alter no table.** A message moved to another package,
+  a renamed field over the same column, a new `cdc_topic`, scope or privacy mark was reported
+  as "unchanged", and the broker went on serving the old catalog. `udb catalog bootstrap` said
+  the same; it now names the commands. A running broker could also answer from the earlier
+  catalog's cache after such a change.
+- **`udb upgrade step-back` picks no schema when the running release brought none.** It took the
+  one before the current, which belongs to a still older release. It now says that there is
+  nothing to step back, or asks for `--to`.
+- **An older `udb` refuses to plan or change a schema that a newer broker runs on**, and names
+  both versions. It listed what the newer release had added as changes to undo.
+- **A call keeps the people the media server still has.** Someone who only spoke and listened
+  sent no signaling and was removed after two minutes.
+- **`UDB_CDC_VALID_TOPICS` patterns also apply when an event is stored**, not only on delivery.
+- **A policy draft's review, approval and new version are one transaction**, and a rollback
+  target must belong to the selected policy set.
+- **`Logout` with `all_sessions` and no principal ends the caller's own sessions**, for an
+  administrator too.
+- **Go and Python: a refused subscription is no longer reported as connected** through the
+  consumer's connected callback. The Go test broker answers a subscription at once.
+
 ## [0.6.32] - 2026-12-28
 
 Fixes for upgrades and reviewed catalog changes. Servers still on 0.6.30 or older can go

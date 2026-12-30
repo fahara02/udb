@@ -88,7 +88,7 @@ Per-service RPC counts (native control plane):
 | `vault` | 24 |
 | `webhook` | 6 |
 | `webrtc_peer` | 5 |
-| `webrtc_room` | 9 |
+| `webrtc_room` | 13 |
 | `webrtc_signaling` | 1 |
 | `webrtc_track` | 4 |
 | `webrtc_turn` | 1 |
