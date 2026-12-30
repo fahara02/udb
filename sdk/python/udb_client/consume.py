@@ -338,6 +338,9 @@ def _check_options(options: ConsumeOptions) -> None:
         )
 
 
+# A refused stream has no headers, and gRPC reports that shortly before the call
+# counts as done. A broker names its version in the headers of an accepted one.
+_REFUSAL_GRACE_S = 0.1
 _CONNECTED = object()
 
 
@@ -547,7 +550,8 @@ def _consume_once(
             if options.on_connected is not None:
                 # Returns once the broker accepted or refused the subscription; a
                 # refusal is then raised by the iteration below.
-                stream.initial_metadata()
+                if not stream.initial_metadata():
+                    time.sleep(_REFUSAL_GRACE_S)
                 if not stream.done():
                     received.put(_CONNECTED)
             for envelope in stream:
@@ -774,7 +778,8 @@ async def _consume_once_async(
     async def read() -> None:
         try:
             if options.on_connected is not None:
-                await stream.initial_metadata()
+                if not await stream.initial_metadata():
+                    await asyncio.sleep(_REFUSAL_GRACE_S)
                 if not stream.done():
                     await received.put(_CONNECTED)
             async for envelope in stream:

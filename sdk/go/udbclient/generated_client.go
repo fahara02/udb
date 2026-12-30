@@ -775,6 +775,11 @@ func (s *versionClientStream) Header() (metadata.MD, error) {
 			s.cancel()
 		}
 	})
+	if s.header == nil {
+		// Copy would turn "no header" into an empty one, and a refused stream
+		// would look like an accepted one.
+		return nil, s.err
+	}
 	return s.header.Copy(), s.err
 }
 

@@ -17,6 +17,7 @@ import (
 	eventsv1 "github.com/fahara02/udb/sdk/go/gen/udb/events/v1"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/metadata"
 	"google.golang.org/protobuf/proto"
 )
 
@@ -127,6 +128,11 @@ func (f *Fake) PublishCDC(req *entityv1.CDCSubscriptionRequest, stream grpc.Serv
 	f.mu.Unlock()
 	if setupErr != nil {
 		return setupErr
+	}
+	// The broker answers an accepted subscription with headers at once, before
+	// the first event; a refusal above has none.
+	if err := stream.SendHeader(metadata.MD{}); err != nil {
+		return err
 	}
 	poll := time.NewTicker(20 * time.Millisecond)
 	defer poll.Stop()
