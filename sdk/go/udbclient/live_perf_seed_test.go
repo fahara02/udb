@@ -1381,6 +1381,24 @@ func perfSeed(t *testing.T, ctx context.Context, broker servicesv1.DataBrokerCli
 			addCleanup(func() {
 				_, _ = rooms.CloseRoom(nativeCtxFn(), &webrtcpb.CloseRoomRequest{TenantId: uuidTenant, RoomId: jsrID})
 			})
+			// One peer that comes back, one that leaves by its token, a pass guests
+			// join with and one that is revoked.
+			for _, key := range []string{"resume_token", "leave_resume_token"} {
+				if js, err := peers.JoinSession(nativeCtxFn(), &webrtcpb.JoinSessionRequest{
+					TenantId: uuidTenant, RoomId: jsrID, DisplayName: "sdk-perf-" + key, Metadata: `{}`, UserAgent: "sdk-perf",
+				}); err == nil {
+					fix.set(key, js.GetResumeToken())
+				}
+			}
+			for _, key := range []string{"guest_token", "guest_pass_id"} {
+				if pass, err := rooms.CreateGuestPass(nativeCtxFn(), &webrtcpb.CreateGuestPassRequest{
+					TenantId: uuidTenant, RoomId: jsrID, Label: "sdk-perf-" + key,
+				}); err == nil {
+					fix.set(key, map[string]string{
+						"guest_token": pass.GetGuestToken(), "guest_pass_id": pass.GetGuestPass().GetGuestPassId(),
+					}[key])
+				}
+			}
 		}
 	}
 

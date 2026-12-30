@@ -817,7 +817,8 @@ function fullSurfaceManifestFixtures(): PerfFixtures {
     embedding_document_id: "11111111-1111-4111-8111-000000000103",
     embedding_document_job_id: "11111111-1111-4111-8111-000000000104",
     embedding_delete_model_id: "embedding-delete-model-1",
-    join_session_room_id: "join-room-1", leave_peer_id: "leave-peer-1", mark_saga_id: "mark-saga-1",
+    join_session_room_id: "join-room-1", leave_peer_id: "leave-peer-1", resume_token: "resume-1", leave_resume_token: "resume-2",
+    guest_token: "guest-1", guest_pass_id: "guest-pass-1", mark_saga_id: "mark-saga-1",
     otp_code: "123456", otp_id: "otp-1", recovery_code: "recovery-code-1", owner_id: "owner-1", quarantine_dlq_id: "quarantine-dlq-1",
     refresh_session_id: "refresh-session-1", reg_challenge_id: "reg-challenge-1", replay_dlq_id: "replay-dlq-1",
     reset_otp_code: "654321", reset_otp_id: "reset-otp-1", resource_name: "resource-1",
@@ -3447,6 +3448,16 @@ async function seedPerfFixtures(
       addCleanup(async () => {
         try { await gen.RoomService.close_room({ tenant_id: uuidTenant, room_id: jsrId }, opts); } catch { /* best-effort */ }
       });
+      // One peer that comes back, one that leaves by its token, a pass guests join
+      // with and one that is revoked.
+      for (const key of ["resume_token", "leave_resume_token"]) {
+        const js = await gen.PeerService.join_session({ tenant_id: uuidTenant, room_id: jsrId, display_name: `sdk-perf-${key}`, metadata: "{}", user_agent: "sdk-perf" }, opts);
+        fix.set(key, js.resume_token);
+      }
+      const pass = await gen.RoomService.create_guest_pass({ tenant_id: uuidTenant, room_id: jsrId, label: "sdk-perf-join" }, opts);
+      fix.set("guest_token", pass.guest_token);
+      const revoked = await gen.RoomService.create_guest_pass({ tenant_id: uuidTenant, room_id: jsrId, label: "sdk-perf-revoke" }, opts);
+      fix.set("guest_pass_id", revoked.guest_pass.guest_pass_id);
     });
   });
 
@@ -4918,6 +4929,7 @@ test("live per-RPC perf", {
     const isCapabilitySkip = (serviceName: string, methodName: string, err: string, detail?: string): boolean => {
       if (err !== "FAILED_PRECONDITION") return false;
       if (serviceName !== "RoomService") return false;
+      if (methodName === "join_room_as_guest") return (detail ?? "").includes("LiveKit SFU"); // guests need a media server
       if (!new Set(["list_egress", "start_room_composite", "start_track_egress", "stop_egress"]).has(methodName)) return false;
       const text = (detail ?? "").toLowerCase();
       return !text || /webrtc_egress_(enabled|backend)/.test(text) || text.includes("webrtc egress") || text.includes("egress is not enabled");

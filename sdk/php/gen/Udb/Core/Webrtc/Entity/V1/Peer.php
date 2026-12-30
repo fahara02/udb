@@ -80,6 +80,12 @@ class Peer extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>string deleted_by = 12 [json_name = "deletedBy", (.udb.core.common.v1.pg_column) = {</code>
      */
     protected $deleted_by = '';
+    /**
+     * The guest pass this peer joined with; empty for a signed-in person.
+     *
+     * Generated from protobuf field <code>string guest_pass_id = 13 [json_name = "guestPassId", (.udb.core.common.v1.pg_column) = {</code>
+     */
+    protected $guest_pass_id = '';
 
     /**
      * Constructor.
@@ -107,6 +113,8 @@ class Peer extends \Google\Protobuf\Internal\Message
      *           \@inject_tag: gorm:"column:audit_info;not null"
      *     @type \Google\Protobuf\Timestamp $deleted_at
      *     @type string $deleted_by
+     *     @type string $guest_pass_id
+     *           The guest pass this peer joined with; empty for a signed-in person.
      * }
      */
     public function __construct($data = NULL) {
@@ -446,6 +454,32 @@ class Peer extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkString($var, True);
         $this->deleted_by = $var;
+
+        return $this;
+    }
+
+    /**
+     * The guest pass this peer joined with; empty for a signed-in person.
+     *
+     * Generated from protobuf field <code>string guest_pass_id = 13 [json_name = "guestPassId", (.udb.core.common.v1.pg_column) = {</code>
+     * @return string
+     */
+    public function getGuestPassId()
+    {
+        return $this->guest_pass_id;
+    }
+
+    /**
+     * The guest pass this peer joined with; empty for a signed-in person.
+     *
+     * Generated from protobuf field <code>string guest_pass_id = 13 [json_name = "guestPassId", (.udb.core.common.v1.pg_column) = {</code>
+     * @param string $var
+     * @return $this
+     */
+    public function setGuestPassId($var)
+    {
+        GPBUtil::checkString($var, True);
+        $this->guest_pass_id = $var;
 
         return $this;
     }

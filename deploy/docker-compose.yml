@@ -88,6 +88,7 @@ services:
       # Needed by: webrtc_* services when media goes through an SFU. The peer
       # listener (data port + 20) is loopback by default; bind it too.
       # UDB_LIVEKIT_URL: ws://livekit:7880
+      # UDB_LIVEKIT_PUBLIC_URL: ws://127.0.0.1:7880   # what browsers connect to; wss://... for real use
       # UDB_LIVEKIT_API_KEY: ${LIVEKIT_API_KEY:-devkey}
       # UDB_LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:-secret}
       # UDB_LIVEKIT_ALLOW_INSECURE: "1"   # only for ws:// on a private network; use wss:// otherwise
@@ -234,7 +235,7 @@ services:
   # livekit:
   #   image: livekit/livekit-server:v1.8.4
   #   restart: unless-stopped
-  #   command: ["--dev", "--bind", "0.0.0.0"]
+  #   command: ["--dev", "--bind", "0.0.0.0", "--node-ip", "127.0.0.1"]
   #   ports:
   #     - "${UDB_BIND:-127.0.0.1}:7880:7880"
   #     - "${UDB_BIND:-127.0.0.1}:7881:7881"

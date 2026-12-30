@@ -2430,6 +2430,15 @@ pub async fn serve(
             "S3/MinIO startup health gate degraded: object RPCs will return UNAVAILABLE"
         );
     }
+    if runtime.pg_pool_clone().is_some() {
+        runtime.check_catalog_provenance().await.map_err(|err| {
+            std::io::Error::other(format!(
+                "this version cannot serve the stored catalog, so it changed nothing: {}. The \
+                 version that ran before still starts on this database",
+                err.message()
+            ))
+        })?;
+    }
     let system_report = runtime.ensure_system_catalog().await?;
     tracing::info!(
         schema = system_report.schema,

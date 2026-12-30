@@ -74,6 +74,68 @@ public final class PeerServiceGrpc {
     return getJoinSessionMethod;
   }
 
+  private static volatile io.grpc.MethodDescriptor<com.udb.core.webrtc.services.v1.ResumeSessionRequest,
+      com.udb.core.webrtc.services.v1.ResumeSessionResponse> getResumeSessionMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "ResumeSession",
+      requestType = com.udb.core.webrtc.services.v1.ResumeSessionRequest.class,
+      responseType = com.udb.core.webrtc.services.v1.ResumeSessionResponse.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<com.udb.core.webrtc.services.v1.ResumeSessionRequest,
+      com.udb.core.webrtc.services.v1.ResumeSessionResponse> getResumeSessionMethod() {
+    io.grpc.MethodDescriptor<com.udb.core.webrtc.services.v1.ResumeSessionRequest, com.udb.core.webrtc.services.v1.ResumeSessionResponse> getResumeSessionMethod;
+    if ((getResumeSessionMethod = PeerServiceGrpc.getResumeSessionMethod) == null) {
+      synchronized (PeerServiceGrpc.class) {
+        if ((getResumeSessionMethod = PeerServiceGrpc.getResumeSessionMethod) == null) {
+          PeerServiceGrpc.getResumeSessionMethod = getResumeSessionMethod =
+              io.grpc.MethodDescriptor.<com.udb.core.webrtc.services.v1.ResumeSessionRequest, com.udb.core.webrtc.services.v1.ResumeSessionResponse>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "ResumeSession"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  com.udb.core.webrtc.services.v1.ResumeSessionRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  com.udb.core.webrtc.services.v1.ResumeSessionResponse.getDefaultInstance()))
+              .setSchemaDescriptor(new PeerServiceMethodDescriptorSupplier("ResumeSession"))
+              .build();
+        }
+      }
+    }
+    return getResumeSessionMethod;
+  }
+
+  private static volatile io.grpc.MethodDescriptor<com.udb.core.webrtc.services.v1.LeaveSessionRequest,
+      com.udb.core.webrtc.services.v1.LeaveSessionResponse> getLeaveSessionMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "LeaveSession",
+      requestType = com.udb.core.webrtc.services.v1.LeaveSessionRequest.class,
+      responseType = com.udb.core.webrtc.services.v1.LeaveSessionResponse.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<com.udb.core.webrtc.services.v1.LeaveSessionRequest,
+      com.udb.core.webrtc.services.v1.LeaveSessionResponse> getLeaveSessionMethod() {
+    io.grpc.MethodDescriptor<com.udb.core.webrtc.services.v1.LeaveSessionRequest, com.udb.core.webrtc.services.v1.LeaveSessionResponse> getLeaveSessionMethod;
+    if ((getLeaveSessionMethod = PeerServiceGrpc.getLeaveSessionMethod) == null) {
+      synchronized (PeerServiceGrpc.class) {
+        if ((getLeaveSessionMethod = PeerServiceGrpc.getLeaveSessionMethod) == null) {
+          PeerServiceGrpc.getLeaveSessionMethod = getLeaveSessionMethod =
+              io.grpc.MethodDescriptor.<com.udb.core.webrtc.services.v1.LeaveSessionRequest, com.udb.core.webrtc.services.v1.LeaveSessionResponse>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "LeaveSession"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  com.udb.core.webrtc.services.v1.LeaveSessionRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  com.udb.core.webrtc.services.v1.LeaveSessionResponse.getDefaultInstance()))
+              .setSchemaDescriptor(new PeerServiceMethodDescriptorSupplier("LeaveSession"))
+              .build();
+        }
+      }
+    }
+    return getLeaveSessionMethod;
+  }
+
   private static volatile io.grpc.MethodDescriptor<com.udb.core.webrtc.services.v1.LeaveRoomRequest,
       com.udb.core.webrtc.services.v1.LeaveRoomResponse> getLeaveRoomMethod;
 
@@ -252,6 +314,30 @@ public final class PeerServiceGrpc {
 
     /**
      * <pre>
+     * Come back into a call as the SAME peer: after a page reload, a lost network,
+     * or when the media-server token ran out before it was used. Takes the
+     * resume_token of the join; adds no second participant.
+     * </pre>
+     */
+    default void resumeSession(com.udb.core.webrtc.services.v1.ResumeSessionRequest request,
+        io.grpc.stub.StreamObserver<com.udb.core.webrtc.services.v1.ResumeSessionResponse> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getResumeSessionMethod(), responseObserver);
+    }
+
+    /**
+     * <pre>
+     * Leave the call the resume_token belongs to: that peer and no other, member
+     * or guest. The token is the only credential, so a page that is closing can
+     * still hang up. Leaving twice is not an error.
+     * </pre>
+     */
+    default void leaveSession(com.udb.core.webrtc.services.v1.LeaveSessionRequest request,
+        io.grpc.stub.StreamObserver<com.udb.core.webrtc.services.v1.LeaveSessionResponse> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getLeaveSessionMethod(), responseObserver);
+    }
+
+    /**
+     * <pre>
      * Leave a room
      * </pre>
      */
@@ -332,6 +418,32 @@ public final class PeerServiceGrpc {
 
     /**
      * <pre>
+     * Come back into a call as the SAME peer: after a page reload, a lost network,
+     * or when the media-server token ran out before it was used. Takes the
+     * resume_token of the join; adds no second participant.
+     * </pre>
+     */
+    public void resumeSession(com.udb.core.webrtc.services.v1.ResumeSessionRequest request,
+        io.grpc.stub.StreamObserver<com.udb.core.webrtc.services.v1.ResumeSessionResponse> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getResumeSessionMethod(), getCallOptions()), request, responseObserver);
+    }
+
+    /**
+     * <pre>
+     * Leave the call the resume_token belongs to: that peer and no other, member
+     * or guest. The token is the only credential, so a page that is closing can
+     * still hang up. Leaving twice is not an error.
+     * </pre>
+     */
+    public void leaveSession(com.udb.core.webrtc.services.v1.LeaveSessionRequest request,
+        io.grpc.stub.StreamObserver<com.udb.core.webrtc.services.v1.LeaveSessionResponse> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getLeaveSessionMethod(), getCallOptions()), request, responseObserver);
+    }
+
+    /**
+     * <pre>
      * Leave a room
      * </pre>
      */
@@ -402,6 +514,30 @@ public final class PeerServiceGrpc {
 
     /**
      * <pre>
+     * Come back into a call as the SAME peer: after a page reload, a lost network,
+     * or when the media-server token ran out before it was used. Takes the
+     * resume_token of the join; adds no second participant.
+     * </pre>
+     */
+    public com.udb.core.webrtc.services.v1.ResumeSessionResponse resumeSession(com.udb.core.webrtc.services.v1.ResumeSessionRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getResumeSessionMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * Leave the call the resume_token belongs to: that peer and no other, member
+     * or guest. The token is the only credential, so a page that is closing can
+     * still hang up. Leaving twice is not an error.
+     * </pre>
+     */
+    public com.udb.core.webrtc.services.v1.LeaveSessionResponse leaveSession(com.udb.core.webrtc.services.v1.LeaveSessionRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getLeaveSessionMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
      * Leave a room
      * </pre>
      */
@@ -465,6 +601,30 @@ public final class PeerServiceGrpc {
     public com.udb.core.webrtc.services.v1.JoinSessionResponse joinSession(com.udb.core.webrtc.services.v1.JoinSessionRequest request) {
       return io.grpc.stub.ClientCalls.blockingUnaryCall(
           getChannel(), getJoinSessionMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * Come back into a call as the SAME peer: after a page reload, a lost network,
+     * or when the media-server token ran out before it was used. Takes the
+     * resume_token of the join; adds no second participant.
+     * </pre>
+     */
+    public com.udb.core.webrtc.services.v1.ResumeSessionResponse resumeSession(com.udb.core.webrtc.services.v1.ResumeSessionRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getResumeSessionMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * Leave the call the resume_token belongs to: that peer and no other, member
+     * or guest. The token is the only credential, so a page that is closing can
+     * still hang up. Leaving twice is not an error.
+     * </pre>
+     */
+    public com.udb.core.webrtc.services.v1.LeaveSessionResponse leaveSession(com.udb.core.webrtc.services.v1.LeaveSessionRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getLeaveSessionMethod(), getCallOptions(), request);
     }
 
     /**
@@ -538,6 +698,32 @@ public final class PeerServiceGrpc {
 
     /**
      * <pre>
+     * Come back into a call as the SAME peer: after a page reload, a lost network,
+     * or when the media-server token ran out before it was used. Takes the
+     * resume_token of the join; adds no second participant.
+     * </pre>
+     */
+    public com.google.common.util.concurrent.ListenableFuture<com.udb.core.webrtc.services.v1.ResumeSessionResponse> resumeSession(
+        com.udb.core.webrtc.services.v1.ResumeSessionRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getResumeSessionMethod(), getCallOptions()), request);
+    }
+
+    /**
+     * <pre>
+     * Leave the call the resume_token belongs to: that peer and no other, member
+     * or guest. The token is the only credential, so a page that is closing can
+     * still hang up. Leaving twice is not an error.
+     * </pre>
+     */
+    public com.google.common.util.concurrent.ListenableFuture<com.udb.core.webrtc.services.v1.LeaveSessionResponse> leaveSession(
+        com.udb.core.webrtc.services.v1.LeaveSessionRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getLeaveSessionMethod(), getCallOptions()), request);
+    }
+
+    /**
+     * <pre>
      * Leave a room
      * </pre>
      */
@@ -572,9 +758,11 @@ public final class PeerServiceGrpc {
 
   private static final int METHODID_JOIN_ROOM = 0;
   private static final int METHODID_JOIN_SESSION = 1;
-  private static final int METHODID_LEAVE_ROOM = 2;
-  private static final int METHODID_GET_PEER = 3;
-  private static final int METHODID_LIST_PEERS = 4;
+  private static final int METHODID_RESUME_SESSION = 2;
+  private static final int METHODID_LEAVE_SESSION = 3;
+  private static final int METHODID_LEAVE_ROOM = 4;
+  private static final int METHODID_GET_PEER = 5;
+  private static final int METHODID_LIST_PEERS = 6;
 
   private static final class MethodHandlers<Req, Resp> implements
       io.grpc.stub.ServerCalls.UnaryMethod<Req, Resp>,
@@ -600,6 +788,14 @@ public final class PeerServiceGrpc {
         case METHODID_JOIN_SESSION:
           serviceImpl.joinSession((com.udb.core.webrtc.services.v1.JoinSessionRequest) request,
               (io.grpc.stub.StreamObserver<com.udb.core.webrtc.services.v1.JoinSessionResponse>) responseObserver);
+          break;
+        case METHODID_RESUME_SESSION:
+          serviceImpl.resumeSession((com.udb.core.webrtc.services.v1.ResumeSessionRequest) request,
+              (io.grpc.stub.StreamObserver<com.udb.core.webrtc.services.v1.ResumeSessionResponse>) responseObserver);
+          break;
+        case METHODID_LEAVE_SESSION:
+          serviceImpl.leaveSession((com.udb.core.webrtc.services.v1.LeaveSessionRequest) request,
+              (io.grpc.stub.StreamObserver<com.udb.core.webrtc.services.v1.LeaveSessionResponse>) responseObserver);
           break;
         case METHODID_LEAVE_ROOM:
           serviceImpl.leaveRoom((com.udb.core.webrtc.services.v1.LeaveRoomRequest) request,
@@ -645,6 +841,20 @@ public final class PeerServiceGrpc {
               com.udb.core.webrtc.services.v1.JoinSessionRequest,
               com.udb.core.webrtc.services.v1.JoinSessionResponse>(
                 service, METHODID_JOIN_SESSION)))
+        .<com.udb.core.webrtc.services.v1.ResumeSessionRequest, com.udb.core.webrtc.services.v1.ResumeSessionResponse>addMethod(
+          getResumeSessionMethod(),
+          io.grpc.stub.ServerCalls.<com.udb.core.webrtc.services.v1.ResumeSessionRequest, com.udb.core.webrtc.services.v1.ResumeSessionResponse>asyncUnaryCall(
+            new MethodHandlers<
+              com.udb.core.webrtc.services.v1.ResumeSessionRequest,
+              com.udb.core.webrtc.services.v1.ResumeSessionResponse>(
+                service, METHODID_RESUME_SESSION)))
+        .<com.udb.core.webrtc.services.v1.LeaveSessionRequest, com.udb.core.webrtc.services.v1.LeaveSessionResponse>addMethod(
+          getLeaveSessionMethod(),
+          io.grpc.stub.ServerCalls.<com.udb.core.webrtc.services.v1.LeaveSessionRequest, com.udb.core.webrtc.services.v1.LeaveSessionResponse>asyncUnaryCall(
+            new MethodHandlers<
+              com.udb.core.webrtc.services.v1.LeaveSessionRequest,
+              com.udb.core.webrtc.services.v1.LeaveSessionResponse>(
+                service, METHODID_LEAVE_SESSION)))
         .<com.udb.core.webrtc.services.v1.LeaveRoomRequest, com.udb.core.webrtc.services.v1.LeaveRoomResponse>addMethod(
           getLeaveRoomMethod(),
           io.grpc.stub.ServerCalls.<com.udb.core.webrtc.services.v1.LeaveRoomRequest, com.udb.core.webrtc.services.v1.LeaveRoomResponse>asyncUnaryCall(
@@ -716,6 +926,8 @@ public final class PeerServiceGrpc {
               .setSchemaDescriptor(new PeerServiceFileDescriptorSupplier())
               .addMethod(getJoinRoomMethod())
               .addMethod(getJoinSessionMethod())
+              .addMethod(getResumeSessionMethod())
+              .addMethod(getLeaveSessionMethod())
               .addMethod(getLeaveRoomMethod())
               .addMethod(getGetPeerMethod())
               .addMethod(getListPeersMethod())

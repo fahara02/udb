@@ -55,6 +55,7 @@ Object.defineProperty(exports, "parseDurationMs", { enumerable: true, get: funct
 Object.defineProperty(exports, "verifyPrincipal", { enumerable: true, get: function () { return connectEnv_1.verifyPrincipal; } });
 // Flags, locks, session validation and per-request user calls.
 __exportStar(require("./facades"), exports);
+__exportStar(require("./calls"), exports);
 // Self-updating views over a filter.
 __exportStar(require("./liveQuery"), exports);
 // Graph traversal and hybrid vector search builders.

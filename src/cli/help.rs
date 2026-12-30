@@ -695,6 +695,19 @@ const COMMANDS: &[CmdHelp] = &[
   service identity. This is a coverage check; verify live role bindings too.",
     },
     CmdHelp {
+        name: "gen calls",
+        group: "Scaffold",
+        summary: "Write the client and server files of audio and video calls.",
+        usage: "udb gen calls [--server go|ts|python|none] [--client react|web|none] [--server-dir <dir>] [--client-dir <dir>] [--package <go package>] [--force]",
+        details: "  The client (udb-call.js with types; --client react, the default, adds a hook
+  and a view) joins, reconnects and comes back after a reload over routes on
+  your own server, so the page never holds a UDB credential. --server writes
+  the file that serves those routes; fill in its `authorize`, until then it
+  refuses everyone. Files go to ./calls-client and ./calls.
+  Running it again updates udb-call.js and keeps the files that are yours to
+  change; --force replaces those too. See docs/calls.md.",
+    },
+    CmdHelp {
         name: "gen edge",
         group: "Scaffold",
         summary: "Print the proto for an edge table projected as a graph relationship.",

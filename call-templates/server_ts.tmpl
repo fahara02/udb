@@ -1,0 +1,26 @@
+// The calls of this application. Written once by `udb gen calls`; it is yours to
+// change.
+import { CallRefusal, UdbProject, createCallsHandler } from "@udb_plus/sdk";
+
+/** Answers the browser's call client. It takes a `Request` and returns a
+ *  `Response`: mount it where the client's `endpoint` points.
+ *
+ *    Next.js   app/calls/[...step]/route.ts:  export const POST = callsHandler(udb);
+ *    Express   app.use("/calls", nodeCallsHandler(callsHandler(udb)));  // from the SDK
+ */
+export function callsHandler(udb: UdbProject) {
+  return createCallsHandler({
+    webrtc: udb.webrtc,
+    // Who asks, and may they be in this room? Guests with a pass do not come
+    // here: the pass is their permission.
+    async authorize(request, roomId) {
+      // TODO: read your own sign-in, check the person against the room, and
+      // return their name:
+      //
+      //   const person = await session(request);
+      //   if (!person || !(await isMember(roomId, person.id))) throw new CallRefusal("FORBIDDEN");
+      //   return { displayName: person.name };
+      throw new CallRefusal("FORBIDDEN", `no rule yet says who may join room ${roomId}`);
+    },
+  });
+}

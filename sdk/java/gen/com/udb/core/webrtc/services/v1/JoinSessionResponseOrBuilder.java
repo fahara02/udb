@@ -50,24 +50,49 @@ public interface JoinSessionResponseOrBuilder extends
       int index);
 
   /**
+   * <pre>
+   * TURN credentials when UDB_TURN_SECRET is set; empty without it when a
+   * LiveKit server (which brings its own TURN) carries the call.
+   * </pre>
+   *
    * <code>repeated .udb.core.webrtc.services.v1.IceServer ice_servers = 3 [json_name = "iceServers"];</code>
    */
   java.util.List<com.udb.core.webrtc.services.v1.IceServer>
       getIceServersList();
   /**
+   * <pre>
+   * TURN credentials when UDB_TURN_SECRET is set; empty without it when a
+   * LiveKit server (which brings its own TURN) carries the call.
+   * </pre>
+   *
    * <code>repeated .udb.core.webrtc.services.v1.IceServer ice_servers = 3 [json_name = "iceServers"];</code>
    */
   com.udb.core.webrtc.services.v1.IceServer getIceServers(int index);
   /**
+   * <pre>
+   * TURN credentials when UDB_TURN_SECRET is set; empty without it when a
+   * LiveKit server (which brings its own TURN) carries the call.
+   * </pre>
+   *
    * <code>repeated .udb.core.webrtc.services.v1.IceServer ice_servers = 3 [json_name = "iceServers"];</code>
    */
   int getIceServersCount();
   /**
+   * <pre>
+   * TURN credentials when UDB_TURN_SECRET is set; empty without it when a
+   * LiveKit server (which brings its own TURN) carries the call.
+   * </pre>
+   *
    * <code>repeated .udb.core.webrtc.services.v1.IceServer ice_servers = 3 [json_name = "iceServers"];</code>
    */
   java.util.List<? extends com.udb.core.webrtc.services.v1.IceServerOrBuilder>
       getIceServersOrBuilderList();
   /**
+   * <pre>
+   * TURN credentials when UDB_TURN_SECRET is set; empty without it when a
+   * LiveKit server (which brings its own TURN) carries the call.
+   * </pre>
+   *
    * <code>repeated .udb.core.webrtc.services.v1.IceServer ice_servers = 3 [json_name = "iceServers"];</code>
    */
   com.udb.core.webrtc.services.v1.IceServerOrBuilder getIceServersOrBuilder(
@@ -114,4 +139,77 @@ public interface JoinSessionResponseOrBuilder extends
    * <code>.udb.core.common.v1.ApiError error = 5 [json_name = "error"];</code>
    */
   com.udb.core.common.v1.ApiErrorOrBuilder getErrorOrBuilder();
+
+  /**
+   * <pre>
+   * Connect the LiveKit client with these two; empty when no LiveKit server is
+   * configured. The token must be used before sfu_token_expires_at; an open call
+   * goes on after it.
+   * </pre>
+   *
+   * <code>string sfu_url = 6 [json_name = "sfuUrl"];</code>
+   * @return The sfuUrl.
+   */
+  java.lang.String getSfuUrl();
+  /**
+   * <pre>
+   * Connect the LiveKit client with these two; empty when no LiveKit server is
+   * configured. The token must be used before sfu_token_expires_at; an open call
+   * goes on after it.
+   * </pre>
+   *
+   * <code>string sfu_url = 6 [json_name = "sfuUrl"];</code>
+   * @return The bytes for sfuUrl.
+   */
+  com.google.protobuf.ByteString
+      getSfuUrlBytes();
+
+  /**
+   * <code>string sfu_join_token = 7 [json_name = "sfuJoinToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true];</code>
+   * @return The sfuJoinToken.
+   */
+  java.lang.String getSfuJoinToken();
+  /**
+   * <code>string sfu_join_token = 7 [json_name = "sfuJoinToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true];</code>
+   * @return The bytes for sfuJoinToken.
+   */
+  com.google.protobuf.ByteString
+      getSfuJoinTokenBytes();
+
+  /**
+   * <code>.google.protobuf.Timestamp sfu_token_expires_at = 8 [json_name = "sfuTokenExpiresAt"];</code>
+   * @return Whether the sfuTokenExpiresAt field is set.
+   */
+  boolean hasSfuTokenExpiresAt();
+  /**
+   * <code>.google.protobuf.Timestamp sfu_token_expires_at = 8 [json_name = "sfuTokenExpiresAt"];</code>
+   * @return The sfuTokenExpiresAt.
+   */
+  com.google.protobuf.Timestamp getSfuTokenExpiresAt();
+  /**
+   * <code>.google.protobuf.Timestamp sfu_token_expires_at = 8 [json_name = "sfuTokenExpiresAt"];</code>
+   */
+  com.google.protobuf.TimestampOrBuilder getSfuTokenExpiresAtOrBuilder();
+
+  /**
+   * <pre>
+   * Proof that the holder is this peer: ResumeSession and LeaveSession take it.
+   * Keep it as long as the call.
+   * </pre>
+   *
+   * <code>string resume_token = 9 [json_name = "resumeToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true];</code>
+   * @return The resumeToken.
+   */
+  java.lang.String getResumeToken();
+  /**
+   * <pre>
+   * Proof that the holder is this peer: ResumeSession and LeaveSession take it.
+   * Keep it as long as the call.
+   * </pre>
+   *
+   * <code>string resume_token = 9 [json_name = "resumeToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true];</code>
+   * @return The bytes for resumeToken.
+   */
+  com.google.protobuf.ByteString
+      getResumeTokenBytes();
 }

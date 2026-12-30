@@ -321,6 +321,8 @@ func TestLivePerf(t *testing.T) {
 					strings.Contains(errText, "EGRESS_BACKEND_UNAVAILABLE") ||
 					strings.Contains(errText, "webrtc egress is not enabled") ||
 					strings.Contains(errText, "webrtc egress is enabled but no egress backend"))
+		case "JoinRoomAsGuest": // guests need a media server
+			return errCode == "FailedPrecondition" && strings.Contains(errText, "LiveKit SFU")
 		default:
 			return false
 		}

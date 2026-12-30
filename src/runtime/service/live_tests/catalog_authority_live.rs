@@ -1016,8 +1016,60 @@ async fn live_postgres_a_broker_starts_after_cleanup_of_old_catalogs() {
         .await
         .expect("the others still can be");
 
+    // A step another release proved, in a way this one cannot derive again. With the
+    // receipt of its activation it is settled; without one it is set aside.
+    let log = SystemCatalogConfig::default().catalog_reload_log_relation();
+    let (settled, unproven) = (chain[20].clone(), chain[18].clone());
+    for (id, evidence) in [(&settled, "a".repeat(64)), (&unproven, "b".repeat(64))] {
+        sqlx::query(&format!(
+            "UPDATE {versions} SET compatibility_evidence_sha256 = $2 WHERE catalog_id::TEXT = $1"
+        ))
+        .bind(id)
+        .bind(&evidence)
+        .execute(&pool)
+        .await
+        .expect("store another release's evidence");
+    }
+    let receipts = sqlx::query(&format!(
+        "UPDATE {log} SET compatibility_evidence_sha256 = $2
+          WHERE catalog_id::TEXT = $1 AND action = 'ACTIVATE' AND result = 'ok'"
+    ))
+    .bind(&settled)
+    .bind("a".repeat(64))
+    .execute(&pool)
+    .await
+    .expect("its activation receipt");
+    assert_eq!(receipts.rows_affected(), 1);
+    runtime
+        .check_catalog_provenance()
+        .await
+        .expect("the check before a start accepts them");
+    let status = |id: String| {
+        let (pool, versions) = (&pool, &versions);
+        async move {
+            sqlx::query_scalar::<_, String>(&format!(
+                "SELECT status FROM {versions} WHERE catalog_id::TEXT = $1"
+            ))
+            .bind(id)
+            .fetch_one(pool)
+            .await
+            .expect("read a status")
+        }
+    };
+    assert_ne!(status(unproven.clone()).await, "REJECTED", "a check changes nothing");
+    runtime
+        .upgrade_and_validate_catalog_provenance()
+        .await
+        .expect("an old step this release cannot derive does not stop a start");
+    assert_eq!(status(unproven).await, "REJECTED");
+    assert_ne!(status(settled).await, "REJECTED");
+
     // The ACTIVE catalog stays strict, and says what to do.
     lose(chain[22].clone()).await;
+    runtime
+        .check_catalog_provenance()
+        .await
+        .expect_err("and is refused before a start changes anything");
     let refused = runtime
         .upgrade_and_validate_catalog_provenance()
         .await

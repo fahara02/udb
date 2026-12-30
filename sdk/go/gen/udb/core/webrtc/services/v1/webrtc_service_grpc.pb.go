@@ -28,6 +28,10 @@ const (
 	RoomService_StartTrackEgress_FullMethodName   = "/udb.core.webrtc.services.v1.RoomService/StartTrackEgress"
 	RoomService_StopEgress_FullMethodName         = "/udb.core.webrtc.services.v1.RoomService/StopEgress"
 	RoomService_ListEgress_FullMethodName         = "/udb.core.webrtc.services.v1.RoomService/ListEgress"
+	RoomService_CreateGuestPass_FullMethodName    = "/udb.core.webrtc.services.v1.RoomService/CreateGuestPass"
+	RoomService_ListGuestPasses_FullMethodName    = "/udb.core.webrtc.services.v1.RoomService/ListGuestPasses"
+	RoomService_RevokeGuestPass_FullMethodName    = "/udb.core.webrtc.services.v1.RoomService/RevokeGuestPass"
+	RoomService_JoinRoomAsGuest_FullMethodName    = "/udb.core.webrtc.services.v1.RoomService/JoinRoomAsGuest"
 )
 
 // RoomServiceClient is the client API for RoomService service.
@@ -124,6 +128,50 @@ type RoomServiceClient interface {
 	// Idempotency fields: no declared method replay contract.
 	// End UDB contract.
 	ListEgress(ctx context.Context, in *ListEgressRequest, opts ...grpc.CallOption) (*ListEgressResponse, error)
+	// Create a pass that lets people without an account join ONE room. The pass is
+	// returned once and is not stored; put it in the link you send the guest.
+	// UDB contract: /udb.core.webrtc.services.v1.RoomService/CreateGuestPass
+	// Listener: control plane.
+	// Scopes: udb:webrtc:room:create-guest-pass.
+	// Credential types: BEARER_JWT (1), SESSION (2), SERVICE_ACCOUNT (4).
+	// Operation kind: mutation.
+	// Idempotency: no automatic mutation replay; a server-generated key alone does not permit retry.
+	// Idempotency fields: no declared method replay contract.
+	// End UDB contract.
+	CreateGuestPass(ctx context.Context, in *CreateGuestPassRequest, opts ...grpc.CallOption) (*CreateGuestPassResponse, error)
+	// List a room's guest passes, newest first. The passes themselves are not returned.
+	// UDB contract: /udb.core.webrtc.services.v1.RoomService/ListGuestPasses
+	// Listener: control plane.
+	// Scopes: udb:webrtc:room:list-guest-passes.
+	// Credential types: BEARER_JWT (1), SESSION (2), SERVICE_ACCOUNT (4).
+	// Operation kind: read_only.
+	// Idempotency: read-only unary calls may retry transient failures.
+	// Idempotency fields: no declared method replay contract.
+	// End UDB contract.
+	ListGuestPasses(ctx context.Context, in *ListGuestPassesRequest, opts ...grpc.CallOption) (*ListGuestPassesResponse, error)
+	// Revoke a guest pass: nobody joins with it again, and guests who joined with
+	// it are removed from the call unless keep_connected is set.
+	// UDB contract: /udb.core.webrtc.services.v1.RoomService/RevokeGuestPass
+	// Listener: control plane.
+	// Scopes: udb:webrtc:room:revoke-guest-pass.
+	// Credential types: BEARER_JWT (1), SESSION (2), SERVICE_ACCOUNT (4).
+	// Operation kind: mutation.
+	// Idempotency: no automatic mutation replay; a server-generated key alone does not permit retry.
+	// Idempotency fields: no declared method replay contract.
+	// End UDB contract.
+	RevokeGuestPass(ctx context.Context, in *RevokeGuestPassRequest, opts ...grpc.CallOption) (*RevokeGuestPassResponse, error)
+	// Join the pass's room as a guest, without an account or a bearer: the pass is
+	// the credential. Needs a LiveKit SFU; the answer carries the LiveKit URL and a
+	// short-lived token for this room and this guest only.
+	// UDB contract: /udb.core.webrtc.services.v1.RoomService/JoinRoomAsGuest
+	// Listener: control plane.
+	// Scopes: no endpoint scopes (PUBLIC); method-specific authorization still applies.
+	// Credential types: PUBLIC endpoint; method-specific request credentials.
+	// Operation kind: mutation.
+	// Idempotency: no automatic mutation replay; a server-generated key alone does not permit retry.
+	// Idempotency fields: no declared method replay contract.
+	// End UDB contract.
+	JoinRoomAsGuest(ctx context.Context, in *JoinRoomAsGuestRequest, opts ...grpc.CallOption) (*JoinRoomAsGuestResponse, error)
 }
 
 type roomServiceClient struct {
@@ -224,6 +272,46 @@ func (c *roomServiceClient) ListEgress(ctx context.Context, in *ListEgressReques
 	return out, nil
 }
 
+func (c *roomServiceClient) CreateGuestPass(ctx context.Context, in *CreateGuestPassRequest, opts ...grpc.CallOption) (*CreateGuestPassResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CreateGuestPassResponse)
+	err := c.cc.Invoke(ctx, RoomService_CreateGuestPass_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *roomServiceClient) ListGuestPasses(ctx context.Context, in *ListGuestPassesRequest, opts ...grpc.CallOption) (*ListGuestPassesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListGuestPassesResponse)
+	err := c.cc.Invoke(ctx, RoomService_ListGuestPasses_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *roomServiceClient) RevokeGuestPass(ctx context.Context, in *RevokeGuestPassRequest, opts ...grpc.CallOption) (*RevokeGuestPassResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(RevokeGuestPassResponse)
+	err := c.cc.Invoke(ctx, RoomService_RevokeGuestPass_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *roomServiceClient) JoinRoomAsGuest(ctx context.Context, in *JoinRoomAsGuestRequest, opts ...grpc.CallOption) (*JoinRoomAsGuestResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(JoinRoomAsGuestResponse)
+	err := c.cc.Invoke(ctx, RoomService_JoinRoomAsGuest_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // RoomServiceServer is the server API for RoomService service.
 // All implementations should embed UnimplementedRoomServiceServer
 // for forward compatibility.
@@ -246,6 +334,18 @@ type RoomServiceServer interface {
 	StopEgress(context.Context, *StopEgressRequest) (*StopEgressResponse, error)
 	// List egress jobs for the verified tenant.
 	ListEgress(context.Context, *ListEgressRequest) (*ListEgressResponse, error)
+	// Create a pass that lets people without an account join ONE room. The pass is
+	// returned once and is not stored; put it in the link you send the guest.
+	CreateGuestPass(context.Context, *CreateGuestPassRequest) (*CreateGuestPassResponse, error)
+	// List a room's guest passes, newest first. The passes themselves are not returned.
+	ListGuestPasses(context.Context, *ListGuestPassesRequest) (*ListGuestPassesResponse, error)
+	// Revoke a guest pass: nobody joins with it again, and guests who joined with
+	// it are removed from the call unless keep_connected is set.
+	RevokeGuestPass(context.Context, *RevokeGuestPassRequest) (*RevokeGuestPassResponse, error)
+	// Join the pass's room as a guest, without an account or a bearer: the pass is
+	// the credential. Needs a LiveKit SFU; the answer carries the LiveKit URL and a
+	// short-lived token for this room and this guest only.
+	JoinRoomAsGuest(context.Context, *JoinRoomAsGuestRequest) (*JoinRoomAsGuestResponse, error)
 }
 
 // UnimplementedRoomServiceServer should be embedded to have
@@ -281,6 +381,18 @@ func (UnimplementedRoomServiceServer) StopEgress(context.Context, *StopEgressReq
 }
 func (UnimplementedRoomServiceServer) ListEgress(context.Context, *ListEgressRequest) (*ListEgressResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListEgress not implemented")
+}
+func (UnimplementedRoomServiceServer) CreateGuestPass(context.Context, *CreateGuestPassRequest) (*CreateGuestPassResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateGuestPass not implemented")
+}
+func (UnimplementedRoomServiceServer) ListGuestPasses(context.Context, *ListGuestPassesRequest) (*ListGuestPassesResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListGuestPasses not implemented")
+}
+func (UnimplementedRoomServiceServer) RevokeGuestPass(context.Context, *RevokeGuestPassRequest) (*RevokeGuestPassResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method RevokeGuestPass not implemented")
+}
+func (UnimplementedRoomServiceServer) JoinRoomAsGuest(context.Context, *JoinRoomAsGuestRequest) (*JoinRoomAsGuestResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method JoinRoomAsGuest not implemented")
 }
 func (UnimplementedRoomServiceServer) testEmbeddedByValue() {}
 
@@ -464,6 +576,78 @@ func _RoomService_ListEgress_Handler(srv interface{}, ctx context.Context, dec f
 	return interceptor(ctx, in, info, handler)
 }
 
+func _RoomService_CreateGuestPass_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateGuestPassRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(RoomServiceServer).CreateGuestPass(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: RoomService_CreateGuestPass_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(RoomServiceServer).CreateGuestPass(ctx, req.(*CreateGuestPassRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _RoomService_ListGuestPasses_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListGuestPassesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(RoomServiceServer).ListGuestPasses(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: RoomService_ListGuestPasses_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(RoomServiceServer).ListGuestPasses(ctx, req.(*ListGuestPassesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _RoomService_RevokeGuestPass_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RevokeGuestPassRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(RoomServiceServer).RevokeGuestPass(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: RoomService_RevokeGuestPass_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(RoomServiceServer).RevokeGuestPass(ctx, req.(*RevokeGuestPassRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _RoomService_JoinRoomAsGuest_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(JoinRoomAsGuestRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(RoomServiceServer).JoinRoomAsGuest(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: RoomService_JoinRoomAsGuest_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(RoomServiceServer).JoinRoomAsGuest(ctx, req.(*JoinRoomAsGuestRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // RoomService_ServiceDesc is the grpc.ServiceDesc for RoomService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -507,17 +691,35 @@ var RoomService_ServiceDesc = grpc.ServiceDesc{
 			MethodName: "ListEgress",
 			Handler:    _RoomService_ListEgress_Handler,
 		},
+		{
+			MethodName: "CreateGuestPass",
+			Handler:    _RoomService_CreateGuestPass_Handler,
+		},
+		{
+			MethodName: "ListGuestPasses",
+			Handler:    _RoomService_ListGuestPasses_Handler,
+		},
+		{
+			MethodName: "RevokeGuestPass",
+			Handler:    _RoomService_RevokeGuestPass_Handler,
+		},
+		{
+			MethodName: "JoinRoomAsGuest",
+			Handler:    _RoomService_JoinRoomAsGuest_Handler,
+		},
 	},
 	Streams:  []grpc.StreamDesc{},
 	Metadata: "udb/core/webrtc/services/v1/webrtc_service.proto",
 }
 
 const (
-	PeerService_JoinRoom_FullMethodName    = "/udb.core.webrtc.services.v1.PeerService/JoinRoom"
-	PeerService_JoinSession_FullMethodName = "/udb.core.webrtc.services.v1.PeerService/JoinSession"
-	PeerService_LeaveRoom_FullMethodName   = "/udb.core.webrtc.services.v1.PeerService/LeaveRoom"
-	PeerService_GetPeer_FullMethodName     = "/udb.core.webrtc.services.v1.PeerService/GetPeer"
-	PeerService_ListPeers_FullMethodName   = "/udb.core.webrtc.services.v1.PeerService/ListPeers"
+	PeerService_JoinRoom_FullMethodName      = "/udb.core.webrtc.services.v1.PeerService/JoinRoom"
+	PeerService_JoinSession_FullMethodName   = "/udb.core.webrtc.services.v1.PeerService/JoinSession"
+	PeerService_ResumeSession_FullMethodName = "/udb.core.webrtc.services.v1.PeerService/ResumeSession"
+	PeerService_LeaveSession_FullMethodName  = "/udb.core.webrtc.services.v1.PeerService/LeaveSession"
+	PeerService_LeaveRoom_FullMethodName     = "/udb.core.webrtc.services.v1.PeerService/LeaveRoom"
+	PeerService_GetPeer_FullMethodName       = "/udb.core.webrtc.services.v1.PeerService/GetPeer"
+	PeerService_ListPeers_FullMethodName     = "/udb.core.webrtc.services.v1.PeerService/ListPeers"
 )
 
 // PeerServiceClient is the client API for PeerService service.
@@ -528,7 +730,7 @@ type PeerServiceClient interface {
 	// UDB contract: /udb.core.webrtc.services.v1.PeerService/JoinRoom
 	// Listener: control plane, peer.
 	// Scopes: udb:webrtc:peer:join-room.
-	// Credential types: BEARER_JWT (1), SESSION (2).
+	// Credential types: BEARER_JWT (1), SESSION (2), SERVICE_ACCOUNT (4).
 	// Operation kind: mutation.
 	// Idempotency: no automatic mutation replay; a server-generated key alone does not permit retry.
 	// Idempotency fields: no declared method replay contract.
@@ -538,17 +740,41 @@ type PeerServiceClient interface {
 	// UDB contract: /udb.core.webrtc.services.v1.PeerService/JoinSession
 	// Listener: control plane, peer.
 	// Scopes: udb:webrtc:peer:join-room.
-	// Credential types: BEARER_JWT (1), SESSION (2).
+	// Credential types: BEARER_JWT (1), SESSION (2), SERVICE_ACCOUNT (4).
 	// Operation kind: mutation.
 	// Idempotency: no automatic mutation replay; a server-generated key alone does not permit retry.
 	// Idempotency fields: no declared method replay contract.
 	// End UDB contract.
 	JoinSession(ctx context.Context, in *JoinSessionRequest, opts ...grpc.CallOption) (*JoinSessionResponse, error)
+	// Come back into a call as the SAME peer: after a page reload, a lost network,
+	// or when the media-server token ran out before it was used. Takes the
+	// resume_token of the join; adds no second participant.
+	// UDB contract: /udb.core.webrtc.services.v1.PeerService/ResumeSession
+	// Listener: control plane, peer.
+	// Scopes: udb:webrtc:peer:join-room.
+	// Credential types: BEARER_JWT (1), SESSION (2), SERVICE_ACCOUNT (4).
+	// Operation kind: mutation.
+	// Idempotency: no automatic mutation replay; a server-generated key alone does not permit retry.
+	// Idempotency fields: no declared method replay contract.
+	// End UDB contract.
+	ResumeSession(ctx context.Context, in *ResumeSessionRequest, opts ...grpc.CallOption) (*ResumeSessionResponse, error)
+	// Leave the call the resume_token belongs to: that peer and no other, member
+	// or guest. The token is the only credential, so a page that is closing can
+	// still hang up. Leaving twice is not an error.
+	// UDB contract: /udb.core.webrtc.services.v1.PeerService/LeaveSession
+	// Listener: control plane, peer.
+	// Scopes: no endpoint scopes (PUBLIC); method-specific authorization still applies.
+	// Credential types: PUBLIC endpoint; method-specific request credentials.
+	// Operation kind: mutation.
+	// Idempotency: no automatic mutation replay; a server-generated key alone does not permit retry.
+	// Idempotency fields: no declared method replay contract.
+	// End UDB contract.
+	LeaveSession(ctx context.Context, in *LeaveSessionRequest, opts ...grpc.CallOption) (*LeaveSessionResponse, error)
 	// Leave a room
 	// UDB contract: /udb.core.webrtc.services.v1.PeerService/LeaveRoom
 	// Listener: control plane, peer.
 	// Scopes: udb:webrtc:peer:leave-room.
-	// Credential types: BEARER_JWT (1), SESSION (2).
+	// Credential types: BEARER_JWT (1), SESSION (2), SERVICE_ACCOUNT (4).
 	// Operation kind: mutation.
 	// Idempotency: no automatic mutation replay; a server-generated key alone does not permit retry.
 	// Idempotency fields: no declared method replay contract.
@@ -604,6 +830,26 @@ func (c *peerServiceClient) JoinSession(ctx context.Context, in *JoinSessionRequ
 	return out, nil
 }
 
+func (c *peerServiceClient) ResumeSession(ctx context.Context, in *ResumeSessionRequest, opts ...grpc.CallOption) (*ResumeSessionResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ResumeSessionResponse)
+	err := c.cc.Invoke(ctx, PeerService_ResumeSession_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *peerServiceClient) LeaveSession(ctx context.Context, in *LeaveSessionRequest, opts ...grpc.CallOption) (*LeaveSessionResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(LeaveSessionResponse)
+	err := c.cc.Invoke(ctx, PeerService_LeaveSession_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *peerServiceClient) LeaveRoom(ctx context.Context, in *LeaveRoomRequest, opts ...grpc.CallOption) (*LeaveRoomResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(LeaveRoomResponse)
@@ -642,6 +888,14 @@ type PeerServiceServer interface {
 	JoinRoom(context.Context, *JoinRoomRequest) (*JoinRoomResponse, error)
 	// Join a room and atomically mint TURN credentials for the freshly-inserted peer
 	JoinSession(context.Context, *JoinSessionRequest) (*JoinSessionResponse, error)
+	// Come back into a call as the SAME peer: after a page reload, a lost network,
+	// or when the media-server token ran out before it was used. Takes the
+	// resume_token of the join; adds no second participant.
+	ResumeSession(context.Context, *ResumeSessionRequest) (*ResumeSessionResponse, error)
+	// Leave the call the resume_token belongs to: that peer and no other, member
+	// or guest. The token is the only credential, so a page that is closing can
+	// still hang up. Leaving twice is not an error.
+	LeaveSession(context.Context, *LeaveSessionRequest) (*LeaveSessionResponse, error)
 	// Leave a room
 	LeaveRoom(context.Context, *LeaveRoomRequest) (*LeaveRoomResponse, error)
 	// Get a peer
@@ -662,6 +916,12 @@ func (UnimplementedPeerServiceServer) JoinRoom(context.Context, *JoinRoomRequest
 }
 func (UnimplementedPeerServiceServer) JoinSession(context.Context, *JoinSessionRequest) (*JoinSessionResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method JoinSession not implemented")
+}
+func (UnimplementedPeerServiceServer) ResumeSession(context.Context, *ResumeSessionRequest) (*ResumeSessionResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ResumeSession not implemented")
+}
+func (UnimplementedPeerServiceServer) LeaveSession(context.Context, *LeaveSessionRequest) (*LeaveSessionResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method LeaveSession not implemented")
 }
 func (UnimplementedPeerServiceServer) LeaveRoom(context.Context, *LeaveRoomRequest) (*LeaveRoomResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method LeaveRoom not implemented")
@@ -724,6 +984,42 @@ func _PeerService_JoinSession_Handler(srv interface{}, ctx context.Context, dec 
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(PeerServiceServer).JoinSession(ctx, req.(*JoinSessionRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PeerService_ResumeSession_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ResumeSessionRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PeerServiceServer).ResumeSession(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PeerService_ResumeSession_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PeerServiceServer).ResumeSession(ctx, req.(*ResumeSessionRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PeerService_LeaveSession_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(LeaveSessionRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PeerServiceServer).LeaveSession(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PeerService_LeaveSession_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PeerServiceServer).LeaveSession(ctx, req.(*LeaveSessionRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -796,6 +1092,14 @@ var PeerService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "JoinSession",
 			Handler:    _PeerService_JoinSession_Handler,
+		},
+		{
+			MethodName: "ResumeSession",
+			Handler:    _PeerService_ResumeSession_Handler,
+		},
+		{
+			MethodName: "LeaveSession",
+			Handler:    _PeerService_LeaveSession_Handler,
 		},
 		{
 			MethodName: "LeaveRoom",

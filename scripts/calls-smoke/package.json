@@ -1,0 +1,10 @@
+{
+  "name": "udb-calls-smoke",
+  "private": true,
+  "type": "module",
+  "scripts": { "smoke": "node smoke.mjs" },
+  "dependencies": {
+    "livekit-client": "2.26.3",
+    "playwright": "1.66.1"
+  }
+}

@@ -1,0 +1,32 @@
+// Package __PACKAGE__ serves the calls of this application. Written once by
+// `udb gen calls`; it is yours to change.
+package __PACKAGE__
+
+import (
+	"net/http"
+
+	"github.com/fahara02/udb/sdk/go/udbclient"
+)
+
+// CallsHandler answers the browser's call client. Mount it where the client's
+// `endpoint` points:
+//
+//	mux.Handle("/calls/", http.StripPrefix("/calls", __PACKAGE__.CallsHandler(udb)))
+func CallsHandler(udb *udbclient.Udb) http.Handler {
+	return udbclient.NewCallsHandler(udbclient.CallsConfig{
+		WebRTC: udb.WebRTC,
+		// Who asks, and may they be in this room? Guests with a pass do not come
+		// here: the pass is their permission.
+		Authorize: func(r *http.Request, roomID string) (udbclient.CallPerson, error) {
+			// TODO: read your own sign-in, check the person against the room, and
+			// return their name:
+			//
+			//	person, err := session.Person(r)
+			//	if err != nil || !meetings.IsMember(r.Context(), roomID, person.ID) {
+			//		return udbclient.CallPerson{}, udbclient.ErrCallForbidden
+			//	}
+			//	return udbclient.CallPerson{DisplayName: person.Name}, nil
+			return udbclient.CallPerson{}, udbclient.ErrCallForbidden
+		},
+	})
+}

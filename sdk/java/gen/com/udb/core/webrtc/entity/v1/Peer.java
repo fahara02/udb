@@ -40,6 +40,7 @@ private static final long serialVersionUID = 0L;
     metadata_ = "";
     userAgent_ = "";
     deletedBy_ = "";
+    guestPassId_ = "";
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -519,6 +520,53 @@ private static final long serialVersionUID = 0L;
     }
   }
 
+  public static final int GUEST_PASS_ID_FIELD_NUMBER = 13;
+  @SuppressWarnings("serial")
+  private volatile java.lang.Object guestPassId_ = "";
+  /**
+   * <pre>
+   * The guest pass this peer joined with; empty for a signed-in person.
+   * </pre>
+   *
+   * <code>string guest_pass_id = 13 [json_name = "guestPassId", (.udb.core.common.v1.pg_column) = { ... }</code>
+   * @return The guestPassId.
+   */
+  @java.lang.Override
+  public java.lang.String getGuestPassId() {
+    java.lang.Object ref = guestPassId_;
+    if (ref instanceof java.lang.String) {
+      return (java.lang.String) ref;
+    } else {
+      com.google.protobuf.ByteString bs =
+          (com.google.protobuf.ByteString) ref;
+      java.lang.String s = bs.toStringUtf8();
+      guestPassId_ = s;
+      return s;
+    }
+  }
+  /**
+   * <pre>
+   * The guest pass this peer joined with; empty for a signed-in person.
+   * </pre>
+   *
+   * <code>string guest_pass_id = 13 [json_name = "guestPassId", (.udb.core.common.v1.pg_column) = { ... }</code>
+   * @return The bytes for guestPassId.
+   */
+  @java.lang.Override
+  public com.google.protobuf.ByteString
+      getGuestPassIdBytes() {
+    java.lang.Object ref = guestPassId_;
+    if (ref instanceof java.lang.String) {
+      com.google.protobuf.ByteString b =
+          com.google.protobuf.ByteString.copyFromUtf8(
+              (java.lang.String) ref);
+      guestPassId_ = b;
+      return b;
+    } else {
+      return (com.google.protobuf.ByteString) ref;
+    }
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -568,6 +616,9 @@ private static final long serialVersionUID = 0L;
     }
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(deletedBy_)) {
       com.google.protobuf.GeneratedMessage.writeString(output, 12, deletedBy_);
+    }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(guestPassId_)) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 13, guestPassId_);
     }
     getUnknownFields().writeTo(output);
   }
@@ -619,6 +670,9 @@ private static final long serialVersionUID = 0L;
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(deletedBy_)) {
       size += com.google.protobuf.GeneratedMessage.computeStringSize(12, deletedBy_);
     }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(guestPassId_)) {
+      size += com.google.protobuf.GeneratedMessage.computeStringSize(13, guestPassId_);
+    }
     size += getUnknownFields().getSerializedSize();
     memoizedSize = size;
     return size;
@@ -669,6 +723,8 @@ private static final long serialVersionUID = 0L;
     }
     if (!getDeletedBy()
         .equals(other.getDeletedBy())) return false;
+    if (!getGuestPassId()
+        .equals(other.getGuestPassId())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -712,6 +768,8 @@ private static final long serialVersionUID = 0L;
     }
     hash = (37 * hash) + DELETED_BY_FIELD_NUMBER;
     hash = (53 * hash) + getDeletedBy().hashCode();
+    hash = (37 * hash) + GUEST_PASS_ID_FIELD_NUMBER;
+    hash = (53 * hash) + getGuestPassId().hashCode();
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -884,6 +942,7 @@ private static final long serialVersionUID = 0L;
         deletedAtBuilder_ = null;
       }
       deletedBy_ = "";
+      guestPassId_ = "";
       return this;
     }
 
@@ -966,6 +1025,9 @@ private static final long serialVersionUID = 0L;
       if (((from_bitField0_ & 0x00000800) != 0)) {
         result.deletedBy_ = deletedBy_;
       }
+      if (((from_bitField0_ & 0x00001000) != 0)) {
+        result.guestPassId_ = guestPassId_;
+      }
       result.bitField0_ |= to_bitField0_;
     }
 
@@ -1029,6 +1091,11 @@ private static final long serialVersionUID = 0L;
       if (!other.getDeletedBy().isEmpty()) {
         deletedBy_ = other.deletedBy_;
         bitField0_ |= 0x00000800;
+        onChanged();
+      }
+      if (!other.getGuestPassId().isEmpty()) {
+        guestPassId_ = other.guestPassId_;
+        bitField0_ |= 0x00001000;
         onChanged();
       }
       this.mergeUnknownFields(other.getUnknownFields());
@@ -1125,6 +1192,11 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000800;
               break;
             } // case 98
+            case 106: {
+              guestPassId_ = input.readStringRequireUtf8();
+              bitField0_ |= 0x00001000;
+              break;
+            } // case 106
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -2353,6 +2425,98 @@ private static final long serialVersionUID = 0L;
       checkByteStringIsUtf8(value);
       deletedBy_ = value;
       bitField0_ |= 0x00000800;
+      onChanged();
+      return this;
+    }
+
+    private java.lang.Object guestPassId_ = "";
+    /**
+     * <pre>
+     * The guest pass this peer joined with; empty for a signed-in person.
+     * </pre>
+     *
+     * <code>string guest_pass_id = 13 [json_name = "guestPassId", (.udb.core.common.v1.pg_column) = { ... }</code>
+     * @return The guestPassId.
+     */
+    public java.lang.String getGuestPassId() {
+      java.lang.Object ref = guestPassId_;
+      if (!(ref instanceof java.lang.String)) {
+        com.google.protobuf.ByteString bs =
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        guestPassId_ = s;
+        return s;
+      } else {
+        return (java.lang.String) ref;
+      }
+    }
+    /**
+     * <pre>
+     * The guest pass this peer joined with; empty for a signed-in person.
+     * </pre>
+     *
+     * <code>string guest_pass_id = 13 [json_name = "guestPassId", (.udb.core.common.v1.pg_column) = { ... }</code>
+     * @return The bytes for guestPassId.
+     */
+    public com.google.protobuf.ByteString
+        getGuestPassIdBytes() {
+      java.lang.Object ref = guestPassId_;
+      if (ref instanceof String) {
+        com.google.protobuf.ByteString b =
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        guestPassId_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+    /**
+     * <pre>
+     * The guest pass this peer joined with; empty for a signed-in person.
+     * </pre>
+     *
+     * <code>string guest_pass_id = 13 [json_name = "guestPassId", (.udb.core.common.v1.pg_column) = { ... }</code>
+     * @param value The guestPassId to set.
+     * @return This builder for chaining.
+     */
+    public Builder setGuestPassId(
+        java.lang.String value) {
+      if (value == null) { throw new NullPointerException(); }
+      guestPassId_ = value;
+      bitField0_ |= 0x00001000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * The guest pass this peer joined with; empty for a signed-in person.
+     * </pre>
+     *
+     * <code>string guest_pass_id = 13 [json_name = "guestPassId", (.udb.core.common.v1.pg_column) = { ... }</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearGuestPassId() {
+      guestPassId_ = getDefaultInstance().getGuestPassId();
+      bitField0_ = (bitField0_ & ~0x00001000);
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * The guest pass this peer joined with; empty for a signed-in person.
+     * </pre>
+     *
+     * <code>string guest_pass_id = 13 [json_name = "guestPassId", (.udb.core.common.v1.pg_column) = { ... }</code>
+     * @param value The bytes for guestPassId to set.
+     * @return This builder for chaining.
+     */
+    public Builder setGuestPassIdBytes(
+        com.google.protobuf.ByteString value) {
+      if (value == null) { throw new NullPointerException(); }
+      checkByteStringIsUtf8(value);
+      guestPassId_ = value;
+      bitField0_ |= 0x00001000;
       onChanged();
       return this;
     }

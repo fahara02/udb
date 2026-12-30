@@ -922,6 +922,77 @@ class _WebRtcRoomFacade:
         )
         return self._call("ListRooms", request, metadata)
 
+    def create_guest_pass(
+        self,
+        room_id: str,
+        *,
+        label: str = "",
+        ttl_seconds: int = 0,
+        max_uses: int = 0,
+        wait_for_member: bool = False,
+        metadata: Metadata | None = None,
+    ) -> Any:
+        """``RoomService.CreateGuestPass``: let people without an account into
+        this room. ``guest_token`` is in this answer only."""
+        meta = metadata or self._owner._metadata
+        request = _webrtc.CreateGuestPassRequest(
+            tenant_id=meta.tenant_id,
+            room_id=room_id,
+            label=label,
+            ttl_seconds=ttl_seconds,
+            max_uses=max_uses,
+            wait_for_member=wait_for_member,
+        )
+        return self._call("CreateGuestPass", request, metadata)
+
+    def list_guest_passes(
+        self,
+        room_id: str,
+        *,
+        page_size: int = 0,
+        page_token: str = "",
+        metadata: Metadata | None = None,
+    ) -> Any:
+        """``RoomService.ListGuestPasses``."""
+        meta = metadata or self._owner._metadata
+        request = _webrtc.ListGuestPassesRequest(
+            tenant_id=meta.tenant_id, room_id=room_id, page_size=page_size, page_token=page_token
+        )
+        return self._call("ListGuestPasses", request, metadata)
+
+    def revoke_guest_pass(
+        self,
+        guest_pass_id: str,
+        *,
+        keep_connected: bool = False,
+        metadata: Metadata | None = None,
+    ) -> Any:
+        """``RoomService.RevokeGuestPass``: end a pass and, unless
+        ``keep_connected``, put its guests out."""
+        meta = metadata or self._owner._metadata
+        request = _webrtc.RevokeGuestPassRequest(
+            tenant_id=meta.tenant_id, guest_pass_id=guest_pass_id, keep_connected=keep_connected
+        )
+        return self._call("RevokeGuestPass", request, metadata)
+
+    def join_room_as_guest(
+        self,
+        guest_token: str,
+        *,
+        display_name: str = "",
+        resume_token: str = "",
+        user_agent: str = "",
+        metadata: Metadata | None = None,
+    ) -> Any:
+        """``RoomService.JoinRoomAsGuest``: the pass is the only credential."""
+        request = _webrtc.JoinRoomAsGuestRequest(
+            guest_token=guest_token,
+            display_name=display_name,
+            resume_token=resume_token,
+            user_agent=user_agent,
+        )
+        return self._call("JoinRoomAsGuest", request, metadata)
+
 
 class _WebRtcPeerFacade:
     """``project.webrtc.peer`` — PeerService."""
@@ -961,6 +1032,45 @@ class _WebRtcPeerFacade:
             user_agent=user_agent,
         )
         return self._call("JoinRoom", request, metadata)
+
+    def join_session(
+        self,
+        room_id: str,
+        *,
+        display_name: str = "",
+        peer_metadata: str = "",
+        user_agent: str = "",
+        ttl_seconds: int = 0,
+        metadata: Metadata | None = None,
+    ) -> Any:
+        """``PeerService.JoinSession``: join and get everything the call needs in
+        one answer (peer, ICE servers, media-server address and token, resume
+        token)."""
+        meta = metadata or self._owner._metadata
+        request = _webrtc.JoinSessionRequest(
+            tenant_id=meta.tenant_id,
+            room_id=room_id,
+            display_name=display_name,
+            metadata=peer_metadata,
+            user_agent=user_agent,
+            ttl_seconds=ttl_seconds,
+        )
+        return self._call("JoinSession", request, metadata)
+
+    def resume_session(
+        self, resume_token: str, *, ttl_seconds: int = 0, metadata: Metadata | None = None
+    ) -> Any:
+        """``PeerService.ResumeSession``: come back as the same peer."""
+        meta = metadata or self._owner._metadata
+        request = _webrtc.ResumeSessionRequest(
+            tenant_id=meta.tenant_id, resume_token=resume_token, ttl_seconds=ttl_seconds
+        )
+        return self._call("ResumeSession", request, metadata)
+
+    def leave_session(self, resume_token: str, *, metadata: Metadata | None = None) -> Any:
+        """``PeerService.LeaveSession``: end the peer the token belongs to."""
+        request = _webrtc.LeaveSessionRequest(resume_token=resume_token)
+        return self._call("LeaveSession", request, metadata)
 
     def leave_room(
         self,

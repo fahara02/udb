@@ -57,6 +57,7 @@ fn guest_pass_model() -> NativeModel {
             "revoked_by",
             "revoked_at",
             "last_used_at",
+            "wait_for_member",
             "created_at",
             "updated_at",
         ],
@@ -198,6 +199,7 @@ struct GuestPassRecord {
     revoked_at: i64,
     revoked_by: String,
     last_used_at: i64,
+    wait_for_member: bool,
 }
 
 fn optional_timestamp(seconds: i64) -> Option<prost_types::Timestamp> {
@@ -226,6 +228,7 @@ impl GuestPassRecord {
             revoked_at: row.try_get("revoked_at_unix").map_err(map)?,
             revoked_by: row.try_get("revoked_by").map_err(map)?,
             last_used_at: row.try_get("last_used_at_unix").map_err(map)?,
+            wait_for_member: row.try_get("wait_for_member").map_err(map)?,
         })
     }
 
@@ -256,6 +259,7 @@ impl GuestPassRecord {
             revoked_by: self.revoked_by.clone(),
             last_used_at: optional_timestamp(self.last_used_at),
             status: self.state(now).as_str().to_string(),
+            wait_for_member: self.wait_for_member,
         }
     }
 }
@@ -275,6 +279,7 @@ fn guest_pass_projection(m: &NativeModel) -> String {
         m.timestamp_unix_as("revoked_at", "revoked_at_unix"),
         m.text_or_empty("revoked_by"),
         m.timestamp_unix_as("last_used_at", "last_used_at_unix"),
+        m.q("wait_for_member"),
     ]
     .join(", ")
 }
@@ -313,6 +318,50 @@ pub(super) async fn claim_guest_pass_use(
         )
     })?;
     Ok(claimed.rows_affected() == 1)
+}
+
+/// Lock the pass of a guest who comes back, so a revocation in flight is either
+/// seen here or finds the guest. Expiry and the number of uses count joins, not
+/// returns. Answers whether the pass waits for a member.
+pub(super) async fn lock_returning_pass(
+    conn: &mut sqlx::PgConnection,
+    tenant_id: Uuid,
+    guest_pass_id: Uuid,
+) -> Result<bool, Status> {
+    let m = guest_pass_model();
+    let wait: Option<bool> = sqlx::query_scalar(&format!(
+        "SELECT {wait} FROM {rel} WHERE {id} = $1::UUID AND {tenant} = $2::UUID \
+           AND {revoked} IS NULL FOR SHARE",
+        wait = m.q("wait_for_member"),
+        rel = m.relation,
+        id = m.q("guest_pass_id"),
+        tenant = m.q("tenant_id"),
+        revoked = m.q("revoked_at"),
+    ))
+    .bind(guest_pass_id)
+    .bind(tenant_id)
+    .fetch_optional(conn)
+    .await
+    .map_err(|err| {
+        webrtc_internal_status(
+            "join_room_as_guest",
+            format!("guest pass lookup failed: {err}"),
+        )
+    })?;
+    wait.ok_or_else(|| guest_pass_closed_status(GuestPassState::Revoked))
+}
+
+/// The passes of a room whose guests wait for a member.
+pub(super) fn waiting_pass_ids_sql(room: &str, tenant: &str) -> String {
+    let m = guest_pass_model();
+    format!(
+        "SELECT {id} FROM {rel} WHERE {room_id} = {room} AND {tenant_id} = {tenant} AND {wait}",
+        id = m.q("guest_pass_id"),
+        rel = m.relation,
+        room_id = m.q("room_id"),
+        tenant_id = m.q("tenant_id"),
+        wait = m.q("wait_for_member"),
+    )
 }
 
 pub(super) fn guest_pass_exhausted_status() -> Status {
@@ -407,9 +456,9 @@ impl WebrtcServiceImpl {
             .map_err(|err| fail("begin", err))?;
         // The pass exists only for an open room of this tenant.
         let row = sqlx::query(&format!(
-            "INSERT INTO {rel} ({id}, {tenant}, {room}, {label}, {hash}, {max}, {expires}, {by}) \
+            "INSERT INTO {rel} ({id}, {tenant}, {room}, {label}, {hash}, {max}, {expires}, {by}, {wait}) \
              SELECT $1::UUID, r.{rtenant}, r.{rroom}, $4, $5, $6, \
-                    now() + make_interval(secs => $7::DOUBLE PRECISION), $8 \
+                    now() + make_interval(secs => $7::DOUBLE PRECISION), $8, $9 \
              FROM {rooms} r WHERE r.{rroom} = $3::UUID AND r.{rtenant} = $2::UUID \
                AND r.{rdeleted} IS NULL AND r.{rstate} <> 'CLOSED' \
              RETURNING {projection}",
@@ -422,6 +471,7 @@ impl WebrtcServiceImpl {
             max = m.q("max_uses"),
             expires = m.q("expires_at"),
             by = m.q("created_by"),
+            wait = m.q("wait_for_member"),
             rooms = rm.relation,
             rroom = rm.q("room_id"),
             rtenant = rm.q("tenant_id"),
@@ -437,6 +487,7 @@ impl WebrtcServiceImpl {
         .bind(req.max_uses)
         .bind(ttl as f64)
         .bind(created_by.trim())
+        .bind(req.wait_for_member)
         .fetch_optional(&mut *tx)
         .await
         .map_err(|err| fail("insert", err))?
@@ -646,7 +697,15 @@ impl WebrtcServiceImpl {
 
         for (peer_id, was_connected) in &closed {
             if *was_connected {
-                self.announce_guest_removed(pool, &record, peer_id).await;
+                self.announce_peer_left(
+                    pool,
+                    &record.tenant_id,
+                    &record.room_id,
+                    peer_id,
+                    Some(GUEST_PASS_REVOKED),
+                )
+                .await;
+                continue;
             }
             #[cfg(feature = "webrtc")]
             self.sfu_kick_peer(&record.tenant_id, &record.room_id, peer_id)
@@ -659,37 +718,13 @@ impl WebrtcServiceImpl {
         }))
     }
 
-    async fn announce_guest_removed(&self, pool: &PgPool, record: &GuestPassRecord, peer_id: &str) {
-        let hub = self.signaling.channel(&record.room_id).await;
-        hub.send_signal(webrtc_pb::SignalResponse {
-            payload: Some(webrtc_pb::signal_response::Payload::PeerLeft(
-                peer_id.to_string(),
-            )),
-        });
-        drop(hub);
-        self.signaling.prune_if_idle(&record.room_id).await;
-        emit_payload_event(
-            pool,
-            self.outbox_relation.as_deref(),
-            "udb.webrtc.peer.left.v1",
-            &record.room_id,
-            serde_json::json!({
-                "room_id": record.room_id,
-                "peer_id": peer_id,
-                "tenant_id": record.tenant_id,
-                "reason": "guest_pass_revoked",
-            }),
-            Some(&self.metrics),
-        )
-        .await;
-    }
-
     pub(super) async fn join_room_as_guest_impl(
         &self,
         request: Request<webrtc_pb::JoinRoomAsGuestRequest>,
     ) -> Result<Response<webrtc_pb::JoinRoomAsGuestResponse>, Status> {
         let req = request.into_inner();
-        let display_name = guest_text(&req.display_name, "display_name", true)?;
+        let resuming = !req.resume_token.trim().is_empty();
+        let display_name = guest_text(&req.display_name, "display_name", !resuming)?;
         let user_agent = guest_text(&req.user_agent, "user_agent", false)?;
         let key = self.require_guest_pass_key()?;
         let token = req.guest_token.trim();
@@ -719,6 +754,9 @@ impl WebrtcServiceImpl {
         {
             return Err(guest_pass_invalid_status());
         }
+        if resuming {
+            return self.return_guest(record, guest_pass_id, &req.resume_token).await;
+        }
         let now = chrono::Utc::now().timestamp();
         let state = record.state(now);
         if state != GuestPassState::Active {
@@ -728,8 +766,8 @@ impl WebrtcServiceImpl {
 
         // Mint first: a guest who cannot get media must not take a place or a use.
         let peer_id = Uuid::new_v4().to_string();
-        let sfu = self
-            .guest_sfu_token(&record, &peer_id, &display_name, now)
+        let media = self
+            .guest_media(&record, &peer_id, &display_name, now)
             .await?;
         self.join_room_inner(JoinInput {
             tenant_id: &record.tenant_id,
@@ -739,54 +777,83 @@ impl WebrtcServiceImpl {
             metadata: "",
             user_agent: &user_agent,
             guest_pass_id: Some(guest_pass_id),
+            wait_for_member: record.wait_for_member,
         })
         .await?;
-        Ok(Response::new(webrtc_pb::JoinRoomAsGuestResponse {
+        Ok(Self::guest_answer(record, peer_id, media))
+    }
+
+    /// The same guest again, after a reload or a lost network.
+    async fn return_guest(
+        &self,
+        record: GuestPassRecord,
+        guest_pass_id: Uuid,
+        resume_token: &str,
+    ) -> Result<Response<webrtc_pb::JoinRoomAsGuestResponse>, Status> {
+        let peer_id = self.verified_resume_peer(resume_token, "join_room_as_guest")?;
+        let _admit = self.admit(&record.tenant_id).await?;
+        let peer = self
+            .return_peer(
+                parse_uuid("tenant_id", &record.tenant_id)?,
+                peer_id,
+                Some(guest_pass_id),
+            )
+            .await?;
+        let media = self
+            .guest_media(
+                &record,
+                &peer.peer_id,
+                &peer.display_name,
+                chrono::Utc::now().timestamp(),
+            )
+            .await?;
+        Ok(Self::guest_answer(record, peer.peer_id, media))
+    }
+
+    fn guest_answer(
+        record: GuestPassRecord,
+        peer_id: String,
+        media: sessions::SessionMedia,
+    ) -> Response<webrtc_pb::JoinRoomAsGuestResponse> {
+        Response::new(webrtc_pb::JoinRoomAsGuestResponse {
             room_id: record.room_id,
             peer_id,
             guest_pass_id: record.guest_pass_id,
-            sfu_url: sfu.0,
-            sfu_join_token: sfu.1,
-            sfu_token_expires_at: optional_timestamp(sfu.2),
+            sfu_url: media.sfu_url,
+            sfu_join_token: media.sfu_join_token,
+            sfu_token_expires_at: media.sfu_token_expires_at,
             error: None,
-        }))
+            ice_servers: media.ice_servers,
+            resume_token: media.resume_token,
+        })
     }
 
-    /// `(url, token, expiry)` for the guest, or the refusal naming what is missing.
-    #[cfg(feature = "webrtc")]
-    async fn guest_sfu_token(
+    /// What the guest connects with, or the refusal naming what is missing.
+    async fn guest_media(
         &self,
         record: &GuestPassRecord,
         peer_id: &str,
         display_name: &str,
         now: i64,
-    ) -> Result<(String, String, i64), Status> {
-        self.sfu_join_token(
-            &record.tenant_id,
-            &record.room_id,
-            SfuParticipant {
-                peer_id,
-                display_name,
-                guest: true,
-            },
-            GUEST_SFU_TOKEN_TTL_SECS,
-            now,
-        )
-        .await?
-        .map(|token| (token.url, token.token, token.expires_at))
-        .ok_or_else(guest_media_unavailable_status)
-    }
-
-    #[cfg(not(feature = "webrtc"))]
-    async fn guest_sfu_token(
-        &self,
-        _record: &GuestPassRecord,
-        _peer_id: &str,
-        _display_name: &str,
-        _now: i64,
-    ) -> Result<(String, String, i64), Status> {
-        let _ = GUEST_SFU_TOKEN_TTL_SECS;
-        Err(guest_media_unavailable_status())
+    ) -> Result<sessions::SessionMedia, Status> {
+        let media = self
+            .session_media(
+                sessions::SessionPeer {
+                    tenant_id: &record.tenant_id,
+                    room_id: &record.room_id,
+                    peer_id,
+                    display_name,
+                    guest: true,
+                },
+                self.session_ttl(0),
+                GUEST_SFU_TOKEN_TTL_SECS,
+                now,
+            )
+            .await?;
+        if media.sfu_join_token.is_empty() {
+            return Err(guest_media_unavailable_status());
+        }
+        Ok(media)
     }
 
     /// Remove guests of recently revoked passes who came back into the SFU room
@@ -880,6 +947,7 @@ mod tests {
             revoked_at: 0,
             revoked_by: String::new(),
             last_used_at: 0,
+            wait_for_member: false,
         }
     }
 

@@ -22,7 +22,7 @@ use Grpc\BaseStub;
  *   UDB version ...... 0.6.32
  *   Protocol version . 1.0.0
  *   Services ......... 29
- *   RPCs ............. 439
+ *   RPCs ............. 445
  *
  * This class COMPOSES WITH the hand-written layer; it does not replace it:
  *   - it reuses {@see UdbMetadata} for the eight broker headers,
@@ -395,12 +395,18 @@ final class GeneratedClient
         "JoinRoom" => "mutation",
         "JoinSession" => "mutation",
         "LeaveRoom" => "mutation",
+        "LeaveSession" => "mutation",
         "ListPeers" => "read_only",
+        "ResumeSession" => "mutation",
         "CloseRoom" => "mutation",
+        "CreateGuestPass" => "mutation",
         "CreateRoom" => "mutation",
         "GetRoom" => "read_only",
+        "JoinRoomAsGuest" => "mutation",
         "ListEgress" => "read_only",
+        "ListGuestPasses" => "read_only",
         "ListRooms" => "read_only",
+        "RevokeGuestPass" => "mutation",
         "StartRoomComposite" => "mutation",
         "StartTrackEgress" => "mutation",
         "StopEgress" => "mutation",
@@ -843,12 +849,18 @@ final class GeneratedClient
         "PeerService/JoinRoom" => "mutation",
         "PeerService/JoinSession" => "mutation",
         "PeerService/LeaveRoom" => "mutation",
+        "PeerService/LeaveSession" => "mutation",
         "PeerService/ListPeers" => "read_only",
+        "PeerService/ResumeSession" => "mutation",
         "RoomService/CloseRoom" => "mutation",
+        "RoomService/CreateGuestPass" => "mutation",
         "RoomService/CreateRoom" => "mutation",
         "RoomService/GetRoom" => "read_only",
+        "RoomService/JoinRoomAsGuest" => "mutation",
         "RoomService/ListEgress" => "read_only",
+        "RoomService/ListGuestPasses" => "read_only",
         "RoomService/ListRooms" => "read_only",
+        "RoomService/RevokeGuestPass" => "mutation",
         "RoomService/StartRoomComposite" => "mutation",
         "RoomService/StartTrackEgress" => "mutation",
         "RoomService/StopEgress" => "mutation",
@@ -1291,12 +1303,18 @@ final class GeneratedClient
         "PeerService/JoinRoom" => "join_room",
         "PeerService/JoinSession" => "join_session",
         "PeerService/LeaveRoom" => "leave_room",
+        "PeerService/LeaveSession" => "leave_session",
         "PeerService/ListPeers" => "list_peers",
+        "PeerService/ResumeSession" => "resume_session",
         "RoomService/CloseRoom" => "close_room",
+        "RoomService/CreateGuestPass" => "create_guest_pass",
         "RoomService/CreateRoom" => "create_room",
         "RoomService/GetRoom" => "get_room",
+        "RoomService/JoinRoomAsGuest" => "join_room_as_guest",
         "RoomService/ListEgress" => "list_egress",
+        "RoomService/ListGuestPasses" => "list_guest_passes",
         "RoomService/ListRooms" => "list_rooms",
+        "RoomService/RevokeGuestPass" => "revoke_guest_pass",
         "RoomService/StartRoomComposite" => "start_room_composite",
         "RoomService/StartTrackEgress" => "start_track_egress",
         "RoomService/StopEgress" => "stop_egress",
@@ -1738,12 +1756,18 @@ final class GeneratedClient
         "PeerService/JoinRoom" => "joinRoom",
         "PeerService/JoinSession" => "joinSession",
         "PeerService/LeaveRoom" => "leaveRoom",
+        "PeerService/LeaveSession" => "leaveSession",
         "PeerService/ListPeers" => "listPeers",
+        "PeerService/ResumeSession" => "resumeSession",
         "RoomService/CloseRoom" => "closeRoom",
+        "RoomService/CreateGuestPass" => "createGuestPass",
         "RoomService/CreateRoom" => "createRoom",
         "RoomService/GetRoom" => "getRoom",
+        "RoomService/JoinRoomAsGuest" => "joinRoomAsGuest",
         "RoomService/ListEgress" => "listEgress",
+        "RoomService/ListGuestPasses" => "listGuestPasses",
         "RoomService/ListRooms" => "listRooms",
+        "RoomService/RevokeGuestPass" => "revokeGuestPass",
         "RoomService/StartRoomComposite" => "startRoomComposite",
         "RoomService/StartTrackEgress" => "startTrackEgress",
         "RoomService/StopEgress" => "stopEgress",
@@ -2185,12 +2209,18 @@ final class GeneratedClient
         "PeerService/JoinRoom" => "post",
         "PeerService/JoinSession" => "",
         "PeerService/LeaveRoom" => "post",
+        "PeerService/LeaveSession" => "post",
         "PeerService/ListPeers" => "get",
+        "PeerService/ResumeSession" => "",
         "RoomService/CloseRoom" => "post",
+        "RoomService/CreateGuestPass" => "post",
         "RoomService/CreateRoom" => "post",
         "RoomService/GetRoom" => "get",
+        "RoomService/JoinRoomAsGuest" => "post",
         "RoomService/ListEgress" => "get",
+        "RoomService/ListGuestPasses" => "get",
         "RoomService/ListRooms" => "get",
+        "RoomService/RevokeGuestPass" => "post",
         "RoomService/StartRoomComposite" => "post",
         "RoomService/StartTrackEgress" => "post",
         "RoomService/StopEgress" => "post",
@@ -2632,12 +2662,18 @@ final class GeneratedClient
         "PeerService/JoinRoom" => "/v1/webrtc/rooms/{room_id}/peers",
         "PeerService/JoinSession" => "",
         "PeerService/LeaveRoom" => "/v1/webrtc/rooms/{room_id}/peers/{peer_id}:leave",
+        "PeerService/LeaveSession" => "/v1/webrtc/sessions:leave",
         "PeerService/ListPeers" => "/v1/webrtc/rooms/{room_id}/peers",
+        "PeerService/ResumeSession" => "",
         "RoomService/CloseRoom" => "/v1/webrtc/rooms/{room_id}:close",
+        "RoomService/CreateGuestPass" => "/v1/webrtc/rooms/{room_id}/guest-passes",
         "RoomService/CreateRoom" => "/v1/webrtc/rooms",
         "RoomService/GetRoom" => "/v1/webrtc/rooms/{room_id}",
+        "RoomService/JoinRoomAsGuest" => "/v1/webrtc/guest-passes:join",
         "RoomService/ListEgress" => "/v1/webrtc/egress",
+        "RoomService/ListGuestPasses" => "/v1/webrtc/rooms/{room_id}/guest-passes",
         "RoomService/ListRooms" => "/v1/webrtc/rooms",
+        "RoomService/RevokeGuestPass" => "/v1/webrtc/guest-passes/{guest_pass_id}:revoke",
         "RoomService/StartRoomComposite" => "/v1/webrtc/rooms/{room_id}/egress:composite",
         "RoomService/StartTrackEgress" => "/v1/webrtc/tracks/{track_id}:startEgress",
         "RoomService/StopEgress" => "/v1/webrtc/egress/{egress_id}:stop",
@@ -2839,7 +2875,8 @@ final class GeneratedClient
         "udb.core.vault.entity.v1.VaultTransitKey" => ['table' => "vault_transit_keys", 'primary_keys' => ["key_id"], 'fields' => ["key_id", "tenant_id", "key_name", "version", "algorithm", "wrapped_key_material", "state", "metadata_json", "created_at", "updated_at", "created_by"], 'relations_json' => "[]", 'version_field' => "version", 'tenant_field' => "tenant_id", 'project_field' => "", 'php_type' => "Udb\Core\Vault\Entity\V1\VaultTransitKey"],
         "udb.core.webhook.entity.v1.WebhookDelivery" => ['table' => "webhook_deliveries", 'primary_keys' => ["delivery_id"], 'fields' => ["delivery_id", "tenant_id", "endpoint_id", "event_id", "topic", "status", "attempt_count", "response_status", "signature", "last_error", "payload_json", "delivered_at", "audit_info", "created_at", "updated_at", "created_by"], 'relations_json' => "[]", 'version_field' => "", 'tenant_field' => "tenant_id", 'project_field' => "", 'php_type' => "Udb\Core\Webhook\Entity\V1\WebhookDelivery"],
         "udb.core.webhook.entity.v1.WebhookEndpoint" => ['table' => "webhook_endpoints", 'primary_keys' => ["endpoint_id"], 'fields' => ["endpoint_id", "tenant_id", "url", "topic_pattern", "signing_secret", "active", "description", "max_attempts", "metadata_json", "audit_info", "deleted_at", "deleted_by", "created_at", "updated_at", "created_by"], 'relations_json' => "[]", 'version_field' => "", 'tenant_field' => "tenant_id", 'project_field' => "", 'php_type' => "Udb\Core\Webhook\Entity\V1\WebhookEndpoint"],
-        "udb.core.webrtc.entity.v1.Peer" => ['table' => "peers", 'primary_keys' => ["peer_id"], 'fields' => ["peer_id", "room_id", "tenant_id", "display_name", "state", "metadata", "user_agent", "joined_at", "left_at", "audit_info", "deleted_at", "deleted_by", "created_at", "updated_at", "created_by"], 'relations_json' => "[]", 'version_field' => "", 'tenant_field' => "tenant_id", 'project_field' => "", 'php_type' => "Udb\Core\Webrtc\Entity\V1\Peer"],
+        "udb.core.webrtc.entity.v1.GuestPass" => ['table' => "guest_passes", 'primary_keys' => ["guest_pass_id"], 'fields' => ["guest_pass_id", "tenant_id", "room_id", "label", "token_hash", "max_uses", "use_count", "expires_at", "created_by", "revoked_by", "revoked_at", "last_used_at", "created_at", "updated_at", "wait_for_member"], 'relations_json' => "[]", 'version_field' => "", 'tenant_field' => "tenant_id", 'project_field' => "", 'php_type' => "Udb\Core\Webrtc\Entity\V1\GuestPass"],
+        "udb.core.webrtc.entity.v1.Peer" => ['table' => "peers", 'primary_keys' => ["peer_id"], 'fields' => ["peer_id", "room_id", "tenant_id", "display_name", "state", "metadata", "user_agent", "joined_at", "left_at", "audit_info", "deleted_at", "deleted_by", "guest_pass_id", "created_at", "updated_at", "created_by"], 'relations_json' => "[]", 'version_field' => "", 'tenant_field' => "tenant_id", 'project_field' => "", 'php_type' => "Udb\Core\Webrtc\Entity\V1\Peer"],
         "udb.core.webrtc.entity.v1.Room" => ['table' => "rooms", 'primary_keys' => ["room_id"], 'fields' => ["room_id", "tenant_id", "name", "state", "max_participants", "participant_count", "config", "created_by", "audit_info", "deleted_at", "deleted_by", "created_at", "updated_at"], 'relations_json' => "[]", 'version_field' => "", 'tenant_field' => "tenant_id", 'project_field' => "", 'php_type' => "Udb\Core\Webrtc\Entity\V1\Room"],
         "udb.core.webrtc.entity.v1.Track" => ['table' => "tracks", 'primary_keys' => ["track_id"], 'fields' => ["track_id", "room_id", "peer_id", "tenant_id", "kind", "label", "state", "settings", "metadata", "audit_info", "created_at", "updated_at", "created_by"], 'relations_json' => "[]", 'version_field' => "", 'tenant_field' => "tenant_id", 'project_field' => "", 'php_type' => "Udb\Core\Webrtc\Entity\V1\Track"],
         "udb.core.workflow.entity.v1.WorkflowInstance" => ['table' => "workflow_instances", 'primary_keys' => ["workflow_id"], 'fields' => ["workflow_id", "tenant_id", "project_id", "workflow_type", "status", "current_step", "total_steps", "payload", "compensations", "correlation_id", "saga_id", "pending_signal", "last_error", "next_run_at", "last_transition_at", "audit_info", "deleted_at", "deleted_by", "created_at", "updated_at", "created_by"], 'relations_json' => "[]", 'version_field' => "", 'tenant_field' => "tenant_id", 'project_field' => "project_id", 'php_type' => "Udb\Core\Workflow\Entity\V1\WorkflowInstance"],
@@ -3196,12 +3233,18 @@ final class GeneratedClient
         "join_room" => "joinRoom",
         "join_session" => "joinSession",
         "leave_room" => "leaveRoom",
+        "leave_session" => "leaveSession",
         "list_peers" => "listPeers",
+        "resume_session" => "resumeSession",
         "close_room" => "closeRoom",
+        "create_guest_pass" => "createGuestPass",
         "create_room" => "createRoom",
         "get_room" => "getRoom",
+        "join_room_as_guest" => "joinRoomAsGuest",
         "list_egress" => "listEgress",
+        "list_guest_passes" => "listGuestPasses",
         "list_rooms" => "listRooms",
+        "revoke_guest_pass" => "revokeGuestPass",
         "start_room_composite" => "startRoomComposite",
         "start_track_egress" => "startTrackEgress",
         "stop_egress" => "stopEgress",
@@ -10223,6 +10266,27 @@ final class GeneratedClient
         );
     }
     /**
+     * udb.core.webrtc.services.v1.PeerService / LeaveSession (unary), public alias leave_session.
+     *
+     * Forwards to {@see stubFor()}->LeaveSession(); retries transient codes.
+     * Path: /udb.core.webrtc.services.v1.PeerService/LeaveSession
+     *
+     * @param  \Google\Protobuf\Internal\Message  $request
+     * @return \Google\Protobuf\Internal\Message  the decoded LeaveSessionResponse
+     */
+    public function leaveSession($request, ?UdbMetadata $metadata = null)
+    {
+        return $this->invokeUnary(
+            'LeaveSession',
+            'PeerService',
+            'udb.core.webrtc.services.v1',
+            fn (BaseStub $stub, array $md, array $opts) => $stub->LeaveSession($request, $md, $opts),
+            $metadata,
+            'mutation' === 'read_only',
+            $request,
+        );
+    }
+    /**
      * udb.core.webrtc.services.v1.PeerService / ListPeers (unary), public alias list_peers.
      *
      * Forwards to {@see stubFor()}->ListPeers(); retries transient codes.
@@ -10244,6 +10308,27 @@ final class GeneratedClient
         );
     }
     /**
+     * udb.core.webrtc.services.v1.PeerService / ResumeSession (unary), public alias resume_session.
+     *
+     * Forwards to {@see stubFor()}->ResumeSession(); retries transient codes.
+     * Path: /udb.core.webrtc.services.v1.PeerService/ResumeSession
+     *
+     * @param  \Google\Protobuf\Internal\Message  $request
+     * @return \Google\Protobuf\Internal\Message  the decoded ResumeSessionResponse
+     */
+    public function resumeSession($request, ?UdbMetadata $metadata = null)
+    {
+        return $this->invokeUnary(
+            'ResumeSession',
+            'PeerService',
+            'udb.core.webrtc.services.v1',
+            fn (BaseStub $stub, array $md, array $opts) => $stub->ResumeSession($request, $md, $opts),
+            $metadata,
+            'mutation' === 'read_only',
+            $request,
+        );
+    }
+    /**
      * udb.core.webrtc.services.v1.RoomService / CloseRoom (unary), public alias close_room.
      *
      * Forwards to {@see stubFor()}->CloseRoom(); retries transient codes.
@@ -10259,6 +10344,27 @@ final class GeneratedClient
             'RoomService',
             'udb.core.webrtc.services.v1',
             fn (BaseStub $stub, array $md, array $opts) => $stub->CloseRoom($request, $md, $opts),
+            $metadata,
+            'mutation' === 'read_only',
+            $request,
+        );
+    }
+    /**
+     * udb.core.webrtc.services.v1.RoomService / CreateGuestPass (unary), public alias create_guest_pass.
+     *
+     * Forwards to {@see stubFor()}->CreateGuestPass(); retries transient codes.
+     * Path: /udb.core.webrtc.services.v1.RoomService/CreateGuestPass
+     *
+     * @param  \Google\Protobuf\Internal\Message  $request
+     * @return \Google\Protobuf\Internal\Message  the decoded CreateGuestPassResponse
+     */
+    public function createGuestPass($request, ?UdbMetadata $metadata = null)
+    {
+        return $this->invokeUnary(
+            'CreateGuestPass',
+            'RoomService',
+            'udb.core.webrtc.services.v1',
+            fn (BaseStub $stub, array $md, array $opts) => $stub->CreateGuestPass($request, $md, $opts),
             $metadata,
             'mutation' === 'read_only',
             $request,
@@ -10307,6 +10413,27 @@ final class GeneratedClient
         );
     }
     /**
+     * udb.core.webrtc.services.v1.RoomService / JoinRoomAsGuest (unary), public alias join_room_as_guest.
+     *
+     * Forwards to {@see stubFor()}->JoinRoomAsGuest(); retries transient codes.
+     * Path: /udb.core.webrtc.services.v1.RoomService/JoinRoomAsGuest
+     *
+     * @param  \Google\Protobuf\Internal\Message  $request
+     * @return \Google\Protobuf\Internal\Message  the decoded JoinRoomAsGuestResponse
+     */
+    public function joinRoomAsGuest($request, ?UdbMetadata $metadata = null)
+    {
+        return $this->invokeUnary(
+            'JoinRoomAsGuest',
+            'RoomService',
+            'udb.core.webrtc.services.v1',
+            fn (BaseStub $stub, array $md, array $opts) => $stub->JoinRoomAsGuest($request, $md, $opts),
+            $metadata,
+            'mutation' === 'read_only',
+            $request,
+        );
+    }
+    /**
      * udb.core.webrtc.services.v1.RoomService / ListEgress (unary), public alias list_egress.
      *
      * Forwards to {@see stubFor()}->ListEgress(); retries transient codes.
@@ -10322,6 +10449,27 @@ final class GeneratedClient
             'RoomService',
             'udb.core.webrtc.services.v1',
             fn (BaseStub $stub, array $md, array $opts) => $stub->ListEgress($request, $md, $opts),
+            $metadata,
+            'read_only' === 'read_only',
+            $request,
+        );
+    }
+    /**
+     * udb.core.webrtc.services.v1.RoomService / ListGuestPasses (unary), public alias list_guest_passes.
+     *
+     * Forwards to {@see stubFor()}->ListGuestPasses(); retries transient codes.
+     * Path: /udb.core.webrtc.services.v1.RoomService/ListGuestPasses
+     *
+     * @param  \Google\Protobuf\Internal\Message  $request
+     * @return \Google\Protobuf\Internal\Message  the decoded ListGuestPassesResponse
+     */
+    public function listGuestPasses($request, ?UdbMetadata $metadata = null)
+    {
+        return $this->invokeUnary(
+            'ListGuestPasses',
+            'RoomService',
+            'udb.core.webrtc.services.v1',
+            fn (BaseStub $stub, array $md, array $opts) => $stub->ListGuestPasses($request, $md, $opts),
             $metadata,
             'read_only' === 'read_only',
             $request,
@@ -10345,6 +10493,27 @@ final class GeneratedClient
             fn (BaseStub $stub, array $md, array $opts) => $stub->ListRooms($request, $md, $opts),
             $metadata,
             'read_only' === 'read_only',
+            $request,
+        );
+    }
+    /**
+     * udb.core.webrtc.services.v1.RoomService / RevokeGuestPass (unary), public alias revoke_guest_pass.
+     *
+     * Forwards to {@see stubFor()}->RevokeGuestPass(); retries transient codes.
+     * Path: /udb.core.webrtc.services.v1.RoomService/RevokeGuestPass
+     *
+     * @param  \Google\Protobuf\Internal\Message  $request
+     * @return \Google\Protobuf\Internal\Message  the decoded RevokeGuestPassResponse
+     */
+    public function revokeGuestPass($request, ?UdbMetadata $metadata = null)
+    {
+        return $this->invokeUnary(
+            'RevokeGuestPass',
+            'RoomService',
+            'udb.core.webrtc.services.v1',
+            fn (BaseStub $stub, array $md, array $opts) => $stub->RevokeGuestPass($request, $md, $opts),
+            $metadata,
+            'mutation' === 'read_only',
             $request,
         );
     }
@@ -12780,7 +12949,7 @@ final class GeneratedClient
         return $this->stubFor('WebhookService', 'udb.core.webhook.services.v1');
     }
     /**
-     * Underlying buf-generated stub for udb.core.webrtc.services.v1.PeerService (5 RPC(s)).
+     * Underlying buf-generated stub for udb.core.webrtc.services.v1.PeerService (7 RPC(s)).
      * Channel is shared with every other service stub on this client.
      *
      * @return BaseStub  a PeerServiceClient
@@ -12790,7 +12959,7 @@ final class GeneratedClient
         return $this->stubFor('PeerService', 'udb.core.webrtc.services.v1');
     }
     /**
-     * Underlying buf-generated stub for udb.core.webrtc.services.v1.RoomService (9 RPC(s)).
+     * Underlying buf-generated stub for udb.core.webrtc.services.v1.RoomService (13 RPC(s)).
      * Channel is shared with every other service stub on this client.
      *
      * @return BaseStub  a RoomServiceClient
@@ -13451,6 +13620,10 @@ final class GeneratedClient
     public static function webhookEndpointRepository(): EntityRepository
     {
         return self::repository("udb.core.webhook.entity.v1.WebhookEndpoint");
+    }
+    public static function guestPassRepository(): EntityRepository
+    {
+        return self::repository("udb.core.webrtc.entity.v1.GuestPass");
     }
     public static function peerRepository(): EntityRepository
     {

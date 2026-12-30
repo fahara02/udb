@@ -551,6 +551,12 @@ class AssetFacade {
     }
 }
 exports.AssetFacade = AssetFacade;
+/** The broker requires tenant_id on the WebRTC calls: the client's own, unless
+ *  the request names one. */
+function withTenant(core, request) {
+    const tenantId = core.opts?.meta?.tenantId;
+    return request?.tenant_id || !tenantId ? request : { ...request, tenant_id: tenantId };
+}
 /** WebRTC room sub-client (RoomService). */
 class WebRtcRoomFacade {
     core;
@@ -560,21 +566,38 @@ class WebRtcRoomFacade {
         this.service = service;
     }
     createRoom(request, call) {
-        return this.core.unary(this.service, "CreateRoom", request, call);
+        return this.core.unary(this.service, "CreateRoom", withTenant(this.core, request), call);
     }
     getRoom(request, call) {
         const req = typeof request === "string" ? { room_id: request } : request;
-        return this.core.unary(this.service, "GetRoom", req, call);
+        return this.core.unary(this.service, "GetRoom", withTenant(this.core, req), call);
     }
     updateRoom(request, call) {
-        return this.core.unary(this.service, "UpdateRoom", request, call);
+        return this.core.unary(this.service, "UpdateRoom", withTenant(this.core, request), call);
     }
     closeRoom(request, call) {
         const req = typeof request === "string" ? { room_id: request } : request;
-        return this.core.unary(this.service, "CloseRoom", req, call);
+        return this.core.unary(this.service, "CloseRoom", withTenant(this.core, req), call);
     }
     listRooms(request = {}, call) {
-        return this.core.unary(this.service, "ListRooms", request, call);
+        return this.core.unary(this.service, "ListRooms", withTenant(this.core, request), call);
+    }
+    /** A pass that lets people without an account into this room; `guest_token`
+     *  is in this answer only. */
+    createGuestPass(request, call) {
+        return this.core.unary(this.service, "CreateGuestPass", withTenant(this.core, request), call);
+    }
+    listGuestPasses(request, call) {
+        const req = typeof request === "string" ? { room_id: request } : request;
+        return this.core.unary(this.service, "ListGuestPasses", withTenant(this.core, req), call);
+    }
+    /** End a pass and, unless `keep_connected`, put its guests out. */
+    revokeGuestPass(request, call) {
+        const req = typeof request === "string" ? { guest_pass_id: request } : request;
+        return this.core.unary(this.service, "RevokeGuestPass", withTenant(this.core, req), call);
+    }
+    joinRoomAsGuest(request, call) {
+        return this.core.unary(this.service, "JoinRoomAsGuest", request, call);
     }
 }
 exports.WebRtcRoomFacade = WebRtcRoomFacade;
@@ -587,22 +610,32 @@ class WebRtcPeerFacade {
         this.service = service;
     }
     joinRoom(request, call) {
-        return this.core.unary(this.service, "JoinRoom", request, call);
+        return this.core.unary(this.service, "JoinRoom", withTenant(this.core, request), call);
     }
-    /** Atomic join: returns `{ peer, existing_peers, ice_servers, expires_at }` in
-     *  ONE RPC (replaces the JoinRoom + IssueCredentials two-round-trip path). */
+    /** Join and get everything the call needs in one answer: `{ peer,
+     *  existing_peers, ice_servers, sfu_url, sfu_join_token, resume_token, … }`. */
     joinSession(request, call) {
-        return this.core.unary(this.service, "JoinSession", request, call);
+        return this.core.unary(this.service, "JoinSession", withTenant(this.core, request), call);
+    }
+    /** Come back as the same peer with the `resume_token` of a join. */
+    resumeSession(request, call) {
+        const req = typeof request === "string" ? { resume_token: request } : request;
+        return this.core.unary(this.service, "ResumeSession", withTenant(this.core, req), call);
+    }
+    /** End the peer a `resume_token` belongs to; needs no other credential. */
+    leaveSession(request, call) {
+        const req = typeof request === "string" ? { resume_token: request } : request;
+        return this.core.unary(this.service, "LeaveSession", req, call);
     }
     leaveRoom(request, call) {
-        return this.core.unary(this.service, "LeaveRoom", request, call);
+        return this.core.unary(this.service, "LeaveRoom", withTenant(this.core, request), call);
     }
     getPeer(request, call) {
         const req = typeof request === "string" ? { peer_id: request } : request;
-        return this.core.unary(this.service, "GetPeer", req, call);
+        return this.core.unary(this.service, "GetPeer", withTenant(this.core, req), call);
     }
     listPeers(request = {}, call) {
-        return this.core.unary(this.service, "ListPeers", request, call);
+        return this.core.unary(this.service, "ListPeers", withTenant(this.core, request), call);
     }
 }
 exports.WebRtcPeerFacade = WebRtcPeerFacade;
@@ -615,16 +648,16 @@ class WebRtcTrackFacade {
         this.service = service;
     }
     publishTrack(request, call) {
-        return this.core.unary(this.service, "PublishTrack", request, call);
+        return this.core.unary(this.service, "PublishTrack", withTenant(this.core, request), call);
     }
     unpublishTrack(request, call) {
-        return this.core.unary(this.service, "UnpublishTrack", request, call);
+        return this.core.unary(this.service, "UnpublishTrack", withTenant(this.core, request), call);
     }
     muteTrack(request, call) {
-        return this.core.unary(this.service, "MuteTrack", request, call);
+        return this.core.unary(this.service, "MuteTrack", withTenant(this.core, request), call);
     }
     listTracks(request = {}, call) {
-        return this.core.unary(this.service, "ListTracks", request, call);
+        return this.core.unary(this.service, "ListTracks", withTenant(this.core, request), call);
     }
 }
 exports.WebRtcTrackFacade = WebRtcTrackFacade;
@@ -639,7 +672,7 @@ class WebRtcTurnFacade {
     /** Issue ephemeral TURN credentials
      *  (`IssueCredentialsRequest` → `IssueCredentialsResponse`). */
     issueCredentials(request, call) {
-        return this.core.unary(this.service, "IssueCredentials", request, call);
+        return this.core.unary(this.service, "IssueCredentials", withTenant(this.core, request), call);
     }
 }
 exports.WebRtcTurnFacade = WebRtcTurnFacade;
@@ -814,10 +847,10 @@ class WebRtcFacade {
      * then open the bidi `Signal` stream and drive a heartbeat. Returns a session
      * handle whose `leave()` closes the signaling stream and issues `LeaveRoom`.
      *
-     * Guardrail: reconnect is denied after the first observed signaling response
-     * (until the broker exposes a resume token), so this opens exactly one stream
-     * and never auto-reopens. The heartbeat writes a `{ heartbeat }` SignalRequest
-     * on an interval; it is cleared on `leave()`.
+     * This is for peers that exchange SDP themselves. For calls through a LiveKit
+     * server use `createCallsHandler`, which needs no stream. One stream is opened
+     * and never reopened; `peer.resumeSession` comes back as the same peer. A ping
+     * binds the stream to the peer at once and then keeps it alive until `leave()`.
      */
     async joinSession(roomId, opts = {}) {
         const request = { room_id: roomId };
@@ -834,15 +867,22 @@ class WebRtcFacade {
         const stream = this.signal(opts.call);
         const heartbeatMs = opts.heartbeatMs ?? 15_000;
         let heartbeat = null;
+        const ping = () => {
+            try {
+                stream.write({
+                    tenant_id: joined?.peer?.tenant_id ?? opts.tenantId,
+                    room_id: roomId,
+                    peer_id: peerId,
+                    ping: true,
+                });
+            }
+            catch {
+                /* stream closed — leave() clears the timer */
+            }
+        };
         if (heartbeatMs > 0) {
-            heartbeat = setInterval(() => {
-                try {
-                    stream.write({ heartbeat: { peer_id: peerId, room_id: roomId } });
-                }
-                catch {
-                    /* stream closed — leave() clears the timer */
-                }
-            }, heartbeatMs);
+            ping();
+            heartbeat = setInterval(ping, heartbeatMs);
             if (typeof heartbeat.unref === "function")
                 heartbeat.unref();
         }

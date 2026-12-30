@@ -5005,6 +5005,18 @@
   },
   {
     "file": "webrtc.md",
+    "rpc": "PeerService.LeaveSession",
+    "service": "PeerService",
+    "wire_rpc": "PeerService/LeaveSession",
+    "api_alias": "leave_session",
+    "operation_id": "leaveSession",
+    "op_kind": "MUTATION",
+    "request_msg": "LeaveSessionRequest",
+    "body": "`{ \"resume_token\": \"<seed:leave_resume_token>\" }`",
+    "notes": "public: the resume token of a join is the credential. Uses a disposable peer."
+  },
+  {
+    "file": "webrtc.md",
     "rpc": "PeerService.ListPeers",
     "service": "PeerService",
     "wire_rpc": "PeerService/ListPeers",
@@ -5017,6 +5029,18 @@
   },
   {
     "file": "webrtc.md",
+    "rpc": "PeerService.ResumeSession",
+    "service": "PeerService",
+    "wire_rpc": "PeerService/ResumeSession",
+    "api_alias": "resume_session",
+    "operation_id": "resumeSession",
+    "op_kind": "MUTATION",
+    "request_msg": "ResumeSessionRequest",
+    "body": "`{ \"tenant_id\": \"<seed:tenant_id>\", \"resume_token\": \"<seed:resume_token>\", \"ttl_seconds\": 3600 }`",
+    "notes": "the peer of an earlier JoinSession comes back; no new peer."
+  },
+  {
+    "file": "webrtc.md",
     "rpc": "RoomService.CloseRoom",
     "service": "RoomService",
     "wire_rpc": "RoomService/CloseRoom",
@@ -5026,6 +5050,18 @@
     "request_msg": "CloseRoomRequest",
     "body": "`{ \"tenant_id\": \"<seed:tenant_id>\", \"room_id\": \"<seed:close_room_id>\" }`",
     "notes": "room must exist; cascades peer.left/track.ended emits. Uses a disposable room so the main active room remains usable."
+  },
+  {
+    "file": "webrtc.md",
+    "rpc": "RoomService.CreateGuestPass",
+    "service": "RoomService",
+    "wire_rpc": "RoomService/CreateGuestPass",
+    "api_alias": "create_guest_pass",
+    "operation_id": "createGuestPass",
+    "op_kind": "MUTATION",
+    "request_msg": "CreateGuestPassRequest",
+    "body": "`{ \"tenant_id\": \"<seed:tenant_id>\", \"room_id\": \"<seed:room_id>\", \"label\": \"bench\", \"ttl_seconds\": 3600, \"max_uses\": 1 }`",
+    "notes": "room must be open. The guest token is returned once, here only."
   },
   {
     "file": "webrtc.md",
@@ -5053,6 +5089,18 @@
   },
   {
     "file": "webrtc.md",
+    "rpc": "RoomService.JoinRoomAsGuest",
+    "service": "RoomService",
+    "wire_rpc": "RoomService/JoinRoomAsGuest",
+    "api_alias": "join_room_as_guest",
+    "operation_id": "joinRoomAsGuest",
+    "op_kind": "MUTATION",
+    "request_msg": "JoinRoomAsGuestRequest",
+    "body": "`{ \"guest_token\": \"<seed:guest_token>\", \"display_name\": \"Bench Guest\", \"user_agent\": \"bench/1.0\" }`",
+    "notes": "public: the token of an active guest pass is the credential. Counts one use of the pass."
+  },
+  {
+    "file": "webrtc.md",
     "rpc": "RoomService.ListEgress",
     "service": "RoomService",
     "wire_rpc": "RoomService/ListEgress",
@@ -5065,6 +5113,18 @@
   },
   {
     "file": "webrtc.md",
+    "rpc": "RoomService.ListGuestPasses",
+    "service": "RoomService",
+    "wire_rpc": "RoomService/ListGuestPasses",
+    "api_alias": "list_guest_passes",
+    "operation_id": "listGuestPasses",
+    "op_kind": "READ_ONLY",
+    "request_msg": "ListGuestPassesRequest",
+    "body": "`{ \"tenant_id\": \"<seed:tenant_id>\", \"room_id\": \"<seed:room_id>\", \"page_size\": 20 }`",
+    "notes": "the passes of a room, without their tokens."
+  },
+  {
+    "file": "webrtc.md",
     "rpc": "RoomService.ListRooms",
     "service": "RoomService",
     "wire_rpc": "RoomService/ListRooms",
@@ -5074,6 +5134,18 @@
     "request_msg": "ListRoomsRequest",
     "body": "`{ \"tenant_id\": \"<seed:tenant_id>\", \"state\": \"active\", \"page\": 1, \"page_size\": 20 }`",
     "notes": "`state` filter is optional free-form string; page/page_size int32."
+  },
+  {
+    "file": "webrtc.md",
+    "rpc": "RoomService.RevokeGuestPass",
+    "service": "RoomService",
+    "wire_rpc": "RoomService/RevokeGuestPass",
+    "api_alias": "revoke_guest_pass",
+    "operation_id": "revokeGuestPass",
+    "op_kind": "MUTATION",
+    "request_msg": "RevokeGuestPassRequest",
+    "body": "`{ \"tenant_id\": \"<seed:tenant_id>\", \"guest_pass_id\": \"<seed:guest_pass_id>\", \"keep_connected\": false }`",
+    "notes": "ends the pass and, unless keep_connected, the guests who came in with it."
   },
   {
     "file": "webrtc.md",

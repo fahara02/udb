@@ -25,19 +25,21 @@ const (
 
 // Peer: a participant connection within a room.
 type Peer struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	PeerId        string                 `protobuf:"bytes,1,opt,name=peer_id,json=peerId,proto3" json:"peer_id,omitempty"`                           // @inject_tag: gorm:"primaryKey;column:peer_id;not null"
-	RoomId        string                 `protobuf:"bytes,2,opt,name=room_id,json=roomId,proto3" json:"room_id,omitempty"`                           // @inject_tag: gorm:"column:room_id;not null"
-	TenantId      string                 `protobuf:"bytes,3,opt,name=tenant_id,json=tenantId,proto3" json:"tenant_id,omitempty"`                     // @inject_tag: gorm:"column:tenant_id;not null"
-	DisplayName   string                 `protobuf:"bytes,4,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`            // @inject_tag: gorm:"column:display_name"
-	State         PeerState              `protobuf:"varint,5,opt,name=state,proto3,enum=udb.core.webrtc.entity.v1.PeerState" json:"state,omitempty"` // @inject_tag: gorm:"column:state;not null;serializer:proto_enum"
-	Metadata      string                 `protobuf:"bytes,6,opt,name=metadata,proto3" json:"metadata,omitempty"`                                     // @inject_tag: gorm:"column:metadata"
-	UserAgent     string                 `protobuf:"bytes,7,opt,name=user_agent,json=userAgent,proto3" json:"user_agent,omitempty"`                  // @inject_tag: gorm:"column:user_agent"
-	JoinedAt      *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=joined_at,json=joinedAt,proto3" json:"joined_at,omitempty"`
-	LeftAt        *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=left_at,json=leftAt,proto3" json:"left_at,omitempty"`
-	AuditInfo     *v1.AuditInfo          `protobuf:"bytes,10,opt,name=audit_info,json=auditInfo,proto3" json:"audit_info,omitempty"` // @inject_tag: gorm:"column:audit_info;not null"
-	DeletedAt     *timestamppb.Timestamp `protobuf:"bytes,11,opt,name=deleted_at,json=deletedAt,proto3" json:"deleted_at,omitempty"`
-	DeletedBy     string                 `protobuf:"bytes,12,opt,name=deleted_by,json=deletedBy,proto3" json:"deleted_by,omitempty"`
+	state       protoimpl.MessageState `protogen:"open.v1"`
+	PeerId      string                 `protobuf:"bytes,1,opt,name=peer_id,json=peerId,proto3" json:"peer_id,omitempty"`                           // @inject_tag: gorm:"primaryKey;column:peer_id;not null"
+	RoomId      string                 `protobuf:"bytes,2,opt,name=room_id,json=roomId,proto3" json:"room_id,omitempty"`                           // @inject_tag: gorm:"column:room_id;not null"
+	TenantId    string                 `protobuf:"bytes,3,opt,name=tenant_id,json=tenantId,proto3" json:"tenant_id,omitempty"`                     // @inject_tag: gorm:"column:tenant_id;not null"
+	DisplayName string                 `protobuf:"bytes,4,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`            // @inject_tag: gorm:"column:display_name"
+	State       PeerState              `protobuf:"varint,5,opt,name=state,proto3,enum=udb.core.webrtc.entity.v1.PeerState" json:"state,omitempty"` // @inject_tag: gorm:"column:state;not null;serializer:proto_enum"
+	Metadata    string                 `protobuf:"bytes,6,opt,name=metadata,proto3" json:"metadata,omitempty"`                                     // @inject_tag: gorm:"column:metadata"
+	UserAgent   string                 `protobuf:"bytes,7,opt,name=user_agent,json=userAgent,proto3" json:"user_agent,omitempty"`                  // @inject_tag: gorm:"column:user_agent"
+	JoinedAt    *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=joined_at,json=joinedAt,proto3" json:"joined_at,omitempty"`
+	LeftAt      *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=left_at,json=leftAt,proto3" json:"left_at,omitempty"`
+	AuditInfo   *v1.AuditInfo          `protobuf:"bytes,10,opt,name=audit_info,json=auditInfo,proto3" json:"audit_info,omitempty"` // @inject_tag: gorm:"column:audit_info;not null"
+	DeletedAt   *timestamppb.Timestamp `protobuf:"bytes,11,opt,name=deleted_at,json=deletedAt,proto3" json:"deleted_at,omitempty"`
+	DeletedBy   string                 `protobuf:"bytes,12,opt,name=deleted_by,json=deletedBy,proto3" json:"deleted_by,omitempty"`
+	// The guest pass this peer joined with; empty for a signed-in person.
+	GuestPassId   string `protobuf:"bytes,13,opt,name=guest_pass_id,json=guestPassId,proto3" json:"guest_pass_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -156,11 +158,18 @@ func (x *Peer) GetDeletedBy() string {
 	return ""
 }
 
+func (x *Peer) GetGuestPassId() string {
+	if x != nil {
+		return x.GuestPassId
+	}
+	return ""
+}
+
 var File_udb_core_webrtc_entity_v1_peer_proto protoreflect.FileDescriptor
 
 const file_udb_core_webrtc_entity_v1_peer_proto_rawDesc = "" +
 	"\n" +
-	"$udb/core/webrtc/entity/v1/peer.proto\x12\x19udb.core.webrtc.entity.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1budb/core/common/v1/db.proto\x1a!udb/core/common/v1/security.proto\x1a\x1eudb/core/common/v1/types.proto\x1a%udb/core/webrtc/entity/v1/enums.proto\"\x99\f\n" +
+	"$udb/core/webrtc/entity/v1/peer.proto\x12\x19udb.core.webrtc.entity.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1budb/core/common/v1/db.proto\x1a!udb/core/common/v1/security.proto\x1a\x1eudb/core/common/v1/types.proto\x1a%udb/core/webrtc/entity/v1/enums.proto\"\x93\r\n" +
 	"\x04Peer\x12C\n" +
 	"\apeer_id\x18\x01 \x01(\tB*\x82\xb7\x18&\n" +
 	"\apeer_id\x12\x04UUID\x18\x01(\x01:\x11gen_random_uuid()R\x06peerId\x12.\n" +
@@ -194,7 +203,9 @@ const file_udb_core_webrtc_entity_v1_peer_proto_rawDesc = "" +
 	"\n" +
 	"deleted_by\x18\f \x01(\tB)\x82\xb7\x18%\n" +
 	"\n" +
-	"deleted_by\x12\x04UUIDZ\x11Soft delete actorR\tdeletedBy:\x83\x04\xfa\xb6\x18\xe1\x02\n" +
+	"deleted_by\x12\x04UUIDZ\x11Soft delete actorR\tdeletedBy\x12x\n" +
+	"\rguest_pass_id\x18\r \x01(\tBT\x82\xb7\x18P\n" +
+	"\rguest_pass_id\x12\x04UUIDZ9Guest pass the peer joined with (NULL = signed-in person)R\vguestPassId:\x83\x04\xfa\xb6\x18\xe1\x02\n" +
 	"\x05peers\x12\n" +
 	"udb_webrtc\x18\x02 \x01*+WebRTC peer connections (room participants)0\x018\x01@\x01b\xa3\x01\n" +
 	"\x16peers_tenant_isolation\x1a\x86\x01(tenant_id = NULLIF(current_setting('app.current_tenant_id', true), '')::uuid OR current_setting('app.platform_admin', true) = 'true')(\x01h\x01\x8a\x01 \n" +

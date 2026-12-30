@@ -44,6 +44,7 @@ Each row is a task. Read across to the guide that covers it.
 | Migrating from a hand-written udb wrapper: what the SDK and broker now provide | [migrating-from-a-wrapper.md](migrating-from-a-wrapper.md) |
 | Error reasons: the stable `UDB_*` codes every refusal carries, with fixes | [error-reasons.md](error-reasons.md) |
 | Wire types: the JSON shape of every PostgreSQL column type in a record | [wire-types.md](wire-types.md) |
+| Audio and video calls in a web page, guests included | [calls.md](calls.md) |
 | Native auth, authz, IdP, storage, assets, WebRTC, and SDK facades | [native-services.md](native-services.md) |
 | Production readiness, config, runbooks, SLOs, and validation | [operations.md](operations.md) |
 | Upgrading a database that already has data: pre-flight checks, approval plans, rehearsing on a clone, and what to do when startup fails after a migration applied | [upgrading.md](upgrading.md) |

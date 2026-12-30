@@ -3918,6 +3918,23 @@ def perf_seed(
             js_room_id = js_room.room_id
             fix.set("join_session_room_id", js_room_id)
             cleanups.append(lambda: rooms.CloseRoom(webrtc_pb.CloseRoomRequest(tenant_id=tenant, room_id=js_room_id), metadata=md, timeout=8.0))
+            # One peer that comes back, one that leaves by its token, a pass guests
+            # join with and one that is revoked.
+            for key in ("resume_token", "leave_resume_token"):
+                session = peers.JoinSession(
+                    webrtc_pb.JoinSessionRequest(tenant_id=tenant, room_id=js_room_id, display_name=f"sdk-perf-{key}", metadata="{}", user_agent="sdk-perf"),
+                    metadata=md, timeout=8.0,
+                )
+                fix.set(key, session.resume_token)
+            joinable, revocable = (
+                rooms.CreateGuestPass(
+                    webrtc_pb.CreateGuestPassRequest(tenant_id=tenant, room_id=js_room_id, label=label),
+                    metadata=md, timeout=8.0,
+                )
+                for label in ("sdk-perf-join", "sdk-perf-revoke")
+            )
+            fix.set("guest_token", joinable.guest_token)
+            fix.set("guest_pass_id", revocable.guest_pass.guest_pass_id)
         except grpc.RpcError:
             pass
     except grpc.RpcError:
@@ -4355,9 +4372,13 @@ WEBRTC_EGRESS_OPTIONAL_METHODS = {
 def is_capability_skip(client_cls, method, err_code: str, err_detail: str = "") -> bool:
     if err_code != "FAILED_PRECONDITION":
         return False
-    if client_cls is not RoomServiceClient or method.name not in WEBRTC_EGRESS_OPTIONAL_METHODS:
+    if client_cls is not RoomServiceClient:
         return False
     detail = (err_detail or "").lower()
+    if method.name == "JoinRoomAsGuest":  # guests need a media server
+        return "livekit sfu" in detail
+    if method.name not in WEBRTC_EGRESS_OPTIONAL_METHODS:
+        return False
     return not detail or "webrtc egress" in detail or "egress is not enabled" in detail
 
 

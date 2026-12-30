@@ -157,4 +157,68 @@ class RoomServiceClient extends \Grpc\BaseStub {
         $metadata, $options);
     }
 
+    /**
+     * Create a pass that lets people without an account join ONE room. The pass is
+     * returned once and is not stored; put it in the link you send the guest.
+     * @param \Udb\Core\Webrtc\Services\V1\CreateGuestPassRequest $argument input argument
+     * @param array $metadata metadata
+     * @param array $options call options
+     * @return \Grpc\UnaryCall<\Udb\Core\Webrtc\Services\V1\CreateGuestPassResponse>
+     */
+    public function CreateGuestPass(\Udb\Core\Webrtc\Services\V1\CreateGuestPassRequest $argument,
+      $metadata = [], $options = []) {
+        return $this->_simpleRequest('/udb.core.webrtc.services.v1.RoomService/CreateGuestPass',
+        $argument,
+        ['\Udb\Core\Webrtc\Services\V1\CreateGuestPassResponse', 'decode'],
+        $metadata, $options);
+    }
+
+    /**
+     * List a room's guest passes, newest first. The passes themselves are not returned.
+     * @param \Udb\Core\Webrtc\Services\V1\ListGuestPassesRequest $argument input argument
+     * @param array $metadata metadata
+     * @param array $options call options
+     * @return \Grpc\UnaryCall<\Udb\Core\Webrtc\Services\V1\ListGuestPassesResponse>
+     */
+    public function ListGuestPasses(\Udb\Core\Webrtc\Services\V1\ListGuestPassesRequest $argument,
+      $metadata = [], $options = []) {
+        return $this->_simpleRequest('/udb.core.webrtc.services.v1.RoomService/ListGuestPasses',
+        $argument,
+        ['\Udb\Core\Webrtc\Services\V1\ListGuestPassesResponse', 'decode'],
+        $metadata, $options);
+    }
+
+    /**
+     * Revoke a guest pass: nobody joins with it again, and guests who joined with
+     * it are removed from the call unless keep_connected is set.
+     * @param \Udb\Core\Webrtc\Services\V1\RevokeGuestPassRequest $argument input argument
+     * @param array $metadata metadata
+     * @param array $options call options
+     * @return \Grpc\UnaryCall<\Udb\Core\Webrtc\Services\V1\RevokeGuestPassResponse>
+     */
+    public function RevokeGuestPass(\Udb\Core\Webrtc\Services\V1\RevokeGuestPassRequest $argument,
+      $metadata = [], $options = []) {
+        return $this->_simpleRequest('/udb.core.webrtc.services.v1.RoomService/RevokeGuestPass',
+        $argument,
+        ['\Udb\Core\Webrtc\Services\V1\RevokeGuestPassResponse', 'decode'],
+        $metadata, $options);
+    }
+
+    /**
+     * Join the pass's room as a guest, without an account or a bearer: the pass is
+     * the credential. Needs a LiveKit SFU; the answer carries the LiveKit URL and a
+     * short-lived token for this room and this guest only.
+     * @param \Udb\Core\Webrtc\Services\V1\JoinRoomAsGuestRequest $argument input argument
+     * @param array $metadata metadata
+     * @param array $options call options
+     * @return \Grpc\UnaryCall<\Udb\Core\Webrtc\Services\V1\JoinRoomAsGuestResponse>
+     */
+    public function JoinRoomAsGuest(\Udb\Core\Webrtc\Services\V1\JoinRoomAsGuestRequest $argument,
+      $metadata = [], $options = []) {
+        return $this->_simpleRequest('/udb.core.webrtc.services.v1.RoomService/JoinRoomAsGuest',
+        $argument,
+        ['\Udb\Core\Webrtc\Services\V1\JoinRoomAsGuestResponse', 'decode'],
+        $metadata, $options);
+    }
+
 }

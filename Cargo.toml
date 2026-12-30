@@ -39,6 +39,7 @@ include = [
     "/docs/generated/contract-baseline.bin",
     "/docs/generated/udb-native-contract.json",
     "/proto/udb/**",
+    "/call-templates/**",
     "/sdk-templates/**",
     "/src/**",
     "/third_party/googleapis/**",

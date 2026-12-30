@@ -149,7 +149,7 @@ Which native service needs which backend (from
 | MinIO / S3 | storage, asset, backup artifacts, proto-declared buckets | `UDB_MINIO_ENDPOINT`, `UDB_MINIO_ACCESS_KEY`, `UDB_MINIO_SECRET_KEY`, `UDB_MINIO_REGION`, `UDB_STORAGE_BUCKET` |
 | Qdrant | proto-declared vector collections | `UDB_QDRANT_URL` |
 | Kafka | notification, CDC to Kafka topics, the embedding sidecar | `UDB_KAFKA_BROKERS`, `UDB_CDC_JOURNAL_ONLY=false` |
-| LiveKit | WebRTC media through an SFU | `UDB_LIVEKIT_URL`, `UDB_LIVEKIT_API_KEY`, `UDB_LIVEKIT_API_SECRET`, `UDB_WEBRTC_GRPC_ADDR` |
+| LiveKit | WebRTC media through an SFU | `UDB_LIVEKIT_URL`, `UDB_LIVEKIT_PUBLIC_URL`, `UDB_LIVEKIT_API_KEY`, `UDB_LIVEKIT_API_SECRET`, `UDB_WEBRTC_GRPC_ADDR` |
 
 ### Turn on Redis (cache service, shared rate limiting)
 
@@ -201,13 +201,14 @@ Postgres journal and local streams.
 
 ### Turn on LiveKit (WebRTC SFU)
 
-1. Uncomment the `livekit` service, the five `UDB_LIVEKIT_*` /
+1. Uncomment the `livekit` service, the six `UDB_LIVEKIT_*` /
    `UDB_WEBRTC_GRPC_ADDR` lines, the `50071` port and the `depends_on` entry.
 2. `docker compose up -d --wait`.
 
 `--dev` LiveKit uses the `devkey`/`secret` pair and plaintext `ws://`, which the
 broker accepts only with `UDB_LIVEKIT_ALLOW_INSECURE=1`. For real use, give
-LiveKit its own keys and a TLS (`wss://`) endpoint, and remove that line.
+LiveKit its own keys and a TLS (`wss://`) endpoint as `UDB_LIVEKIT_PUBLIC_URL`,
+and remove that line. [docs/calls.md](../docs/calls.md) has the application's side.
 Browsers connect to LiveKit directly, so its ports must be reachable from them.
 
 ### Turn a native service off

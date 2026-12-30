@@ -503,6 +503,9 @@ the content through `EmbeddingService` instead.
 
 ## WebRTC And Signalling
 
+For audio and video calls in a web page start with [calls.md](calls.md):
+`udb gen calls` writes the client and your server's side.
+
 WebRTC services cover rooms, peers, tracks, TURN credentials, and bidirectional
 signaling. Durable room/peer/track data is stored through the native control
 plane; signaling fan-out is transient.
@@ -518,10 +521,10 @@ signaling directly.
 | `UDB_WS_SIGNALLING_ADDR` | Enables the WebSocket bridge |
 | `UDB_WS_SIGNALLING_PROTOCOL` | `pixelstreaming` or `json-relay` |
 | `UDB_WS_SIGNALLING_TOKEN` | Optional shared handshake token |
-
 | `UDB_LIVEKIT_URL`, `UDB_LIVEKIT_API_KEY`, `UDB_LIVEKIT_API_SECRET` | The LiveKit media server that carries the calls |
-| `UDB_WEBRTC_STALE_PEER_TIMEOUT_SECS` | Silence after which a participant counts as gone (default 120; 0 = never) |
-| `UDB_WEBRTC_REAP_INTERVAL_SECS` | How often that is checked (default 60; 0 = never). With a media server, a participant it still has in the call is kept |
+| `UDB_LIVEKIT_PUBLIC_URL` | Its `wss://` address for browsers, when it differs from the broker's |
+| `UDB_WEBRTC_STALE_PEER_TIMEOUT_SECS` | Silence after which a participant counts as gone (default 120, with LiveKit 30; 0 = never) |
+| `UDB_WEBRTC_REAP_INTERVAL_SECS` | How often that is checked (default 60, with LiveKit 15; 0 = never). With a media server, a participant it still has in the call is kept |
 
 TLS for `wss://` is normally terminated by a gateway such as nginx or Envoy.
 
@@ -531,16 +534,26 @@ A guest pass lets someone without a UDB account join one room.
 
 1. A signed-in member calls `RoomService.CreateGuestPass` for an open room. The answer
    holds the guest token, once; UDB stores only its keyed hash. `ttl_seconds` is 24 hours
-   by default and at most 30 days. `max_uses` limits the joins (0 = any number); a guest who
-   reloads the page joins again, so 1 is strict.
+   by default and at most 30 days. `max_uses` limits the joins (0 = any number); coming back
+   with the join's `resume_token` is not another one. With `wait_for_member` guests are let in
+   only while a member is in the call, and wait again when the last one leaves.
 2. Your application gives the token to the guest, for example in a link.
 3. The guest's client calls `RoomService.JoinRoomAsGuest` with the token and a display name.
    The call is public: the token is the credential, and it opens that room only.
 
 `ListGuestPasses` shows a room's passes without their tokens. `RevokeGuestPass` ends one and
 removes the guests who came in with it, unless `keep_connected` is set. A refused join says
-why: `GUEST_PASS_INVALID`, `GUEST_PASS_EXPIRED`, `GUEST_PASS_REVOKED` or `GUEST_PASS_USED_UP`.
+why: `GUEST_PASS_INVALID`, `GUEST_PASS_EXPIRED`, `GUEST_PASS_REVOKED`, `GUEST_PASS_USED_UP` or
+`NO_MEMBER_PRESENT`.
 Guest passes need `UDB_SESSION_HASH_SECRET`.
+
+### Coming back into a call
+
+`JoinSession` and `JoinRoomAsGuest` answer with a `resume_token`. `PeerService.ResumeSession`
+(for a guest: `JoinRoomAsGuest` with the token) returns the same participant after a reload or
+a lost connection, also when they were counted out in the meantime, as long as the room has a
+place. `PeerService.LeaveSession` is public: the token is the credential, and it ends that
+participant only. `CALL_ENDED` means they left, were removed, or the room was closed.
 
 ## Control Distribution
 

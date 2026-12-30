@@ -77,6 +77,51 @@ public final class WebrtcServiceProto {
     com.google.protobuf.GeneratedMessage.FieldAccessorTable
       internal_static_udb_core_webrtc_services_v1_ListRoomsResponse_fieldAccessorTable;
   static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_udb_core_webrtc_services_v1_GuestPassInfo_descriptor;
+  static final
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_udb_core_webrtc_services_v1_GuestPassInfo_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_udb_core_webrtc_services_v1_CreateGuestPassRequest_descriptor;
+  static final
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_udb_core_webrtc_services_v1_CreateGuestPassRequest_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_udb_core_webrtc_services_v1_CreateGuestPassResponse_descriptor;
+  static final
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_udb_core_webrtc_services_v1_CreateGuestPassResponse_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_udb_core_webrtc_services_v1_ListGuestPassesRequest_descriptor;
+  static final
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_udb_core_webrtc_services_v1_ListGuestPassesRequest_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_udb_core_webrtc_services_v1_ListGuestPassesResponse_descriptor;
+  static final
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_udb_core_webrtc_services_v1_ListGuestPassesResponse_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_udb_core_webrtc_services_v1_RevokeGuestPassRequest_descriptor;
+  static final
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_udb_core_webrtc_services_v1_RevokeGuestPassRequest_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_udb_core_webrtc_services_v1_RevokeGuestPassResponse_descriptor;
+  static final
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_udb_core_webrtc_services_v1_RevokeGuestPassResponse_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_udb_core_webrtc_services_v1_JoinRoomAsGuestRequest_descriptor;
+  static final
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_udb_core_webrtc_services_v1_JoinRoomAsGuestRequest_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_udb_core_webrtc_services_v1_JoinRoomAsGuestResponse_descriptor;
+  static final
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_udb_core_webrtc_services_v1_JoinRoomAsGuestResponse_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
     internal_static_udb_core_webrtc_services_v1_JoinRoomRequest_descriptor;
   static final
     com.google.protobuf.GeneratedMessage.FieldAccessorTable
@@ -96,6 +141,26 @@ public final class WebrtcServiceProto {
   static final
     com.google.protobuf.GeneratedMessage.FieldAccessorTable
       internal_static_udb_core_webrtc_services_v1_JoinSessionResponse_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_udb_core_webrtc_services_v1_ResumeSessionRequest_descriptor;
+  static final
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_udb_core_webrtc_services_v1_ResumeSessionRequest_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_udb_core_webrtc_services_v1_ResumeSessionResponse_descriptor;
+  static final
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_udb_core_webrtc_services_v1_ResumeSessionResponse_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_udb_core_webrtc_services_v1_LeaveSessionRequest_descriptor;
+  static final
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_udb_core_webrtc_services_v1_LeaveSessionRequest_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_udb_core_webrtc_services_v1_LeaveSessionResponse_descriptor;
+  static final
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_udb_core_webrtc_services_v1_LeaveSessionResponse_fieldAccessorTable;
   static final com.google.protobuf.Descriptors.Descriptor
     internal_static_udb_core_webrtc_services_v1_LeaveRoomRequest_descriptor;
   static final
@@ -250,520 +315,728 @@ public final class WebrtcServiceProto {
       "total_count\030\002 \001(\005R\ntotalCount\0222\n\005error\030\003" +
       " \001(\0132\034.udb.core.common.v1.ApiErrorR\005erro" +
       "r\022&\n\017next_page_token\030\004 \001(\tR\rnextPageToke" +
-      "n:\035\232\262\031\031\010\001\032\003udb(\260\352\0010\003@\001J\006webrtcP\001\"\304\001\n\017Joi" +
-      "nRoomRequest\022\033\n\ttenant_id\030\001 \001(\tR\010tenantI" +
-      "d\022\027\n\007room_id\030\002 \001(\tR\006roomId\022!\n\014display_na" +
-      "me\030\003 \001(\tR\013displayName\022\032\n\010metadata\030\004 \001(\tR" +
-      "\010metadata\022\035\n\nuser_agent\030\005 \001(\tR\tuserAgent" +
-      ":\035\232\262\031\031\010\001\032\003udb(\260\352\0010\003@\001J\006webrtcP\001\"\342\001\n\020Join" +
-      "RoomResponse\0223\n\004peer\030\001 \001(\0132\037.udb.core.we" +
-      "brtc.entity.v1.PeerR\004peer\022F\n\016existing_pe" +
-      "ers\030\002 \003(\0132\037.udb.core.webrtc.entity.v1.Pe" +
-      "erR\rexistingPeers\0222\n\005error\030\003 \001(\0132\034.udb.c" +
-      "ore.common.v1.ApiErrorR\005error:\035\232\262\031\031\010\001\032\003u" +
-      "db(\260\352\0010\003@\001J\006webrtcP\001\"\350\001\n\022JoinSessionRequ" +
-      "est\022\033\n\ttenant_id\030\001 \001(\tR\010tenantId\022\027\n\007room" +
-      "_id\030\002 \001(\tR\006roomId\022!\n\014display_name\030\003 \001(\tR" +
-      "\013displayName\022\032\n\010metadata\030\004 \001(\tR\010metadata" +
-      "\022\035\n\nuser_agent\030\005 \001(\tR\tuserAgent\022\037\n\013ttl_s" +
-      "econds\030\006 \001(\005R\nttlSeconds:\035\232\262\031\031\010\001\032\003udb(\260\352" +
-      "\0010\003@\001J\006webrtcP\001\"\351\002\n\023JoinSessionResponse\022" +
-      "3\n\004peer\030\001 \001(\0132\037.udb.core.webrtc.entity.v" +
-      "1.PeerR\004peer\022F\n\016existing_peers\030\002 \003(\0132\037.u" +
-      "db.core.webrtc.entity.v1.PeerR\rexistingP" +
-      "eers\022G\n\013ice_servers\030\003 \003(\0132&.udb.core.web" +
-      "rtc.services.v1.IceServerR\niceServers\0229\n" +
-      "\nexpires_at\030\004 \001(\0132\032.google.protobuf.Time" +
-      "stampR\texpiresAt\0222\n\005error\030\005 \001(\0132\034.udb.co" +
-      "re.common.v1.ApiErrorR\005error:\035\232\262\031\031\010\001\032\003ud" +
-      "b(\260\352\0010\003@\001J\006webrtcP\001\"\200\001\n\020LeaveRoomRequest" +
-      "\022\033\n\ttenant_id\030\001 \001(\tR\010tenantId\022\027\n\007room_id" +
-      "\030\002 \001(\tR\006roomId\022\027\n\007peer_id\030\003 \001(\tR\006peerId:" +
-      "\035\232\262\031\031\010\001\032\003udb(\260\352\0010\003@\001J\006webrtcP\001\"\200\001\n\021Leave" +
-      "RoomResponse\022\030\n\007success\030\001 \001(\010R\007success\0222" +
-      "\n\005error\030\002 \001(\0132\034.udb.core.common.v1.ApiEr" +
-      "rorR\005error:\035\232\262\031\031\010\001\032\003udb(\260\352\0010\003@\001J\006webrtcP" +
-      "\001\"e\n\016GetPeerRequest\022\033\n\ttenant_id\030\001 \001(\tR\010" +
-      "tenantId\022\027\n\007peer_id\030\002 \001(\tR\006peerId:\035\232\262\031\031\010" +
-      "\001\032\003udb(\260\352\0010\003@\001J\006webrtcP\001\"\231\001\n\017GetPeerResp" +
-      "onse\0223\n\004peer\030\001 \001(\0132\037.udb.core.webrtc.ent" +
-      "ity.v1.PeerR\004peer\0222\n\005error\030\002 \001(\0132\034.udb.c" +
-      "ore.common.v1.ApiErrorR\005error:\035\232\262\031\031\010\001\032\003u" +
-      "db(\260\352\0010\003@\001J\006webrtcP\001\"\271\001\n\020ListPeersReques" +
+      "n:\035\232\262\031\031\010\001\032\003udb(\260\352\0010\003@\001J\006webrtcP\001\"\303\004\n\rGue" +
+      "stPassInfo\022\"\n\rguest_pass_id\030\001 \001(\tR\013guest" +
+      "PassId\022\033\n\ttenant_id\030\002 \001(\tR\010tenantId\022\027\n\007r" +
+      "oom_id\030\003 \001(\tR\006roomId\022\024\n\005label\030\004 \001(\tR\005lab" +
+      "el\022\031\n\010max_uses\030\005 \001(\005R\007maxUses\022\033\n\tuse_cou" +
+      "nt\030\006 \001(\005R\010useCount\0229\n\nexpires_at\030\007 \001(\0132\032" +
+      ".google.protobuf.TimestampR\texpiresAt\0229\n" +
+      "\ncreated_at\030\010 \001(\0132\032.google.protobuf.Time" +
+      "stampR\tcreatedAt\022\035\n\ncreated_by\030\t \001(\tR\tcr" +
+      "eatedBy\0229\n\nrevoked_at\030\n \001(\0132\032.google.pro" +
+      "tobuf.TimestampR\trevokedAt\022\035\n\nrevoked_by" +
+      "\030\013 \001(\tR\trevokedBy\022<\n\014last_used_at\030\014 \001(\0132" +
+      "\032.google.protobuf.TimestampR\nlastUsedAt\022" +
+      "\026\n\006status\030\r \001(\tR\006status\022&\n\017wait_for_memb" +
+      "er\030\016 \001(\010R\rwaitForMember:\035\232\262\031\031\010\001\032\003udb(\260\352\001" +
+      "0\003@\001J\006webrtcP\001\"\347\001\n\026CreateGuestPassReques" +
       "t\022\033\n\ttenant_id\030\001 \001(\tR\010tenantId\022\027\n\007room_i" +
-      "d\030\002 \001(\tR\006roomId\022\024\n\005state\030\003 \001(\tR\005state\022\033\n" +
-      "\tpage_size\030\004 \001(\005R\010pageSize\022\035\n\npage_token" +
-      "\030\005 \001(\tR\tpageToken:\035\232\262\031\031\010\001\032\003udb(\260\352\0010\003@\001J\006" +
-      "webrtcP\001\"\305\001\n\021ListPeersResponse\0225\n\005peers\030" +
-      "\001 \003(\0132\037.udb.core.webrtc.entity.v1.PeerR\005" +
-      "peers\0222\n\005error\030\002 \001(\0132\034.udb.core.common.v" +
-      "1.ApiErrorR\005error\022&\n\017next_page_token\030\003 \001" +
-      "(\tR\rnextPageToken:\035\232\262\031\031\010\001\032\003udb(\260\352\0010\003@\001J\006" +
-      "webrtcP\001\"\345\001\n\023PublishTrackRequest\022\033\n\ttena" +
-      "nt_id\030\001 \001(\tR\010tenantId\022\027\n\007room_id\030\002 \001(\tR\006" +
-      "roomId\022\027\n\007peer_id\030\003 \001(\tR\006peerId\022\022\n\004kind\030" +
-      "\004 \001(\tR\004kind\022\024\n\005label\030\005 \001(\tR\005label\022\032\n\010set" +
-      "tings\030\006 \001(\tR\010settings\022\032\n\010metadata\030\007 \001(\tR" +
-      "\010metadata:\035\232\262\031\031\010\001\032\003udb(\260\352\0010\003@\001J\006webrtcP\001" +
-      "\"\236\001\n\024PublishTrackResponse\022\031\n\010track_id\030\001 " +
-      "\001(\tR\007trackId\022\030\n\007message\030\002 \001(\tR\007message\0222" +
-      "\n\005error\030\003 \001(\0132\034.udb.core.common.v1.ApiEr" +
-      "rorR\005error:\035\232\262\031\031\010\001\032\003udb(\260\352\0010\003@\001J\006webrtcP" +
-      "\001\"n\n\025UnpublishTrackRequest\022\033\n\ttenant_id\030" +
-      "\001 \001(\tR\010tenantId\022\031\n\010track_id\030\002 \001(\tR\007track" +
-      "Id:\035\232\262\031\031\010\001\032\003udb(\260\352\0010\003@\001J\006webrtcP\001\"\205\001\n\026Un" +
-      "publishTrackResponse\022\030\n\007success\030\001 \001(\010R\007s" +
+      "d\030\002 \001(\tR\006roomId\022\024\n\005label\030\003 \001(\tR\005label\022\037\n" +
+      "\013ttl_seconds\030\004 \001(\003R\nttlSeconds\022\031\n\010max_us" +
+      "es\030\005 \001(\005R\007maxUses\022&\n\017wait_for_member\030\006 \001" +
+      "(\010R\rwaitForMember:\035\232\262\031\031\010\001\032\003udb(\260\352\0010\003@\001J\006" +
+      "webrtcP\001\"\342\001\n\027CreateGuestPassResponse\022I\n\n" +
+      "guest_pass\030\001 \001(\0132*.udb.core.webrtc.servi" +
+      "ces.v1.GuestPassInfoR\tguestPass\022)\n\013guest" +
+      "_token\030\002 \001(\tB\010\350\265\030\001\360\265\030\001R\nguestToken\0222\n\005er" +
+      "ror\030\003 \001(\0132\034.udb.core.common.v1.ApiErrorR" +
+      "\005error:\035\232\262\031\031\010\001\032\003udb(\260\352\0010\003@\001J\006webrtcP\001\"\251\001" +
+      "\n\026ListGuestPassesRequest\022\033\n\ttenant_id\030\001 " +
+      "\001(\tR\010tenantId\022\027\n\007room_id\030\002 \001(\tR\006roomId\022\033" +
+      "\n\tpage_size\030\003 \001(\005R\010pageSize\022\035\n\npage_toke" +
+      "n\030\004 \001(\tR\tpageToken:\035\232\262\031\031\010\001\032\003udb(\260\352\0010\003@\001J" +
+      "\006webrtcP\001\"\343\001\n\027ListGuestPassesResponse\022M\n" +
+      "\014guest_passes\030\001 \003(\0132*.udb.core.webrtc.se" +
+      "rvices.v1.GuestPassInfoR\013guestPasses\022&\n\017" +
+      "next_page_token\030\002 \001(\tR\rnextPageToken\0222\n\005" +
+      "error\030\003 \001(\0132\034.udb.core.common.v1.ApiErro" +
+      "rR\005error:\035\232\262\031\031\010\001\032\003udb(\260\352\0010\003@\001J\006webrtcP\001\"" +
+      "\237\001\n\026RevokeGuestPassRequest\022\033\n\ttenant_id\030" +
+      "\001 \001(\tR\010tenantId\022\"\n\rguest_pass_id\030\002 \001(\tR\013" +
+      "guestPassId\022%\n\016keep_connected\030\003 \001(\010R\rkee" +
+      "pConnected:\035\232\262\031\031\010\001\032\003udb(\260\352\0010\003@\001J\006webrtcP" +
+      "\001\"\345\001\n\027RevokeGuestPassResponse\022I\n\nguest_p" +
+      "ass\030\001 \001(\0132*.udb.core.webrtc.services.v1." +
+      "GuestPassInfoR\tguestPass\022,\n\022removed_peer" +
+      "_count\030\002 \001(\005R\020removedPeerCount\0222\n\005error\030" +
+      "\003 \001(\0132\034.udb.core.common.v1.ApiErrorR\005err" +
+      "or:\035\232\262\031\031\010\001\032\003udb(\260\352\0010\003@\001J\006webrtcP\001\"\321\001\n\026Jo" +
+      "inRoomAsGuestRequest\022)\n\013guest_token\030\001 \001(" +
+      "\tB\010\350\265\030\001\360\265\030\001R\nguestToken\022!\n\014display_name\030" +
+      "\002 \001(\tR\013displayName\022\035\n\nuser_agent\030\003 \001(\tR\t" +
+      "userAgent\022+\n\014resume_token\030\004 \001(\tB\010\350\265\030\001\360\265\030" +
+      "\001R\013resumeToken:\035\232\262\031\031\010\001\032\003udb(\260\352\0010\003@\001J\006web" +
+      "rtcP\001\"\316\003\n\027JoinRoomAsGuestResponse\022\027\n\007roo" +
+      "m_id\030\001 \001(\tR\006roomId\022\027\n\007peer_id\030\002 \001(\tR\006pee" +
+      "rId\022\"\n\rguest_pass_id\030\003 \001(\tR\013guestPassId\022" +
+      "\027\n\007sfu_url\030\004 \001(\tR\006sfuUrl\022.\n\016sfu_join_tok" +
+      "en\030\005 \001(\tB\010\350\265\030\001\360\265\030\001R\014sfuJoinToken\022K\n\024sfu_" +
+      "token_expires_at\030\006 \001(\0132\032.google.protobuf" +
+      ".TimestampR\021sfuTokenExpiresAt\0222\n\005error\030\007" +
+      " \001(\0132\034.udb.core.common.v1.ApiErrorR\005erro" +
+      "r\022G\n\013ice_servers\030\010 \003(\0132&.udb.core.webrtc" +
+      ".services.v1.IceServerR\niceServers\022+\n\014re" +
+      "sume_token\030\t \001(\tB\010\350\265\030\001\360\265\030\001R\013resumeToken:" +
+      "\035\232\262\031\031\010\001\032\003udb(\260\352\0010\003@\001J\006webrtcP\001\"\304\001\n\017JoinR" +
+      "oomRequest\022\033\n\ttenant_id\030\001 \001(\tR\010tenantId\022" +
+      "\027\n\007room_id\030\002 \001(\tR\006roomId\022!\n\014display_name" +
+      "\030\003 \001(\tR\013displayName\022\032\n\010metadata\030\004 \001(\tR\010m" +
+      "etadata\022\035\n\nuser_agent\030\005 \001(\tR\tuserAgent:\035" +
+      "\232\262\031\031\010\001\032\003udb(\260\352\0010\003@\001J\006webrtcP\001\"\342\001\n\020JoinRo" +
+      "omResponse\0223\n\004peer\030\001 \001(\0132\037.udb.core.webr" +
+      "tc.entity.v1.PeerR\004peer\022F\n\016existing_peer" +
+      "s\030\002 \003(\0132\037.udb.core.webrtc.entity.v1.Peer" +
+      "R\rexistingPeers\0222\n\005error\030\003 \001(\0132\034.udb.cor" +
+      "e.common.v1.ApiErrorR\005error:\035\232\262\031\031\010\001\032\003udb" +
+      "(\260\352\0010\003@\001J\006webrtcP\001\"\350\001\n\022JoinSessionReques" +
+      "t\022\033\n\ttenant_id\030\001 \001(\tR\010tenantId\022\027\n\007room_i" +
+      "d\030\002 \001(\tR\006roomId\022!\n\014display_name\030\003 \001(\tR\013d" +
+      "isplayName\022\032\n\010metadata\030\004 \001(\tR\010metadata\022\035" +
+      "\n\nuser_agent\030\005 \001(\tR\tuserAgent\022\037\n\013ttl_sec" +
+      "onds\030\006 \001(\005R\nttlSeconds:\035\232\262\031\031\010\001\032\003udb(\260\352\0010" +
+      "\003@\001J\006webrtcP\001\"\254\004\n\023JoinSessionResponse\0223\n" +
+      "\004peer\030\001 \001(\0132\037.udb.core.webrtc.entity.v1." +
+      "PeerR\004peer\022F\n\016existing_peers\030\002 \003(\0132\037.udb" +
+      ".core.webrtc.entity.v1.PeerR\rexistingPee" +
+      "rs\022G\n\013ice_servers\030\003 \003(\0132&.udb.core.webrt" +
+      "c.services.v1.IceServerR\niceServers\0229\n\ne" +
+      "xpires_at\030\004 \001(\0132\032.google.protobuf.Timest" +
+      "ampR\texpiresAt\0222\n\005error\030\005 \001(\0132\034.udb.core" +
+      ".common.v1.ApiErrorR\005error\022\027\n\007sfu_url\030\006 " +
+      "\001(\tR\006sfuUrl\022.\n\016sfu_join_token\030\007 \001(\tB\010\350\265\030" +
+      "\001\360\265\030\001R\014sfuJoinToken\022K\n\024sfu_token_expires" +
+      "_at\030\010 \001(\0132\032.google.protobuf.TimestampR\021s" +
+      "fuTokenExpiresAt\022+\n\014resume_token\030\t \001(\tB\010" +
+      "\350\265\030\001\360\265\030\001R\013resumeToken:\035\232\262\031\031\010\001\032\003udb(\260\352\0010\003" +
+      "@\001J\006webrtcP\001\"\240\001\n\024ResumeSessionRequest\022\033\n" +
+      "\ttenant_id\030\001 \001(\tR\010tenantId\022+\n\014resume_tok" +
+      "en\030\002 \001(\tB\010\350\265\030\001\360\265\030\001R\013resumeToken\022\037\n\013ttl_s" +
+      "econds\030\003 \001(\005R\nttlSeconds:\035\232\262\031\031\010\001\032\003udb(\260\352" +
+      "\0010\003@\001J\006webrtcP\001\"\256\004\n\025ResumeSessionRespons" +
+      "e\0223\n\004peer\030\001 \001(\0132\037.udb.core.webrtc.entity" +
+      ".v1.PeerR\004peer\022F\n\016existing_peers\030\002 \003(\0132\037" +
+      ".udb.core.webrtc.entity.v1.PeerR\rexistin" +
+      "gPeers\022G\n\013ice_servers\030\003 \003(\0132&.udb.core.w" +
+      "ebrtc.services.v1.IceServerR\niceServers\022" +
+      "9\n\nexpires_at\030\004 \001(\0132\032.google.protobuf.Ti" +
+      "mestampR\texpiresAt\0222\n\005error\030\005 \001(\0132\034.udb." +
+      "core.common.v1.ApiErrorR\005error\022\027\n\007sfu_ur" +
+      "l\030\006 \001(\tR\006sfuUrl\022.\n\016sfu_join_token\030\007 \001(\tB" +
+      "\010\350\265\030\001\360\265\030\001R\014sfuJoinToken\022K\n\024sfu_token_exp" +
+      "ires_at\030\010 \001(\0132\032.google.protobuf.Timestam" +
+      "pR\021sfuTokenExpiresAt\022+\n\014resume_token\030\t \001" +
+      "(\tB\010\350\265\030\001\360\265\030\001R\013resumeToken:\035\232\262\031\031\010\001\032\003udb(\260" +
+      "\352\0010\003@\001J\006webrtcP\001\"a\n\023LeaveSessionRequest\022" +
+      "+\n\014resume_token\030\001 \001(\tB\010\350\265\030\001\360\265\030\001R\013resumeT" +
+      "oken:\035\232\262\031\031\010\001\032\003udb(\260\352\0010\003@\001J\006webrtcP\001\"\203\001\n\024" +
+      "LeaveSessionResponse\022\030\n\007success\030\001 \001(\010R\007s" +
       "uccess\0222\n\005error\030\002 \001(\0132\034.udb.core.common." +
       "v1.ApiErrorR\005error:\035\232\262\031\031\010\001\032\003udb(\260\352\0010\003@\001J" +
-      "\006webrtcP\001\"\177\n\020MuteTrackRequest\022\033\n\ttenant_" +
-      "id\030\001 \001(\tR\010tenantId\022\031\n\010track_id\030\002 \001(\tR\007tr" +
-      "ackId\022\024\n\005muted\030\003 \001(\010R\005muted:\035\232\262\031\031\010\001\032\003udb" +
-      "(\260\352\0010\003@\001J\006webrtcP\001\"\200\001\n\021MuteTrackResponse" +
-      "\022\030\n\007message\030\001 \001(\tR\007message\0222\n\005error\030\002 \001(" +
-      "\0132\034.udb.core.common.v1.ApiErrorR\005error:\035" +
-      "\232\262\031\031\010\001\032\003udb(\260\352\0010\003@\001J\006webrtcP\001\"\321\001\n\021ListTr" +
-      "acksRequest\022\033\n\ttenant_id\030\001 \001(\tR\010tenantId" +
-      "\022\027\n\007room_id\030\002 \001(\tR\006roomId\022\027\n\007peer_id\030\003 \001" +
-      "(\tR\006peerId\022\022\n\004kind\030\004 \001(\tR\004kind\022\033\n\tpage_s" +
-      "ize\030\005 \001(\005R\010pageSize\022\035\n\npage_token\030\006 \001(\tR" +
-      "\tpageToken:\035\232\262\031\031\010\001\032\003udb(\260\352\0010\003@\001J\006webrtcP" +
-      "\001\"\311\001\n\022ListTracksResponse\0228\n\006tracks\030\001 \003(\013" +
-      "2 .udb.core.webrtc.entity.v1.TrackR\006trac" +
-      "ks\0222\n\005error\030\002 \001(\0132\034.udb.core.common.v1.A" +
-      "piErrorR\005error\022&\n\017next_page_token\030\003 \001(\tR" +
-      "\rnextPageToken:\035\232\262\031\031\010\001\032\003udb(\260\352\0010\003@\001J\006web" +
-      "rtcP\001\"z\n\tIceServer\022\022\n\004urls\030\001 \003(\tR\004urls\022\032" +
-      "\n\010username\030\002 \001(\tR\010username\022\036\n\ncredential" +
-      "\030\003 \001(\tR\ncredential:\035\232\262\031\031\010\001\032\003udb(\260\352\0010\003@\001J" +
-      "\006webrtcP\001\"\250\001\n\027IssueCredentialsRequest\022\033\n" +
-      "\ttenant_id\030\001 \001(\tR\010tenantId\022\027\n\007room_id\030\002 " +
-      "\001(\tR\006roomId\022\027\n\007peer_id\030\003 \001(\tR\006peerId\022\037\n\013" +
-      "ttl_seconds\030\004 \001(\005R\nttlSeconds:\035\232\262\031\031\010\001\032\003u" +
-      "db(\260\352\0010\003@\001J\006webrtcP\001\"\365\002\n\030IssueCredential" +
-      "sResponse\022G\n\013ice_servers\030\001 \003(\0132&.udb.cor" +
-      "e.webrtc.services.v1.IceServerR\niceServe" +
-      "rs\022\032\n\010username\030\002 \001(\tR\010username\022\036\n\ncreden" +
-      "tial\030\003 \001(\tR\ncredential\022\037\n\013ttl_seconds\030\004 " +
-      "\001(\005R\nttlSeconds\0229\n\nexpires_at\030\005 \001(\0132\032.go" +
-      "ogle.protobuf.TimestampR\texpiresAt\0222\n\005er" +
-      "ror\030\006 \001(\0132\034.udb.core.common.v1.ApiErrorR" +
-      "\005error\022%\n\016allowed_action\030\007 \001(\tR\rallowedA" +
-      "ction:\035\232\262\031\031\010\001\032\003udb(\260\352\0010\003@\001J\006webrtcP\001\"\205\002\n" +
-      "\rSignalRequest\022\027\n\007room_id\030\001 \001(\tR\006roomId\022" +
-      "\027\n\007peer_id\030\002 \001(\tR\006peerId\022\033\n\ttenant_id\030\007 " +
-      "\001(\tR\010tenantId\022\035\n\toffer_sdp\030\003 \001(\tH\000R\010offe" +
-      "rSdp\022\037\n\nanswer_sdp\030\004 \001(\tH\000R\tanswerSdp\022%\n" +
-      "\rice_candidate\030\005 \001(\tH\000R\014iceCandidate\022\024\n\004" +
-      "ping\030\006 \001(\010H\000R\004ping:\035\232\262\031\031\010\001\032\003udb(\260\352\0010\003@\001J" +
-      "\006webrtcP\001B\t\n\007payload\"\244\002\n\016SignalResponse\022" +
-      "\035\n\toffer_sdp\030\001 \001(\tH\000R\010offerSdp\022\037\n\nanswer" +
-      "_sdp\030\002 \001(\tH\000R\tanswerSdp\022%\n\rice_candidate" +
-      "\030\003 \001(\tH\000R\014iceCandidate\022!\n\013peer_joined\030\004 " +
-      "\001(\tH\000R\npeerJoined\022\035\n\tpeer_left\030\005 \001(\tH\000R\010" +
-      "peerLeft\022)\n\017track_published\030\006 \001(\tH\000R\016tra" +
-      "ckPublished\022\024\n\004pong\030\007 \001(\010H\000R\004pong:\035\232\262\031\031\010" +
-      "\001\032\003udb(\260\352\0010\003@\001J\006webrtcP\001B\t\n\007payload2\3476\n\013" +
-      "RoomService\022\331\005\n\nCreateRoom\022..udb.core.we" +
-      "brtc.services.v1.CreateRoomRequest\032/.udb" +
-      ".core.webrtc.services.v1.CreateRoomRespo" +
-      "nse\"\351\004\312\363\030A\010\002\032\033udb:webrtc:room:create-roo" +
-      "m \001J\003\001\002\004j\026webrtc.room.CreateRoom\220\001\001\322\363\030\006\010" +
-      "\001\020\001 \001\332\363\0302\010\001\022\013create_room\032\003udb(\260\352\0010\003@\001J\006w" +
-      "ebrtcP\001Z\ncreateRoom\342\363\030\271\001\n\006webrtc\022\021udb/na" +
-      "tive/webrtc\032\033UDB_NATIVE_SERVICES_ENABLED" +
-      "\032\017UDB_GRPC_TARGET\")udb.native.webrtc.cre" +
-      "ate_room.boilerplate*\013create_room2\nudb_w" +
-      "ebrtc:\013webrtc.roomJ\013UDB_API_KEYZ\020udb nat" +
-      "ive smoke\352\363\030\230\001\n\026webrtc.room.CreateRoom\022\022" +
-      "webrtc.room.events\032\ttenant_id\"\010standard*" +
-      "\rat_least_once2\006stable:>\n\032udb.webrtc.roo" +
-      "m.created.v1\022\007room_id\032\rat_least_once\"\010st" +
-      "andard\362\363\030E\n\013webrtc.room\032\010postgres2\033UDB_N" +
-      "ATIVE_SERVICES_ENABLED2\017UDB_GRPC_TARGET\370" +
-      "\363\030\002\212\364\030\035\n\007room_id\022\007GetRoom\032\007room_id(\001\202\323\344\223" +
-      "\002\025\"\020/v1/webrtc/rooms:\001*\022\340\004\n\007GetRoom\022+.ud" +
-      "b.core.webrtc.services.v1.GetRoomRequest" +
-      "\032,.udb.core.webrtc.services.v1.GetRoomRe" +
-      "sponse\"\371\003\312\363\030;\010\002\032\030udb:webrtc:room:get-roo" +
-      "m \001J\003\001\002\004j\023webrtc.room.GetRoom\220\001\001\322\363\030\006\010\001\020\001" +
-      " \001\332\363\030,\010\001\022\010get_room\032\003udb(\260\352\0010\003@\001J\006webrtcP" +
-      "\001Z\007getRoom\342\363\030\263\001\n\006webrtc\022\021udb/native/webr" +
-      "tc\032\033UDB_NATIVE_SERVICES_ENABLED\032\017UDB_GRP" +
-      "C_TARGET\"&udb.native.webrtc.get_room.boi" +
-      "lerplate*\010get_room2\nudb_webrtc:\013webrtc.r" +
-      "oomJ\013UDB_API_KEYZ\020udb native smoke\352\363\030U\n\023" +
-      "webrtc.room.GetRoom\022\022webrtc.room.events\032" +
-      "\ttenant_id\"\010standard*\rat_least_once2\006sta" +
-      "ble\362\363\030E\n\013webrtc.room\032\010postgres2\033UDB_NATI" +
-      "VE_SERVICES_ENABLED2\017UDB_GRPC_TARGET\370\363\030\001" +
-      "\202\323\344\223\002\034\022\032/v1/webrtc/rooms/{room_id}\022\200\005\n\nU" +
-      "pdateRoom\022..udb.core.webrtc.services.v1." +
-      "UpdateRoomRequest\032/.udb.core.webrtc.serv" +
-      "ices.v1.UpdateRoomResponse\"\220\004\312\363\030@\010\002\032\033udb" +
-      ":webrtc:room:update-room \001J\002\001\002j\026webrtc.r" +
-      "oom.UpdateRoom\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\0302\010\001\022\013updat" +
-      "e_room\032\003udb(\260\352\0010\003@\001J\006webrtcP\001Z\nupdateRoo" +
-      "m\342\363\030\271\001\n\006webrtc\022\021udb/native/webrtc\032\033UDB_N" +
-      "ATIVE_SERVICES_ENABLED\032\017UDB_GRPC_TARGET\"" +
-      ")udb.native.webrtc.update_room.boilerpla" +
-      "te*\013update_room2\nudb_webrtc:\013webrtc.room" +
-      "J\013UDB_API_KEYZ\020udb native smoke\352\363\030X\n\026web" +
-      "rtc.room.UpdateRoom\022\022webrtc.room.events\032" +
-      "\ttenant_id\"\010standard*\rat_least_once2\006sta" +
-      "ble\362\363\030E\n\013webrtc.room\032\010postgres2\033UDB_NATI" +
-      "VE_SERVICES_ENABLED2\017UDB_GRPC_TARGET\370\363\030\002" +
-      "\202\323\344\223\002\0372\032/v1/webrtc/rooms/{room_id}:\001*\022\327\006" +
-      "\n\tCloseRoom\022-.udb.core.webrtc.services.v" +
-      "1.CloseRoomRequest\032..udb.core.webrtc.ser" +
-      "vices.v1.CloseRoomResponse\"\352\005\312\363\030?\010\002\032\032udb" +
-      ":webrtc:room:close-room \001J\003\001\002\004j\025webrtc.r" +
-      "oom.CloseRoom\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\0300\010\001\022\nclose_" +
-      "room\032\003udb(\260\352\0010\003@\001J\006webrtcP\001Z\tcloseRoom\342\363" +
-      "\030\267\001\n\006webrtc\022\021udb/native/webrtc\032\033UDB_NATI" +
-      "VE_SERVICES_ENABLED\032\017UDB_GRPC_TARGET\"(ud" +
-      "b.native.webrtc.close_room.boilerplate*\n" +
-      "close_room2\nudb_webrtc:\013webrtc.roomJ\013UDB" +
-      "_API_KEYZ\020udb native smoke\352\363\030\226\002\n\025webrtc." +
-      "room.CloseRoom\022\022webrtc.room.events\032\ttena" +
-      "nt_id\"\010standard*\rat_least_once2\006stable:=" +
-      "\n\027udb.webrtc.peer.left.v1\022\007room_id\032\rat_l" +
-      "east_once\"\010standard(\001:?\n\031udb.webrtc.trac" +
-      "k.ended.v1\022\007room_id\032\rat_least_once\"\010stan" +
-      "dard(\001:=\n\031udb.webrtc.room.closed.v1\022\007roo" +
-      "m_id\032\rat_least_once\"\010standard\362\363\030E\n\013webrt" +
-      "c.room\032\010postgres2\033UDB_NATIVE_SERVICES_EN" +
-      "ABLED2\017UDB_GRPC_TARGET\370\363\030\002\222\364\030\026\n\004Room\032\006CL" +
-      "OSED\"\006CLOSED\202\323\344\223\002%\" /v1/webrtc/rooms/{ro" +
-      "om_id}:close:\001*\022\351\004\n\tListRooms\022-.udb.core" +
-      ".webrtc.services.v1.ListRoomsRequest\032..u" +
-      "db.core.webrtc.services.v1.ListRoomsResp" +
-      "onse\"\374\003\312\363\030>\010\002\032\032udb:webrtc:room:list-room" +
-      "s \001J\002\001\002j\025webrtc.room.ListRooms\220\001\001\322\363\030\006\010\001\020" +
-      "\001 \001\332\363\0300\010\001\022\nlist_rooms\032\003udb(\260\352\0010\003@\001J\006webr" +
-      "tcP\001Z\tlistRooms\342\363\030\267\001\n\006webrtc\022\021udb/native" +
-      "/webrtc\032\033UDB_NATIVE_SERVICES_ENABLED\032\017UD" +
-      "B_GRPC_TARGET\"(udb.native.webrtc.list_ro" +
-      "oms.boilerplate*\nlist_rooms2\nudb_webrtc:" +
-      "\013webrtc.roomJ\013UDB_API_KEYZ\020udb native sm" +
-      "oke\352\363\030W\n\025webrtc.room.ListRooms\022\022webrtc.r" +
-      "oom.events\032\ttenant_id\"\010standard*\rat_leas" +
-      "t_once2\006stable\362\363\030E\n\013webrtc.room\032\010postgre" +
-      "s2\033UDB_NATIVE_SERVICES_ENABLED2\017UDB_GRPC" +
-      "_TARGET\370\363\030\001\202\323\344\223\002\022\022\020/v1/webrtc/rooms\022\356\006\n\022" +
-      "StartRoomComposite\0226.udb.core.webrtc.ser" +
-      "vices.v1.StartRoomCompositeRequest\0327.udb" +
-      ".core.webrtc.services.v1.StartRoomCompos" +
-      "iteResponse\"\346\005\312\363\030R\010\002\032$udb:webrtc:room:st" +
-      "art-room-composite \001J\003\001\002\004j\036webrtc.room.S" +
-      "tartRoomComposite\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030C\010\001\022\024st" +
-      "art_room_composite\032\003udb(\260\352\0010\003@\001J\006webrtcP" +
-      "\001Z\022startRoomComposite\342\363\030\313\001\n\006webrtc\022\021udb/" +
-      "native/webrtc\032\033UDB_NATIVE_SERVICES_ENABL" +
-      "ED\032\017UDB_GRPC_TARGET\"2udb.native.webrtc.s" +
-      "tart_room_composite.boilerplate*\024start_r" +
-      "oom_composite2\nudb_webrtc:\013webrtc.roomJ\013" +
-      "UDB_API_KEYZ\020udb native smoke\352\363\030\347\001\n\036webr" +
-      "tc.room.StartRoomComposite\022\022webrtc.room." +
-      "events\032\ttenant_id\"\010standard*\rat_least_on" +
-      "ce2\006stable:B\n\034udb.webrtc.egress.started." +
-      "v1\022\007room_id\032\rat_least_once\"\010standard(\001:A" +
-      "\n\033udb.webrtc.egress.failed.v1\022\007room_id\032\r" +
-      "at_least_once\"\010standard(\001\362\363\030E\n\013webrtc.ro" +
-      "om\032\010postgres2\033UDB_NATIVE_SERVICES_ENABLE" +
-      "D2\017UDB_GRPC_TARGET\370\363\030\002\202\323\344\223\0020\"+/v1/webrtc" +
-      "/rooms/{room_id}/egress:composite:\001*\022\327\006\n" +
-      "\020StartTrackEgress\0224.udb.core.webrtc.serv" +
-      "ices.v1.StartTrackEgressRequest\0325.udb.co" +
-      "re.webrtc.services.v1.StartTrackEgressRe" +
-      "sponse\"\325\005\312\363\030N\010\002\032\"udb:webrtc:room:start-t" +
-      "rack-egress \001J\003\001\002\004j\034webrtc.room.StartTra" +
-      "ckEgress\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030?\010\001\022\022start_track" +
-      "_egress\032\003udb(\260\352\0010\003@\001J\006webrtcP\001Z\020startTra" +
-      "ckEgress\342\363\030\307\001\n\006webrtc\022\021udb/native/webrtc" +
-      "\032\033UDB_NATIVE_SERVICES_ENABLED\032\017UDB_GRPC_" +
-      "TARGET\"0udb.native.webrtc.start_track_eg" +
-      "ress.boilerplate*\022start_track_egress2\nud" +
-      "b_webrtc:\013webrtc.roomJ\013UDB_API_KEYZ\020udb " +
-      "native smoke\352\363\030\345\001\n\034webrtc.room.StartTrac" +
-      "kEgress\022\022webrtc.room.events\032\ttenant_id\"\010" +
-      "standard*\rat_least_once2\006stable:B\n\034udb.w" +
-      "ebrtc.egress.started.v1\022\007room_id\032\rat_lea" +
-      "st_once\"\010standard(\001:A\n\033udb.webrtc.egress" +
-      ".failed.v1\022\007room_id\032\rat_least_once\"\010stan" +
-      "dard(\001\362\363\030E\n\013webrtc.room\032\010postgres2\033UDB_N" +
-      "ATIVE_SERVICES_ENABLED2\017UDB_GRPC_TARGET\370" +
-      "\363\030\002\202\323\344\223\002-\"(/v1/webrtc/tracks/{track_id}:" +
-      "startEgress:\001*\022\225\006\n\nStopEgress\022..udb.core" +
-      ".webrtc.services.v1.StopEgressRequest\032/." +
-      "udb.core.webrtc.services.v1.StopEgressRe" +
-      "sponse\"\245\005\312\363\030A\010\002\032\033udb:webrtc:room:stop-eg" +
-      "ress \001J\003\001\002\004j\026webrtc.room.StopEgress\220\001\001\322\363" +
-      "\030\006\010\001\020\001 \001\332\363\0302\010\001\022\013stop_egress\032\003udb(\260\352\0010\003@\001" +
-      "J\006webrtcP\001Z\nstopEgress\342\363\030\271\001\n\006webrtc\022\021udb" +
-      "/native/webrtc\032\033UDB_NATIVE_SERVICES_ENAB" +
-      "LED\032\017UDB_GRPC_TARGET\")udb.native.webrtc." +
-      "stop_egress.boilerplate*\013stop_egress2\nud" +
-      "b_webrtc:\013webrtc.roomJ\013UDB_API_KEYZ\020udb " +
-      "native smoke\352\363\030\343\001\n\026webrtc.room.StopEgres" +
-      "s\022\022webrtc.room.events\032\ttenant_id\"\010standa" +
-      "rd*\rat_least_once2\006stable:D\n\034udb.webrtc." +
-      "egress.stopped.v1\022\ttenant_id\032\rat_least_o" +
-      "nce\"\010standard(\001:C\n\033udb.webrtc.egress.fai" +
-      "led.v1\022\ttenant_id\032\rat_least_once\"\010standa" +
-      "rd(\001\362\363\030E\n\013webrtc.room\032\010postgres2\033UDB_NAT" +
+      "\006webrtcP\001\"\200\001\n\020LeaveRoomRequest\022\033\n\ttenant" +
+      "_id\030\001 \001(\tR\010tenantId\022\027\n\007room_id\030\002 \001(\tR\006ro" +
+      "omId\022\027\n\007peer_id\030\003 \001(\tR\006peerId:\035\232\262\031\031\010\001\032\003u" +
+      "db(\260\352\0010\003@\001J\006webrtcP\001\"\200\001\n\021LeaveRoomRespon" +
+      "se\022\030\n\007success\030\001 \001(\010R\007success\0222\n\005error\030\002 " +
+      "\001(\0132\034.udb.core.common.v1.ApiErrorR\005error" +
+      ":\035\232\262\031\031\010\001\032\003udb(\260\352\0010\003@\001J\006webrtcP\001\"e\n\016GetPe" +
+      "erRequest\022\033\n\ttenant_id\030\001 \001(\tR\010tenantId\022\027" +
+      "\n\007peer_id\030\002 \001(\tR\006peerId:\035\232\262\031\031\010\001\032\003udb(\260\352\001" +
+      "0\003@\001J\006webrtcP\001\"\231\001\n\017GetPeerResponse\0223\n\004pe" +
+      "er\030\001 \001(\0132\037.udb.core.webrtc.entity.v1.Pee" +
+      "rR\004peer\0222\n\005error\030\002 \001(\0132\034.udb.core.common" +
+      ".v1.ApiErrorR\005error:\035\232\262\031\031\010\001\032\003udb(\260\352\0010\003@\001" +
+      "J\006webrtcP\001\"\271\001\n\020ListPeersRequest\022\033\n\ttenan" +
+      "t_id\030\001 \001(\tR\010tenantId\022\027\n\007room_id\030\002 \001(\tR\006r" +
+      "oomId\022\024\n\005state\030\003 \001(\tR\005state\022\033\n\tpage_size" +
+      "\030\004 \001(\005R\010pageSize\022\035\n\npage_token\030\005 \001(\tR\tpa" +
+      "geToken:\035\232\262\031\031\010\001\032\003udb(\260\352\0010\003@\001J\006webrtcP\001\"\305" +
+      "\001\n\021ListPeersResponse\0225\n\005peers\030\001 \003(\0132\037.ud" +
+      "b.core.webrtc.entity.v1.PeerR\005peers\0222\n\005e" +
+      "rror\030\002 \001(\0132\034.udb.core.common.v1.ApiError" +
+      "R\005error\022&\n\017next_page_token\030\003 \001(\tR\rnextPa" +
+      "geToken:\035\232\262\031\031\010\001\032\003udb(\260\352\0010\003@\001J\006webrtcP\001\"\345" +
+      "\001\n\023PublishTrackRequest\022\033\n\ttenant_id\030\001 \001(" +
+      "\tR\010tenantId\022\027\n\007room_id\030\002 \001(\tR\006roomId\022\027\n\007" +
+      "peer_id\030\003 \001(\tR\006peerId\022\022\n\004kind\030\004 \001(\tR\004kin" +
+      "d\022\024\n\005label\030\005 \001(\tR\005label\022\032\n\010settings\030\006 \001(" +
+      "\tR\010settings\022\032\n\010metadata\030\007 \001(\tR\010metadata:" +
+      "\035\232\262\031\031\010\001\032\003udb(\260\352\0010\003@\001J\006webrtcP\001\"\236\001\n\024Publi" +
+      "shTrackResponse\022\031\n\010track_id\030\001 \001(\tR\007track" +
+      "Id\022\030\n\007message\030\002 \001(\tR\007message\0222\n\005error\030\003 " +
+      "\001(\0132\034.udb.core.common.v1.ApiErrorR\005error" +
+      ":\035\232\262\031\031\010\001\032\003udb(\260\352\0010\003@\001J\006webrtcP\001\"n\n\025Unpub" +
+      "lishTrackRequest\022\033\n\ttenant_id\030\001 \001(\tR\010ten" +
+      "antId\022\031\n\010track_id\030\002 \001(\tR\007trackId:\035\232\262\031\031\010\001" +
+      "\032\003udb(\260\352\0010\003@\001J\006webrtcP\001\"\205\001\n\026UnpublishTra" +
+      "ckResponse\022\030\n\007success\030\001 \001(\010R\007success\0222\n\005" +
+      "error\030\002 \001(\0132\034.udb.core.common.v1.ApiErro" +
+      "rR\005error:\035\232\262\031\031\010\001\032\003udb(\260\352\0010\003@\001J\006webrtcP\001\"" +
+      "\177\n\020MuteTrackRequest\022\033\n\ttenant_id\030\001 \001(\tR\010" +
+      "tenantId\022\031\n\010track_id\030\002 \001(\tR\007trackId\022\024\n\005m" +
+      "uted\030\003 \001(\010R\005muted:\035\232\262\031\031\010\001\032\003udb(\260\352\0010\003@\001J\006" +
+      "webrtcP\001\"\200\001\n\021MuteTrackResponse\022\030\n\007messag" +
+      "e\030\001 \001(\tR\007message\0222\n\005error\030\002 \001(\0132\034.udb.co" +
+      "re.common.v1.ApiErrorR\005error:\035\232\262\031\031\010\001\032\003ud" +
+      "b(\260\352\0010\003@\001J\006webrtcP\001\"\321\001\n\021ListTracksReques" +
+      "t\022\033\n\ttenant_id\030\001 \001(\tR\010tenantId\022\027\n\007room_i" +
+      "d\030\002 \001(\tR\006roomId\022\027\n\007peer_id\030\003 \001(\tR\006peerId" +
+      "\022\022\n\004kind\030\004 \001(\tR\004kind\022\033\n\tpage_size\030\005 \001(\005R" +
+      "\010pageSize\022\035\n\npage_token\030\006 \001(\tR\tpageToken" +
+      ":\035\232\262\031\031\010\001\032\003udb(\260\352\0010\003@\001J\006webrtcP\001\"\311\001\n\022List" +
+      "TracksResponse\0228\n\006tracks\030\001 \003(\0132 .udb.cor" +
+      "e.webrtc.entity.v1.TrackR\006tracks\0222\n\005erro" +
+      "r\030\002 \001(\0132\034.udb.core.common.v1.ApiErrorR\005e" +
+      "rror\022&\n\017next_page_token\030\003 \001(\tR\rnextPageT" +
+      "oken:\035\232\262\031\031\010\001\032\003udb(\260\352\0010\003@\001J\006webrtcP\001\"z\n\tI" +
+      "ceServer\022\022\n\004urls\030\001 \003(\tR\004urls\022\032\n\010username" +
+      "\030\002 \001(\tR\010username\022\036\n\ncredential\030\003 \001(\tR\ncr" +
+      "edential:\035\232\262\031\031\010\001\032\003udb(\260\352\0010\003@\001J\006webrtcP\001\"" +
+      "\250\001\n\027IssueCredentialsRequest\022\033\n\ttenant_id" +
+      "\030\001 \001(\tR\010tenantId\022\027\n\007room_id\030\002 \001(\tR\006roomI" +
+      "d\022\027\n\007peer_id\030\003 \001(\tR\006peerId\022\037\n\013ttl_second" +
+      "s\030\004 \001(\005R\nttlSeconds:\035\232\262\031\031\010\001\032\003udb(\260\352\0010\003@\001" +
+      "J\006webrtcP\001\"\365\002\n\030IssueCredentialsResponse\022" +
+      "G\n\013ice_servers\030\001 \003(\0132&.udb.core.webrtc.s" +
+      "ervices.v1.IceServerR\niceServers\022\032\n\010user" +
+      "name\030\002 \001(\tR\010username\022\036\n\ncredential\030\003 \001(\t" +
+      "R\ncredential\022\037\n\013ttl_seconds\030\004 \001(\005R\nttlSe" +
+      "conds\0229\n\nexpires_at\030\005 \001(\0132\032.google.proto" +
+      "buf.TimestampR\texpiresAt\0222\n\005error\030\006 \001(\0132" +
+      "\034.udb.core.common.v1.ApiErrorR\005error\022%\n\016" +
+      "allowed_action\030\007 \001(\tR\rallowedAction:\035\232\262\031" +
+      "\031\010\001\032\003udb(\260\352\0010\003@\001J\006webrtcP\001\"\205\002\n\rSignalReq" +
+      "uest\022\027\n\007room_id\030\001 \001(\tR\006roomId\022\027\n\007peer_id" +
+      "\030\002 \001(\tR\006peerId\022\033\n\ttenant_id\030\007 \001(\tR\010tenan" +
+      "tId\022\035\n\toffer_sdp\030\003 \001(\tH\000R\010offerSdp\022\037\n\nan" +
+      "swer_sdp\030\004 \001(\tH\000R\tanswerSdp\022%\n\rice_candi" +
+      "date\030\005 \001(\tH\000R\014iceCandidate\022\024\n\004ping\030\006 \001(\010" +
+      "H\000R\004ping:\035\232\262\031\031\010\001\032\003udb(\260\352\0010\003@\001J\006webrtcP\001B" +
+      "\t\n\007payload\"\244\002\n\016SignalResponse\022\035\n\toffer_s" +
+      "dp\030\001 \001(\tH\000R\010offerSdp\022\037\n\nanswer_sdp\030\002 \001(\t" +
+      "H\000R\tanswerSdp\022%\n\rice_candidate\030\003 \001(\tH\000R\014" +
+      "iceCandidate\022!\n\013peer_joined\030\004 \001(\tH\000R\npee" +
+      "rJoined\022\035\n\tpeer_left\030\005 \001(\tH\000R\010peerLeft\022)" +
+      "\n\017track_published\030\006 \001(\tH\000R\016trackPublishe" +
+      "d\022\024\n\004pong\030\007 \001(\010H\000R\004pong:\035\232\262\031\031\010\001\032\003udb(\260\352\001" +
+      "0\003@\001J\006webrtcP\001B\t\n\007payload2\305Q\n\013RoomServic" +
+      "e\022\331\005\n\nCreateRoom\022..udb.core.webrtc.servi" +
+      "ces.v1.CreateRoomRequest\032/.udb.core.webr" +
+      "tc.services.v1.CreateRoomResponse\"\351\004\312\363\030A" +
+      "\010\002\032\033udb:webrtc:room:create-room \001J\003\001\002\004j\026" +
+      "webrtc.room.CreateRoom\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\0302\010" +
+      "\001\022\013create_room\032\003udb(\260\352\0010\003@\001J\006webrtcP\001Z\nc" +
+      "reateRoom\342\363\030\271\001\n\006webrtc\022\021udb/native/webrt" +
+      "c\032\033UDB_NATIVE_SERVICES_ENABLED\032\017UDB_GRPC" +
+      "_TARGET\")udb.native.webrtc.create_room.b" +
+      "oilerplate*\013create_room2\nudb_webrtc:\013web" +
+      "rtc.roomJ\013UDB_API_KEYZ\020udb native smoke\352" +
+      "\363\030\230\001\n\026webrtc.room.CreateRoom\022\022webrtc.roo" +
+      "m.events\032\ttenant_id\"\010standard*\rat_least_" +
+      "once2\006stable:>\n\032udb.webrtc.room.created." +
+      "v1\022\007room_id\032\rat_least_once\"\010standard\362\363\030E" +
+      "\n\013webrtc.room\032\010postgres2\033UDB_NATIVE_SERV" +
+      "ICES_ENABLED2\017UDB_GRPC_TARGET\370\363\030\002\212\364\030\035\n\007r" +
+      "oom_id\022\007GetRoom\032\007room_id(\001\202\323\344\223\002\025\"\020/v1/we" +
+      "brtc/rooms:\001*\022\340\004\n\007GetRoom\022+.udb.core.web" +
+      "rtc.services.v1.GetRoomRequest\032,.udb.cor" +
+      "e.webrtc.services.v1.GetRoomResponse\"\371\003\312" +
+      "\363\030;\010\002\032\030udb:webrtc:room:get-room \001J\003\001\002\004j\023" +
+      "webrtc.room.GetRoom\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030,\010\001\022\010" +
+      "get_room\032\003udb(\260\352\0010\003@\001J\006webrtcP\001Z\007getRoom" +
+      "\342\363\030\263\001\n\006webrtc\022\021udb/native/webrtc\032\033UDB_NA" +
+      "TIVE_SERVICES_ENABLED\032\017UDB_GRPC_TARGET\"&" +
+      "udb.native.webrtc.get_room.boilerplate*\010" +
+      "get_room2\nudb_webrtc:\013webrtc.roomJ\013UDB_A" +
+      "PI_KEYZ\020udb native smoke\352\363\030U\n\023webrtc.roo" +
+      "m.GetRoom\022\022webrtc.room.events\032\ttenant_id" +
+      "\"\010standard*\rat_least_once2\006stable\362\363\030E\n\013w" +
+      "ebrtc.room\032\010postgres2\033UDB_NATIVE_SERVICE" +
+      "S_ENABLED2\017UDB_GRPC_TARGET\370\363\030\001\202\323\344\223\002\034\022\032/v" +
+      "1/webrtc/rooms/{room_id}\022\200\005\n\nUpdateRoom\022" +
+      "..udb.core.webrtc.services.v1.UpdateRoom" +
+      "Request\032/.udb.core.webrtc.services.v1.Up" +
+      "dateRoomResponse\"\220\004\312\363\030@\010\002\032\033udb:webrtc:ro" +
+      "om:update-room \001J\002\001\002j\026webrtc.room.Update" +
+      "Room\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\0302\010\001\022\013update_room\032\003ud" +
+      "b(\260\352\0010\003@\001J\006webrtcP\001Z\nupdateRoom\342\363\030\271\001\n\006we" +
+      "brtc\022\021udb/native/webrtc\032\033UDB_NATIVE_SERV" +
+      "ICES_ENABLED\032\017UDB_GRPC_TARGET\")udb.nativ" +
+      "e.webrtc.update_room.boilerplate*\013update" +
+      "_room2\nudb_webrtc:\013webrtc.roomJ\013UDB_API_" +
+      "KEYZ\020udb native smoke\352\363\030X\n\026webrtc.room.U" +
+      "pdateRoom\022\022webrtc.room.events\032\ttenant_id" +
+      "\"\010standard*\rat_least_once2\006stable\362\363\030E\n\013w" +
+      "ebrtc.room\032\010postgres2\033UDB_NATIVE_SERVICE" +
+      "S_ENABLED2\017UDB_GRPC_TARGET\370\363\030\002\202\323\344\223\002\0372\032/v" +
+      "1/webrtc/rooms/{room_id}:\001*\022\327\006\n\tCloseRoo" +
+      "m\022-.udb.core.webrtc.services.v1.CloseRoo" +
+      "mRequest\032..udb.core.webrtc.services.v1.C" +
+      "loseRoomResponse\"\352\005\312\363\030?\010\002\032\032udb:webrtc:ro" +
+      "om:close-room \001J\003\001\002\004j\025webrtc.room.CloseR" +
+      "oom\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\0300\010\001\022\nclose_room\032\003udb(" +
+      "\260\352\0010\003@\001J\006webrtcP\001Z\tcloseRoom\342\363\030\267\001\n\006webrt" +
+      "c\022\021udb/native/webrtc\032\033UDB_NATIVE_SERVICE" +
+      "S_ENABLED\032\017UDB_GRPC_TARGET\"(udb.native.w" +
+      "ebrtc.close_room.boilerplate*\nclose_room" +
+      "2\nudb_webrtc:\013webrtc.roomJ\013UDB_API_KEYZ\020" +
+      "udb native smoke\352\363\030\226\002\n\025webrtc.room.Close" +
+      "Room\022\022webrtc.room.events\032\ttenant_id\"\010sta" +
+      "ndard*\rat_least_once2\006stable:=\n\027udb.webr" +
+      "tc.peer.left.v1\022\007room_id\032\rat_least_once\"" +
+      "\010standard(\001:?\n\031udb.webrtc.track.ended.v1" +
+      "\022\007room_id\032\rat_least_once\"\010standard(\001:=\n\031" +
+      "udb.webrtc.room.closed.v1\022\007room_id\032\rat_l" +
+      "east_once\"\010standard\362\363\030E\n\013webrtc.room\032\010po" +
+      "stgres2\033UDB_NATIVE_SERVICES_ENABLED2\017UDB" +
+      "_GRPC_TARGET\370\363\030\002\222\364\030\026\n\004Room\032\006CLOSED\"\006CLOS" +
+      "ED\202\323\344\223\002%\" /v1/webrtc/rooms/{room_id}:clo" +
+      "se:\001*\022\351\004\n\tListRooms\022-.udb.core.webrtc.se" +
+      "rvices.v1.ListRoomsRequest\032..udb.core.we" +
+      "brtc.services.v1.ListRoomsResponse\"\374\003\312\363\030" +
+      ">\010\002\032\032udb:webrtc:room:list-rooms \001J\002\001\002j\025w" +
+      "ebrtc.room.ListRooms\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\0300\010\001\022" +
+      "\nlist_rooms\032\003udb(\260\352\0010\003@\001J\006webrtcP\001Z\tlist" +
+      "Rooms\342\363\030\267\001\n\006webrtc\022\021udb/native/webrtc\032\033U" +
+      "DB_NATIVE_SERVICES_ENABLED\032\017UDB_GRPC_TAR" +
+      "GET\"(udb.native.webrtc.list_rooms.boiler" +
+      "plate*\nlist_rooms2\nudb_webrtc:\013webrtc.ro" +
+      "omJ\013UDB_API_KEYZ\020udb native smoke\352\363\030W\n\025w" +
+      "ebrtc.room.ListRooms\022\022webrtc.room.events" +
+      "\032\ttenant_id\"\010standard*\rat_least_once2\006st" +
+      "able\362\363\030E\n\013webrtc.room\032\010postgres2\033UDB_NAT" +
       "IVE_SERVICES_ENABLED2\017UDB_GRPC_TARGET\370\363\030" +
-      "\002\202\323\344\223\002\'\"\"/v1/webrtc/egress/{egress_id}:s" +
-      "top:\001*\022\364\004\n\nListEgress\022..udb.core.webrtc." +
-      "services.v1.ListEgressRequest\032/.udb.core" +
-      ".webrtc.services.v1.ListEgressResponse\"\204" +
-      "\004\312\363\030@\010\002\032\033udb:webrtc:room:list-egress \001J\002" +
-      "\001\002j\026webrtc.room.ListEgress\220\001\001\322\363\030\006\010\001\020\001 \001\332" +
-      "\363\0302\010\001\022\013list_egress\032\003udb(\260\352\0010\003@\001J\006webrtcP" +
-      "\001Z\nlistEgress\342\363\030\271\001\n\006webrtc\022\021udb/native/w" +
-      "ebrtc\032\033UDB_NATIVE_SERVICES_ENABLED\032\017UDB_" +
-      "GRPC_TARGET\")udb.native.webrtc.list_egre" +
-      "ss.boilerplate*\013list_egress2\nudb_webrtc:" +
-      "\013webrtc.roomJ\013UDB_API_KEYZ\020udb native sm" +
-      "oke\352\363\030X\n\026webrtc.room.ListEgress\022\022webrtc." +
-      "room.events\032\ttenant_id\"\010standard*\rat_lea" +
-      "st_once2\006stable\362\363\030E\n\013webrtc.room\032\010postgr" +
+      "\001\202\323\344\223\002\022\022\020/v1/webrtc/rooms\022\356\006\n\022StartRoomC" +
+      "omposite\0226.udb.core.webrtc.services.v1.S" +
+      "tartRoomCompositeRequest\0327.udb.core.webr" +
+      "tc.services.v1.StartRoomCompositeRespons" +
+      "e\"\346\005\312\363\030R\010\002\032$udb:webrtc:room:start-room-c" +
+      "omposite \001J\003\001\002\004j\036webrtc.room.StartRoomCo" +
+      "mposite\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030C\010\001\022\024start_room_c" +
+      "omposite\032\003udb(\260\352\0010\003@\001J\006webrtcP\001Z\022startRo" +
+      "omComposite\342\363\030\313\001\n\006webrtc\022\021udb/native/web" +
+      "rtc\032\033UDB_NATIVE_SERVICES_ENABLED\032\017UDB_GR" +
+      "PC_TARGET\"2udb.native.webrtc.start_room_" +
+      "composite.boilerplate*\024start_room_compos" +
+      "ite2\nudb_webrtc:\013webrtc.roomJ\013UDB_API_KE" +
+      "YZ\020udb native smoke\352\363\030\347\001\n\036webrtc.room.St" +
+      "artRoomComposite\022\022webrtc.room.events\032\tte" +
+      "nant_id\"\010standard*\rat_least_once2\006stable" +
+      ":B\n\034udb.webrtc.egress.started.v1\022\007room_i" +
+      "d\032\rat_least_once\"\010standard(\001:A\n\033udb.webr" +
+      "tc.egress.failed.v1\022\007room_id\032\rat_least_o" +
+      "nce\"\010standard(\001\362\363\030E\n\013webrtc.room\032\010postgr" +
       "es2\033UDB_NATIVE_SERVICES_ENABLED2\017UDB_GRP" +
-      "C_TARGET\370\363\030\001\202\323\344\223\002\023\022\021/v1/webrtc/egress\032\365\002" +
-      "\312\360\031s\n\013webrtc.room\022\006webrtc\032\004room\"\014WebRTC " +
-      "Rooms*\010realtime0\0018\001h\001z\014webrtc.rooms\202\001\006we" +
-      "brtc\212\001\013webrtc.room\222\001\022native.webrtc.room\322" +
-      "\360\031\031\010\001\032\003udb(\260\352\0010\003@\001J\006webrtcP\001\332\360\031\223\001\n\006webrt" +
+      "C_TARGET\370\363\030\002\202\323\344\223\0020\"+/v1/webrtc/rooms/{ro" +
+      "om_id}/egress:composite:\001*\022\327\006\n\020StartTrac" +
+      "kEgress\0224.udb.core.webrtc.services.v1.St" +
+      "artTrackEgressRequest\0325.udb.core.webrtc." +
+      "services.v1.StartTrackEgressResponse\"\325\005\312" +
+      "\363\030N\010\002\032\"udb:webrtc:room:start-track-egres" +
+      "s \001J\003\001\002\004j\034webrtc.room.StartTrackEgress\220\001" +
+      "\001\322\363\030\006\010\001\020\001 \001\332\363\030?\010\001\022\022start_track_egress\032\003u" +
+      "db(\260\352\0010\003@\001J\006webrtcP\001Z\020startTrackEgress\342\363" +
+      "\030\307\001\n\006webrtc\022\021udb/native/webrtc\032\033UDB_NATI" +
+      "VE_SERVICES_ENABLED\032\017UDB_GRPC_TARGET\"0ud" +
+      "b.native.webrtc.start_track_egress.boile" +
+      "rplate*\022start_track_egress2\nudb_webrtc:\013" +
+      "webrtc.roomJ\013UDB_API_KEYZ\020udb native smo" +
+      "ke\352\363\030\345\001\n\034webrtc.room.StartTrackEgress\022\022w" +
+      "ebrtc.room.events\032\ttenant_id\"\010standard*\r" +
+      "at_least_once2\006stable:B\n\034udb.webrtc.egre" +
+      "ss.started.v1\022\007room_id\032\rat_least_once\"\010s" +
+      "tandard(\001:A\n\033udb.webrtc.egress.failed.v1" +
+      "\022\007room_id\032\rat_least_once\"\010standard(\001\362\363\030E" +
+      "\n\013webrtc.room\032\010postgres2\033UDB_NATIVE_SERV" +
+      "ICES_ENABLED2\017UDB_GRPC_TARGET\370\363\030\002\202\323\344\223\002-\"" +
+      "(/v1/webrtc/tracks/{track_id}:startEgres" +
+      "s:\001*\022\225\006\n\nStopEgress\022..udb.core.webrtc.se" +
+      "rvices.v1.StopEgressRequest\032/.udb.core.w" +
+      "ebrtc.services.v1.StopEgressResponse\"\245\005\312" +
+      "\363\030A\010\002\032\033udb:webrtc:room:stop-egress \001J\003\001\002" +
+      "\004j\026webrtc.room.StopEgress\220\001\001\322\363\030\006\010\001\020\001 \001\332\363" +
+      "\0302\010\001\022\013stop_egress\032\003udb(\260\352\0010\003@\001J\006webrtcP\001" +
+      "Z\nstopEgress\342\363\030\271\001\n\006webrtc\022\021udb/native/we" +
+      "brtc\032\033UDB_NATIVE_SERVICES_ENABLED\032\017UDB_G" +
+      "RPC_TARGET\")udb.native.webrtc.stop_egres" +
+      "s.boilerplate*\013stop_egress2\nudb_webrtc:\013" +
+      "webrtc.roomJ\013UDB_API_KEYZ\020udb native smo" +
+      "ke\352\363\030\343\001\n\026webrtc.room.StopEgress\022\022webrtc." +
+      "room.events\032\ttenant_id\"\010standard*\rat_lea" +
+      "st_once2\006stable:D\n\034udb.webrtc.egress.sto" +
+      "pped.v1\022\ttenant_id\032\rat_least_once\"\010stand",
+      "ard(\001:C\n\033udb.webrtc.egress.failed.v1\022\tte" +
+      "nant_id\032\rat_least_once\"\010standard(\001\362\363\030E\n\013" +
+      "webrtc.room\032\010postgres2\033UDB_NATIVE_SERVIC" +
+      "ES_ENABLED2\017UDB_GRPC_TARGET\370\363\030\002\202\323\344\223\002\'\"\"/" +
+      "v1/webrtc/egress/{egress_id}:stop:\001*\022\364\004\n" +
+      "\nListEgress\022..udb.core.webrtc.services.v" +
+      "1.ListEgressRequest\032/.udb.core.webrtc.se" +
+      "rvices.v1.ListEgressResponse\"\204\004\312\363\030@\010\002\032\033u" +
+      "db:webrtc:room:list-egress \001J\002\001\002j\026webrtc" +
+      ".room.ListEgress\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\0302\010\001\022\013lis" +
+      "t_egress\032\003udb(\260\352\0010\003@\001J\006webrtcP\001Z\nlistEgr" +
+      "ess\342\363\030\271\001\n\006webrtc\022\021udb/native/webrtc\032\033UDB" +
+      "_NATIVE_SERVICES_ENABLED\032\017UDB_GRPC_TARGE" +
+      "T\")udb.native.webrtc.list_egress.boilerp" +
+      "late*\013list_egress2\nudb_webrtc:\013webrtc.ro" +
+      "omJ\013UDB_API_KEYZ\020udb native smoke\352\363\030X\n\026w" +
+      "ebrtc.room.ListEgress\022\022webrtc.room.event" +
+      "s\032\ttenant_id\"\010standard*\rat_least_once2\006s" +
+      "table\362\363\030E\n\013webrtc.room\032\010postgres2\033UDB_NA" +
+      "TIVE_SERVICES_ENABLED2\017UDB_GRPC_TARGET\370\363" +
+      "\030\001\202\323\344\223\002\023\022\021/v1/webrtc/egress\022\213\006\n\017CreateGu" +
+      "estPass\0223.udb.core.webrtc.services.v1.Cr" +
+      "eateGuestPassRequest\0324.udb.core.webrtc.s" +
+      "ervices.v1.CreateGuestPassResponse\"\214\005\312\363\030" +
+      "L\010\002\032!udb:webrtc:room:create-guest-pass \001" +
+      "J\003\001\002\004j\033webrtc.room.CreateGuestPass\220\001\001\322\363\030" +
+      "\006\010\001\020\001 \001\332\363\030=\010\001\022\021create_guest_pass\032\003udb(\260\352" +
+      "\0010\001@\001J\006webrtcP\001Z\017createGuestPass\342\363\030\305\001\n\006w" +
+      "ebrtc\022\021udb/native/webrtc\032\033UDB_NATIVE_SER" +
+      "VICES_ENABLED\032\017UDB_GRPC_TARGET\"/udb.nati" +
+      "ve.webrtc.create_guest_pass.boilerplate*" +
+      "\021create_guest_pass2\nudb_webrtc:\013webrtc.r" +
+      "oomJ\013UDB_API_KEYZ\020udb native smoke\352\363\030\243\001\n" +
+      "\033webrtc.room.CreateGuestPass\022\022webrtc.roo" +
+      "m.events\032\ttenant_id\"\010standard*\rat_least_" +
+      "once2\006stable:D\n udb.webrtc.guest_pass.cr" +
+      "eated.v1\022\007room_id\032\rat_least_once\"\010standa" +
+      "rd\362\363\030E\n\013webrtc.room\032\010postgres2\033UDB_NATIV" +
+      "E_SERVICES_ENABLED2\017UDB_GRPC_TARGET\370\363\030\002\202" +
+      "\323\344\223\002,\"\'/v1/webrtc/rooms/{room_id}/guest-" +
+      "passes:\001*\022\340\004\n\017ListGuestPasses\0223.udb.core" +
+      ".webrtc.services.v1.ListGuestPassesReque" +
+      "st\0324.udb.core.webrtc.services.v1.ListGue" +
+      "stPassesResponse\"\341\003\312\363\030L\010\002\032!udb:webrtc:ro" +
+      "om:list-guest-passes \001J\003\001\002\004j\033webrtc.room" +
+      ".ListGuestPasses\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030=\010\001\022\021lis" +
+      "t_guest_passes\032\003udb(\260\352\0010\003@\001J\006webrtcP\001Z\017l" +
+      "istGuestPasses\342\363\030\305\001\n\006webrtc\022\021udb/native/" +
+      "webrtc\032\033UDB_NATIVE_SERVICES_ENABLED\032\017UDB" +
+      "_GRPC_TARGET\"/udb.native.webrtc.list_gue" +
+      "st_passes.boilerplate*\021list_guest_passes" +
+      "2\nudb_webrtc:\013webrtc.roomJ\013UDB_API_KEYZ\020" +
+      "udb native smoke\362\363\030E\n\013webrtc.room\032\010postg" +
+      "res2\033UDB_NATIVE_SERVICES_ENABLED2\017UDB_GR" +
+      "PC_TARGET\370\363\030\001\202\323\344\223\002)\022\'/v1/webrtc/rooms/{r" +
+      "oom_id}/guest-passes\022\323\006\n\017RevokeGuestPass" +
+      "\0223.udb.core.webrtc.services.v1.RevokeGue" +
+      "stPassRequest\0324.udb.core.webrtc.services" +
+      ".v1.RevokeGuestPassResponse\"\324\005\312\363\030L\010\002\032!ud" +
+      "b:webrtc:room:revoke-guest-pass \001J\003\001\002\004j\033" +
+      "webrtc.room.RevokeGuestPass\220\001\001\322\363\030\006\010\001\020\001 \001" +
+      "\332\363\030=\010\001\022\021revoke_guest_pass\032\003udb(\260\352\0010\003@\001J\006" +
+      "webrtcP\001Z\017revokeGuestPass\342\363\030\305\001\n\006webrtc\022\021" +
+      "udb/native/webrtc\032\033UDB_NATIVE_SERVICES_E" +
+      "NABLED\032\017UDB_GRPC_TARGET\"/udb.native.webr" +
+      "tc.revoke_guest_pass.boilerplate*\021revoke" +
+      "_guest_pass2\nudb_webrtc:\013webrtc.roomJ\013UD" +
+      "B_API_KEYZ\020udb native smoke\352\363\030\344\001\n\033webrtc" +
+      ".room.RevokeGuestPass\022\022webrtc.room.event" +
+      "s\032\ttenant_id\"\010standard*\rat_least_once2\006s" +
+      "table:F\n udb.webrtc.guest_pass.revoked.v" +
+      "1\022\007room_id\032\rat_least_once\"\010standard(\001:=\n" +
+      "\027udb.webrtc.peer.left.v1\022\007room_id\032\rat_le" +
+      "ast_once\"\010standard(\001\362\363\030E\n\013webrtc.room\032\010p" +
+      "ostgres2\033UDB_NATIVE_SERVICES_ENABLED2\017UD" +
+      "B_GRPC_TARGET\370\363\030\002\202\323\344\223\0023\"./v1/webrtc/gues" +
+      "t-passes/{guest_pass_id}:revoke:\001*\022\224\t\n\017J" +
+      "oinRoomAsGuest\0223.udb.core.webrtc.service" +
+      "s.v1.JoinRoomAsGuestRequest\0324.udb.core.w" +
+      "ebrtc.services.v1.JoinRoomAsGuestRespons" +
+      "e\"\225\010\312\363\030o\010\001R\035webrtc.guest_pass.join.publi" +
+      "cZ\027webrtc.guest_pass.abuseb\023webrtc.guest" +
+      "_joinedj\033webrtc.room.JoinRoomAsGuest\220\001\001\322" +
+      "\363\030\006\010\001\020\001 \001\332\363\030>\010\001\022\022join_room_as_guest\032\003udb" +
+      "(\260\352\0010\001@\001J\006webrtcP\001Z\017joinRoomAsGuest\342\363\030\307\001" +
+      "\n\006webrtc\022\021udb/native/webrtc\032\033UDB_NATIVE_" +
+      "SERVICES_ENABLED\032\017UDB_GRPC_TARGET\"0udb.n" +
+      "ative.webrtc.join_room_as_guest.boilerpl" +
+      "ate*\022join_room_as_guest2\nudb_webrtc:\013web" +
+      "rtc.roomJ\013UDB_API_KEYZ\020udb native smoke\352" +
+      "\363\030\234\001\n\033webrtc.room.JoinRoomAsGuest\022\022webrt" +
+      "c.room.events\032\ttenant_id\"\010standard*\rat_l" +
+      "east_once2\006stable:=\n\031udb.webrtc.peer.joi" +
+      "ned.v1\022\007room_id\032\rat_least_once\"\010standard" +
+      "\362\363\030E\n\013webrtc.room\032\010postgres2\033UDB_NATIVE_" +
+      "SERVICES_ENABLED2\017UDB_GRPC_TARGET\370\363\030\002\242\364\030" +
+      "\360\002\n\'\n\022GUEST_PASS_INVALID\022\021PERMISSION_DEN" +
+      "IED\n)\n\022GUEST_PASS_EXPIRED\022\023FAILED_PRECON" +
+      "DITION\n)\n\022GUEST_PASS_REVOKED\022\023FAILED_PRE" +
+      "CONDITION\n)\n\022GUEST_PASS_USED_UP\022\023FAILED_" +
+      "PRECONDITION\n*\n\021NO_MEMBER_PRESENT\022\023FAILE" +
+      "D_PRECONDITION\030\001\n)\n\024RESUME_TOKEN_INVALID" +
+      "\022\021PERMISSION_DENIED\n!\n\nCALL_ENDED\022\023FAILE" +
+      "D_PRECONDITION\n \n\tROOM_FULL\022\023FAILED_PREC" +
+      "ONDITION\n(\n\021SFU_NOT_AVAILABLE\022\023FAILED_PR" +
+      "ECONDITION\202\323\344\223\002!\"\034/v1/webrtc/guest-passe" +
+      "s:join:\001*\032\365\002\312\360\031s\n\013webrtc.room\022\006webrtc\032\004r" +
+      "oom\"\014WebRTC Rooms*\010realtime0\0018\001h\001z\014webrt" +
+      "c.rooms\202\001\006webrtc\212\001\013webrtc.room\222\001\022native." +
+      "webrtc.room\322\360\031\031\010\001\032\003udb(\260\352\0010\003@\001J\006webrtcP\001" +
+      "\332\360\031\223\001\n\006webrtc\022\021udb/native/webrtc\032\033UDB_NA" +
+      "TIVE_SERVICES_ENABLED\032\017UDB_GRPC_TARGET\"\035" +
+      "udb.native.webrtc.config.json:\013webrtc.ro" +
+      "omJ\013UDB_API_KEYZ\017udb native lint\342\360\031E\n\013we" +
+      "brtc.room\032\010postgres2\033UDB_NATIVE_SERVICES" +
+      "_ENABLED2\017UDB_GRPC_TARGET2\334$\n\013PeerServic" +
+      "e\022\366\005\n\010JoinRoom\022,.udb.core.webrtc.service" +
+      "s.v1.JoinRoomRequest\032-.udb.core.webrtc.s" +
+      "ervices.v1.JoinRoomResponse\"\214\005\312\363\030=\010\002\032\031ud" +
+      "b:webrtc:peer:join-room \001J\003\001\002\004j\024webrtc.p" +
+      "eer.JoinRoom\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030.\010\001\022\tjoin_ro" +
+      "om\032\003udb(\260\352\0010\003@\001J\006webrtcP\001Z\010joinRoom\342\363\030\265\001" +
+      "\n\006webrtc\022\021udb/native/webrtc\032\033UDB_NATIVE_" +
+      "SERVICES_ENABLED\032\017UDB_GRPC_TARGET\"\'udb.n" +
+      "ative.webrtc.join_room.boilerplate*\tjoin" +
+      "_room2\nudb_webrtc:\013webrtc.peerJ\013UDB_API_" +
+      "KEYZ\020udb native smoke\352\363\030\225\001\n\024webrtc.peer." +
+      "JoinRoom\022\022webrtc.peer.events\032\ttenant_id\"" +
+      "\010standard*\rat_least_once2\006stable:=\n\031udb." +
+      "webrtc.peer.joined.v1\022\007room_id\032\rat_least" +
+      "_once\"\010standard\362\363\030E\n\013webrtc.peer\032\010postgr" +
+      "es2\033UDB_NATIVE_SERVICES_ENABLED2\017UDB_GRP" +
+      "C_TARGET\370\363\030\002\222\364\030\031\n\004Peer\022\006ACTIVE\032\tCONNECTE" +
+      "D\242\364\030\"\n \n\tROOM_FULL\022\023FAILED_PRECONDITION\202" +
+      "\323\344\223\002%\" /v1/webrtc/rooms/{room_id}/peers:" +
+      "\001*\022\342\002\n\013JoinSession\022/.udb.core.webrtc.ser" +
+      "vices.v1.JoinSessionRequest\0320.udb.core.w" +
+      "ebrtc.services.v1.JoinSessionResponse\"\357\001" +
+      "\312\363\030@\010\002\032\031udb:webrtc:peer:join-room \001J\003\001\002\004" +
+      "j\027webrtc.peer.JoinSession\220\001\001\332\363\0304\010\001\022\014join" +
+      "_session\032\003udb(\260\352\0010\003@\001J\006webrtcP\001Z\013joinSes" +
+      "sion\370\363\030\002\222\364\030\031\n\004Peer\022\006ACTIVE\032\tCONNECTED\242\364\030" +
+      "N\n \n\tROOM_FULL\022\023FAILED_PRECONDITION\n*\n\023T" +
+      "URN_NOT_CONFIGURED\022\023FAILED_PRECONDITION\022" +
+      "\242\003\n\rResumeSession\0221.udb.core.webrtc.serv" +
+      "ices.v1.ResumeSessionRequest\0322.udb.core." +
+      "webrtc.services.v1.ResumeSessionResponse" +
+      "\"\251\002\312\363\030B\010\002\032\031udb:webrtc:peer:join-room \001J\003" +
+      "\001\002\004j\031webrtc.peer.ResumeSession\220\001\001\332\363\0308\010\001\022" +
+      "\016resume_session\032\003udb(\260\352\0010\003@\001J\006webrtcP\001Z\r" +
+      "resumeSession\370\363\030\002\222\364\030*\n\004Peer\022\tCONNECTED\022\014" +
+      "DISCONNECTED\032\tCONNECTED\242\364\030q\n!\n\nCALL_ENDE" +
+      "D\022\023FAILED_PRECONDITION\n \n\tROOM_FULL\022\023FAI" +
+      "LED_PRECONDITION\n*\n\023TURN_NOT_CONFIGURED\022" +
+      "\023FAILED_PRECONDITION\022\243\006\n\014LeaveSession\0220." +
+      "udb.core.webrtc.services.v1.LeaveSession" +
+      "Request\0321.udb.core.webrtc.services.v1.Le" +
+      "aveSessionResponse\"\255\005\312\363\030g\010\001R\033webrtc.sess" +
+      "ion.leave.publicZ\024webrtc.session.abuseb\023" +
+      "webrtc.session_leftj\030webrtc.peer.LeaveSe" +
+      "ssion\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\0306\010\001\022\rleave_session\032" +
+      "\003udb(\260\352\0010\003@\001J\006webrtcP\001Z\014leaveSession\342\363\030\275" +
+      "\001\n\006webrtc\022\021udb/native/webrtc\032\033UDB_NATIVE" +
+      "_SERVICES_ENABLED\032\017UDB_GRPC_TARGET\"+udb." +
+      "native.webrtc.leave_session.boilerplate*" +
+      "\rleave_session2\nudb_webrtc:\013webrtc.peerJ" +
+      "\013UDB_API_KEYZ\020udb native smoke\352\363\030\227\001\n\030web" +
+      "rtc.peer.LeaveSession\022\022webrtc.peer.event" +
+      "s\032\ttenant_id\"\010standard*\rat_least_once2\006s" +
+      "table:;\n\027udb.webrtc.peer.left.v1\022\007room_i" +
+      "d\032\rat_least_once\"\010standard\362\363\030E\n\013webrtc.p" +
+      "eer\032\010postgres2\033UDB_NATIVE_SERVICES_ENABL" +
+      "ED2\017UDB_GRPC_TARGET\370\363\030\002\242\364\030+\n)\n\024RESUME_TO" +
+      "KEN_INVALID\022\021PERMISSION_DENIED\202\323\344\223\002\036\"\031/v" +
+      "1/webrtc/sessions:leave:\001*\022\313\005\n\tLeaveRoom" +
+      "\022-.udb.core.webrtc.services.v1.LeaveRoom" +
+      "Request\032..udb.core.webrtc.services.v1.Le" +
+      "aveRoomResponse\"\336\004\312\363\030?\010\002\032\032udb:webrtc:pee" +
+      "r:leave-room \001J\003\001\002\004j\025webrtc.peer.LeaveRo" +
+      "om\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\0300\010\001\022\nleave_room\032\003udb(\260" +
+      "\352\0010\003@\001J\006webrtcP\001Z\tleaveRoom\342\363\030\267\001\n\006webrtc" +
+      "\022\021udb/native/webrtc\032\033UDB_NATIVE_SERVICES" +
+      "_ENABLED\032\017UDB_GRPC_TARGET\"(udb.native.we" +
+      "brtc.leave_room.boilerplate*\nleave_room2" +
+      "\nudb_webrtc:\013webrtc.peerJ\013UDB_API_KEYZ\020u" +
+      "db native smoke\352\363\030\224\001\n\025webrtc.peer.LeaveR" +
+      "oom\022\022webrtc.peer.events\032\ttenant_id\"\010stan" +
+      "dard*\rat_least_once2\006stable:;\n\027udb.webrt" +
+      "c.peer.left.v1\022\007room_id\032\rat_least_once\"\010" +
+      "standard\362\363\030E\n\013webrtc.peer\032\010postgres2\033UDB" +
+      "_NATIVE_SERVICES_ENABLED2\017UDB_GRPC_TARGE" +
+      "T\370\363\030\002\202\323\344\223\0025\"0/v1/webrtc/rooms/{room_id}/" +
+      "peers/{peer_id}:leave:\001*\022\337\004\n\007GetPeer\022+.u" +
+      "db.core.webrtc.services.v1.GetPeerReques" +
+      "t\032,.udb.core.webrtc.services.v1.GetPeerR" +
+      "esponse\"\370\003\312\363\030:\010\002\032\030udb:webrtc:peer:get-pe" +
+      "er \001J\002\001\002j\023webrtc.peer.GetPeer\220\001\001\322\363\030\006\010\001\020\001" +
+      " \001\332\363\030,\010\001\022\010get_peer\032\003udb(\260\352\0010\003@\001J\006webrtcP" +
+      "\001Z\007getPeer\342\363\030\263\001\n\006webrtc\022\021udb/native/webr" +
+      "tc\032\033UDB_NATIVE_SERVICES_ENABLED\032\017UDB_GRP" +
+      "C_TARGET\"&udb.native.webrtc.get_peer.boi" +
+      "lerplate*\010get_peer2\nudb_webrtc:\013webrtc.p" +
+      "eerJ\013UDB_API_KEYZ\020udb native smoke\352\363\030U\n\023" +
+      "webrtc.peer.GetPeer\022\022webrtc.peer.events\032" +
+      "\ttenant_id\"\010standard*\rat_least_once2\006sta" +
+      "ble\362\363\030E\n\013webrtc.peer\032\010postgres2\033UDB_NATI" +
+      "VE_SERVICES_ENABLED2\017UDB_GRPC_TARGET\370\363\030\001" +
+      "\202\323\344\223\002\034\022\032/v1/webrtc/peers/{peer_id}\022\371\004\n\tL" +
+      "istPeers\022-.udb.core.webrtc.services.v1.L" +
+      "istPeersRequest\032..udb.core.webrtc.servic" +
+      "es.v1.ListPeersResponse\"\214\004\312\363\030>\010\002\032\032udb:we" +
+      "brtc:peer:list-peers \001J\002\001\002j\025webrtc.peer." +
+      "ListPeers\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\0300\010\001\022\nlist_peers" +
+      "\032\003udb(\260\352\0010\003@\001J\006webrtcP\001Z\tlistPeers\342\363\030\267\001\n" +
+      "\006webrtc\022\021udb/native/webrtc\032\033UDB_NATIVE_S" +
+      "ERVICES_ENABLED\032\017UDB_GRPC_TARGET\"(udb.na" +
+      "tive.webrtc.list_peers.boilerplate*\nlist" +
+      "_peers2\nudb_webrtc:\013webrtc.peerJ\013UDB_API" +
+      "_KEYZ\020udb native smoke\352\363\030W\n\025webrtc.peer." +
+      "ListPeers\022\022webrtc.peer.events\032\ttenant_id" +
+      "\"\010standard*\rat_least_once2\006stable\362\363\030E\n\013w" +
+      "ebrtc.peer\032\010postgres2\033UDB_NATIVE_SERVICE" +
+      "S_ENABLED2\017UDB_GRPC_TARGET\370\363\030\001\202\323\344\223\002\"\022 /v" +
+      "1/webrtc/rooms/{room_id}/peers\032\367\002\312\360\031u\n\013w" +
+      "ebrtc.peer\022\006webrtc\032\004peer\"\014WebRTC Peers*\010" +
+      "realtime0\0018\001h\001p\001z\014webrtc.peers\202\001\006webrtc\212" +
+      "\001\013webrtc.peer\222\001\022native.webrtc.peer\322\360\031\031\010\001" +
+      "\032\003udb(\260\352\0010\003@\001J\006webrtcP\001\332\360\031\223\001\n\006webrtc\022\021ud" +
+      "b/native/webrtc\032\033UDB_NATIVE_SERVICES_ENA" +
+      "BLED\032\017UDB_GRPC_TARGET\"\035udb.native.webrtc" +
+      ".config.json:\013webrtc.peerJ\013UDB_API_KEYZ\017" +
+      "udb native lint\342\360\031E\n\013webrtc.peer\032\010postgr" +
+      "es2\033UDB_NATIVE_SERVICES_ENABLED2\017UDB_GRP" +
+      "C_TARGET2\270\030\n\014TrackService\022\325\005\n\014PublishTra" +
+      "ck\0220.udb.core.webrtc.services.v1.Publish" +
+      "TrackRequest\0321.udb.core.webrtc.services." +
+      "v1.PublishTrackResponse\"\337\004\312\363\030F\010\002\032\036udb:we" +
+      "brtc:track:publish-track \001J\002\001\002j\031webrtc.t" +
+      "rack.PublishTrack\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\0306\010\001\022\rpu" +
+      "blish_track\032\003udb(\260\352\0010\003@\001J\006webrtcP\001Z\014publ" +
+      "ishTrack\342\363\030\276\001\n\006webrtc\022\021udb/native/webrtc" +
+      "\032\033UDB_NATIVE_SERVICES_ENABLED\032\017UDB_GRPC_" +
+      "TARGET\"+udb.native.webrtc.publish_track." +
+      "boilerplate*\rpublish_track2\nudb_webrtc:\014" +
+      "webrtc.trackJ\013UDB_API_KEYZ\020udb native sm" +
+      "oke\352\363\030\237\001\n\031webrtc.track.PublishTrack\022\023web" +
+      "rtc.track.events\032\ttenant_id\"\010standard*\ra" +
+      "t_least_once2\006stable:A\n\035udb.webrtc.track" +
+      ".published.v1\022\007room_id\032\rat_least_once\"\010s" +
+      "tandard\362\363\030F\n\014webrtc.track\032\010postgres2\033UDB" +
+      "_NATIVE_SERVICES_ENABLED2\017UDB_GRPC_TARGE" +
+      "T\370\363\030\002\202\323\344\223\002\026\"\021/v1/webrtc/tracks:\001*\022\272\005\n\016Un" +
+      "publishTrack\0222.udb.core.webrtc.services." +
+      "v1.UnpublishTrackRequest\0323.udb.core.webr" +
+      "tc.services.v1.UnpublishTrackResponse\"\276\004" +
+      "\312\363\030J\010\002\032 udb:webrtc:track:unpublish-track" +
+      " \001J\002\001\002j\033webrtc.track.UnpublishTrack\220\001\001\322\363" +
+      "\030\006\010\001\020\001 \001\332\363\030:\010\001\022\017unpublish_track\032\003udb(\260\352\001" +
+      "0\003@\001J\006webrtcP\001Z\016unpublishTrack\342\363\030\302\001\n\006web" +
+      "rtc\022\021udb/native/webrtc\032\033UDB_NATIVE_SERVI" +
+      "CES_ENABLED\032\017UDB_GRPC_TARGET\"-udb.native" +
+      ".webrtc.unpublish_track.boilerplate*\017unp" +
+      "ublish_track2\nudb_webrtc:\014webrtc.trackJ\013" +
+      "UDB_API_KEYZ\020udb native smoke\352\363\030^\n\033webrt" +
+      "c.track.UnpublishTrack\022\023webrtc.track.eve" +
+      "nts\032\ttenant_id\"\010standard*\rat_least_once2" +
+      "\006stable\362\363\030F\n\014webrtc.track\032\010postgres2\033UDB" +
+      "_NATIVE_SERVICES_ENABLED2\017UDB_GRPC_TARGE" +
+      "T\370\363\030\002\202\323\344\223\002+\"&/v1/webrtc/tracks/{track_id" +
+      "}:unpublish:\001*\022\203\005\n\tMuteTrack\022-.udb.core." +
+      "webrtc.services.v1.MuteTrackRequest\032..ud" +
+      "b.core.webrtc.services.v1.MuteTrackRespo" +
+      "nse\"\226\004\312\363\030@\010\002\032\033udb:webrtc:track:mute-trac" +
+      "k \001J\002\001\002j\026webrtc.track.MuteTrack\220\001\001\322\363\030\006\010\001" +
+      "\020\001 \001\332\363\0300\010\001\022\nmute_track\032\003udb(\260\352\0010\003@\001J\006web" +
+      "rtcP\001Z\tmuteTrack\342\363\030\270\001\n\006webrtc\022\021udb/nativ" +
+      "e/webrtc\032\033UDB_NATIVE_SERVICES_ENABLED\032\017U" +
+      "DB_GRPC_TARGET\"(udb.native.webrtc.mute_t" +
+      "rack.boilerplate*\nmute_track2\nudb_webrtc" +
+      ":\014webrtc.trackJ\013UDB_API_KEYZ\020udb native " +
+      "smoke\352\363\030Y\n\026webrtc.track.MuteTrack\022\023webrt" +
+      "c.track.events\032\ttenant_id\"\010standard*\rat_" +
+      "least_once2\006stable\362\363\030F\n\014webrtc.track\032\010po" +
+      "stgres2\033UDB_NATIVE_SERVICES_ENABLED2\017UDB" +
+      "_GRPC_TARGET\370\363\030\002\202\323\344\223\002&\"!/v1/webrtc/track" +
+      "s/{track_id}:mute:\001*\022\212\005\n\nListTracks\022..ud" +
+      "b.core.webrtc.services.v1.ListTracksRequ" +
+      "est\032/.udb.core.webrtc.services.v1.ListTr" +
+      "acksResponse\"\232\004\312\363\030B\010\002\032\034udb:webrtc:track:" +
+      "list-tracks \001J\002\001\002j\027webrtc.track.ListTrac" +
+      "ks\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\0302\010\001\022\013list_tracks\032\003udb(" +
+      "\260\352\0010\003@\001J\006webrtcP\001Z\nlistTracks\342\363\030\272\001\n\006webr" +
+      "tc\022\021udb/native/webrtc\032\033UDB_NATIVE_SERVIC" +
+      "ES_ENABLED\032\017UDB_GRPC_TARGET\")udb.native." +
+      "webrtc.list_tracks.boilerplate*\013list_tra" +
+      "cks2\nudb_webrtc:\014webrtc.trackJ\013UDB_API_K" +
+      "EYZ\020udb native smoke\352\363\030Z\n\027webrtc.track.L" +
+      "istTracks\022\023webrtc.track.events\032\ttenant_i" +
+      "d\"\010standard*\rat_least_once2\006stable\362\363\030F\n\014" +
+      "webrtc.track\032\010postgres2\033UDB_NATIVE_SERVI" +
+      "CES_ENABLED2\017UDB_GRPC_TARGET\370\363\030\001\202\323\344\223\002#\022!" +
+      "/v1/webrtc/rooms/{room_id}/tracks\032\377\002\312\360\031{" +
+      "\n\014webrtc.track\022\006webrtc\032\005track\"\rWebRTC Tr" +
+      "acks*\010realtime0\0018\001h\001p\001z\rwebrtc.tracks\202\001\006" +
+      "webrtc\212\001\014webrtc.track\222\001\023native.webrtc.tr" +
+      "ack\322\360\031\031\010\001\032\003udb(\260\352\0010\003@\001J\006webrtcP\001\332\360\031\224\001\n\006w" +
+      "ebrtc\022\021udb/native/webrtc\032\033UDB_NATIVE_SER" +
+      "VICES_ENABLED\032\017UDB_GRPC_TARGET\"\035udb.nati" +
+      "ve.webrtc.config.json:\014webrtc.trackJ\013UDB" +
+      "_API_KEYZ\017udb native lint\342\360\031F\n\014webrtc.tr" +
+      "ack\032\010postgres2\033UDB_NATIVE_SERVICES_ENABL" +
+      "ED2\017UDB_GRPC_TARGET2\311\010\n\013TurnService\022\276\005\n\020" +
+      "IssueCredentials\0224.udb.core.webrtc.servi" +
+      "ces.v1.IssueCredentialsRequest\0325.udb.cor" +
+      "e.webrtc.services.v1.IssueCredentialsRes" +
+      "ponse\"\274\004\312\363\030M\010\002\032!udb:webrtc:turn:issue-cr" +
+      "edentials \001J\003\001\002\004j\034webrtc.turn.IssueCrede" +
+      "ntials\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030>\010\001\022\021issue_credent" +
+      "ials\032\003udb(\260\352\0010\003@\001J\006webrtcP\001Z\020issueCreden" +
+      "tials\342\363\030\305\001\n\006webrtc\022\021udb/native/webrtc\032\033U" +
+      "DB_NATIVE_SERVICES_ENABLED\032\017UDB_GRPC_TAR" +
+      "GET\"/udb.native.webrtc.issue_credentials" +
+      ".boilerplate*\021issue_credentials2\nudb_web" +
+      "rtc:\013webrtc.turnJ\013UDB_API_KEYZ\020udb nativ" +
+      "e smoke\352\363\030^\n\034webrtc.turn.IssueCredential" +
+      "s\022\022webrtc.turn.events\032\ttenant_id\"\010standa" +
+      "rd*\rat_least_once2\006stable\362\363\030E\n\013webrtc.tu" +
+      "rn\032\010postgres2\033UDB_NATIVE_SERVICES_ENABLE" +
+      "D2\017UDB_GRPC_TARGET\370\363\030\002\202\323\344\223\002 \"\033/v1/webrtc" +
+      "/turn/credentials:\001*\032\370\002\312\360\031v\n\013webrtc.turn" +
+      "\022\006webrtc\032\004turn\"\013WebRTC TURN*\010realtime0\0018" +
+      "\001h\001p\001z\013webrtc.turn\202\001\006webrtc\212\001\013webrtc.tur" +
+      "n\222\001\022native.webrtc.turn\230\001\001\322\360\031\031\010\001\032\003udb(\260\352\001" +
+      "0\003@\001J\006webrtcP\001\332\360\031\223\001\n\006webrtc\022\021udb/native/" +
+      "webrtc\032\033UDB_NATIVE_SERVICES_ENABLED\032\017UDB" +
+      "_GRPC_TARGET\"\035udb.native.webrtc.config.j" +
+      "son:\013webrtc.turnJ\013UDB_API_KEYZ\017udb nativ" +
+      "e lint\342\360\031E\n\013webrtc.turn\032\010postgres2\033UDB_N" +
+      "ATIVE_SERVICES_ENABLED2\017UDB_GRPC_TARGET2" +
+      "\363\007\n\020SignalingService\022\267\004\n\006Signal\022*.udb.co" +
+      "re.webrtc.services.v1.SignalRequest\032+.ud" +
+      "b.core.webrtc.services.v1.SignalResponse" +
+      "\"\317\003\312\363\030;\010\002\032\021udb:webrtc:signal \001J\002\001\002j\020webr" +
+      "tc.signalingz\ttenant_id\220\001\001\332\363\030)\010\001\022\006signal" +
+      "\032\003udb(\260\352\0010\003@\001J\006webrtcP\001Z\006signal\342\363\030\264\001\n\006we" +
+      "brtc\022\021udb/native/webrtc\032\033UDB_NATIVE_SERV" +
+      "ICES_ENABLED\032\017UDB_GRPC_TARGET\"$udb.nativ" +
+      "e.webrtc.signal.boilerplate*\006signal2\nudb" +
+      "_webrtc:\020webrtc.signalingJ\013UDB_API_KEYZ\020" +
+      "udb native smoke\352\363\030^\n\027webrtc.signaling.S" +
+      "ignal\022\027webrtc.signaling.events\032\ttenant_i" +
+      "d\"\010standard*\rat_least_once2\006stable\362\363\030@\n\020" +
+      "webrtc.signaling2\033UDB_NATIVE_SERVICES_EN" +
+      "ABLED2\017UDB_GRPC_TARGET\370\363\030\002(\0010\001\032\244\003\312\360\031\222\001\n\020" +
+      "webrtc.signaling\022\006webrtc\032\tsignaling\"\020Web" +
+      "RTC Signaling*\010realtime0\001h\001p\001z\020webrtc.si" +
+      "gnaling\202\001\006webrtc\212\001\020webrtc.signaling\222\001\027na" +
+      "tive.webrtc.signaling\230\001\001\322\360\031(\010\001\032\003udb\"\rbid" +
+      "irectional(\260\352\0010\001@\001J\006webrtcP\001\332\360\031\230\001\n\006webrt" +
       "c\022\021udb/native/webrtc\032\033UDB_NATIVE_SERVICE" +
       "S_ENABLED\032\017UDB_GRPC_TARGET\"\035udb.native.w" +
-      "ebrtc.config.json:\013webrtc.roomJ\013UDB_API_" +
-      "KEYZ\017udb native lint\342\360\031E\n\013webrtc.room\032\010p" +
-      "ostgres2\033UDB_NATIVE_SERVICES_ENABLED2\017UD" +
-      "B_GRPC_TARGET2\216\033\n\013PeerService\022\365\005\n\010JoinRo" +
-      "om\022,.udb.core.webrtc.services.v1.JoinRoo" +
-      "mRequest\032-.udb.core.webrtc.services.v1.J" +
-      "oinRoomResponse\"\213\005\312\363\030<\010\002\032\031udb:webrtc:pee" +
-      "r:join-room \001J\002\001\002j\024webrtc.peer.JoinRoom\220" +
-      "\001\001\322\363\030\006\010\001\020\001 \001\332\363\030.\010\001\022\tjoin_room\032\003udb(\260\352\0010\003" +
-      "@\001J\006webrtcP\001Z\010joinRoom\342\363\030\265\001\n\006webrtc\022\021udb" +
-      "/native/webrtc\032\033UDB_NATIVE_SERVICES_ENAB" +
-      "LED\032\017UDB_GRPC_TARGET\"\'udb.native.webrtc." +
-      "join_room.boilerplate*\tjoin_room2\nudb_we" +
-      "brtc:\013webrtc.peerJ\013UDB_API_KEYZ\020udb nati" +
-      "ve smoke\352\363\030\225\001\n\024webrtc.peer.JoinRoom\022\022web" +
-      "rtc.peer.events\032\ttenant_id\"\010standard*\rat" +
-      "_least_once2\006stable:=\n\031udb.webrtc.peer.j" +
-      "oined.v1\022\007room_id\032\rat_least_once\"\010standa" +
-      "rd\362\363\030E\n\013webrtc.peer\032\010postgres2\033UDB_NATIV" +
-      "E_SERVICES_ENABLED2\017UDB_GRPC_TARGET\370\363\030\002\222" +
-      "\364\030\031\n\004Peer\022\006ACTIVE\032\tCONNECTED\242\364\030\"\n \n\tROOM" +
-      "_FULL\022\023FAILED_PRECONDITION\202\323\344\223\002%\" /v1/we" +
-      "brtc/rooms/{room_id}/peers:\001*\022\341\002\n\013JoinSe" +
-      "ssion\022/.udb.core.webrtc.services.v1.Join" +
-      "SessionRequest\0320.udb.core.webrtc.service" +
-      "s.v1.JoinSessionResponse\"\356\001\312\363\030?\010\002\032\031udb:w" +
-      "ebrtc:peer:join-room \001J\002\001\002j\027webrtc.peer." +
-      "JoinSession\220\001\001\332\363\0304\010\001\022\014join_session\032\003udb(" +
-      "\260\352\0010\003@\001J\006webrtcP\001Z\013joinSession\370\363\030\002\222\364\030\031\n\004" +
-      "Peer\022\006ACTIVE\032\tCONNECTED\242\364\030N\n \n\tROOM_FULL" +
-      "\022\023FAILED_PRECONDITION\n*\n\023TURN_NOT_CONFIG" +
-      "URED\022\023FAILED_PRECONDITION\022\312\005\n\tLeaveRoom\022" +
-      "-.udb.core.webrtc.services.v1.LeaveRoomR" +
-      "equest\032..udb.core.webrtc.services.v1.Lea" +
-      "veRoomResponse\"\335\004\312\363\030>\010\002\032\032udb:webrtc:peer" +
-      ":leave-room \001J\002\001\002j\025webrtc.peer.LeaveRoom" +
-      "\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\0300\010\001\022\nleave_room\032\003udb(\260\352\001" +
-      "0\003@\001J\006webrtcP\001Z\tleaveRoom\342\363\030\267\001\n\006webrtc\022\021" +
-      "udb/native/webrtc\032\033UDB_NATIVE_SERVICES_E" +
-      "NABLED\032\017UDB_GRPC_TARGET\"(udb.native.webr" +
-      "tc.leave_room.boilerplate*\nleave_room2\nu" +
-      "db_webrtc:\013webrtc.peerJ\013UDB_API_KEYZ\020udb" +
-      " native smoke\352\363\030\224\001\n\025webrtc.peer.LeaveRoo" +
-      "m\022\022webrtc.peer.events\032\ttenant_id\"\010standa" +
-      "rd*\rat_least_once2\006stable:;\n\027udb.webrtc." +
-      "peer.left.v1\022\007room_id\032\rat_least_once\"\010st" +
-      "andard\362\363\030E\n\013webrtc.peer\032\010postgres2\033UDB_N" +
-      "ATIVE_SERVICES_ENABLED2\017UDB_GRPC_TARGET\370" +
-      "\363\030\002\202\323\344\223\0025\"0/v1/webrtc/rooms/{room_id}/pe" +
-      "ers/{peer_id}:leave:\001*\022\337\004\n\007GetPeer\022+.udb" +
-      ".core.webrtc.services.v1.GetPeerRequest\032" +
-      ",.udb.core.webrtc.services.v1.GetPeerRes" +
-      "ponse\"\370\003\312\363\030:\010\002\032\030udb:webrtc:peer:get-peer" +
-      " \001J\002\001\002j\023webrtc.peer.GetPeer\220\001\001\322\363\030\006\010\001\020\001 \001" +
-      "\332\363\030,\010\001\022\010get_peer\032\003udb(\260\352\0010\003@\001J\006webrtcP\001Z" +
-      "\007getPeer\342\363\030\263\001\n\006webrtc\022\021udb/native/webrtc" +
-      "\032\033UDB_NATIVE_SERVICES_ENABLED\032\017UDB_GRPC_" +
-      "TARGET\"&udb.native.webrtc.get_peer.boile" +
-      "rplate*\010get_peer2\nudb_webrtc:\013webrtc.pee" +
-      "rJ\013UDB_API_KEYZ\020udb native smoke\352\363\030U\n\023we" +
-      "brtc.peer.GetPeer\022\022webrtc.peer.events\032\tt" +
-      "enant_id\"\010standard*\rat_least_once2\006stabl" +
-      "e\362\363\030E\n\013webrtc.peer\032\010postgres2\033UDB_NATIVE" +
-      "_SERVICES_ENABLED2\017UDB_GRPC_TARGET\370\363\030\001\202\323" +
-      "\344\223\002\034\022\032/v1/webrtc/peers/{peer_id}\022\371\004\n\tLis",
-      "tPeers\022-.udb.core.webrtc.services.v1.Lis" +
-      "tPeersRequest\032..udb.core.webrtc.services" +
-      ".v1.ListPeersResponse\"\214\004\312\363\030>\010\002\032\032udb:webr" +
-      "tc:peer:list-peers \001J\002\001\002j\025webrtc.peer.Li" +
-      "stPeers\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\0300\010\001\022\nlist_peers\032\003" +
-      "udb(\260\352\0010\003@\001J\006webrtcP\001Z\tlistPeers\342\363\030\267\001\n\006w" +
-      "ebrtc\022\021udb/native/webrtc\032\033UDB_NATIVE_SER" +
-      "VICES_ENABLED\032\017UDB_GRPC_TARGET\"(udb.nati" +
-      "ve.webrtc.list_peers.boilerplate*\nlist_p" +
-      "eers2\nudb_webrtc:\013webrtc.peerJ\013UDB_API_K" +
-      "EYZ\020udb native smoke\352\363\030W\n\025webrtc.peer.Li" +
-      "stPeers\022\022webrtc.peer.events\032\ttenant_id\"\010" +
-      "standard*\rat_least_once2\006stable\362\363\030E\n\013web" +
-      "rtc.peer\032\010postgres2\033UDB_NATIVE_SERVICES_" +
-      "ENABLED2\017UDB_GRPC_TARGET\370\363\030\001\202\323\344\223\002\"\022 /v1/" +
-      "webrtc/rooms/{room_id}/peers\032\367\002\312\360\031u\n\013web" +
-      "rtc.peer\022\006webrtc\032\004peer\"\014WebRTC Peers*\010re" +
-      "altime0\0018\001h\001p\001z\014webrtc.peers\202\001\006webrtc\212\001\013" +
-      "webrtc.peer\222\001\022native.webrtc.peer\322\360\031\031\010\001\032\003" +
-      "udb(\260\352\0010\003@\001J\006webrtcP\001\332\360\031\223\001\n\006webrtc\022\021udb/" +
-      "native/webrtc\032\033UDB_NATIVE_SERVICES_ENABL" +
-      "ED\032\017UDB_GRPC_TARGET\"\035udb.native.webrtc.c" +
-      "onfig.json:\013webrtc.peerJ\013UDB_API_KEYZ\017ud" +
-      "b native lint\342\360\031E\n\013webrtc.peer\032\010postgres" +
-      "2\033UDB_NATIVE_SERVICES_ENABLED2\017UDB_GRPC_" +
-      "TARGET2\270\030\n\014TrackService\022\325\005\n\014PublishTrack" +
-      "\0220.udb.core.webrtc.services.v1.PublishTr" +
-      "ackRequest\0321.udb.core.webrtc.services.v1" +
-      ".PublishTrackResponse\"\337\004\312\363\030F\010\002\032\036udb:webr" +
-      "tc:track:publish-track \001J\002\001\002j\031webrtc.tra" +
-      "ck.PublishTrack\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\0306\010\001\022\rpubl" +
-      "ish_track\032\003udb(\260\352\0010\003@\001J\006webrtcP\001Z\014publis" +
-      "hTrack\342\363\030\276\001\n\006webrtc\022\021udb/native/webrtc\032\033" +
-      "UDB_NATIVE_SERVICES_ENABLED\032\017UDB_GRPC_TA" +
-      "RGET\"+udb.native.webrtc.publish_track.bo" +
-      "ilerplate*\rpublish_track2\nudb_webrtc:\014we" +
-      "brtc.trackJ\013UDB_API_KEYZ\020udb native smok" +
-      "e\352\363\030\237\001\n\031webrtc.track.PublishTrack\022\023webrt" +
-      "c.track.events\032\ttenant_id\"\010standard*\rat_" +
-      "least_once2\006stable:A\n\035udb.webrtc.track.p" +
-      "ublished.v1\022\007room_id\032\rat_least_once\"\010sta" +
-      "ndard\362\363\030F\n\014webrtc.track\032\010postgres2\033UDB_N" +
-      "ATIVE_SERVICES_ENABLED2\017UDB_GRPC_TARGET\370" +
-      "\363\030\002\202\323\344\223\002\026\"\021/v1/webrtc/tracks:\001*\022\272\005\n\016Unpu" +
-      "blishTrack\0222.udb.core.webrtc.services.v1" +
-      ".UnpublishTrackRequest\0323.udb.core.webrtc" +
-      ".services.v1.UnpublishTrackResponse\"\276\004\312\363" +
-      "\030J\010\002\032 udb:webrtc:track:unpublish-track \001" +
-      "J\002\001\002j\033webrtc.track.UnpublishTrack\220\001\001\322\363\030\006" +
-      "\010\001\020\001 \001\332\363\030:\010\001\022\017unpublish_track\032\003udb(\260\352\0010\003" +
-      "@\001J\006webrtcP\001Z\016unpublishTrack\342\363\030\302\001\n\006webrt" +
-      "c\022\021udb/native/webrtc\032\033UDB_NATIVE_SERVICE" +
-      "S_ENABLED\032\017UDB_GRPC_TARGET\"-udb.native.w" +
-      "ebrtc.unpublish_track.boilerplate*\017unpub" +
-      "lish_track2\nudb_webrtc:\014webrtc.trackJ\013UD" +
-      "B_API_KEYZ\020udb native smoke\352\363\030^\n\033webrtc." +
-      "track.UnpublishTrack\022\023webrtc.track.event" +
-      "s\032\ttenant_id\"\010standard*\rat_least_once2\006s" +
-      "table\362\363\030F\n\014webrtc.track\032\010postgres2\033UDB_N" +
-      "ATIVE_SERVICES_ENABLED2\017UDB_GRPC_TARGET\370" +
-      "\363\030\002\202\323\344\223\002+\"&/v1/webrtc/tracks/{track_id}:" +
-      "unpublish:\001*\022\203\005\n\tMuteTrack\022-.udb.core.we" +
-      "brtc.services.v1.MuteTrackRequest\032..udb." +
-      "core.webrtc.services.v1.MuteTrackRespons" +
-      "e\"\226\004\312\363\030@\010\002\032\033udb:webrtc:track:mute-track " +
-      "\001J\002\001\002j\026webrtc.track.MuteTrack\220\001\001\322\363\030\006\010\001\020\001" +
-      " \001\332\363\0300\010\001\022\nmute_track\032\003udb(\260\352\0010\003@\001J\006webrt" +
-      "cP\001Z\tmuteTrack\342\363\030\270\001\n\006webrtc\022\021udb/native/" +
-      "webrtc\032\033UDB_NATIVE_SERVICES_ENABLED\032\017UDB" +
-      "_GRPC_TARGET\"(udb.native.webrtc.mute_tra" +
-      "ck.boilerplate*\nmute_track2\nudb_webrtc:\014" +
-      "webrtc.trackJ\013UDB_API_KEYZ\020udb native sm" +
-      "oke\352\363\030Y\n\026webrtc.track.MuteTrack\022\023webrtc." +
-      "track.events\032\ttenant_id\"\010standard*\rat_le" +
-      "ast_once2\006stable\362\363\030F\n\014webrtc.track\032\010post" +
-      "gres2\033UDB_NATIVE_SERVICES_ENABLED2\017UDB_G" +
-      "RPC_TARGET\370\363\030\002\202\323\344\223\002&\"!/v1/webrtc/tracks/" +
-      "{track_id}:mute:\001*\022\212\005\n\nListTracks\022..udb." +
-      "core.webrtc.services.v1.ListTracksReques" +
-      "t\032/.udb.core.webrtc.services.v1.ListTrac" +
-      "ksResponse\"\232\004\312\363\030B\010\002\032\034udb:webrtc:track:li" +
-      "st-tracks \001J\002\001\002j\027webrtc.track.ListTracks" +
-      "\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\0302\010\001\022\013list_tracks\032\003udb(\260\352" +
-      "\0010\003@\001J\006webrtcP\001Z\nlistTracks\342\363\030\272\001\n\006webrtc" +
-      "\022\021udb/native/webrtc\032\033UDB_NATIVE_SERVICES" +
-      "_ENABLED\032\017UDB_GRPC_TARGET\")udb.native.we" +
-      "brtc.list_tracks.boilerplate*\013list_track" +
-      "s2\nudb_webrtc:\014webrtc.trackJ\013UDB_API_KEY" +
-      "Z\020udb native smoke\352\363\030Z\n\027webrtc.track.Lis" +
-      "tTracks\022\023webrtc.track.events\032\ttenant_id\"" +
-      "\010standard*\rat_least_once2\006stable\362\363\030F\n\014we" +
-      "brtc.track\032\010postgres2\033UDB_NATIVE_SERVICE" +
-      "S_ENABLED2\017UDB_GRPC_TARGET\370\363\030\001\202\323\344\223\002#\022!/v" +
-      "1/webrtc/rooms/{room_id}/tracks\032\377\002\312\360\031{\n\014" +
-      "webrtc.track\022\006webrtc\032\005track\"\rWebRTC Trac" +
-      "ks*\010realtime0\0018\001h\001p\001z\rwebrtc.tracks\202\001\006we" +
-      "brtc\212\001\014webrtc.track\222\001\023native.webrtc.trac" +
-      "k\322\360\031\031\010\001\032\003udb(\260\352\0010\003@\001J\006webrtcP\001\332\360\031\224\001\n\006web" +
-      "rtc\022\021udb/native/webrtc\032\033UDB_NATIVE_SERVI" +
-      "CES_ENABLED\032\017UDB_GRPC_TARGET\"\035udb.native" +
-      ".webrtc.config.json:\014webrtc.trackJ\013UDB_A" +
-      "PI_KEYZ\017udb native lint\342\360\031F\n\014webrtc.trac" +
-      "k\032\010postgres2\033UDB_NATIVE_SERVICES_ENABLED" +
-      "2\017UDB_GRPC_TARGET2\311\010\n\013TurnService\022\276\005\n\020Is" +
-      "sueCredentials\0224.udb.core.webrtc.service" +
-      "s.v1.IssueCredentialsRequest\0325.udb.core." +
-      "webrtc.services.v1.IssueCredentialsRespo" +
-      "nse\"\274\004\312\363\030M\010\002\032!udb:webrtc:turn:issue-cred" +
-      "entials \001J\003\001\002\004j\034webrtc.turn.IssueCredent" +
-      "ials\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030>\010\001\022\021issue_credentia" +
-      "ls\032\003udb(\260\352\0010\003@\001J\006webrtcP\001Z\020issueCredenti" +
-      "als\342\363\030\305\001\n\006webrtc\022\021udb/native/webrtc\032\033UDB" +
-      "_NATIVE_SERVICES_ENABLED\032\017UDB_GRPC_TARGE" +
-      "T\"/udb.native.webrtc.issue_credentials.b" +
-      "oilerplate*\021issue_credentials2\nudb_webrt" +
-      "c:\013webrtc.turnJ\013UDB_API_KEYZ\020udb native " +
-      "smoke\352\363\030^\n\034webrtc.turn.IssueCredentials\022" +
-      "\022webrtc.turn.events\032\ttenant_id\"\010standard" +
-      "*\rat_least_once2\006stable\362\363\030E\n\013webrtc.turn" +
-      "\032\010postgres2\033UDB_NATIVE_SERVICES_ENABLED2" +
-      "\017UDB_GRPC_TARGET\370\363\030\002\202\323\344\223\002 \"\033/v1/webrtc/t" +
-      "urn/credentials:\001*\032\370\002\312\360\031v\n\013webrtc.turn\022\006" +
-      "webrtc\032\004turn\"\013WebRTC TURN*\010realtime0\0018\001h" +
-      "\001p\001z\013webrtc.turn\202\001\006webrtc\212\001\013webrtc.turn\222" +
-      "\001\022native.webrtc.turn\230\001\001\322\360\031\031\010\001\032\003udb(\260\352\0010\003" +
-      "@\001J\006webrtcP\001\332\360\031\223\001\n\006webrtc\022\021udb/native/we" +
-      "brtc\032\033UDB_NATIVE_SERVICES_ENABLED\032\017UDB_G" +
-      "RPC_TARGET\"\035udb.native.webrtc.config.jso" +
-      "n:\013webrtc.turnJ\013UDB_API_KEYZ\017udb native " +
-      "lint\342\360\031E\n\013webrtc.turn\032\010postgres2\033UDB_NAT" +
-      "IVE_SERVICES_ENABLED2\017UDB_GRPC_TARGET2\363\007" +
-      "\n\020SignalingService\022\267\004\n\006Signal\022*.udb.core" +
-      ".webrtc.services.v1.SignalRequest\032+.udb." +
-      "core.webrtc.services.v1.SignalResponse\"\317" +
-      "\003\312\363\030;\010\002\032\021udb:webrtc:signal \001J\002\001\002j\020webrtc" +
-      ".signalingz\ttenant_id\220\001\001\332\363\030)\010\001\022\006signal\032\003" +
-      "udb(\260\352\0010\003@\001J\006webrtcP\001Z\006signal\342\363\030\264\001\n\006webr" +
-      "tc\022\021udb/native/webrtc\032\033UDB_NATIVE_SERVIC" +
-      "ES_ENABLED\032\017UDB_GRPC_TARGET\"$udb.native." +
-      "webrtc.signal.boilerplate*\006signal2\nudb_w" +
-      "ebrtc:\020webrtc.signalingJ\013UDB_API_KEYZ\020ud" +
-      "b native smoke\352\363\030^\n\027webrtc.signaling.Sig" +
-      "nal\022\027webrtc.signaling.events\032\ttenant_id\"" +
-      "\010standard*\rat_least_once2\006stable\362\363\030@\n\020we" +
-      "brtc.signaling2\033UDB_NATIVE_SERVICES_ENAB" +
-      "LED2\017UDB_GRPC_TARGET\370\363\030\002(\0010\001\032\244\003\312\360\031\222\001\n\020we" +
-      "brtc.signaling\022\006webrtc\032\tsignaling\"\020WebRT" +
-      "C Signaling*\010realtime0\001h\001p\001z\020webrtc.sign" +
-      "aling\202\001\006webrtc\212\001\020webrtc.signaling\222\001\027nati" +
-      "ve.webrtc.signaling\230\001\001\322\360\031(\010\001\032\003udb\"\rbidir" +
-      "ectional(\260\352\0010\001@\001J\006webrtcP\001\332\360\031\230\001\n\006webrtc\022" +
-      "\021udb/native/webrtc\032\033UDB_NATIVE_SERVICES_" +
-      "ENABLED\032\017UDB_GRPC_TARGET\"\035udb.native.web" +
-      "rtc.config.json:\020webrtc.signalingJ\013UDB_A" +
-      "PI_KEYZ\017udb native lint\342\360\031@\n\020webrtc.sign" +
-      "aling2\033UDB_NATIVE_SERVICES_ENABLED2\017UDB_" +
-      "GRPC_TARGETB\221\002\n\037com.udb.core.webrtc.serv" +
-      "ices.v1B\022WebrtcServiceProtoP\001ZIgithub.co" +
-      "m/fahara02/udb/sdk/go/gen/udb/core/webrt" +
-      "c/services/v1;servicesv1\242\002\004UCWS\252\002\033Udb.Co" +
-      "re.Webrtc.Services.V1\312\002\033Udb\\Core\\Webrtc\\" +
-      "Services\\V1\342\002\'Udb\\GPBMetadata\\Core\\Webrt" +
-      "c\\Services\\V1\352\002\037Udb::Core::Webrtc::Servi" +
-      "ces::V1b\006proto3"
+      "ebrtc.config.json:\020webrtc.signalingJ\013UDB" +
+      "_API_KEYZ\017udb native lint\342\360\031@\n\020webrtc.si" +
+      "gnaling2\033UDB_NATIVE_SERVICES_ENABLED2\017UD" +
+      "B_GRPC_TARGETB\221\002\n\037com.udb.core.webrtc.se" +
+      "rvices.v1B\022WebrtcServiceProtoP\001ZIgithub." +
+      "com/fahara02/udb/sdk/go/gen/udb/core/web" +
+      "rtc/services/v1;servicesv1\242\002\004UCWS\252\002\033Udb." +
+      "Core.Webrtc.Services.V1\312\002\033Udb\\Core\\Webrt" +
+      "c\\Services\\V1\342\002\'Udb\\GPBMetadata\\Core\\Web" +
+      "rtc\\Services\\V1\352\002\037Udb::Core::Webrtc::Ser" +
+      "vices::V1b\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -838,140 +1111,218 @@ public final class WebrtcServiceProto {
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_udb_core_webrtc_services_v1_ListRoomsResponse_descriptor,
         new java.lang.String[] { "Rooms", "TotalCount", "Error", "NextPageToken", });
-    internal_static_udb_core_webrtc_services_v1_JoinRoomRequest_descriptor =
+    internal_static_udb_core_webrtc_services_v1_GuestPassInfo_descriptor =
       getDescriptor().getMessageTypes().get(10);
+    internal_static_udb_core_webrtc_services_v1_GuestPassInfo_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_udb_core_webrtc_services_v1_GuestPassInfo_descriptor,
+        new java.lang.String[] { "GuestPassId", "TenantId", "RoomId", "Label", "MaxUses", "UseCount", "ExpiresAt", "CreatedAt", "CreatedBy", "RevokedAt", "RevokedBy", "LastUsedAt", "Status", "WaitForMember", });
+    internal_static_udb_core_webrtc_services_v1_CreateGuestPassRequest_descriptor =
+      getDescriptor().getMessageTypes().get(11);
+    internal_static_udb_core_webrtc_services_v1_CreateGuestPassRequest_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_udb_core_webrtc_services_v1_CreateGuestPassRequest_descriptor,
+        new java.lang.String[] { "TenantId", "RoomId", "Label", "TtlSeconds", "MaxUses", "WaitForMember", });
+    internal_static_udb_core_webrtc_services_v1_CreateGuestPassResponse_descriptor =
+      getDescriptor().getMessageTypes().get(12);
+    internal_static_udb_core_webrtc_services_v1_CreateGuestPassResponse_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_udb_core_webrtc_services_v1_CreateGuestPassResponse_descriptor,
+        new java.lang.String[] { "GuestPass", "GuestToken", "Error", });
+    internal_static_udb_core_webrtc_services_v1_ListGuestPassesRequest_descriptor =
+      getDescriptor().getMessageTypes().get(13);
+    internal_static_udb_core_webrtc_services_v1_ListGuestPassesRequest_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_udb_core_webrtc_services_v1_ListGuestPassesRequest_descriptor,
+        new java.lang.String[] { "TenantId", "RoomId", "PageSize", "PageToken", });
+    internal_static_udb_core_webrtc_services_v1_ListGuestPassesResponse_descriptor =
+      getDescriptor().getMessageTypes().get(14);
+    internal_static_udb_core_webrtc_services_v1_ListGuestPassesResponse_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_udb_core_webrtc_services_v1_ListGuestPassesResponse_descriptor,
+        new java.lang.String[] { "GuestPasses", "NextPageToken", "Error", });
+    internal_static_udb_core_webrtc_services_v1_RevokeGuestPassRequest_descriptor =
+      getDescriptor().getMessageTypes().get(15);
+    internal_static_udb_core_webrtc_services_v1_RevokeGuestPassRequest_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_udb_core_webrtc_services_v1_RevokeGuestPassRequest_descriptor,
+        new java.lang.String[] { "TenantId", "GuestPassId", "KeepConnected", });
+    internal_static_udb_core_webrtc_services_v1_RevokeGuestPassResponse_descriptor =
+      getDescriptor().getMessageTypes().get(16);
+    internal_static_udb_core_webrtc_services_v1_RevokeGuestPassResponse_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_udb_core_webrtc_services_v1_RevokeGuestPassResponse_descriptor,
+        new java.lang.String[] { "GuestPass", "RemovedPeerCount", "Error", });
+    internal_static_udb_core_webrtc_services_v1_JoinRoomAsGuestRequest_descriptor =
+      getDescriptor().getMessageTypes().get(17);
+    internal_static_udb_core_webrtc_services_v1_JoinRoomAsGuestRequest_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_udb_core_webrtc_services_v1_JoinRoomAsGuestRequest_descriptor,
+        new java.lang.String[] { "GuestToken", "DisplayName", "UserAgent", "ResumeToken", });
+    internal_static_udb_core_webrtc_services_v1_JoinRoomAsGuestResponse_descriptor =
+      getDescriptor().getMessageTypes().get(18);
+    internal_static_udb_core_webrtc_services_v1_JoinRoomAsGuestResponse_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_udb_core_webrtc_services_v1_JoinRoomAsGuestResponse_descriptor,
+        new java.lang.String[] { "RoomId", "PeerId", "GuestPassId", "SfuUrl", "SfuJoinToken", "SfuTokenExpiresAt", "Error", "IceServers", "ResumeToken", });
+    internal_static_udb_core_webrtc_services_v1_JoinRoomRequest_descriptor =
+      getDescriptor().getMessageTypes().get(19);
     internal_static_udb_core_webrtc_services_v1_JoinRoomRequest_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_udb_core_webrtc_services_v1_JoinRoomRequest_descriptor,
         new java.lang.String[] { "TenantId", "RoomId", "DisplayName", "Metadata", "UserAgent", });
     internal_static_udb_core_webrtc_services_v1_JoinRoomResponse_descriptor =
-      getDescriptor().getMessageTypes().get(11);
+      getDescriptor().getMessageTypes().get(20);
     internal_static_udb_core_webrtc_services_v1_JoinRoomResponse_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_udb_core_webrtc_services_v1_JoinRoomResponse_descriptor,
         new java.lang.String[] { "Peer", "ExistingPeers", "Error", });
     internal_static_udb_core_webrtc_services_v1_JoinSessionRequest_descriptor =
-      getDescriptor().getMessageTypes().get(12);
+      getDescriptor().getMessageTypes().get(21);
     internal_static_udb_core_webrtc_services_v1_JoinSessionRequest_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_udb_core_webrtc_services_v1_JoinSessionRequest_descriptor,
         new java.lang.String[] { "TenantId", "RoomId", "DisplayName", "Metadata", "UserAgent", "TtlSeconds", });
     internal_static_udb_core_webrtc_services_v1_JoinSessionResponse_descriptor =
-      getDescriptor().getMessageTypes().get(13);
+      getDescriptor().getMessageTypes().get(22);
     internal_static_udb_core_webrtc_services_v1_JoinSessionResponse_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_udb_core_webrtc_services_v1_JoinSessionResponse_descriptor,
-        new java.lang.String[] { "Peer", "ExistingPeers", "IceServers", "ExpiresAt", "Error", });
+        new java.lang.String[] { "Peer", "ExistingPeers", "IceServers", "ExpiresAt", "Error", "SfuUrl", "SfuJoinToken", "SfuTokenExpiresAt", "ResumeToken", });
+    internal_static_udb_core_webrtc_services_v1_ResumeSessionRequest_descriptor =
+      getDescriptor().getMessageTypes().get(23);
+    internal_static_udb_core_webrtc_services_v1_ResumeSessionRequest_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_udb_core_webrtc_services_v1_ResumeSessionRequest_descriptor,
+        new java.lang.String[] { "TenantId", "ResumeToken", "TtlSeconds", });
+    internal_static_udb_core_webrtc_services_v1_ResumeSessionResponse_descriptor =
+      getDescriptor().getMessageTypes().get(24);
+    internal_static_udb_core_webrtc_services_v1_ResumeSessionResponse_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_udb_core_webrtc_services_v1_ResumeSessionResponse_descriptor,
+        new java.lang.String[] { "Peer", "ExistingPeers", "IceServers", "ExpiresAt", "Error", "SfuUrl", "SfuJoinToken", "SfuTokenExpiresAt", "ResumeToken", });
+    internal_static_udb_core_webrtc_services_v1_LeaveSessionRequest_descriptor =
+      getDescriptor().getMessageTypes().get(25);
+    internal_static_udb_core_webrtc_services_v1_LeaveSessionRequest_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_udb_core_webrtc_services_v1_LeaveSessionRequest_descriptor,
+        new java.lang.String[] { "ResumeToken", });
+    internal_static_udb_core_webrtc_services_v1_LeaveSessionResponse_descriptor =
+      getDescriptor().getMessageTypes().get(26);
+    internal_static_udb_core_webrtc_services_v1_LeaveSessionResponse_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_udb_core_webrtc_services_v1_LeaveSessionResponse_descriptor,
+        new java.lang.String[] { "Success", "Error", });
     internal_static_udb_core_webrtc_services_v1_LeaveRoomRequest_descriptor =
-      getDescriptor().getMessageTypes().get(14);
+      getDescriptor().getMessageTypes().get(27);
     internal_static_udb_core_webrtc_services_v1_LeaveRoomRequest_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_udb_core_webrtc_services_v1_LeaveRoomRequest_descriptor,
         new java.lang.String[] { "TenantId", "RoomId", "PeerId", });
     internal_static_udb_core_webrtc_services_v1_LeaveRoomResponse_descriptor =
-      getDescriptor().getMessageTypes().get(15);
+      getDescriptor().getMessageTypes().get(28);
     internal_static_udb_core_webrtc_services_v1_LeaveRoomResponse_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_udb_core_webrtc_services_v1_LeaveRoomResponse_descriptor,
         new java.lang.String[] { "Success", "Error", });
     internal_static_udb_core_webrtc_services_v1_GetPeerRequest_descriptor =
-      getDescriptor().getMessageTypes().get(16);
+      getDescriptor().getMessageTypes().get(29);
     internal_static_udb_core_webrtc_services_v1_GetPeerRequest_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_udb_core_webrtc_services_v1_GetPeerRequest_descriptor,
         new java.lang.String[] { "TenantId", "PeerId", });
     internal_static_udb_core_webrtc_services_v1_GetPeerResponse_descriptor =
-      getDescriptor().getMessageTypes().get(17);
+      getDescriptor().getMessageTypes().get(30);
     internal_static_udb_core_webrtc_services_v1_GetPeerResponse_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_udb_core_webrtc_services_v1_GetPeerResponse_descriptor,
         new java.lang.String[] { "Peer", "Error", });
     internal_static_udb_core_webrtc_services_v1_ListPeersRequest_descriptor =
-      getDescriptor().getMessageTypes().get(18);
+      getDescriptor().getMessageTypes().get(31);
     internal_static_udb_core_webrtc_services_v1_ListPeersRequest_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_udb_core_webrtc_services_v1_ListPeersRequest_descriptor,
         new java.lang.String[] { "TenantId", "RoomId", "State", "PageSize", "PageToken", });
     internal_static_udb_core_webrtc_services_v1_ListPeersResponse_descriptor =
-      getDescriptor().getMessageTypes().get(19);
+      getDescriptor().getMessageTypes().get(32);
     internal_static_udb_core_webrtc_services_v1_ListPeersResponse_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_udb_core_webrtc_services_v1_ListPeersResponse_descriptor,
         new java.lang.String[] { "Peers", "Error", "NextPageToken", });
     internal_static_udb_core_webrtc_services_v1_PublishTrackRequest_descriptor =
-      getDescriptor().getMessageTypes().get(20);
+      getDescriptor().getMessageTypes().get(33);
     internal_static_udb_core_webrtc_services_v1_PublishTrackRequest_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_udb_core_webrtc_services_v1_PublishTrackRequest_descriptor,
         new java.lang.String[] { "TenantId", "RoomId", "PeerId", "Kind", "Label", "Settings", "Metadata", });
     internal_static_udb_core_webrtc_services_v1_PublishTrackResponse_descriptor =
-      getDescriptor().getMessageTypes().get(21);
+      getDescriptor().getMessageTypes().get(34);
     internal_static_udb_core_webrtc_services_v1_PublishTrackResponse_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_udb_core_webrtc_services_v1_PublishTrackResponse_descriptor,
         new java.lang.String[] { "TrackId", "Message", "Error", });
     internal_static_udb_core_webrtc_services_v1_UnpublishTrackRequest_descriptor =
-      getDescriptor().getMessageTypes().get(22);
+      getDescriptor().getMessageTypes().get(35);
     internal_static_udb_core_webrtc_services_v1_UnpublishTrackRequest_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_udb_core_webrtc_services_v1_UnpublishTrackRequest_descriptor,
         new java.lang.String[] { "TenantId", "TrackId", });
     internal_static_udb_core_webrtc_services_v1_UnpublishTrackResponse_descriptor =
-      getDescriptor().getMessageTypes().get(23);
+      getDescriptor().getMessageTypes().get(36);
     internal_static_udb_core_webrtc_services_v1_UnpublishTrackResponse_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_udb_core_webrtc_services_v1_UnpublishTrackResponse_descriptor,
         new java.lang.String[] { "Success", "Error", });
     internal_static_udb_core_webrtc_services_v1_MuteTrackRequest_descriptor =
-      getDescriptor().getMessageTypes().get(24);
+      getDescriptor().getMessageTypes().get(37);
     internal_static_udb_core_webrtc_services_v1_MuteTrackRequest_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_udb_core_webrtc_services_v1_MuteTrackRequest_descriptor,
         new java.lang.String[] { "TenantId", "TrackId", "Muted", });
     internal_static_udb_core_webrtc_services_v1_MuteTrackResponse_descriptor =
-      getDescriptor().getMessageTypes().get(25);
+      getDescriptor().getMessageTypes().get(38);
     internal_static_udb_core_webrtc_services_v1_MuteTrackResponse_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_udb_core_webrtc_services_v1_MuteTrackResponse_descriptor,
         new java.lang.String[] { "Message", "Error", });
     internal_static_udb_core_webrtc_services_v1_ListTracksRequest_descriptor =
-      getDescriptor().getMessageTypes().get(26);
+      getDescriptor().getMessageTypes().get(39);
     internal_static_udb_core_webrtc_services_v1_ListTracksRequest_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_udb_core_webrtc_services_v1_ListTracksRequest_descriptor,
         new java.lang.String[] { "TenantId", "RoomId", "PeerId", "Kind", "PageSize", "PageToken", });
     internal_static_udb_core_webrtc_services_v1_ListTracksResponse_descriptor =
-      getDescriptor().getMessageTypes().get(27);
+      getDescriptor().getMessageTypes().get(40);
     internal_static_udb_core_webrtc_services_v1_ListTracksResponse_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_udb_core_webrtc_services_v1_ListTracksResponse_descriptor,
         new java.lang.String[] { "Tracks", "Error", "NextPageToken", });
     internal_static_udb_core_webrtc_services_v1_IceServer_descriptor =
-      getDescriptor().getMessageTypes().get(28);
+      getDescriptor().getMessageTypes().get(41);
     internal_static_udb_core_webrtc_services_v1_IceServer_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_udb_core_webrtc_services_v1_IceServer_descriptor,
         new java.lang.String[] { "Urls", "Username", "Credential", });
     internal_static_udb_core_webrtc_services_v1_IssueCredentialsRequest_descriptor =
-      getDescriptor().getMessageTypes().get(29);
+      getDescriptor().getMessageTypes().get(42);
     internal_static_udb_core_webrtc_services_v1_IssueCredentialsRequest_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_udb_core_webrtc_services_v1_IssueCredentialsRequest_descriptor,
         new java.lang.String[] { "TenantId", "RoomId", "PeerId", "TtlSeconds", });
     internal_static_udb_core_webrtc_services_v1_IssueCredentialsResponse_descriptor =
-      getDescriptor().getMessageTypes().get(30);
+      getDescriptor().getMessageTypes().get(43);
     internal_static_udb_core_webrtc_services_v1_IssueCredentialsResponse_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_udb_core_webrtc_services_v1_IssueCredentialsResponse_descriptor,
         new java.lang.String[] { "IceServers", "Username", "Credential", "TtlSeconds", "ExpiresAt", "Error", "AllowedAction", });
     internal_static_udb_core_webrtc_services_v1_SignalRequest_descriptor =
-      getDescriptor().getMessageTypes().get(31);
+      getDescriptor().getMessageTypes().get(44);
     internal_static_udb_core_webrtc_services_v1_SignalRequest_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_udb_core_webrtc_services_v1_SignalRequest_descriptor,
         new java.lang.String[] { "RoomId", "PeerId", "TenantId", "OfferSdp", "AnswerSdp", "IceCandidate", "Ping", "Payload", });
     internal_static_udb_core_webrtc_services_v1_SignalResponse_descriptor =
-      getDescriptor().getMessageTypes().get(32);
+      getDescriptor().getMessageTypes().get(45);
     internal_static_udb_core_webrtc_services_v1_SignalResponse_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_udb_core_webrtc_services_v1_SignalResponse_descriptor,
@@ -990,6 +1341,7 @@ public final class WebrtcServiceProto {
         com.google.protobuf.ExtensionRegistry.newInstance();
     registry.add(com.google.api.AnnotationsProto.http);
     registry.add(com.udb.core.common.v1.SecurityProto.endpointSecurity);
+    registry.add(com.udb.core.common.v1.SecurityProto.logRedacted);
     registry.add(com.udb.core.common.v1.SecurityProto.messageSdkSurface);
     registry.add(com.udb.core.common.v1.SecurityProto.methodCliScaffold);
     registry.add(com.udb.core.common.v1.SecurityProto.methodDependencyContract);
@@ -1001,6 +1353,7 @@ public final class WebrtcServiceProto {
     registry.add(com.udb.core.common.v1.SecurityProto.operationKind);
     registry.add(com.udb.core.common.v1.SecurityProto.restContract);
     registry.add(com.udb.core.common.v1.SecurityProto.sdkSurface);
+    registry.add(com.udb.core.common.v1.SecurityProto.sensitive);
     registry.add(com.udb.core.common.v1.SecurityProto.serviceCliScaffold);
     registry.add(com.udb.core.common.v1.SecurityProto.serviceDependencyContract);
     registry.add(com.udb.core.common.v1.SecurityProto.serviceSdkSurface);

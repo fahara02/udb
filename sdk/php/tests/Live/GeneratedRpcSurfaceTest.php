@@ -3830,6 +3830,9 @@ function isCapabilitySkipPhp(string $service, string $name, string $err, string 
 {
     $rpc = "{$service}/{$name}";
     $detail = strtolower($detail);
+    if ($rpc === 'RoomService/JoinRoomAsGuest') { // guests need a media server
+        return $err === 'FAILED_PRECONDITION' && str_contains($detail, 'livekit sfu');
+    }
     if (in_array($rpc, [
         'RoomService/StartRoomComposite',
         'RoomService/StartTrackEgress',
@@ -5144,6 +5147,22 @@ function perfSeedPhp(array $s): array
                 if ($jsrId !== '') {
                     $cleanups[] = fn () => $try('CloseJoinSessionRoom', fn () => $authGen->close_room((new \Udb\Core\Webrtc\Services\V1\CloseRoomRequest())
                         ->setTenantId($tenant)->setRoomId($jsrId), $meta));
+                }
+                // One peer that comes back, one that leaves by its token, a pass
+                // guests join with and one that is revoked.
+                foreach (['resume_token', 'leave_resume_token'] as $key) {
+                    $js = $try("JoinSession($key)", fn () => $authGen->join_session((new \Udb\Core\Webrtc\Services\V1\JoinSessionRequest())
+                        ->setTenantId($tenant)->setRoomId($jsrId)->setDisplayName("sdk-perf-$key")->setMetadata('{}')->setUserAgent('sdk-perf'), $meta));
+                    if ($js) {
+                        $fix->set($key, $js->getResumeToken());
+                    }
+                }
+                foreach (['guest_token', 'guest_pass_id'] as $key) {
+                    $pass = $try("CreateGuestPass($key)", fn () => $authGen->create_guest_pass((new \Udb\Core\Webrtc\Services\V1\CreateGuestPassRequest())
+                        ->setTenantId($tenant)->setRoomId($jsrId)->setLabel("sdk-perf-$key"), $meta));
+                    if ($pass) {
+                        $fix->set($key, $key === 'guest_token' ? $pass->getGuestToken() : $pass->getGuestPass()->getGuestPassId());
+                    }
                 }
             }
         }

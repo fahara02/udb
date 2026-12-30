@@ -59,7 +59,7 @@ staleness test fails if it drifts.
 | Area | Surface |
 |---|---|
 | Data plane | 87 `DataBroker` RPCs |
-| Native control plane | 28 services, 356 RPCs |
+| Native control plane | 28 services, 358 RPCs |
 
 Per-service RPC counts (native control plane):
 
@@ -87,7 +87,7 @@ Per-service RPC counts (native control plane):
 | `tenant` | 8 |
 | `vault` | 24 |
 | `webhook` | 6 |
-| `webrtc_peer` | 5 |
+| `webrtc_peer` | 7 |
 | `webrtc_room` | 13 |
 | `webrtc_signaling` | 1 |
 | `webrtc_track` | 4 |
@@ -418,6 +418,7 @@ Start here: [sdk/README.md](sdk/README.md).
 - [docs/api-rules.md](docs/api-rules.md) - API route rules, OpenAPI operation IDs, and SDK alias policy
 - [docs/annotations.md](docs/annotations.md) - proto annotations
 - [docs/integration.md](docs/integration.md) - application integration
+- [docs/calls.md](docs/calls.md) - audio and video calls in a web page, with both ends generated
 - [docs/native-services.md](docs/native-services.md) - native auth, authz, IdP, storage, assets, WebRTC, and SDK facades
 - [docs/operations.md](docs/operations.md) - production readiness, config, runbooks, SLOs, and validation
 - [docs/security.md](docs/security.md) - request context, identity, authorization, sensitive data, and compliance profiles

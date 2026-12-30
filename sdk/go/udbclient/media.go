@@ -566,8 +566,8 @@ func (s *Session) Leave(ctx context.Context) error {
 // existing peers in ONE call — no SDK-side JoinRoom+IssueCredentials fan-out),
 // then opens the bidi signaling stream for the session. tenant defaults from the
 // facade Metadata. The caller drives the returned Stream and ends the session
-// with Leave. Reconnect is the caller's concern and is denied after a first
-// observed response until the broker exposes a resume token (guardrail).
+// with Leave. It is for peers that exchange SDP themselves; calls through a
+// LiveKit server need no stream: see NewCallsHandler and Peer.JoinSession.
 func (f *WebRTCFacade) JoinSession(ctx context.Context, roomID, displayName, metadataJSON, userAgent string, ttlSeconds int32) (*Session, error) {
 	resp, err := f.Peer.Raw.JoinSession(ctx, &webrtcv1.JoinSessionRequest{
 		TenantId:    f.meta.TenantID,
@@ -655,6 +655,51 @@ func (f *WebRTCRoomFacade) ListRooms(ctx context.Context, state string, page, pa
 	})
 }
 
+// GuestPassOptions are the choices of CreateGuestPass; the zero value is a pass
+// for any number of joins within 24 hours.
+type GuestPassOptions struct {
+	// Label is what the pass is for. Guests do not see it.
+	Label string
+	// TTL is how long guests can join with it; at most 30 days.
+	TTL time.Duration
+	// MaxUses is how many joins it allows; 0 is any number.
+	MaxUses int32
+	// WaitForMember keeps guests outside until a member is in the call.
+	WaitForMember bool
+}
+
+// CreateGuestPass lets people without an account into a room. The GuestToken is
+// in this answer only.
+func (f *WebRTCRoomFacade) CreateGuestPass(ctx context.Context, roomID string, options GuestPassOptions) (*webrtcv1.CreateGuestPassResponse, error) {
+	return f.Raw.CreateGuestPass(ctx, &webrtcv1.CreateGuestPassRequest{
+		TenantId:      f.meta.TenantID,
+		RoomId:        roomID,
+		Label:         options.Label,
+		TtlSeconds:    int64(options.TTL / time.Second),
+		MaxUses:       options.MaxUses,
+		WaitForMember: options.WaitForMember,
+	})
+}
+
+// ListGuestPasses lists the passes of a room, without their tokens.
+func (f *WebRTCRoomFacade) ListGuestPasses(ctx context.Context, roomID string, pageSize int32, pageToken string) (*webrtcv1.ListGuestPassesResponse, error) {
+	return f.Raw.ListGuestPasses(ctx, &webrtcv1.ListGuestPassesRequest{
+		TenantId:  f.meta.TenantID,
+		RoomId:    roomID,
+		PageSize:  pageSize,
+		PageToken: pageToken,
+	})
+}
+
+// RevokeGuestPass ends a pass and, unless keepConnected, puts its guests out.
+func (f *WebRTCRoomFacade) RevokeGuestPass(ctx context.Context, guestPassID string, keepConnected bool) (*webrtcv1.RevokeGuestPassResponse, error) {
+	return f.Raw.RevokeGuestPass(ctx, &webrtcv1.RevokeGuestPassRequest{
+		TenantId:      f.meta.TenantID,
+		GuestPassId:   guestPassID,
+		KeepConnected: keepConnected,
+	})
+}
+
 // WebRTCPeerFacade wraps PeerServiceClient.
 type WebRTCPeerFacade struct {
 	Raw  webrtcv1.PeerServiceClient
@@ -671,6 +716,33 @@ func (f *WebRTCPeerFacade) JoinRoom(ctx context.Context, roomID, displayName, me
 		Metadata:    metadataJSON,
 		UserAgent:   userAgent,
 	})
+}
+
+// JoinSession joins and answers with everything the call needs: the peer, ICE
+// servers, the media server's address and token, and the resume token.
+func (f *WebRTCPeerFacade) JoinSession(ctx context.Context, roomID, displayName, metadataJSON, userAgent string, ttlSeconds int32) (*webrtcv1.JoinSessionResponse, error) {
+	return f.Raw.JoinSession(ctx, &webrtcv1.JoinSessionRequest{
+		TenantId:    f.meta.TenantID,
+		RoomId:      roomID,
+		DisplayName: displayName,
+		Metadata:    metadataJSON,
+		UserAgent:   userAgent,
+		TtlSeconds:  ttlSeconds,
+	})
+}
+
+// ResumeSession comes back as the peer the resume token belongs to.
+func (f *WebRTCPeerFacade) ResumeSession(ctx context.Context, resumeToken string) (*webrtcv1.ResumeSessionResponse, error) {
+	return f.Raw.ResumeSession(ctx, &webrtcv1.ResumeSessionRequest{
+		TenantId:    f.meta.TenantID,
+		ResumeToken: resumeToken,
+	})
+}
+
+// LeaveSession ends the peer the resume token belongs to; it needs no other
+// credential.
+func (f *WebRTCPeerFacade) LeaveSession(ctx context.Context, resumeToken string) (*webrtcv1.LeaveSessionResponse, error) {
+	return f.Raw.LeaveSession(ctx, &webrtcv1.LeaveSessionRequest{ResumeToken: resumeToken})
 }
 
 // LeaveRoom removes a peer from a room. tenant defaults to the Metadata.

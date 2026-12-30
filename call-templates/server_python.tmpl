@@ -1,0 +1,28 @@
+"""The calls of this application. Written once by ``udb gen calls``; it is yours
+to change."""
+
+from udb_client.calls import CallPerson, CallRefusal, CallsHandler
+
+
+def authorize(request, room_id: str) -> CallPerson:
+    """Who asks, and may they be in this room? Guests with a pass do not come
+    here: the pass is their permission."""
+    # TODO: read your own sign-in, check the person against the room, and return
+    # their name:
+    #
+    #   person = session(request.headers)
+    #   if person is None or not is_member(room_id, person.id):
+    #       raise CallRefusal("FORBIDDEN")
+    #   return CallPerson(display_name=person.name)
+    raise CallRefusal("FORBIDDEN", f"no rule yet says who may join room {room_id}")
+
+
+def calls_app(udb):
+    """An ASGI app that answers the browser's call client. Mount it where the
+    client's ``endpoint`` points::
+
+        app.mount("/calls", calls_app(udb))   # FastAPI, Starlette
+
+    Elsewhere call ``CallsHandler(...).handle(path, headers, body)``.
+    """
+    return CallsHandler(webrtc=udb.webrtc, authorize=authorize)

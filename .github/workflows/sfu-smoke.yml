@@ -93,9 +93,36 @@ jobs:
             --username "$UDB_SFU_OPERATOR_USERNAME" \
             --password "$UDB_SFU_OPERATOR_PASSWORD" \
             --livekit-http http://127.0.0.1:57880 \
-            --livekit-url ws://livekit:7880 \
+            --livekit-url ws://127.0.0.1:57880 \
             --api-key devkey \
             --api-secret secret
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Prepare the browser call test
+        shell: bash
+        run: |
+          set -euo pipefail
+          (cd sdk/typescript && npm ci && npm run build)
+          cd scripts/calls-smoke
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Run a call between real browsers
+        shell: bash
+        env:
+          COMPOSE: docker compose -p udb-sfu-smoke -f ../../docker-compose.integration.yml --profile sfu
+        run: |
+          set -euo pipefail
+          cd scripts/calls-smoke
+          export UDB_CALLS_USERNAME="$UDB_SFU_OPERATOR_USERNAME" UDB_CALLS_PASSWORD="$UDB_SFU_OPERATOR_PASSWORD"
+          export UDB_CALLS_TENANT="$UDB_SFU_OPERATOR_TENANT" UDB_CALLS_PROJECT="$UDB_SFU_OPERATOR_PROJECT"
+          export UDB_CALLS_RESTART_LIVEKIT="$COMPOSE restart livekit"
+          export UDB_CALLS_RESTART_BROKER="$COMPOSE restart udb-livekit && $COMPOSE up -d --wait udb-livekit"
+          node smoke.mjs
 
       - name: Collect LiveKit SFU diagnostics
         if: always()

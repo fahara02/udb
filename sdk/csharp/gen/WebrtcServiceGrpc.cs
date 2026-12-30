@@ -81,6 +81,22 @@ namespace Udb.Core.Webrtc.Services.V1 {
     static readonly grpc::Marshaller<global::Udb.Core.Webrtc.Services.V1.ListEgressRequest> __Marshaller_udb_core_webrtc_services_v1_ListEgressRequest = grpc::Marshallers.Create(__Helper_SerializeMessage, context => __Helper_DeserializeMessage(context, global::Udb.Core.Webrtc.Services.V1.ListEgressRequest.Parser));
     [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
     static readonly grpc::Marshaller<global::Udb.Core.Webrtc.Services.V1.ListEgressResponse> __Marshaller_udb_core_webrtc_services_v1_ListEgressResponse = grpc::Marshallers.Create(__Helper_SerializeMessage, context => __Helper_DeserializeMessage(context, global::Udb.Core.Webrtc.Services.V1.ListEgressResponse.Parser));
+    [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+    static readonly grpc::Marshaller<global::Udb.Core.Webrtc.Services.V1.CreateGuestPassRequest> __Marshaller_udb_core_webrtc_services_v1_CreateGuestPassRequest = grpc::Marshallers.Create(__Helper_SerializeMessage, context => __Helper_DeserializeMessage(context, global::Udb.Core.Webrtc.Services.V1.CreateGuestPassRequest.Parser));
+    [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+    static readonly grpc::Marshaller<global::Udb.Core.Webrtc.Services.V1.CreateGuestPassResponse> __Marshaller_udb_core_webrtc_services_v1_CreateGuestPassResponse = grpc::Marshallers.Create(__Helper_SerializeMessage, context => __Helper_DeserializeMessage(context, global::Udb.Core.Webrtc.Services.V1.CreateGuestPassResponse.Parser));
+    [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+    static readonly grpc::Marshaller<global::Udb.Core.Webrtc.Services.V1.ListGuestPassesRequest> __Marshaller_udb_core_webrtc_services_v1_ListGuestPassesRequest = grpc::Marshallers.Create(__Helper_SerializeMessage, context => __Helper_DeserializeMessage(context, global::Udb.Core.Webrtc.Services.V1.ListGuestPassesRequest.Parser));
+    [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+    static readonly grpc::Marshaller<global::Udb.Core.Webrtc.Services.V1.ListGuestPassesResponse> __Marshaller_udb_core_webrtc_services_v1_ListGuestPassesResponse = grpc::Marshallers.Create(__Helper_SerializeMessage, context => __Helper_DeserializeMessage(context, global::Udb.Core.Webrtc.Services.V1.ListGuestPassesResponse.Parser));
+    [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+    static readonly grpc::Marshaller<global::Udb.Core.Webrtc.Services.V1.RevokeGuestPassRequest> __Marshaller_udb_core_webrtc_services_v1_RevokeGuestPassRequest = grpc::Marshallers.Create(__Helper_SerializeMessage, context => __Helper_DeserializeMessage(context, global::Udb.Core.Webrtc.Services.V1.RevokeGuestPassRequest.Parser));
+    [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+    static readonly grpc::Marshaller<global::Udb.Core.Webrtc.Services.V1.RevokeGuestPassResponse> __Marshaller_udb_core_webrtc_services_v1_RevokeGuestPassResponse = grpc::Marshallers.Create(__Helper_SerializeMessage, context => __Helper_DeserializeMessage(context, global::Udb.Core.Webrtc.Services.V1.RevokeGuestPassResponse.Parser));
+    [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+    static readonly grpc::Marshaller<global::Udb.Core.Webrtc.Services.V1.JoinRoomAsGuestRequest> __Marshaller_udb_core_webrtc_services_v1_JoinRoomAsGuestRequest = grpc::Marshallers.Create(__Helper_SerializeMessage, context => __Helper_DeserializeMessage(context, global::Udb.Core.Webrtc.Services.V1.JoinRoomAsGuestRequest.Parser));
+    [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+    static readonly grpc::Marshaller<global::Udb.Core.Webrtc.Services.V1.JoinRoomAsGuestResponse> __Marshaller_udb_core_webrtc_services_v1_JoinRoomAsGuestResponse = grpc::Marshallers.Create(__Helper_SerializeMessage, context => __Helper_DeserializeMessage(context, global::Udb.Core.Webrtc.Services.V1.JoinRoomAsGuestResponse.Parser));
 
     [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
     static readonly grpc::Method<global::Udb.Core.Webrtc.Services.V1.CreateRoomRequest, global::Udb.Core.Webrtc.Services.V1.CreateRoomResponse> __Method_CreateRoom = new grpc::Method<global::Udb.Core.Webrtc.Services.V1.CreateRoomRequest, global::Udb.Core.Webrtc.Services.V1.CreateRoomResponse>(
@@ -153,6 +169,38 @@ namespace Udb.Core.Webrtc.Services.V1 {
         "ListEgress",
         __Marshaller_udb_core_webrtc_services_v1_ListEgressRequest,
         __Marshaller_udb_core_webrtc_services_v1_ListEgressResponse);
+
+    [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+    static readonly grpc::Method<global::Udb.Core.Webrtc.Services.V1.CreateGuestPassRequest, global::Udb.Core.Webrtc.Services.V1.CreateGuestPassResponse> __Method_CreateGuestPass = new grpc::Method<global::Udb.Core.Webrtc.Services.V1.CreateGuestPassRequest, global::Udb.Core.Webrtc.Services.V1.CreateGuestPassResponse>(
+        grpc::MethodType.Unary,
+        __ServiceName,
+        "CreateGuestPass",
+        __Marshaller_udb_core_webrtc_services_v1_CreateGuestPassRequest,
+        __Marshaller_udb_core_webrtc_services_v1_CreateGuestPassResponse);
+
+    [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+    static readonly grpc::Method<global::Udb.Core.Webrtc.Services.V1.ListGuestPassesRequest, global::Udb.Core.Webrtc.Services.V1.ListGuestPassesResponse> __Method_ListGuestPasses = new grpc::Method<global::Udb.Core.Webrtc.Services.V1.ListGuestPassesRequest, global::Udb.Core.Webrtc.Services.V1.ListGuestPassesResponse>(
+        grpc::MethodType.Unary,
+        __ServiceName,
+        "ListGuestPasses",
+        __Marshaller_udb_core_webrtc_services_v1_ListGuestPassesRequest,
+        __Marshaller_udb_core_webrtc_services_v1_ListGuestPassesResponse);
+
+    [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+    static readonly grpc::Method<global::Udb.Core.Webrtc.Services.V1.RevokeGuestPassRequest, global::Udb.Core.Webrtc.Services.V1.RevokeGuestPassResponse> __Method_RevokeGuestPass = new grpc::Method<global::Udb.Core.Webrtc.Services.V1.RevokeGuestPassRequest, global::Udb.Core.Webrtc.Services.V1.RevokeGuestPassResponse>(
+        grpc::MethodType.Unary,
+        __ServiceName,
+        "RevokeGuestPass",
+        __Marshaller_udb_core_webrtc_services_v1_RevokeGuestPassRequest,
+        __Marshaller_udb_core_webrtc_services_v1_RevokeGuestPassResponse);
+
+    [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+    static readonly grpc::Method<global::Udb.Core.Webrtc.Services.V1.JoinRoomAsGuestRequest, global::Udb.Core.Webrtc.Services.V1.JoinRoomAsGuestResponse> __Method_JoinRoomAsGuest = new grpc::Method<global::Udb.Core.Webrtc.Services.V1.JoinRoomAsGuestRequest, global::Udb.Core.Webrtc.Services.V1.JoinRoomAsGuestResponse>(
+        grpc::MethodType.Unary,
+        __ServiceName,
+        "JoinRoomAsGuest",
+        __Marshaller_udb_core_webrtc_services_v1_JoinRoomAsGuestRequest,
+        __Marshaller_udb_core_webrtc_services_v1_JoinRoomAsGuestResponse);
 
     /// <summary>Service descriptor</summary>
     public static global::Google.Protobuf.Reflection.ServiceDescriptor Descriptor
@@ -268,6 +316,58 @@ namespace Udb.Core.Webrtc.Services.V1 {
       /// <returns>The response to send back to the client (wrapped by a task).</returns>
       [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
       public virtual global::System.Threading.Tasks.Task<global::Udb.Core.Webrtc.Services.V1.ListEgressResponse> ListEgress(global::Udb.Core.Webrtc.Services.V1.ListEgressRequest request, grpc::ServerCallContext context)
+      {
+        throw new grpc::RpcException(new grpc::Status(grpc::StatusCode.Unimplemented, ""));
+      }
+
+      /// <summary>
+      /// Create a pass that lets people without an account join ONE room. The pass is
+      /// returned once and is not stored; put it in the link you send the guest.
+      /// </summary>
+      /// <param name="request">The request received from the client.</param>
+      /// <param name="context">The context of the server-side call handler being invoked.</param>
+      /// <returns>The response to send back to the client (wrapped by a task).</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual global::System.Threading.Tasks.Task<global::Udb.Core.Webrtc.Services.V1.CreateGuestPassResponse> CreateGuestPass(global::Udb.Core.Webrtc.Services.V1.CreateGuestPassRequest request, grpc::ServerCallContext context)
+      {
+        throw new grpc::RpcException(new grpc::Status(grpc::StatusCode.Unimplemented, ""));
+      }
+
+      /// <summary>
+      /// List a room's guest passes, newest first. The passes themselves are not returned.
+      /// </summary>
+      /// <param name="request">The request received from the client.</param>
+      /// <param name="context">The context of the server-side call handler being invoked.</param>
+      /// <returns>The response to send back to the client (wrapped by a task).</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual global::System.Threading.Tasks.Task<global::Udb.Core.Webrtc.Services.V1.ListGuestPassesResponse> ListGuestPasses(global::Udb.Core.Webrtc.Services.V1.ListGuestPassesRequest request, grpc::ServerCallContext context)
+      {
+        throw new grpc::RpcException(new grpc::Status(grpc::StatusCode.Unimplemented, ""));
+      }
+
+      /// <summary>
+      /// Revoke a guest pass: nobody joins with it again, and guests who joined with
+      /// it are removed from the call unless keep_connected is set.
+      /// </summary>
+      /// <param name="request">The request received from the client.</param>
+      /// <param name="context">The context of the server-side call handler being invoked.</param>
+      /// <returns>The response to send back to the client (wrapped by a task).</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual global::System.Threading.Tasks.Task<global::Udb.Core.Webrtc.Services.V1.RevokeGuestPassResponse> RevokeGuestPass(global::Udb.Core.Webrtc.Services.V1.RevokeGuestPassRequest request, grpc::ServerCallContext context)
+      {
+        throw new grpc::RpcException(new grpc::Status(grpc::StatusCode.Unimplemented, ""));
+      }
+
+      /// <summary>
+      /// Join the pass's room as a guest, without an account or a bearer: the pass is
+      /// the credential. Needs a LiveKit SFU; the answer carries the LiveKit URL and a
+      /// short-lived token for this room and this guest only.
+      /// </summary>
+      /// <param name="request">The request received from the client.</param>
+      /// <param name="context">The context of the server-side call handler being invoked.</param>
+      /// <returns>The response to send back to the client (wrapped by a task).</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual global::System.Threading.Tasks.Task<global::Udb.Core.Webrtc.Services.V1.JoinRoomAsGuestResponse> JoinRoomAsGuest(global::Udb.Core.Webrtc.Services.V1.JoinRoomAsGuestRequest request, grpc::ServerCallContext context)
       {
         throw new grpc::RpcException(new grpc::Status(grpc::StatusCode.Unimplemented, ""));
       }
@@ -733,6 +833,214 @@ namespace Udb.Core.Webrtc.Services.V1 {
       {
         return CallInvoker.AsyncUnaryCall(__Method_ListEgress, null, options, request);
       }
+      /// <summary>
+      /// Create a pass that lets people without an account join ONE room. The pass is
+      /// returned once and is not stored; put it in the link you send the guest.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
+      /// <param name="deadline">An optional deadline for the call. The call will be cancelled if deadline is hit.</param>
+      /// <param name="cancellationToken">An optional token for canceling the call.</param>
+      /// <returns>The response received from the server.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual global::Udb.Core.Webrtc.Services.V1.CreateGuestPassResponse CreateGuestPass(global::Udb.Core.Webrtc.Services.V1.CreateGuestPassRequest request, grpc::Metadata headers = null, global::System.DateTime? deadline = null, global::System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken))
+      {
+        return CreateGuestPass(request, new grpc::CallOptions(headers, deadline, cancellationToken));
+      }
+      /// <summary>
+      /// Create a pass that lets people without an account join ONE room. The pass is
+      /// returned once and is not stored; put it in the link you send the guest.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="options">The options for the call.</param>
+      /// <returns>The response received from the server.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual global::Udb.Core.Webrtc.Services.V1.CreateGuestPassResponse CreateGuestPass(global::Udb.Core.Webrtc.Services.V1.CreateGuestPassRequest request, grpc::CallOptions options)
+      {
+        return CallInvoker.BlockingUnaryCall(__Method_CreateGuestPass, null, options, request);
+      }
+      /// <summary>
+      /// Create a pass that lets people without an account join ONE room. The pass is
+      /// returned once and is not stored; put it in the link you send the guest.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
+      /// <param name="deadline">An optional deadline for the call. The call will be cancelled if deadline is hit.</param>
+      /// <param name="cancellationToken">An optional token for canceling the call.</param>
+      /// <returns>The call object.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual grpc::AsyncUnaryCall<global::Udb.Core.Webrtc.Services.V1.CreateGuestPassResponse> CreateGuestPassAsync(global::Udb.Core.Webrtc.Services.V1.CreateGuestPassRequest request, grpc::Metadata headers = null, global::System.DateTime? deadline = null, global::System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken))
+      {
+        return CreateGuestPassAsync(request, new grpc::CallOptions(headers, deadline, cancellationToken));
+      }
+      /// <summary>
+      /// Create a pass that lets people without an account join ONE room. The pass is
+      /// returned once and is not stored; put it in the link you send the guest.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="options">The options for the call.</param>
+      /// <returns>The call object.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual grpc::AsyncUnaryCall<global::Udb.Core.Webrtc.Services.V1.CreateGuestPassResponse> CreateGuestPassAsync(global::Udb.Core.Webrtc.Services.V1.CreateGuestPassRequest request, grpc::CallOptions options)
+      {
+        return CallInvoker.AsyncUnaryCall(__Method_CreateGuestPass, null, options, request);
+      }
+      /// <summary>
+      /// List a room's guest passes, newest first. The passes themselves are not returned.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
+      /// <param name="deadline">An optional deadline for the call. The call will be cancelled if deadline is hit.</param>
+      /// <param name="cancellationToken">An optional token for canceling the call.</param>
+      /// <returns>The response received from the server.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual global::Udb.Core.Webrtc.Services.V1.ListGuestPassesResponse ListGuestPasses(global::Udb.Core.Webrtc.Services.V1.ListGuestPassesRequest request, grpc::Metadata headers = null, global::System.DateTime? deadline = null, global::System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken))
+      {
+        return ListGuestPasses(request, new grpc::CallOptions(headers, deadline, cancellationToken));
+      }
+      /// <summary>
+      /// List a room's guest passes, newest first. The passes themselves are not returned.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="options">The options for the call.</param>
+      /// <returns>The response received from the server.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual global::Udb.Core.Webrtc.Services.V1.ListGuestPassesResponse ListGuestPasses(global::Udb.Core.Webrtc.Services.V1.ListGuestPassesRequest request, grpc::CallOptions options)
+      {
+        return CallInvoker.BlockingUnaryCall(__Method_ListGuestPasses, null, options, request);
+      }
+      /// <summary>
+      /// List a room's guest passes, newest first. The passes themselves are not returned.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
+      /// <param name="deadline">An optional deadline for the call. The call will be cancelled if deadline is hit.</param>
+      /// <param name="cancellationToken">An optional token for canceling the call.</param>
+      /// <returns>The call object.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual grpc::AsyncUnaryCall<global::Udb.Core.Webrtc.Services.V1.ListGuestPassesResponse> ListGuestPassesAsync(global::Udb.Core.Webrtc.Services.V1.ListGuestPassesRequest request, grpc::Metadata headers = null, global::System.DateTime? deadline = null, global::System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken))
+      {
+        return ListGuestPassesAsync(request, new grpc::CallOptions(headers, deadline, cancellationToken));
+      }
+      /// <summary>
+      /// List a room's guest passes, newest first. The passes themselves are not returned.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="options">The options for the call.</param>
+      /// <returns>The call object.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual grpc::AsyncUnaryCall<global::Udb.Core.Webrtc.Services.V1.ListGuestPassesResponse> ListGuestPassesAsync(global::Udb.Core.Webrtc.Services.V1.ListGuestPassesRequest request, grpc::CallOptions options)
+      {
+        return CallInvoker.AsyncUnaryCall(__Method_ListGuestPasses, null, options, request);
+      }
+      /// <summary>
+      /// Revoke a guest pass: nobody joins with it again, and guests who joined with
+      /// it are removed from the call unless keep_connected is set.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
+      /// <param name="deadline">An optional deadline for the call. The call will be cancelled if deadline is hit.</param>
+      /// <param name="cancellationToken">An optional token for canceling the call.</param>
+      /// <returns>The response received from the server.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual global::Udb.Core.Webrtc.Services.V1.RevokeGuestPassResponse RevokeGuestPass(global::Udb.Core.Webrtc.Services.V1.RevokeGuestPassRequest request, grpc::Metadata headers = null, global::System.DateTime? deadline = null, global::System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken))
+      {
+        return RevokeGuestPass(request, new grpc::CallOptions(headers, deadline, cancellationToken));
+      }
+      /// <summary>
+      /// Revoke a guest pass: nobody joins with it again, and guests who joined with
+      /// it are removed from the call unless keep_connected is set.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="options">The options for the call.</param>
+      /// <returns>The response received from the server.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual global::Udb.Core.Webrtc.Services.V1.RevokeGuestPassResponse RevokeGuestPass(global::Udb.Core.Webrtc.Services.V1.RevokeGuestPassRequest request, grpc::CallOptions options)
+      {
+        return CallInvoker.BlockingUnaryCall(__Method_RevokeGuestPass, null, options, request);
+      }
+      /// <summary>
+      /// Revoke a guest pass: nobody joins with it again, and guests who joined with
+      /// it are removed from the call unless keep_connected is set.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
+      /// <param name="deadline">An optional deadline for the call. The call will be cancelled if deadline is hit.</param>
+      /// <param name="cancellationToken">An optional token for canceling the call.</param>
+      /// <returns>The call object.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual grpc::AsyncUnaryCall<global::Udb.Core.Webrtc.Services.V1.RevokeGuestPassResponse> RevokeGuestPassAsync(global::Udb.Core.Webrtc.Services.V1.RevokeGuestPassRequest request, grpc::Metadata headers = null, global::System.DateTime? deadline = null, global::System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken))
+      {
+        return RevokeGuestPassAsync(request, new grpc::CallOptions(headers, deadline, cancellationToken));
+      }
+      /// <summary>
+      /// Revoke a guest pass: nobody joins with it again, and guests who joined with
+      /// it are removed from the call unless keep_connected is set.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="options">The options for the call.</param>
+      /// <returns>The call object.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual grpc::AsyncUnaryCall<global::Udb.Core.Webrtc.Services.V1.RevokeGuestPassResponse> RevokeGuestPassAsync(global::Udb.Core.Webrtc.Services.V1.RevokeGuestPassRequest request, grpc::CallOptions options)
+      {
+        return CallInvoker.AsyncUnaryCall(__Method_RevokeGuestPass, null, options, request);
+      }
+      /// <summary>
+      /// Join the pass's room as a guest, without an account or a bearer: the pass is
+      /// the credential. Needs a LiveKit SFU; the answer carries the LiveKit URL and a
+      /// short-lived token for this room and this guest only.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
+      /// <param name="deadline">An optional deadline for the call. The call will be cancelled if deadline is hit.</param>
+      /// <param name="cancellationToken">An optional token for canceling the call.</param>
+      /// <returns>The response received from the server.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual global::Udb.Core.Webrtc.Services.V1.JoinRoomAsGuestResponse JoinRoomAsGuest(global::Udb.Core.Webrtc.Services.V1.JoinRoomAsGuestRequest request, grpc::Metadata headers = null, global::System.DateTime? deadline = null, global::System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken))
+      {
+        return JoinRoomAsGuest(request, new grpc::CallOptions(headers, deadline, cancellationToken));
+      }
+      /// <summary>
+      /// Join the pass's room as a guest, without an account or a bearer: the pass is
+      /// the credential. Needs a LiveKit SFU; the answer carries the LiveKit URL and a
+      /// short-lived token for this room and this guest only.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="options">The options for the call.</param>
+      /// <returns>The response received from the server.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual global::Udb.Core.Webrtc.Services.V1.JoinRoomAsGuestResponse JoinRoomAsGuest(global::Udb.Core.Webrtc.Services.V1.JoinRoomAsGuestRequest request, grpc::CallOptions options)
+      {
+        return CallInvoker.BlockingUnaryCall(__Method_JoinRoomAsGuest, null, options, request);
+      }
+      /// <summary>
+      /// Join the pass's room as a guest, without an account or a bearer: the pass is
+      /// the credential. Needs a LiveKit SFU; the answer carries the LiveKit URL and a
+      /// short-lived token for this room and this guest only.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
+      /// <param name="deadline">An optional deadline for the call. The call will be cancelled if deadline is hit.</param>
+      /// <param name="cancellationToken">An optional token for canceling the call.</param>
+      /// <returns>The call object.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual grpc::AsyncUnaryCall<global::Udb.Core.Webrtc.Services.V1.JoinRoomAsGuestResponse> JoinRoomAsGuestAsync(global::Udb.Core.Webrtc.Services.V1.JoinRoomAsGuestRequest request, grpc::Metadata headers = null, global::System.DateTime? deadline = null, global::System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken))
+      {
+        return JoinRoomAsGuestAsync(request, new grpc::CallOptions(headers, deadline, cancellationToken));
+      }
+      /// <summary>
+      /// Join the pass's room as a guest, without an account or a bearer: the pass is
+      /// the credential. Needs a LiveKit SFU; the answer carries the LiveKit URL and a
+      /// short-lived token for this room and this guest only.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="options">The options for the call.</param>
+      /// <returns>The call object.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual grpc::AsyncUnaryCall<global::Udb.Core.Webrtc.Services.V1.JoinRoomAsGuestResponse> JoinRoomAsGuestAsync(global::Udb.Core.Webrtc.Services.V1.JoinRoomAsGuestRequest request, grpc::CallOptions options)
+      {
+        return CallInvoker.AsyncUnaryCall(__Method_JoinRoomAsGuest, null, options, request);
+      }
       /// <summary>Creates a new instance of client from given <c>ClientBaseConfiguration</c>.</summary>
       [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
       protected override RoomServiceClient NewInstance(ClientBaseConfiguration configuration)
@@ -755,7 +1063,11 @@ namespace Udb.Core.Webrtc.Services.V1 {
           .AddMethod(__Method_StartRoomComposite, serviceImpl.StartRoomComposite)
           .AddMethod(__Method_StartTrackEgress, serviceImpl.StartTrackEgress)
           .AddMethod(__Method_StopEgress, serviceImpl.StopEgress)
-          .AddMethod(__Method_ListEgress, serviceImpl.ListEgress).Build();
+          .AddMethod(__Method_ListEgress, serviceImpl.ListEgress)
+          .AddMethod(__Method_CreateGuestPass, serviceImpl.CreateGuestPass)
+          .AddMethod(__Method_ListGuestPasses, serviceImpl.ListGuestPasses)
+          .AddMethod(__Method_RevokeGuestPass, serviceImpl.RevokeGuestPass)
+          .AddMethod(__Method_JoinRoomAsGuest, serviceImpl.JoinRoomAsGuest).Build();
     }
 
     /// <summary>Register service method with a service binder with or without implementation. Useful when customizing the service binding logic.
@@ -774,6 +1086,10 @@ namespace Udb.Core.Webrtc.Services.V1 {
       serviceBinder.AddMethod(__Method_StartTrackEgress, serviceImpl == null ? null : new grpc::UnaryServerMethod<global::Udb.Core.Webrtc.Services.V1.StartTrackEgressRequest, global::Udb.Core.Webrtc.Services.V1.StartTrackEgressResponse>(serviceImpl.StartTrackEgress));
       serviceBinder.AddMethod(__Method_StopEgress, serviceImpl == null ? null : new grpc::UnaryServerMethod<global::Udb.Core.Webrtc.Services.V1.StopEgressRequest, global::Udb.Core.Webrtc.Services.V1.StopEgressResponse>(serviceImpl.StopEgress));
       serviceBinder.AddMethod(__Method_ListEgress, serviceImpl == null ? null : new grpc::UnaryServerMethod<global::Udb.Core.Webrtc.Services.V1.ListEgressRequest, global::Udb.Core.Webrtc.Services.V1.ListEgressResponse>(serviceImpl.ListEgress));
+      serviceBinder.AddMethod(__Method_CreateGuestPass, serviceImpl == null ? null : new grpc::UnaryServerMethod<global::Udb.Core.Webrtc.Services.V1.CreateGuestPassRequest, global::Udb.Core.Webrtc.Services.V1.CreateGuestPassResponse>(serviceImpl.CreateGuestPass));
+      serviceBinder.AddMethod(__Method_ListGuestPasses, serviceImpl == null ? null : new grpc::UnaryServerMethod<global::Udb.Core.Webrtc.Services.V1.ListGuestPassesRequest, global::Udb.Core.Webrtc.Services.V1.ListGuestPassesResponse>(serviceImpl.ListGuestPasses));
+      serviceBinder.AddMethod(__Method_RevokeGuestPass, serviceImpl == null ? null : new grpc::UnaryServerMethod<global::Udb.Core.Webrtc.Services.V1.RevokeGuestPassRequest, global::Udb.Core.Webrtc.Services.V1.RevokeGuestPassResponse>(serviceImpl.RevokeGuestPass));
+      serviceBinder.AddMethod(__Method_JoinRoomAsGuest, serviceImpl == null ? null : new grpc::UnaryServerMethod<global::Udb.Core.Webrtc.Services.V1.JoinRoomAsGuestRequest, global::Udb.Core.Webrtc.Services.V1.JoinRoomAsGuestResponse>(serviceImpl.JoinRoomAsGuest));
     }
 
   }
@@ -823,6 +1139,14 @@ namespace Udb.Core.Webrtc.Services.V1 {
     [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
     static readonly grpc::Marshaller<global::Udb.Core.Webrtc.Services.V1.JoinSessionResponse> __Marshaller_udb_core_webrtc_services_v1_JoinSessionResponse = grpc::Marshallers.Create(__Helper_SerializeMessage, context => __Helper_DeserializeMessage(context, global::Udb.Core.Webrtc.Services.V1.JoinSessionResponse.Parser));
     [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+    static readonly grpc::Marshaller<global::Udb.Core.Webrtc.Services.V1.ResumeSessionRequest> __Marshaller_udb_core_webrtc_services_v1_ResumeSessionRequest = grpc::Marshallers.Create(__Helper_SerializeMessage, context => __Helper_DeserializeMessage(context, global::Udb.Core.Webrtc.Services.V1.ResumeSessionRequest.Parser));
+    [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+    static readonly grpc::Marshaller<global::Udb.Core.Webrtc.Services.V1.ResumeSessionResponse> __Marshaller_udb_core_webrtc_services_v1_ResumeSessionResponse = grpc::Marshallers.Create(__Helper_SerializeMessage, context => __Helper_DeserializeMessage(context, global::Udb.Core.Webrtc.Services.V1.ResumeSessionResponse.Parser));
+    [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+    static readonly grpc::Marshaller<global::Udb.Core.Webrtc.Services.V1.LeaveSessionRequest> __Marshaller_udb_core_webrtc_services_v1_LeaveSessionRequest = grpc::Marshallers.Create(__Helper_SerializeMessage, context => __Helper_DeserializeMessage(context, global::Udb.Core.Webrtc.Services.V1.LeaveSessionRequest.Parser));
+    [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+    static readonly grpc::Marshaller<global::Udb.Core.Webrtc.Services.V1.LeaveSessionResponse> __Marshaller_udb_core_webrtc_services_v1_LeaveSessionResponse = grpc::Marshallers.Create(__Helper_SerializeMessage, context => __Helper_DeserializeMessage(context, global::Udb.Core.Webrtc.Services.V1.LeaveSessionResponse.Parser));
+    [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
     static readonly grpc::Marshaller<global::Udb.Core.Webrtc.Services.V1.LeaveRoomRequest> __Marshaller_udb_core_webrtc_services_v1_LeaveRoomRequest = grpc::Marshallers.Create(__Helper_SerializeMessage, context => __Helper_DeserializeMessage(context, global::Udb.Core.Webrtc.Services.V1.LeaveRoomRequest.Parser));
     [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
     static readonly grpc::Marshaller<global::Udb.Core.Webrtc.Services.V1.LeaveRoomResponse> __Marshaller_udb_core_webrtc_services_v1_LeaveRoomResponse = grpc::Marshallers.Create(__Helper_SerializeMessage, context => __Helper_DeserializeMessage(context, global::Udb.Core.Webrtc.Services.V1.LeaveRoomResponse.Parser));
@@ -850,6 +1174,22 @@ namespace Udb.Core.Webrtc.Services.V1 {
         "JoinSession",
         __Marshaller_udb_core_webrtc_services_v1_JoinSessionRequest,
         __Marshaller_udb_core_webrtc_services_v1_JoinSessionResponse);
+
+    [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+    static readonly grpc::Method<global::Udb.Core.Webrtc.Services.V1.ResumeSessionRequest, global::Udb.Core.Webrtc.Services.V1.ResumeSessionResponse> __Method_ResumeSession = new grpc::Method<global::Udb.Core.Webrtc.Services.V1.ResumeSessionRequest, global::Udb.Core.Webrtc.Services.V1.ResumeSessionResponse>(
+        grpc::MethodType.Unary,
+        __ServiceName,
+        "ResumeSession",
+        __Marshaller_udb_core_webrtc_services_v1_ResumeSessionRequest,
+        __Marshaller_udb_core_webrtc_services_v1_ResumeSessionResponse);
+
+    [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+    static readonly grpc::Method<global::Udb.Core.Webrtc.Services.V1.LeaveSessionRequest, global::Udb.Core.Webrtc.Services.V1.LeaveSessionResponse> __Method_LeaveSession = new grpc::Method<global::Udb.Core.Webrtc.Services.V1.LeaveSessionRequest, global::Udb.Core.Webrtc.Services.V1.LeaveSessionResponse>(
+        grpc::MethodType.Unary,
+        __ServiceName,
+        "LeaveSession",
+        __Marshaller_udb_core_webrtc_services_v1_LeaveSessionRequest,
+        __Marshaller_udb_core_webrtc_services_v1_LeaveSessionResponse);
 
     [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
     static readonly grpc::Method<global::Udb.Core.Webrtc.Services.V1.LeaveRoomRequest, global::Udb.Core.Webrtc.Services.V1.LeaveRoomResponse> __Method_LeaveRoom = new grpc::Method<global::Udb.Core.Webrtc.Services.V1.LeaveRoomRequest, global::Udb.Core.Webrtc.Services.V1.LeaveRoomResponse>(
@@ -905,6 +1245,34 @@ namespace Udb.Core.Webrtc.Services.V1 {
       /// <returns>The response to send back to the client (wrapped by a task).</returns>
       [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
       public virtual global::System.Threading.Tasks.Task<global::Udb.Core.Webrtc.Services.V1.JoinSessionResponse> JoinSession(global::Udb.Core.Webrtc.Services.V1.JoinSessionRequest request, grpc::ServerCallContext context)
+      {
+        throw new grpc::RpcException(new grpc::Status(grpc::StatusCode.Unimplemented, ""));
+      }
+
+      /// <summary>
+      /// Come back into a call as the SAME peer: after a page reload, a lost network,
+      /// or when the media-server token ran out before it was used. Takes the
+      /// resume_token of the join; adds no second participant.
+      /// </summary>
+      /// <param name="request">The request received from the client.</param>
+      /// <param name="context">The context of the server-side call handler being invoked.</param>
+      /// <returns>The response to send back to the client (wrapped by a task).</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual global::System.Threading.Tasks.Task<global::Udb.Core.Webrtc.Services.V1.ResumeSessionResponse> ResumeSession(global::Udb.Core.Webrtc.Services.V1.ResumeSessionRequest request, grpc::ServerCallContext context)
+      {
+        throw new grpc::RpcException(new grpc::Status(grpc::StatusCode.Unimplemented, ""));
+      }
+
+      /// <summary>
+      /// Leave the call the resume_token belongs to: that peer and no other, member
+      /// or guest. The token is the only credential, so a page that is closing can
+      /// still hang up. Leaving twice is not an error.
+      /// </summary>
+      /// <param name="request">The request received from the client.</param>
+      /// <param name="context">The context of the server-side call handler being invoked.</param>
+      /// <returns>The response to send back to the client (wrapped by a task).</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual global::System.Threading.Tasks.Task<global::Udb.Core.Webrtc.Services.V1.LeaveSessionResponse> LeaveSession(global::Udb.Core.Webrtc.Services.V1.LeaveSessionRequest request, grpc::ServerCallContext context)
       {
         throw new grpc::RpcException(new grpc::Status(grpc::StatusCode.Unimplemented, ""));
       }
@@ -1071,6 +1439,118 @@ namespace Udb.Core.Webrtc.Services.V1 {
         return CallInvoker.AsyncUnaryCall(__Method_JoinSession, null, options, request);
       }
       /// <summary>
+      /// Come back into a call as the SAME peer: after a page reload, a lost network,
+      /// or when the media-server token ran out before it was used. Takes the
+      /// resume_token of the join; adds no second participant.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
+      /// <param name="deadline">An optional deadline for the call. The call will be cancelled if deadline is hit.</param>
+      /// <param name="cancellationToken">An optional token for canceling the call.</param>
+      /// <returns>The response received from the server.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual global::Udb.Core.Webrtc.Services.V1.ResumeSessionResponse ResumeSession(global::Udb.Core.Webrtc.Services.V1.ResumeSessionRequest request, grpc::Metadata headers = null, global::System.DateTime? deadline = null, global::System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken))
+      {
+        return ResumeSession(request, new grpc::CallOptions(headers, deadline, cancellationToken));
+      }
+      /// <summary>
+      /// Come back into a call as the SAME peer: after a page reload, a lost network,
+      /// or when the media-server token ran out before it was used. Takes the
+      /// resume_token of the join; adds no second participant.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="options">The options for the call.</param>
+      /// <returns>The response received from the server.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual global::Udb.Core.Webrtc.Services.V1.ResumeSessionResponse ResumeSession(global::Udb.Core.Webrtc.Services.V1.ResumeSessionRequest request, grpc::CallOptions options)
+      {
+        return CallInvoker.BlockingUnaryCall(__Method_ResumeSession, null, options, request);
+      }
+      /// <summary>
+      /// Come back into a call as the SAME peer: after a page reload, a lost network,
+      /// or when the media-server token ran out before it was used. Takes the
+      /// resume_token of the join; adds no second participant.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
+      /// <param name="deadline">An optional deadline for the call. The call will be cancelled if deadline is hit.</param>
+      /// <param name="cancellationToken">An optional token for canceling the call.</param>
+      /// <returns>The call object.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual grpc::AsyncUnaryCall<global::Udb.Core.Webrtc.Services.V1.ResumeSessionResponse> ResumeSessionAsync(global::Udb.Core.Webrtc.Services.V1.ResumeSessionRequest request, grpc::Metadata headers = null, global::System.DateTime? deadline = null, global::System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken))
+      {
+        return ResumeSessionAsync(request, new grpc::CallOptions(headers, deadline, cancellationToken));
+      }
+      /// <summary>
+      /// Come back into a call as the SAME peer: after a page reload, a lost network,
+      /// or when the media-server token ran out before it was used. Takes the
+      /// resume_token of the join; adds no second participant.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="options">The options for the call.</param>
+      /// <returns>The call object.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual grpc::AsyncUnaryCall<global::Udb.Core.Webrtc.Services.V1.ResumeSessionResponse> ResumeSessionAsync(global::Udb.Core.Webrtc.Services.V1.ResumeSessionRequest request, grpc::CallOptions options)
+      {
+        return CallInvoker.AsyncUnaryCall(__Method_ResumeSession, null, options, request);
+      }
+      /// <summary>
+      /// Leave the call the resume_token belongs to: that peer and no other, member
+      /// or guest. The token is the only credential, so a page that is closing can
+      /// still hang up. Leaving twice is not an error.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
+      /// <param name="deadline">An optional deadline for the call. The call will be cancelled if deadline is hit.</param>
+      /// <param name="cancellationToken">An optional token for canceling the call.</param>
+      /// <returns>The response received from the server.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual global::Udb.Core.Webrtc.Services.V1.LeaveSessionResponse LeaveSession(global::Udb.Core.Webrtc.Services.V1.LeaveSessionRequest request, grpc::Metadata headers = null, global::System.DateTime? deadline = null, global::System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken))
+      {
+        return LeaveSession(request, new grpc::CallOptions(headers, deadline, cancellationToken));
+      }
+      /// <summary>
+      /// Leave the call the resume_token belongs to: that peer and no other, member
+      /// or guest. The token is the only credential, so a page that is closing can
+      /// still hang up. Leaving twice is not an error.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="options">The options for the call.</param>
+      /// <returns>The response received from the server.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual global::Udb.Core.Webrtc.Services.V1.LeaveSessionResponse LeaveSession(global::Udb.Core.Webrtc.Services.V1.LeaveSessionRequest request, grpc::CallOptions options)
+      {
+        return CallInvoker.BlockingUnaryCall(__Method_LeaveSession, null, options, request);
+      }
+      /// <summary>
+      /// Leave the call the resume_token belongs to: that peer and no other, member
+      /// or guest. The token is the only credential, so a page that is closing can
+      /// still hang up. Leaving twice is not an error.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
+      /// <param name="deadline">An optional deadline for the call. The call will be cancelled if deadline is hit.</param>
+      /// <param name="cancellationToken">An optional token for canceling the call.</param>
+      /// <returns>The call object.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual grpc::AsyncUnaryCall<global::Udb.Core.Webrtc.Services.V1.LeaveSessionResponse> LeaveSessionAsync(global::Udb.Core.Webrtc.Services.V1.LeaveSessionRequest request, grpc::Metadata headers = null, global::System.DateTime? deadline = null, global::System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken))
+      {
+        return LeaveSessionAsync(request, new grpc::CallOptions(headers, deadline, cancellationToken));
+      }
+      /// <summary>
+      /// Leave the call the resume_token belongs to: that peer and no other, member
+      /// or guest. The token is the only credential, so a page that is closing can
+      /// still hang up. Leaving twice is not an error.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="options">The options for the call.</param>
+      /// <returns>The call object.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual grpc::AsyncUnaryCall<global::Udb.Core.Webrtc.Services.V1.LeaveSessionResponse> LeaveSessionAsync(global::Udb.Core.Webrtc.Services.V1.LeaveSessionRequest request, grpc::CallOptions options)
+      {
+        return CallInvoker.AsyncUnaryCall(__Method_LeaveSession, null, options, request);
+      }
+      /// <summary>
       /// Leave a room
       /// </summary>
       /// <param name="request">The request to send to the server.</param>
@@ -1230,6 +1710,8 @@ namespace Udb.Core.Webrtc.Services.V1 {
       return grpc::ServerServiceDefinition.CreateBuilder()
           .AddMethod(__Method_JoinRoom, serviceImpl.JoinRoom)
           .AddMethod(__Method_JoinSession, serviceImpl.JoinSession)
+          .AddMethod(__Method_ResumeSession, serviceImpl.ResumeSession)
+          .AddMethod(__Method_LeaveSession, serviceImpl.LeaveSession)
           .AddMethod(__Method_LeaveRoom, serviceImpl.LeaveRoom)
           .AddMethod(__Method_GetPeer, serviceImpl.GetPeer)
           .AddMethod(__Method_ListPeers, serviceImpl.ListPeers).Build();
@@ -1244,6 +1726,8 @@ namespace Udb.Core.Webrtc.Services.V1 {
     {
       serviceBinder.AddMethod(__Method_JoinRoom, serviceImpl == null ? null : new grpc::UnaryServerMethod<global::Udb.Core.Webrtc.Services.V1.JoinRoomRequest, global::Udb.Core.Webrtc.Services.V1.JoinRoomResponse>(serviceImpl.JoinRoom));
       serviceBinder.AddMethod(__Method_JoinSession, serviceImpl == null ? null : new grpc::UnaryServerMethod<global::Udb.Core.Webrtc.Services.V1.JoinSessionRequest, global::Udb.Core.Webrtc.Services.V1.JoinSessionResponse>(serviceImpl.JoinSession));
+      serviceBinder.AddMethod(__Method_ResumeSession, serviceImpl == null ? null : new grpc::UnaryServerMethod<global::Udb.Core.Webrtc.Services.V1.ResumeSessionRequest, global::Udb.Core.Webrtc.Services.V1.ResumeSessionResponse>(serviceImpl.ResumeSession));
+      serviceBinder.AddMethod(__Method_LeaveSession, serviceImpl == null ? null : new grpc::UnaryServerMethod<global::Udb.Core.Webrtc.Services.V1.LeaveSessionRequest, global::Udb.Core.Webrtc.Services.V1.LeaveSessionResponse>(serviceImpl.LeaveSession));
       serviceBinder.AddMethod(__Method_LeaveRoom, serviceImpl == null ? null : new grpc::UnaryServerMethod<global::Udb.Core.Webrtc.Services.V1.LeaveRoomRequest, global::Udb.Core.Webrtc.Services.V1.LeaveRoomResponse>(serviceImpl.LeaveRoom));
       serviceBinder.AddMethod(__Method_GetPeer, serviceImpl == null ? null : new grpc::UnaryServerMethod<global::Udb.Core.Webrtc.Services.V1.GetPeerRequest, global::Udb.Core.Webrtc.Services.V1.GetPeerResponse>(serviceImpl.GetPeer));
       serviceBinder.AddMethod(__Method_ListPeers, serviceImpl == null ? null : new grpc::UnaryServerMethod<global::Udb.Core.Webrtc.Services.V1.ListPeersRequest, global::Udb.Core.Webrtc.Services.V1.ListPeersResponse>(serviceImpl.ListPeers));

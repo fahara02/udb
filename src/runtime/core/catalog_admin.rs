@@ -327,6 +327,39 @@ fn validated_catalog_manifest(
     Ok(manifest)
 }
 
+/// Whether this catalog was made ACTIVE with exactly this evidence.
+async fn catalog_evidence_was_activated(
+    conn: &mut sqlx::PgConnection,
+    project_id: &str,
+    catalog_id: Uuid,
+    checksum_sha256: &str,
+    evidence: &str,
+) -> Result<bool, tonic::Status> {
+    let config = crate::runtime::system::SystemCatalogConfig::default();
+    sqlx::query_scalar(&format!(
+        "SELECT EXISTS (SELECT 1 FROM {log} WHERE project_id = $1 AND catalog_id = $2
+                    AND checksum_sha256 = $3 AND compatibility_evidence_sha256 = $4
+                    AND action IN ('ACTIVATE', 'ROLLBACK', 'RELOAD') AND result = 'ok')
+             OR EXISTS (SELECT 1 FROM {binding} WHERE project_id = $1
+                    AND active_catalog_id = $2 AND active_checksum_sha256 = $3
+                    AND compatibility_evidence_sha256 = $4)",
+        log = config.catalog_reload_log_relation(),
+        binding = config.project_catalog_bindings_relation(),
+    ))
+    .bind(project_id)
+    .bind(catalog_id)
+    .bind(checksum_sha256)
+    .bind(evidence)
+    .fetch_one(conn)
+    .await
+    .map_err(|err| {
+        catalog_admin_internal_status(
+            "catalog_provenance_receipt",
+            format!("catalog activation receipt lookup failed: {err}"),
+        )
+    })
+}
+
 fn catalog_semver(version: &str) -> Option<(u64, u64, u64)> {
     let cleaned = version.trim().strip_prefix('v').unwrap_or(version.trim());
     let mut parts = cleaned.split('.');
@@ -708,6 +741,24 @@ pub(super) fn adopted_native_changes(
 }
 
 #[allow(clippy::too_many_arguments)]
+/// Evidence of a transition that adopted nothing: the exact two catalogs.
+fn plain_compatibility_evidence(
+    level: &str,
+    from_version: &str,
+    from_integrity: &str,
+    to_version: &str,
+    to_integrity: &str,
+) -> String {
+    catalog_request_fingerprint(&[
+        b"CATALOG_COMPATIBILITY_V1",
+        level.as_bytes(),
+        from_version.as_bytes(),
+        from_integrity.as_bytes(),
+        to_version.as_bytes(),
+        to_integrity.as_bytes(),
+    ])
+}
+
 pub(super) fn catalog_compatibility_evidence(
     operation: &'static str,
     level: &str,
@@ -785,14 +836,13 @@ pub(super) fn catalog_compatibility_evidence(
         ));
     }
     if adopted.is_empty() {
-        return Ok(catalog_request_fingerprint(&[
-            b"CATALOG_COMPATIBILITY_V1",
-            level.as_bytes(),
-            from_version.as_bytes(),
-            from_integrity.as_bytes(),
-            to_version.as_bytes(),
-            to_integrity.as_bytes(),
-        ]));
+        return Ok(plain_compatibility_evidence(
+            level,
+            from_version,
+            from_integrity,
+            to_version,
+            to_integrity,
+        ));
     }
     // Adoption is part of the evidence: a later recheck that adopts a
     // different set (the ledger moved) no longer matches and must re-stage.
@@ -3956,16 +4006,39 @@ impl DataBrokerRuntime {
     /// validate every durable catalog before any node hydrates it. The raw-byte
     /// public checksum is preserved; canonical decoded-manifest integrity and
     /// semantic schema checksums remain distinct.
+    /// Whether this version accepts the stored catalogs, asked before a start
+    /// changes anything: a refusal here leaves the older version a database it
+    /// still starts on. Writes nothing; a database that has no such tables or
+    /// columns yet, or cannot be asked, is left to the check after the upgrade.
+    pub(crate) async fn check_catalog_provenance(&self) -> Result<(), tonic::Status> {
+        match self.catalog_provenance_pass(true).await {
+            Err(err) if err.code() == tonic::Code::FailedPrecondition => Err(err),
+            Err(err) => {
+                tracing::debug!(error = %err, "stored catalogs could not be checked before the upgrade");
+                Ok(())
+            }
+            Ok(()) => Ok(()),
+        }
+    }
+
     pub(crate) async fn upgrade_and_validate_catalog_provenance(
         &self,
     ) -> Result<(), tonic::Status> {
+        self.ensure_catalog_transition_storage().await?;
+        self.catalog_provenance_pass(false).await
+    }
+
+    /// One pass over every stored catalog. The ACTIVE one of a project must prove
+    /// itself. Nothing serves the others: one that this version can no longer
+    /// prove is set to REJECTED, so it is never activated or rolled back to, and
+    /// the broker starts.
+    async fn catalog_provenance_pass(&self, check_only: bool) -> Result<(), tonic::Status> {
         use crate::runtime::system::SystemCatalogConfig;
         let pool = self.pg_pool()?;
         let config = SystemCatalogConfig::default();
         let cat_rel = config.catalog_versions_relation();
         let binding_rel = config.project_catalog_bindings_relation();
         let reload_rel = config.catalog_reload_log_relation();
-        self.ensure_catalog_transition_storage().await?;
         let mut tx = pool.begin().await.map_err(|err| {
             catalog_admin_internal_status(
                 "catalog_provenance_begin",
@@ -4029,6 +4102,7 @@ impl DataBrokerRuntime {
             stored_compatibility_evidence,
         ) in rows
         {
+            let outcome: Result<(), tonic::Status> = async {
             let value: serde_json::Value = serde_json::from_str(&manifest_json).map_err(|err| {
                 catalog_admin_schema_status(
                     "catalog_provenance_upgrade",
@@ -4073,27 +4147,46 @@ impl DataBrokerRuntime {
                 .collect();
             let raw_checksum_valid = checksum_sha256.len() == 64
                 && checksum_sha256.chars().all(|ch| ch.is_ascii_hexdigit());
-            if project_id.trim().is_empty()
-                || project_id != project_id.trim()
-                || version.trim().is_empty()
-                || !raw_checksum_valid
-                || schema_checksum != computed_schema_checksum
-                || !matches!(compatibility_level.as_str(), "exact" | "backward" | "none")
-                || !lint_errors.is_empty()
-                || (!stored_integrity.is_empty() && stored_integrity != integrity)
-                || (!stored_schema_checksum.is_empty() && stored_schema_checksum != schema_checksum)
-                || checksum_kind != "raw_request_sha256_v1"
-            {
+            let mut faults: Vec<String> = [
+                (
+                    project_id.trim().is_empty() || project_id != project_id.trim(),
+                    "its project id is empty or padded",
+                ),
+                (version.trim().is_empty(), "it has no version"),
+                (!raw_checksum_valid, "its checksum is not a SHA-256"),
+                (
+                    schema_checksum != computed_schema_checksum,
+                    "its manifest does not have the checksum it names",
+                ),
+                (
+                    !matches!(compatibility_level.as_str(), "exact" | "backward" | "none"),
+                    "its compatibility level is unknown",
+                ),
+                (
+                    !stored_integrity.is_empty() && stored_integrity != integrity,
+                    "its manifest is not the one that was validated",
+                ),
+                (
+                    !stored_schema_checksum.is_empty() && stored_schema_checksum != schema_checksum,
+                    "its stored schema checksum is another one",
+                ),
+                (
+                    checksum_kind != "raw_request_sha256_v1",
+                    "its checksum kind is unknown",
+                ),
+            ]
+            .into_iter()
+            .filter_map(|(fault, text)| fault.then(|| text.to_string()))
+            .collect();
+            faults.extend(lint_errors);
+            if !faults.is_empty() {
                 return Err(catalog_admin_schema_status(
                     "catalog_provenance_upgrade",
                     "catalog_provenance_invalid",
                     format!(
-                        "catalog {catalog_id} ({status}) for project '{project_id}' has invalid authority provenance{}",
-                        if lint_errors.is_empty() {
-                            String::new()
-                        } else {
-                            format!(": {}", lint_errors.join("; "))
-                        }
+                        "the {status} catalog {catalog_id} (version '{version}') of project \
+                         '{project_id}' cannot be proven: {}",
+                        faults.join("; ")
                     ),
                 ));
             }
@@ -4137,44 +4230,16 @@ impl DataBrokerRuntime {
                         )
                     })?;
                     let Some(baseline_row) = baseline_row else {
-                        if status == "ACTIVE" {
-                            return Err(catalog_admin_schema_status(
-                                "catalog_provenance_upgrade",
-                                "catalog_compatibility_baseline_missing",
-                                format!(
-                                    "the ACTIVE catalog {catalog_id} of project '{project_id}' \
-                                     references missing compatibility baseline {baseline_id}; \
-                                     restore that row of {cat_rel} from a backup"
-                                ),
-                            ));
-                        }
-                        // Nothing serves this version, so its lost baseline (a cleanup
-                        // before 0.6.30 could delete it) must not stop the broker. It
-                        // cannot be proven either: it is set aside, never activated.
-                        if status != "REJECTED" {
-                            tracing::warn!(
-                                %catalog_id,
-                                project_id = %project_id,
-                                version = %version,
-                                %baseline_id,
-                                "an inactive catalog's compatibility baseline is missing; the \
-                                 catalog is set to REJECTED and cannot be activated or rolled \
-                                 back to"
-                            );
-                            sqlx::query(&format!(
-                                "UPDATE {cat_rel} SET status = 'REJECTED' WHERE catalog_id = $1"
-                            ))
-                            .bind(catalog_id)
-                            .execute(&mut *tx)
-                            .await
-                            .map_err(|err| {
-                                catalog_admin_internal_status(
-                                    "catalog_provenance_update",
-                                    format!("catalog provenance update failed: {err}"),
-                                )
-                            })?;
-                        }
-                        continue;
+                        return Err(catalog_admin_schema_status(
+                            "catalog_provenance_upgrade",
+                            "catalog_compatibility_baseline_missing",
+                            format!(
+                                "the {status} catalog {catalog_id} (version '{version}') of \
+                                 project '{project_id}' references missing compatibility \
+                                 baseline {baseline_id}; restore that row of {cat_rel} from a \
+                                 backup"
+                            ),
+                        ));
                     };
                     let (
                         baseline_version,
@@ -4231,7 +4296,8 @@ impl DataBrokerRuntime {
                             "catalog_provenance_upgrade",
                             "catalog_compatibility_baseline_invalid",
                             format!(
-                                "catalog {catalog_id} compatibility baseline has invalid provenance"
+                                "the compatibility baseline of the {status} catalog {catalog_id} \
+                                 (version '{version}') of project '{project_id}' cannot be proven"
                             ),
                         ));
                     }
@@ -4260,6 +4326,29 @@ impl DataBrokerRuntime {
                     true,
                 )
                 .await?
+            } else if let Some((from_version, from_integrity, _)) = baseline.as_ref()
+                && (stored_compatibility_evidence
+                    == plain_compatibility_evidence(
+                        &compatibility_level,
+                        from_version,
+                        from_integrity,
+                        &version,
+                        &integrity,
+                    )
+                    || catalog_evidence_was_activated(
+                        &mut tx,
+                        &project_id,
+                        catalog_id,
+                        &checksum_sha256,
+                        &stored_compatibility_evidence,
+                    )
+                    .await?)
+            {
+                // Settled when it was staged or activated, maybe by another release: both
+                // catalogs are the exact ones, checked above. Judging the step anew would
+                // compare it with the built-in tables and the rules of this release, and so
+                // refuse the start of every release that changes one of them.
+                stored_compatibility_evidence.clone()
             } else {
                 let live = if baseline.is_some() {
                     self.load_last_manifest().await.ok().flatten()
@@ -4291,7 +4380,8 @@ impl DataBrokerRuntime {
                     "catalog_provenance_upgrade",
                     "catalog_compatibility_evidence_invalid",
                     format!(
-                        "catalog {catalog_id} compatibility evidence does not match its exact baseline"
+                        "the {status} catalog {catalog_id} (version '{version}') of project \
+                         '{project_id}' does not match the evidence of its baseline"
                     ),
                 ));
             }
@@ -4318,6 +4408,36 @@ impl DataBrokerRuntime {
                     format!("catalog provenance update failed: {err}"),
                 )
             })?;
+                Ok(())
+            }
+            .await;
+            let Err(err) = outcome else { continue };
+            if status == "ACTIVE" {
+                return Err(err);
+            }
+            // Fails when the refusal was a database error, which ended the
+            // transaction: then that error stands.
+            let set_aside = sqlx::query(&format!(
+                "UPDATE {cat_rel} SET status = 'REJECTED' \
+                  WHERE catalog_id = $1 AND status <> 'REJECTED'"
+            ))
+            .bind(catalog_id)
+            .execute(&mut *tx)
+            .await
+            .map_err(|_| err.clone())?;
+            if set_aside.rows_affected() > 0 && !check_only {
+                tracing::warn!(
+                    %catalog_id,
+                    project_id = %project_id,
+                    version = %version,
+                    reason = %err.message(),
+                    "an inactive catalog cannot be proven by this version; it is set to \
+                     REJECTED and cannot be activated or rolled back to"
+                );
+            }
+        }
+        if check_only {
+            return Ok(());
         }
         sqlx::query(&format!(
             "UPDATE {binding_rel} AS binding

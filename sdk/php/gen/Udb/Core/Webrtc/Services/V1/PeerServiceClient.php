@@ -47,6 +47,40 @@ class PeerServiceClient extends \Grpc\BaseStub {
     }
 
     /**
+     * Come back into a call as the SAME peer: after a page reload, a lost network,
+     * or when the media-server token ran out before it was used. Takes the
+     * resume_token of the join; adds no second participant.
+     * @param \Udb\Core\Webrtc\Services\V1\ResumeSessionRequest $argument input argument
+     * @param array $metadata metadata
+     * @param array $options call options
+     * @return \Grpc\UnaryCall<\Udb\Core\Webrtc\Services\V1\ResumeSessionResponse>
+     */
+    public function ResumeSession(\Udb\Core\Webrtc\Services\V1\ResumeSessionRequest $argument,
+      $metadata = [], $options = []) {
+        return $this->_simpleRequest('/udb.core.webrtc.services.v1.PeerService/ResumeSession',
+        $argument,
+        ['\Udb\Core\Webrtc\Services\V1\ResumeSessionResponse', 'decode'],
+        $metadata, $options);
+    }
+
+    /**
+     * Leave the call the resume_token belongs to: that peer and no other, member
+     * or guest. The token is the only credential, so a page that is closing can
+     * still hang up. Leaving twice is not an error.
+     * @param \Udb\Core\Webrtc\Services\V1\LeaveSessionRequest $argument input argument
+     * @param array $metadata metadata
+     * @param array $options call options
+     * @return \Grpc\UnaryCall<\Udb\Core\Webrtc\Services\V1\LeaveSessionResponse>
+     */
+    public function LeaveSession(\Udb\Core\Webrtc\Services\V1\LeaveSessionRequest $argument,
+      $metadata = [], $options = []) {
+        return $this->_simpleRequest('/udb.core.webrtc.services.v1.PeerService/LeaveSession',
+        $argument,
+        ['\Udb\Core\Webrtc\Services\V1\LeaveSessionResponse', 'decode'],
+        $metadata, $options);
+    }
+
+    /**
      * Leave a room
      * @param \Udb\Core\Webrtc\Services\V1\LeaveRoomRequest $argument input argument
      * @param array $metadata metadata

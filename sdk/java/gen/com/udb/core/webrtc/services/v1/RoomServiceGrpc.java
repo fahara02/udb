@@ -291,6 +291,130 @@ public final class RoomServiceGrpc {
     return getListEgressMethod;
   }
 
+  private static volatile io.grpc.MethodDescriptor<com.udb.core.webrtc.services.v1.CreateGuestPassRequest,
+      com.udb.core.webrtc.services.v1.CreateGuestPassResponse> getCreateGuestPassMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "CreateGuestPass",
+      requestType = com.udb.core.webrtc.services.v1.CreateGuestPassRequest.class,
+      responseType = com.udb.core.webrtc.services.v1.CreateGuestPassResponse.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<com.udb.core.webrtc.services.v1.CreateGuestPassRequest,
+      com.udb.core.webrtc.services.v1.CreateGuestPassResponse> getCreateGuestPassMethod() {
+    io.grpc.MethodDescriptor<com.udb.core.webrtc.services.v1.CreateGuestPassRequest, com.udb.core.webrtc.services.v1.CreateGuestPassResponse> getCreateGuestPassMethod;
+    if ((getCreateGuestPassMethod = RoomServiceGrpc.getCreateGuestPassMethod) == null) {
+      synchronized (RoomServiceGrpc.class) {
+        if ((getCreateGuestPassMethod = RoomServiceGrpc.getCreateGuestPassMethod) == null) {
+          RoomServiceGrpc.getCreateGuestPassMethod = getCreateGuestPassMethod =
+              io.grpc.MethodDescriptor.<com.udb.core.webrtc.services.v1.CreateGuestPassRequest, com.udb.core.webrtc.services.v1.CreateGuestPassResponse>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "CreateGuestPass"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  com.udb.core.webrtc.services.v1.CreateGuestPassRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  com.udb.core.webrtc.services.v1.CreateGuestPassResponse.getDefaultInstance()))
+              .setSchemaDescriptor(new RoomServiceMethodDescriptorSupplier("CreateGuestPass"))
+              .build();
+        }
+      }
+    }
+    return getCreateGuestPassMethod;
+  }
+
+  private static volatile io.grpc.MethodDescriptor<com.udb.core.webrtc.services.v1.ListGuestPassesRequest,
+      com.udb.core.webrtc.services.v1.ListGuestPassesResponse> getListGuestPassesMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "ListGuestPasses",
+      requestType = com.udb.core.webrtc.services.v1.ListGuestPassesRequest.class,
+      responseType = com.udb.core.webrtc.services.v1.ListGuestPassesResponse.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<com.udb.core.webrtc.services.v1.ListGuestPassesRequest,
+      com.udb.core.webrtc.services.v1.ListGuestPassesResponse> getListGuestPassesMethod() {
+    io.grpc.MethodDescriptor<com.udb.core.webrtc.services.v1.ListGuestPassesRequest, com.udb.core.webrtc.services.v1.ListGuestPassesResponse> getListGuestPassesMethod;
+    if ((getListGuestPassesMethod = RoomServiceGrpc.getListGuestPassesMethod) == null) {
+      synchronized (RoomServiceGrpc.class) {
+        if ((getListGuestPassesMethod = RoomServiceGrpc.getListGuestPassesMethod) == null) {
+          RoomServiceGrpc.getListGuestPassesMethod = getListGuestPassesMethod =
+              io.grpc.MethodDescriptor.<com.udb.core.webrtc.services.v1.ListGuestPassesRequest, com.udb.core.webrtc.services.v1.ListGuestPassesResponse>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "ListGuestPasses"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  com.udb.core.webrtc.services.v1.ListGuestPassesRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  com.udb.core.webrtc.services.v1.ListGuestPassesResponse.getDefaultInstance()))
+              .setSchemaDescriptor(new RoomServiceMethodDescriptorSupplier("ListGuestPasses"))
+              .build();
+        }
+      }
+    }
+    return getListGuestPassesMethod;
+  }
+
+  private static volatile io.grpc.MethodDescriptor<com.udb.core.webrtc.services.v1.RevokeGuestPassRequest,
+      com.udb.core.webrtc.services.v1.RevokeGuestPassResponse> getRevokeGuestPassMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "RevokeGuestPass",
+      requestType = com.udb.core.webrtc.services.v1.RevokeGuestPassRequest.class,
+      responseType = com.udb.core.webrtc.services.v1.RevokeGuestPassResponse.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<com.udb.core.webrtc.services.v1.RevokeGuestPassRequest,
+      com.udb.core.webrtc.services.v1.RevokeGuestPassResponse> getRevokeGuestPassMethod() {
+    io.grpc.MethodDescriptor<com.udb.core.webrtc.services.v1.RevokeGuestPassRequest, com.udb.core.webrtc.services.v1.RevokeGuestPassResponse> getRevokeGuestPassMethod;
+    if ((getRevokeGuestPassMethod = RoomServiceGrpc.getRevokeGuestPassMethod) == null) {
+      synchronized (RoomServiceGrpc.class) {
+        if ((getRevokeGuestPassMethod = RoomServiceGrpc.getRevokeGuestPassMethod) == null) {
+          RoomServiceGrpc.getRevokeGuestPassMethod = getRevokeGuestPassMethod =
+              io.grpc.MethodDescriptor.<com.udb.core.webrtc.services.v1.RevokeGuestPassRequest, com.udb.core.webrtc.services.v1.RevokeGuestPassResponse>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "RevokeGuestPass"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  com.udb.core.webrtc.services.v1.RevokeGuestPassRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  com.udb.core.webrtc.services.v1.RevokeGuestPassResponse.getDefaultInstance()))
+              .setSchemaDescriptor(new RoomServiceMethodDescriptorSupplier("RevokeGuestPass"))
+              .build();
+        }
+      }
+    }
+    return getRevokeGuestPassMethod;
+  }
+
+  private static volatile io.grpc.MethodDescriptor<com.udb.core.webrtc.services.v1.JoinRoomAsGuestRequest,
+      com.udb.core.webrtc.services.v1.JoinRoomAsGuestResponse> getJoinRoomAsGuestMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "JoinRoomAsGuest",
+      requestType = com.udb.core.webrtc.services.v1.JoinRoomAsGuestRequest.class,
+      responseType = com.udb.core.webrtc.services.v1.JoinRoomAsGuestResponse.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<com.udb.core.webrtc.services.v1.JoinRoomAsGuestRequest,
+      com.udb.core.webrtc.services.v1.JoinRoomAsGuestResponse> getJoinRoomAsGuestMethod() {
+    io.grpc.MethodDescriptor<com.udb.core.webrtc.services.v1.JoinRoomAsGuestRequest, com.udb.core.webrtc.services.v1.JoinRoomAsGuestResponse> getJoinRoomAsGuestMethod;
+    if ((getJoinRoomAsGuestMethod = RoomServiceGrpc.getJoinRoomAsGuestMethod) == null) {
+      synchronized (RoomServiceGrpc.class) {
+        if ((getJoinRoomAsGuestMethod = RoomServiceGrpc.getJoinRoomAsGuestMethod) == null) {
+          RoomServiceGrpc.getJoinRoomAsGuestMethod = getJoinRoomAsGuestMethod =
+              io.grpc.MethodDescriptor.<com.udb.core.webrtc.services.v1.JoinRoomAsGuestRequest, com.udb.core.webrtc.services.v1.JoinRoomAsGuestResponse>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "JoinRoomAsGuest"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  com.udb.core.webrtc.services.v1.JoinRoomAsGuestRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  com.udb.core.webrtc.services.v1.JoinRoomAsGuestResponse.getDefaultInstance()))
+              .setSchemaDescriptor(new RoomServiceMethodDescriptorSupplier("JoinRoomAsGuest"))
+              .build();
+        }
+      }
+    }
+    return getJoinRoomAsGuestMethod;
+  }
+
   /**
    * Creates a new async stub that supports all call types for the service
    */
@@ -443,6 +567,50 @@ public final class RoomServiceGrpc {
         io.grpc.stub.StreamObserver<com.udb.core.webrtc.services.v1.ListEgressResponse> responseObserver) {
       io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getListEgressMethod(), responseObserver);
     }
+
+    /**
+     * <pre>
+     * Create a pass that lets people without an account join ONE room. The pass is
+     * returned once and is not stored; put it in the link you send the guest.
+     * </pre>
+     */
+    default void createGuestPass(com.udb.core.webrtc.services.v1.CreateGuestPassRequest request,
+        io.grpc.stub.StreamObserver<com.udb.core.webrtc.services.v1.CreateGuestPassResponse> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getCreateGuestPassMethod(), responseObserver);
+    }
+
+    /**
+     * <pre>
+     * List a room's guest passes, newest first. The passes themselves are not returned.
+     * </pre>
+     */
+    default void listGuestPasses(com.udb.core.webrtc.services.v1.ListGuestPassesRequest request,
+        io.grpc.stub.StreamObserver<com.udb.core.webrtc.services.v1.ListGuestPassesResponse> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getListGuestPassesMethod(), responseObserver);
+    }
+
+    /**
+     * <pre>
+     * Revoke a guest pass: nobody joins with it again, and guests who joined with
+     * it are removed from the call unless keep_connected is set.
+     * </pre>
+     */
+    default void revokeGuestPass(com.udb.core.webrtc.services.v1.RevokeGuestPassRequest request,
+        io.grpc.stub.StreamObserver<com.udb.core.webrtc.services.v1.RevokeGuestPassResponse> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getRevokeGuestPassMethod(), responseObserver);
+    }
+
+    /**
+     * <pre>
+     * Join the pass's room as a guest, without an account or a bearer: the pass is
+     * the credential. Needs a LiveKit SFU; the answer carries the LiveKit URL and a
+     * short-lived token for this room and this guest only.
+     * </pre>
+     */
+    default void joinRoomAsGuest(com.udb.core.webrtc.services.v1.JoinRoomAsGuestRequest request,
+        io.grpc.stub.StreamObserver<com.udb.core.webrtc.services.v1.JoinRoomAsGuestResponse> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getJoinRoomAsGuestMethod(), responseObserver);
+    }
   }
 
   /**
@@ -570,6 +738,54 @@ public final class RoomServiceGrpc {
       io.grpc.stub.ClientCalls.asyncUnaryCall(
           getChannel().newCall(getListEgressMethod(), getCallOptions()), request, responseObserver);
     }
+
+    /**
+     * <pre>
+     * Create a pass that lets people without an account join ONE room. The pass is
+     * returned once and is not stored; put it in the link you send the guest.
+     * </pre>
+     */
+    public void createGuestPass(com.udb.core.webrtc.services.v1.CreateGuestPassRequest request,
+        io.grpc.stub.StreamObserver<com.udb.core.webrtc.services.v1.CreateGuestPassResponse> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getCreateGuestPassMethod(), getCallOptions()), request, responseObserver);
+    }
+
+    /**
+     * <pre>
+     * List a room's guest passes, newest first. The passes themselves are not returned.
+     * </pre>
+     */
+    public void listGuestPasses(com.udb.core.webrtc.services.v1.ListGuestPassesRequest request,
+        io.grpc.stub.StreamObserver<com.udb.core.webrtc.services.v1.ListGuestPassesResponse> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getListGuestPassesMethod(), getCallOptions()), request, responseObserver);
+    }
+
+    /**
+     * <pre>
+     * Revoke a guest pass: nobody joins with it again, and guests who joined with
+     * it are removed from the call unless keep_connected is set.
+     * </pre>
+     */
+    public void revokeGuestPass(com.udb.core.webrtc.services.v1.RevokeGuestPassRequest request,
+        io.grpc.stub.StreamObserver<com.udb.core.webrtc.services.v1.RevokeGuestPassResponse> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getRevokeGuestPassMethod(), getCallOptions()), request, responseObserver);
+    }
+
+    /**
+     * <pre>
+     * Join the pass's room as a guest, without an account or a bearer: the pass is
+     * the credential. Needs a LiveKit SFU; the answer carries the LiveKit URL and a
+     * short-lived token for this room and this guest only.
+     * </pre>
+     */
+    public void joinRoomAsGuest(com.udb.core.webrtc.services.v1.JoinRoomAsGuestRequest request,
+        io.grpc.stub.StreamObserver<com.udb.core.webrtc.services.v1.JoinRoomAsGuestResponse> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getJoinRoomAsGuestMethod(), getCallOptions()), request, responseObserver);
+    }
   }
 
   /**
@@ -677,6 +893,50 @@ public final class RoomServiceGrpc {
       return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
           getChannel(), getListEgressMethod(), getCallOptions(), request);
     }
+
+    /**
+     * <pre>
+     * Create a pass that lets people without an account join ONE room. The pass is
+     * returned once and is not stored; put it in the link you send the guest.
+     * </pre>
+     */
+    public com.udb.core.webrtc.services.v1.CreateGuestPassResponse createGuestPass(com.udb.core.webrtc.services.v1.CreateGuestPassRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getCreateGuestPassMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * List a room's guest passes, newest first. The passes themselves are not returned.
+     * </pre>
+     */
+    public com.udb.core.webrtc.services.v1.ListGuestPassesResponse listGuestPasses(com.udb.core.webrtc.services.v1.ListGuestPassesRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getListGuestPassesMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * Revoke a guest pass: nobody joins with it again, and guests who joined with
+     * it are removed from the call unless keep_connected is set.
+     * </pre>
+     */
+    public com.udb.core.webrtc.services.v1.RevokeGuestPassResponse revokeGuestPass(com.udb.core.webrtc.services.v1.RevokeGuestPassRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getRevokeGuestPassMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * Join the pass's room as a guest, without an account or a bearer: the pass is
+     * the credential. Needs a LiveKit SFU; the answer carries the LiveKit URL and a
+     * short-lived token for this room and this guest only.
+     * </pre>
+     */
+    public com.udb.core.webrtc.services.v1.JoinRoomAsGuestResponse joinRoomAsGuest(com.udb.core.webrtc.services.v1.JoinRoomAsGuestRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getJoinRoomAsGuestMethod(), getCallOptions(), request);
+    }
   }
 
   /**
@@ -783,6 +1043,50 @@ public final class RoomServiceGrpc {
     public com.udb.core.webrtc.services.v1.ListEgressResponse listEgress(com.udb.core.webrtc.services.v1.ListEgressRequest request) {
       return io.grpc.stub.ClientCalls.blockingUnaryCall(
           getChannel(), getListEgressMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * Create a pass that lets people without an account join ONE room. The pass is
+     * returned once and is not stored; put it in the link you send the guest.
+     * </pre>
+     */
+    public com.udb.core.webrtc.services.v1.CreateGuestPassResponse createGuestPass(com.udb.core.webrtc.services.v1.CreateGuestPassRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getCreateGuestPassMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * List a room's guest passes, newest first. The passes themselves are not returned.
+     * </pre>
+     */
+    public com.udb.core.webrtc.services.v1.ListGuestPassesResponse listGuestPasses(com.udb.core.webrtc.services.v1.ListGuestPassesRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getListGuestPassesMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * Revoke a guest pass: nobody joins with it again, and guests who joined with
+     * it are removed from the call unless keep_connected is set.
+     * </pre>
+     */
+    public com.udb.core.webrtc.services.v1.RevokeGuestPassResponse revokeGuestPass(com.udb.core.webrtc.services.v1.RevokeGuestPassRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getRevokeGuestPassMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * Join the pass's room as a guest, without an account or a bearer: the pass is
+     * the credential. Needs a LiveKit SFU; the answer carries the LiveKit URL and a
+     * short-lived token for this room and this guest only.
+     * </pre>
+     */
+    public com.udb.core.webrtc.services.v1.JoinRoomAsGuestResponse joinRoomAsGuest(com.udb.core.webrtc.services.v1.JoinRoomAsGuestRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getJoinRoomAsGuestMethod(), getCallOptions(), request);
     }
   }
 
@@ -900,6 +1204,54 @@ public final class RoomServiceGrpc {
       return io.grpc.stub.ClientCalls.futureUnaryCall(
           getChannel().newCall(getListEgressMethod(), getCallOptions()), request);
     }
+
+    /**
+     * <pre>
+     * Create a pass that lets people without an account join ONE room. The pass is
+     * returned once and is not stored; put it in the link you send the guest.
+     * </pre>
+     */
+    public com.google.common.util.concurrent.ListenableFuture<com.udb.core.webrtc.services.v1.CreateGuestPassResponse> createGuestPass(
+        com.udb.core.webrtc.services.v1.CreateGuestPassRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getCreateGuestPassMethod(), getCallOptions()), request);
+    }
+
+    /**
+     * <pre>
+     * List a room's guest passes, newest first. The passes themselves are not returned.
+     * </pre>
+     */
+    public com.google.common.util.concurrent.ListenableFuture<com.udb.core.webrtc.services.v1.ListGuestPassesResponse> listGuestPasses(
+        com.udb.core.webrtc.services.v1.ListGuestPassesRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getListGuestPassesMethod(), getCallOptions()), request);
+    }
+
+    /**
+     * <pre>
+     * Revoke a guest pass: nobody joins with it again, and guests who joined with
+     * it are removed from the call unless keep_connected is set.
+     * </pre>
+     */
+    public com.google.common.util.concurrent.ListenableFuture<com.udb.core.webrtc.services.v1.RevokeGuestPassResponse> revokeGuestPass(
+        com.udb.core.webrtc.services.v1.RevokeGuestPassRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getRevokeGuestPassMethod(), getCallOptions()), request);
+    }
+
+    /**
+     * <pre>
+     * Join the pass's room as a guest, without an account or a bearer: the pass is
+     * the credential. Needs a LiveKit SFU; the answer carries the LiveKit URL and a
+     * short-lived token for this room and this guest only.
+     * </pre>
+     */
+    public com.google.common.util.concurrent.ListenableFuture<com.udb.core.webrtc.services.v1.JoinRoomAsGuestResponse> joinRoomAsGuest(
+        com.udb.core.webrtc.services.v1.JoinRoomAsGuestRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getJoinRoomAsGuestMethod(), getCallOptions()), request);
+    }
   }
 
   private static final int METHODID_CREATE_ROOM = 0;
@@ -911,6 +1263,10 @@ public final class RoomServiceGrpc {
   private static final int METHODID_START_TRACK_EGRESS = 6;
   private static final int METHODID_STOP_EGRESS = 7;
   private static final int METHODID_LIST_EGRESS = 8;
+  private static final int METHODID_CREATE_GUEST_PASS = 9;
+  private static final int METHODID_LIST_GUEST_PASSES = 10;
+  private static final int METHODID_REVOKE_GUEST_PASS = 11;
+  private static final int METHODID_JOIN_ROOM_AS_GUEST = 12;
 
   private static final class MethodHandlers<Req, Resp> implements
       io.grpc.stub.ServerCalls.UnaryMethod<Req, Resp>,
@@ -964,6 +1320,22 @@ public final class RoomServiceGrpc {
         case METHODID_LIST_EGRESS:
           serviceImpl.listEgress((com.udb.core.webrtc.services.v1.ListEgressRequest) request,
               (io.grpc.stub.StreamObserver<com.udb.core.webrtc.services.v1.ListEgressResponse>) responseObserver);
+          break;
+        case METHODID_CREATE_GUEST_PASS:
+          serviceImpl.createGuestPass((com.udb.core.webrtc.services.v1.CreateGuestPassRequest) request,
+              (io.grpc.stub.StreamObserver<com.udb.core.webrtc.services.v1.CreateGuestPassResponse>) responseObserver);
+          break;
+        case METHODID_LIST_GUEST_PASSES:
+          serviceImpl.listGuestPasses((com.udb.core.webrtc.services.v1.ListGuestPassesRequest) request,
+              (io.grpc.stub.StreamObserver<com.udb.core.webrtc.services.v1.ListGuestPassesResponse>) responseObserver);
+          break;
+        case METHODID_REVOKE_GUEST_PASS:
+          serviceImpl.revokeGuestPass((com.udb.core.webrtc.services.v1.RevokeGuestPassRequest) request,
+              (io.grpc.stub.StreamObserver<com.udb.core.webrtc.services.v1.RevokeGuestPassResponse>) responseObserver);
+          break;
+        case METHODID_JOIN_ROOM_AS_GUEST:
+          serviceImpl.joinRoomAsGuest((com.udb.core.webrtc.services.v1.JoinRoomAsGuestRequest) request,
+              (io.grpc.stub.StreamObserver<com.udb.core.webrtc.services.v1.JoinRoomAsGuestResponse>) responseObserver);
           break;
         default:
           throw new AssertionError();
@@ -1046,6 +1418,34 @@ public final class RoomServiceGrpc {
               com.udb.core.webrtc.services.v1.ListEgressRequest,
               com.udb.core.webrtc.services.v1.ListEgressResponse>(
                 service, METHODID_LIST_EGRESS)))
+        .<com.udb.core.webrtc.services.v1.CreateGuestPassRequest, com.udb.core.webrtc.services.v1.CreateGuestPassResponse>addMethod(
+          getCreateGuestPassMethod(),
+          io.grpc.stub.ServerCalls.<com.udb.core.webrtc.services.v1.CreateGuestPassRequest, com.udb.core.webrtc.services.v1.CreateGuestPassResponse>asyncUnaryCall(
+            new MethodHandlers<
+              com.udb.core.webrtc.services.v1.CreateGuestPassRequest,
+              com.udb.core.webrtc.services.v1.CreateGuestPassResponse>(
+                service, METHODID_CREATE_GUEST_PASS)))
+        .<com.udb.core.webrtc.services.v1.ListGuestPassesRequest, com.udb.core.webrtc.services.v1.ListGuestPassesResponse>addMethod(
+          getListGuestPassesMethod(),
+          io.grpc.stub.ServerCalls.<com.udb.core.webrtc.services.v1.ListGuestPassesRequest, com.udb.core.webrtc.services.v1.ListGuestPassesResponse>asyncUnaryCall(
+            new MethodHandlers<
+              com.udb.core.webrtc.services.v1.ListGuestPassesRequest,
+              com.udb.core.webrtc.services.v1.ListGuestPassesResponse>(
+                service, METHODID_LIST_GUEST_PASSES)))
+        .<com.udb.core.webrtc.services.v1.RevokeGuestPassRequest, com.udb.core.webrtc.services.v1.RevokeGuestPassResponse>addMethod(
+          getRevokeGuestPassMethod(),
+          io.grpc.stub.ServerCalls.<com.udb.core.webrtc.services.v1.RevokeGuestPassRequest, com.udb.core.webrtc.services.v1.RevokeGuestPassResponse>asyncUnaryCall(
+            new MethodHandlers<
+              com.udb.core.webrtc.services.v1.RevokeGuestPassRequest,
+              com.udb.core.webrtc.services.v1.RevokeGuestPassResponse>(
+                service, METHODID_REVOKE_GUEST_PASS)))
+        .<com.udb.core.webrtc.services.v1.JoinRoomAsGuestRequest, com.udb.core.webrtc.services.v1.JoinRoomAsGuestResponse>addMethod(
+          getJoinRoomAsGuestMethod(),
+          io.grpc.stub.ServerCalls.<com.udb.core.webrtc.services.v1.JoinRoomAsGuestRequest, com.udb.core.webrtc.services.v1.JoinRoomAsGuestResponse>asyncUnaryCall(
+            new MethodHandlers<
+              com.udb.core.webrtc.services.v1.JoinRoomAsGuestRequest,
+              com.udb.core.webrtc.services.v1.JoinRoomAsGuestResponse>(
+                service, METHODID_JOIN_ROOM_AS_GUEST)))
         .build();
   }
 
@@ -1103,6 +1503,10 @@ public final class RoomServiceGrpc {
               .addMethod(getStartTrackEgressMethod())
               .addMethod(getStopEgressMethod())
               .addMethod(getListEgressMethod())
+              .addMethod(getCreateGuestPassMethod())
+              .addMethod(getListGuestPassesMethod())
+              .addMethod(getRevokeGuestPassMethod())
+              .addMethod(getJoinRoomAsGuestMethod())
               .build();
         }
       }

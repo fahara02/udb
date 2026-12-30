@@ -60,6 +60,26 @@ class RoomServiceStub(object):
                 request_serializer=udb_dot_core_dot_webrtc_dot_services_dot_v1_dot_egress__pb2.ListEgressRequest.SerializeToString,
                 response_deserializer=udb_dot_core_dot_webrtc_dot_services_dot_v1_dot_egress__pb2.ListEgressResponse.FromString,
                 _registered_method=True)
+        self.CreateGuestPass = channel.unary_unary(
+                '/udb.core.webrtc.services.v1.RoomService/CreateGuestPass',
+                request_serializer=udb_dot_core_dot_webrtc_dot_services_dot_v1_dot_webrtc__service__pb2.CreateGuestPassRequest.SerializeToString,
+                response_deserializer=udb_dot_core_dot_webrtc_dot_services_dot_v1_dot_webrtc__service__pb2.CreateGuestPassResponse.FromString,
+                _registered_method=True)
+        self.ListGuestPasses = channel.unary_unary(
+                '/udb.core.webrtc.services.v1.RoomService/ListGuestPasses',
+                request_serializer=udb_dot_core_dot_webrtc_dot_services_dot_v1_dot_webrtc__service__pb2.ListGuestPassesRequest.SerializeToString,
+                response_deserializer=udb_dot_core_dot_webrtc_dot_services_dot_v1_dot_webrtc__service__pb2.ListGuestPassesResponse.FromString,
+                _registered_method=True)
+        self.RevokeGuestPass = channel.unary_unary(
+                '/udb.core.webrtc.services.v1.RoomService/RevokeGuestPass',
+                request_serializer=udb_dot_core_dot_webrtc_dot_services_dot_v1_dot_webrtc__service__pb2.RevokeGuestPassRequest.SerializeToString,
+                response_deserializer=udb_dot_core_dot_webrtc_dot_services_dot_v1_dot_webrtc__service__pb2.RevokeGuestPassResponse.FromString,
+                _registered_method=True)
+        self.JoinRoomAsGuest = channel.unary_unary(
+                '/udb.core.webrtc.services.v1.RoomService/JoinRoomAsGuest',
+                request_serializer=udb_dot_core_dot_webrtc_dot_services_dot_v1_dot_webrtc__service__pb2.JoinRoomAsGuestRequest.SerializeToString,
+                response_deserializer=udb_dot_core_dot_webrtc_dot_services_dot_v1_dot_webrtc__service__pb2.JoinRoomAsGuestResponse.FromString,
+                _registered_method=True)
 
 
 class RoomServiceServicer(object):
@@ -134,6 +154,38 @@ class RoomServiceServicer(object):
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
 
+    def CreateGuestPass(self, request, context):
+        """Create a pass that lets people without an account join ONE room. The pass is
+        returned once and is not stored; put it in the link you send the guest.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def ListGuestPasses(self, request, context):
+        """List a room's guest passes, newest first. The passes themselves are not returned.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def RevokeGuestPass(self, request, context):
+        """Revoke a guest pass: nobody joins with it again, and guests who joined with
+        it are removed from the call unless keep_connected is set.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def JoinRoomAsGuest(self, request, context):
+        """Join the pass's room as a guest, without an account or a bearer: the pass is
+        the credential. Needs a LiveKit SFU; the answer carries the LiveKit URL and a
+        short-lived token for this room and this guest only.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
 
 def add_RoomServiceServicer_to_server(servicer, server):
     rpc_method_handlers = {
@@ -181,6 +233,26 @@ def add_RoomServiceServicer_to_server(servicer, server):
                     servicer.ListEgress,
                     request_deserializer=udb_dot_core_dot_webrtc_dot_services_dot_v1_dot_egress__pb2.ListEgressRequest.FromString,
                     response_serializer=udb_dot_core_dot_webrtc_dot_services_dot_v1_dot_egress__pb2.ListEgressResponse.SerializeToString,
+            ),
+            'CreateGuestPass': grpc.unary_unary_rpc_method_handler(
+                    servicer.CreateGuestPass,
+                    request_deserializer=udb_dot_core_dot_webrtc_dot_services_dot_v1_dot_webrtc__service__pb2.CreateGuestPassRequest.FromString,
+                    response_serializer=udb_dot_core_dot_webrtc_dot_services_dot_v1_dot_webrtc__service__pb2.CreateGuestPassResponse.SerializeToString,
+            ),
+            'ListGuestPasses': grpc.unary_unary_rpc_method_handler(
+                    servicer.ListGuestPasses,
+                    request_deserializer=udb_dot_core_dot_webrtc_dot_services_dot_v1_dot_webrtc__service__pb2.ListGuestPassesRequest.FromString,
+                    response_serializer=udb_dot_core_dot_webrtc_dot_services_dot_v1_dot_webrtc__service__pb2.ListGuestPassesResponse.SerializeToString,
+            ),
+            'RevokeGuestPass': grpc.unary_unary_rpc_method_handler(
+                    servicer.RevokeGuestPass,
+                    request_deserializer=udb_dot_core_dot_webrtc_dot_services_dot_v1_dot_webrtc__service__pb2.RevokeGuestPassRequest.FromString,
+                    response_serializer=udb_dot_core_dot_webrtc_dot_services_dot_v1_dot_webrtc__service__pb2.RevokeGuestPassResponse.SerializeToString,
+            ),
+            'JoinRoomAsGuest': grpc.unary_unary_rpc_method_handler(
+                    servicer.JoinRoomAsGuest,
+                    request_deserializer=udb_dot_core_dot_webrtc_dot_services_dot_v1_dot_webrtc__service__pb2.JoinRoomAsGuestRequest.FromString,
+                    response_serializer=udb_dot_core_dot_webrtc_dot_services_dot_v1_dot_webrtc__service__pb2.JoinRoomAsGuestResponse.SerializeToString,
             ),
     }
     generic_handler = grpc.method_handlers_generic_handler(
@@ -436,6 +508,114 @@ class RoomService(object):
             metadata,
             _registered_method=True)
 
+    @staticmethod
+    def CreateGuestPass(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/udb.core.webrtc.services.v1.RoomService/CreateGuestPass',
+            udb_dot_core_dot_webrtc_dot_services_dot_v1_dot_webrtc__service__pb2.CreateGuestPassRequest.SerializeToString,
+            udb_dot_core_dot_webrtc_dot_services_dot_v1_dot_webrtc__service__pb2.CreateGuestPassResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def ListGuestPasses(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/udb.core.webrtc.services.v1.RoomService/ListGuestPasses',
+            udb_dot_core_dot_webrtc_dot_services_dot_v1_dot_webrtc__service__pb2.ListGuestPassesRequest.SerializeToString,
+            udb_dot_core_dot_webrtc_dot_services_dot_v1_dot_webrtc__service__pb2.ListGuestPassesResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def RevokeGuestPass(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/udb.core.webrtc.services.v1.RoomService/RevokeGuestPass',
+            udb_dot_core_dot_webrtc_dot_services_dot_v1_dot_webrtc__service__pb2.RevokeGuestPassRequest.SerializeToString,
+            udb_dot_core_dot_webrtc_dot_services_dot_v1_dot_webrtc__service__pb2.RevokeGuestPassResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def JoinRoomAsGuest(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/udb.core.webrtc.services.v1.RoomService/JoinRoomAsGuest',
+            udb_dot_core_dot_webrtc_dot_services_dot_v1_dot_webrtc__service__pb2.JoinRoomAsGuestRequest.SerializeToString,
+            udb_dot_core_dot_webrtc_dot_services_dot_v1_dot_webrtc__service__pb2.JoinRoomAsGuestResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
 
 class PeerServiceStub(object):
     """Missing associated documentation comment in .proto file."""
@@ -455,6 +635,16 @@ class PeerServiceStub(object):
                 '/udb.core.webrtc.services.v1.PeerService/JoinSession',
                 request_serializer=udb_dot_core_dot_webrtc_dot_services_dot_v1_dot_webrtc__service__pb2.JoinSessionRequest.SerializeToString,
                 response_deserializer=udb_dot_core_dot_webrtc_dot_services_dot_v1_dot_webrtc__service__pb2.JoinSessionResponse.FromString,
+                _registered_method=True)
+        self.ResumeSession = channel.unary_unary(
+                '/udb.core.webrtc.services.v1.PeerService/ResumeSession',
+                request_serializer=udb_dot_core_dot_webrtc_dot_services_dot_v1_dot_webrtc__service__pb2.ResumeSessionRequest.SerializeToString,
+                response_deserializer=udb_dot_core_dot_webrtc_dot_services_dot_v1_dot_webrtc__service__pb2.ResumeSessionResponse.FromString,
+                _registered_method=True)
+        self.LeaveSession = channel.unary_unary(
+                '/udb.core.webrtc.services.v1.PeerService/LeaveSession',
+                request_serializer=udb_dot_core_dot_webrtc_dot_services_dot_v1_dot_webrtc__service__pb2.LeaveSessionRequest.SerializeToString,
+                response_deserializer=udb_dot_core_dot_webrtc_dot_services_dot_v1_dot_webrtc__service__pb2.LeaveSessionResponse.FromString,
                 _registered_method=True)
         self.LeaveRoom = channel.unary_unary(
                 '/udb.core.webrtc.services.v1.PeerService/LeaveRoom',
@@ -485,6 +675,24 @@ class PeerServiceServicer(object):
 
     def JoinSession(self, request, context):
         """Join a room and atomically mint TURN credentials for the freshly-inserted peer
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def ResumeSession(self, request, context):
+        """Come back into a call as the SAME peer: after a page reload, a lost network,
+        or when the media-server token ran out before it was used. Takes the
+        resume_token of the join; adds no second participant.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def LeaveSession(self, request, context):
+        """Leave the call the resume_token belongs to: that peer and no other, member
+        or guest. The token is the only credential, so a page that is closing can
+        still hang up. Leaving twice is not an error.
         """
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
         context.set_details('Method not implemented!')
@@ -523,6 +731,16 @@ def add_PeerServiceServicer_to_server(servicer, server):
                     servicer.JoinSession,
                     request_deserializer=udb_dot_core_dot_webrtc_dot_services_dot_v1_dot_webrtc__service__pb2.JoinSessionRequest.FromString,
                     response_serializer=udb_dot_core_dot_webrtc_dot_services_dot_v1_dot_webrtc__service__pb2.JoinSessionResponse.SerializeToString,
+            ),
+            'ResumeSession': grpc.unary_unary_rpc_method_handler(
+                    servicer.ResumeSession,
+                    request_deserializer=udb_dot_core_dot_webrtc_dot_services_dot_v1_dot_webrtc__service__pb2.ResumeSessionRequest.FromString,
+                    response_serializer=udb_dot_core_dot_webrtc_dot_services_dot_v1_dot_webrtc__service__pb2.ResumeSessionResponse.SerializeToString,
+            ),
+            'LeaveSession': grpc.unary_unary_rpc_method_handler(
+                    servicer.LeaveSession,
+                    request_deserializer=udb_dot_core_dot_webrtc_dot_services_dot_v1_dot_webrtc__service__pb2.LeaveSessionRequest.FromString,
+                    response_serializer=udb_dot_core_dot_webrtc_dot_services_dot_v1_dot_webrtc__service__pb2.LeaveSessionResponse.SerializeToString,
             ),
             'LeaveRoom': grpc.unary_unary_rpc_method_handler(
                     servicer.LeaveRoom,
@@ -594,6 +812,60 @@ class PeerService(object):
             '/udb.core.webrtc.services.v1.PeerService/JoinSession',
             udb_dot_core_dot_webrtc_dot_services_dot_v1_dot_webrtc__service__pb2.JoinSessionRequest.SerializeToString,
             udb_dot_core_dot_webrtc_dot_services_dot_v1_dot_webrtc__service__pb2.JoinSessionResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def ResumeSession(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/udb.core.webrtc.services.v1.PeerService/ResumeSession',
+            udb_dot_core_dot_webrtc_dot_services_dot_v1_dot_webrtc__service__pb2.ResumeSessionRequest.SerializeToString,
+            udb_dot_core_dot_webrtc_dot_services_dot_v1_dot_webrtc__service__pb2.ResumeSessionResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def LeaveSession(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/udb.core.webrtc.services.v1.PeerService/LeaveSession',
+            udb_dot_core_dot_webrtc_dot_services_dot_v1_dot_webrtc__service__pb2.LeaveSessionRequest.SerializeToString,
+            udb_dot_core_dot_webrtc_dot_services_dot_v1_dot_webrtc__service__pb2.LeaveSessionResponse.FromString,
             options,
             channel_credentials,
             insecure,

@@ -1,0 +1,44 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>calls smoke</title>
+<script type="module">
+  // The page a project writes: LiveKit's client, the generated call client and
+  // the address of its own server.
+  import * as livekit from "/livekit-client.mjs";
+  import { createCall } from "/udb-call.js";
+
+  const query = new URLSearchParams(location.search);
+  window.call = createCall({
+    livekit,
+    endpoint: "/calls",
+    roomId: query.get("room") ?? undefined,
+    guestToken: query.get("guest") ?? undefined,
+    displayName: query.get("name") ?? "",
+    camera: true,
+    waitPollMs: 500,
+  });
+  /** Frames and sound of the others that really arrive here. */
+  window.received = async () => {
+    const seen = {};
+    for (const participant of call.room.remoteParticipants.values()) {
+      const got = { frames: 0, samples: 0 };
+      for (const publication of participant.trackPublications.values()) {
+        const report = await publication.track?.getRTCStatsReport();
+        report?.forEach((stat) => {
+          if (stat.type !== "inbound-rtp") return;
+          if (stat.kind === "video") got.frames += stat.framesDecoded ?? 0;
+          else got.samples += stat.totalSamplesReceived ?? 0;
+        });
+        // Video is only sent while something shows it.
+        if (publication.kind === "video" && publication.track && !publication.track.attachedElements.length) {
+          const element = publication.track.attach();
+          element.width = 320;
+          document.body.append(element);
+        }
+      }
+      seen[participant.name] = got;
+    }
+    return seen;
+  };
+  window.ready = true;
+</script>

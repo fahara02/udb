@@ -1,8 +1,8 @@
 ## WebRTC (Room/Peer/Track/Turn/Signaling)
 
-_proto: core/webrtc/services/v1/webrtc_service.proto · 20 RPCs_
+_proto: core/webrtc/services/v1/webrtc_service.proto · 22 RPCs_
 
-Seed legend (substitute real values for `<seed:KEY>`): `tenant_id`, `project`, `room_id`, `peer_id`, `track_id`, `unpublish_track_id`, `leave_peer_id`, `signal_peer_id`, `close_room_id`, `user_id`, `guest_pass_id`, `guest_token`.
+Seed legend (substitute real values for `<seed:KEY>`): `tenant_id`, `project`, `room_id`, `peer_id`, `track_id`, `unpublish_track_id`, `leave_peer_id`, `signal_peer_id`, `close_room_id`, `user_id`, `guest_pass_id`, `guest_token`, `resume_token`, `leave_resume_token`.
 
 All RPCs require `endpoint_security` bearer auth with `tenant_required: true`; `tenant_id` is a real request field on every request message (verified in proto) and must match the authenticated tenant. `config`/`metadata`/`settings` are free-form JSON strings.
 
@@ -12,7 +12,9 @@ All RPCs require `endpoint_security` bearer auth with `tenant_required: true`; `
 | [x] | PeerService.JoinRoom | MUTATION | JoinRoomRequest | `{ "tenant_id": "<seed:tenant_id>", "room_id": "<seed:room_id>", "display_name": "Bench User", "metadata": "{}", "user_agent": "bench/1.0" }` | room must exist+open. metadata JSON string. Returns new `peer_id` + existing_peers. |
 | [x] | PeerService.JoinSession | MUTATION | JoinSessionRequest | `{ "tenant_id": "<seed:tenant_id>", "room_id": "<seed:join_session_room_id>", "display_name": "Bench Session", "metadata": "{}", "user_agent": "bench/1.0", "ttl_seconds": 3600 }` | atomic: joins the room (mirrors JoinRoom) AND mints TURN credentials for the freshly-inserted peer in one RPC. Uses a DEDICATED high-capacity room (`join_session_room_id`) — the main `room_id` is filled to its cap by JoinRoom's iters. `ttl_seconds` int32 = TURN credential lifetime; TURN config must be present (fail-closed). Returns new `peer_id` + ICE servers. |
 | [x] | PeerService.LeaveRoom | MUTATION | LeaveRoomRequest | `{ "tenant_id": "<seed:tenant_id>", "room_id": "<seed:room_id>", "peer_id": "<seed:leave_peer_id>" }` | peer must be in room. Uses a disposable peer so the main active peer remains usable. |
+| [ ] | PeerService.LeaveSession | MUTATION | LeaveSessionRequest | `{ "resume_token": "<seed:leave_resume_token>" }` | public: the resume token of a join is the credential. Uses a disposable peer. |
 | [x] | PeerService.ListPeers | READ_ONLY | ListPeersRequest | `{ "tenant_id": "<seed:tenant_id>", "room_id": "<seed:room_id>", "state": "connected", "page_size": 20 }` | `state` optional free-form string filter. |
+| [ ] | PeerService.ResumeSession | MUTATION | ResumeSessionRequest | `{ "tenant_id": "<seed:tenant_id>", "resume_token": "<seed:resume_token>", "ttl_seconds": 3600 }` | the peer of an earlier JoinSession comes back; no new peer. |
 | [x] | RoomService.CloseRoom | MUTATION | CloseRoomRequest | `{ "tenant_id": "<seed:tenant_id>", "room_id": "<seed:close_room_id>" }` | room must exist; cascades peer.left/track.ended emits. Uses a disposable room so the main active room remains usable. |
 | [x] | RoomService.CreateRoom | MUTATION | CreateRoomRequest | `{ "tenant_id": "<seed:tenant_id>", "name": "bench-room", "max_participants": 10, "config": "{}", "created_by": "<seed:user_id>" }` | name free text; max_participants int32; config JSON string; created_by user ref. Returns new `room_id`. |
 | [ ] | RoomService.CreateGuestPass | MUTATION | CreateGuestPassRequest | `{ "tenant_id": "<seed:tenant_id>", "room_id": "<seed:room_id>", "label": "bench", "ttl_seconds": 3600, "max_uses": 1 }` | room must be open. The guest token is returned once, here only. |

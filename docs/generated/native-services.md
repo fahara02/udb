@@ -28,8 +28,8 @@ Contract version `11.0.0` · 28 native services.
 | `tenant` | Tenants | tenant | yes | postgres | 8 | control-plane |
 | `vault` | Vault | vault | yes | postgres | 24 | control-plane |
 | `webhook` | Webhooks | webhook | yes | postgres | 6 | control-plane |
-| `webrtc_peer` | WebRTC Peers | realtime | yes | postgres | 5 | control-plane, peer |
-| `webrtc_room` | WebRTC Rooms | realtime | yes | postgres | 9 | control-plane |
+| `webrtc_peer` | WebRTC Peers | realtime | yes | postgres | 7 | control-plane, peer |
+| `webrtc_room` | WebRTC Rooms | realtime | yes | postgres | 13 | control-plane |
 | `webrtc_signaling` | WebRTC Signaling | realtime | yes | — | 1 | control-plane, peer |
 | `webrtc_track` | WebRTC Tracks | realtime | yes | postgres | 4 | control-plane, peer |
 | `webrtc_turn` | WebRTC TURN | realtime | yes | postgres | 1 | control-plane, peer |
@@ -482,20 +482,26 @@ Each table lists the scope that admits an RPC; `udb:admin` (and, for authn, auth
 | RPC | Kind | Scope (any of) | Credentials | Tenant |
 | --- | --- | --- | --- | --- |
 | `GetPeer` | read_only | `udb:webrtc:peer:get-peer` | bearer JWT, session | required |
-| `JoinRoom` | mutation | `udb:webrtc:peer:join-room` | bearer JWT, session | required |
-| `JoinSession` | mutation | `udb:webrtc:peer:join-room` | bearer JWT, session | required |
-| `LeaveRoom` | mutation | `udb:webrtc:peer:leave-room` | bearer JWT, session | required |
+| `JoinRoom` | mutation | `udb:webrtc:peer:join-room` | bearer JWT, session, service account | required |
+| `JoinSession` | mutation | `udb:webrtc:peer:join-room` | bearer JWT, session, service account | required |
+| `LeaveRoom` | mutation | `udb:webrtc:peer:leave-room` | bearer JWT, session, service account | required |
+| `LeaveSession` | mutation | — | none (public) | — |
 | `ListPeers` | read_only | `udb:webrtc:peer:list-peers` | bearer JWT, session | required |
+| `ResumeSession` | mutation | `udb:webrtc:peer:join-room` | bearer JWT, session, service account | required |
 
 ### `webrtc_room` (udb.core.webrtc.services.v1.RoomService)
 
 | RPC | Kind | Scope (any of) | Credentials | Tenant |
 | --- | --- | --- | --- | --- |
 | `CloseRoom` | mutation | `udb:webrtc:room:close-room` | bearer JWT, session, service account | required |
+| `CreateGuestPass` | mutation | `udb:webrtc:room:create-guest-pass` | bearer JWT, session, service account | required |
 | `CreateRoom` | mutation | `udb:webrtc:room:create-room` | bearer JWT, session, service account | required |
 | `GetRoom` | read_only | `udb:webrtc:room:get-room` | bearer JWT, session, service account | required |
+| `JoinRoomAsGuest` | mutation | — | none (public) | — |
 | `ListEgress` | read_only | `udb:webrtc:room:list-egress` | bearer JWT, session | required |
+| `ListGuestPasses` | read_only | `udb:webrtc:room:list-guest-passes` | bearer JWT, session, service account | required |
 | `ListRooms` | read_only | `udb:webrtc:room:list-rooms` | bearer JWT, session | required |
+| `RevokeGuestPass` | mutation | `udb:webrtc:room:revoke-guest-pass` | bearer JWT, session, service account | required |
 | `StartRoomComposite` | mutation | `udb:webrtc:room:start-room-composite` | bearer JWT, session, service account | required |
 | `StartTrackEgress` | mutation | `udb:webrtc:room:start-track-egress` | bearer JWT, session, service account | required |
 | `StopEgress` | mutation | `udb:webrtc:room:stop-egress` | bearer JWT, session, service account | required |

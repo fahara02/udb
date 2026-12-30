@@ -114,6 +114,8 @@ jobs:
         run: buf breaking --against ".git#branch=origin/main"
       - name: Version consistency
         run: node scripts/check-versions.mjs
+      - name: Generated call client
+        run: node --test call-templates/tests/udb-call.test.mjs
       - name: UDB skill wrapper drift guard
         run: |
           python3 udb-skill/sync_skills.py --check
@@ -651,6 +653,8 @@ jobs:
           ( cd sdk/python
             python -m pip install -e ".[dev]"
             python -m pytest -v tests/test_embedded_table_contract.py )
+      - name: The server files udb gen calls writes compile against the SDKs
+        run: python scripts/check-call-templates.py
       - name: Preserve required embedded lifecycle receipt
         if: always()
         uses: actions/upload-artifact@v4
@@ -1266,7 +1270,7 @@ jobs:
       #     (int64 List count widening + protoc-gen-go field naming).
       #   - V23-2: ConnectEnterprise emits exactly one canonical value per identity
       #     header (no duplicated / stale pre-login tenant/project hint).
-      - run: go test ./udbclient -run 'TestEntityRepoGeneratedContract|TestConnectEnterpriseEmitsCanonicalSingletonMetadata' -count=1
+      - run: go test ./udbclient -run 'TestEntityRepoGeneratedContract|TestConnectEnterpriseEmitsCanonicalSingletonMetadata|TestCallsHandler' -count=1
       - name: Session renewal and durable acknowledgement race regressions
         # `Consumer` covers the opt-in ack-batching path: it adds a receiver
         # goroutine and a ticker flush, so it must run under -race like the

@@ -261,6 +261,8 @@ pub(crate) enum Command {
     /// `udb self verify|install` — release binaries checked against the
     /// release's manifest.json.
     SelfUpdate(SelfCommand),
+    /// `udb gen calls`: the client and server files of audio and video calls.
+    GenCalls(super::gen_calls::CallsPlan),
     /// `udb gen edge <source> -[REL{prop:type,…}]-> <target> [--package p] [--message M]`
     GenEdge {
         spec: String,
@@ -1676,6 +1678,10 @@ pub(crate) fn split_csv(value: &str) -> Vec<String> {
 /// Flags that consume the following argv token as their value. The positional
 /// collector and `collect_positional_services` use this to skip flag values.
 pub(crate) const VALUE_FLAGS: &[&str] = &[
+    "--server",
+    "--client",
+    "--server-dir",
+    "--client-dir",
     "--key-id",
     "--cleanup-retention",
     "--cleanup-enabled",
@@ -2194,6 +2200,23 @@ pub(crate) fn parse_args(args: &[String]) -> (Command, String, String, String) {
                 file: flag_value("--file"),
                 manifest: flag_value("--manifest"),
                 to: flag_value("--to"),
+            })
+        }
+        Some("gen") if args.get(1).map(String::as_str) == Some("calls") => {
+            let flag_value = |flag: &str| -> String {
+                args.windows(2)
+                    .find(|w| w[0] == flag)
+                    .map(|w| w[1].clone())
+                    .unwrap_or_default()
+            };
+            offset = 2;
+            Command::GenCalls(super::gen_calls::CallsPlan {
+                server: flag_value("--server"),
+                client: flag_value("--client"),
+                server_dir: flag_value("--server-dir"),
+                client_dir: flag_value("--client-dir"),
+                package: flag_value("--package"),
+                force: args.iter().any(|a| a == "--force"),
             })
         }
         Some("gen") if args.get(1).map(String::as_str) == Some("edge") => {

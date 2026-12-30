@@ -30,6 +30,9 @@ private static final long serialVersionUID = 0L;
   private JoinSessionResponse() {
     existingPeers_ = java.util.Collections.emptyList();
     iceServers_ = java.util.Collections.emptyList();
+    sfuUrl_ = "";
+    sfuJoinToken_ = "";
+    resumeToken_ = "";
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -117,6 +120,11 @@ private static final long serialVersionUID = 0L;
   @SuppressWarnings("serial")
   private java.util.List<com.udb.core.webrtc.services.v1.IceServer> iceServers_;
   /**
+   * <pre>
+   * TURN credentials when UDB_TURN_SECRET is set; empty without it when a
+   * LiveKit server (which brings its own TURN) carries the call.
+   * </pre>
+   *
    * <code>repeated .udb.core.webrtc.services.v1.IceServer ice_servers = 3 [json_name = "iceServers"];</code>
    */
   @java.lang.Override
@@ -124,6 +132,11 @@ private static final long serialVersionUID = 0L;
     return iceServers_;
   }
   /**
+   * <pre>
+   * TURN credentials when UDB_TURN_SECRET is set; empty without it when a
+   * LiveKit server (which brings its own TURN) carries the call.
+   * </pre>
+   *
    * <code>repeated .udb.core.webrtc.services.v1.IceServer ice_servers = 3 [json_name = "iceServers"];</code>
    */
   @java.lang.Override
@@ -132,6 +145,11 @@ private static final long serialVersionUID = 0L;
     return iceServers_;
   }
   /**
+   * <pre>
+   * TURN credentials when UDB_TURN_SECRET is set; empty without it when a
+   * LiveKit server (which brings its own TURN) carries the call.
+   * </pre>
+   *
    * <code>repeated .udb.core.webrtc.services.v1.IceServer ice_servers = 3 [json_name = "iceServers"];</code>
    */
   @java.lang.Override
@@ -139,6 +157,11 @@ private static final long serialVersionUID = 0L;
     return iceServers_.size();
   }
   /**
+   * <pre>
+   * TURN credentials when UDB_TURN_SECRET is set; empty without it when a
+   * LiveKit server (which brings its own TURN) carries the call.
+   * </pre>
+   *
    * <code>repeated .udb.core.webrtc.services.v1.IceServer ice_servers = 3 [json_name = "iceServers"];</code>
    */
   @java.lang.Override
@@ -146,6 +169,11 @@ private static final long serialVersionUID = 0L;
     return iceServers_.get(index);
   }
   /**
+   * <pre>
+   * TURN credentials when UDB_TURN_SECRET is set; empty without it when a
+   * LiveKit server (which brings its own TURN) carries the call.
+   * </pre>
+   *
    * <code>repeated .udb.core.webrtc.services.v1.IceServer ice_servers = 3 [json_name = "iceServers"];</code>
    */
   @java.lang.Override
@@ -218,6 +246,171 @@ private static final long serialVersionUID = 0L;
     return error_ == null ? com.udb.core.common.v1.ApiError.getDefaultInstance() : error_;
   }
 
+  public static final int SFU_URL_FIELD_NUMBER = 6;
+  @SuppressWarnings("serial")
+  private volatile java.lang.Object sfuUrl_ = "";
+  /**
+   * <pre>
+   * Connect the LiveKit client with these two; empty when no LiveKit server is
+   * configured. The token must be used before sfu_token_expires_at; an open call
+   * goes on after it.
+   * </pre>
+   *
+   * <code>string sfu_url = 6 [json_name = "sfuUrl"];</code>
+   * @return The sfuUrl.
+   */
+  @java.lang.Override
+  public java.lang.String getSfuUrl() {
+    java.lang.Object ref = sfuUrl_;
+    if (ref instanceof java.lang.String) {
+      return (java.lang.String) ref;
+    } else {
+      com.google.protobuf.ByteString bs =
+          (com.google.protobuf.ByteString) ref;
+      java.lang.String s = bs.toStringUtf8();
+      sfuUrl_ = s;
+      return s;
+    }
+  }
+  /**
+   * <pre>
+   * Connect the LiveKit client with these two; empty when no LiveKit server is
+   * configured. The token must be used before sfu_token_expires_at; an open call
+   * goes on after it.
+   * </pre>
+   *
+   * <code>string sfu_url = 6 [json_name = "sfuUrl"];</code>
+   * @return The bytes for sfuUrl.
+   */
+  @java.lang.Override
+  public com.google.protobuf.ByteString
+      getSfuUrlBytes() {
+    java.lang.Object ref = sfuUrl_;
+    if (ref instanceof java.lang.String) {
+      com.google.protobuf.ByteString b =
+          com.google.protobuf.ByteString.copyFromUtf8(
+              (java.lang.String) ref);
+      sfuUrl_ = b;
+      return b;
+    } else {
+      return (com.google.protobuf.ByteString) ref;
+    }
+  }
+
+  public static final int SFU_JOIN_TOKEN_FIELD_NUMBER = 7;
+  @SuppressWarnings("serial")
+  private volatile java.lang.Object sfuJoinToken_ = "";
+  /**
+   * <code>string sfu_join_token = 7 [json_name = "sfuJoinToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true];</code>
+   * @return The sfuJoinToken.
+   */
+  @java.lang.Override
+  public java.lang.String getSfuJoinToken() {
+    java.lang.Object ref = sfuJoinToken_;
+    if (ref instanceof java.lang.String) {
+      return (java.lang.String) ref;
+    } else {
+      com.google.protobuf.ByteString bs =
+          (com.google.protobuf.ByteString) ref;
+      java.lang.String s = bs.toStringUtf8();
+      sfuJoinToken_ = s;
+      return s;
+    }
+  }
+  /**
+   * <code>string sfu_join_token = 7 [json_name = "sfuJoinToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true];</code>
+   * @return The bytes for sfuJoinToken.
+   */
+  @java.lang.Override
+  public com.google.protobuf.ByteString
+      getSfuJoinTokenBytes() {
+    java.lang.Object ref = sfuJoinToken_;
+    if (ref instanceof java.lang.String) {
+      com.google.protobuf.ByteString b =
+          com.google.protobuf.ByteString.copyFromUtf8(
+              (java.lang.String) ref);
+      sfuJoinToken_ = b;
+      return b;
+    } else {
+      return (com.google.protobuf.ByteString) ref;
+    }
+  }
+
+  public static final int SFU_TOKEN_EXPIRES_AT_FIELD_NUMBER = 8;
+  private com.google.protobuf.Timestamp sfuTokenExpiresAt_;
+  /**
+   * <code>.google.protobuf.Timestamp sfu_token_expires_at = 8 [json_name = "sfuTokenExpiresAt"];</code>
+   * @return Whether the sfuTokenExpiresAt field is set.
+   */
+  @java.lang.Override
+  public boolean hasSfuTokenExpiresAt() {
+    return ((bitField0_ & 0x00000008) != 0);
+  }
+  /**
+   * <code>.google.protobuf.Timestamp sfu_token_expires_at = 8 [json_name = "sfuTokenExpiresAt"];</code>
+   * @return The sfuTokenExpiresAt.
+   */
+  @java.lang.Override
+  public com.google.protobuf.Timestamp getSfuTokenExpiresAt() {
+    return sfuTokenExpiresAt_ == null ? com.google.protobuf.Timestamp.getDefaultInstance() : sfuTokenExpiresAt_;
+  }
+  /**
+   * <code>.google.protobuf.Timestamp sfu_token_expires_at = 8 [json_name = "sfuTokenExpiresAt"];</code>
+   */
+  @java.lang.Override
+  public com.google.protobuf.TimestampOrBuilder getSfuTokenExpiresAtOrBuilder() {
+    return sfuTokenExpiresAt_ == null ? com.google.protobuf.Timestamp.getDefaultInstance() : sfuTokenExpiresAt_;
+  }
+
+  public static final int RESUME_TOKEN_FIELD_NUMBER = 9;
+  @SuppressWarnings("serial")
+  private volatile java.lang.Object resumeToken_ = "";
+  /**
+   * <pre>
+   * Proof that the holder is this peer: ResumeSession and LeaveSession take it.
+   * Keep it as long as the call.
+   * </pre>
+   *
+   * <code>string resume_token = 9 [json_name = "resumeToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true];</code>
+   * @return The resumeToken.
+   */
+  @java.lang.Override
+  public java.lang.String getResumeToken() {
+    java.lang.Object ref = resumeToken_;
+    if (ref instanceof java.lang.String) {
+      return (java.lang.String) ref;
+    } else {
+      com.google.protobuf.ByteString bs =
+          (com.google.protobuf.ByteString) ref;
+      java.lang.String s = bs.toStringUtf8();
+      resumeToken_ = s;
+      return s;
+    }
+  }
+  /**
+   * <pre>
+   * Proof that the holder is this peer: ResumeSession and LeaveSession take it.
+   * Keep it as long as the call.
+   * </pre>
+   *
+   * <code>string resume_token = 9 [json_name = "resumeToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true];</code>
+   * @return The bytes for resumeToken.
+   */
+  @java.lang.Override
+  public com.google.protobuf.ByteString
+      getResumeTokenBytes() {
+    java.lang.Object ref = resumeToken_;
+    if (ref instanceof java.lang.String) {
+      com.google.protobuf.ByteString b =
+          com.google.protobuf.ByteString.copyFromUtf8(
+              (java.lang.String) ref);
+      resumeToken_ = b;
+      return b;
+    } else {
+      return (com.google.protobuf.ByteString) ref;
+    }
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -247,6 +440,18 @@ private static final long serialVersionUID = 0L;
     if (((bitField0_ & 0x00000004) != 0)) {
       output.writeMessage(5, getError());
     }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(sfuUrl_)) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 6, sfuUrl_);
+    }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(sfuJoinToken_)) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 7, sfuJoinToken_);
+    }
+    if (((bitField0_ & 0x00000008) != 0)) {
+      output.writeMessage(8, getSfuTokenExpiresAt());
+    }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(resumeToken_)) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 9, resumeToken_);
+    }
     getUnknownFields().writeTo(output);
   }
 
@@ -275,6 +480,19 @@ private static final long serialVersionUID = 0L;
     if (((bitField0_ & 0x00000004) != 0)) {
       size += com.google.protobuf.CodedOutputStream
         .computeMessageSize(5, getError());
+    }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(sfuUrl_)) {
+      size += com.google.protobuf.GeneratedMessage.computeStringSize(6, sfuUrl_);
+    }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(sfuJoinToken_)) {
+      size += com.google.protobuf.GeneratedMessage.computeStringSize(7, sfuJoinToken_);
+    }
+    if (((bitField0_ & 0x00000008) != 0)) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeMessageSize(8, getSfuTokenExpiresAt());
+    }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(resumeToken_)) {
+      size += com.google.protobuf.GeneratedMessage.computeStringSize(9, resumeToken_);
     }
     size += getUnknownFields().getSerializedSize();
     memoizedSize = size;
@@ -310,6 +528,17 @@ private static final long serialVersionUID = 0L;
       if (!getError()
           .equals(other.getError())) return false;
     }
+    if (!getSfuUrl()
+        .equals(other.getSfuUrl())) return false;
+    if (!getSfuJoinToken()
+        .equals(other.getSfuJoinToken())) return false;
+    if (hasSfuTokenExpiresAt() != other.hasSfuTokenExpiresAt()) return false;
+    if (hasSfuTokenExpiresAt()) {
+      if (!getSfuTokenExpiresAt()
+          .equals(other.getSfuTokenExpiresAt())) return false;
+    }
+    if (!getResumeToken()
+        .equals(other.getResumeToken())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -341,6 +570,16 @@ private static final long serialVersionUID = 0L;
       hash = (37 * hash) + ERROR_FIELD_NUMBER;
       hash = (53 * hash) + getError().hashCode();
     }
+    hash = (37 * hash) + SFU_URL_FIELD_NUMBER;
+    hash = (53 * hash) + getSfuUrl().hashCode();
+    hash = (37 * hash) + SFU_JOIN_TOKEN_FIELD_NUMBER;
+    hash = (53 * hash) + getSfuJoinToken().hashCode();
+    if (hasSfuTokenExpiresAt()) {
+      hash = (37 * hash) + SFU_TOKEN_EXPIRES_AT_FIELD_NUMBER;
+      hash = (53 * hash) + getSfuTokenExpiresAt().hashCode();
+    }
+    hash = (37 * hash) + RESUME_TOKEN_FIELD_NUMBER;
+    hash = (53 * hash) + getResumeToken().hashCode();
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -476,6 +715,7 @@ private static final long serialVersionUID = 0L;
         internalGetIceServersFieldBuilder();
         internalGetExpiresAtFieldBuilder();
         internalGetErrorFieldBuilder();
+        internalGetSfuTokenExpiresAtFieldBuilder();
       }
     }
     @java.lang.Override
@@ -511,6 +751,14 @@ private static final long serialVersionUID = 0L;
         errorBuilder_.dispose();
         errorBuilder_ = null;
       }
+      sfuUrl_ = "";
+      sfuJoinToken_ = "";
+      sfuTokenExpiresAt_ = null;
+      if (sfuTokenExpiresAtBuilder_ != null) {
+        sfuTokenExpiresAtBuilder_.dispose();
+        sfuTokenExpiresAtBuilder_ = null;
+      }
+      resumeToken_ = "";
       return this;
     }
 
@@ -584,6 +832,21 @@ private static final long serialVersionUID = 0L;
             ? error_
             : errorBuilder_.build();
         to_bitField0_ |= 0x00000004;
+      }
+      if (((from_bitField0_ & 0x00000020) != 0)) {
+        result.sfuUrl_ = sfuUrl_;
+      }
+      if (((from_bitField0_ & 0x00000040) != 0)) {
+        result.sfuJoinToken_ = sfuJoinToken_;
+      }
+      if (((from_bitField0_ & 0x00000080) != 0)) {
+        result.sfuTokenExpiresAt_ = sfuTokenExpiresAtBuilder_ == null
+            ? sfuTokenExpiresAt_
+            : sfuTokenExpiresAtBuilder_.build();
+        to_bitField0_ |= 0x00000008;
+      }
+      if (((from_bitField0_ & 0x00000100) != 0)) {
+        result.resumeToken_ = resumeToken_;
       }
       result.bitField0_ |= to_bitField0_;
     }
@@ -661,6 +924,24 @@ private static final long serialVersionUID = 0L;
       if (other.hasError()) {
         mergeError(other.getError());
       }
+      if (!other.getSfuUrl().isEmpty()) {
+        sfuUrl_ = other.sfuUrl_;
+        bitField0_ |= 0x00000020;
+        onChanged();
+      }
+      if (!other.getSfuJoinToken().isEmpty()) {
+        sfuJoinToken_ = other.sfuJoinToken_;
+        bitField0_ |= 0x00000040;
+        onChanged();
+      }
+      if (other.hasSfuTokenExpiresAt()) {
+        mergeSfuTokenExpiresAt(other.getSfuTokenExpiresAt());
+      }
+      if (!other.getResumeToken().isEmpty()) {
+        resumeToken_ = other.resumeToken_;
+        bitField0_ |= 0x00000100;
+        onChanged();
+      }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
       return this;
@@ -734,6 +1015,28 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000010;
               break;
             } // case 42
+            case 50: {
+              sfuUrl_ = input.readStringRequireUtf8();
+              bitField0_ |= 0x00000020;
+              break;
+            } // case 50
+            case 58: {
+              sfuJoinToken_ = input.readStringRequireUtf8();
+              bitField0_ |= 0x00000040;
+              break;
+            } // case 58
+            case 66: {
+              input.readMessage(
+                  internalGetSfuTokenExpiresAtFieldBuilder().getBuilder(),
+                  extensionRegistry);
+              bitField0_ |= 0x00000080;
+              break;
+            } // case 66
+            case 74: {
+              resumeToken_ = input.readStringRequireUtf8();
+              bitField0_ |= 0x00000100;
+              break;
+            } // case 74
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -1125,6 +1428,11 @@ private static final long serialVersionUID = 0L;
         com.udb.core.webrtc.services.v1.IceServer, com.udb.core.webrtc.services.v1.IceServer.Builder, com.udb.core.webrtc.services.v1.IceServerOrBuilder> iceServersBuilder_;
 
     /**
+     * <pre>
+     * TURN credentials when UDB_TURN_SECRET is set; empty without it when a
+     * LiveKit server (which brings its own TURN) carries the call.
+     * </pre>
+     *
      * <code>repeated .udb.core.webrtc.services.v1.IceServer ice_servers = 3 [json_name = "iceServers"];</code>
      */
     public java.util.List<com.udb.core.webrtc.services.v1.IceServer> getIceServersList() {
@@ -1135,6 +1443,11 @@ private static final long serialVersionUID = 0L;
       }
     }
     /**
+     * <pre>
+     * TURN credentials when UDB_TURN_SECRET is set; empty without it when a
+     * LiveKit server (which brings its own TURN) carries the call.
+     * </pre>
+     *
      * <code>repeated .udb.core.webrtc.services.v1.IceServer ice_servers = 3 [json_name = "iceServers"];</code>
      */
     public int getIceServersCount() {
@@ -1145,6 +1458,11 @@ private static final long serialVersionUID = 0L;
       }
     }
     /**
+     * <pre>
+     * TURN credentials when UDB_TURN_SECRET is set; empty without it when a
+     * LiveKit server (which brings its own TURN) carries the call.
+     * </pre>
+     *
      * <code>repeated .udb.core.webrtc.services.v1.IceServer ice_servers = 3 [json_name = "iceServers"];</code>
      */
     public com.udb.core.webrtc.services.v1.IceServer getIceServers(int index) {
@@ -1155,6 +1473,11 @@ private static final long serialVersionUID = 0L;
       }
     }
     /**
+     * <pre>
+     * TURN credentials when UDB_TURN_SECRET is set; empty without it when a
+     * LiveKit server (which brings its own TURN) carries the call.
+     * </pre>
+     *
      * <code>repeated .udb.core.webrtc.services.v1.IceServer ice_servers = 3 [json_name = "iceServers"];</code>
      */
     public Builder setIceServers(
@@ -1172,6 +1495,11 @@ private static final long serialVersionUID = 0L;
       return this;
     }
     /**
+     * <pre>
+     * TURN credentials when UDB_TURN_SECRET is set; empty without it when a
+     * LiveKit server (which brings its own TURN) carries the call.
+     * </pre>
+     *
      * <code>repeated .udb.core.webrtc.services.v1.IceServer ice_servers = 3 [json_name = "iceServers"];</code>
      */
     public Builder setIceServers(
@@ -1186,6 +1514,11 @@ private static final long serialVersionUID = 0L;
       return this;
     }
     /**
+     * <pre>
+     * TURN credentials when UDB_TURN_SECRET is set; empty without it when a
+     * LiveKit server (which brings its own TURN) carries the call.
+     * </pre>
+     *
      * <code>repeated .udb.core.webrtc.services.v1.IceServer ice_servers = 3 [json_name = "iceServers"];</code>
      */
     public Builder addIceServers(com.udb.core.webrtc.services.v1.IceServer value) {
@@ -1202,6 +1535,11 @@ private static final long serialVersionUID = 0L;
       return this;
     }
     /**
+     * <pre>
+     * TURN credentials when UDB_TURN_SECRET is set; empty without it when a
+     * LiveKit server (which brings its own TURN) carries the call.
+     * </pre>
+     *
      * <code>repeated .udb.core.webrtc.services.v1.IceServer ice_servers = 3 [json_name = "iceServers"];</code>
      */
     public Builder addIceServers(
@@ -1219,6 +1557,11 @@ private static final long serialVersionUID = 0L;
       return this;
     }
     /**
+     * <pre>
+     * TURN credentials when UDB_TURN_SECRET is set; empty without it when a
+     * LiveKit server (which brings its own TURN) carries the call.
+     * </pre>
+     *
      * <code>repeated .udb.core.webrtc.services.v1.IceServer ice_servers = 3 [json_name = "iceServers"];</code>
      */
     public Builder addIceServers(
@@ -1233,6 +1576,11 @@ private static final long serialVersionUID = 0L;
       return this;
     }
     /**
+     * <pre>
+     * TURN credentials when UDB_TURN_SECRET is set; empty without it when a
+     * LiveKit server (which brings its own TURN) carries the call.
+     * </pre>
+     *
      * <code>repeated .udb.core.webrtc.services.v1.IceServer ice_servers = 3 [json_name = "iceServers"];</code>
      */
     public Builder addIceServers(
@@ -1247,6 +1595,11 @@ private static final long serialVersionUID = 0L;
       return this;
     }
     /**
+     * <pre>
+     * TURN credentials when UDB_TURN_SECRET is set; empty without it when a
+     * LiveKit server (which brings its own TURN) carries the call.
+     * </pre>
+     *
      * <code>repeated .udb.core.webrtc.services.v1.IceServer ice_servers = 3 [json_name = "iceServers"];</code>
      */
     public Builder addAllIceServers(
@@ -1262,6 +1615,11 @@ private static final long serialVersionUID = 0L;
       return this;
     }
     /**
+     * <pre>
+     * TURN credentials when UDB_TURN_SECRET is set; empty without it when a
+     * LiveKit server (which brings its own TURN) carries the call.
+     * </pre>
+     *
      * <code>repeated .udb.core.webrtc.services.v1.IceServer ice_servers = 3 [json_name = "iceServers"];</code>
      */
     public Builder clearIceServers() {
@@ -1275,6 +1633,11 @@ private static final long serialVersionUID = 0L;
       return this;
     }
     /**
+     * <pre>
+     * TURN credentials when UDB_TURN_SECRET is set; empty without it when a
+     * LiveKit server (which brings its own TURN) carries the call.
+     * </pre>
+     *
      * <code>repeated .udb.core.webrtc.services.v1.IceServer ice_servers = 3 [json_name = "iceServers"];</code>
      */
     public Builder removeIceServers(int index) {
@@ -1288,6 +1651,11 @@ private static final long serialVersionUID = 0L;
       return this;
     }
     /**
+     * <pre>
+     * TURN credentials when UDB_TURN_SECRET is set; empty without it when a
+     * LiveKit server (which brings its own TURN) carries the call.
+     * </pre>
+     *
      * <code>repeated .udb.core.webrtc.services.v1.IceServer ice_servers = 3 [json_name = "iceServers"];</code>
      */
     public com.udb.core.webrtc.services.v1.IceServer.Builder getIceServersBuilder(
@@ -1295,6 +1663,11 @@ private static final long serialVersionUID = 0L;
       return internalGetIceServersFieldBuilder().getBuilder(index);
     }
     /**
+     * <pre>
+     * TURN credentials when UDB_TURN_SECRET is set; empty without it when a
+     * LiveKit server (which brings its own TURN) carries the call.
+     * </pre>
+     *
      * <code>repeated .udb.core.webrtc.services.v1.IceServer ice_servers = 3 [json_name = "iceServers"];</code>
      */
     public com.udb.core.webrtc.services.v1.IceServerOrBuilder getIceServersOrBuilder(
@@ -1305,6 +1678,11 @@ private static final long serialVersionUID = 0L;
       }
     }
     /**
+     * <pre>
+     * TURN credentials when UDB_TURN_SECRET is set; empty without it when a
+     * LiveKit server (which brings its own TURN) carries the call.
+     * </pre>
+     *
      * <code>repeated .udb.core.webrtc.services.v1.IceServer ice_servers = 3 [json_name = "iceServers"];</code>
      */
     public java.util.List<? extends com.udb.core.webrtc.services.v1.IceServerOrBuilder>
@@ -1316,6 +1694,11 @@ private static final long serialVersionUID = 0L;
       }
     }
     /**
+     * <pre>
+     * TURN credentials when UDB_TURN_SECRET is set; empty without it when a
+     * LiveKit server (which brings its own TURN) carries the call.
+     * </pre>
+     *
      * <code>repeated .udb.core.webrtc.services.v1.IceServer ice_servers = 3 [json_name = "iceServers"];</code>
      */
     public com.udb.core.webrtc.services.v1.IceServer.Builder addIceServersBuilder() {
@@ -1323,6 +1706,11 @@ private static final long serialVersionUID = 0L;
           com.udb.core.webrtc.services.v1.IceServer.getDefaultInstance());
     }
     /**
+     * <pre>
+     * TURN credentials when UDB_TURN_SECRET is set; empty without it when a
+     * LiveKit server (which brings its own TURN) carries the call.
+     * </pre>
+     *
      * <code>repeated .udb.core.webrtc.services.v1.IceServer ice_servers = 3 [json_name = "iceServers"];</code>
      */
     public com.udb.core.webrtc.services.v1.IceServer.Builder addIceServersBuilder(
@@ -1331,6 +1719,11 @@ private static final long serialVersionUID = 0L;
           index, com.udb.core.webrtc.services.v1.IceServer.getDefaultInstance());
     }
     /**
+     * <pre>
+     * TURN credentials when UDB_TURN_SECRET is set; empty without it when a
+     * LiveKit server (which brings its own TURN) carries the call.
+     * </pre>
+     *
      * <code>repeated .udb.core.webrtc.services.v1.IceServer ice_servers = 3 [json_name = "iceServers"];</code>
      */
     public java.util.List<com.udb.core.webrtc.services.v1.IceServer.Builder>
@@ -1628,6 +2021,398 @@ private static final long serialVersionUID = 0L;
         error_ = null;
       }
       return errorBuilder_;
+    }
+
+    private java.lang.Object sfuUrl_ = "";
+    /**
+     * <pre>
+     * Connect the LiveKit client with these two; empty when no LiveKit server is
+     * configured. The token must be used before sfu_token_expires_at; an open call
+     * goes on after it.
+     * </pre>
+     *
+     * <code>string sfu_url = 6 [json_name = "sfuUrl"];</code>
+     * @return The sfuUrl.
+     */
+    public java.lang.String getSfuUrl() {
+      java.lang.Object ref = sfuUrl_;
+      if (!(ref instanceof java.lang.String)) {
+        com.google.protobuf.ByteString bs =
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        sfuUrl_ = s;
+        return s;
+      } else {
+        return (java.lang.String) ref;
+      }
+    }
+    /**
+     * <pre>
+     * Connect the LiveKit client with these two; empty when no LiveKit server is
+     * configured. The token must be used before sfu_token_expires_at; an open call
+     * goes on after it.
+     * </pre>
+     *
+     * <code>string sfu_url = 6 [json_name = "sfuUrl"];</code>
+     * @return The bytes for sfuUrl.
+     */
+    public com.google.protobuf.ByteString
+        getSfuUrlBytes() {
+      java.lang.Object ref = sfuUrl_;
+      if (ref instanceof String) {
+        com.google.protobuf.ByteString b =
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        sfuUrl_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+    /**
+     * <pre>
+     * Connect the LiveKit client with these two; empty when no LiveKit server is
+     * configured. The token must be used before sfu_token_expires_at; an open call
+     * goes on after it.
+     * </pre>
+     *
+     * <code>string sfu_url = 6 [json_name = "sfuUrl"];</code>
+     * @param value The sfuUrl to set.
+     * @return This builder for chaining.
+     */
+    public Builder setSfuUrl(
+        java.lang.String value) {
+      if (value == null) { throw new NullPointerException(); }
+      sfuUrl_ = value;
+      bitField0_ |= 0x00000020;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Connect the LiveKit client with these two; empty when no LiveKit server is
+     * configured. The token must be used before sfu_token_expires_at; an open call
+     * goes on after it.
+     * </pre>
+     *
+     * <code>string sfu_url = 6 [json_name = "sfuUrl"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearSfuUrl() {
+      sfuUrl_ = getDefaultInstance().getSfuUrl();
+      bitField0_ = (bitField0_ & ~0x00000020);
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Connect the LiveKit client with these two; empty when no LiveKit server is
+     * configured. The token must be used before sfu_token_expires_at; an open call
+     * goes on after it.
+     * </pre>
+     *
+     * <code>string sfu_url = 6 [json_name = "sfuUrl"];</code>
+     * @param value The bytes for sfuUrl to set.
+     * @return This builder for chaining.
+     */
+    public Builder setSfuUrlBytes(
+        com.google.protobuf.ByteString value) {
+      if (value == null) { throw new NullPointerException(); }
+      checkByteStringIsUtf8(value);
+      sfuUrl_ = value;
+      bitField0_ |= 0x00000020;
+      onChanged();
+      return this;
+    }
+
+    private java.lang.Object sfuJoinToken_ = "";
+    /**
+     * <code>string sfu_join_token = 7 [json_name = "sfuJoinToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true];</code>
+     * @return The sfuJoinToken.
+     */
+    public java.lang.String getSfuJoinToken() {
+      java.lang.Object ref = sfuJoinToken_;
+      if (!(ref instanceof java.lang.String)) {
+        com.google.protobuf.ByteString bs =
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        sfuJoinToken_ = s;
+        return s;
+      } else {
+        return (java.lang.String) ref;
+      }
+    }
+    /**
+     * <code>string sfu_join_token = 7 [json_name = "sfuJoinToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true];</code>
+     * @return The bytes for sfuJoinToken.
+     */
+    public com.google.protobuf.ByteString
+        getSfuJoinTokenBytes() {
+      java.lang.Object ref = sfuJoinToken_;
+      if (ref instanceof String) {
+        com.google.protobuf.ByteString b =
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        sfuJoinToken_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+    /**
+     * <code>string sfu_join_token = 7 [json_name = "sfuJoinToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true];</code>
+     * @param value The sfuJoinToken to set.
+     * @return This builder for chaining.
+     */
+    public Builder setSfuJoinToken(
+        java.lang.String value) {
+      if (value == null) { throw new NullPointerException(); }
+      sfuJoinToken_ = value;
+      bitField0_ |= 0x00000040;
+      onChanged();
+      return this;
+    }
+    /**
+     * <code>string sfu_join_token = 7 [json_name = "sfuJoinToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearSfuJoinToken() {
+      sfuJoinToken_ = getDefaultInstance().getSfuJoinToken();
+      bitField0_ = (bitField0_ & ~0x00000040);
+      onChanged();
+      return this;
+    }
+    /**
+     * <code>string sfu_join_token = 7 [json_name = "sfuJoinToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true];</code>
+     * @param value The bytes for sfuJoinToken to set.
+     * @return This builder for chaining.
+     */
+    public Builder setSfuJoinTokenBytes(
+        com.google.protobuf.ByteString value) {
+      if (value == null) { throw new NullPointerException(); }
+      checkByteStringIsUtf8(value);
+      sfuJoinToken_ = value;
+      bitField0_ |= 0x00000040;
+      onChanged();
+      return this;
+    }
+
+    private com.google.protobuf.Timestamp sfuTokenExpiresAt_;
+    private com.google.protobuf.SingleFieldBuilder<
+        com.google.protobuf.Timestamp, com.google.protobuf.Timestamp.Builder, com.google.protobuf.TimestampOrBuilder> sfuTokenExpiresAtBuilder_;
+    /**
+     * <code>.google.protobuf.Timestamp sfu_token_expires_at = 8 [json_name = "sfuTokenExpiresAt"];</code>
+     * @return Whether the sfuTokenExpiresAt field is set.
+     */
+    public boolean hasSfuTokenExpiresAt() {
+      return ((bitField0_ & 0x00000080) != 0);
+    }
+    /**
+     * <code>.google.protobuf.Timestamp sfu_token_expires_at = 8 [json_name = "sfuTokenExpiresAt"];</code>
+     * @return The sfuTokenExpiresAt.
+     */
+    public com.google.protobuf.Timestamp getSfuTokenExpiresAt() {
+      if (sfuTokenExpiresAtBuilder_ == null) {
+        return sfuTokenExpiresAt_ == null ? com.google.protobuf.Timestamp.getDefaultInstance() : sfuTokenExpiresAt_;
+      } else {
+        return sfuTokenExpiresAtBuilder_.getMessage();
+      }
+    }
+    /**
+     * <code>.google.protobuf.Timestamp sfu_token_expires_at = 8 [json_name = "sfuTokenExpiresAt"];</code>
+     */
+    public Builder setSfuTokenExpiresAt(com.google.protobuf.Timestamp value) {
+      if (sfuTokenExpiresAtBuilder_ == null) {
+        if (value == null) {
+          throw new NullPointerException();
+        }
+        sfuTokenExpiresAt_ = value;
+      } else {
+        sfuTokenExpiresAtBuilder_.setMessage(value);
+      }
+      bitField0_ |= 0x00000080;
+      onChanged();
+      return this;
+    }
+    /**
+     * <code>.google.protobuf.Timestamp sfu_token_expires_at = 8 [json_name = "sfuTokenExpiresAt"];</code>
+     */
+    public Builder setSfuTokenExpiresAt(
+        com.google.protobuf.Timestamp.Builder builderForValue) {
+      if (sfuTokenExpiresAtBuilder_ == null) {
+        sfuTokenExpiresAt_ = builderForValue.build();
+      } else {
+        sfuTokenExpiresAtBuilder_.setMessage(builderForValue.build());
+      }
+      bitField0_ |= 0x00000080;
+      onChanged();
+      return this;
+    }
+    /**
+     * <code>.google.protobuf.Timestamp sfu_token_expires_at = 8 [json_name = "sfuTokenExpiresAt"];</code>
+     */
+    public Builder mergeSfuTokenExpiresAt(com.google.protobuf.Timestamp value) {
+      if (sfuTokenExpiresAtBuilder_ == null) {
+        if (((bitField0_ & 0x00000080) != 0) &&
+          sfuTokenExpiresAt_ != null &&
+          sfuTokenExpiresAt_ != com.google.protobuf.Timestamp.getDefaultInstance()) {
+          getSfuTokenExpiresAtBuilder().mergeFrom(value);
+        } else {
+          sfuTokenExpiresAt_ = value;
+        }
+      } else {
+        sfuTokenExpiresAtBuilder_.mergeFrom(value);
+      }
+      if (sfuTokenExpiresAt_ != null) {
+        bitField0_ |= 0x00000080;
+        onChanged();
+      }
+      return this;
+    }
+    /**
+     * <code>.google.protobuf.Timestamp sfu_token_expires_at = 8 [json_name = "sfuTokenExpiresAt"];</code>
+     */
+    public Builder clearSfuTokenExpiresAt() {
+      bitField0_ = (bitField0_ & ~0x00000080);
+      sfuTokenExpiresAt_ = null;
+      if (sfuTokenExpiresAtBuilder_ != null) {
+        sfuTokenExpiresAtBuilder_.dispose();
+        sfuTokenExpiresAtBuilder_ = null;
+      }
+      onChanged();
+      return this;
+    }
+    /**
+     * <code>.google.protobuf.Timestamp sfu_token_expires_at = 8 [json_name = "sfuTokenExpiresAt"];</code>
+     */
+    public com.google.protobuf.Timestamp.Builder getSfuTokenExpiresAtBuilder() {
+      bitField0_ |= 0x00000080;
+      onChanged();
+      return internalGetSfuTokenExpiresAtFieldBuilder().getBuilder();
+    }
+    /**
+     * <code>.google.protobuf.Timestamp sfu_token_expires_at = 8 [json_name = "sfuTokenExpiresAt"];</code>
+     */
+    public com.google.protobuf.TimestampOrBuilder getSfuTokenExpiresAtOrBuilder() {
+      if (sfuTokenExpiresAtBuilder_ != null) {
+        return sfuTokenExpiresAtBuilder_.getMessageOrBuilder();
+      } else {
+        return sfuTokenExpiresAt_ == null ?
+            com.google.protobuf.Timestamp.getDefaultInstance() : sfuTokenExpiresAt_;
+      }
+    }
+    /**
+     * <code>.google.protobuf.Timestamp sfu_token_expires_at = 8 [json_name = "sfuTokenExpiresAt"];</code>
+     */
+    private com.google.protobuf.SingleFieldBuilder<
+        com.google.protobuf.Timestamp, com.google.protobuf.Timestamp.Builder, com.google.protobuf.TimestampOrBuilder>
+        internalGetSfuTokenExpiresAtFieldBuilder() {
+      if (sfuTokenExpiresAtBuilder_ == null) {
+        sfuTokenExpiresAtBuilder_ = new com.google.protobuf.SingleFieldBuilder<
+            com.google.protobuf.Timestamp, com.google.protobuf.Timestamp.Builder, com.google.protobuf.TimestampOrBuilder>(
+                getSfuTokenExpiresAt(),
+                getParentForChildren(),
+                isClean());
+        sfuTokenExpiresAt_ = null;
+      }
+      return sfuTokenExpiresAtBuilder_;
+    }
+
+    private java.lang.Object resumeToken_ = "";
+    /**
+     * <pre>
+     * Proof that the holder is this peer: ResumeSession and LeaveSession take it.
+     * Keep it as long as the call.
+     * </pre>
+     *
+     * <code>string resume_token = 9 [json_name = "resumeToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true];</code>
+     * @return The resumeToken.
+     */
+    public java.lang.String getResumeToken() {
+      java.lang.Object ref = resumeToken_;
+      if (!(ref instanceof java.lang.String)) {
+        com.google.protobuf.ByteString bs =
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        resumeToken_ = s;
+        return s;
+      } else {
+        return (java.lang.String) ref;
+      }
+    }
+    /**
+     * <pre>
+     * Proof that the holder is this peer: ResumeSession and LeaveSession take it.
+     * Keep it as long as the call.
+     * </pre>
+     *
+     * <code>string resume_token = 9 [json_name = "resumeToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true];</code>
+     * @return The bytes for resumeToken.
+     */
+    public com.google.protobuf.ByteString
+        getResumeTokenBytes() {
+      java.lang.Object ref = resumeToken_;
+      if (ref instanceof String) {
+        com.google.protobuf.ByteString b =
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        resumeToken_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+    /**
+     * <pre>
+     * Proof that the holder is this peer: ResumeSession and LeaveSession take it.
+     * Keep it as long as the call.
+     * </pre>
+     *
+     * <code>string resume_token = 9 [json_name = "resumeToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true];</code>
+     * @param value The resumeToken to set.
+     * @return This builder for chaining.
+     */
+    public Builder setResumeToken(
+        java.lang.String value) {
+      if (value == null) { throw new NullPointerException(); }
+      resumeToken_ = value;
+      bitField0_ |= 0x00000100;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Proof that the holder is this peer: ResumeSession and LeaveSession take it.
+     * Keep it as long as the call.
+     * </pre>
+     *
+     * <code>string resume_token = 9 [json_name = "resumeToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearResumeToken() {
+      resumeToken_ = getDefaultInstance().getResumeToken();
+      bitField0_ = (bitField0_ & ~0x00000100);
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Proof that the holder is this peer: ResumeSession and LeaveSession take it.
+     * Keep it as long as the call.
+     * </pre>
+     *
+     * <code>string resume_token = 9 [json_name = "resumeToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true];</code>
+     * @param value The bytes for resumeToken to set.
+     * @return This builder for chaining.
+     */
+    public Builder setResumeTokenBytes(
+        com.google.protobuf.ByteString value) {
+      if (value == null) { throw new NullPointerException(); }
+      checkByteStringIsUtf8(value);
+      resumeToken_ = value;
+      bitField0_ |= 0x00000100;
+      onChanged();
+      return this;
     }
 
     // @@protoc_insertion_point(builder_scope:udb.core.webrtc.services.v1.JoinSessionResponse)

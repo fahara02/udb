@@ -6,7 +6,7 @@
 //   UDB version:      0.6.32
 //   Protocol version: 1.0.0
 //   Services:         29
-//   RPCs:             439
+//   RPCs:             445
 //
 // This file is RENDERED by `udb sdk generate` from
 //   sdk-templates/csharp/Udb.Client/GeneratedClient.cs.tmpl
@@ -393,12 +393,18 @@ public static class GeneratedRpcIdentities
         map["/udb.core.webrtc.services.v1.PeerService/JoinRoom"] = new RpcIdentity("/udb.core.webrtc.services.v1.PeerService/JoinRoom", "PeerService", "JoinRoom", "join_room", "joinRoom", "mutation", "post", "/v1/webrtc/rooms/{room_id}/peers");
         map["/udb.core.webrtc.services.v1.PeerService/JoinSession"] = new RpcIdentity("/udb.core.webrtc.services.v1.PeerService/JoinSession", "PeerService", "JoinSession", "join_session", "joinSession", "mutation", "", "");
         map["/udb.core.webrtc.services.v1.PeerService/LeaveRoom"] = new RpcIdentity("/udb.core.webrtc.services.v1.PeerService/LeaveRoom", "PeerService", "LeaveRoom", "leave_room", "leaveRoom", "mutation", "post", "/v1/webrtc/rooms/{room_id}/peers/{peer_id}:leave");
+        map["/udb.core.webrtc.services.v1.PeerService/LeaveSession"] = new RpcIdentity("/udb.core.webrtc.services.v1.PeerService/LeaveSession", "PeerService", "LeaveSession", "leave_session", "leaveSession", "mutation", "post", "/v1/webrtc/sessions:leave");
         map["/udb.core.webrtc.services.v1.PeerService/ListPeers"] = new RpcIdentity("/udb.core.webrtc.services.v1.PeerService/ListPeers", "PeerService", "ListPeers", "list_peers", "listPeers", "read_only", "get", "/v1/webrtc/rooms/{room_id}/peers");
+        map["/udb.core.webrtc.services.v1.PeerService/ResumeSession"] = new RpcIdentity("/udb.core.webrtc.services.v1.PeerService/ResumeSession", "PeerService", "ResumeSession", "resume_session", "resumeSession", "mutation", "", "");
         map["/udb.core.webrtc.services.v1.RoomService/CloseRoom"] = new RpcIdentity("/udb.core.webrtc.services.v1.RoomService/CloseRoom", "RoomService", "CloseRoom", "close_room", "closeRoom", "mutation", "post", "/v1/webrtc/rooms/{room_id}:close");
+        map["/udb.core.webrtc.services.v1.RoomService/CreateGuestPass"] = new RpcIdentity("/udb.core.webrtc.services.v1.RoomService/CreateGuestPass", "RoomService", "CreateGuestPass", "create_guest_pass", "createGuestPass", "mutation", "post", "/v1/webrtc/rooms/{room_id}/guest-passes");
         map["/udb.core.webrtc.services.v1.RoomService/CreateRoom"] = new RpcIdentity("/udb.core.webrtc.services.v1.RoomService/CreateRoom", "RoomService", "CreateRoom", "create_room", "createRoom", "mutation", "post", "/v1/webrtc/rooms");
         map["/udb.core.webrtc.services.v1.RoomService/GetRoom"] = new RpcIdentity("/udb.core.webrtc.services.v1.RoomService/GetRoom", "RoomService", "GetRoom", "get_room", "getRoom", "read_only", "get", "/v1/webrtc/rooms/{room_id}");
+        map["/udb.core.webrtc.services.v1.RoomService/JoinRoomAsGuest"] = new RpcIdentity("/udb.core.webrtc.services.v1.RoomService/JoinRoomAsGuest", "RoomService", "JoinRoomAsGuest", "join_room_as_guest", "joinRoomAsGuest", "mutation", "post", "/v1/webrtc/guest-passes:join");
         map["/udb.core.webrtc.services.v1.RoomService/ListEgress"] = new RpcIdentity("/udb.core.webrtc.services.v1.RoomService/ListEgress", "RoomService", "ListEgress", "list_egress", "listEgress", "read_only", "get", "/v1/webrtc/egress");
+        map["/udb.core.webrtc.services.v1.RoomService/ListGuestPasses"] = new RpcIdentity("/udb.core.webrtc.services.v1.RoomService/ListGuestPasses", "RoomService", "ListGuestPasses", "list_guest_passes", "listGuestPasses", "read_only", "get", "/v1/webrtc/rooms/{room_id}/guest-passes");
         map["/udb.core.webrtc.services.v1.RoomService/ListRooms"] = new RpcIdentity("/udb.core.webrtc.services.v1.RoomService/ListRooms", "RoomService", "ListRooms", "list_rooms", "listRooms", "read_only", "get", "/v1/webrtc/rooms");
+        map["/udb.core.webrtc.services.v1.RoomService/RevokeGuestPass"] = new RpcIdentity("/udb.core.webrtc.services.v1.RoomService/RevokeGuestPass", "RoomService", "RevokeGuestPass", "revoke_guest_pass", "revokeGuestPass", "mutation", "post", "/v1/webrtc/guest-passes/{guest_pass_id}:revoke");
         map["/udb.core.webrtc.services.v1.RoomService/StartRoomComposite"] = new RpcIdentity("/udb.core.webrtc.services.v1.RoomService/StartRoomComposite", "RoomService", "StartRoomComposite", "start_room_composite", "startRoomComposite", "mutation", "post", "/v1/webrtc/rooms/{room_id}/egress:composite");
         map["/udb.core.webrtc.services.v1.RoomService/StartTrackEgress"] = new RpcIdentity("/udb.core.webrtc.services.v1.RoomService/StartTrackEgress", "RoomService", "StartTrackEgress", "start_track_egress", "startTrackEgress", "mutation", "post", "/v1/webrtc/tracks/{track_id}:startEgress");
         map["/udb.core.webrtc.services.v1.RoomService/StopEgress"] = new RpcIdentity("/udb.core.webrtc.services.v1.RoomService/StopEgress", "RoomService", "StopEgress", "stop_egress", "stopEgress", "mutation", "post", "/v1/webrtc/egress/{egress_id}:stop");
@@ -1108,7 +1114,7 @@ public sealed partial class GeneratedWebhookServiceClient : GeneratedServiceBase
 }
 /// <summary>
 /// Robustness wrapper for the <c>udb.core.webrtc.services.v1.PeerService</c> service
-/// (5 RPCs). Forwards to the buf-generated
+/// (7 RPCs). Forwards to the buf-generated
 /// <c>PeerServiceClient</c> stub.
 /// </summary>
 public sealed partial class GeneratedPeerServiceClient : GeneratedServiceBase
@@ -1135,7 +1141,7 @@ public sealed partial class GeneratedPeerServiceClient : GeneratedServiceBase
 }
 /// <summary>
 /// Robustness wrapper for the <c>udb.core.webrtc.services.v1.RoomService</c> service
-/// (9 RPCs). Forwards to the buf-generated
+/// (13 RPCs). Forwards to the buf-generated
 /// <c>RoomServiceClient</c> stub.
 /// </summary>
 public sealed partial class GeneratedRoomServiceClient : GeneratedServiceBase
@@ -8775,6 +8781,29 @@ public sealed partial class GeneratedPeerServiceClient
 public sealed partial class GeneratedPeerServiceClient
 {
     /// <summary>
+    /// <c>leave_session</c> (unary) — forwards to <c>PeerServiceClient.LeaveSessionAsync</c>.
+    /// gRPC path: <c>/udb.core.webrtc.services.v1.PeerService/LeaveSession</c>. Retries DEADLINE_EXCEEDED only for read-only RPCs.
+    /// </summary>
+    public Task<dynamic> LeaveSessionAsync(
+        dynamic request,
+        TimeSpan? deadline = null,
+        CancellationToken cancellationToken = default)
+    {
+        // _stub.LeaveSessionAsync returns a concrete AsyncUnaryCall<TResp>; box it
+        // as object so no dynamic-to-closed-generic cast is ever attempted.
+        return InvokeUnaryAsync(
+            "/udb.core.webrtc.services.v1.PeerService/LeaveSession",
+            co => (object)_stub.LeaveSessionAsync(request, co),
+            deadline,
+            cancellationToken,
+            "mutation" == "read_only",
+            "false" == "true",
+            (object)request);
+    }
+}
+public sealed partial class GeneratedPeerServiceClient
+{
+    /// <summary>
     /// <c>list_peers</c> (unary) — forwards to <c>PeerServiceClient.ListPeersAsync</c>.
     /// gRPC path: <c>/udb.core.webrtc.services.v1.PeerService/ListPeers</c>. Retries DEADLINE_EXCEEDED only for read-only RPCs.
     /// </summary>
@@ -8795,6 +8824,29 @@ public sealed partial class GeneratedPeerServiceClient
             (object)request);
     }
 }
+public sealed partial class GeneratedPeerServiceClient
+{
+    /// <summary>
+    /// <c>resume_session</c> (unary) — forwards to <c>PeerServiceClient.ResumeSessionAsync</c>.
+    /// gRPC path: <c>/udb.core.webrtc.services.v1.PeerService/ResumeSession</c>. Retries DEADLINE_EXCEEDED only for read-only RPCs.
+    /// </summary>
+    public Task<dynamic> ResumeSessionAsync(
+        dynamic request,
+        TimeSpan? deadline = null,
+        CancellationToken cancellationToken = default)
+    {
+        // _stub.ResumeSessionAsync returns a concrete AsyncUnaryCall<TResp>; box it
+        // as object so no dynamic-to-closed-generic cast is ever attempted.
+        return InvokeUnaryAsync(
+            "/udb.core.webrtc.services.v1.PeerService/ResumeSession",
+            co => (object)_stub.ResumeSessionAsync(request, co),
+            deadline,
+            cancellationToken,
+            "mutation" == "read_only",
+            "false" == "true",
+            (object)request);
+    }
+}
 public sealed partial class GeneratedRoomServiceClient
 {
     /// <summary>
@@ -8811,6 +8863,29 @@ public sealed partial class GeneratedRoomServiceClient
         return InvokeUnaryAsync(
             "/udb.core.webrtc.services.v1.RoomService/CloseRoom",
             co => (object)_stub.CloseRoomAsync(request, co),
+            deadline,
+            cancellationToken,
+            "mutation" == "read_only",
+            "false" == "true",
+            (object)request);
+    }
+}
+public sealed partial class GeneratedRoomServiceClient
+{
+    /// <summary>
+    /// <c>create_guest_pass</c> (unary) — forwards to <c>RoomServiceClient.CreateGuestPassAsync</c>.
+    /// gRPC path: <c>/udb.core.webrtc.services.v1.RoomService/CreateGuestPass</c>. Retries DEADLINE_EXCEEDED only for read-only RPCs.
+    /// </summary>
+    public Task<dynamic> CreateGuestPassAsync(
+        dynamic request,
+        TimeSpan? deadline = null,
+        CancellationToken cancellationToken = default)
+    {
+        // _stub.CreateGuestPassAsync returns a concrete AsyncUnaryCall<TResp>; box it
+        // as object so no dynamic-to-closed-generic cast is ever attempted.
+        return InvokeUnaryAsync(
+            "/udb.core.webrtc.services.v1.RoomService/CreateGuestPass",
+            co => (object)_stub.CreateGuestPassAsync(request, co),
             deadline,
             cancellationToken,
             "mutation" == "read_only",
@@ -8867,6 +8942,29 @@ public sealed partial class GeneratedRoomServiceClient
 public sealed partial class GeneratedRoomServiceClient
 {
     /// <summary>
+    /// <c>join_room_as_guest</c> (unary) — forwards to <c>RoomServiceClient.JoinRoomAsGuestAsync</c>.
+    /// gRPC path: <c>/udb.core.webrtc.services.v1.RoomService/JoinRoomAsGuest</c>. Retries DEADLINE_EXCEEDED only for read-only RPCs.
+    /// </summary>
+    public Task<dynamic> JoinRoomAsGuestAsync(
+        dynamic request,
+        TimeSpan? deadline = null,
+        CancellationToken cancellationToken = default)
+    {
+        // _stub.JoinRoomAsGuestAsync returns a concrete AsyncUnaryCall<TResp>; box it
+        // as object so no dynamic-to-closed-generic cast is ever attempted.
+        return InvokeUnaryAsync(
+            "/udb.core.webrtc.services.v1.RoomService/JoinRoomAsGuest",
+            co => (object)_stub.JoinRoomAsGuestAsync(request, co),
+            deadline,
+            cancellationToken,
+            "mutation" == "read_only",
+            "false" == "true",
+            (object)request);
+    }
+}
+public sealed partial class GeneratedRoomServiceClient
+{
+    /// <summary>
     /// <c>list_egress</c> (unary) — forwards to <c>RoomServiceClient.ListEgressAsync</c>.
     /// gRPC path: <c>/udb.core.webrtc.services.v1.RoomService/ListEgress</c>. Retries DEADLINE_EXCEEDED only for read-only RPCs.
     /// </summary>
@@ -8880,6 +8978,29 @@ public sealed partial class GeneratedRoomServiceClient
         return InvokeUnaryAsync(
             "/udb.core.webrtc.services.v1.RoomService/ListEgress",
             co => (object)_stub.ListEgressAsync(request, co),
+            deadline,
+            cancellationToken,
+            "read_only" == "read_only",
+            "false" == "true",
+            (object)request);
+    }
+}
+public sealed partial class GeneratedRoomServiceClient
+{
+    /// <summary>
+    /// <c>list_guest_passes</c> (unary) — forwards to <c>RoomServiceClient.ListGuestPassesAsync</c>.
+    /// gRPC path: <c>/udb.core.webrtc.services.v1.RoomService/ListGuestPasses</c>. Retries DEADLINE_EXCEEDED only for read-only RPCs.
+    /// </summary>
+    public Task<dynamic> ListGuestPassesAsync(
+        dynamic request,
+        TimeSpan? deadline = null,
+        CancellationToken cancellationToken = default)
+    {
+        // _stub.ListGuestPassesAsync returns a concrete AsyncUnaryCall<TResp>; box it
+        // as object so no dynamic-to-closed-generic cast is ever attempted.
+        return InvokeUnaryAsync(
+            "/udb.core.webrtc.services.v1.RoomService/ListGuestPasses",
+            co => (object)_stub.ListGuestPassesAsync(request, co),
             deadline,
             cancellationToken,
             "read_only" == "read_only",
@@ -8906,6 +9027,29 @@ public sealed partial class GeneratedRoomServiceClient
             deadline,
             cancellationToken,
             "read_only" == "read_only",
+            "false" == "true",
+            (object)request);
+    }
+}
+public sealed partial class GeneratedRoomServiceClient
+{
+    /// <summary>
+    /// <c>revoke_guest_pass</c> (unary) — forwards to <c>RoomServiceClient.RevokeGuestPassAsync</c>.
+    /// gRPC path: <c>/udb.core.webrtc.services.v1.RoomService/RevokeGuestPass</c>. Retries DEADLINE_EXCEEDED only for read-only RPCs.
+    /// </summary>
+    public Task<dynamic> RevokeGuestPassAsync(
+        dynamic request,
+        TimeSpan? deadline = null,
+        CancellationToken cancellationToken = default)
+    {
+        // _stub.RevokeGuestPassAsync returns a concrete AsyncUnaryCall<TResp>; box it
+        // as object so no dynamic-to-closed-generic cast is ever attempted.
+        return InvokeUnaryAsync(
+            "/udb.core.webrtc.services.v1.RoomService/RevokeGuestPass",
+            co => (object)_stub.RevokeGuestPassAsync(request, co),
+            deadline,
+            cancellationToken,
+            "mutation" == "read_only",
             "false" == "true",
             (object)request);
     }
@@ -11890,11 +12034,21 @@ public static class UdbIr
             "tenant_id",
             "",
             "Udb.Core.Webhook.Entity.V1.WebhookEndpoint");
+        entities["udb.core.webrtc.entity.v1.GuestPass"] = new EntityBinding(
+            "udb.core.webrtc.entity.v1.GuestPass",
+            "guest_passes",
+            new List<string> { "guest_pass_id" },
+            new List<string> { "guest_pass_id", "tenant_id", "room_id", "label", "token_hash", "max_uses", "use_count", "expires_at", "created_by", "revoked_by", "revoked_at", "last_used_at", "created_at", "updated_at", "wait_for_member" },
+            "[]",
+            "",
+            "tenant_id",
+            "",
+            "Udb.Core.Webrtc.Entity.V1.GuestPass");
         entities["udb.core.webrtc.entity.v1.Peer"] = new EntityBinding(
             "udb.core.webrtc.entity.v1.Peer",
             "peers",
             new List<string> { "peer_id" },
-            new List<string> { "peer_id", "room_id", "tenant_id", "display_name", "state", "metadata", "user_agent", "joined_at", "left_at", "audit_info", "deleted_at", "deleted_by", "created_at", "updated_at", "created_by" },
+            new List<string> { "peer_id", "room_id", "tenant_id", "display_name", "state", "metadata", "user_agent", "joined_at", "left_at", "audit_info", "deleted_at", "deleted_by", "guest_pass_id", "created_at", "updated_at", "created_by" },
             "[]",
             "",
             "tenant_id",
@@ -12021,6 +12175,7 @@ public static class UdbIr
     public static EntityRepository VaultTransitKeyRepository() => Repository("udb.core.vault.entity.v1.VaultTransitKey");
     public static EntityRepository WebhookDeliveryRepository() => Repository("udb.core.webhook.entity.v1.WebhookDelivery");
     public static EntityRepository WebhookEndpointRepository() => Repository("udb.core.webhook.entity.v1.WebhookEndpoint");
+    public static EntityRepository GuestPassRepository() => Repository("udb.core.webrtc.entity.v1.GuestPass");
     public static EntityRepository PeerRepository() => Repository("udb.core.webrtc.entity.v1.Peer");
     public static EntityRepository RoomRepository() => Repository("udb.core.webrtc.entity.v1.Room");
     public static EntityRepository TrackRepository() => Repository("udb.core.webrtc.entity.v1.Track");

@@ -141,6 +141,8 @@ services:
       UDB_TURN_SECRET: local-turn-secret
       UDB_TURN_URLS: turn:coturn:3478?transport=udp,turn:coturn:3478?transport=tcp
       UDB_LIVEKIT_URL: ws://livekit:7880
+      # What browsers on this machine connect to.
+      UDB_LIVEKIT_PUBLIC_URL: ws://127.0.0.1:57880
       UDB_LIVEKIT_API_KEY: devkey
       UDB_LIVEKIT_API_SECRET: secret
       UDB_LIVEKIT_ALLOW_INSECURE: "1"
@@ -246,11 +248,12 @@ services:
   livekit:
     profiles: ["sfu"]
     image: livekit/livekit-server:v1.8.4
-    command: ["--dev", "--bind", "0.0.0.0"]
+    command: ["--dev", "--bind", "0.0.0.0", "--node-ip", "127.0.0.1"]
+    # The media ports are told to the browser as they are here: the same outside.
     ports:
       - "57880:7880"
-      - "57881:7881"
-      - "57882:7882/udp"
+      - "7881:7881"
+      - "7882:7882/udp"
 
   coturn:
     profiles: ["sfu"]

@@ -31,6 +31,7 @@ export * from "./tenantPool";
 export { configFromEnv, parseDurationMs, verifyPrincipal, UdbExpect } from "./connectEnv";
 // Flags, locks, session validation and per-request user calls.
 export * from "./facades";
+export * from "./calls";
 // Self-updating views over a filter.
 export * from "./liveQuery";
 // Graph traversal and hybrid vector search builders.

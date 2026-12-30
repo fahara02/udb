@@ -23,6 +23,9 @@ class JoinSessionResponse extends \Google\Protobuf\Internal\Message
      */
     private $existing_peers;
     /**
+     * TURN credentials when UDB_TURN_SECRET is set; empty without it when a
+     * LiveKit server (which brings its own TURN) carries the call.
+     *
      * Generated from protobuf field <code>repeated .udb.core.webrtc.services.v1.IceServer ice_servers = 3 [json_name = "iceServers"];</code>
      */
     private $ice_servers;
@@ -36,6 +39,29 @@ class JoinSessionResponse extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>.udb.core.common.v1.ApiError error = 5 [json_name = "error"];</code>
      */
     protected $error = null;
+    /**
+     * Connect the LiveKit client with these two; empty when no LiveKit server is
+     * configured. The token must be used before sfu_token_expires_at; an open call
+     * goes on after it.
+     *
+     * Generated from protobuf field <code>string sfu_url = 6 [json_name = "sfuUrl"];</code>
+     */
+    protected $sfu_url = '';
+    /**
+     * Generated from protobuf field <code>string sfu_join_token = 7 [json_name = "sfuJoinToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true];</code>
+     */
+    protected $sfu_join_token = '';
+    /**
+     * Generated from protobuf field <code>.google.protobuf.Timestamp sfu_token_expires_at = 8 [json_name = "sfuTokenExpiresAt"];</code>
+     */
+    protected $sfu_token_expires_at = null;
+    /**
+     * Proof that the holder is this peer: ResumeSession and LeaveSession take it.
+     * Keep it as long as the call.
+     *
+     * Generated from protobuf field <code>string resume_token = 9 [json_name = "resumeToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true];</code>
+     */
+    protected $resume_token = '';
 
     /**
      * Constructor.
@@ -46,9 +72,20 @@ class JoinSessionResponse extends \Google\Protobuf\Internal\Message
      *     @type \Udb\Core\Webrtc\Entity\V1\Peer $peer
      *     @type \Udb\Core\Webrtc\Entity\V1\Peer[] $existing_peers
      *     @type \Udb\Core\Webrtc\Services\V1\IceServer[] $ice_servers
+     *           TURN credentials when UDB_TURN_SECRET is set; empty without it when a
+     *           LiveKit server (which brings its own TURN) carries the call.
      *     @type \Google\Protobuf\Timestamp $expires_at
      *     @type \Udb\Core\Common\V1\ApiError $error
      *           Error information if operation failed
+     *     @type string $sfu_url
+     *           Connect the LiveKit client with these two; empty when no LiveKit server is
+     *           configured. The token must be used before sfu_token_expires_at; an open call
+     *           goes on after it.
+     *     @type string $sfu_join_token
+     *     @type \Google\Protobuf\Timestamp $sfu_token_expires_at
+     *     @type string $resume_token
+     *           Proof that the holder is this peer: ResumeSession and LeaveSession take it.
+     *           Keep it as long as the call.
      * }
      */
     public function __construct($data = NULL) {
@@ -111,6 +148,9 @@ class JoinSessionResponse extends \Google\Protobuf\Internal\Message
     }
 
     /**
+     * TURN credentials when UDB_TURN_SECRET is set; empty without it when a
+     * LiveKit server (which brings its own TURN) carries the call.
+     *
      * Generated from protobuf field <code>repeated .udb.core.webrtc.services.v1.IceServer ice_servers = 3 [json_name = "iceServers"];</code>
      * @return RepeatedField<\Udb\Core\Webrtc\Services\V1\IceServer>
      */
@@ -120,6 +160,9 @@ class JoinSessionResponse extends \Google\Protobuf\Internal\Message
     }
 
     /**
+     * TURN credentials when UDB_TURN_SECRET is set; empty without it when a
+     * LiveKit server (which brings its own TURN) carries the call.
+     *
      * Generated from protobuf field <code>repeated .udb.core.webrtc.services.v1.IceServer ice_servers = 3 [json_name = "iceServers"];</code>
      * @param \Udb\Core\Webrtc\Services\V1\IceServer[] $var
      * @return $this
@@ -196,6 +239,118 @@ class JoinSessionResponse extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkMessage($var, \Udb\Core\Common\V1\ApiError::class);
         $this->error = $var;
+
+        return $this;
+    }
+
+    /**
+     * Connect the LiveKit client with these two; empty when no LiveKit server is
+     * configured. The token must be used before sfu_token_expires_at; an open call
+     * goes on after it.
+     *
+     * Generated from protobuf field <code>string sfu_url = 6 [json_name = "sfuUrl"];</code>
+     * @return string
+     */
+    public function getSfuUrl()
+    {
+        return $this->sfu_url;
+    }
+
+    /**
+     * Connect the LiveKit client with these two; empty when no LiveKit server is
+     * configured. The token must be used before sfu_token_expires_at; an open call
+     * goes on after it.
+     *
+     * Generated from protobuf field <code>string sfu_url = 6 [json_name = "sfuUrl"];</code>
+     * @param string $var
+     * @return $this
+     */
+    public function setSfuUrl($var)
+    {
+        GPBUtil::checkString($var, True);
+        $this->sfu_url = $var;
+
+        return $this;
+    }
+
+    /**
+     * Generated from protobuf field <code>string sfu_join_token = 7 [json_name = "sfuJoinToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true];</code>
+     * @return string
+     */
+    public function getSfuJoinToken()
+    {
+        return $this->sfu_join_token;
+    }
+
+    /**
+     * Generated from protobuf field <code>string sfu_join_token = 7 [json_name = "sfuJoinToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true];</code>
+     * @param string $var
+     * @return $this
+     */
+    public function setSfuJoinToken($var)
+    {
+        GPBUtil::checkString($var, True);
+        $this->sfu_join_token = $var;
+
+        return $this;
+    }
+
+    /**
+     * Generated from protobuf field <code>.google.protobuf.Timestamp sfu_token_expires_at = 8 [json_name = "sfuTokenExpiresAt"];</code>
+     * @return \Google\Protobuf\Timestamp|null
+     */
+    public function getSfuTokenExpiresAt()
+    {
+        return $this->sfu_token_expires_at;
+    }
+
+    public function hasSfuTokenExpiresAt()
+    {
+        return isset($this->sfu_token_expires_at);
+    }
+
+    public function clearSfuTokenExpiresAt()
+    {
+        unset($this->sfu_token_expires_at);
+    }
+
+    /**
+     * Generated from protobuf field <code>.google.protobuf.Timestamp sfu_token_expires_at = 8 [json_name = "sfuTokenExpiresAt"];</code>
+     * @param \Google\Protobuf\Timestamp $var
+     * @return $this
+     */
+    public function setSfuTokenExpiresAt($var)
+    {
+        GPBUtil::checkMessage($var, \Google\Protobuf\Timestamp::class);
+        $this->sfu_token_expires_at = $var;
+
+        return $this;
+    }
+
+    /**
+     * Proof that the holder is this peer: ResumeSession and LeaveSession take it.
+     * Keep it as long as the call.
+     *
+     * Generated from protobuf field <code>string resume_token = 9 [json_name = "resumeToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true];</code>
+     * @return string
+     */
+    public function getResumeToken()
+    {
+        return $this->resume_token;
+    }
+
+    /**
+     * Proof that the holder is this peer: ResumeSession and LeaveSession take it.
+     * Keep it as long as the call.
+     *
+     * Generated from protobuf field <code>string resume_token = 9 [json_name = "resumeToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true];</code>
+     * @param string $var
+     * @return $this
+     */
+    public function setResumeToken($var)
+    {
+        GPBUtil::checkString($var, True);
+        $this->resume_token = $var;
 
         return $this;
     }

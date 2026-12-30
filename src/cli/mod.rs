@@ -35,6 +35,7 @@ mod env_fill;
 mod env_setup;
 mod env_template;
 mod evidence;
+mod gen_calls;
 mod gen_edge;
 mod help;
 mod identity_ops;
@@ -1256,6 +1257,19 @@ pub fn run() {
         }
         Command::SelfUpdate(self_command) => {
             process::exit(self_cli::run_self_command(self_command));
+        }
+        Command::GenCalls(plan) => {
+            match gen_calls::generate(std::path::Path::new("."), &plan) {
+                Ok(report) => {
+                    println!("{}", report.join("\n"));
+                    print!("{}", gen_calls::next_steps(&plan));
+                    process::exit(0);
+                }
+                Err(err) => {
+                    eprintln!("udb gen calls: {err}");
+                    process::exit(2);
+                }
+            }
         }
         Command::GenEdge {
             spec,
@@ -2508,6 +2522,7 @@ pub fn run() {
         | Command::Ops(_)
         | Command::Cleanup(_)
         | Command::SelfUpdate(_)
+        | Command::GenCalls(_)
         | Command::GenEdge { .. }
         | Command::Upgrade { .. }
         | Command::UpgradeStepBack { .. }

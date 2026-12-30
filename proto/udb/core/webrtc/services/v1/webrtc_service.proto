@@ -808,6 +808,9 @@ service RoomService {
       cases: { canonical_code: "GUEST_PASS_EXPIRED" grpc_status: "FAILED_PRECONDITION" retryable: false }
       cases: { canonical_code: "GUEST_PASS_REVOKED" grpc_status: "FAILED_PRECONDITION" retryable: false }
       cases: { canonical_code: "GUEST_PASS_USED_UP" grpc_status: "FAILED_PRECONDITION" retryable: false }
+      cases: { canonical_code: "NO_MEMBER_PRESENT" grpc_status: "FAILED_PRECONDITION" retryable: true }
+      cases: { canonical_code: "RESUME_TOKEN_INVALID" grpc_status: "PERMISSION_DENIED" retryable: false }
+      cases: { canonical_code: "CALL_ENDED" grpc_status: "FAILED_PRECONDITION" retryable: false }
       cases: { canonical_code: "ROOM_FULL" grpc_status: "FAILED_PRECONDITION" retryable: false }
       cases: { canonical_code: "SFU_NOT_AVAILABLE" grpc_status: "FAILED_PRECONDITION" retryable: false }
     };
@@ -933,6 +936,7 @@ service PeerService {
       scopes: "udb:webrtc:peer:join-room"
       allowed_credential_types: CREDENTIAL_TYPE_BEARER_JWT
       allowed_credential_types: CREDENTIAL_TYPE_SESSION
+      allowed_credential_types: CREDENTIAL_TYPE_SERVICE_ACCOUNT // a backend that has checked the person
       decision_resource: "webrtc.peer.JoinRoom"
       request_context_required: true
       tenant_required: true
@@ -1007,6 +1011,7 @@ service PeerService {
       scopes: "udb:webrtc:peer:join-room"
       allowed_credential_types: CREDENTIAL_TYPE_BEARER_JWT
       allowed_credential_types: CREDENTIAL_TYPE_SESSION
+      allowed_credential_types: CREDENTIAL_TYPE_SERVICE_ACCOUNT // a backend that has checked the person
       decision_resource: "webrtc.peer.JoinSession"
       request_context_required: true
       tenant_required: true
@@ -1023,6 +1028,109 @@ service PeerService {
     };
   }
 
+  // Come back into a call as the SAME peer: after a page reload, a lost network,
+  // or when the media-server token ran out before it was used. Takes the
+  // resume_token of the join; adds no second participant.
+  rpc ResumeSession(ResumeSessionRequest) returns (ResumeSessionResponse) {
+    option (udb.core.common.v1.operation_kind) = OPERATION_KIND_MUTATION;
+    option (udb.core.common.v1.method_lifecycle_contract) = {
+      entity: "Peer"
+      legal_source_states: "CONNECTED"
+      legal_source_states: "DISCONNECTED"
+      target_state: "CONNECTED"
+    };
+    option (udb.core.common.v1.method_error_contract) = {
+      cases: { canonical_code: "CALL_ENDED" grpc_status: "FAILED_PRECONDITION" retryable: false }
+      cases: { canonical_code: "ROOM_FULL" grpc_status: "FAILED_PRECONDITION" retryable: false }
+      cases: { canonical_code: "TURN_NOT_CONFIGURED" grpc_status: "FAILED_PRECONDITION" retryable: false }
+    };
+    option (udb.core.common.v1.endpoint_security) = {
+      mode: AUTH_MODE_BEARER
+      scopes: "udb:webrtc:peer:join-room"
+      allowed_credential_types: CREDENTIAL_TYPE_BEARER_JWT
+      allowed_credential_types: CREDENTIAL_TYPE_SESSION
+      allowed_credential_types: CREDENTIAL_TYPE_SERVICE_ACCOUNT // a backend that has checked the person
+      decision_resource: "webrtc.peer.ResumeSession"
+      request_context_required: true
+      tenant_required: true
+    };
+    option (udb.core.common.v1.sdk_surface) = {
+      include_in_facade: true
+      method_alias: "resume_session" rest_operation_id: "resumeSession"
+      required_credential_provider: "udb"
+      default_deadline_ms: 30000
+      default_max_attempts: 3
+      server_only: true
+      boilerplate_recipe_tags: "webrtc"
+      generate_minimal_example: true
+    };
+  }
+
+  // Leave the call the resume_token belongs to: that peer and no other, member
+  // or guest. The token is the only credential, so a page that is closing can
+  // still hang up. Leaving twice is not an error.
+  rpc LeaveSession(LeaveSessionRequest) returns (LeaveSessionResponse) {
+    option (udb.core.common.v1.operation_kind) = OPERATION_KIND_MUTATION;
+    option (udb.core.common.v1.method_error_contract) = {
+      cases: { canonical_code: "RESUME_TOKEN_INVALID" grpc_status: "PERMISSION_DENIED" retryable: false }
+    };
+    option (udb.core.common.v1.endpoint_security) = {
+      mode: AUTH_MODE_PUBLIC
+      tenant_required: false
+      rate_limit_policy_ref: "webrtc.session.leave.public"
+      abuse_policy_ref: "webrtc.session.abuse"
+      audit_event_type: "webrtc.session_left"
+      decision_resource: "webrtc.peer.LeaveSession"
+      request_context_required: true
+    };
+    option (udb.core.common.v1.sdk_surface) = {
+      include_in_facade: true
+      method_alias: "leave_session" rest_operation_id: "leaveSession"
+      required_credential_provider: "udb"
+      default_deadline_ms: 30000
+      default_max_attempts: 3
+      server_only: true
+      boilerplate_recipe_tags: "webrtc"
+      generate_minimal_example: true
+    };
+    option (udb.core.common.v1.method_cli_scaffold) = {
+      scaffold_package: "webrtc"
+      import_path: "udb/native/webrtc"
+      required_env: "UDB_NATIVE_SERVICES_ENABLED"
+      required_env: "UDB_GRPC_TARGET"
+      generated_files: "udb.native.webrtc.leave_session.boilerplate"
+      route_name: "leave_session"
+      middleware_name: "udb_webrtc"
+      required_native_services: "webrtc.peer"
+      secret_placeholders: "UDB_API_KEY"
+      smoke_test_command: "udb native smoke"
+    };
+    option (udb.core.common.v1.method_dependency_contract) = {
+      required_native_services: "webrtc.peer"
+      required_backends: "postgres"
+      required_env: "UDB_NATIVE_SERVICES_ENABLED"
+      required_env: "UDB_GRPC_TARGET"
+    };
+    option (udb.core.common.v1.method_event_contract) = {
+      event_type: "webrtc.peer.LeaveSession"
+      outbox_topic: "webrtc.peer.events"
+      partition_key_field: "tenant_id"
+      payload_redaction_profile: "standard"
+      delivery_guarantee: "at_least_once"
+      replay_compatibility: "stable"
+      emits: { topic: "udb.webrtc.peer.left.v1" partition_key_field: "room_id" delivery_guarantee: "at_least_once" payload_redaction_profile: "standard" conditional: false }
+    };
+    option (udb.core.common.v1.rest_contract) = {
+      response_envelope: true
+      api_error: true
+      explicit_nulls: true
+    };
+    option (google.api.http) = {
+      post: "/v1/webrtc/sessions:leave"
+      body: "*"
+    };
+  }
+
   // Leave a room
   rpc LeaveRoom(LeaveRoomRequest) returns (LeaveRoomResponse) {
     option (udb.core.common.v1.operation_kind) = OPERATION_KIND_MUTATION;
@@ -1031,6 +1139,7 @@ service PeerService {
       scopes: "udb:webrtc:peer:leave-room"
       allowed_credential_types: CREDENTIAL_TYPE_BEARER_JWT
       allowed_credential_types: CREDENTIAL_TYPE_SESSION
+      allowed_credential_types: CREDENTIAL_TYPE_SERVICE_ACCOUNT // a backend that has checked the person
       decision_resource: "webrtc.peer.LeaveRoom"
       request_context_required: true
       tenant_required: true
@@ -1870,6 +1979,7 @@ message GuestPassInfo {
   google.protobuf.Timestamp last_used_at = 12;
   // ACTIVE | EXPIRED | REVOKED | USED_UP, at the time of the answer.
   string status = 13;
+  bool wait_for_member = 14;
 }
 
 message CreateGuestPassRequest {
@@ -1888,9 +1998,13 @@ message CreateGuestPassRequest {
   string label = 3;
   // How long guests can join with it: 0 = 24 hours; at most 30 days.
   int64 ttl_seconds = 4;
-  // How many joins it allows: 0 = any number until it expires. A guest who
-  // reloads the page joins again, so 1 is strict.
+  // How many joins it allows: 0 = any number until it expires. Coming back with
+  // the resume_token of a join is not another join.
   int32 max_uses = 5;
+  // Guests wait outside until a member (someone who joined without a pass) is in
+  // the call, and are put back outside when the last member leaves. The refusal
+  // while waiting is NO_MEMBER_PRESENT.
+  bool wait_for_member = 6;
 }
 
 message CreateGuestPassResponse {
@@ -1905,7 +2019,7 @@ message CreateGuestPassResponse {
   };
   GuestPassInfo guest_pass = 1;
   // The pass itself, shown only here. Whoever has it can join the room.
-  string guest_token = 2 [(udb.core.common.v1.sensitive) = true, (udb.core.common.v1.log_redacted) = true];
+  string guest_token = 2 [(udb.core.common.v1.sensitive) = true, (udb.core.common.v1.log_redacted) = true, (udb.core.common.v1.security_classification) = SECURITY_CLASSIFICATION_RESTRICTED];
   // Error information if operation failed
   udb.core.common.v1.ApiError error = 3;
 }
@@ -1988,10 +2102,14 @@ message JoinRoomAsGuestRequest {
     generate_minimal_example: true
   };
   // The pass from CreateGuestPassResponse.guest_token.
-  string guest_token = 1 [(udb.core.common.v1.sensitive) = true, (udb.core.common.v1.log_redacted) = true];
+  string guest_token = 1 [(udb.core.common.v1.sensitive) = true, (udb.core.common.v1.log_redacted) = true, (udb.core.common.v1.security_classification) = SECURITY_CLASSIFICATION_RESTRICTED];
   // The name the others in the call see, as the guest typed it. Required.
   string display_name = 2;
   string user_agent = 3;
+  // Come back as the same guest: the resume_token of the first join. No further
+  // use of the pass is counted, and an expired pass does not matter while the
+  // call goes on. display_name may then be empty.
+  string resume_token = 4 [(udb.core.common.v1.sensitive) = true, (udb.core.common.v1.log_redacted) = true, (udb.core.common.v1.security_classification) = SECURITY_CLASSIFICATION_RESTRICTED];
 }
 
 message JoinRoomAsGuestResponse {
@@ -2005,16 +2123,20 @@ message JoinRoomAsGuestResponse {
     generate_minimal_example: true
   };
   string room_id = 1;
-  // This guest in the call; PeerService/LeaveRoom ends it.
+  // This guest in the call; PeerService/LeaveSession (or LeaveRoom) ends it.
   string peer_id = 2;
   string guest_pass_id = 3;
   // Connect the LiveKit client with these two. The token must be used before
   // sfu_token_expires_at; an open call goes on after it.
   string sfu_url = 4;
-  string sfu_join_token = 5 [(udb.core.common.v1.sensitive) = true, (udb.core.common.v1.log_redacted) = true];
+  string sfu_join_token = 5 [(udb.core.common.v1.sensitive) = true, (udb.core.common.v1.log_redacted) = true, (udb.core.common.v1.security_classification) = SECURITY_CLASSIFICATION_RESTRICTED];
   google.protobuf.Timestamp sfu_token_expires_at = 6;
   // Error information if operation failed
   udb.core.common.v1.ApiError error = 7;
+  repeated IceServer ice_servers = 8;
+  // Proof that the holder is this guest: a later JoinRoomAsGuest and
+  // LeaveSession take it.
+  string resume_token = 9 [(udb.core.common.v1.sensitive) = true, (udb.core.common.v1.log_redacted) = true, (udb.core.common.v1.security_classification) = SECURITY_CLASSIFICATION_RESTRICTED];
 }
 
 // ============================================================
@@ -2084,10 +2206,94 @@ message JoinSessionResponse {
   };
   entity.v1.Peer peer = 1;
   repeated entity.v1.Peer existing_peers = 2;
+  // TURN credentials when UDB_TURN_SECRET is set; empty without it when a
+  // LiveKit server (which brings its own TURN) carries the call.
   repeated IceServer ice_servers = 3;
   google.protobuf.Timestamp expires_at = 4;
   // Error information if operation failed
   udb.core.common.v1.ApiError error = 5;
+  // Connect the LiveKit client with these two; empty when no LiveKit server is
+  // configured. The token must be used before sfu_token_expires_at; an open call
+  // goes on after it.
+  string sfu_url = 6;
+  string sfu_join_token = 7 [(udb.core.common.v1.sensitive) = true, (udb.core.common.v1.log_redacted) = true, (udb.core.common.v1.security_classification) = SECURITY_CLASSIFICATION_RESTRICTED];
+  google.protobuf.Timestamp sfu_token_expires_at = 8;
+  // Proof that the holder is this peer: ResumeSession and LeaveSession take it.
+  // Keep it as long as the call.
+  string resume_token = 9 [(udb.core.common.v1.sensitive) = true, (udb.core.common.v1.log_redacted) = true, (udb.core.common.v1.security_classification) = SECURITY_CLASSIFICATION_RESTRICTED];
+}
+
+message ResumeSessionRequest {
+  option (udb.core.common.v1.message_sdk_surface) = {
+    include_in_facade: true
+    required_credential_provider: "udb"
+    default_deadline_ms: 30000
+    default_max_attempts: 3
+    server_only: true
+    boilerplate_recipe_tags: "webrtc"
+    generate_minimal_example: true
+  };
+  string tenant_id = 1;
+  // From JoinSessionResponse.
+  string resume_token = 2 [(udb.core.common.v1.sensitive) = true, (udb.core.common.v1.log_redacted) = true, (udb.core.common.v1.security_classification) = SECURITY_CLASSIFICATION_RESTRICTED];
+  int32 ttl_seconds = 3;
+}
+
+message ResumeSessionResponse {
+  option (udb.core.common.v1.message_sdk_surface) = {
+    include_in_facade: true
+    required_credential_provider: "udb"
+    default_deadline_ms: 30000
+    default_max_attempts: 3
+    server_only: true
+    boilerplate_recipe_tags: "webrtc"
+    generate_minimal_example: true
+  };
+  entity.v1.Peer peer = 1;
+  repeated entity.v1.Peer existing_peers = 2;
+  repeated IceServer ice_servers = 3;
+  google.protobuf.Timestamp expires_at = 4;
+  // Error information if operation failed
+  udb.core.common.v1.ApiError error = 5;
+  // Connect the LiveKit client with these two; empty when no LiveKit server is
+  // configured. The token must be used before sfu_token_expires_at; an open call
+  // goes on after it.
+  string sfu_url = 6;
+  string sfu_join_token = 7 [(udb.core.common.v1.sensitive) = true, (udb.core.common.v1.log_redacted) = true, (udb.core.common.v1.security_classification) = SECURITY_CLASSIFICATION_RESTRICTED];
+  google.protobuf.Timestamp sfu_token_expires_at = 8;
+  // Proof that the holder is this peer: ResumeSession and LeaveSession take it.
+  // Keep it as long as the call.
+  string resume_token = 9 [(udb.core.common.v1.sensitive) = true, (udb.core.common.v1.log_redacted) = true, (udb.core.common.v1.security_classification) = SECURITY_CLASSIFICATION_RESTRICTED];
+}
+
+message LeaveSessionRequest {
+  option (udb.core.common.v1.message_sdk_surface) = {
+    include_in_facade: true
+    required_credential_provider: "udb"
+    default_deadline_ms: 30000
+    default_max_attempts: 3
+    server_only: true
+    boilerplate_recipe_tags: "webrtc"
+    generate_minimal_example: true
+  };
+  // From the join.
+  string resume_token = 1 [(udb.core.common.v1.sensitive) = true, (udb.core.common.v1.log_redacted) = true, (udb.core.common.v1.security_classification) = SECURITY_CLASSIFICATION_RESTRICTED];
+}
+
+message LeaveSessionResponse {
+  option (udb.core.common.v1.message_sdk_surface) = {
+    include_in_facade: true
+    required_credential_provider: "udb"
+    default_deadline_ms: 30000
+    default_max_attempts: 3
+    server_only: true
+    boilerplate_recipe_tags: "webrtc"
+    generate_minimal_example: true
+  };
+  // false: this peer had already left.
+  bool success = 1;
+  // Error information if operation failed
+  udb.core.common.v1.ApiError error = 2;
 }
 
 message LeaveRoomRequest {

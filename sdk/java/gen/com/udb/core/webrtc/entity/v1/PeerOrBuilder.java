@@ -232,4 +232,24 @@ public interface PeerOrBuilder extends
    */
   com.google.protobuf.ByteString
       getDeletedByBytes();
+
+  /**
+   * <pre>
+   * The guest pass this peer joined with; empty for a signed-in person.
+   * </pre>
+   *
+   * <code>string guest_pass_id = 13 [json_name = "guestPassId", (.udb.core.common.v1.pg_column) = { ... }</code>
+   * @return The guestPassId.
+   */
+  java.lang.String getGuestPassId();
+  /**
+   * <pre>
+   * The guest pass this peer joined with; empty for a signed-in person.
+   * </pre>
+   *
+   * <code>string guest_pass_id = 13 [json_name = "guestPassId", (.udb.core.common.v1.pg_column) = { ... }</code>
+   * @return The bytes for guestPassId.
+   */
+  com.google.protobuf.ByteString
+      getGuestPassIdBytes();
 }

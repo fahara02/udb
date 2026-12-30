@@ -11,7 +11,10 @@ use super::{SfuBridge, SfuJoinToken, SfuParticipant};
 
 #[derive(Clone)]
 pub(crate) struct LiveKitSfuBridge {
+    /// Where the broker reaches LiveKit.
     url: String,
+    /// Where the clients reach it: what a join hands out.
+    public_url: String,
     api_key: String,
     api_secret: String,
 }
@@ -20,6 +23,7 @@ impl std::fmt::Debug for LiveKitSfuBridge {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("LiveKitSfuBridge")
             .field("url", &self.url)
+            .field("public_url", &self.public_url)
             .field("api_key", &self.api_key)
             .field("api_secret", &"[redacted]")
             .finish()
@@ -75,6 +79,9 @@ impl LiveKitSfuBridge {
         let url = std::env::var("UDB_LIVEKIT_URL").ok();
         let api_key = std::env::var("UDB_LIVEKIT_API_KEY").ok();
         let api_secret = std::env::var("UDB_LIVEKIT_API_SECRET").ok();
+        let public_url = std::env::var("UDB_LIVEKIT_PUBLIC_URL")
+            .ok()
+            .filter(|url| !url.trim().is_empty());
         let allow_insecure = env_bool("UDB_LIVEKIT_ALLOW_INSECURE");
         if url.as_deref().unwrap_or("").trim().is_empty()
             && api_key.as_deref().unwrap_or("").trim().is_empty()
@@ -89,34 +96,34 @@ impl LiveKitSfuBridge {
             allow_insecure,
             crate::runtime::security::udb_env_is_production(),
         )?;
-        Self::new_with_insecure(url, api_key, api_secret, allow_insecure).map(Some)
+        Self::configured(url, public_url, api_key, api_secret, allow_insecure).map(Some)
     }
 
-    fn new(url: String, api_key: String, api_secret: String) -> Result<Self, String> {
-        Self::new_with_insecure(url, api_key, api_secret, false)
-    }
-
-    fn new_with_insecure(
+    /// Tokens and room control go to `url`, so it is encrypted unless it stays on
+    /// this machine; clients come from anywhere, so theirs always is.
+    fn configured(
         url: String,
+        public_url: Option<String>,
         api_key: String,
         api_secret: String,
         allow_insecure: bool,
     ) -> Result<Self, String> {
-        let url = url.trim().trim_end_matches('/').to_string();
-        let tls = url.starts_with("https://") || url.starts_with("wss://");
-        let plaintext = url.starts_with("http://") || url.starts_with("ws://");
-        if !tls && !(allow_insecure && plaintext) {
-            return if plaintext {
-                Err(
-                    "UDB_LIVEKIT_URL uses plaintext; set UDB_LIVEKIT_ALLOW_INSECURE=1 only for local LiveKit tests"
-                        .to_string(),
-                )
-            } else {
-                Err("UDB_LIVEKIT_URL must use https:// or wss://".to_string())
-            };
-        }
+        let clean = |url: &str| url.trim().trim_end_matches('/').to_string();
+        let url = clean(&url);
+        let local_only =
+            public_url.is_some() && crate::runtime::transport_policy::is_local_url(&url);
+        check_url("UDB_LIVEKIT_URL", &url, allow_insecure || local_only)?;
+        let public_url = match public_url {
+            Some(public_url) => {
+                let public_url = clean(&public_url);
+                check_url("UDB_LIVEKIT_PUBLIC_URL", &public_url, allow_insecure)?;
+                public_url
+            }
+            None => url.clone(),
+        };
         Ok(Self {
             url,
+            public_url,
             api_key: api_key.trim().to_string(),
             api_secret: api_secret.trim().to_string(),
         })
@@ -124,14 +131,21 @@ impl LiveKitSfuBridge {
 
     #[cfg(test)]
     pub(crate) fn for_test(url: &str, api_key: &str, api_secret: &str) -> Self {
-        Self::new(url.to_string(), api_key.to_string(), api_secret.to_string())
-            .expect("test LiveKit config")
+        Self::configured(
+            url.to_string(),
+            None,
+            api_key.to_string(),
+            api_secret.to_string(),
+            false,
+        )
+        .expect("test LiveKit config")
     }
 
     #[cfg(test)]
     pub(crate) fn for_test_insecure(url: &str, api_key: &str, api_secret: &str) -> Self {
-        Self::new_with_insecure(
+        Self::configured(
             url.to_string(),
+            None,
             api_key.to_string(),
             api_secret.to_string(),
             true,
@@ -204,7 +218,7 @@ impl LiveKitSfuBridge {
         )
         .map_err(|err| format!("LiveKit token signing failed: {err}"))?;
         Ok(SfuJoinToken {
-            url: self.url.clone(),
+            url: self.public_url.clone(),
             token,
             expires_at: claims.exp,
         })
@@ -326,6 +340,23 @@ fn peers_in_answer(
         .collect())
 }
 
+fn check_url(setting: &str, url: &str, allow_plaintext: bool) -> Result<(), String> {
+    if url.starts_with("https://") || url.starts_with("wss://") {
+        return Ok(());
+    }
+    if !url.starts_with("http://") && !url.starts_with("ws://") {
+        return Err(format!("{setting} must use https:// or wss://"));
+    }
+    if allow_plaintext {
+        return Ok(());
+    }
+    Err(format!(
+        "{setting} uses plaintext; set UDB_LIVEKIT_ALLOW_INSECURE=1 only for local LiveKit tests. \
+         A LiveKit on the broker's own machine may be plaintext when UDB_LIVEKIT_PUBLIC_URL is \
+         the wss:// address its clients use"
+    ))
+}
+
 fn required(name: &str, value: Option<String>) -> Result<String, String> {
     value
         .map(|v| v.trim().to_string())
@@ -357,6 +388,10 @@ impl SfuBridge for LiveKitSfuBridge {
     ) -> Result<Option<SfuJoinToken>, String> {
         self.join_token(tenant_id, room_id, participant, ttl_seconds, now_unix)
             .map(Some)
+    }
+
+    fn reports_presence(&self) -> bool {
+        cfg!(feature = "http-client")
     }
 
     async fn connected_peers(
@@ -539,11 +574,28 @@ mod tests {
 
     #[test]
     fn plaintext_livekit_url_requires_explicit_local_opt_in() {
-        let err = LiveKitSfuBridge::new(
-            "ws://livekit:7880".to_string(),
-            "devkey".to_string(),
-            "secret".to_string(),
-        )
+        let configured = |url: &str, public_url: Option<&str>| {
+            LiveKitSfuBridge::configured(
+                url.to_string(),
+                public_url.map(str::to_string),
+                "devkey".to_string(),
+                "secret".to_string(),
+                false,
+            )
+        };
+        // On this machine, with an encrypted address for the clients.
+        let split = configured("http://127.0.0.1:7880", Some("wss://calls.example/rtc/"))
+            .expect("loopback behind a TLS proxy");
+        assert_eq!(split.url, "http://127.0.0.1:7880");
+        let token = split
+            .join_token("t", "r", SfuParticipant { peer_id: "p", display_name: "", guest: false }, 60, 1)
+            .unwrap();
+        assert_eq!(token.url, "wss://calls.example/rtc");
+        assert!(configured("http://127.0.0.1:7880", None).is_err());
+        assert!(configured("http://127.0.0.1:7880", Some("ws://calls.example")).is_err());
+        assert!(configured("http://livekit:7880", Some("wss://calls.example")).is_err());
+
+        let err = configured("ws://livekit:7880", None)
         .expect_err("plaintext LiveKit must be opt-in only");
         assert!(err.contains("UDB_LIVEKIT_ALLOW_INSECURE=1"));
 
