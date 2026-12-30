@@ -59,7 +59,7 @@ staleness test fails if it drifts.
 | Area | Surface |
 |---|---|
 | Data plane | 87 `DataBroker` RPCs |
-| Native control plane | 28 services, 352 RPCs |
+| Native control plane | 28 services, 356 RPCs |
 
 Per-service RPC counts (native control plane):
 

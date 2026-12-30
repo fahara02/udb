@@ -1325,6 +1325,18 @@ fn parse_args_recognizes_role_unbind_create_list_and_assignments() {
         command,
         Command::Auth(AuthCommand::RoleAssignments { user_id, .. }) if user_id == "u1"
     ));
+    let (command, _, _, _) = parse_args(&argv("auth role revoke --user u1 --role r1"));
+    assert!(matches!(
+        command,
+        Command::Auth(AuthCommand::RoleRevoke { user_id, role_id, assignment_id, .. })
+            if user_id == "u1" && role_id == "r1" && assignment_id.is_empty()
+    ));
+    let (command, _, _, _) = parse_args(&argv("auth role revoke --assignment a1 --reason left"));
+    assert!(matches!(
+        command,
+        Command::Auth(AuthCommand::RoleRevoke { assignment_id, reason, .. })
+            if assignment_id == "a1" && reason == "left"
+    ));
 }
 
 #[test]

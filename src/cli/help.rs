@@ -636,7 +636,7 @@ const COMMANDS: &[CmdHelp] = &[
         name: "auth role",
         group: "Auth & policy",
         summary: "Bind users and service accounts to data-plane roles; create and list roles.",
-        usage: "udb auth role <bind|unbind|create|list|assignments> [flags]",
+        usage: "udb auth role <bind|unbind|create|list|assignments|revoke> [flags]",
         details: "\
   udb auth role bind --principal <id> --role <code> --tenant <uuid> [--project <p>] [--expires-at-unix <n>]
     PutRoleBinding — the binding the data-plane enforcer matches role-gated
@@ -651,6 +651,8 @@ const COMMANDS: &[CmdHelp] = &[
   udb auth role list [--domain <d>] [--all]
   udb auth role assignments --user <id> [--domain <d>]
     Lists AssignRole (`user_roles`) assignments, not `bind --principal` bindings.
+  udb auth role revoke (--user <id> --role <role-UUID> | --assignment <id>) [--reason <r>]
+    Ends such an assignment. `unbind` ends a `bind --principal` binding instead.
   Legacy: udb auth role bind --user <id> --role <role-UUID> (AssignRole; needs a
   Role row from `role create`; tenant/project from UDB_TENANT_ID/UDB_PROJECT_ID).\n\
   All verbs call the native authz API: set UDB_AUTH_TOKEN to an admin bearer

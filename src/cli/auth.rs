@@ -1135,6 +1135,72 @@ async fn run_auth_command_async(command: AuthCommand) -> Result<serde_json::Valu
                 "roles": response.roles.iter().map(role_json).collect::<Vec<_>>(),
             }))
         }
+        AuthCommand::RoleRevoke {
+            user_id,
+            role_id,
+            assignment_id,
+            reason,
+        } => {
+            let mut client = authz_client().await?;
+            let assignment_id = if assignment_id.trim().is_empty() {
+                require("user", &user_id)?;
+                require("role", &role_id)?;
+                let held = client
+                    .list_user_roles(with_metadata(authz_pb::ListUserRolesRequest {
+                        user_id: user_id.clone(),
+                        ..Default::default()
+                    }))
+                    .await
+                    .map_err(|err| format!("role revoke failed: {err}"))?
+                    .into_inner()
+                    .user_roles;
+                let matching: Vec<_> = held
+                    .iter()
+                    .filter(|held| held.role_id.eq_ignore_ascii_case(role_id.trim()))
+                    .collect();
+                match matching.as_slice() {
+                    [one] => one.user_role_id.clone(),
+                    [] => {
+                        return Err(format!(
+                            "role revoke: user {user_id} does not hold role {role_id}; see udb auth \
+                             role assignments --user {user_id}"
+                        ));
+                    }
+                    // One role in several domains: which one is the caller's choice.
+                    several => {
+                        return Err(format!(
+                            "role revoke: user {user_id} holds role {role_id} {} times; name one with \
+                             --assignment: {}",
+                            several.len(),
+                            several
+                                .iter()
+                                .map(|held| format!("{} ({})", held.user_role_id, held.domain))
+                                .collect::<Vec<_>>()
+                                .join(", ")
+                        ));
+                    }
+                }
+            } else {
+                assignment_id
+            };
+            let revoked = client
+                .revoke_role(with_metadata(authz_pb::RevokeRoleRequest {
+                    user_id,
+                    user_role_id: assignment_id.clone(),
+                    reason,
+                    ..Default::default()
+                }))
+                .await
+                .map_err(|err| format!("role revoke failed: {err}"))?
+                .into_inner()
+                .revoked;
+            if !revoked {
+                return Err(format!(
+                    "role revoke: there is no assignment {assignment_id} in your tenant; nothing changed"
+                ));
+            }
+            Ok(json!({ "revoked": true, "user_role_id": assignment_id }))
+        }
         AuthCommand::RoleAssignments { user_id, domain } => {
             require("user", &user_id)?;
             let mut client = authz_client().await?;

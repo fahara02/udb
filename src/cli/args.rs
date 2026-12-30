@@ -733,6 +733,14 @@ pub(crate) enum AuthCommand {
         user_id: String,
         domain: String,
     },
+    /// `role revoke`: end a `role assignments` entry via RevokeRole, named by its
+    /// id or by user and role UUID.
+    RoleRevoke {
+        user_id: String,
+        role_id: String,
+        assignment_id: String,
+        reason: String,
+    },
     RelationPut {
         subject: String,
         relation: String,
@@ -1335,6 +1343,12 @@ fn parse_auth_subcommand(args: &[String]) -> Option<(AuthCommand, usize)> {
         (Some("role"), Some("assignments")) => AuthCommand::RoleAssignments {
             user_id: flag_value("--user").unwrap_or_default(),
             domain: flag_value("--domain").unwrap_or_default(),
+        },
+        (Some("role"), Some("revoke")) => AuthCommand::RoleRevoke {
+            user_id: flag_value("--user").unwrap_or_default(),
+            role_id: flag_value("--role").unwrap_or_default(),
+            assignment_id: flag_value("--assignment").unwrap_or_default(),
+            reason: flag_value("--reason").unwrap_or_default(),
         },
         (Some("relation"), Some("put")) => AuthCommand::RelationPut {
             subject: flag_value("--subject").unwrap_or_default(),

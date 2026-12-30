@@ -1,8 +1,8 @@
 ## WebRTC (Room/Peer/Track/Turn/Signaling)
 
-_proto: core/webrtc/services/v1/webrtc_service.proto · 16 RPCs_
+_proto: core/webrtc/services/v1/webrtc_service.proto · 20 RPCs_
 
-Seed legend (substitute real values for `<seed:KEY>`): `tenant_id`, `project`, `room_id`, `peer_id`, `track_id`, `unpublish_track_id`, `leave_peer_id`, `signal_peer_id`, `close_room_id`, `user_id`.
+Seed legend (substitute real values for `<seed:KEY>`): `tenant_id`, `project`, `room_id`, `peer_id`, `track_id`, `unpublish_track_id`, `leave_peer_id`, `signal_peer_id`, `close_room_id`, `user_id`, `guest_pass_id`, `guest_token`.
 
 All RPCs require `endpoint_security` bearer auth with `tenant_required: true`; `tenant_id` is a real request field on every request message (verified in proto) and must match the authenticated tenant. `config`/`metadata`/`settings` are free-form JSON strings.
 
@@ -15,9 +15,13 @@ All RPCs require `endpoint_security` bearer auth with `tenant_required: true`; `
 | [x] | PeerService.ListPeers | READ_ONLY | ListPeersRequest | `{ "tenant_id": "<seed:tenant_id>", "room_id": "<seed:room_id>", "state": "connected", "page_size": 20 }` | `state` optional free-form string filter. |
 | [x] | RoomService.CloseRoom | MUTATION | CloseRoomRequest | `{ "tenant_id": "<seed:tenant_id>", "room_id": "<seed:close_room_id>" }` | room must exist; cascades peer.left/track.ended emits. Uses a disposable room so the main active room remains usable. |
 | [x] | RoomService.CreateRoom | MUTATION | CreateRoomRequest | `{ "tenant_id": "<seed:tenant_id>", "name": "bench-room", "max_participants": 10, "config": "{}", "created_by": "<seed:user_id>" }` | name free text; max_participants int32; config JSON string; created_by user ref. Returns new `room_id`. |
+| [ ] | RoomService.CreateGuestPass | MUTATION | CreateGuestPassRequest | `{ "tenant_id": "<seed:tenant_id>", "room_id": "<seed:room_id>", "label": "bench", "ttl_seconds": 3600, "max_uses": 1 }` | room must be open. The guest token is returned once, here only. |
 | [x] | RoomService.GetRoom | READ_ONLY | GetRoomRequest | `{ "tenant_id": "<seed:tenant_id>", "room_id": "<seed:room_id>" }` | room must exist. |
+| [ ] | RoomService.JoinRoomAsGuest | MUTATION | JoinRoomAsGuestRequest | `{ "guest_token": "<seed:guest_token>", "display_name": "Bench Guest", "user_agent": "bench/1.0" }` | public: the token of an active guest pass is the credential. Counts one use of the pass. |
 | [ ] | RoomService.ListEgress | READ_ONLY | ListEgressRequest | `{ "tenant_id": "<seed:tenant_id>", "room_id": "<seed:room_id>", "page_size": 20 }` | lists room egress jobs. |
+| [ ] | RoomService.ListGuestPasses | READ_ONLY | ListGuestPassesRequest | `{ "tenant_id": "<seed:tenant_id>", "room_id": "<seed:room_id>", "page_size": 20 }` | the passes of a room, without their tokens. |
 | [x] | RoomService.ListRooms | READ_ONLY | ListRoomsRequest | `{ "tenant_id": "<seed:tenant_id>", "state": "active", "page": 1, "page_size": 20 }` | `state` filter is optional free-form string; page/page_size int32. |
+| [ ] | RoomService.RevokeGuestPass | MUTATION | RevokeGuestPassRequest | `{ "tenant_id": "<seed:tenant_id>", "guest_pass_id": "<seed:guest_pass_id>", "keep_connected": false }` | ends the pass and, unless keep_connected, the guests who came in with it. |
 | [ ] | RoomService.StartRoomComposite | MUTATION | StartRoomCompositeRequest | `{ "tenant_id": "<seed:tenant_id>", "room_id": "<seed:room_id>", "format": "mp4", "destination": "<seed:object_key>", "options": "{}" }` | starts room composite egress. |
 | [ ] | RoomService.StartTrackEgress | MUTATION | StartTrackEgressRequest | `{ "tenant_id": "<seed:tenant_id>", "room_id": "<seed:room_id>", "track_id": "<seed:track_id>", "format": "mp4", "destination": "<seed:object_key>", "options": "{}" }` | starts single-track egress. |
 | [ ] | RoomService.StopEgress | MUTATION | StopEgressRequest | `{ "tenant_id": "<seed:tenant_id>", "egress_id": "<seed:egress_id>" }` | stops a seeded egress. |

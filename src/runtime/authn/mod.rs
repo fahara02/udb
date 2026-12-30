@@ -2187,7 +2187,10 @@ impl SessionStore for PostgresSessionStore {
         .fetch_optional(&self.pool)
         .await
         .map_err(|err| format!("extend session failed: {err}"))?;
-        row.as_ref().map(session_from_row).transpose()
+        row.as_ref()
+            .map(session_from_row)
+            .transpose()
+            .map_err(|err| format!("decode extended session failed: {err}"))
     }
 
     async fn validate_and_touch(
