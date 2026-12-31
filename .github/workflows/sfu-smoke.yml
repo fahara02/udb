@@ -14,7 +14,8 @@ jobs:
   livekit-sfu-smoke:
     name: LiveKit served-path smoke
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    # The image build alone takes about 30 minutes.
+    timeout-minutes: 90
     env:
       UDB_SFU_PROJECT: udb-sfu-smoke
       UDB_SFU_OPERATOR_USERNAME: sfu_smoke

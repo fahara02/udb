@@ -76,6 +76,11 @@ release line was tagged.
 
 ### Fixed
 
+- **A file records who uploaded it.** `RegisterUpload` left `uploaded_by` empty, so `EraseUser`
+  with `delete_files` and the `uploaded_by` filter of `ListFiles` found none of a person's
+  uploads. It is now the verified caller: the person, or the service account that uploaded for
+  them. Files uploaded before this version keep an empty `uploaded_by`; an erasure does not find
+  them, so delete those yourself.
 - **`udb schema change --copy` works with PostgreSQL client tools newer than the server.**
   `pg_restore` 17 and later sets an option that an older server refuses, and the copy counted
   as failed.

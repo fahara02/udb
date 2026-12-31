@@ -119,6 +119,13 @@ pub(super) fn require_quota_reservation(quota: i64, declared_size: i64) -> Resul
     Ok(())
 }
 
+/// The verified caller's account id, stored as a file's uploader. Empty for a
+/// caller without an account (a bare certificate, an in-process call).
+fn caller_user_id() -> String {
+    let subject = super::super::method_security::current_claim_context().subject;
+    Uuid::parse_str(subject.trim()).map_or_else(|_| String::new(), |id| id.to_string())
+}
+
 /// Register a new upload's metadata row in `PENDING` state and mint the
 /// canonical `object_key`.
 ///
@@ -195,6 +202,7 @@ pub(crate) async fn register_upload(
                     &svc.object_bucket,
                     &object_key,
                     declared_size,
+                    &caller_user_id(),
                 ),
                 ConflictStrategy::Error,
             )

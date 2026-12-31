@@ -2386,6 +2386,7 @@ jobs:
           UDB_INTEGRATION_PG_DSN: ${{ env.UDB_INTEGRATION_PG_DSN }}
           UDB_LIVE_NATIVE_PG_DSN: ${{ env.UDB_INTEGRATION_PG_DSN }}
           UDB_ENCRYPTION_KEY: QkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkI=
+          UDB_TURN_SECRET: ci-live-turn-secret
           CARGO_TERM_COLOR: never
         run: |
           set -euo pipefail

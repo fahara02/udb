@@ -6,6 +6,8 @@ use super::support::*;
 use crate::proto::udb::core::authn::entity::v1 as authn_entity_pb;
 use crate::proto::udb::core::authn::services::v1 as authn_pb;
 use crate::proto::udb::core::authn::services::v1::authn_service_server::AuthnService;
+use crate::proto::udb::core::storage::services::v1 as storage_pb;
+use crate::proto::udb::core::storage::services::v1::storage_service_server::StorageService;
 use crate::runtime::authz::{AuthzSnapshot, RoleBinding};
 use crate::runtime::service::method_security::{
     VerifiedClaimContext, scope_claim_context_for_test, test_claim_context,
@@ -149,7 +151,9 @@ async fn an_erased_person_is_in_no_native_table_and_their_id_stays_live() {
     migrate_native_auth_db(&pool).await;
     ensure_outbox_table(&pool).await;
     let tenant = seed_default_tenant(&pool).await;
-    let (svc, _, _) = native_broker_service().await.build_auth_services();
+    let broker = native_broker_service().await;
+    let (svc, _, _) = broker.build_auth_services();
+    let storage = broker.build_storage_service();
     let setup = authn_service(pool.clone());
     let boss = create_verified_user_in(&setup, "boss", PASSWORD, &tenant, PROJECT).await;
     let alice = create_verified_user_in(&setup, "alice", PASSWORD, &tenant, PROJECT).await;
@@ -299,12 +303,25 @@ async fn an_erased_person_is_in_no_native_table_and_their_id_stays_live() {
         ],
     )
     .await;
-    insert(
-        &pool,
-        "udb_storage.files",
-        &[("uploaded_by", id), ("filename", "scan.pdf"), t],
-    )
-    .await;
+    // The person uploads like any caller: the file must be theirs without saying so.
+    let person = test_claim_context(id, &tenant, PROJECT, &["udb:storage:register-upload"], &[]);
+    for (owner, name) in [
+        (person, "scan.pdf"),
+        (admin(&bystander.user_id, &tenant), "other.pdf"),
+    ] {
+        scope_claim_context_for_test(
+            owner,
+            storage.register_upload(Request::new(storage_pb::RegisterUploadRequest {
+                tenant_id: tenant.clone(),
+                project_id: PROJECT.to_string(),
+                filename: name.to_string(),
+                size_bytes: 1,
+                ..Default::default()
+            })),
+        )
+        .await
+        .expect("register an upload");
+    }
 
     let caller = admin(&boss.user_id, &tenant);
     // A dry run counts and changes nothing.
@@ -427,6 +444,26 @@ async fn an_erased_person_is_in_no_native_table_and_their_id_stays_live() {
     .await
     .unwrap();
     assert_eq!(events, 1);
+
+    // Asked again with delete_files, their file goes and nobody else's does.
+    let files = async || -> Vec<String> {
+        sqlx::query_scalar(
+            "SELECT filename FROM udb_storage.files WHERE deleted_at IS NULL ORDER BY filename",
+        )
+        .fetch_all(&pool)
+        .await
+        .expect("read the files")
+    };
+    assert_eq!(files().await, ["other.pdf", "scan.pdf"]);
+    let with_files = authn_pb::EraseUserRequest {
+        delete_files: true,
+        ..erase(id)
+    };
+    let deleted = erase_as(&svc, &caller, with_files)
+        .await
+        .expect("erase with the files");
+    assert_eq!(rows(&deleted, "files"), 1);
+    assert_eq!(files().await, ["other.pdf"]);
 
     // Somebody whose account was only deleted before can still be erased.
     let gone = create_verified_user_in(&setup, "gone", PASSWORD, &tenant, PROJECT).await;

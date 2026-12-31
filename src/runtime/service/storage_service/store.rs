@@ -176,8 +176,10 @@ pub(crate) fn file_register_record(
     object_bucket: &str,
     object_key: &str,
     declared_size: i64,
+    uploaded_by: &str,
 ) -> LogicalRecord {
     let mut record = LogicalRecord::new();
+    record.insert("uploaded_by".to_string(), logical_uuid_or_null(uploaded_by));
     record.insert("file_id".to_string(), logical_string(file_id));
     record.insert("tenant_id".to_string(), logical_string(tenant_id));
     record.insert(
