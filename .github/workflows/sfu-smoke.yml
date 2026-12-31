@@ -122,6 +122,7 @@ jobs:
           export UDB_CALLS_TENANT="$UDB_SFU_OPERATOR_TENANT" UDB_CALLS_PROJECT="$UDB_SFU_OPERATOR_PROJECT"
           export UDB_CALLS_RESTART_LIVEKIT="$COMPOSE restart livekit"
           export UDB_CALLS_RESTART_BROKER="$COMPOSE restart udb-livekit && $COMPOSE up -d --wait udb-livekit"
+          export UDB_CALLS_PAUSE_LIVEKIT="$COMPOSE pause livekit" UDB_CALLS_UNPAUSE_LIVEKIT="$COMPOSE unpause livekit"
           # The bucket the recording goes to, and the file in it afterwards.
           mc() { $COMPOSE exec -T -e MC_HOST_s=http://minio:minio123@127.0.0.1:9000 minio mc "$@"; }
           mc mb --ignore-existing s/calls

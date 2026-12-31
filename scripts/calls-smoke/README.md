@@ -18,4 +18,5 @@ Settings, with the compose file's values as defaults: `UDB_CALLS_DATA`,
 again) the call has to survive those restarts too. With `UDB_CALLS_RECORD=1` it is
 recorded as well: start the compose file's `sfu-record` profile and create the bucket
 `calls` first. A first picture and a return after a lost network may take
-`UDB_CALLS_LIMIT_SECONDS` (10).
+`UDB_CALLS_LIMIT_SECONDS` (10). `UDB_CALLS_PAUSE_LIVEKIT` and
+`UDB_CALLS_UNPAUSE_LIVEKIT` are the commands that cut the network off and restore it.

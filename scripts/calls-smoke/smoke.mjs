@@ -189,13 +189,19 @@ async function edges() {
   await hears(hugo, copy);
   await counted(roomId, 3);
 
-  step("the network is gone for 5 seconds");
-  await copy.page.context().setOffline(true);
-  await new Promise((resolve) => setTimeout(resolve, 5000));
-  const again = await picture(hugo, copy);
-  await copy.page.context().setOffline(false);
-  await within(LIMIT, "back to a picture", again);
-  await state(copy, "connected");
+  // The browser's own offline switch leaves sound and picture alone.
+  if (process.env.UDB_CALLS_PAUSE_LIVEKIT) {
+    step("nothing reaches the media server for 5 seconds");
+    execSync(process.env.UDB_CALLS_PAUSE_LIVEKIT, { stdio: "inherit" });
+    await new Promise((resolve) => setTimeout(resolve, 2000));
+    const again = await picture(hugo, copy);
+    await new Promise((resolve) => setTimeout(resolve, 3000));
+    assert.equal(await again(), false, "the picture went on: nothing was cut off");
+    execSync(process.env.UDB_CALLS_UNPAUSE_LIVEKIT, { stdio: "inherit" });
+    await within(LIMIT, "back to a picture", again);
+    for (const who of [copy, hugo, guest]) await state(who, "connected");
+    await hears(copy, hugo);
+  }
 
   step("the link runs out during the call: who is in stays, nobody new comes in");
   await new Promise((resolve) => setTimeout(resolve, Math.max(0, expires - Date.now()) + 3000));

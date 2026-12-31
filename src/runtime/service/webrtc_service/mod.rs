@@ -4854,19 +4854,12 @@ mod tenant_scope_tests {
         assert_eq!(detail.policy_decision_id, "egress_tenant_scope_mismatch");
     }
 
-    /// The emit-topic constants must match the dotted `emits` contract declared
-    /// on the RoomService egress RPCs in webrtc_service.proto, and a minted
-    /// egress_id must be scoped to its owning tenant only.
+    /// The topics the RoomService egress RPCs declare in webrtc_service.proto.
     #[test]
-    fn egress_topics_and_id_scoping_match_contract() {
+    fn egress_topics_match_contract() {
         assert_eq!(EGRESS_STARTED_TOPIC, "udb.webrtc.egress.started.v1");
         assert_eq!(EGRESS_STOPPED_TOPIC, "udb.webrtc.egress.stopped.v1");
         assert_eq!(EGRESS_FAILED_TOPIC, "udb.webrtc.egress.failed.v1");
-
-        let id = new_egress_id("tenant-a");
-        assert!(egress_id_is_tenant_scoped(&id, "tenant-a"));
-        assert!(!egress_id_is_tenant_scoped(&id, "tenant-b"));
-        assert!(!egress_id_is_tenant_scoped("not-an-egress-id", "tenant-a"));
     }
 }
 

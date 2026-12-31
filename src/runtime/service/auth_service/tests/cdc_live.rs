@@ -220,7 +220,7 @@ async fn live_cdc_topic_policy_rejection_routes_to_dlq_and_acks() {
     )
     .await;
 
-    let mut engine = CdcEngine::new(
+    let engine = CdcEngine::new(
         pool.clone(),
         None,
         &brokers,
