@@ -11,7 +11,8 @@ the descriptor-derived contract `udb native manifest` writes.
     python scripts/site-counts.py --check   # exit 1 when a count differs (CI)
     python scripts/site-counts.py --selftest
 
-Keys: data_rpcs (DataBroker), native_services, native_rpcs, total_rpcs.
+Keys: data_rpcs (DataBroker), native_services, native_rpcs, total_rpcs. A value that is
+not a count uses `data-udb-value="KEY"`: contract_version.
 """
 from __future__ import annotations
 
@@ -24,10 +25,10 @@ ROOT = Path(__file__).resolve().parents[1]
 CONTRACT = ROOT / "docs" / "generated" / "udb-native-contract.json"
 SITE = ROOT / "docs" / "site"
 DATA_BROKER = "udb.services.v1.DataBroker"
-ELEMENT = re.compile(r'(<span(?P<attrs>[^>]*?)data-udb-count="(?P<key>[a-z_]+)"(?P<rest>[^>]*)>)(?P<n>\d+)(</span>)')
+ELEMENT = re.compile(r'(<span(?P<attrs>[^>]*?)data-udb-(?:count|value)="(?P<key>[a-z_]+)"(?P<rest>[^>]*)>)(?P<n>\d+(?:\.\d+)*)(</span>)')
 
 
-def counts(contract: dict) -> dict[str, int]:
+def counts(contract: dict) -> dict[str, object]:
     data_rpcs, native_services, native_rpcs = 0, 0, 0
     for service in contract["services"]:
         methods = len(service.get("rpcs") or service.get("methods") or [])
@@ -43,10 +44,11 @@ def counts(contract: dict) -> dict[str, int]:
         "native_services": native_services,
         "native_rpcs": native_rpcs,
         "total_rpcs": data_rpcs + native_rpcs,
+        "contract_version": contract["contract_version"],
     }
 
 
-def render(text: str, values: dict[str, int]) -> str:
+def render(text: str, values: dict[str, object]) -> str:
     def replace(match: re.Match) -> str:
         key = match.group("key")
         if key not in values:
@@ -65,6 +67,8 @@ def selftest() -> None:
     assert '<span data-udb-count="native_rpcs">342</span>' in out, out
     assert '<span data-count="84" data-udb-count="data_rpcs">84</span>' in out, out
     assert render(out, values) == out
+    version = render('<span data-udb-value="contract_version">8.0.0</span>', {"contract_version": "11.0.0"})
+    assert version == '<span data-udb-value="contract_version">11.0.0</span>', version
     try:
         render('<span data-udb-count="nope">1</span>', values)
     except SystemExit:

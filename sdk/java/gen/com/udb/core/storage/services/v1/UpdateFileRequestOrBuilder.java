@@ -144,4 +144,26 @@ public interface UpdateFileRequestOrBuilder extends
    * <code>.google.protobuf.FieldMask update_mask = 9 [json_name = "updateMask"];</code>
    */
   com.google.protobuf.FieldMaskOrBuilder getUpdateMaskOrBuilder();
+
+  /**
+   * <pre>
+   * The person the file belongs to; see RegisterUploadRequest. Name it in
+   * update_mask with an empty value to give the file back to its uploader.
+   * </pre>
+   *
+   * <code>string owner_user_id = 10 [json_name = "ownerUserId"];</code>
+   * @return The ownerUserId.
+   */
+  java.lang.String getOwnerUserId();
+  /**
+   * <pre>
+   * The person the file belongs to; see RegisterUploadRequest. Name it in
+   * update_mask with an empty value to give the file back to its uploader.
+   * </pre>
+   *
+   * <code>string owner_user_id = 10 [json_name = "ownerUserId"];</code>
+   * @return The bytes for ownerUserId.
+   */
+  com.google.protobuf.ByteString
+      getOwnerUserIdBytes();
 }

@@ -33,6 +33,7 @@ import path from "path";
 
 import "./wkt"; // registers the google.protobuf.Struct serializer (must precede any loadSync)
 import { UDB_PROTOCOL_VERSION, UdbMetadata, metadata as buildMetadata } from "./client";
+import { parseRecordJson } from "./entity";
 import type * as Msg from "./messages";
 import { defaultProtoRoot } from "./protoRoot";
 
@@ -1444,6 +1445,33 @@ function validateEntityRecord(binding: EntityBinding, record: Record<string, unk
   }
 }
 
+/** A `DataBroker` surface that can run a `Select`, or a client holding one. */
+export interface SelectTarget {
+  select(request: any, call?: CallOptions): Promise<any>;
+}
+type SelectLike = SelectTarget | { DataBroker: SelectTarget };
+
+function resolveSelect(target: SelectLike): SelectTarget {
+  if (typeof (target as SelectTarget).select === "function") return target as SelectTarget;
+  const broker = (target as { DataBroker?: SelectTarget }).DataBroker;
+  if (broker && typeof broker.select === "function") return broker;
+  throw new Error("udb: count and list need a target with select (pass the DataBroker client)");
+}
+
+/** Refuse a column the entity does not declare, and a value that would not be sent. */
+function validateEntityFilter(binding: EntityBinding, filter: Record<string, unknown>): void {
+  for (const [name, value] of Object.entries(filter)) {
+    if (value === undefined) throw new Error(`udb: filter value of '${name}' is undefined`);
+    if (name === "$and" || name === "$or") {
+      for (const part of value as Record<string, unknown>[]) validateEntityFilter(binding, part);
+    } else if (name === "$not") {
+      validateEntityFilter(binding, value as Record<string, unknown>);
+    } else {
+      validateEntityRecord(binding, { [name]: value });
+    }
+  }
+}
+
 function updateFieldsFor(binding: EntityBinding, record: Record<string, unknown>): string[] {
   const pk = new Set(binding.primaryKeys);
   return Object.keys(record).filter((field) => !pk.has(field));
@@ -1558,6 +1586,41 @@ export class Repository<T extends Record<string, unknown> = Record<string, unkno
 
   all(q: Query, dispatch: IrDispatchLike, opts: IrExecOptions = {}): Promise<any> {
     return q.execute(dispatch, opts);
+  }
+
+  /** How many rows match `filter` (column to value, or to a `$` operator). */
+  async count(filter: Record<string, unknown>, dispatch: SelectLike, opts: { call?: CallOptions } = {}): Promise<number> {
+    const request = { ...this.selectRequest(filter), limit: 1, include_total: true };
+    const response = await resolveSelect(dispatch).select(request, opts.call);
+    return Number(response?.exact_total ?? 0);
+  }
+
+  /** One page of at most `limit` rows matching `filter`, in primary-key order. Pass
+   *  "" as `cursor` for the first page, then `nextCursor`; it is "" after the last. */
+  async list(
+    filter: Record<string, unknown>,
+    limit: number,
+    cursor: string,
+    dispatch: SelectLike,
+    opts: { call?: CallOptions } = {},
+  ): Promise<{ rows: T[]; nextCursor: string }> {
+    if (!Number.isInteger(limit) || limit < 1) throw new Error("udb: list needs a limit of at least 1");
+    const request: Record<string, unknown> = { ...this.selectRequest(filter), limit };
+    if (cursor) request.page_token = cursor;
+    const response = await resolveSelect(dispatch).select(request, opts.call);
+    const records: unknown[] = response?.records_json ?? [];
+    if (records.length === 0 && (response?.rows?.length ?? 0) > 0) {
+      throw new Error(`udb: the broker sent ${response.rows.length} row(s) without records_json`);
+    }
+    return {
+      rows: records.map((raw) => parseRecordJson(String(raw)) as T),
+      nextCursor: response?.next_page_token ?? "",
+    };
+  }
+
+  private selectRequest(filter: Record<string, unknown>): Record<string, unknown> {
+    validateEntityFilter(this.binding, filter);
+    return { message_type: this.binding.messageType, filter };
   }
 
   upsert(record: T, dispatch: IrDispatchLike, opts: IrExecOptions = {}): Promise<any> {

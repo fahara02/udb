@@ -77,7 +77,11 @@ impl TlsFiles {
                 .filter(|value| !value.is_empty())
         };
         Self {
-            ca: get(CA_FILE),
+            ca: get(CA_FILE).or_else(|| {
+                super::saved_login::active()
+                    .map(|login| login.tls_ca.clone())
+                    .filter(|ca| !ca.is_empty())
+            }),
             cert: get(CERT_FILE),
             key: get(KEY_FILE),
             server_name: get(SERVER_NAME),
@@ -111,12 +115,12 @@ impl TlsFiles {
     }
 
     fn client_config(&self) -> Result<ClientTlsConfig, String> {
-        let ca = self.ca.as_deref().ok_or(
-            "a TLS broker needs the CA that signed its certificate: pass --tls-ca <ca.pem> \
-             or set UDB_TLS_CA_FILE",
-        )?;
-        let mut config = ClientTlsConfig::new()
-            .ca_certificate(Certificate::from_pem(read_pem("--tls-ca", CA_FILE, ca)?));
+        // Without a CA of its own the broker's certificate must be a public one.
+        let mut config = match self.ca.as_deref() {
+            Some(ca) => ClientTlsConfig::new()
+                .ca_certificate(Certificate::from_pem(read_pem("--tls-ca", CA_FILE, ca)?)),
+            None => ClientTlsConfig::new().with_webpki_roots(),
+        };
         match (self.cert.as_deref(), self.key.as_deref()) {
             (Some(cert), Some(key)) => {
                 config = config.identity(Identity::from_pem(
@@ -149,8 +153,12 @@ fn read_pem(flag: &str, variable: &str, path: &str) -> Result<Vec<u8>, String> {
     Ok(pem)
 }
 
-/// The control-plane address: `UDB_AUTH_TARGET`, else the data-plane one.
+/// The control-plane address: the one of the saved sign-in in use, `UDB_AUTH_TARGET`,
+/// else the data-plane one.
 pub(super) fn auth_target() -> String {
+    if let Some(login) = super::saved_login::active() {
+        return login.target.clone();
+    }
     env::var("UDB_AUTH_TARGET")
         .map(|addr| client_target_addr(&addr))
         .unwrap_or_else(|_| data_target())
@@ -189,6 +197,39 @@ pub(super) async fn connect(target: &str) -> Result<Channel, String> {
     connect_endpoint(endpoint(target)?).await
 }
 
+/// Refuse to send a password over a network that can read it. Loopback stays on this
+/// computer; `allowed` is the person's word that the network in between is private.
+pub(super) fn refuse_open_password_path(target: &str, allowed: bool) -> Result<(), String> {
+    check_password_path(&TlsFiles::from_env().url(target)?, allowed)
+}
+
+fn check_password_path(url: &str, allowed: bool) -> Result<(), String> {
+    let uri: tonic::transport::Uri = url
+        .parse()
+        .map_err(|_| format!("'{url}' is not an address"))?;
+    let host = uri.host().unwrap_or("").trim_matches(['[', ']']);
+    let local = host == "localhost"
+        || host
+            .parse::<std::net::IpAddr>()
+            .is_ok_and(|ip| ip.is_loopback());
+    if allowed || local || uri.scheme_str() == Some("https") {
+        return Ok(());
+    }
+    Err(format!(
+        "{url} has no TLS, so anyone on the way could read the password and the sign-in. Use \
+         https://, or add --allow-plaintext when the network in between is private"
+    ))
+}
+
+/// [`connect`] for a saved sign-in: its CA is used unless the environment names one.
+pub(super) async fn connect_with_ca(target: &str, ca: &str) -> Result<Channel, String> {
+    let mut tls = TlsFiles::from_env();
+    if tls.ca.is_none() && !ca.trim().is_empty() {
+        tls.ca = Some(ca.to_string());
+    }
+    connect_endpoint(endpoint_with(target, &tls)?).await
+}
+
 /// [`connect`] with a deadline on every call made over the channel.
 pub(super) async fn connect_with_timeout(
     target: &str,
@@ -198,10 +239,16 @@ pub(super) async fn connect_with_timeout(
 }
 
 async fn connect_endpoint(endpoint: Endpoint) -> Result<Channel, String> {
-    endpoint
-        .connect()
-        .await
-        .map_err(|err| format!("cannot connect to {}: {}", endpoint.uri(), describe(&err)))
+    endpoint.connect().await.map_err(|err| {
+        let cause = describe(&err);
+        let hint = if cause.contains("UnknownIssuer") {
+            "\nIts certificate is signed by a private CA: pass --tls-ca <ca.pem> or set \
+                 UDB_TLS_CA_FILE"
+        } else {
+            ""
+        };
+        format!("cannot connect to {}: {cause}{hint}", endpoint.uri())
+    })
 }
 
 /// tonic's own text is only "transport error"; the cause is in its sources.
@@ -225,6 +272,26 @@ mod tests {
 
     fn args(items: &[&str]) -> Vec<String> {
         items.iter().map(|item| (*item).to_string()).collect()
+    }
+
+    #[test]
+    fn a_password_only_travels_encrypted_or_on_this_computer() {
+        for fine in [
+            "https://udb.example.com",
+            "http://127.0.0.1:50061",
+            "http://localhost:1",
+            "http://[::1]:1",
+        ] {
+            assert!(check_password_path(fine, false).is_ok(), "{fine}");
+        }
+        for open in [
+            "http://udb.example.com",
+            "http://10.0.0.7:50061",
+            "http://localhost.example.com",
+        ] {
+            assert!(check_password_path(open, false).is_err(), "{open}");
+            assert!(check_password_path(open, true).is_ok(), "{open}");
+        }
     }
 
     #[test]
@@ -280,8 +347,9 @@ mod tests {
 
     #[test]
     fn unusable_tls_settings_name_the_flag() {
-        let err = endpoint_with("https://h:1", &TlsFiles::default()).expect_err("no CA");
-        assert!(err.contains("--tls-ca"), "{err}");
+        crate::cli::install_default_crypto_provider();
+        // Without a CA of its own the public ones are used.
+        assert!(endpoint_with("https://h:1", &TlsFiles::default()).is_ok());
         let err = endpoint_with(
             "h:1",
             &TlsFiles {

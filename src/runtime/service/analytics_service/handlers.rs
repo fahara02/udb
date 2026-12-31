@@ -553,7 +553,7 @@ pub(crate) async fn get_throughput(
     // Until that typed-aggregate bug is root-caused, serve the throughput SUM via
     // the SAME proven raw-SQL aggregate the windowed branch already uses below
     // (`COALESCE(SUM(..),0)::bigint`), so throughput reports real numbers. See
-    // bug_report.md B12.
+    //
     let pool = svc.require_pool()?;
     let m = pms_model();
     let rel = m.relation.clone();

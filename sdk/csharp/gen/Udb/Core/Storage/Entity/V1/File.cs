@@ -29,7 +29,7 @@ namespace Udb.Core.Storage.Entity.V1 {
             "dGFtcC5wcm90bxobdWRiL2NvcmUvY29tbW9uL3YxL2RiLnByb3RvGiF1ZGIv",
             "Y29yZS9jb21tb24vdjEvc2VjdXJpdHkucHJvdG8aHnVkYi9jb3JlL2NvbW1v",
             "bi92MS90eXBlcy5wcm90bxomdWRiL2NvcmUvc3RvcmFnZS9lbnRpdHkvdjEv",
-            "ZW51bXMucHJvdG8i5BYKBEZpbGUSQwoHZmlsZV9pZBgBIAEoCUIqgrcYJgoH",
+            "ZW51bXMucHJvdG8iihgKBEZpbGUSQwoHZmlsZV9pZBgBIAEoCUIqgrcYJgoH",
             "ZmlsZV9pZBIEVVVJRBgBKAE6EWdlbl9yYW5kb21fdXVpZCgpUgZmaWxlSWQS",
             "NwoJdGVuYW50X2lkGAIgASgJQhqCtxgWCgl0ZW5hbnRfaWQSBFVVSUQYAZgC",
             "AVIIdGVuYW50SWQSUAoKcHJvamVjdF9pZBgDIAEoCUIxgrcYLQoKcHJvamVj",
@@ -80,31 +80,34 @@ namespace Udb.Core.Storage.Entity.V1 {
             "YXQgcmVjb3JkZWQgdGhlIHZlcmRpY3RSCXNjYW5uZWRCeRJzCgtzY2FuX2Rl",
             "dGFpbBgaIAEoCUJSgrcYTgoLc2Nhbl9kZXRhaWwSBFRFWFRaOVNpZ25hdHVy",
             "ZSBuYW1lIG9yIGZhaWx1cmUgcmVhc29uIGZyb20gdGhlIHNjYW5uaW5nIGVu",
-            "Z2luZVIKc2NhbkRldGFpbDroBPq2GMUDCgVmaWxlcxILdWRiX3N0b3JhZ2UY",
-            "ASABKkJPYmplY3Qtc3RvcmFnZSBmaWxlIG1ldGFkYXRhIGZvciB1cGxvYWRz",
-            "LCBkb3dubG9hZHMsIGFuZCBsaWZlY3ljbGUwATgBQAFipQEKGHN0b3JhZ2Vf",
-            "dGVuYW50X2lzb2xhdGlvbhqGASh0ZW5hbnRfaWQgPSBOVUxMSUYoY3VycmVu",
-            "dF9zZXR0aW5nKCdhcHAuY3VycmVudF90ZW5hbnRfaWQnLCB0cnVlKSwgJycp",
-            "Ojp1dWlkIE9SIGN1cnJlbnRfc2V0dGluZygnYXBwLnBsYXRmb3JtX2FkbWlu",
-            "JywgdHJ1ZSkgPSAndHJ1ZScpKAFoAYoBJAoQaWR4X2ZpbGVzX3RlbmFudBIF",
-            "QlRSRUVaCXRlbmFudF9pZIoBOgoTaWR4X2ZpbGVzX3JlZmVyZW5jZRIFQlRS",
-            "RUVaDHJlZmVyZW5jZV9pZFoOcmVmZXJlbmNlX3R5cGWKASsKFWlkeF9maWxl",
-            "c191cGxvYWRlZF9ieRIFQlRSRUVaC3VwbG9hZGVkX2J58gEVdWRiLnN0b3Jh",
-            "Z2UuZmlsZXMuY2Rj+gEMc3RvcmFnZTpyZWFkirIZmQEKBnRlbmFudBoJdGVu",
-            "YW50X2lkKjR0ZW5hbnRfaWQgPSBjdXJyZW50X3NldHRpbmcoJ2FwcC5jdXJy",
-            "ZW50X3RlbmFudF9pZCcpMgtzb2Z0X2RlbGV0ZToTc3RvcmFnZS5vcGVyYXRp",
-            "b25hbED7E0gCUgZ0ZW5hbnRaCHN0YW5kYXJkchV0ZW5hbnQuZGF0YV9yZXNp",
-            "ZGVuY3lCgAIKHmNvbS51ZGIuY29yZS5zdG9yYWdlLmVudGl0eS52MUIJRmls",
-            "ZVByb3RvUAFaRmdpdGh1Yi5jb20vZmFoYXJhMDIvdWRiL3Nkay9nby9nZW4v",
-            "dWRiL2NvcmUvc3RvcmFnZS9lbnRpdHkvdjE7ZW50aXR5djGiAgRVQ1NFqgIa",
-            "VWRiLkNvcmUuU3RvcmFnZS5FbnRpdHkuVjHKAhpVZGJcQ29yZVxTdG9yYWdl",
-            "XEVudGl0eVxWMeICJlVkYlxHUEJNZXRhZGF0YVxDb3JlXFN0b3JhZ2VcRW50",
-            "aXR5XFYx6gIeVWRiOjpDb3JlOjpTdG9yYWdlOjpFbnRpdHk6OlYxYgZwcm90",
-            "bzM="));
+            "Z2luZVIKc2NhbkRldGFpbBJyCg1vd25lcl91c2VyX2lkGBsgASgJQk6CtxhK",
+            "Cg1vd25lcl91c2VyX2lkEgRVVUlEWjNQZXJzb24gdGhlIGZpbGUgYmVsb25n",
+            "cyB0bzsgTlVMTCBtZWFucyB0aGUgdXBsb2FkZXJSC293bmVyVXNlcklkOpoF",
+            "+rYY9wMKBWZpbGVzEgt1ZGJfc3RvcmFnZRgBIAEqQk9iamVjdC1zdG9yYWdl",
+            "IGZpbGUgbWV0YWRhdGEgZm9yIHVwbG9hZHMsIGRvd25sb2FkcywgYW5kIGxp",
+            "ZmVjeWNsZTABOAFAAWKlAQoYc3RvcmFnZV90ZW5hbnRfaXNvbGF0aW9uGoYB",
+            "KHRlbmFudF9pZCA9IE5VTExJRihjdXJyZW50X3NldHRpbmcoJ2FwcC5jdXJy",
+            "ZW50X3RlbmFudF9pZCcsIHRydWUpLCAnJyk6OnV1aWQgT1IgY3VycmVudF9z",
+            "ZXR0aW5nKCdhcHAucGxhdGZvcm1fYWRtaW4nLCB0cnVlKSA9ICd0cnVlJyko",
+            "AWgBigEkChBpZHhfZmlsZXNfdGVuYW50EgVCVFJFRVoJdGVuYW50X2lkigE6",
+            "ChNpZHhfZmlsZXNfcmVmZXJlbmNlEgVCVFJFRVoMcmVmZXJlbmNlX2lkWg5y",
+            "ZWZlcmVuY2VfdHlwZYoBKwoVaWR4X2ZpbGVzX3VwbG9hZGVkX2J5EgVCVFJF",
+            "RVoLdXBsb2FkZWRfYnmKAS8KF2lkeF9maWxlc19vd25lcl91c2VyX2lkEgVC",
+            "VFJFRVoNb3duZXJfdXNlcl9pZPIBFXVkYi5zdG9yYWdlLmZpbGVzLmNkY/oB",
+            "DHN0b3JhZ2U6cmVhZIqyGZkBCgZ0ZW5hbnQaCXRlbmFudF9pZCo0dGVuYW50",
+            "X2lkID0gY3VycmVudF9zZXR0aW5nKCdhcHAuY3VycmVudF90ZW5hbnRfaWQn",
+            "KTILc29mdF9kZWxldGU6E3N0b3JhZ2Uub3BlcmF0aW9uYWxA+xNIAlIGdGVu",
+            "YW50WghzdGFuZGFyZHIVdGVuYW50LmRhdGFfcmVzaWRlbmN5QoACCh5jb20u",
+            "dWRiLmNvcmUuc3RvcmFnZS5lbnRpdHkudjFCCUZpbGVQcm90b1ABWkZnaXRo",
+            "dWIuY29tL2ZhaGFyYTAyL3VkYi9zZGsvZ28vZ2VuL3VkYi9jb3JlL3N0b3Jh",
+            "Z2UvZW50aXR5L3YxO2VudGl0eXYxogIEVUNTRaoCGlVkYi5Db3JlLlN0b3Jh",
+            "Z2UuRW50aXR5LlYxygIaVWRiXENvcmVcU3RvcmFnZVxFbnRpdHlcVjHiAiZV",
+            "ZGJcR1BCTWV0YWRhdGFcQ29yZVxTdG9yYWdlXEVudGl0eVxWMeoCHlVkYjo6",
+            "Q29yZTo6U3RvcmFnZTo6RW50aXR5OjpWMWIGcHJvdG8z"));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::Google.Protobuf.WellKnownTypes.TimestampReflection.Descriptor, global::Udb.Core.Common.V1.DbReflection.Descriptor, global::Udb.Core.Common.V1.SecurityReflection.Descriptor, global::Udb.Core.Common.V1.TypesReflection.Descriptor, global::Udb.Core.Storage.Entity.V1.EnumsReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Core.Storage.Entity.V1.File), global::Udb.Core.Storage.Entity.V1.File.Parser, new[]{ "FileId", "TenantId", "ProjectId", "Filename", "ContentType", "SizeBytes", "Backend", "Bucket", "ObjectKey", "Url", "CdnUrl", "FileType", "ReferenceId", "ReferenceType", "IsPublic", "Status", "Checksum", "ExpiresAt", "UploadedBy", "AuditInfo", "DeletedAt", "DeletedBy", "ScanVerdict", "ScannedAt", "ScannedBy", "ScanDetail" }, null, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Core.Storage.Entity.V1.File), global::Udb.Core.Storage.Entity.V1.File.Parser, new[]{ "FileId", "TenantId", "ProjectId", "Filename", "ContentType", "SizeBytes", "Backend", "Bucket", "ObjectKey", "Url", "CdnUrl", "FileType", "ReferenceId", "ReferenceType", "IsPublic", "Status", "Checksum", "ExpiresAt", "UploadedBy", "AuditInfo", "DeletedAt", "DeletedBy", "ScanVerdict", "ScannedAt", "ScannedBy", "ScanDetail", "OwnerUserId" }, null, null, null, null)
           }));
     }
     #endregion
@@ -175,6 +178,7 @@ namespace Udb.Core.Storage.Entity.V1 {
       scannedAt_ = other.scannedAt_ != null ? other.scannedAt_.Clone() : null;
       scannedBy_ = other.scannedBy_;
       scanDetail_ = other.scanDetail_;
+      ownerUserId_ = other.ownerUserId_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -463,7 +467,8 @@ namespace Udb.Core.Storage.Entity.V1 {
     public const int UploadedByFieldNumber = 19;
     private string uploadedBy_ = "";
     /// <summary>
-    /// @inject_tag: gorm:"column:uploaded_by"
+    /// The verified caller that registered the upload, a person or a service
+    /// account. Never taken from a request. Empty on files registered before 0.6.34.
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -580,6 +585,22 @@ namespace Udb.Core.Storage.Entity.V1 {
       }
     }
 
+    /// <summary>Field number for the "owner_user_id" field.</summary>
+    public const int OwnerUserIdFieldNumber = 27;
+    private string ownerUserId_ = "";
+    /// <summary>
+    /// The person this file belongs to. Empty means the uploader (`uploaded_by`):
+    /// a service that uploads for somebody names them here.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string OwnerUserId {
+      get { return ownerUserId_; }
+      set {
+        ownerUserId_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -621,6 +642,7 @@ namespace Udb.Core.Storage.Entity.V1 {
       if (!object.Equals(ScannedAt, other.ScannedAt)) return false;
       if (ScannedBy != other.ScannedBy) return false;
       if (ScanDetail != other.ScanDetail) return false;
+      if (OwnerUserId != other.OwnerUserId) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -654,6 +676,7 @@ namespace Udb.Core.Storage.Entity.V1 {
       if (scannedAt_ != null) hash ^= ScannedAt.GetHashCode();
       if (ScannedBy.Length != 0) hash ^= ScannedBy.GetHashCode();
       if (ScanDetail.Length != 0) hash ^= ScanDetail.GetHashCode();
+      if (OwnerUserId.Length != 0) hash ^= OwnerUserId.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -776,6 +799,10 @@ namespace Udb.Core.Storage.Entity.V1 {
         output.WriteRawTag(210, 1);
         output.WriteString(ScanDetail);
       }
+      if (OwnerUserId.Length != 0) {
+        output.WriteRawTag(218, 1);
+        output.WriteString(OwnerUserId);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -890,6 +917,10 @@ namespace Udb.Core.Storage.Entity.V1 {
         output.WriteRawTag(210, 1);
         output.WriteString(ScanDetail);
       }
+      if (OwnerUserId.Length != 0) {
+        output.WriteRawTag(218, 1);
+        output.WriteString(OwnerUserId);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -977,6 +1008,9 @@ namespace Udb.Core.Storage.Entity.V1 {
       }
       if (ScanDetail.Length != 0) {
         size += 2 + pb::CodedOutputStream.ComputeStringSize(ScanDetail);
+      }
+      if (OwnerUserId.Length != 0) {
+        size += 2 + pb::CodedOutputStream.ComputeStringSize(OwnerUserId);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -1079,6 +1113,9 @@ namespace Udb.Core.Storage.Entity.V1 {
       }
       if (other.ScanDetail.Length != 0) {
         ScanDetail = other.ScanDetail;
+      }
+      if (other.OwnerUserId.Length != 0) {
+        OwnerUserId = other.OwnerUserId;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -1215,6 +1252,10 @@ namespace Udb.Core.Storage.Entity.V1 {
             ScanDetail = input.ReadString();
             break;
           }
+          case 218: {
+            OwnerUserId = input.ReadString();
+            break;
+          }
         }
       }
     #endif
@@ -1348,6 +1389,10 @@ namespace Udb.Core.Storage.Entity.V1 {
           }
           case 210: {
             ScanDetail = input.ReadString();
+            break;
+          }
+          case 218: {
+            OwnerUserId = input.ReadString();
             break;
           }
         }

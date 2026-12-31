@@ -204,7 +204,7 @@ impl BackupServiceImpl {
                 "resolve_project_topology",
                 "backup_project_catalog_not_active",
                 format!(
-                    "project '{project_id}' has no explicitly active catalog; default-project fallback is refused"
+                    "project '{project_id}' has no ACTIVE catalog, and another project's is never used for it: run `udb up`, or `udb catalog bootstrap --project <id>`"
                 ),
             ));
         }

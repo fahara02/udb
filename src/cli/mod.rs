@@ -32,6 +32,7 @@ mod db_cli;
 mod dev_embedded;
 mod doctor;
 mod env_fill;
+mod env_settings;
 mod env_setup;
 mod env_template;
 mod evidence;
@@ -51,12 +52,16 @@ mod plan_sign;
 mod private_file;
 mod proto_export;
 mod proto_fmt;
+mod rights_check;
+mod saved_login;
 mod scaffold;
 mod schema_change;
 mod sdk_gen;
 mod self_cli;
 mod up;
 mod upgrade_cli;
+mod vault_cli;
+mod vault_ui;
 pub(crate) use args::*;
 pub(crate) use auth::*;
 pub(crate) use authz_cli::*;
@@ -722,6 +727,28 @@ where
     })
 }
 
+/// The commands a person uses with a sign-in. They read their own arguments.
+fn run_signed_in_command(args: &[String]) -> Option<i32> {
+    let words: Vec<&str> = args.iter().map(String::as_str).collect();
+    // The account and rights commands use the saved sign-in too. Those that work on
+    // the database directly do not need it, so an ended one is only told.
+    if matches!(words.first(), Some(&("auth" | "authz" | "identity")))
+        && let Err(err) = tokio::runtime::Runtime::new()
+            .map_err(|err| err.to_string())
+            .and_then(|runtime| runtime.block_on(saved_login::activate()))
+    {
+        eprintln!("The saved sign-in is not used: {err}");
+    }
+    Some(match words.as_slice() {
+        ["vault", ..] => vault_cli::run_vault_command(&args[1..]),
+        ["env", "list" | "push" | "pull", ..] => env_settings::run_env_command(&args[1..]),
+        ["run", ..] => env_settings::run_run_command(&args[1..]),
+        ["login", ..] => saved_login::run_login_command(&args[1..]),
+        ["logout"] => vault_cli::run_to_exit("udb logout", saved_login::logout()),
+        _ => return None,
+    })
+}
+
 pub fn run() {
     // A downstream reader that closes the pipe early (`udb … | head`) makes the
     // next raw `println!` / `print!` panic on the write error (EPIPE / os error
@@ -738,6 +765,12 @@ pub fn run() {
     //   3. .env.prod
     //   4. .env             (dotenvy default — fallback)
     let mut args: Vec<String> = env::args().skip(1).collect();
+    // What follows `--` in `udb run` belongs to the command it starts.
+    let child = (args.first().map(String::as_str) == Some("run"))
+        .then(|| args.iter().position(|arg| arg == "--"))
+        .flatten()
+        .map(|at| args.split_off(at))
+        .unwrap_or_default();
     match broker_connect::take_tls_flags(&mut args) {
         // Before any thread starts, so a flag wins over `.env` and the shell.
         Ok(variables) => {
@@ -769,8 +802,12 @@ pub fn run() {
     init_observability();
     // Install the rustls CryptoProvider before ANY TLS config is built (serve
     // TLS, PG client TLS, OIDC, object-store clients). rustls 0.23 cannot
-    // auto-select when both aws-lc-rs and ring are linked. See bug_report.md.
+    // auto-select when both aws-lc-rs and ring are linked.
     install_default_crypto_provider();
+    args.extend(child);
+    if let Some(code) = run_signed_in_command(&args) {
+        process::exit(code);
+    }
     let (command, proto_root, namespace, serve_addr) = parse_args(&args);
     if let Command::InvalidUsage { message } = &command {
         eprintln!("{message}");
@@ -1985,6 +2022,12 @@ pub fn run() {
             {
                 udb::generation::lint::add_parser_findings(&mut report, &parsed.diagnostics);
             }
+            // A proto tree with no entity has none to report.
+            if let Ok(entities) = udb::runtime::sdk_manifest::entity_manifest_from_proto_dir(
+                std::path::Path::new(&proto_root),
+            ) {
+                udb::generation::lint::add_enum_go_package_findings(&mut report, &entities);
+            }
             let exit_code = if report.passed { 0 } else { 1 };
             // Style hint (raw-source pass): the manifest lint runs on the
             // compiled descriptor and cannot see physical line layout. Dense
@@ -2004,7 +2047,11 @@ pub fn run() {
             }
             let mut dense_hints = Vec::new();
             scan_dense_aggregate_annotations(&proto_root, &mut dense_hints);
-            for hint in &dense_hints {
+            // Copies of UDB's own protos (`udb proto export`) are not the reader's to
+            // change.
+            let own = std::path::Path::new(&proto_root).join("udb").join("core");
+            let own = own.display().to_string();
+            for hint in dense_hints.iter().filter(|hint| !hint.starts_with(&own)) {
                 eprintln!("lint[style] {hint}");
             }
             let use_human = args.iter().any(|a| a == "--human")
@@ -2038,6 +2085,8 @@ pub fn run() {
             role,
             subject,
             service_roles,
+            methods,
+            tables,
         } => {
             // The declared accounts' roles are service roles too.
             let mut service_roles = service_roles;
@@ -2143,6 +2192,29 @@ pub fn run() {
                     "ungranted": ungranted,
                 });
             }
+            let mut rights_section = serde_json::Value::Null;
+            if !methods.is_empty() || !tables.is_empty() {
+                let account = ops_cli::code_scan_principal(&identities, &identity, &role, &subject)
+                    .unwrap_or_else(|err| {
+                        eprintln!("check: {}", err.replace("--code", "--method and --table"));
+                        process::exit(1);
+                    });
+                let messages: Vec<String> = manifest
+                    .tables
+                    .iter()
+                    .map(|table| table.message_fqn())
+                    .collect();
+                let needs = rights_check::check(
+                    &methods,
+                    &tables,
+                    &messages,
+                    loaded_policies.as_deref().unwrap_or_default(),
+                    &account,
+                    &purpose,
+                );
+                passed &= rights_check::all_allowed(&needs);
+                rights_section = serde_json::to_value(&needs).unwrap_or_default();
+            }
             if let Some(loaded) = loaded {
                 let coverage = loaded.as_ref().ok().map(|policies| {
                     policy_coverage(policies, &manifest, &proto_root, &service_roles)
@@ -2173,6 +2245,7 @@ pub fn run() {
                     "policy": policy_section,
                     "coverage": coverage_section,
                     "code": code_section,
+                    "rights": rights_section,
                 }),
                 "check report",
             );
@@ -2381,7 +2454,7 @@ pub fn run() {
             // NOT "listening" yet: the gRPC socket binds only at the END of
             // serve() (after the full startup lifecycle, ~minutes against a remote
             // DB). Claiming "listening" here made port probes + clients treat the
-            // broker as up ~2 min early and crash-loop (UDB_FRICTION §3). The
+            // broker as up ~2 min early and crash-loop. The
             // truthful "ready" line is logged by serve() once bootstrap completes.
             eprintln!("udb DataBroker starting (bootstrapping; gRPC {addr} not yet accepting)");
             let stack_size = serve_thread_stack_size();

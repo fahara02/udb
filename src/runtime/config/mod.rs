@@ -545,7 +545,7 @@ impl ServiceSettings {
         explicit_mtls: Option<bool>,
     ) {
         if production_env {
-            // UDB_FRICTION §1: production mandates TLS + mTLS. If the operator
+            // production mandates TLS + mTLS. If the operator
             // explicitly asked to turn either OFF, that request is being
             // overridden — say so loudly instead of silently re-forcing it (the
             // silent re-force previously cost real debugging time).
@@ -1094,7 +1094,7 @@ pub struct MigrationOptions {
     pub force_reseed: bool,
     /// Explicitly skip live PostgreSQL verification when the manifest checksum is unchanged.
     pub skip_unchanged_verify: bool,
-    /// UDB_FRICTION §4: when the persisted manifest checksum equals the current
+    /// when the persisted manifest checksum equals the current
     /// one, skip the ENTIRE expensive generate/apply/provision/verify suite and
     /// go straight to serve (a ~2-min remote-DB re-bootstrap on every restart
     /// otherwise). Opt-in; `force_sync`/`force_reseed`/`dry_run` bypass it. The

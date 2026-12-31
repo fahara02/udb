@@ -13,7 +13,7 @@
 │    UNIVERSAL DATA BROKER                                                   │
 │    gRPC data plane | native control plane | tenant/project scope guard     │
 │                                                                            │
-│    crate v0.6.33 | protocol v1.0.0                                          │
+│    crate v0.6.34 | protocol v1.0.0                                          │
 └────────────────────────────────────────────────────────────────────────────┘
 ```
 These pages document UDB, the Universal Data Broker — one typed API in
@@ -21,18 +21,26 @@ front of many databases and the backend services (auth, secrets, search, jobs,
 storage, and more) you'd otherwise stitch together yourself. This page is the
 map: find what you're trying to do in the left column and follow the link.
 
-**Start here:** new to UDB? Read the [project overview](../README.md) and follow
-its [Quick Start](../README.md#quick-start), then
-[integration.md](integration.md) to connect an application. When you're ready
-for more, jump straight to the guide that matches your task below.
+**Start here:** [First project](first-project.md). All commands:
+[cli/README.md](cli/README.md).
 
-This is the public documentation for UDB 0.6.33. The guides are grouped by what you're doing: understanding the architecture,
-annotating your protos, integrating an app, using the native services, running
-UDB in production, securing it, testing it, and picking an SDK.
+This is the public documentation for UDB 0.6.34. The guides are listed by task.
 
-## Guides
+## By task
 
-Each row is a task. Read across to the guide that covers it.
+| I want to | Read |
+|---|---|
+| Build a first project | [first-project.md](first-project.md) |
+| Change a model that already has data | [schema-change.md](schema-change.md) |
+| Give a service its own account | [service-accounts.md](service-accounts.md) |
+| Upload and download files | [files.md](files.md) |
+| Add audio and video calls (`udb gen calls`) | [calls.md](calls.md) |
+| Keep secrets and keys | [vault.md](vault.md) |
+| Back up and restore | [backup.md](backup.md) |
+| Move a live database off a superuser | [superuser-move.md](superuser-move.md) |
+| Know the settings each feature needs | [settings-by-feature.md](settings-by-feature.md) |
+
+## Reference
 
 | Need | Read |
 |---|---|
@@ -44,14 +52,12 @@ Each row is a task. Read across to the guide that covers it.
 | Migrating from a hand-written udb wrapper: what the SDK and broker now provide | [migrating-from-a-wrapper.md](migrating-from-a-wrapper.md) |
 | Error reasons: the stable `UDB_*` codes every refusal carries, with fixes | [error-reasons.md](error-reasons.md) |
 | Wire types: the JSON shape of every PostgreSQL column type in a record | [wire-types.md](wire-types.md) |
-| Audio and video calls in a web page, guests included | [calls.md](calls.md) |
 | Native auth, authz, IdP, storage, assets, WebRTC, and SDK facades | [native-services.md](native-services.md) |
 | Production readiness, config, runbooks, SLOs, and validation | [operations.md](operations.md) |
 | Upgrading a database that already has data: pre-flight checks, approval plans, rehearsing on a clone, and what to do when startup fails after a migration applied | [upgrading.md](upgrading.md) |
 | Changing YOUR OWN model once it holds rows: the day-2 loop, worked end to end | [examples/schema_change](../examples/schema_change) |
 | From-scratch hardened/enterprise bring-up: minimal env set, TLS/mTLS, auth-plane exposure, ABAC vs policy_rules, pooler-safe DSN, SDK mTLS | [enterprise-deployment.md](enterprise-deployment.md) |
 | Request context, identity, authorization, sensitive data, and compliance profiles | [security.md](security.md) |
-| Service accounts acting for users: what a service token carries, CheckAccess for a user, acting in another tenant, phone-only users, lock contention | [service-accounts.md](service-accounts.md) |
 | Auth operator runbooks: readiness failures, login and MFA failures, key rotation, denial spikes, policy drift | [auth-runbooks.md](auth-runbooks.md) |
 | High-availability deployment: the 3-replica reference architecture | [deploy-ha.md](deploy-ha.md) |
 | Service-level objectives: per-RPC latency budgets and the metrics that measure them | [slo.md](slo.md) |

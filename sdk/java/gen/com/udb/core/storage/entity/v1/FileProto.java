@@ -45,7 +45,7 @@ public final class FileProto {
       "obuf/timestamp.proto\032\033udb/core/common/v1" +
       "/db.proto\032!udb/core/common/v1/security.p" +
       "roto\032\036udb/core/common/v1/types.proto\032&ud" +
-      "b/core/storage/entity/v1/enums.proto\"\344\026\n" +
+      "b/core/storage/entity/v1/enums.proto\"\212\030\n" +
       "\004File\022C\n\007file_id\030\001 \001(\tB*\202\267\030&\n\007file_id\022\004U" +
       "UID\030\001(\001:\021gen_random_uuid()R\006fileId\0227\n\tte" +
       "nant_id\030\002 \001(\tB\032\202\267\030\026\n\ttenant_id\022\004UUID\030\001\230\002" +
@@ -103,29 +103,33 @@ public final class FileProto {
       " verdictR\tscannedBy\022s\n\013scan_detail\030\032 \001(\t" +
       "BR\202\267\030N\n\013scan_detail\022\004TEXTZ9Signature nam" +
       "e or failure reason from the scanning en" +
-      "gineR\nscanDetail:\350\004\372\266\030\305\003\n\005files\022\013udb_sto" +
-      "rage\030\001 \001*BObject-storage file metadata f" +
-      "or uploads, downloads, and lifecycle0\0018\001" +
-      "@\001b\245\001\n\030storage_tenant_isolation\032\206\001(tenan" +
-      "t_id = NULLIF(current_setting(\'app.curre" +
-      "nt_tenant_id\', true), \'\')::uuid OR curre" +
-      "nt_setting(\'app.platform_admin\', true) =" +
-      " \'true\')(\001h\001\212\001$\n\020idx_files_tenant\022\005BTREE" +
-      "Z\ttenant_id\212\001:\n\023idx_files_reference\022\005BTR" +
-      "EEZ\014reference_idZ\016reference_type\212\001+\n\025idx" +
-      "_files_uploaded_by\022\005BTREEZ\013uploaded_by\362\001" +
-      "\025udb.storage.files.cdc\372\001\014storage:read\212\262\031" +
-      "\231\001\n\006tenant\032\ttenant_id*4tenant_id = curre" +
-      "nt_setting(\'app.current_tenant_id\')2\013sof" +
-      "t_delete:\023storage.operational@\373\023H\002R\006tena" +
-      "ntZ\010standardr\025tenant.data_residencyB\200\002\n\036" +
-      "com.udb.core.storage.entity.v1B\tFileProt" +
-      "oP\001ZFgithub.com/fahara02/udb/sdk/go/gen/" +
-      "udb/core/storage/entity/v1;entityv1\242\002\004UC" +
-      "SE\252\002\032Udb.Core.Storage.Entity.V1\312\002\032Udb\\Co" +
-      "re\\Storage\\Entity\\V1\342\002&Udb\\GPBMetadata\\C" +
-      "ore\\Storage\\Entity\\V1\352\002\036Udb::Core::Stora" +
-      "ge::Entity::V1b\006proto3"
+      "gineR\nscanDetail\022r\n\rowner_user_id\030\033 \001(\tB" +
+      "N\202\267\030J\n\rowner_user_id\022\004UUIDZ3Person the f" +
+      "ile belongs to; NULL means the uploaderR" +
+      "\013ownerUserId:\232\005\372\266\030\367\003\n\005files\022\013udb_storage" +
+      "\030\001 \001*BObject-storage file metadata for u" +
+      "ploads, downloads, and lifecycle0\0018\001@\001b\245" +
+      "\001\n\030storage_tenant_isolation\032\206\001(tenant_id" +
+      " = NULLIF(current_setting(\'app.current_t" +
+      "enant_id\', true), \'\')::uuid OR current_s" +
+      "etting(\'app.platform_admin\', true) = \'tr" +
+      "ue\')(\001h\001\212\001$\n\020idx_files_tenant\022\005BTREEZ\tte" +
+      "nant_id\212\001:\n\023idx_files_reference\022\005BTREEZ\014" +
+      "reference_idZ\016reference_type\212\001+\n\025idx_fil" +
+      "es_uploaded_by\022\005BTREEZ\013uploaded_by\212\001/\n\027i" +
+      "dx_files_owner_user_id\022\005BTREEZ\rowner_use" +
+      "r_id\362\001\025udb.storage.files.cdc\372\001\014storage:r" +
+      "ead\212\262\031\231\001\n\006tenant\032\ttenant_id*4tenant_id =" +
+      " current_setting(\'app.current_tenant_id\'" +
+      ")2\013soft_delete:\023storage.operational@\373\023H\002" +
+      "R\006tenantZ\010standardr\025tenant.data_residenc" +
+      "yB\200\002\n\036com.udb.core.storage.entity.v1B\tFi" +
+      "leProtoP\001ZFgithub.com/fahara02/udb/sdk/g" +
+      "o/gen/udb/core/storage/entity/v1;entityv" +
+      "1\242\002\004UCSE\252\002\032Udb.Core.Storage.Entity.V1\312\002\032" +
+      "Udb\\Core\\Storage\\Entity\\V1\342\002&Udb\\GPBMeta" +
+      "data\\Core\\Storage\\Entity\\V1\352\002\036Udb::Core:" +
+      ":Storage::Entity::V1b\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -141,7 +145,7 @@ public final class FileProto {
     internal_static_udb_core_storage_entity_v1_File_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_udb_core_storage_entity_v1_File_descriptor,
-        new java.lang.String[] { "FileId", "TenantId", "ProjectId", "Filename", "ContentType", "SizeBytes", "Backend", "Bucket", "ObjectKey", "Url", "CdnUrl", "FileType", "ReferenceId", "ReferenceType", "IsPublic", "Status", "Checksum", "ExpiresAt", "UploadedBy", "AuditInfo", "DeletedAt", "DeletedBy", "ScanVerdict", "ScannedAt", "ScannedBy", "ScanDetail", });
+        new java.lang.String[] { "FileId", "TenantId", "ProjectId", "Filename", "ContentType", "SizeBytes", "Backend", "Bucket", "ObjectKey", "Url", "CdnUrl", "FileType", "ReferenceId", "ReferenceType", "IsPublic", "Status", "Checksum", "ExpiresAt", "UploadedBy", "AuditInfo", "DeletedAt", "DeletedBy", "ScanVerdict", "ScannedAt", "ScannedBy", "ScanDetail", "OwnerUserId", });
     descriptor.resolveAllFeaturesImmutable();
     com.google.protobuf.TimestampProto.getDescriptor();
     com.udb.core.common.v1.DbProto.getDescriptor();

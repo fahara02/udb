@@ -35,6 +35,7 @@ private static final long serialVersionUID = 0L;
     fileType_ = "";
     referenceId_ = "";
     referenceType_ = "";
+    ownerUserId_ = "";
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -394,6 +395,55 @@ private static final long serialVersionUID = 0L;
     return updateMask_ == null ? com.google.protobuf.FieldMask.getDefaultInstance() : updateMask_;
   }
 
+  public static final int OWNER_USER_ID_FIELD_NUMBER = 10;
+  @SuppressWarnings("serial")
+  private volatile java.lang.Object ownerUserId_ = "";
+  /**
+   * <pre>
+   * The person the file belongs to; see RegisterUploadRequest. Name it in
+   * update_mask with an empty value to give the file back to its uploader.
+   * </pre>
+   *
+   * <code>string owner_user_id = 10 [json_name = "ownerUserId"];</code>
+   * @return The ownerUserId.
+   */
+  @java.lang.Override
+  public java.lang.String getOwnerUserId() {
+    java.lang.Object ref = ownerUserId_;
+    if (ref instanceof java.lang.String) {
+      return (java.lang.String) ref;
+    } else {
+      com.google.protobuf.ByteString bs =
+          (com.google.protobuf.ByteString) ref;
+      java.lang.String s = bs.toStringUtf8();
+      ownerUserId_ = s;
+      return s;
+    }
+  }
+  /**
+   * <pre>
+   * The person the file belongs to; see RegisterUploadRequest. Name it in
+   * update_mask with an empty value to give the file back to its uploader.
+   * </pre>
+   *
+   * <code>string owner_user_id = 10 [json_name = "ownerUserId"];</code>
+   * @return The bytes for ownerUserId.
+   */
+  @java.lang.Override
+  public com.google.protobuf.ByteString
+      getOwnerUserIdBytes() {
+    java.lang.Object ref = ownerUserId_;
+    if (ref instanceof java.lang.String) {
+      com.google.protobuf.ByteString b =
+          com.google.protobuf.ByteString.copyFromUtf8(
+              (java.lang.String) ref);
+      ownerUserId_ = b;
+      return b;
+    } else {
+      return (com.google.protobuf.ByteString) ref;
+    }
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -435,6 +485,9 @@ private static final long serialVersionUID = 0L;
     if (((bitField0_ & 0x00000002) != 0)) {
       output.writeMessage(9, getUpdateMask());
     }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(ownerUserId_)) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 10, ownerUserId_);
+    }
     getUnknownFields().writeTo(output);
   }
 
@@ -472,6 +525,9 @@ private static final long serialVersionUID = 0L;
     if (((bitField0_ & 0x00000002) != 0)) {
       size += com.google.protobuf.CodedOutputStream
         .computeMessageSize(9, getUpdateMask());
+    }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(ownerUserId_)) {
+      size += com.google.protobuf.GeneratedMessage.computeStringSize(10, ownerUserId_);
     }
     size += getUnknownFields().getSerializedSize();
     memoizedSize = size;
@@ -512,6 +568,8 @@ private static final long serialVersionUID = 0L;
       if (!getUpdateMask()
           .equals(other.getUpdateMask())) return false;
     }
+    if (!getOwnerUserId()
+        .equals(other.getOwnerUserId())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -546,6 +604,8 @@ private static final long serialVersionUID = 0L;
       hash = (37 * hash) + UPDATE_MASK_FIELD_NUMBER;
       hash = (53 * hash) + getUpdateMask().hashCode();
     }
+    hash = (37 * hash) + OWNER_USER_ID_FIELD_NUMBER;
+    hash = (53 * hash) + getOwnerUserId().hashCode();
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -696,6 +756,7 @@ private static final long serialVersionUID = 0L;
         updateMaskBuilder_.dispose();
         updateMaskBuilder_ = null;
       }
+      ownerUserId_ = "";
       return this;
     }
 
@@ -761,6 +822,9 @@ private static final long serialVersionUID = 0L;
             : updateMaskBuilder_.build();
         to_bitField0_ |= 0x00000002;
       }
+      if (((from_bitField0_ & 0x00000200) != 0)) {
+        result.ownerUserId_ = ownerUserId_;
+      }
       result.bitField0_ |= to_bitField0_;
     }
 
@@ -816,6 +880,11 @@ private static final long serialVersionUID = 0L;
       }
       if (other.hasUpdateMask()) {
         mergeUpdateMask(other.getUpdateMask());
+      }
+      if (!other.getOwnerUserId().isEmpty()) {
+        ownerUserId_ = other.ownerUserId_;
+        bitField0_ |= 0x00000200;
+        onChanged();
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -890,6 +959,11 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000100;
               break;
             } // case 74
+            case 82: {
+              ownerUserId_ = input.readStringRequireUtf8();
+              bitField0_ |= 0x00000200;
+              break;
+            } // case 82
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -1635,6 +1709,103 @@ private static final long serialVersionUID = 0L;
         updateMask_ = null;
       }
       return updateMaskBuilder_;
+    }
+
+    private java.lang.Object ownerUserId_ = "";
+    /**
+     * <pre>
+     * The person the file belongs to; see RegisterUploadRequest. Name it in
+     * update_mask with an empty value to give the file back to its uploader.
+     * </pre>
+     *
+     * <code>string owner_user_id = 10 [json_name = "ownerUserId"];</code>
+     * @return The ownerUserId.
+     */
+    public java.lang.String getOwnerUserId() {
+      java.lang.Object ref = ownerUserId_;
+      if (!(ref instanceof java.lang.String)) {
+        com.google.protobuf.ByteString bs =
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        ownerUserId_ = s;
+        return s;
+      } else {
+        return (java.lang.String) ref;
+      }
+    }
+    /**
+     * <pre>
+     * The person the file belongs to; see RegisterUploadRequest. Name it in
+     * update_mask with an empty value to give the file back to its uploader.
+     * </pre>
+     *
+     * <code>string owner_user_id = 10 [json_name = "ownerUserId"];</code>
+     * @return The bytes for ownerUserId.
+     */
+    public com.google.protobuf.ByteString
+        getOwnerUserIdBytes() {
+      java.lang.Object ref = ownerUserId_;
+      if (ref instanceof String) {
+        com.google.protobuf.ByteString b =
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        ownerUserId_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+    /**
+     * <pre>
+     * The person the file belongs to; see RegisterUploadRequest. Name it in
+     * update_mask with an empty value to give the file back to its uploader.
+     * </pre>
+     *
+     * <code>string owner_user_id = 10 [json_name = "ownerUserId"];</code>
+     * @param value The ownerUserId to set.
+     * @return This builder for chaining.
+     */
+    public Builder setOwnerUserId(
+        java.lang.String value) {
+      if (value == null) { throw new NullPointerException(); }
+      ownerUserId_ = value;
+      bitField0_ |= 0x00000200;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * The person the file belongs to; see RegisterUploadRequest. Name it in
+     * update_mask with an empty value to give the file back to its uploader.
+     * </pre>
+     *
+     * <code>string owner_user_id = 10 [json_name = "ownerUserId"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearOwnerUserId() {
+      ownerUserId_ = getDefaultInstance().getOwnerUserId();
+      bitField0_ = (bitField0_ & ~0x00000200);
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * The person the file belongs to; see RegisterUploadRequest. Name it in
+     * update_mask with an empty value to give the file back to its uploader.
+     * </pre>
+     *
+     * <code>string owner_user_id = 10 [json_name = "ownerUserId"];</code>
+     * @param value The bytes for ownerUserId to set.
+     * @return This builder for chaining.
+     */
+    public Builder setOwnerUserIdBytes(
+        com.google.protobuf.ByteString value) {
+      if (value == null) { throw new NullPointerException(); }
+      checkByteStringIsUtf8(value);
+      ownerUserId_ = value;
+      bitField0_ |= 0x00000200;
+      onChanged();
+      return this;
     }
 
     // @@protoc_insertion_point(builder_scope:udb.core.storage.services.v1.UpdateFileRequest)

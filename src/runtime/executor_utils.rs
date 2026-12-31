@@ -1120,7 +1120,7 @@ fn verbose_db_errors() -> bool {
 }
 
 /// Re-contextualise a downstream `tonic::Status` by prefixing its message with
-/// `context`, WITHOUT changing its code (bug_report.md B4). Use this at handler
+/// `context`, WITHOUT changing its code. Use this at handler
 /// wrap sites where the downstream value is already a typed `Status` — wrapping
 /// it in `Status::internal(format!(...))` would clobber the correct code (e.g.
 /// turn an `InvalidArgument`/`AlreadyExists` into `Internal`).

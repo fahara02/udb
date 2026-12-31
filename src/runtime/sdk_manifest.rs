@@ -684,39 +684,29 @@ fn entity_descriptor_from_table(
             .columns
             .iter()
             .map(|column| {
+                // A declared `enum_values` list is the CHECK's, which may hold short
+                // tokens or a subset: the proto enum's own names, when it resolves,
+                // give the prefix, and its package gives the Go type.
                 let (enum_values, enum_cross_package, enum_go_import) =
-                    if column.enum_values.is_empty() {
-                        match resolve_enum(&column.proto_type, &table.proto_package, enum_registry)
-                        {
-                            // Cross-package is derived from the MATCHED enum's package,
-                            // not a raw-string heuristic (so a same-package nested enum
-                            // is not mistaken for cross-package).
-                            Some((fqn, values, go_package)) => {
-                                let cross = enum_package_of_fqn(&fqn) != table.proto_package;
-                                // Only a cross-package enum needs its Go type qualified;
-                                // a same-package one uses the entity's own import alias.
-                                let go_import = if cross {
-                                    enum_go_import_from(&fqn, &go_package)
-                                } else {
-                                    None
-                                };
-                                (values, cross, go_import)
-                            }
-                            None => (Vec::new(), false, None),
+                    match resolve_enum(&column.proto_type, &table.proto_package, enum_registry) {
+                        // Cross-package is derived from the MATCHED enum's package, not a
+                        // raw-string heuristic (so a same-package nested enum is not
+                        // mistaken for cross-package). Only a cross-package enum needs its
+                        // Go type qualified.
+                        Some((fqn, values, go_package)) => {
+                            let cross = enum_package_of_fqn(&fqn) != table.proto_package;
+                            let go_import = cross
+                                .then(|| enum_go_import_from(&fqn, &go_package))
+                                .flatten();
+                            (values, cross, go_import)
                         }
-                    } else {
-                        // Pre-annotated `enum_values` (the embedded-descriptor path, which
-                        // is never rendered by the Go entity emitter): fall back to the
-                        // reference heuristic for the cross-package flag. The declared list
-                        // is the CHECK's, which may hold short tokens or a subset; the
-                        // proto enum's own names, when they resolve, give the prefix.
-                        let cross =
-                            enum_type_is_cross_package(&column.proto_type, &table.proto_package);
-                        let values =
-                            resolve_enum(&column.proto_type, &table.proto_package, enum_registry)
-                                .map(|(_, values, _)| values)
-                                .unwrap_or_else(|| column.enum_values.clone());
-                        (values, cross, None)
+                        // The embedded-descriptor path: no registry, a declared list.
+                        None if !column.enum_values.is_empty() => (
+                            column.enum_values.clone(),
+                            enum_type_is_cross_package(&column.proto_type, &table.proto_package),
+                            None,
+                        ),
+                        None => (Vec::new(), false, None),
                     };
                 // The numbers belong to the resolved enum's own names; a declared list
                 // that did not resolve carries none.
@@ -1549,6 +1539,7 @@ message Order {
   OrderStatus status = 2;
   acme.geo.v1.Region region = 3;
   repeated string tags = 4;
+  acme.geo.v1.Region listed_region = 5 [(column) = { enum_values: "REGION_EAST" }];
 }
 "#,
         )
@@ -1600,6 +1591,13 @@ message Order {
             Some("github.com/acme/geo/v1;geov1.Region"),
             "the enum's own go_package must be plumbed through for Go qualification"
         );
+        // A column that lists its allowed values keeps the enum's package too: a unique
+        // key over it needs the Go type.
+        assert_eq!(
+            col("listed_region").enum_go_import,
+            col("region").enum_go_import
+        );
+        assert_eq!(col("listed_region").check_values, ["REGION_EAST"]);
         // V19-4 input: repeated survives as is_array for the emitter's skip.
         assert!(col("tags").is_array, "repeated field must carry is_array");
         // V19-3: proto-declared vs broker-injected audit columns.

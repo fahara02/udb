@@ -803,6 +803,21 @@ def test_broker_that_cannot_dead_letter_stops_the_consumer(fake: Fake, project, 
     assert not project.data.call("ListDlqEvents", types_pb2.DlqListRequest()).events, poison_id
 
 
+def test_a_planned_end_of_the_stream_is_a_renewal_not_an_error(fake: Fake, project, tenant: str) -> None:
+    fake.inject_fault(
+        Fault(code=grpc.StatusCode.UNAUTHENTICATED, method="PublishCDC", reason="UDB_SUBSCRIPTION_RENEW", times=1)
+    )
+    errors: list[Exception] = []
+    renewed: list[bool] = []
+    options = ConsumeOptions(on_error=errors.append, on_renew=lambda: renewed.append(True), from_earliest=True, **FAST_CONSUMER)
+    _emit_keys(fake, tenant, "k1")
+    consumer = _Run(project, "renewal", None, options=options)
+    consumer.wait_for(lambda: len(consumer.handled) >= 1)
+    consumer.stop.set()
+    consumer.finish()
+    assert renewed == [True] and not errors, errors
+
+
 def test_lost_ack_is_retried_without_handling_again(fake: Fake, project, tenant: str) -> None:
     _emit_keys(fake, tenant, "k1", "k2")
     fake.inject_fault(Fault(code=grpc.StatusCode.UNAVAILABLE, method="AckCdcEvents", times=1))

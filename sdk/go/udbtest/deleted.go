@@ -8,6 +8,10 @@ import (
 // DeletedReadScope is the scope a Select needs to set include_deleted.
 const DeletedReadScope = "udb:deleted:read"
 
+// DeletedReadScopeFor is the scope for the deleted rows of one entity, named by
+// its full message name.
+func DeletedReadScopeFor(messageType string) string { return DeletedReadScope + ":" + messageType }
+
 // DeletedRead is the audit record of one Select that included soft-deleted
 // rows, as the broker writes it to its audit log.
 type DeletedRead struct {
@@ -28,9 +32,9 @@ func (f *Fake) DeletedReads() []DeletedRead {
 }
 
 // admitIncludeDeleted refuses an include_deleted read the broker refuses: the
-// caller lacks udb:deleted:read, or the entity has no soft delete.
+// caller lacks udb:deleted:read (or that scope for this entity), or the entity has no soft delete.
 func (e *entity) admitIncludeDeleted(identity Identity) error {
-	if !hasScope(identity, DeletedReadScope) {
+	if !hasScope(identity, DeletedReadScope) && !hasScope(identity, DeletedReadScopeFor(e.messageType)) {
 		r := refuse(codes.PermissionDenied, "UDB_DELETED_READ_SCOPE_MISSING", "include_deleted needs scope "+DeletedReadScope).(*refusal)
 		r.detail = &entityv1.ErrorDetail{Reason: r.reason, Kind: entityv1.ErrorKind_ERROR_KIND_PERMISSION,
 			Missing: map[string]string{"scope": DeletedReadScope}}

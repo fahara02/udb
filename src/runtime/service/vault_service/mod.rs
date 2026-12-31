@@ -69,8 +69,12 @@ mod errors;
 mod events;
 mod handlers;
 mod lifecycle;
+mod listings;
+#[cfg(test)]
+mod listings_live;
 mod model;
 mod oauth;
+pub(crate) mod path_rules;
 #[cfg(test)]
 mod project_store_live;
 mod quota;
@@ -98,6 +102,7 @@ pub use config::{vault_db_lease_reaper_batch, vault_db_lease_reaper_interval};
 pub use workers::run_vault_db_lease_reaper_once;
 
 /// Postgres-backed `VaultService` handler.
+#[derive(Clone)]
 pub struct VaultServiceImpl {
     /// Runtime handle for the master-key envelope (KEK wrap/unwrap) and typed
     /// native-entity dispatch.
@@ -110,6 +115,8 @@ pub struct VaultServiceImpl {
     /// Shared per-tenant fair-admission manager (same one the data plane uses).
     pub(crate) channels: Option<ChannelManager>,
     pub(crate) metrics: Arc<dyn MetricsRecorder>,
+    /// The live policy set, for the rules about single names ([`path_rules`]).
+    pub(crate) authz_snapshot: Option<Arc<arc_swap::ArcSwap<crate::runtime::authz::AuthzSnapshot>>>,
     /// Test-only seal override. `Some(true)` forces SEALED (exercise the
     /// fail-closed gate); `Some(false)` forces UNSEALED (exercise the
     /// cross-tenant guard without a configured master key); `None` in production
@@ -123,6 +130,7 @@ impl VaultServiceImpl {
             runtime: None,
             catalog: None,
             outbox_relation: None,
+            authz_snapshot: None,
             channels: None,
             metrics: Arc::new(NoopMetrics),
             seal_override: None,
@@ -131,6 +139,14 @@ impl VaultServiceImpl {
 
     pub(crate) fn with_runtime(mut self, runtime: Option<Arc<DataBrokerRuntime>>) -> Self {
         self.runtime = runtime;
+        self
+    }
+
+    pub(crate) fn with_authz_snapshot(
+        mut self,
+        snapshot: Option<Arc<arc_swap::ArcSwap<crate::runtime::authz::AuthzSnapshot>>>,
+    ) -> Self {
+        self.authz_snapshot = snapshot;
         self
     }
 
@@ -262,7 +278,7 @@ impl VaultServiceImpl {
                 operation,
                 "active_project_catalog",
                 format!(
-                    "vault project '{}' has no explicitly active catalog; default-project fallback is refused",
+                    "vault project '{}' has no ACTIVE catalog, and another project's is never used for it: run `udb up`, or `udb catalog bootstrap --project <id>`",
                     context.project_id
                 ),
             ));
@@ -396,6 +412,27 @@ impl VaultService for VaultServiceImpl {
         handlers::decrypt(self, request).await
     }
 
+    async fn list_transit_keys(
+        &self,
+        request: Request<vault_pb::ListTransitKeysRequest>,
+    ) -> Result<Response<vault_pb::ListTransitKeysResponse>, Status> {
+        listings::list_transit_keys(self, request).await
+    }
+
+    async fn list_secret_versions(
+        &self,
+        request: Request<vault_pb::ListSecretVersionsRequest>,
+    ) -> Result<Response<vault_pb::ListSecretVersionsResponse>, Status> {
+        listings::list_secret_versions(self, request).await
+    }
+
+    async fn list_database_credentials(
+        &self,
+        request: Request<vault_pb::ListDatabaseCredentialsRequest>,
+    ) -> Result<Response<vault_pb::ListDatabaseCredentialsResponse>, Status> {
+        listings::list_database_credentials(self, request).await
+    }
+
     async fn batch_encrypt(
         &self,
         request: Request<vault_pb::BatchEncryptRequest>,
@@ -504,6 +541,7 @@ impl DataBrokerService {
         VaultServiceImpl::new()
             .with_runtime(Some(runtime))
             .with_catalog(Some(self.catalog.clone()))
+            .with_authz_snapshot(Some(self.authz_snapshot()))
             .with_outbox(Some(outbox))
             .with_channels(channels)
             .with_metrics(self.metrics.clone())

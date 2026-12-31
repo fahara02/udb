@@ -35,6 +35,7 @@ use super::errors::{
     vault_db_reconciliation_status, vault_field_violation, vault_internal_status,
     vault_required_field,
 };
+use super::path_rules::VaultRight;
 
 const MAX_IDEMPOTENCY_KEY_BYTES: usize = 128;
 const MAX_REVOCATION_REASON_BYTES: usize = 2_048;
@@ -229,6 +230,50 @@ pub(crate) async fn load_lease_by_id(
         .as_ref()
         .map(lease_from_row)
         .transpose()
+}
+
+/// One page of a project's leases by id, for a listing. An empty `role_name` is every
+/// role; `after` is the last id of the previous page.
+pub(crate) async fn list_leases(
+    pool: &PgPool,
+    tenant_id: &str,
+    project_id: &str,
+    role_name: &str,
+    include_revoked: bool,
+    after: &str,
+    limit: usize,
+) -> Result<Vec<DbCredentialLease>, Status> {
+    let model = lease_model();
+    let sql = format!(
+        "SELECT {} FROM {} WHERE {} = $1 AND {} = $2 AND ($3 = '' OR {} = $3) \
+         AND ($4 OR {} <> '{DB_LEASE_REVOKED}') AND ($5 = '' OR {id} > NULLIF($5, '')::uuid) \
+         ORDER BY {id} LIMIT $6",
+        lease_projection(&model),
+        model.relation,
+        model.q("tenant_id"),
+        model.q("project_id"),
+        model.q("role_name"),
+        model.q("state"),
+        id = model.q("lease_id"),
+    );
+    sqlx::query(&sql)
+        .bind(tenant_id)
+        .bind(project_id)
+        .bind(role_name)
+        .bind(include_revoked)
+        .bind(after)
+        .bind(limit as i64)
+        .fetch_all(pool)
+        .await
+        .map_err(|err| {
+            vault_internal_status(
+                "database_credential_lease_list",
+                format!("database credential leases could not be listed: {err}"),
+            )
+        })?
+        .iter()
+        .map(lease_from_row)
+        .collect()
 }
 
 pub(crate) async fn load_reconciliation_candidates(
@@ -464,6 +509,8 @@ pub(crate) async fn generate_database_credentials(
     validate_request_scope(&metadata, &req.tenant_id, &req.project_id)?;
     let tenant_id = req.tenant_id.trim().to_string();
     let role_name = req.role_name.trim().to_string();
+    svc.authorize_name(VaultRight::IssueDbLogin, &role_name)
+        .await?;
     validate_db_role_alias(&role_name)?;
     let idempotency_key = req.idempotency_key.trim().to_string();
     if idempotency_key.is_empty() {

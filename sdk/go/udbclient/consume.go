@@ -78,8 +78,12 @@ type ConsumeOptions struct {
 	FromEarliest bool
 	// OnError observes handler failures and reconnects (optional).
 	OnError func(err error)
+	// OnRenew is called instead of OnError when the broker ended the stream as
+	// planned, because its credential expired or it reached its maximum age
+	// (optional). The consumer authenticates again and continues; nothing is lost.
+	OnRenew func()
 	// OnConnected is called each time the broker has accepted the subscription,
-	// first connection included (optional). Between OnError and the next
+	// first connection included (optional). Between OnError or OnRenew and the next
 	// OnConnected the consumer is not receiving.
 	OnConnected func()
 	// OnCaughtUp is called once per connection, when the stream has read the
@@ -215,7 +219,11 @@ func Consume[T proto.Message](ctx context.Context, u *Udb, name, topicPattern st
 		if progress.settlements != before || status.Code(err) == codes.Unauthenticated {
 			reconnectDelay = o.Backoff
 		}
-		if o.OnError != nil {
+		if Inspect(err).Reason == "UDB_SUBSCRIPTION_RENEW" {
+			if o.OnRenew != nil {
+				o.OnRenew()
+			}
+		} else if o.OnError != nil {
 			o.OnError(fmt.Errorf("udb: consumer %s reconnecting: %w", name, err))
 		}
 		timer := time.NewTimer(reconnectDelay)

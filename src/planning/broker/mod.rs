@@ -2761,6 +2761,7 @@ fn compile_filter_predicates(
                         " AND "
                     };
                     let compiled = compile_filter_group(
+                        key,
                         nested,
                         allowed,
                         encrypted,
@@ -2834,7 +2835,22 @@ fn compile_filter_predicates(
     }
 }
 
+/// `$and` / `$or` was given something else than a list. An unset list in the
+/// caller's language arrives as `null`.
+fn logical_operator_needs_array(operator: &str, value: &Value) -> String {
+    let sent = match value {
+        Value::Null => "null was sent: leave the operator out when there is no condition",
+        Value::Object(_) => "one object was sent: put it in a list",
+        Value::String(_) => "text was sent",
+        Value::Number(_) => "a number was sent",
+        Value::Bool(_) => "true or false was sent",
+        Value::Array(_) => "a list was sent",
+    };
+    format!("the filter operator '{operator}' takes a list of conditions; {sent}")
+}
+
 fn compile_filter_group(
+    operator_name: &str,
     value: &Value,
     allowed: &BTreeSet<String>,
     encrypted: &std::collections::BTreeMap<String, String>,
@@ -2863,7 +2879,7 @@ fn compile_filter_group(
             }
         }
     } else {
-        errors.push("logical filter operator requires an array".to_string());
+        errors.push(logical_operator_needs_array(operator_name, value));
     }
     CompiledFilter {
         sql: parts.join(joiner),
@@ -3190,7 +3206,7 @@ fn logical_filter_from_planner_json(
         }
         if matches!(normalized.as_str(), "$and" | "and" | "$or" | "or") {
             let Some(items) = nested.as_array() else {
-                errors.push("logical filter operator requires an array".to_string());
+                errors.push(logical_operator_needs_array(key, nested));
                 continue;
             };
             let mut branches = Vec::new();
@@ -3392,6 +3408,24 @@ pub(crate) use pg_trgm::{PgTrgmIndexRequirement, select_pg_trgm_requirements};
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_logical_operator_without_a_list_names_the_operator_and_what_was_sent() {
+        for (value, sent) in [
+            (Value::Null, "null was sent"),
+            (serde_json::json!({"a": 1}), "one object was sent"),
+            (serde_json::json!("x"), "text was sent"),
+            (serde_json::json!(7), "a number was sent"),
+            (serde_json::json!(true), "true or false was sent"),
+        ] {
+            let message = logical_operator_needs_array("$or", &value);
+            assert!(message.contains("'$or' takes a list"), "{message}");
+            assert!(message.contains(sent), "{message}");
+        }
+        // The caller's values are not echoed.
+        let message = logical_operator_needs_array("$and", &serde_json::json!("s3cret"));
+        assert!(!message.contains("s3cret"), "{message}");
+    }
 
     // A zero-row mutation is not a write: build_audit_event must return None so no
     // `update`/`delete` event (with a resource_uri + checksum implying a modified

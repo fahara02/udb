@@ -817,7 +817,7 @@ function fullSurfaceManifestFixtures(): PerfFixtures {
     embedding_document_id: "11111111-1111-4111-8111-000000000103",
     embedding_document_job_id: "11111111-1111-4111-8111-000000000104",
     embedding_delete_model_id: "embedding-delete-model-1",
-    join_session_room_id: "join-room-1", leave_peer_id: "leave-peer-1", resume_token: "resume-1", leave_resume_token: "resume-2",
+    join_session_room_id: "join-room-1", leave_peer_id: "leave-peer-1", resume_token: "resume-1", leave_resume_token: "resume-2", host_resume_token: "resume-3",
     guest_token: "guest-1", guest_pass_id: "guest-pass-1", mark_saga_id: "mark-saga-1",
     otp_code: "123456", otp_id: "otp-1", recovery_code: "recovery-code-1", owner_id: "owner-1", quarantine_dlq_id: "quarantine-dlq-1",
     refresh_session_id: "refresh-session-1", reg_challenge_id: "reg-challenge-1", replay_dlq_id: "replay-dlq-1",
@@ -2401,7 +2401,8 @@ async function seedPerfFixtures(
   const opts = { deadlineMs: 8_000, noRetry: true };
   const ctx = requestContext(tenantId, projectId, "ts.live.perf.seed");
   const pw = "CorrectHorse1!";
-  fix.set("egress_id", `eg-${tenantId}-${liveUuid()}`);
+  // The media server's part of the id is letters, digits and "_" only.
+  fix.set("egress_id", `eg-${tenantId}-EG_${liveUuid().replace(/-/g, "")}`);
   const cleanups: Array<() => Promise<void>> = [];
   const addCleanup = (fn: () => Promise<void>) => cleanups.push(fn);
   const tryRun = async (
@@ -3454,6 +3455,9 @@ async function seedPerfFixtures(
         const js = await gen.PeerService.join_session({ tenant_id: uuidTenant, room_id: jsrId, display_name: `sdk-perf-${key}`, metadata: "{}", user_agent: "sdk-perf" }, opts);
         fix.set(key, js.resume_token);
       }
+      // ControlCall needs a connected host of the room it controls (role 1 = HOST).
+      const host = await gen.PeerService.join_session({ tenant_id: uuidTenant, room_id: jsrId, display_name: "sdk-perf-host", metadata: "{}", user_agent: "sdk-perf", role: 1 }, opts);
+      fix.set("host_resume_token", host.resume_token);
       const pass = await gen.RoomService.create_guest_pass({ tenant_id: uuidTenant, room_id: jsrId, label: "sdk-perf-join" }, opts);
       fix.set("guest_token", pass.guest_token);
       const revoked = await gen.RoomService.create_guest_pass({ tenant_id: uuidTenant, room_id: jsrId, label: "sdk-perf-revoke" }, opts);

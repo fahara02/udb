@@ -2002,7 +2002,10 @@ class Fake:
             identity = call.identity
             if include_deleted:
                 # The broker's admission: the scope first, then an entity with soft delete.
-                if not _has_scope(identity, DELETED_READ_SCOPE):
+                if not (
+                    _has_scope(identity, DELETED_READ_SCOPE)
+                    or _has_scope(identity, f"{DELETED_READ_SCOPE}:{entity.message_type}")
+                ):
                     raise _deleted_read_scope_missing()
                 if not entity.soft_delete:
                     raise _include_deleted_invalid(

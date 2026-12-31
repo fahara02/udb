@@ -5157,6 +5157,13 @@ function perfSeedPhp(array $s): array
                         $fix->set($key, $js->getResumeToken());
                     }
                 }
+                // ControlCall needs a connected host of the room it controls.
+                $host = $try('JoinSession(host_resume_token)', fn () => $authGen->join_session((new \Udb\Core\Webrtc\Services\V1\JoinSessionRequest())
+                    ->setTenantId($tenant)->setRoomId($jsrId)->setDisplayName('sdk-perf-host')->setMetadata('{}')->setUserAgent('sdk-perf')
+                    ->setRole(\Udb\Core\Webrtc\Entity\V1\PeerRole::PEER_ROLE_HOST), $meta));
+                if ($host) {
+                    $fix->set('host_resume_token', $host->getResumeToken());
+                }
                 foreach (['guest_token', 'guest_pass_id'] as $key) {
                     $pass = $try("CreateGuestPass($key)", fn () => $authGen->create_guest_pass((new \Udb\Core\Webrtc\Services\V1\CreateGuestPassRequest())
                         ->setTenantId($tenant)->setRoomId($jsrId)->setLabel("sdk-perf-$key"), $meta));

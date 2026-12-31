@@ -262,6 +262,31 @@ impl DataBrokerRuntime {
         }
     }
 
+    /// UDB's tables (its own schemas and `declared` project tables) that hold
+    /// many rows and were never analyzed, each with the statement that fixes it.
+    pub async fn never_analyzed_table_warnings(
+        &self,
+        declared: &[(String, String)],
+    ) -> Result<Vec<String>, String> {
+        let Some(pool) = &self.pg_pool else {
+            return Err("PostgreSQL is not configured".to_string());
+        };
+        let rows: Vec<(String, String, i64)> = sqlx::query_as(
+            "SELECT schemaname::text, relname::text, n_live_tup::bigint \
+             FROM pg_stat_user_tables \
+             WHERE last_analyze IS NULL AND last_autoanalyze IS NULL AND n_live_tup >= $1 \
+             ORDER BY n_live_tup DESC, schemaname, relname",
+        )
+        .bind(NEVER_ANALYZED_MIN_ROWS)
+        .fetch_all(pool)
+        .await
+        .map_err(|err| err.to_string())?;
+        let system_schema = crate::runtime::system::SystemCatalogConfig::default()
+            .cdc
+            .system_schema;
+        Ok(never_analyzed_warnings(&rows, &system_schema, declared))
+    }
+
     /// Check the PostgreSQL privileges UDB needs (CREATE SCHEMA, CREATE TABLE,
     /// advisory locks) and report whether row security applies to the role. The
     /// CDC worker reads the journal table: it needs no publication and no
@@ -1614,5 +1639,72 @@ mod probe_dispatch_validation_tests {
         let status =
             probe_dispatch_internal_status("topic_policy_allows", "topic policy query failed");
         assert_internal_detail(&status, "topic_policy_allows", "topic policy query failed");
+    }
+}
+
+/// Below this the planner's lack of statistics rarely matters.
+const NEVER_ANALYZED_MIN_ROWS: i64 = 10_000;
+
+fn never_analyzed_warnings(
+    rows: &[(String, String, i64)],
+    system_schema: &str,
+    declared: &[(String, String)],
+) -> Vec<String> {
+    let ident = |name: &str| {
+        let plain = name.starts_with(|c: char| c.is_ascii_lowercase() || c == '_')
+            && name
+                .chars()
+                .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_');
+        if plain {
+            name.to_string()
+        } else {
+            format!("\"{}\"", name.replace('"', "\"\""))
+        }
+    };
+    rows.iter()
+        .filter(|(schema, table, live)| {
+            *live >= NEVER_ANALYZED_MIN_ROWS
+                && (schema == "udb"
+                    || schema.starts_with("udb_")
+                    || schema == system_schema
+                    || declared.iter().any(|(s, t)| s == schema && t == table))
+        })
+        .map(|(schema, table, live)| {
+            format!(
+                "table {schema}.{table} holds about {live} rows and was never analyzed, so query \
+                 plans are guesses; run `ANALYZE {}.{}`",
+                ident(schema),
+                ident(table)
+            )
+        })
+        .collect()
+}
+
+#[cfg(test)]
+mod never_analyzed_tests {
+    use super::*;
+
+    #[test]
+    fn only_large_udb_and_declared_tables_are_named() {
+        let row = |s: &str, t: &str, n: i64| (s.to_string(), t.to_string(), n);
+        let warnings = never_analyzed_warnings(
+            &[
+                row("udb_authz", "policy_rules", 50_000),
+                row("app", "Orders", 20_000),
+                row("app", "not_declared", 20_000),
+                row("udb_system", "small", 10),
+            ],
+            "udb_system",
+            &[("app".to_string(), "Orders".to_string())],
+        );
+        assert_eq!(warnings.len(), 2, "{warnings:?}");
+        assert!(
+            warnings[0].contains("`ANALYZE udb_authz.policy_rules`"),
+            "{warnings:?}"
+        );
+        assert!(
+            warnings[1].contains("`ANALYZE app.\"Orders\"`"),
+            "{warnings:?}"
+        );
     }
 }

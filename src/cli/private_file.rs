@@ -62,6 +62,26 @@ pub(crate) fn publish(path: &Path, bytes: &[u8]) -> Result<(), String> {
     result
 }
 
+/// Write `bytes` to `path` in one step, replacing the file that is there: a reader
+/// sees the old content or the new, never a part.
+pub(crate) fn replace(path: &Path, bytes: &[u8]) -> Result<(), String> {
+    let mut name = path.as_os_str().to_os_string();
+    name.push(format!(".{}.tmp", uuid::Uuid::new_v4()));
+    let tmp = PathBuf::from(name);
+    let result = (|| {
+        let mut file = create_new(&tmp)?;
+        file.write_all(bytes)
+            .and_then(|()| file.sync_all())
+            .map_err(|err| format!("cannot write {}: {err}", tmp.display()))?;
+        drop(file);
+        fs::rename(&tmp, path).map_err(|err| format!("cannot write {}: {err}", path.display()))
+    })();
+    if result.is_err() {
+        let _ = fs::remove_file(&tmp);
+    }
+    result
+}
+
 /// Refuse anything but a regular file that only its owner can read.
 pub(crate) fn check(path: &Path) -> Result<(), String> {
     let meta = fs::symlink_metadata(path).map_err(|_| "protected file is unavailable")?;

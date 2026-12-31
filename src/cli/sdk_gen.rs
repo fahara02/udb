@@ -1153,6 +1153,13 @@ fn generate(
         Err(err) => return fsm.fail(err),
     };
     fsm.note(format!("languages: {}", langs.join(", ")));
+    // Before any file is written: a missing Go toolchain must not leave half a run.
+    if selector.project_proto.is_some()
+        && langs.iter().any(|name| name == "go")
+        && let Err(err) = gofmt_canonicalize("package check\n")
+    {
+        return fsm.fail(err);
+    }
 
     // ── ResolveTemplates ─▶ Render ──────────────────────────────────────────
     if fsm.go(SdkGenState::Render).is_err() {
@@ -1763,6 +1770,12 @@ func (r {name}Repo) List(ctx context.Context, where map[string]any, opts udbclie
 \t\tout = append(out, item)\n\t}}\n\
 \treturn out, page.NextPageToken, page.HasMore, nil\n\
 }}\n\n\
+// Count returns how many rows match where.\n\
+func (r {name}Repo) Count(ctx context.Context, where map[string]any) (int64, error) {{\n\
+\tpage, err := r.E.SelectPage(ctx, where, udbclient.PageOptions{{Limit: 1, IncludeTotal: true}})\n\
+\tif err != nil {{\n\t\treturn 0, err\n\t}}\n\
+\treturn page.ExactTotal, nil\n\
+}}\n\n\
 // Get returns the single row identified by its FULL primary key. where must pin\n\
 // every primary-key column by equality; a partial key is rejected before the RPC\n\
 // (use FindFirst for an arbitrary-filter lookup). Returns (nil, nil) when absent,\n\
@@ -1846,8 +1859,12 @@ fn render_go_table_and_key(
 ) -> Result<String, String> {
     let name = &entity.short_name;
     let mut out = format!(
-        "// {name}Table is the typed store for {name}.\nfunc {name}Table(u *udbclient.Udb) *udbclient.Table[*{qualified}] {{\n\treturn udbclient.TableOf[*{qualified}](u)\n}}\n\n"
+        "// {name}TableName is the table {name} is stored in.\nconst {name}TableName = {:?}\n\n",
+        entity.table
     );
+    out.push_str(&format!(
+        "// {name}Table is the typed store for {name}.\nfunc {name}Table(u *udbclient.Udb) *udbclient.Table[*{qualified}] {{\n\treturn udbclient.TableOf[*{qualified}](u)\n}}\n\n"
+    ));
     // Column names as compile-checked identifiers, for Patch, Fields, OrderBy,
     // filters and expected values: a renamed or removed column fails the build.
     let mut column_fields = std::collections::BTreeSet::new();
@@ -1926,8 +1943,11 @@ fn render_go_table_and_key(
                 && go_enum_text_column(column)
             {
                 return Err(format!(
-                    "entity `{name}`: key field {:?} has no resolvable enum Go import",
-                    column.field_name
+                    "entity `{name}`: key field {:?} is the enum {} of another package, whose Go \
+                     type is unknown: add `option go_package` to the proto file that declares it, \
+                     and keep that file under --project-proto",
+                    column.field_name,
+                    column.proto_type.trim_start_matches('.')
                 ));
             }
             let (go_type, _) = go_predicate_type(column, entity, alias)?;
@@ -2385,6 +2405,7 @@ fn refuse_short_name_collisions(
 /// or referenced name, refuse generation rather than being renamed.
 fn render_ts_enum_types(entities: &[EntityDescriptor]) -> Result<String, String> {
     let mut taken: BTreeMap<String, String> = [
+        "GeneratedManifestHash",
         "UdbColumn",
         "TypedRepo",
         "TypedTable",
@@ -2420,6 +2441,7 @@ fn render_ts_enum_types(entities: &[EntityDescriptor]) -> Result<String, String>
             "FromUDBRow",
             "Spec",
             "Table",
+            "TableName",
             "Repo",
         ]
         .iter()
@@ -2604,7 +2626,8 @@ fn render_ts_enum_types(entities: &[EntityDescriptor]) -> Result<String, String>
 fn render_ts_entities_file(entities: &[EntityDescriptor]) -> Result<String, String> {
     refuse_short_name_collisions(entities, "TypeScript")?;
     let mut body = render_ts_enum_types(entities)?;
-    let (mut needs_big_int, mut needs_enum, mut needs_table) = (false, false, false);
+    let (mut needs_big_int, mut needs_enum) = (false, false);
+    let (mut needs_table, mut needs_repo) = (false, false);
     for entity in entities {
         let name = &entity.short_name;
         let columns: Vec<&EntityColumnDescriptor> = entity
@@ -2619,6 +2642,20 @@ fn render_ts_entities_file(entities: &[EntityDescriptor]) -> Result<String, Stri
                 .any(|key| key.field_name == column.field_name)
         };
 
+        // A default read leaves PII columns out, so they are never promised.
+        let required = |column: &EntityColumnDescriptor| {
+            is_key(column)
+                || (column.not_null
+                    && !column.has_presence
+                    && column.oneof_group.is_empty()
+                    && !column.is_pii)
+        };
+
+        body.push_str(&format!(
+            "/** The table {name} is stored in. */\n\
+             export const {name}TableName = {:?};\n\n",
+            entity.table
+        ));
         body.push_str(&format!(
             "/** `{}` (table `{}`). A NULL column is absent from a row read from the broker. */\n\
              export interface {name} {{\n",
@@ -2627,13 +2664,7 @@ fn render_ts_entities_file(entities: &[EntityDescriptor]) -> Result<String, Stri
         for column in &columns {
             let property = ts_json_name(&column.field_name);
             let value = ts_value_type(column);
-            // A default read leaves PII columns out, so they are never promised.
-            let required = is_key(column)
-                || (column.not_null
-                    && !column.has_presence
-                    && column.oneof_group.is_empty()
-                    && !column.is_pii);
-            if required {
+            if required(column) {
                 body.push_str(&format!("  {property}: {value};\n"));
             } else {
                 body.push_str(&format!("  {property}?: {value} | null;\n"));
@@ -2653,9 +2684,16 @@ fn render_ts_entities_file(entities: &[EntityDescriptor]) -> Result<String, Stri
                 .map(|column| format!("{:?}", ts_json_name(&column.field_name)))
                 .collect::<Vec<_>>()
                 .join(" | ");
-            body.push_str(&format!(
-                "export type {type_name} = Pick<{name}, {union}>;\n\n"
-            ));
+            // `Pick` would keep a nullable column optional, so `{}` would pass as a key.
+            if key_columns.iter().all(|column| required(column)) {
+                body.push_str(&format!(
+                    "export type {type_name} = Pick<{name}, {union}>;\n\n"
+                ));
+            } else {
+                body.push_str(&format!(
+                    "export type {type_name} = {{ [K in {union}]: NonNullable<{name}[K]> }};\n\n"
+                ));
+            }
             key_types.push(type_name);
         }
 
@@ -2808,45 +2846,65 @@ fn render_ts_entities_file(entities: &[EntityDescriptor]) -> Result<String, Stri
         }
         body.push_str(&format!("  return m as unknown as {name};\n}}\n\n"));
 
-        if keys.primary.is_empty() {
-            continue;
-        }
-        needs_table = true;
+        needs_repo = true;
         let key_fields = keys
             .primary
             .iter()
             .map(|column| format!("{:?}", column.field_name))
             .collect::<Vec<_>>()
             .join(", ");
+        let unique_fields = keys
+            .unique
+            .iter()
+            .map(|(_, key_columns)| {
+                let fields: Vec<String> = key_columns
+                    .iter()
+                    .map(|column| column.field_name.clone())
+                    .collect();
+                ts_string_array(&fields)
+            })
+            .collect::<Vec<_>>()
+            .join(", ");
         body.push_str(&format!(
             "const {name}Spec: TypedTableSpec<{name}> = {{\n  \
              messageType: {:?},\n  \
              key: [{key_fields}],\n  \
+             uniqueKeys: [{unique_fields}],\n  \
              updateExcluded: [{update_excluded}],\n  \
              fields: {name}Fields,\n  \
              toRecord: {name}ToUDBRecord,\n  \
              toFields: {name}ToFields,\n  \
              fromRow: {name}FromUDBRow,\n\
-             }};\n\n\
-             /** The typed table for {name}. Pass a `UdbProject`. */\n\
-             export function {name}Table(db: EntityHost): TypedTable<{name}, {keys}> {{\n  \
-             return new TypedTable<{name}, {keys}>(db, {name}Spec);\n}}\n\n\
-             /** Filter-first access to {name}: paged lists and guarded writes. */\n\
-             export function {name}Repo(db: EntityHost): TypedRepo<{name}> {{\n  \
-             return new TypedRepo<{name}>(db, {name}Spec);\n}}\n\n",
+             }};\n\n",
             entity.message_type,
-            keys = key_types.join(" | "),
             update_excluded = update_excluded_fields(entity)
                 .iter()
                 .map(|field| format!("{field:?}"))
                 .collect::<Vec<_>>()
                 .join(", "),
         ));
+        // A table addresses rows by key; an entity without one only has a repository.
+        if !key_types.is_empty() {
+            needs_table = true;
+            body.push_str(&format!(
+                "/** The typed table for {name}. Pass a `UdbProject`. */\n\
+                 export function {name}Table(db: EntityHost): TypedTable<{name}, {keys}> {{\n  \
+                 return new TypedTable<{name}, {keys}>(db, {name}Spec);\n}}\n\n",
+                keys = key_types.join(" | "),
+            ));
+        }
+        body.push_str(&format!(
+            "/** Filter-first access to {name}: paged lists and guarded writes. */\n\
+             export function {name}Repo(db: EntityHost): TypedRepo<{name}> {{\n  \
+             return new TypedRepo<{name}>(db, {name}Spec);\n}}\n\n",
+        ));
     }
 
     let mut imports = vec!["UdbColumn"];
-    if needs_table {
+    if needs_repo {
         imports.push("TypedRepo");
+    }
+    if needs_table {
         imports.push("TypedTable");
     }
     if needs_big_int {
@@ -2856,6 +2914,7 @@ fn render_ts_entities_file(entities: &[EntityDescriptor]) -> Result<String, Stri
         imports.push("udbEnumFromText");
         imports.push("udbEnumToText");
     }
+    let manifest_hash = entity_manifest_hash(entities);
     let mut out = format!(
         "// Code generated by `udb sdk generate --project-proto`. DO NOT EDIT.\n\
          //\n\
@@ -2869,16 +2928,20 @@ fn render_ts_entities_file(entities: &[EntityDescriptor]) -> Result<String, Stri
          // Clear a column with `table.patch(key, {{ column: null }})`.\n\n\
          import {{ {} }} from \"@udb_plus/sdk\";\n",
         env!("CARGO_PKG_VERSION"),
-        entity_manifest_hash(entities),
+        manifest_hash,
         imports.join(", "),
     );
-    if needs_table {
+    if needs_repo {
         out.push_str(
             "import type { EntityHost, TypedTableSpec, UDBColumn } from \"@udb_plus/sdk\";\n\n",
         );
     } else {
         out.push_str("import type { UDBColumn } from \"@udb_plus/sdk\";\n\n");
     }
+    out.push_str(&format!(
+        "/** The manifest hash in the header, to assert on in tests. */\n\
+         export const GeneratedManifestHash = \"{manifest_hash}\";\n\n"
+    ));
     out.push_str(&body);
     Ok(out)
 }
@@ -2985,6 +3048,11 @@ fn render_py_entities_file(entities: &[EntityDescriptor]) -> Result<String, Stri
         env!("CARGO_PKG_VERSION"),
         entity_manifest_hash(entities),
     );
+    out.push_str(&format!(
+        "#: The manifest hash in the header, to assert on in tests.\n\
+         GeneratedManifestHash = \"{}\"\n\n\n",
+        entity_manifest_hash(entities)
+    ));
     for entity in entities {
         let name = &entity.short_name;
         let columns: Vec<&EntityColumnDescriptor> = entity
@@ -3014,6 +3082,10 @@ fn render_py_entities_file(entities: &[EntityDescriptor]) -> Result<String, Stri
                     && column.oneof_group.is_empty()
                     && !column.is_pii)
         });
+        out.push_str(&format!(
+            "#: The table {name} is stored in.\n{name}TableName = {:?}\n\n",
+            entity.table
+        ));
         out.push_str(&format!(
             "_{name}Required = TypedDict(\"_{name}Required\", {{\n"
         ));
@@ -3177,33 +3249,49 @@ fn render_py_entities_file(entities: &[EntityDescriptor]) -> Result<String, Stri
             ),
         ));
 
-        if keys.primary.is_empty() {
-            continue;
-        }
+        let unique_fields: Vec<String> = keys
+            .unique
+            .iter()
+            .map(|(_, key_columns)| {
+                py_str_tuple(key_columns.iter().map(|column| column.field_name.as_str()))
+            })
+            .collect();
+        let unique_fields = match unique_fields.len() {
+            1 => format!("({},)", unique_fields[0]),
+            _ => format!("({})", unique_fields.join(", ")),
+        };
         out.push_str(&format!(
             "_{name}Spec: TableSpec[{name}] = TableSpec(\n    \
              message_type={:?},\n    \
              key={},\n    \
+             unique_keys={unique_fields},\n    \
              fields={name}Fields,\n    \
              update_excluded={},\n    \
              to_record={name}ToUDBRecord,\n    \
              to_fields={name}ToFields,\n    \
-             from_row={name}FromUDBRow,\n)\n\n\n\
-             def {name}Table(db: Any) -> Table[{name}]:\n    \
-             \"\"\"The typed table for {name}. Pass a `UdbProject`.\"\"\"\n    \
-             return Table(db, _{name}Spec)\n\n\n\
-             def {name}Repo(db: Any) -> Repo[{name}]:\n    \
-             \"\"\"Filter-first access to {name}: paged lists and guarded writes.\"\"\"\n    \
-             return Repo(db, _{name}Spec)\n\n\n\
-             def Async{name}Table(db: Any) -> AsyncTable[{name}]:\n    \
-             \"\"\"{name}Table for a `UdbAsyncProject`; its calls are awaited.\"\"\"\n    \
-             return AsyncTable(db, _{name}Spec)\n\n\n\
-             def Async{name}Repo(db: Any) -> AsyncRepo[{name}]:\n    \
-             \"\"\"{name}Repo for a `UdbAsyncProject`; its calls are awaited.\"\"\"\n    \
-             return AsyncRepo(db, _{name}Spec)\n\n\n",
+             from_row={name}FromUDBRow,\n)\n\n\n",
             entity.message_type,
             py_str_tuple(keys.primary.iter().map(|column| column.field_name.as_str())),
             py_str_tuple(update_excluded_fields(entity).into_iter()),
+        ));
+        // A table addresses rows by key; an entity without one only has a repository.
+        if !keys.primary.is_empty() || !keys.unique.is_empty() {
+            out.push_str(&format!(
+                "def {name}Table(db: Any) -> Table[{name}]:\n    \
+                 \"\"\"The typed table for {name}. Pass a `UdbProject`.\"\"\"\n    \
+                 return Table(db, _{name}Spec)\n\n\n\
+                 def Async{name}Table(db: Any) -> AsyncTable[{name}]:\n    \
+                 \"\"\"{name}Table for a `UdbAsyncProject`; its calls are awaited.\"\"\"\n    \
+                 return AsyncTable(db, _{name}Spec)\n\n\n"
+            ));
+        }
+        out.push_str(&format!(
+            "def {name}Repo(db: Any) -> Repo[{name}]:\n    \
+             \"\"\"Filter-first access to {name}: paged lists and guarded writes.\"\"\"\n    \
+             return Repo(db, _{name}Spec)\n\n\n\
+             def Async{name}Repo(db: Any) -> AsyncRepo[{name}]:\n    \
+             \"\"\"{name}Repo for a `UdbAsyncProject`; its calls are awaited.\"\"\"\n    \
+             return AsyncRepo(db, _{name}Spec)\n\n\n"
         ));
     }
     Ok(out)
@@ -5326,7 +5414,41 @@ mod tests {
         let out = render_ts_entities_file(&[keyless]).expect("a keyless table still has a row");
         assert!(out.contains("export interface Rollup {"));
         assert!(out.contains("export function RollupFromUDBRow("));
-        assert!(!out.contains("RollupTable"));
+        assert!(!out.contains("export function RollupTable("));
+        // A keyless table is still listed and counted.
+        assert!(out.contains("export function RollupRepo(db: EntityHost): TypedRepo<Rollup> {"));
+        assert!(out.contains("import { UdbColumn, TypedRepo } from \"@udb_plus/sdk\";"));
+        assert!(out.contains("  key: [],\n"));
+    }
+
+    #[test]
+    fn typescript_names_the_table_and_requires_every_column_of_a_unique_key() {
+        let mut code = column("code", "string");
+        code.not_null = false;
+        let mut entity = ts_entity("Coupon", &["id"], vec![column("id", "string"), code]);
+        entity.unique_keys = vec![vec!["code".to_string()]];
+        let out = render_ts_entities_file(&[entity]).expect("render");
+        assert!(out.contains("export const CouponTableName = \"coupon\";"));
+        assert!(out.contains("export const GeneratedManifestHash = \""));
+        assert!(out.contains("export type CouponKey = Pick<Coupon, \"id\">;"));
+        assert!(
+            out.contains("export type CouponByCode = { [K in \"code\"]: NonNullable<Coupon[K]> };")
+        );
+    }
+
+    #[test]
+    fn go_and_typescript_repositories_count_and_name_their_table() {
+        let fixture = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/consumer_protos");
+        let entities = entity_manifest_from_proto_dir(&fixture).expect("parse consumer metadata");
+        let go = render_go_entities_file(&entities, "udbentities").expect("render Go");
+        assert!(go.contains(
+            "func (r MetadataRepo) Count(ctx context.Context, where map[string]any) (int64, error) {"
+        ));
+        assert!(go.contains("udbclient.PageOptions{Limit: 1, IncludeTotal: true}"));
+        assert!(go.contains("const MetadataTableName = \"metadata\"\n"));
+        let ts = render_ts_entities_file(&entities).expect("render TypeScript");
+        assert!(ts.contains("export const MetadataTableName = \"metadata\";"));
+        assert!(ts.contains("  uniqueKeys: [["));
     }
 
     #[test]
@@ -5515,6 +5637,9 @@ mod tests {
             "MetadataKey = TypedDict(",
             "MetadataByEmail = TypedDict(",
             "MetadataFields = (",
+            "MetadataTableName = \"metadata\"",
+            "GeneratedManifestHash = \"",
+            "unique_keys=((",
             "MetadataColumns: Mapping[str, UDBColumn] = {",
             "MetadataWhere = _MetadataWhere",
             "def MetadataToUDBRecord(",
@@ -5539,7 +5664,10 @@ mod tests {
         let keyless = ts_entity("Rollup", &[], vec![column("total", "int32")]);
         let out = render_py_entities_file(&[keyless]).expect("a keyless table still has a row");
         assert!(out.contains("def RollupFromUDBRow("));
-        assert!(!out.contains("RollupTable"));
+        assert!(!out.contains("def RollupTable("));
+        assert!(!out.contains("def AsyncRollupTable("));
+        assert!(out.contains("def RollupRepo(db: Any) -> Repo[Rollup]:"));
+        assert!(out.contains("def AsyncRollupRepo(db: Any) -> AsyncRepo[Rollup]:"));
     }
 
     #[test]
@@ -5669,7 +5797,8 @@ message Stored {
         assert!(
             error.contains("key field")
                 && error.contains("state")
-                && error.contains("enum Go import")
+                && error.contains("foreign.State")
+                && error.contains("go_package")
         );
     }
 

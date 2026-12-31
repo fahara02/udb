@@ -16,8 +16,6 @@ import (
 	servicesv1 "github.com/fahara02/udb/sdk/go/gen/udb/services/v1"
 	"github.com/fahara02/udb/sdk/go/udbclient"
 	"google.golang.org/grpc"
-	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/encoding/protojson"
 )
 
@@ -336,12 +334,11 @@ func TestLiveConsumerReauthenticatesAfterBearerExpiry(t *testing.T) {
 				broker.watched.Store(event.ID, true)
 				return nil
 			}, udbclient.ConsumeOptions{FromEarliest: true, Backoff: 10 * time.Millisecond,
-				OnError: func(err error) {
-					if status.Code(err) == codes.Unauthenticated && strings.Contains(err.Error(), "expired") {
-						select {
-						case expiry <- struct{}{}:
-						default:
-						}
+				OnError: func(err error) { t.Errorf("planned expiry was reported as an error: %v", err) },
+				OnRenew: func() {
+					select {
+					case expiry <- struct{}{}:
+					default:
 					}
 				}})
 	}()

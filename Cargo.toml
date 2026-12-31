@@ -12,7 +12,7 @@ resolver = "2"
 
 [package]
 name = "udb"
-version = "0.6.33"
+version = "0.6.34"
 edition = "2024"
 rust-version = "1.88"
 description = "Universal Data Broker — a Rust gRPC broker over multiple databases (Postgres, MySQL, SQLite, MongoDB, ClickHouse, Cassandra, MSSQL, Redis, Qdrant, S3, Neo4j, …) with per-tenant RLS, 2PC, sagas, and CDC."
@@ -250,7 +250,7 @@ openmls_rust_crypto = "0.5.1"
 # The MLS client crate, for `udb messaging bench-fixture`: the benchmark's MLS
 # objects are minted by the same code the SDKs run. Published before `udb`
 # (release-crates.yml), so the packaged crate resolves it from crates.io.
-udb-mls = { path = "crates/udb-mls", version = "0.6.33" }
+udb-mls = { path = "crates/udb-mls", version = "0.6.34" }
 # SHA-1 is required only for RFC 6238 TOTP (the de-facto authenticator-app HMAC)
 # and legacy SAML RSA-SHA1 signature verification. (No `oid` feature needed: the
 # SAML verify path prepends the DigestInfo prefix itself — see idp/saml.rs.)
@@ -284,7 +284,7 @@ pin-project-lite = { version = "0.2", optional = true }
 futures-util = { version = "0.3", default-features = false, features = ["std", "sink"], optional = true }
 postgres-protocol = { version = "0.6", optional = true }
 postgres-types = { version = "0.2", optional = true }
-tonic = { version = "0.12", features = ["tls"] }
+tonic = { version = "0.12", features = ["tls", "tls-webpki-roots"] }
 tonic-health = "0.12"
 tonic-reflection = "0.12"
 tower = { version = "0.4", features = ["timeout", "limit"] }
@@ -305,6 +305,12 @@ flate2 = "1"
 # for verifying UDB-issued RS256 tokens (authn GetJwks).
 rsa = { version = "0.9", features = ["pem"] }
 dotenvy = "0.15"
+# The page of `udb vault ui`. tonic brings all four into the build already.
+axum = { version = "0.7", default-features = false, features = ["http1", "json", "tokio"] }
+hyper-util = { version = "0.1", features = ["server-auto", "service", "tokio"] }
+tokio-rustls = { version = "0.26", default-features = false, features = ["aws_lc_rs", "tls12"] }
+# Hidden prompts of `udb login` and `udb vault`.
+rpassword = "7"
 arc-swap = "1.9.1"
 urlencoding = "2"
 # ── OFF-by-default optional integrations. Each is pulled in ONLY by its named

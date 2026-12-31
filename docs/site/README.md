@@ -18,7 +18,7 @@ artifact before deploy.
 | `control-plane.html` | Descriptor-rendered native service catalog: auth, identity, tenancy, policy distribution |
 | `security.html` | RLS, encryption, mTLS, fail-closed posture, compliance profiles |
 | `enterprise.html` | HA/leader election, recovery, backpressure, observability, runbooks |
-| `sdks.html` | Six SDKs, per-language quickstarts, conformance |
+| `sdks.html` | Seven SDKs, per-language quickstarts, conformance |
 | `api.html` | Swagger UI over `api/udb-broker.swagger.json`, copied into the Pages artifact |
 | `benchmarks.html` | Benchmark dashboard shell; renders release-binary SDK results when `bench-results.json` is populated |
 | **`playground.html`** | **Interactive** — runs UDB's **real** proto parser, compiled to WebAssembly (`udb.wasm`), in the browser |

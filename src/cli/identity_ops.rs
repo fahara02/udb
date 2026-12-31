@@ -1120,9 +1120,8 @@ struct AccountPlan {
 
 /// The operator bearer the native requests carry (`with_metadata` attaches it).
 fn operator_bearer() -> Result<String, String> {
-    let token = std::env::var("UDB_AUTH_TOKEN")
-        .or_else(|_| std::env::var("UDB_BEARER_TOKEN"))
-        .map_err(|_| "verified bearer is required")?;
+    let token = super::saved_login::bearer()
+        .ok_or("not signed in: run `udb login`, or set UDB_AUTH_TOKEN")?;
     if token.trim().is_empty() || token.chars().any(char::is_control) || !token.is_ascii() {
         return Err("verified bearer reference is malformed".into());
     }

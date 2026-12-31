@@ -485,12 +485,12 @@ fn storage_file_filters_bind_project_ownership_when_present() {
     assert_eq!(comparison_value(tenant_filter, "project_id"), None);
     assert!(has_null_guard(tenant_filter, "deleted_at"));
 
-    let project_list = file_list_filter(tenant_id, project_id, "", "", "", "");
+    let project_list = file_list_filter(tenant_id, project_id, "", "", "", "", "", "");
     assert_eq!(
         comparison_value(&project_list, "project_id"),
         Some(&LogicalValue::String(project_id.to_string()))
     );
-    let tenant_list = file_list_filter(tenant_id, "", "", "", "", "");
+    let tenant_list = file_list_filter(tenant_id, "", "", "", "", "", "", "");
     assert_eq!(comparison_value(&tenant_list, "project_id"), None);
 }
 

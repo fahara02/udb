@@ -1471,7 +1471,7 @@ impl DataBrokerService {
         };
         // A table-scan analytical query (no raw SQL) needs a named collection;
         // guard it at the boundary so an empty identifier returns InvalidArgument
-        // rather than leaking the backend's identifier error. bug_report.md B4.
+        // rather than leaking the backend's identifier error.
         if table_scan {
             if let Err(e) = require_collection(&req.resource) {
                 return self.record_grpc("AnalyticalQuery", started, Err(e));

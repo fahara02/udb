@@ -59,11 +59,21 @@ public interface ListFilesRequestOrBuilder extends
       getReferenceTypeBytes();
 
   /**
+   * <pre>
+   * The account that registered the upload: a service account's own id for a
+   * file a service uploaded. Use owner_user_id to find a person's files.
+   * </pre>
+   *
    * <code>string uploaded_by = 5 [json_name = "uploadedBy"];</code>
    * @return The uploadedBy.
    */
   java.lang.String getUploadedBy();
   /**
+   * <pre>
+   * The account that registered the upload: a service account's own id for a
+   * file a service uploaded. Use owner_user_id to find a person's files.
+   * </pre>
+   *
    * <code>string uploaded_by = 5 [json_name = "uploadedBy"];</code>
    * @return The bytes for uploadedBy.
    */
@@ -84,7 +94,9 @@ public interface ListFilesRequestOrBuilder extends
 
   /**
    * <pre>
-   * Opaque pagination token returned by ListFilesResponse.next_page_token.
+   * Opaque pagination token returned by ListFilesResponse.next_page_token. It
+   * is a position: files deleted between two pages move the later ones up, so
+   * collect every page before deleting.
    * </pre>
    *
    * <code>string page_token = 8 [json_name = "pageToken"];</code>
@@ -93,7 +105,9 @@ public interface ListFilesRequestOrBuilder extends
   java.lang.String getPageToken();
   /**
    * <pre>
-   * Opaque pagination token returned by ListFilesResponse.next_page_token.
+   * Opaque pagination token returned by ListFilesResponse.next_page_token. It
+   * is a position: files deleted between two pages move the later ones up, so
+   * collect every page before deleting.
    * </pre>
    *
    * <code>string page_token = 8 [json_name = "pageToken"];</code>
@@ -101,4 +115,46 @@ public interface ListFilesRequestOrBuilder extends
    */
   com.google.protobuf.ByteString
       getPageTokenBytes();
+
+  /**
+   * <pre>
+   * Files that belong to this person: named as owner, or uploaded by them with
+   * no other owner named.
+   * </pre>
+   *
+   * <code>string owner_user_id = 9 [json_name = "ownerUserId"];</code>
+   * @return The ownerUserId.
+   */
+  java.lang.String getOwnerUserId();
+  /**
+   * <pre>
+   * Files that belong to this person: named as owner, or uploaded by them with
+   * no other owner named.
+   * </pre>
+   *
+   * <code>string owner_user_id = 9 [json_name = "ownerUserId"];</code>
+   * @return The bytes for ownerUserId.
+   */
+  com.google.protobuf.ByteString
+      getOwnerUserIdBytes();
+
+  /**
+   * <pre>
+   * Files whose name starts with this text, letter case included.
+   * </pre>
+   *
+   * <code>string filename_prefix = 10 [json_name = "filenamePrefix"];</code>
+   * @return The filenamePrefix.
+   */
+  java.lang.String getFilenamePrefix();
+  /**
+   * <pre>
+   * Files whose name starts with this text, letter case included.
+   * </pre>
+   *
+   * <code>string filename_prefix = 10 [json_name = "filenamePrefix"];</code>
+   * @return The bytes for filenamePrefix.
+   */
+  com.google.protobuf.ByteString
+      getFilenamePrefixBytes();
 }

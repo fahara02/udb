@@ -522,7 +522,7 @@ impl AuthnServiceImpl {
 
     // ── Devices (I2.4) ──────────────────────────────────────────────────────
 
-    /// P3 (bug_report.md): register (or refresh) the caller's device at login so
+    /// P3: register (or refresh) the caller's device at login so
     /// the device lifecycle is reachable — without this NO RPC ever inserts a
     /// `devices` row, so ListDevices is always empty and the client can never get
     /// a `device_id` to pass to RevokeDevice. Idempotent per (user, fingerprint):

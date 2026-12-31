@@ -34,6 +34,13 @@ class SealStatusResponse extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>.udb.core.common.v1.ApiError error = 4 [json_name = "error"];</code>
      */
     protected $error = null;
+    /**
+     * Kinds of names no policy rule of this tenant limits: "secret", "key",
+     * "db_login". For these, whoever holds the method scope may use every name.
+     *
+     * Generated from protobuf field <code>repeated string without_name_rules = 5 [json_name = "withoutNameRules"];</code>
+     */
+    private $without_name_rules;
 
     /**
      * Constructor.
@@ -47,6 +54,9 @@ class SealStatusResponse extends \Google\Protobuf\Internal\Message
      *           True when a real master KEK is configured (vs dev passthrough).
      *     @type string $message
      *     @type \Udb\Core\Common\V1\ApiError $error
+     *     @type string[] $without_name_rules
+     *           Kinds of names no policy rule of this tenant limits: "secret", "key",
+     *           "db_login". For these, whoever holds the method scope may use every name.
      * }
      */
     public function __construct($data = NULL) {
@@ -156,6 +166,34 @@ class SealStatusResponse extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkMessage($var, \Udb\Core\Common\V1\ApiError::class);
         $this->error = $var;
+
+        return $this;
+    }
+
+    /**
+     * Kinds of names no policy rule of this tenant limits: "secret", "key",
+     * "db_login". For these, whoever holds the method scope may use every name.
+     *
+     * Generated from protobuf field <code>repeated string without_name_rules = 5 [json_name = "withoutNameRules"];</code>
+     * @return RepeatedField<string>
+     */
+    public function getWithoutNameRules()
+    {
+        return $this->without_name_rules;
+    }
+
+    /**
+     * Kinds of names no policy rule of this tenant limits: "secret", "key",
+     * "db_login". For these, whoever holds the method scope may use every name.
+     *
+     * Generated from protobuf field <code>repeated string without_name_rules = 5 [json_name = "withoutNameRules"];</code>
+     * @param string[] $var
+     * @return $this
+     */
+    public function setWithoutNameRules($var)
+    {
+        $arr = GPBUtil::checkRepeatedField($var, \Google\Protobuf\Internal\GPBType::STRING);
+        $this->without_name_rules = $arr;
 
         return $this;
     }

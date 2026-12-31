@@ -787,7 +787,7 @@ mod tests {
         });
         let next = next_plan_command(&command, "t-1", &active);
         assert!(
-            next.contains("udb catalog transition plan --project virtued --tenant t-1"),
+            next.contains("udb catalog transition plan --project billing --tenant t-1"),
             "{next}"
         );
         assert!(
@@ -815,7 +815,7 @@ mod tests {
 
         let after_apply = next_run_command(&command, "t-1", "run-123", "COMPLETED");
         assert!(
-            after_apply.contains("transition stage --project virtued"),
+            after_apply.contains("transition stage --project billing"),
             "{after_apply}"
         );
         assert!(after_apply.contains("--run-id run-123"), "{after_apply}");

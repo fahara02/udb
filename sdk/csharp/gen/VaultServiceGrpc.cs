@@ -147,6 +147,18 @@ namespace Udb.Core.Vault.Services.V1 {
     [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
     static readonly grpc::Marshaller<global::Udb.Core.Vault.Services.V1.GetTransitKeyResponse> __Marshaller_udb_core_vault_services_v1_GetTransitKeyResponse = grpc::Marshallers.Create(__Helper_SerializeMessage, context => __Helper_DeserializeMessage(context, global::Udb.Core.Vault.Services.V1.GetTransitKeyResponse.Parser));
     [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+    static readonly grpc::Marshaller<global::Udb.Core.Vault.Services.V1.ListTransitKeysRequest> __Marshaller_udb_core_vault_services_v1_ListTransitKeysRequest = grpc::Marshallers.Create(__Helper_SerializeMessage, context => __Helper_DeserializeMessage(context, global::Udb.Core.Vault.Services.V1.ListTransitKeysRequest.Parser));
+    [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+    static readonly grpc::Marshaller<global::Udb.Core.Vault.Services.V1.ListTransitKeysResponse> __Marshaller_udb_core_vault_services_v1_ListTransitKeysResponse = grpc::Marshallers.Create(__Helper_SerializeMessage, context => __Helper_DeserializeMessage(context, global::Udb.Core.Vault.Services.V1.ListTransitKeysResponse.Parser));
+    [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+    static readonly grpc::Marshaller<global::Udb.Core.Vault.Services.V1.ListSecretVersionsRequest> __Marshaller_udb_core_vault_services_v1_ListSecretVersionsRequest = grpc::Marshallers.Create(__Helper_SerializeMessage, context => __Helper_DeserializeMessage(context, global::Udb.Core.Vault.Services.V1.ListSecretVersionsRequest.Parser));
+    [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+    static readonly grpc::Marshaller<global::Udb.Core.Vault.Services.V1.ListSecretVersionsResponse> __Marshaller_udb_core_vault_services_v1_ListSecretVersionsResponse = grpc::Marshallers.Create(__Helper_SerializeMessage, context => __Helper_DeserializeMessage(context, global::Udb.Core.Vault.Services.V1.ListSecretVersionsResponse.Parser));
+    [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+    static readonly grpc::Marshaller<global::Udb.Core.Vault.Services.V1.ListDatabaseCredentialsRequest> __Marshaller_udb_core_vault_services_v1_ListDatabaseCredentialsRequest = grpc::Marshallers.Create(__Helper_SerializeMessage, context => __Helper_DeserializeMessage(context, global::Udb.Core.Vault.Services.V1.ListDatabaseCredentialsRequest.Parser));
+    [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+    static readonly grpc::Marshaller<global::Udb.Core.Vault.Services.V1.ListDatabaseCredentialsResponse> __Marshaller_udb_core_vault_services_v1_ListDatabaseCredentialsResponse = grpc::Marshallers.Create(__Helper_SerializeMessage, context => __Helper_DeserializeMessage(context, global::Udb.Core.Vault.Services.V1.ListDatabaseCredentialsResponse.Parser));
+    [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
     static readonly grpc::Marshaller<global::Udb.Core.Vault.Services.V1.BatchEncryptRequest> __Marshaller_udb_core_vault_services_v1_BatchEncryptRequest = grpc::Marshallers.Create(__Helper_SerializeMessage, context => __Helper_DeserializeMessage(context, global::Udb.Core.Vault.Services.V1.BatchEncryptRequest.Parser));
     [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
     static readonly grpc::Marshaller<global::Udb.Core.Vault.Services.V1.BatchEncryptResponse> __Marshaller_udb_core_vault_services_v1_BatchEncryptResponse = grpc::Marshallers.Create(__Helper_SerializeMessage, context => __Helper_DeserializeMessage(context, global::Udb.Core.Vault.Services.V1.BatchEncryptResponse.Parser));
@@ -332,6 +344,30 @@ namespace Udb.Core.Vault.Services.V1 {
         __Marshaller_udb_core_vault_services_v1_GetTransitKeyResponse);
 
     [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+    static readonly grpc::Method<global::Udb.Core.Vault.Services.V1.ListTransitKeysRequest, global::Udb.Core.Vault.Services.V1.ListTransitKeysResponse> __Method_ListTransitKeys = new grpc::Method<global::Udb.Core.Vault.Services.V1.ListTransitKeysRequest, global::Udb.Core.Vault.Services.V1.ListTransitKeysResponse>(
+        grpc::MethodType.Unary,
+        __ServiceName,
+        "ListTransitKeys",
+        __Marshaller_udb_core_vault_services_v1_ListTransitKeysRequest,
+        __Marshaller_udb_core_vault_services_v1_ListTransitKeysResponse);
+
+    [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+    static readonly grpc::Method<global::Udb.Core.Vault.Services.V1.ListSecretVersionsRequest, global::Udb.Core.Vault.Services.V1.ListSecretVersionsResponse> __Method_ListSecretVersions = new grpc::Method<global::Udb.Core.Vault.Services.V1.ListSecretVersionsRequest, global::Udb.Core.Vault.Services.V1.ListSecretVersionsResponse>(
+        grpc::MethodType.Unary,
+        __ServiceName,
+        "ListSecretVersions",
+        __Marshaller_udb_core_vault_services_v1_ListSecretVersionsRequest,
+        __Marshaller_udb_core_vault_services_v1_ListSecretVersionsResponse);
+
+    [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+    static readonly grpc::Method<global::Udb.Core.Vault.Services.V1.ListDatabaseCredentialsRequest, global::Udb.Core.Vault.Services.V1.ListDatabaseCredentialsResponse> __Method_ListDatabaseCredentials = new grpc::Method<global::Udb.Core.Vault.Services.V1.ListDatabaseCredentialsRequest, global::Udb.Core.Vault.Services.V1.ListDatabaseCredentialsResponse>(
+        grpc::MethodType.Unary,
+        __ServiceName,
+        "ListDatabaseCredentials",
+        __Marshaller_udb_core_vault_services_v1_ListDatabaseCredentialsRequest,
+        __Marshaller_udb_core_vault_services_v1_ListDatabaseCredentialsResponse);
+
+    [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
     static readonly grpc::Method<global::Udb.Core.Vault.Services.V1.BatchEncryptRequest, global::Udb.Core.Vault.Services.V1.BatchEncryptResponse> __Method_BatchEncrypt = new grpc::Method<global::Udb.Core.Vault.Services.V1.BatchEncryptRequest, global::Udb.Core.Vault.Services.V1.BatchEncryptResponse>(
         grpc::MethodType.Unary,
         __ServiceName,
@@ -413,8 +449,9 @@ namespace Udb.Core.Vault.Services.V1 {
       }
 
       /// <summary>
-      /// Soft-delete the latest version (recoverable bookkeeping state). The ciphertext
-      /// is retained; use DestroySecret to crypto-shred.
+      /// Soft-delete the newest version. GetSecret without a version then answers "not
+      /// found" until UndeleteSecret or a new PutSecret; an older version is still read
+      /// when it is named. The ciphertext is retained; use DestroySecret to crypto-shred.
       /// </summary>
       /// <param name="request">The request received from the client.</param>
       /// <param name="context">The context of the server-side call handler being invoked.</param>
@@ -664,6 +701,46 @@ namespace Udb.Core.Vault.Services.V1 {
       /// <returns>The response to send back to the client (wrapped by a task).</returns>
       [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
       public virtual global::System.Threading.Tasks.Task<global::Udb.Core.Vault.Services.V1.GetTransitKeyResponse> GetTransitKey(global::Udb.Core.Vault.Services.V1.GetTransitKeyRequest request, grpc::ServerCallContext context)
+      {
+        throw new grpc::RpcException(new grpc::Status(grpc::StatusCode.Unimplemented, ""));
+      }
+
+      /// <summary>
+      /// The transit keys of a tenant, by name: algorithm and versions, never key
+      /// material. With policy rules for `vault.key.*`, only the names the caller may
+      /// read (`vault.key.read`). READ-ONLY.
+      /// </summary>
+      /// <param name="request">The request received from the client.</param>
+      /// <param name="context">The context of the server-side call handler being invoked.</param>
+      /// <returns>The response to send back to the client (wrapped by a task).</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual global::System.Threading.Tasks.Task<global::Udb.Core.Vault.Services.V1.ListTransitKeysResponse> ListTransitKeys(global::Udb.Core.Vault.Services.V1.ListTransitKeysRequest request, grpc::ServerCallContext context)
+      {
+        throw new grpc::RpcException(new grpc::Status(grpc::StatusCode.Unimplemented, ""));
+      }
+
+      /// <summary>
+      /// The stored versions of one secret: number, state and time, never a value.
+      /// A missing path is an empty list, not an error. READ-ONLY.
+      /// </summary>
+      /// <param name="request">The request received from the client.</param>
+      /// <param name="context">The context of the server-side call handler being invoked.</param>
+      /// <returns>The response to send back to the client (wrapped by a task).</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual global::System.Threading.Tasks.Task<global::Udb.Core.Vault.Services.V1.ListSecretVersionsResponse> ListSecretVersions(global::Udb.Core.Vault.Services.V1.ListSecretVersionsRequest request, grpc::ServerCallContext context)
+      {
+        throw new grpc::RpcException(new grpc::Status(grpc::StatusCode.Unimplemented, ""));
+      }
+
+      /// <summary>
+      /// The database logins the vault issued: who they are for, their state and when
+      /// they end, never a password. READ-ONLY.
+      /// </summary>
+      /// <param name="request">The request received from the client.</param>
+      /// <param name="context">The context of the server-side call handler being invoked.</param>
+      /// <returns>The response to send back to the client (wrapped by a task).</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual global::System.Threading.Tasks.Task<global::Udb.Core.Vault.Services.V1.ListDatabaseCredentialsResponse> ListDatabaseCredentials(global::Udb.Core.Vault.Services.V1.ListDatabaseCredentialsRequest request, grpc::ServerCallContext context)
       {
         throw new grpc::RpcException(new grpc::Status(grpc::StatusCode.Unimplemented, ""));
       }
@@ -945,8 +1022,9 @@ namespace Udb.Core.Vault.Services.V1 {
         return CallInvoker.AsyncUnaryCall(__Method_ListSecrets, null, options, request);
       }
       /// <summary>
-      /// Soft-delete the latest version (recoverable bookkeeping state). The ciphertext
-      /// is retained; use DestroySecret to crypto-shred.
+      /// Soft-delete the newest version. GetSecret without a version then answers "not
+      /// found" until UndeleteSecret or a new PutSecret; an older version is still read
+      /// when it is named. The ciphertext is retained; use DestroySecret to crypto-shred.
       /// </summary>
       /// <param name="request">The request to send to the server.</param>
       /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
@@ -959,8 +1037,9 @@ namespace Udb.Core.Vault.Services.V1 {
         return DeleteSecret(request, new grpc::CallOptions(headers, deadline, cancellationToken));
       }
       /// <summary>
-      /// Soft-delete the latest version (recoverable bookkeeping state). The ciphertext
-      /// is retained; use DestroySecret to crypto-shred.
+      /// Soft-delete the newest version. GetSecret without a version then answers "not
+      /// found" until UndeleteSecret or a new PutSecret; an older version is still read
+      /// when it is named. The ciphertext is retained; use DestroySecret to crypto-shred.
       /// </summary>
       /// <param name="request">The request to send to the server.</param>
       /// <param name="options">The options for the call.</param>
@@ -971,8 +1050,9 @@ namespace Udb.Core.Vault.Services.V1 {
         return CallInvoker.BlockingUnaryCall(__Method_DeleteSecret, null, options, request);
       }
       /// <summary>
-      /// Soft-delete the latest version (recoverable bookkeeping state). The ciphertext
-      /// is retained; use DestroySecret to crypto-shred.
+      /// Soft-delete the newest version. GetSecret without a version then answers "not
+      /// found" until UndeleteSecret or a new PutSecret; an older version is still read
+      /// when it is named. The ciphertext is retained; use DestroySecret to crypto-shred.
       /// </summary>
       /// <param name="request">The request to send to the server.</param>
       /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
@@ -985,8 +1065,9 @@ namespace Udb.Core.Vault.Services.V1 {
         return DeleteSecretAsync(request, new grpc::CallOptions(headers, deadline, cancellationToken));
       }
       /// <summary>
-      /// Soft-delete the latest version (recoverable bookkeeping state). The ciphertext
-      /// is retained; use DestroySecret to crypto-shred.
+      /// Soft-delete the newest version. GetSecret without a version then answers "not
+      /// found" until UndeleteSecret or a new PutSecret; an older version is still read
+      /// when it is named. The ciphertext is retained; use DestroySecret to crypto-shred.
       /// </summary>
       /// <param name="request">The request to send to the server.</param>
       /// <param name="options">The options for the call.</param>
@@ -1969,6 +2050,166 @@ namespace Udb.Core.Vault.Services.V1 {
         return CallInvoker.AsyncUnaryCall(__Method_GetTransitKey, null, options, request);
       }
       /// <summary>
+      /// The transit keys of a tenant, by name: algorithm and versions, never key
+      /// material. With policy rules for `vault.key.*`, only the names the caller may
+      /// read (`vault.key.read`). READ-ONLY.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
+      /// <param name="deadline">An optional deadline for the call. The call will be cancelled if deadline is hit.</param>
+      /// <param name="cancellationToken">An optional token for canceling the call.</param>
+      /// <returns>The response received from the server.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual global::Udb.Core.Vault.Services.V1.ListTransitKeysResponse ListTransitKeys(global::Udb.Core.Vault.Services.V1.ListTransitKeysRequest request, grpc::Metadata headers = null, global::System.DateTime? deadline = null, global::System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken))
+      {
+        return ListTransitKeys(request, new grpc::CallOptions(headers, deadline, cancellationToken));
+      }
+      /// <summary>
+      /// The transit keys of a tenant, by name: algorithm and versions, never key
+      /// material. With policy rules for `vault.key.*`, only the names the caller may
+      /// read (`vault.key.read`). READ-ONLY.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="options">The options for the call.</param>
+      /// <returns>The response received from the server.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual global::Udb.Core.Vault.Services.V1.ListTransitKeysResponse ListTransitKeys(global::Udb.Core.Vault.Services.V1.ListTransitKeysRequest request, grpc::CallOptions options)
+      {
+        return CallInvoker.BlockingUnaryCall(__Method_ListTransitKeys, null, options, request);
+      }
+      /// <summary>
+      /// The transit keys of a tenant, by name: algorithm and versions, never key
+      /// material. With policy rules for `vault.key.*`, only the names the caller may
+      /// read (`vault.key.read`). READ-ONLY.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
+      /// <param name="deadline">An optional deadline for the call. The call will be cancelled if deadline is hit.</param>
+      /// <param name="cancellationToken">An optional token for canceling the call.</param>
+      /// <returns>The call object.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual grpc::AsyncUnaryCall<global::Udb.Core.Vault.Services.V1.ListTransitKeysResponse> ListTransitKeysAsync(global::Udb.Core.Vault.Services.V1.ListTransitKeysRequest request, grpc::Metadata headers = null, global::System.DateTime? deadline = null, global::System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken))
+      {
+        return ListTransitKeysAsync(request, new grpc::CallOptions(headers, deadline, cancellationToken));
+      }
+      /// <summary>
+      /// The transit keys of a tenant, by name: algorithm and versions, never key
+      /// material. With policy rules for `vault.key.*`, only the names the caller may
+      /// read (`vault.key.read`). READ-ONLY.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="options">The options for the call.</param>
+      /// <returns>The call object.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual grpc::AsyncUnaryCall<global::Udb.Core.Vault.Services.V1.ListTransitKeysResponse> ListTransitKeysAsync(global::Udb.Core.Vault.Services.V1.ListTransitKeysRequest request, grpc::CallOptions options)
+      {
+        return CallInvoker.AsyncUnaryCall(__Method_ListTransitKeys, null, options, request);
+      }
+      /// <summary>
+      /// The stored versions of one secret: number, state and time, never a value.
+      /// A missing path is an empty list, not an error. READ-ONLY.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
+      /// <param name="deadline">An optional deadline for the call. The call will be cancelled if deadline is hit.</param>
+      /// <param name="cancellationToken">An optional token for canceling the call.</param>
+      /// <returns>The response received from the server.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual global::Udb.Core.Vault.Services.V1.ListSecretVersionsResponse ListSecretVersions(global::Udb.Core.Vault.Services.V1.ListSecretVersionsRequest request, grpc::Metadata headers = null, global::System.DateTime? deadline = null, global::System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken))
+      {
+        return ListSecretVersions(request, new grpc::CallOptions(headers, deadline, cancellationToken));
+      }
+      /// <summary>
+      /// The stored versions of one secret: number, state and time, never a value.
+      /// A missing path is an empty list, not an error. READ-ONLY.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="options">The options for the call.</param>
+      /// <returns>The response received from the server.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual global::Udb.Core.Vault.Services.V1.ListSecretVersionsResponse ListSecretVersions(global::Udb.Core.Vault.Services.V1.ListSecretVersionsRequest request, grpc::CallOptions options)
+      {
+        return CallInvoker.BlockingUnaryCall(__Method_ListSecretVersions, null, options, request);
+      }
+      /// <summary>
+      /// The stored versions of one secret: number, state and time, never a value.
+      /// A missing path is an empty list, not an error. READ-ONLY.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
+      /// <param name="deadline">An optional deadline for the call. The call will be cancelled if deadline is hit.</param>
+      /// <param name="cancellationToken">An optional token for canceling the call.</param>
+      /// <returns>The call object.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual grpc::AsyncUnaryCall<global::Udb.Core.Vault.Services.V1.ListSecretVersionsResponse> ListSecretVersionsAsync(global::Udb.Core.Vault.Services.V1.ListSecretVersionsRequest request, grpc::Metadata headers = null, global::System.DateTime? deadline = null, global::System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken))
+      {
+        return ListSecretVersionsAsync(request, new grpc::CallOptions(headers, deadline, cancellationToken));
+      }
+      /// <summary>
+      /// The stored versions of one secret: number, state and time, never a value.
+      /// A missing path is an empty list, not an error. READ-ONLY.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="options">The options for the call.</param>
+      /// <returns>The call object.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual grpc::AsyncUnaryCall<global::Udb.Core.Vault.Services.V1.ListSecretVersionsResponse> ListSecretVersionsAsync(global::Udb.Core.Vault.Services.V1.ListSecretVersionsRequest request, grpc::CallOptions options)
+      {
+        return CallInvoker.AsyncUnaryCall(__Method_ListSecretVersions, null, options, request);
+      }
+      /// <summary>
+      /// The database logins the vault issued: who they are for, their state and when
+      /// they end, never a password. READ-ONLY.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
+      /// <param name="deadline">An optional deadline for the call. The call will be cancelled if deadline is hit.</param>
+      /// <param name="cancellationToken">An optional token for canceling the call.</param>
+      /// <returns>The response received from the server.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual global::Udb.Core.Vault.Services.V1.ListDatabaseCredentialsResponse ListDatabaseCredentials(global::Udb.Core.Vault.Services.V1.ListDatabaseCredentialsRequest request, grpc::Metadata headers = null, global::System.DateTime? deadline = null, global::System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken))
+      {
+        return ListDatabaseCredentials(request, new grpc::CallOptions(headers, deadline, cancellationToken));
+      }
+      /// <summary>
+      /// The database logins the vault issued: who they are for, their state and when
+      /// they end, never a password. READ-ONLY.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="options">The options for the call.</param>
+      /// <returns>The response received from the server.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual global::Udb.Core.Vault.Services.V1.ListDatabaseCredentialsResponse ListDatabaseCredentials(global::Udb.Core.Vault.Services.V1.ListDatabaseCredentialsRequest request, grpc::CallOptions options)
+      {
+        return CallInvoker.BlockingUnaryCall(__Method_ListDatabaseCredentials, null, options, request);
+      }
+      /// <summary>
+      /// The database logins the vault issued: who they are for, their state and when
+      /// they end, never a password. READ-ONLY.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
+      /// <param name="deadline">An optional deadline for the call. The call will be cancelled if deadline is hit.</param>
+      /// <param name="cancellationToken">An optional token for canceling the call.</param>
+      /// <returns>The call object.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual grpc::AsyncUnaryCall<global::Udb.Core.Vault.Services.V1.ListDatabaseCredentialsResponse> ListDatabaseCredentialsAsync(global::Udb.Core.Vault.Services.V1.ListDatabaseCredentialsRequest request, grpc::Metadata headers = null, global::System.DateTime? deadline = null, global::System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken))
+      {
+        return ListDatabaseCredentialsAsync(request, new grpc::CallOptions(headers, deadline, cancellationToken));
+      }
+      /// <summary>
+      /// The database logins the vault issued: who they are for, their state and when
+      /// they end, never a password. READ-ONLY.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="options">The options for the call.</param>
+      /// <returns>The call object.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual grpc::AsyncUnaryCall<global::Udb.Core.Vault.Services.V1.ListDatabaseCredentialsResponse> ListDatabaseCredentialsAsync(global::Udb.Core.Vault.Services.V1.ListDatabaseCredentialsRequest request, grpc::CallOptions options)
+      {
+        return CallInvoker.AsyncUnaryCall(__Method_ListDatabaseCredentials, null, options, request);
+      }
+      /// <summary>
       /// Encrypt MANY plaintexts under one transit key in a single call: the key is
       /// unwrapped ONCE and each plaintext sealed with the active version, amortizing
       /// the master-key unwrap over the batch. Order-preserving. AUDITED.
@@ -2112,6 +2353,9 @@ namespace Udb.Core.Vault.Services.V1 {
           .AddMethod(__Method_Rewrap, serviceImpl.Rewrap)
           .AddMethod(__Method_GetTransitPublicKey, serviceImpl.GetTransitPublicKey)
           .AddMethod(__Method_GetTransitKey, serviceImpl.GetTransitKey)
+          .AddMethod(__Method_ListTransitKeys, serviceImpl.ListTransitKeys)
+          .AddMethod(__Method_ListSecretVersions, serviceImpl.ListSecretVersions)
+          .AddMethod(__Method_ListDatabaseCredentials, serviceImpl.ListDatabaseCredentials)
           .AddMethod(__Method_BatchEncrypt, serviceImpl.BatchEncrypt)
           .AddMethod(__Method_BatchDecrypt, serviceImpl.BatchDecrypt).Build();
     }
@@ -2145,6 +2389,9 @@ namespace Udb.Core.Vault.Services.V1 {
       serviceBinder.AddMethod(__Method_Rewrap, serviceImpl == null ? null : new grpc::UnaryServerMethod<global::Udb.Core.Vault.Services.V1.RewrapRequest, global::Udb.Core.Vault.Services.V1.RewrapResponse>(serviceImpl.Rewrap));
       serviceBinder.AddMethod(__Method_GetTransitPublicKey, serviceImpl == null ? null : new grpc::UnaryServerMethod<global::Udb.Core.Vault.Services.V1.GetTransitPublicKeyRequest, global::Udb.Core.Vault.Services.V1.GetTransitPublicKeyResponse>(serviceImpl.GetTransitPublicKey));
       serviceBinder.AddMethod(__Method_GetTransitKey, serviceImpl == null ? null : new grpc::UnaryServerMethod<global::Udb.Core.Vault.Services.V1.GetTransitKeyRequest, global::Udb.Core.Vault.Services.V1.GetTransitKeyResponse>(serviceImpl.GetTransitKey));
+      serviceBinder.AddMethod(__Method_ListTransitKeys, serviceImpl == null ? null : new grpc::UnaryServerMethod<global::Udb.Core.Vault.Services.V1.ListTransitKeysRequest, global::Udb.Core.Vault.Services.V1.ListTransitKeysResponse>(serviceImpl.ListTransitKeys));
+      serviceBinder.AddMethod(__Method_ListSecretVersions, serviceImpl == null ? null : new grpc::UnaryServerMethod<global::Udb.Core.Vault.Services.V1.ListSecretVersionsRequest, global::Udb.Core.Vault.Services.V1.ListSecretVersionsResponse>(serviceImpl.ListSecretVersions));
+      serviceBinder.AddMethod(__Method_ListDatabaseCredentials, serviceImpl == null ? null : new grpc::UnaryServerMethod<global::Udb.Core.Vault.Services.V1.ListDatabaseCredentialsRequest, global::Udb.Core.Vault.Services.V1.ListDatabaseCredentialsResponse>(serviceImpl.ListDatabaseCredentials));
       serviceBinder.AddMethod(__Method_BatchEncrypt, serviceImpl == null ? null : new grpc::UnaryServerMethod<global::Udb.Core.Vault.Services.V1.BatchEncryptRequest, global::Udb.Core.Vault.Services.V1.BatchEncryptResponse>(serviceImpl.BatchEncrypt));
       serviceBinder.AddMethod(__Method_BatchDecrypt, serviceImpl == null ? null : new grpc::UnaryServerMethod<global::Udb.Core.Vault.Services.V1.BatchDecryptRequest, global::Udb.Core.Vault.Services.V1.BatchDecryptResponse>(serviceImpl.BatchDecrypt));
     }

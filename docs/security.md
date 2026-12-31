@@ -13,7 +13,7 @@
 │    UNIVERSAL DATA BROKER                                                   │
 │    gRPC data plane | native control plane | tenant/project scope guard     │
 │                                                                            │
-│    crate v0.6.33 | protocol v1.0.0                                          │
+│    crate v0.6.34 | protocol v1.0.0                                          │
 └────────────────────────────────────────────────────────────────────────────┘
 ```
 This page explains how UDB keeps data safe: who a request is, what it's allowed
@@ -274,7 +274,7 @@ Three tokens must be exact or a policy silently never matches:
 1. `action` is the **literal RPC method name** — `Select`, `Upsert`, `Delete`,
    `Update`, `BulkCas` (case-sensitive), or `*`. The intuitive `data.select` /
    `read` / `write` vocabulary does **not** match.
-2. `object` is the `message_type` (proto FQN), or a package glob (`shop.v1.*` = `shop.v1` and `shop.v1.<anything>`; dots are literal), or `*`. A path-style object containing `/` uses `keyMatch2`.
+2. `object` is the `message_type` (proto FQN), or a package glob (`shop.v1.*` = `shop.v1` and `shop.v1.<anything>`; dots are literal), or `*`. In an object containing `/`, `*` after a slash matches everything below (`env/prod/*`) and `:name` matches one part (`/items/:id`); every other character is literal. ALLOW and DENY rules match the same way.
 3. `tenant_id` is the caller's canonical **tenant UUID** (not the human code).
 
 A policy matches only its exact tenant domain, or every tenant when its tenant is
@@ -385,6 +385,9 @@ What UDB enforces:
   read is refused with `PERMISSION_DENIED` and reason
   `UDB_DELETED_READ_SCOPE_MISSING`. `udb:admin` alone is not enough. Grant it
   only to the services and people who restore or investigate data.
+- To allow it for one entity, grant `udb:deleted:read:<package.Message>` instead,
+  for example `udb:deleted:read:acme.files.v1.File`. Use the full message name. Any
+  other entity stays refused; grant one such scope per entity.
 - The read stays in the caller's tenant and project, like every other read.
 - Every such read is written to the audit log (`udb_system.auth_audit_log`,
   event type `udb.data.deleted_read`) with the tenant, project, user or service,

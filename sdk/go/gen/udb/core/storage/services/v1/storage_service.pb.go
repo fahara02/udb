@@ -91,7 +91,12 @@ type RegisterUploadRequest struct {
 	IsPublic         *bool `protobuf:"varint,8,opt,name=is_public,json=isPublic,proto3,oneof" json:"is_public,omitempty"`
 	ExpiresInMinutes int32 `protobuf:"varint,9,opt,name=expires_in_minutes,json=expiresInMinutes,proto3" json:"expires_in_minutes,omitempty"`
 	// Declared upload size in bytes, used for the pre-upload tenant quota check.
-	SizeBytes     int64 `protobuf:"varint,10,opt,name=size_bytes,json=sizeBytes,proto3" json:"size_bytes,omitempty"`
+	SizeBytes int64 `protobuf:"varint,10,opt,name=size_bytes,json=sizeBytes,proto3" json:"size_bytes,omitempty"`
+	// The person the file belongs to, when that is not the caller: the user id
+	// (UUID format) the broker assigned to their account. Naming somebody
+	// else takes a service account or an admin scope. EraseUser with delete_files
+	// deletes the files a person owns.
+	OwnerUserId   string `protobuf:"bytes,11,opt,name=owner_user_id,json=ownerUserId,proto3" json:"owner_user_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -194,6 +199,13 @@ func (x *RegisterUploadRequest) GetSizeBytes() int64 {
 		return x.SizeBytes
 	}
 	return 0
+}
+
+func (x *RegisterUploadRequest) GetOwnerUserId() string {
+	if x != nil {
+		return x.OwnerUserId
+	}
+	return ""
 }
 
 type RegisterUploadResponse struct {
@@ -960,7 +972,10 @@ type UpdateFileRequest struct {
 	IsPublic *bool `protobuf:"varint,8,opt,name=is_public,json=isPublic,proto3,oneof" json:"is_public,omitempty"`
 	// Optional PATCH mask relative to the file resource. When omitted, legacy
 	// clients keep the historical non-empty-field patch behavior.
-	UpdateMask    *fieldmaskpb.FieldMask `protobuf:"bytes,9,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
+	UpdateMask *fieldmaskpb.FieldMask `protobuf:"bytes,9,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
+	// The person the file belongs to; see RegisterUploadRequest. Name it in
+	// update_mask with an empty value to give the file back to its uploader.
+	OwnerUserId   string `protobuf:"bytes,10,opt,name=owner_user_id,json=ownerUserId,proto3" json:"owner_user_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1056,6 +1071,13 @@ func (x *UpdateFileRequest) GetUpdateMask() *fieldmaskpb.FieldMask {
 		return x.UpdateMask
 	}
 	return nil
+}
+
+func (x *UpdateFileRequest) GetOwnerUserId() string {
+	if x != nil {
+		return x.OwnerUserId
+	}
+	return ""
 }
 
 type UpdateFileResponse struct {
@@ -1416,13 +1438,22 @@ type ListFilesRequest struct {
 	FileType      string                 `protobuf:"bytes,2,opt,name=file_type,json=fileType,proto3" json:"file_type,omitempty"`
 	ReferenceId   string                 `protobuf:"bytes,3,opt,name=reference_id,json=referenceId,proto3" json:"reference_id,omitempty"`
 	ReferenceType string                 `protobuf:"bytes,4,opt,name=reference_type,json=referenceType,proto3" json:"reference_type,omitempty"`
-	UploadedBy    string                 `protobuf:"bytes,5,opt,name=uploaded_by,json=uploadedBy,proto3" json:"uploaded_by,omitempty"`
-	Page          int32                  `protobuf:"varint,6,opt,name=page,proto3" json:"page,omitempty"`
-	PageSize      int32                  `protobuf:"varint,7,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
-	// Opaque pagination token returned by ListFilesResponse.next_page_token.
-	PageToken     string `protobuf:"bytes,8,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	// The account that registered the upload: a service account's own id for a
+	// file a service uploaded. Use owner_user_id to find a person's files.
+	UploadedBy string `protobuf:"bytes,5,opt,name=uploaded_by,json=uploadedBy,proto3" json:"uploaded_by,omitempty"`
+	Page       int32  `protobuf:"varint,6,opt,name=page,proto3" json:"page,omitempty"`
+	PageSize   int32  `protobuf:"varint,7,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	// Opaque pagination token returned by ListFilesResponse.next_page_token. It
+	// is a position: files deleted between two pages move the later ones up, so
+	// collect every page before deleting.
+	PageToken string `protobuf:"bytes,8,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	// Files that belong to this person: named as owner, or uploaded by them with
+	// no other owner named.
+	OwnerUserId string `protobuf:"bytes,9,opt,name=owner_user_id,json=ownerUserId,proto3" json:"owner_user_id,omitempty"`
+	// Files whose name starts with this text, letter case included.
+	FilenamePrefix string `protobuf:"bytes,10,opt,name=filename_prefix,json=filenamePrefix,proto3" json:"filename_prefix,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *ListFilesRequest) Reset() {
@@ -1511,6 +1542,20 @@ func (x *ListFilesRequest) GetPageToken() string {
 	return ""
 }
 
+func (x *ListFilesRequest) GetOwnerUserId() string {
+	if x != nil {
+		return x.OwnerUserId
+	}
+	return ""
+}
+
+func (x *ListFilesRequest) GetFilenamePrefix() string {
+	if x != nil {
+		return x.FilenamePrefix
+	}
+	return ""
+}
+
 type ListFilesResponse struct {
 	state      protoimpl.MessageState `protogen:"open.v1"`
 	Files      []*v11.File            `protobuf:"bytes,1,rep,name=files,proto3" json:"files,omitempty"`
@@ -1585,7 +1630,7 @@ var File_udb_core_storage_services_v1_storage_service_proto protoreflect.FileDes
 
 const file_udb_core_storage_services_v1_storage_service_proto_rawDesc = "" +
 	"\n" +
-	"2udb/core/storage/services/v1/storage_service.proto\x12\x1cudb.core.storage.services.v1\x1a\x1cgoogle/api/annotations.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1cudb/core/common/v1/dto.proto\x1a!udb/core/common/v1/security.proto\x1a&udb/core/storage/entity/v1/enums.proto\x1a%udb/core/storage/entity/v1/file.proto\"\x96\x03\n" +
+	"2udb/core/storage/services/v1/storage_service.proto\x12\x1cudb.core.storage.services.v1\x1a\x1cgoogle/api/annotations.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1cudb/core/common/v1/dto.proto\x1a!udb/core/common/v1/security.proto\x1a&udb/core/storage/entity/v1/enums.proto\x1a%udb/core/storage/entity/v1/file.proto\"\xba\x03\n" +
 	"\x15RegisterUploadRequest\x12\x1b\n" +
 	"\ttenant_id\x18\x01 \x01(\tR\btenantId\x12\x1d\n" +
 	"\n" +
@@ -1599,7 +1644,8 @@ const file_udb_core_storage_services_v1_storage_service_proto_rawDesc = "" +
 	"\x12expires_in_minutes\x18\t \x01(\x05R\x10expiresInMinutes\x12\x1d\n" +
 	"\n" +
 	"size_bytes\x18\n" +
-	" \x01(\x03R\tsizeBytes:\x1e\x9a\xb2\x19\x1a\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\astorageP\x01B\f\n" +
+	" \x01(\x03R\tsizeBytes\x12\"\n" +
+	"\rowner_user_id\x18\v \x01(\tR\vownerUserId:\x1e\x9a\xb2\x19\x1a\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\astorageP\x01B\f\n" +
 	"\n" +
 	"_is_public\"\xe2\x01\n" +
 	"\x16RegisterUploadResponse\x12\x17\n" +
@@ -1672,7 +1718,7 @@ const file_udb_core_storage_services_v1_storage_service_proto_rawDesc = "" +
 	"\afile_id\x18\x02 \x01(\tR\x06fileId:\x1e\x9a\xb2\x19\x1a\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\astorageP\x01\"\x9b\x01\n" +
 	"\x0fGetFileResponse\x124\n" +
 	"\x04file\x18\x01 \x01(\v2 .udb.core.storage.entity.v1.FileR\x04file\x122\n" +
-	"\x05error\x18\x02 \x01(\v2\x1c.udb.core.common.v1.ApiErrorR\x05error:\x1e\x9a\xb2\x19\x1a\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\astorageP\x01\"\xfc\x02\n" +
+	"\x05error\x18\x02 \x01(\v2\x1c.udb.core.common.v1.ApiErrorR\x05error:\x1e\x9a\xb2\x19\x1a\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\astorageP\x01\"\xa0\x03\n" +
 	"\x11UpdateFileRequest\x12\x1b\n" +
 	"\ttenant_id\x18\x01 \x01(\tR\btenantId\x12\x17\n" +
 	"\afile_id\x18\x02 \x01(\tR\x06fileId\x12\x1a\n" +
@@ -1683,7 +1729,9 @@ const file_udb_core_storage_services_v1_storage_service_proto_rawDesc = "" +
 	"\x0ereference_type\x18\a \x01(\tR\rreferenceType\x12 \n" +
 	"\tis_public\x18\b \x01(\bH\x00R\bisPublic\x88\x01\x01\x12;\n" +
 	"\vupdate_mask\x18\t \x01(\v2\x1a.google.protobuf.FieldMaskR\n" +
-	"updateMask:\x1e\x9a\xb2\x19\x1a\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\astorageP\x01B\f\n" +
+	"updateMask\x12\"\n" +
+	"\rowner_user_id\x18\n" +
+	" \x01(\tR\vownerUserId:\x1e\x9a\xb2\x19\x1a\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\astorageP\x01B\f\n" +
 	"\n" +
 	"_is_public\"\x82\x01\n" +
 	"\x12UpdateFileResponse\x12\x18\n" +
@@ -1710,7 +1758,7 @@ const file_udb_core_storage_services_v1_storage_service_proto_rawDesc = "" +
 	"\x0fidempotency_key\x18\x06 \x01(\tR\x0eidempotencyKey:\x1e\x9a\xb2\x19\x1a\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\astorageP\x01\"\x82\x01\n" +
 	"\x12DeleteFileResponse\x12\x18\n" +
 	"\asuccess\x18\x01 \x01(\bR\asuccess\x122\n" +
-	"\x05error\x18\x02 \x01(\v2\x1c.udb.core.common.v1.ApiErrorR\x05error:\x1e\x9a\xb2\x19\x1a\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\astorageP\x01\"\xa7\x02\n" +
+	"\x05error\x18\x02 \x01(\v2\x1c.udb.core.common.v1.ApiErrorR\x05error:\x1e\x9a\xb2\x19\x1a\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\astorageP\x01\"\xf4\x02\n" +
 	"\x10ListFilesRequest\x12\x1b\n" +
 	"\ttenant_id\x18\x01 \x01(\tR\btenantId\x12\x1b\n" +
 	"\tfile_type\x18\x02 \x01(\tR\bfileType\x12!\n" +
@@ -1721,7 +1769,10 @@ const file_udb_core_storage_services_v1_storage_service_proto_rawDesc = "" +
 	"\x04page\x18\x06 \x01(\x05R\x04page\x12\x1b\n" +
 	"\tpage_size\x18\a \x01(\x05R\bpageSize\x12\x1d\n" +
 	"\n" +
-	"page_token\x18\b \x01(\tR\tpageToken:\x1e\x9a\xb2\x19\x1a\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\astorageP\x01\"\xe8\x01\n" +
+	"page_token\x18\b \x01(\tR\tpageToken\x12\"\n" +
+	"\rowner_user_id\x18\t \x01(\tR\vownerUserId\x12'\n" +
+	"\x0ffilename_prefix\x18\n" +
+	" \x01(\tR\x0efilenamePrefix:\x1e\x9a\xb2\x19\x1a\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\astorageP\x01\"\xe8\x01\n" +
 	"\x11ListFilesResponse\x126\n" +
 	"\x05files\x18\x01 \x03(\v2 .udb.core.storage.entity.v1.FileR\x05files\x12\x1f\n" +
 	"\vtotal_count\x18\x02 \x01(\x05R\n" +

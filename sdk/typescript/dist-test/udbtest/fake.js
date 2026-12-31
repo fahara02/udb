@@ -756,7 +756,7 @@ class Fake {
     /** Refuse an include_deleted read the broker refuses: the caller lacks
      *  `udb:deleted:read`, or the entity has no soft delete. */
     admitIncludeDeleted(entity, identity) {
-        if (!hasScope(identity, exports.DELETED_READ_SCOPE)) {
+        if (!hasScope(identity, exports.DELETED_READ_SCOPE) && !hasScope(identity, `${exports.DELETED_READ_SCOPE}:${entity.messageType}`)) {
             throw (0, refusal_1.refuse)(codes.PERMISSION_DENIED, "UDB_DELETED_READ_SCOPE_MISSING", `include_deleted needs scope ${exports.DELETED_READ_SCOPE}`, {
                 reason: "UDB_DELETED_READ_SCOPE_MISSING",
                 kind: "ERROR_KIND_PERMISSION",

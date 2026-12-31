@@ -3,10 +3,10 @@
 //
 // UDB C# SDK — generated robustness/forwarding layer.
 //   Language:         csharp
-//   UDB version:      0.6.33
+//   UDB version:      0.6.34
 //   Protocol version: 1.0.0
 //   Services:         29
-//   RPCs:             446
+//   RPCs:             449
 //
 // This file is RENDERED by `udb sdk generate` from
 //   sdk-templates/csharp/Udb.Client/GeneratedClient.cs.tmpl
@@ -374,7 +374,10 @@ public static class GeneratedRpcIdentities
         map["/udb.core.vault.services.v1.VaultService/GetTransitPublicKey"] = new RpcIdentity("/udb.core.vault.services.v1.VaultService/GetTransitPublicKey", "VaultService", "GetTransitPublicKey", "get_transit_public_key", "vaultGetTransitPublicKey", "read_only", "post", "/v1/vault/transit:publicKey");
         map["/udb.core.vault.services.v1.VaultService/Hmac"] = new RpcIdentity("/udb.core.vault.services.v1.VaultService/Hmac", "VaultService", "Hmac", "hmac", "vaultHmac", "mutation", "post", "/v1/vault/transit:hmac");
         map["/udb.core.vault.services.v1.VaultService/LeaseOAuthToken"] = new RpcIdentity("/udb.core.vault.services.v1.VaultService/LeaseOAuthToken", "VaultService", "LeaseOAuthToken", "lease_oauth_token", "leaseOauthToken", "mutation", "post", "/v1/vault/oauth-tokens/{secret_path=**}:lease");
+        map["/udb.core.vault.services.v1.VaultService/ListDatabaseCredentials"] = new RpcIdentity("/udb.core.vault.services.v1.VaultService/ListDatabaseCredentials", "VaultService", "ListDatabaseCredentials", "list_database_credentials", "vaultListDatabaseCredentials", "read_only", "get", "/v1/vault/database/credentials");
+        map["/udb.core.vault.services.v1.VaultService/ListSecretVersions"] = new RpcIdentity("/udb.core.vault.services.v1.VaultService/ListSecretVersions", "VaultService", "ListSecretVersions", "list_secret_versions", "vaultListSecretVersions", "read_only", "get", "/v1/vault/secret-versions/{secret_path=**}");
         map["/udb.core.vault.services.v1.VaultService/ListSecrets"] = new RpcIdentity("/udb.core.vault.services.v1.VaultService/ListSecrets", "VaultService", "ListSecrets", "list_secrets", "listSecrets", "read_only", "get", "/v1/vault/secrets");
+        map["/udb.core.vault.services.v1.VaultService/ListTransitKeys"] = new RpcIdentity("/udb.core.vault.services.v1.VaultService/ListTransitKeys", "VaultService", "ListTransitKeys", "list_transit_keys", "vaultListTransitKeys", "read_only", "get", "/v1/vault/transit/keys");
         map["/udb.core.vault.services.v1.VaultService/PutSecret"] = new RpcIdentity("/udb.core.vault.services.v1.VaultService/PutSecret", "VaultService", "PutSecret", "put_secret", "putSecret", "mutation", "post", "/v1/vault/secrets:put");
         map["/udb.core.vault.services.v1.VaultService/RevokeDatabaseCredentials"] = new RpcIdentity("/udb.core.vault.services.v1.VaultService/RevokeDatabaseCredentials", "VaultService", "RevokeDatabaseCredentials", "revoke_database_credentials", "revokeDatabaseCredentials", "destructive", "post", "/v1/vault/database/credentials/{lease_id}:revoke");
         map["/udb.core.vault.services.v1.VaultService/Rewrap"] = new RpcIdentity("/udb.core.vault.services.v1.VaultService/Rewrap", "VaultService", "Rewrap", "rewrap", "vaultRewrap", "mutation", "post", "/v1/vault/transit:rewrap");
@@ -1061,7 +1064,7 @@ public sealed partial class GeneratedTenantServiceClient : GeneratedServiceBase
 }
 /// <summary>
 /// Robustness wrapper for the <c>udb.core.vault.services.v1.VaultService</c> service
-/// (24 RPCs). Forwards to the buf-generated
+/// (27 RPCs). Forwards to the buf-generated
 /// <c>VaultServiceClient</c> stub.
 /// </summary>
 public sealed partial class GeneratedVaultServiceClient : GeneratedServiceBase
@@ -8345,6 +8348,52 @@ public sealed partial class GeneratedVaultServiceClient
 public sealed partial class GeneratedVaultServiceClient
 {
     /// <summary>
+    /// <c>list_database_credentials</c> (unary) — forwards to <c>VaultServiceClient.ListDatabaseCredentialsAsync</c>.
+    /// gRPC path: <c>/udb.core.vault.services.v1.VaultService/ListDatabaseCredentials</c>. Retries DEADLINE_EXCEEDED only for read-only RPCs.
+    /// </summary>
+    public Task<dynamic> ListDatabaseCredentialsAsync(
+        dynamic request,
+        TimeSpan? deadline = null,
+        CancellationToken cancellationToken = default)
+    {
+        // _stub.ListDatabaseCredentialsAsync returns a concrete AsyncUnaryCall<TResp>; box it
+        // as object so no dynamic-to-closed-generic cast is ever attempted.
+        return InvokeUnaryAsync(
+            "/udb.core.vault.services.v1.VaultService/ListDatabaseCredentials",
+            co => (object)_stub.ListDatabaseCredentialsAsync(request, co),
+            deadline,
+            cancellationToken,
+            "read_only" == "read_only",
+            "false" == "true",
+            (object)request);
+    }
+}
+public sealed partial class GeneratedVaultServiceClient
+{
+    /// <summary>
+    /// <c>list_secret_versions</c> (unary) — forwards to <c>VaultServiceClient.ListSecretVersionsAsync</c>.
+    /// gRPC path: <c>/udb.core.vault.services.v1.VaultService/ListSecretVersions</c>. Retries DEADLINE_EXCEEDED only for read-only RPCs.
+    /// </summary>
+    public Task<dynamic> ListSecretVersionsAsync(
+        dynamic request,
+        TimeSpan? deadline = null,
+        CancellationToken cancellationToken = default)
+    {
+        // _stub.ListSecretVersionsAsync returns a concrete AsyncUnaryCall<TResp>; box it
+        // as object so no dynamic-to-closed-generic cast is ever attempted.
+        return InvokeUnaryAsync(
+            "/udb.core.vault.services.v1.VaultService/ListSecretVersions",
+            co => (object)_stub.ListSecretVersionsAsync(request, co),
+            deadline,
+            cancellationToken,
+            "read_only" == "read_only",
+            "false" == "true",
+            (object)request);
+    }
+}
+public sealed partial class GeneratedVaultServiceClient
+{
+    /// <summary>
     /// <c>list_secrets</c> (unary) — forwards to <c>VaultServiceClient.ListSecretsAsync</c>.
     /// gRPC path: <c>/udb.core.vault.services.v1.VaultService/ListSecrets</c>. Retries DEADLINE_EXCEEDED only for read-only RPCs.
     /// </summary>
@@ -8358,6 +8407,29 @@ public sealed partial class GeneratedVaultServiceClient
         return InvokeUnaryAsync(
             "/udb.core.vault.services.v1.VaultService/ListSecrets",
             co => (object)_stub.ListSecretsAsync(request, co),
+            deadline,
+            cancellationToken,
+            "read_only" == "read_only",
+            "false" == "true",
+            (object)request);
+    }
+}
+public sealed partial class GeneratedVaultServiceClient
+{
+    /// <summary>
+    /// <c>list_transit_keys</c> (unary) — forwards to <c>VaultServiceClient.ListTransitKeysAsync</c>.
+    /// gRPC path: <c>/udb.core.vault.services.v1.VaultService/ListTransitKeys</c>. Retries DEADLINE_EXCEEDED only for read-only RPCs.
+    /// </summary>
+    public Task<dynamic> ListTransitKeysAsync(
+        dynamic request,
+        TimeSpan? deadline = null,
+        CancellationToken cancellationToken = default)
+    {
+        // _stub.ListTransitKeysAsync returns a concrete AsyncUnaryCall<TResp>; box it
+        // as object so no dynamic-to-closed-generic cast is ever attempted.
+        return InvokeUnaryAsync(
+            "/udb.core.vault.services.v1.VaultService/ListTransitKeys",
+            co => (object)_stub.ListTransitKeysAsync(request, co),
             deadline,
             cancellationToken,
             "read_only" == "read_only",
@@ -11982,7 +12054,7 @@ public static class UdbIr
             "udb.core.storage.entity.v1.File",
             "files",
             new List<string> { "file_id" },
-            new List<string> { "file_id", "tenant_id", "project_id", "filename", "content_type", "size_bytes", "backend", "bucket", "object_key", "url", "cdn_url", "file_type", "reference_id", "reference_type", "is_public", "status", "checksum", "expires_at", "uploaded_by", "audit_info", "deleted_at", "deleted_by", "scan_verdict", "scanned_at", "scanned_by", "scan_detail", "created_at", "updated_at", "created_by" },
+            new List<string> { "file_id", "tenant_id", "project_id", "filename", "content_type", "size_bytes", "backend", "bucket", "object_key", "url", "cdn_url", "file_type", "reference_id", "reference_type", "is_public", "status", "checksum", "expires_at", "uploaded_by", "audit_info", "deleted_at", "deleted_by", "scan_verdict", "scanned_at", "scanned_by", "scan_detail", "owner_user_id", "created_at", "updated_at", "created_by" },
             "[]",
             "",
             "tenant_id",

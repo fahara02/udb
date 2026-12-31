@@ -190,20 +190,18 @@ impl CdcStreamLifetimeGuard {
 }
 
 fn cdc_stream_deadline_status(reason: CdcStreamDeadlineReason) -> Status {
-    match reason {
-        CdcStreamDeadlineReason::CredentialExpired => {
-            crate::runtime::executor_utils::unauthenticated_status(
-                "cdc_credential_expired",
-                "CDC subscription credential expired; authenticate and reconnect",
-            )
-        }
-        CdcStreamDeadlineReason::ReauthenticationRequired => {
-            crate::runtime::executor_utils::unauthenticated_status(
-                "cdc_reauthentication_required",
-                "CDC subscription reached its maximum authorization age; authenticate and reconnect",
-            )
-        }
-    }
+    let ended = match reason {
+        CdcStreamDeadlineReason::CredentialExpired => "its credential expired",
+        CdcStreamDeadlineReason::ReauthenticationRequired => "it reached its maximum age",
+    };
+    crate::runtime::error_reasons::Refusal::new(
+        crate::runtime::error_reasons::SUBSCRIPTION_RENEW,
+        format!(
+            "the subscription ended as planned: {ended}. Authenticate again and reconnect; it \
+             continues after the last acknowledged event"
+        ),
+    )
+    .into_status()
 }
 
 fn guard_cdc_response_stream(

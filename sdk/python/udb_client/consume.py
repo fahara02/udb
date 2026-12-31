@@ -94,8 +94,12 @@ class ConsumeOptions:
     from_earliest: bool = False
     #: Observes handler failures and reconnects.
     on_error: Callable[[Exception], None] | None = None
+    #: Called instead of ``on_error`` when the broker ended the stream as planned: its
+    #: credential expired or it reached its maximum age. The consumer authenticates
+    #: again and continues; nothing is lost.
+    on_renew: Callable[[], None] | None = None
     #: Called each time the broker has accepted the subscription, the first included.
-    #: Between ``on_error`` and the next ``on_connected`` the consumer is not receiving.
+    #: Between ``on_error`` or ``on_renew`` and the next ``on_connected`` the consumer is not receiving.
     on_connected: Callable[[], None] | None = None
     #: Called once per connection, when the stream has read the journal to its head:
     #: events after it are live.
@@ -125,6 +129,7 @@ class ConsumeOptions:
             ack_timeout=min(self.ack_timeout if self.ack_timeout > 0 else _SETTLEMENT_TIMEOUT_S, _MAX_BACKOFF_S),
             from_earliest=self.from_earliest,
             on_error=self.on_error,
+            on_renew=self.on_renew,
             on_connected=self.on_connected,
             on_caught_up=self.on_caught_up,
             token=self.token,
@@ -679,11 +684,18 @@ def consume(
         unauthenticated = inspect(_unwrap(failure)).grpc_code == grpc.StatusCode.UNAUTHENTICATED
         if progress.settlements != before or unauthenticated:
             delay = options.backoff
-        _report(options, UdbError(f"udb: consumer {name} reconnecting: {_unwrap(failure)}"))
+        _report_reconnect(options, name, _unwrap(failure))
         if stop.wait(delay):
             finish()
             return
         delay = min(delay * 2, _MAX_BACKOFF_S)
+
+
+def _report_reconnect(options: ConsumeOptions, name: str, cause: BaseException) -> None:
+    if inspect(cause).reason != "UDB_SUBSCRIPTION_RENEW":
+        _report(options, UdbError(f"udb: consumer {name} reconnecting: {cause}"))
+    elif options.on_renew is not None:
+        options.on_renew()
 
 
 async def _settle_async(
@@ -892,7 +904,7 @@ async def consume_async(
         unauthenticated = inspect(_unwrap(failure)).grpc_code == grpc.StatusCode.UNAUTHENTICATED
         if progress.settlements != before or unauthenticated:
             delay = options.backoff
-        _report(options, UdbError(f"udb: consumer {name} reconnecting: {_unwrap(failure)}"))
+        _report_reconnect(options, name, _unwrap(failure))
         if await _wait_or_stop(stop, delay):
             await finish()
             return

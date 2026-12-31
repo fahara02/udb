@@ -1063,7 +1063,7 @@ impl QdrantHttpClient {
         }
         // Validate the value up front so an invalid key fails with a message that
         // NAMES the header and the likely cause, instead of an opaque reqwest
-        // "builder error" surfaced later at send() (UDB_FRICTION §3).
+        // "builder error" surfaced later at send().
         match reqwest::header::HeaderValue::from_str(api_key) {
             Ok(value) => builder.header("api-key", value),
             Err(err) => {

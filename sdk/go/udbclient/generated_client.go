@@ -25,8 +25,8 @@ package udbclient
 // connection (interceptors) those wrappers run on, plus low-level escape
 // hatches for RPCs that don't yet have a typed helper.
 //
-// Covers 446 RPCs across 29 services
-// (UDB v0.6.33, wire protocol 1.0.0).
+// Covers 449 RPCs across 29 services
+// (UDB v0.6.34, wire protocol 1.0.0).
 
 import (
 	"bytes"
@@ -40,6 +40,7 @@ import (
 	"math/rand"
 	"reflect"
 	"regexp"
+	"strconv"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -52,6 +53,7 @@ import (
 	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/types/known/structpb"
 )
 
 // Keepalive defaults for the long-lived UDB channel. They keep an otherwise idle
@@ -66,7 +68,7 @@ const (
 // SDKVersion is the UDB release this generated layer was rendered from. It is
 // baked at generation time and is the version the bundled `udb` CLI launcher
 // (cmd/udb) will resolve.
-const SDKVersion = "0.6.33"
+const SDKVersion = "0.6.34"
 
 // VersionMismatchError reports an absent, malformed, or incompatible broker
 // release header. Compatibility requires the same major and minor release;
@@ -287,6 +289,15 @@ func (e *Error) Error() string {
 }
 
 func (e *Error) Unwrap() error { return e.cause }
+
+// GRPCStatus is the status the broker sent, so status.Convert(err).Message() is the
+// broker's own text.
+func (e *Error) GRPCStatus() *status.Status {
+	if st, ok := status.FromError(e.cause); ok && e.cause != nil {
+		return st
+	}
+	return status.New(e.Code, e.Message)
+}
 
 // mapError converts a gRPC error (with optional trailer metadata) into *Error.
 // A nil err returns nil.
@@ -710,7 +721,7 @@ func (g *GeneratedClient) NewServerStream(ctx context.Context, fullMethod string
 			return nil, mapError(fullMethod, err, nil)
 		}
 	}
-	return &cancelOnRecvStream{ClientStream: g.versionStream(cs, cancel), cancel: cancel}, nil
+	return &cancelOnRecvStream{ClientStream: g.versionStream(cs, cancel), cancel: cancel, method: fullMethod}, nil
 }
 
 // NewClientStream opens a client-streaming or bidi RPC. Never retried (the body
@@ -730,7 +741,7 @@ func (g *GeneratedClient) NewClientStream(ctx context.Context, fullMethod string
 		cancel()
 		return nil, mapError(fullMethod, err, nil)
 	}
-	return &cancelOnCloseStream{ClientStream: g.versionStream(cs, cancel), cancel: cancel}, nil
+	return &cancelOnCloseStream{ClientStream: g.versionStream(cs, cancel), cancel: cancel, method: fullMethod}, nil
 }
 
 func (g *GeneratedClient) streamContext(ctx context.Context, method string, serverStreams bool) (context.Context, context.CancelFunc, error) {
@@ -804,6 +815,7 @@ func (s *versionClientStream) RecvMsg(message any) error {
 type cancelOnRecvStream struct {
 	grpc.ClientStream
 	cancel context.CancelFunc
+	method string
 }
 
 func (s *cancelOnRecvStream) RecvMsg(m any) error {
@@ -811,12 +823,13 @@ func (s *cancelOnRecvStream) RecvMsg(m any) error {
 	if err != nil {
 		s.cancel()
 	}
-	return err
+	return streamError(s.method, err, s.ClientStream)
 }
 
 type cancelOnCloseStream struct {
 	grpc.ClientStream
 	cancel context.CancelFunc
+	method string
 }
 
 func (s *cancelOnCloseStream) RecvMsg(m any) error {
@@ -824,7 +837,23 @@ func (s *cancelOnCloseStream) RecvMsg(m any) error {
 	if err != nil {
 		s.cancel()
 	}
-	return err
+	return streamError(s.method, err, s.ClientStream)
+}
+
+// streamError types a refusal that ended an open stream: its detail is in the
+// trailer, like that of a unary call. io.EOF and this client's own errors stay as
+// they are.
+func streamError(method string, err error, stream grpc.ClientStream) error {
+	if err == nil {
+		return nil
+	}
+	if _, typed := AsError(err); typed {
+		return err
+	}
+	if _, fromServer := status.FromError(err); !fromServer {
+		return err
+	}
+	return mapError(method, err, stream.Trailer())
 }
 
 func (s *cancelOnCloseStream) CloseSend() error {
@@ -945,7 +974,7 @@ func (g *GeneratedClient) streamInterceptor() grpc.StreamClientInterceptor {
 			g.kickReconnect(cc, err)
 			return nil, mapError(method, err, nil)
 		}
-		return &cancelOnCloseStream{ClientStream: g.versionStream(cs, cancel), cancel: cancel}, nil
+		return &cancelOnCloseStream{ClientStream: g.versionStream(cs, cancel), cancel: cancel, method: method}, nil
 	}
 }
 
@@ -1377,7 +1406,10 @@ var AllRPCs = []RPCInfo{
 	{Service: "VaultService", ServicePkg: "udb.core.vault.services.v1", FullMethod: "/udb.core.vault.services.v1.VaultService/GetTransitPublicKey", Name: "GetTransitPublicKey", APIAlias: "get_transit_public_key", OperationID: "vaultGetTransitPublicKey", HTTPMethod: "post", HTTPPath: "/v1/vault/transit:publicKey", Kind: RPCKind("unary"), ReadOnly: true, OperationKind: "read_only", ReplaySafe: false, Listener: "native control plane (UDB_AUTH_TARGET, default :50061)", AuthMode: "bearer", Scopes: []string{"udb:vault:get-public-key"}, CredentialTypes: []string{"bearer_jwt", "session", "service_account"}},
 	{Service: "VaultService", ServicePkg: "udb.core.vault.services.v1", FullMethod: "/udb.core.vault.services.v1.VaultService/Hmac", Name: "Hmac", APIAlias: "hmac", OperationID: "vaultHmac", HTTPMethod: "post", HTTPPath: "/v1/vault/transit:hmac", Kind: RPCKind("unary"), ReadOnly: false, OperationKind: "mutation", ReplaySafe: false, Listener: "native control plane (UDB_AUTH_TARGET, default :50061)", AuthMode: "bearer", Scopes: []string{"udb:vault:hmac"}, CredentialTypes: []string{"bearer_jwt", "session", "service_account"}},
 	{Service: "VaultService", ServicePkg: "udb.core.vault.services.v1", FullMethod: "/udb.core.vault.services.v1.VaultService/LeaseOAuthToken", Name: "LeaseOAuthToken", APIAlias: "lease_oauth_token", OperationID: "leaseOauthToken", HTTPMethod: "post", HTTPPath: "/v1/vault/oauth-tokens/{secret_path=**}:lease", Kind: RPCKind("unary"), ReadOnly: false, OperationKind: "mutation", ReplaySafe: false, Listener: "native control plane (UDB_AUTH_TARGET, default :50061)", AuthMode: "bearer", Scopes: []string{"udb:vault:lease-oauth-token"}, CredentialTypes: []string{"bearer_jwt", "session", "service_account"}},
+	{Service: "VaultService", ServicePkg: "udb.core.vault.services.v1", FullMethod: "/udb.core.vault.services.v1.VaultService/ListDatabaseCredentials", Name: "ListDatabaseCredentials", APIAlias: "list_database_credentials", OperationID: "vaultListDatabaseCredentials", HTTPMethod: "get", HTTPPath: "/v1/vault/database/credentials", Kind: RPCKind("unary"), ReadOnly: true, OperationKind: "read_only", ReplaySafe: false, Listener: "native control plane (UDB_AUTH_TARGET, default :50061)", AuthMode: "bearer", Scopes: []string{"udb:vault:list-db-credentials"}, CredentialTypes: []string{"bearer_jwt", "session", "service_account"}},
+	{Service: "VaultService", ServicePkg: "udb.core.vault.services.v1", FullMethod: "/udb.core.vault.services.v1.VaultService/ListSecretVersions", Name: "ListSecretVersions", APIAlias: "list_secret_versions", OperationID: "vaultListSecretVersions", HTTPMethod: "get", HTTPPath: "/v1/vault/secret-versions/{secret_path=**}", Kind: RPCKind("unary"), ReadOnly: true, OperationKind: "read_only", ReplaySafe: false, Listener: "native control plane (UDB_AUTH_TARGET, default :50061)", AuthMode: "bearer", Scopes: []string{"udb:vault:list-secrets"}, CredentialTypes: []string{"bearer_jwt", "session", "service_account"}},
 	{Service: "VaultService", ServicePkg: "udb.core.vault.services.v1", FullMethod: "/udb.core.vault.services.v1.VaultService/ListSecrets", Name: "ListSecrets", APIAlias: "list_secrets", OperationID: "listSecrets", HTTPMethod: "get", HTTPPath: "/v1/vault/secrets", Kind: RPCKind("unary"), ReadOnly: true, OperationKind: "read_only", ReplaySafe: false, Listener: "native control plane (UDB_AUTH_TARGET, default :50061)", AuthMode: "bearer", Scopes: []string{"udb:vault:list-secrets"}, CredentialTypes: []string{"bearer_jwt", "session", "service_account"}},
+	{Service: "VaultService", ServicePkg: "udb.core.vault.services.v1", FullMethod: "/udb.core.vault.services.v1.VaultService/ListTransitKeys", Name: "ListTransitKeys", APIAlias: "list_transit_keys", OperationID: "vaultListTransitKeys", HTTPMethod: "get", HTTPPath: "/v1/vault/transit/keys", Kind: RPCKind("unary"), ReadOnly: true, OperationKind: "read_only", ReplaySafe: false, Listener: "native control plane (UDB_AUTH_TARGET, default :50061)", AuthMode: "bearer", Scopes: []string{"udb:vault:read-key"}, CredentialTypes: []string{"bearer_jwt", "session", "service_account"}},
 	{Service: "VaultService", ServicePkg: "udb.core.vault.services.v1", FullMethod: "/udb.core.vault.services.v1.VaultService/PutSecret", Name: "PutSecret", APIAlias: "put_secret", OperationID: "putSecret", HTTPMethod: "post", HTTPPath: "/v1/vault/secrets:put", Kind: RPCKind("unary"), ReadOnly: false, OperationKind: "mutation", ReplaySafe: false, Listener: "native control plane (UDB_AUTH_TARGET, default :50061)", AuthMode: "bearer", Scopes: []string{"udb:vault:put-secret"}, CredentialTypes: []string{"bearer_jwt", "session", "service_account"}},
 	{Service: "VaultService", ServicePkg: "udb.core.vault.services.v1", FullMethod: "/udb.core.vault.services.v1.VaultService/RevokeDatabaseCredentials", Name: "RevokeDatabaseCredentials", APIAlias: "revoke_database_credentials", OperationID: "revokeDatabaseCredentials", HTTPMethod: "post", HTTPPath: "/v1/vault/database/credentials/{lease_id}:revoke", Kind: RPCKind("unary"), ReadOnly: false, OperationKind: "destructive", ReplaySafe: true, Listener: "native control plane (UDB_AUTH_TARGET, default :50061)", AuthMode: "bearer", Scopes: []string{"udb:vault:revoke-db-credentials"}, CredentialTypes: []string{"bearer_jwt", "session", "service_account"}},
 	{Service: "VaultService", ServicePkg: "udb.core.vault.services.v1", FullMethod: "/udb.core.vault.services.v1.VaultService/Rewrap", Name: "Rewrap", APIAlias: "rewrap", OperationID: "vaultRewrap", HTTPMethod: "post", HTTPPath: "/v1/vault/transit:rewrap", Kind: RPCKind("unary"), ReadOnly: false, OperationKind: "mutation", ReplaySafe: false, Listener: "native control plane (UDB_AUTH_TARGET, default :50061)", AuthMode: "bearer", Scopes: []string{"udb:vault:rewrap"}, CredentialTypes: []string{"bearer_jwt", "session", "service_account"}},
@@ -1536,7 +1568,7 @@ var ServiceRPCCounts = map[string]int{
 	"udb.core.search.services.v1.SearchService": 5,
 	"udb.core.storage.services.v1.StorageService": 10,
 	"udb.core.tenant.services.v1.TenantService": 8,
-	"udb.core.vault.services.v1.VaultService": 24,
+	"udb.core.vault.services.v1.VaultService": 27,
 	"udb.core.webhook.services.v1.WebhookService": 6,
 	"udb.core.webrtc.services.v1.PeerService": 8,
 	"udb.core.webrtc.services.v1.RoomService": 13,
@@ -1625,7 +1657,7 @@ var Entities = map[string]EntityDescriptor{
 	"udb.core.notification.entity.v1.NotificationTemplate": {Table: "notification_templates", PrimaryKeys: []string{"template_id"}, UniqueKeys: [][]string{}, Fields: []string{"template_id", "event_type", "channel", "subject_template", "body_template", "locale", "is_active", "created_at", "updated_at", "deleted_at", "created_by", "deleted_by", "tenant_id", "project_id"}, Relations: mustEntityRelations(`[{"name":"notification_logs","kind":"has_many","local_fields":["template_id"],"target_message_type":"udb.core.notification.entity.v1.NotificationLog","target_table":"udb_notification.notification_logs","target_fields":["template_id"],"on_delete":"SET NULL","on_update":"NO ACTION"}]`), VersionField: "", TenantField: "tenant_id", ProjectField: "project_id", GoType: "github.com/udb-project/udb/gen/go/udb/core/notification/entity/v1;notificationv1.NotificationTemplate"},
 	"udb.core.scheduler.entity.v1.ScheduledJob": {Table: "scheduled_jobs", PrimaryKeys: []string{"job_id"}, UniqueKeys: [][]string{}, Fields: []string{"job_id", "tenant_id", "project_id", "name", "schedule_type", "cron_expression", "payload", "target_topic", "status", "next_fire_at", "last_fired_at", "max_attempts", "attempt_count", "backoff_seconds", "audit_info", "deleted_at", "deleted_by", "created_at", "updated_at", "created_by"}, Relations: mustEntityRelations(`[]`), VersionField: "", TenantField: "tenant_id", ProjectField: "project_id", GoType: "github.com/udb-project/udb/gen/go/udb/core/scheduler/entity/v1;schedulerv1.ScheduledJob"},
 	"udb.core.search.entity.v1.SearchIndex": {Table: "search_indexes", PrimaryKeys: []string{"index_id"}, UniqueKeys: [][]string{{"tenant_id", "index_name"}}, Fields: []string{"index_id", "tenant_id", "index_name", "source_message_type", "backend", "resource_name", "vector_dims", "tenant_column", "source_cdc_topic", "status", "created_at", "updated_at", "metadata_json", "created_by"}, Relations: mustEntityRelations(`[]`), VersionField: "", TenantField: "tenant_id", ProjectField: "", GoType: "github.com/udb-project/udb/gen/go/udb/core/search/entity/v1;searchv1.SearchIndex"},
-	"udb.core.storage.entity.v1.File": {Table: "files", PrimaryKeys: []string{"file_id"}, UniqueKeys: [][]string{{"object_key"}}, Fields: []string{"file_id", "tenant_id", "project_id", "filename", "content_type", "size_bytes", "backend", "bucket", "object_key", "url", "cdn_url", "file_type", "reference_id", "reference_type", "is_public", "status", "checksum", "expires_at", "uploaded_by", "audit_info", "deleted_at", "deleted_by", "scan_verdict", "scanned_at", "scanned_by", "scan_detail", "created_at", "updated_at", "created_by"}, Relations: mustEntityRelations(`[]`), VersionField: "", TenantField: "tenant_id", ProjectField: "project_id", GoType: "github.com/udb-project/udb/gen/go/udb/core/storage/entity/v1;storagev1.File"},
+	"udb.core.storage.entity.v1.File": {Table: "files", PrimaryKeys: []string{"file_id"}, UniqueKeys: [][]string{{"object_key"}}, Fields: []string{"file_id", "tenant_id", "project_id", "filename", "content_type", "size_bytes", "backend", "bucket", "object_key", "url", "cdn_url", "file_type", "reference_id", "reference_type", "is_public", "status", "checksum", "expires_at", "uploaded_by", "audit_info", "deleted_at", "deleted_by", "scan_verdict", "scanned_at", "scanned_by", "scan_detail", "owner_user_id", "created_at", "updated_at", "created_by"}, Relations: mustEntityRelations(`[]`), VersionField: "", TenantField: "tenant_id", ProjectField: "project_id", GoType: "github.com/udb-project/udb/gen/go/udb/core/storage/entity/v1;storagev1.File"},
 	"udb.core.tenant.entity.v1.Tenant": {Table: "tenants", PrimaryKeys: []string{"tenant_id"}, UniqueKeys: [][]string{{"code"}}, Fields: []string{"tenant_id", "code", "name", "type", "status", "parent_tenant_id", "config", "branding", "audit_info", "deleted_at", "deleted_by", "created_at", "updated_at", "created_by"}, Relations: mustEntityRelations(`[{"name":"parent_tenant","kind":"belongs_to","local_fields":["parent_tenant_id"],"target_message_type":"udb.core.tenant.entity.v1.Tenant","target_table":"udb_tenant.tenants","target_fields":["tenant_id"],"on_delete":"SET NULL","on_update":"NO ACTION"},{"name":"tenant_configs","kind":"has_many","local_fields":["tenant_id"],"target_message_type":"udb.core.tenant.entity.v1.TenantConfig","target_table":"udb_tenant.tenant_configs","target_fields":["tenant_id"],"on_delete":"CASCADE","on_update":"NO ACTION"},{"name":"tenants","kind":"has_many","local_fields":["tenant_id"],"target_message_type":"udb.core.tenant.entity.v1.Tenant","target_table":"udb_tenant.tenants","target_fields":["parent_tenant_id"],"on_delete":"SET NULL","on_update":"NO ACTION"}]`), VersionField: "", TenantField: "tenant_id", ProjectField: "", GoType: "github.com/udb-project/udb/gen/go/udb/core/tenant/entity/v1;tenantv1.Tenant"},
 	"udb.core.tenant.entity.v1.TenantConfig": {Table: "tenant_configs", PrimaryKeys: []string{"config_id"}, UniqueKeys: [][]string{{"tenant_id", "config_key"}}, Fields: []string{"id", "tenant_id", "config_key", "config_value", "type", "description", "audit_info", "created_at", "updated_at", "created_by"}, Relations: mustEntityRelations(`[{"name":"tenant","kind":"belongs_to","local_fields":["tenant_id"],"target_message_type":"udb.core.tenant.entity.v1.Tenant","target_table":"udb_tenant.tenants","target_fields":["tenant_id"],"on_delete":"CASCADE","on_update":"NO ACTION"}]`), VersionField: "", TenantField: "tenant_id", ProjectField: "", GoType: "github.com/udb-project/udb/gen/go/udb/core/tenant/entity/v1;tenantv1.TenantConfig"},
 	"udb.core.vault.entity.v1.VaultDbCredentialLease": {Table: "vault_db_credential_leases", PrimaryKeys: []string{"lease_id"}, UniqueKeys: [][]string{{"username"}}, Fields: []string{"lease_id", "tenant_id", "role_name", "username", "parent_role", "backend", "issued_at", "expires_at", "revoked_at", "state", "metadata_json", "project_id", "idempotency_key", "request_hash", "credential_ciphertext", "target_instance", "last_error", "revoke_reason", "revocation_operation_id", "revocation_requested_at", "created_at", "updated_at", "created_by"}, Relations: mustEntityRelations(`[]`), VersionField: "", TenantField: "tenant_id", ProjectField: "project_id", GoType: "github.com/udb-project/udb/gen/go/udb/core/vault/entity/v1;vaultv1.VaultDbCredentialLease"},
@@ -2455,6 +2487,134 @@ func (r *Repository) Delete(ctx context.Context, dispatch IRDispatcher, key map[
 		d.Where(field, "eq", value)
 	}
 	return d.Execute(ctx, dispatch, opts...)
+}
+
+// SelectDispatcher is the read side Count and List need; the DataBroker client
+// satisfies it.
+type SelectDispatcher interface {
+	Select(ctx context.Context, in *entityv1.SelectRequest, opts ...grpc.CallOption) (*entityv1.RecordSet, error)
+}
+
+// Count returns how many rows match filter (nil matches every row).
+func (r *Repository) Count(ctx context.Context, broker SelectDispatcher, filter map[string]any, opts ...grpc.CallOption) (int64, error) {
+	req, err := r.selectRequest(filter)
+	if err != nil {
+		return 0, err
+	}
+	req.Limit, req.IncludeTotal = 1, true
+	res, err := broker.Select(ctx, req, opts...)
+	if err != nil {
+		return 0, err
+	}
+	return res.GetExactTotal(), nil
+}
+
+// List returns one page of at most limit rows matching filter, in primary-key order.
+// Pass "" as cursor for the first page, then the returned one; it is "" after the last.
+func (r *Repository) List(ctx context.Context, broker SelectDispatcher, filter map[string]any, limit int32, cursor string, opts ...grpc.CallOption) ([]map[string]any, string, error) {
+	if limit <= 0 {
+		return nil, "", errors.New("udb: list needs a limit of at least 1")
+	}
+	req, err := r.selectRequest(filter)
+	if err != nil {
+		return nil, "", err
+	}
+	req.Limit, req.PageToken = limit, cursor
+	res, err := broker.Select(ctx, req, opts...)
+	if err != nil {
+		return nil, "", err
+	}
+	if len(res.GetRecordsJson()) == 0 && len(res.GetRows()) > 0 {
+		return nil, "", fmt.Errorf("udb: the broker sent %d row(s) without records_json", len(res.GetRows()))
+	}
+	rows := make([]map[string]any, 0, len(res.GetRecordsJson()))
+	for _, raw := range res.GetRecordsJson() {
+		row := map[string]any{}
+		decoder := json.NewDecoder(bytes.NewReader(raw))
+		decoder.UseNumber()
+		if err := decoder.Decode(&row); err != nil {
+			return nil, "", fmt.Errorf("udb: decode %s row: %w", r.MessageType, err)
+		}
+		rows = append(rows, row)
+	}
+	return rows, res.GetNextPageToken(), nil
+}
+
+func (r *Repository) selectRequest(filter map[string]any) (*entityv1.SelectRequest, error) {
+	if err := r.validateFilter(filter); err != nil {
+		return nil, err
+	}
+	req := &entityv1.SelectRequest{MessageType: r.MessageType}
+	if len(filter) > 0 {
+		encoded, err := structpb.NewStruct(repositoryFilterValue(filter).(map[string]any))
+		if err != nil {
+			return nil, fmt.Errorf("udb: %s filter: %w", r.MessageType, err)
+		}
+		req.Filter = encoded
+	}
+	return req, nil
+}
+
+// validateFilter refuses a column the entity does not declare.
+func (r *Repository) validateFilter(filter map[string]any) error {
+	for name, value := range filter {
+		var parts []any
+		switch name {
+		case "$and", "$or":
+			list, ok := value.([]any)
+			if !ok {
+				return fmt.Errorf("udb: %s in a filter takes a []any of filters", name)
+			}
+			parts = list
+		case "$not":
+			parts = []any{value}
+		default:
+			if err := r.validateRecord(map[string]any{name: value}); err != nil {
+				return err
+			}
+			continue
+		}
+		for _, part := range parts {
+			nested, ok := part.(map[string]any)
+			if !ok {
+				return fmt.Errorf("udb: %s in a filter takes map[string]any filters", name)
+			}
+			if err := r.validateFilter(nested); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+// repositoryFilterValue sends an integer a Struct number cannot hold as its digits.
+func repositoryFilterValue(value any) any {
+	const exact = 1<<53 - 1
+	switch v := value.(type) {
+	case int:
+		return repositoryFilterValue(int64(v))
+	case int64:
+		if v > exact || v < -exact {
+			return strconv.FormatInt(v, 10)
+		}
+	case uint64:
+		if v > exact {
+			return strconv.FormatUint(v, 10)
+		}
+	case map[string]any:
+		out := make(map[string]any, len(v))
+		for key, item := range v {
+			out[key] = repositoryFilterValue(item)
+		}
+		return out
+	case []any:
+		out := make([]any, len(v))
+		for i, item := range v {
+			out[i] = repositoryFilterValue(item)
+		}
+		return out
+	}
+	return value
 }
 
 func (r *Repository) validateRecord(record map[string]any) error {

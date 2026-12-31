@@ -5,6 +5,13 @@
 
 use tonic::Status;
 
+use crate::runtime::error_reasons::{self, ErrorReason};
+
+/// Gives `status` its registered reason; code, message and detail stay.
+fn with_reason(status: Status, reason: ErrorReason) -> Status {
+    error_reasons::annotate(status, reason, None, None)
+}
+
 pub(crate) fn lock_capability_status(
     operation: &'static str,
     capability_required: &'static str,
@@ -71,22 +78,28 @@ pub(crate) fn lock_policy_status_with_code(
 }
 
 pub(crate) fn lock_not_held_status(operation: &'static str) -> Status {
-    crate::runtime::executor_utils::schema_status(
-        tonic::Code::NotFound,
-        "lock",
-        operation,
-        "lock_not_held",
-        "lock not held",
+    with_reason(
+        crate::runtime::executor_utils::schema_status(
+            tonic::Code::NotFound,
+            "lock",
+            operation,
+            "lock_not_held",
+            "lock not held",
+        ),
+        error_reasons::LOCK_NOT_HELD,
     )
 }
 
 pub(crate) fn lock_already_held_status() -> Status {
-    crate::runtime::executor_utils::schema_status(
-        tonic::Code::AlreadyExists,
-        "lock",
-        "acquire_lock",
-        "lock_already_held",
-        "lock is already held by another owner",
+    with_reason(
+        crate::runtime::executor_utils::schema_status(
+            tonic::Code::AlreadyExists,
+            "lock",
+            "acquire_lock",
+            "lock_already_held",
+            "lock is already held by another owner",
+        ),
+        error_reasons::LOCK_HELD,
     )
 }
 
@@ -123,26 +136,35 @@ pub(crate) fn ensure_fencing_token_fresh(provided: i64, stored: i64) -> Result<(
 }
 
 pub(crate) fn stale_fencing_token_status(provided: i64, stored: i64) -> Status {
-    lock_policy_status(
-        "lock_fencing",
-        "stale_fencing_token",
-        format!("stale fencing token {provided}; the lock has been fenced to token {stored}"),
+    with_reason(
+        lock_policy_status(
+            "lock_fencing",
+            "stale_fencing_token",
+            format!("stale fencing token {provided}; the lock has been fenced to token {stored}"),
+        ),
+        error_reasons::LOCK_FENCED,
     )
 }
 
 pub(crate) fn lock_lease_lost_status() -> Status {
-    lock_policy_status(
-        "renew_lock",
-        "lock_lease_lost",
-        "lock lease lost; it is now held by another owner",
+    with_reason(
+        lock_policy_status(
+            "renew_lock",
+            "lock_lease_lost",
+            "lock lease lost; it is now held by another owner",
+        ),
+        error_reasons::LOCK_LEASE_LOST,
     )
 }
 
 pub(crate) fn lock_held_by_different_owner_status(operation: &'static str) -> Status {
-    lock_policy_status_with_code(
-        tonic::Code::PermissionDenied,
-        operation,
-        "lock_owner_mismatch",
-        "lock is held by a different owner",
+    with_reason(
+        lock_policy_status_with_code(
+            tonic::Code::PermissionDenied,
+            operation,
+            "lock_owner_mismatch",
+            "lock is held by a different owner",
+        ),
+        error_reasons::LOCK_OWNER_MISMATCH,
     )
 }

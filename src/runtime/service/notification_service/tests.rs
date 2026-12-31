@@ -785,7 +785,7 @@ fn unknown_project_cannot_inherit_default_catalog_or_store() {
     assert_eq!(err.code(), tonic::Code::FailedPrecondition);
     assert!(
         err.message()
-            .contains("default-project fallback is refused")
+            .contains("another project's is never used for it")
     );
 }
 

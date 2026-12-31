@@ -225,6 +225,7 @@ pub(crate) fn file_from_json(row: &serde_json::Value) -> storage_entity_pb::File
         status: file_status_from_db(&json_string(row, "status")),
         checksum: json_string(row, "checksum"),
         uploaded_by: json_string(row, "uploaded_by"),
+        owner_user_id: json_string(row, "owner_user_id"),
         deleted_by: json_string(row, "deleted_by"),
         scan_verdict: scan_verdict_from_db(&json_string(row, "scan_verdict")),
         scanned_by: json_string(row, "scanned_by"),

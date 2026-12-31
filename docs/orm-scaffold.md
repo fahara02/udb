@@ -25,15 +25,15 @@ udb plan
 # 2. Write migration artifacts (db_ops/migrations) — proto is source of truth.
 udb sync-migrations
 
-# 3. Apply the schema to your database.
-udb system-ddl | psql "$DATABASE_URL"
+# 3. Create the tables and make the catalog ACTIVE.
+udb up
 
 # 4. Generate typed ORM models for your app's language.
 udb orm scaffold --lang typescript
 ```
 
 Steps 1–3 are the **existing migration pipeline** (`udb plan` /
-`udb sync-migrations` / `udb system-ddl`). Step 4 regenerates the models that
+`udb sync-migrations` / `udb up`). Step 4 regenerates the models that
 read and write the schema those steps just produced. `udb init-project` prints
 these same four steps after scaffolding a new project.
 

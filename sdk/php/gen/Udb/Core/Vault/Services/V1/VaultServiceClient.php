@@ -97,8 +97,9 @@ class VaultServiceClient extends \Grpc\BaseStub {
     }
 
     /**
-     * Soft-delete the latest version (recoverable bookkeeping state). The ciphertext
-     * is retained; use DestroySecret to crypto-shred.
+     * Soft-delete the newest version. GetSecret without a version then answers "not
+     * found" until UndeleteSecret or a new PutSecret; an older version is still read
+     * when it is named. The ciphertext is retained; use DestroySecret to crypto-shred.
      * @param \Udb\Core\Vault\Services\V1\DeleteSecretRequest $argument input argument
      * @param array $metadata metadata
      * @param array $options call options
@@ -409,6 +410,55 @@ class VaultServiceClient extends \Grpc\BaseStub {
         return $this->_simpleRequest('/udb.core.vault.services.v1.VaultService/GetTransitKey',
         $argument,
         ['\Udb\Core\Vault\Services\V1\GetTransitKeyResponse', 'decode'],
+        $metadata, $options);
+    }
+
+    /**
+     * The transit keys of a tenant, by name: algorithm and versions, never key
+     * material. With policy rules for `vault.key.*`, only the names the caller may
+     * read (`vault.key.read`). READ-ONLY.
+     * @param \Udb\Core\Vault\Services\V1\ListTransitKeysRequest $argument input argument
+     * @param array $metadata metadata
+     * @param array $options call options
+     * @return \Grpc\UnaryCall<\Udb\Core\Vault\Services\V1\ListTransitKeysResponse>
+     */
+    public function ListTransitKeys(\Udb\Core\Vault\Services\V1\ListTransitKeysRequest $argument,
+      $metadata = [], $options = []) {
+        return $this->_simpleRequest('/udb.core.vault.services.v1.VaultService/ListTransitKeys',
+        $argument,
+        ['\Udb\Core\Vault\Services\V1\ListTransitKeysResponse', 'decode'],
+        $metadata, $options);
+    }
+
+    /**
+     * The stored versions of one secret: number, state and time, never a value.
+     * A missing path is an empty list, not an error. READ-ONLY.
+     * @param \Udb\Core\Vault\Services\V1\ListSecretVersionsRequest $argument input argument
+     * @param array $metadata metadata
+     * @param array $options call options
+     * @return \Grpc\UnaryCall<\Udb\Core\Vault\Services\V1\ListSecretVersionsResponse>
+     */
+    public function ListSecretVersions(\Udb\Core\Vault\Services\V1\ListSecretVersionsRequest $argument,
+      $metadata = [], $options = []) {
+        return $this->_simpleRequest('/udb.core.vault.services.v1.VaultService/ListSecretVersions',
+        $argument,
+        ['\Udb\Core\Vault\Services\V1\ListSecretVersionsResponse', 'decode'],
+        $metadata, $options);
+    }
+
+    /**
+     * The database logins the vault issued: who they are for, their state and when
+     * they end, never a password. READ-ONLY.
+     * @param \Udb\Core\Vault\Services\V1\ListDatabaseCredentialsRequest $argument input argument
+     * @param array $metadata metadata
+     * @param array $options call options
+     * @return \Grpc\UnaryCall<\Udb\Core\Vault\Services\V1\ListDatabaseCredentialsResponse>
+     */
+    public function ListDatabaseCredentials(\Udb\Core\Vault\Services\V1\ListDatabaseCredentialsRequest $argument,
+      $metadata = [], $options = []) {
+        return $this->_simpleRequest('/udb.core.vault.services.v1.VaultService/ListDatabaseCredentials',
+        $argument,
+        ['\Udb\Core\Vault\Services\V1\ListDatabaseCredentialsResponse', 'decode'],
         $metadata, $options);
     }
 

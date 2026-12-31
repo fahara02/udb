@@ -7,7 +7,7 @@
 use super::broker_connect::{auth_target, connect};
 use super::*;
 use serde_json::json;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use tonic::Request;
 use tonic::transport::Channel;
 use udb::proto::udb::core::apikey::entity::v1 as apikey_entity_pb;
@@ -823,6 +823,59 @@ async fn run_auth_command_async(command: AuthCommand) -> Result<serde_json::Valu
                 "operation_id": response.operation_id,
             }))
         }
+        AuthCommand::UserCreate {
+            username,
+            email,
+            phone,
+            full_name,
+            password_file,
+            tenant,
+            project,
+            reason,
+        } => {
+            require("username", &username)?;
+            require("tenant", &tenant)?;
+            require("reason", &reason)?;
+            if email.trim().is_empty() && phone.trim().is_empty() {
+                return Err("give --email or --phone".to_string());
+            }
+            let password = match password_file.trim() {
+                "" => super::vault_cli::prompt_hidden("Temporary password for this person: ")?,
+                file => read_login_password(Path::new(file))?,
+            };
+            let mut request = with_metadata(authn_pb::CreateUserRequest {
+                username,
+                email,
+                phone,
+                full_name,
+                password,
+                tenant_id: tenant.clone(),
+                project_id: project,
+                password_change_required: true,
+                admin_reason: reason,
+                ..Default::default()
+            });
+            request.metadata_mut().insert(
+                "x-tenant-id",
+                tenant
+                    .parse()
+                    .map_err(|_| "--tenant is malformed".to_string())?,
+            );
+            let response = authn_client()
+                .await?
+                .create_user(request)
+                .await
+                .map_err(|err| format!("user create failed: {}", err.message()))?
+                .into_inner();
+            let user = response
+                .user
+                .ok_or_else(|| "user create returned no user".to_string())?;
+            Ok(json!({
+                "user_id": user.user_id,
+                "username": user.username,
+                "next": "the person signs in with the temporary password and must replace it",
+            }))
+        }
         AuthCommand::UserStatus {
             user_id,
             action,
@@ -1085,6 +1138,7 @@ async fn run_auth_command_async(command: AuthCommand) -> Result<serde_json::Valu
             description,
             tenant,
             project,
+            scopes,
         } => {
             require("code", &code)?;
             let scope_type = if !project.trim().is_empty() {
@@ -1107,6 +1161,7 @@ async fn run_auth_command_async(command: AuthCommand) -> Result<serde_json::Valu
                     tenant_id: tenant,
                     project_id: project,
                     scope_type: scope_type as i32,
+                    token_scopes: scopes,
                     ..Default::default()
                 }))
                 .await
@@ -1377,8 +1432,7 @@ async fn run_login(args: &LoginArgs) -> Result<LoginOutcome, String> {
         .into_inner();
     if response.access_token.is_empty() {
         return Err(if response.mfa_required {
-            "the account requires a second factor; `udb auth login` does not complete MFA"
-                .to_string()
+            "the account requires a second factor: use `udb login`, which asks for it".to_string()
         } else {
             "the broker returned no access token".to_string()
         });
@@ -1387,7 +1441,7 @@ async fn run_login(args: &LoginArgs) -> Result<LoginOutcome, String> {
         return Ok(LoginOutcome::Printed(response.access_token));
     }
     let out = Path::new(args.out.trim());
-    write_owner_only(out, response.access_token.as_bytes())?;
+    super::private_file::replace(out, response.access_token.as_bytes())?;
     Ok(LoginOutcome::Written(json!({
         "written": out.to_string_lossy(),
         "user_id": response.user_id,
@@ -1398,7 +1452,7 @@ async fn run_login(args: &LoginArgs) -> Result<LoginOutcome, String> {
 /// Read the password: one non-empty line from a regular file (not a symlink) of
 /// bounded size, which on Unix only its owner can read. Errors never include the
 /// file's contents.
-fn read_login_password(path: &Path) -> Result<String, String> {
+pub(super) fn read_login_password(path: &Path) -> Result<String, String> {
     let meta = std::fs::symlink_metadata(path)
         .map_err(|_| format!("--password-file {} is unavailable", path.display()))?;
     if !meta.file_type().is_file() {
@@ -1426,36 +1480,6 @@ fn read_login_password(path: &Path) -> Result<String, String> {
         return Err("--password-file must contain the password on one non-empty line".to_string());
     }
     Ok(password.to_string())
-}
-
-/// Write `bytes` to `path` readable only by its owner (0600 on Unix). The file is
-/// written beside `path` and renamed over it, so a reader never sees a partial
-/// token and an existing token file is replaced whole.
-fn write_owner_only(path: &Path, bytes: &[u8]) -> Result<(), String> {
-    use std::io::Write as _;
-    let parent = match path.parent() {
-        Some(parent) if !parent.as_os_str().is_empty() => parent.to_path_buf(),
-        _ => PathBuf::from("."),
-    };
-    let name = path
-        .file_name()
-        .ok_or_else(|| "--out must name a file".to_string())?;
-    let mut tmp_name = std::ffi::OsString::from(".");
-    tmp_name.push(name);
-    tmp_name.push(format!(".{}.tmp", uuid::Uuid::new_v4()));
-    let tmp = parent.join(tmp_name);
-    let result = (|| {
-        let mut file = super::private_file::create_new(&tmp)?;
-        file.write_all(bytes)
-            .and_then(|()| file.sync_all())
-            .map_err(|err| format!("cannot write {}: {err}", tmp.display()))?;
-        drop(file);
-        std::fs::rename(&tmp, path).map_err(|err| format!("cannot write {}: {err}", path.display()))
-    })();
-    if result.is_err() {
-        let _ = std::fs::remove_file(&tmp);
-    }
-    result
 }
 
 async fn authn_client() -> Result<AuthnServiceClient<Channel>, String> {
@@ -1646,6 +1670,8 @@ fn role_json(role: &authz_entity_pb::Role) -> serde_json::Value {
         "tenant_id": role.tenant_id,
         "project_id": role.project_id,
         "domain": role.domain,
+        "scopes": serde_json::from_str::<serde_json::Value>(&role.token_scopes_json)
+            .unwrap_or_else(|_| json!([])),
         "is_active": role.is_active,
         "is_system": role.is_system,
     })
@@ -1710,7 +1736,7 @@ fn client_target_addr(addr: &str) -> String {
 mod login_tests {
     use super::*;
 
-    fn scratch(name: &str) -> PathBuf {
+    fn scratch(name: &str) -> std::path::PathBuf {
         let dir = std::env::temp_dir().join(format!(
             "udb-auth-login-{}-{}",
             std::process::id(),
@@ -1729,8 +1755,8 @@ mod login_tests {
     #[test]
     fn token_file_is_owner_only_and_replaced_whole() {
         let out = scratch("token");
-        write_owner_only(&out, b"first-token").expect("first write");
-        write_owner_only(&out, b"second").expect("replace");
+        super::super::private_file::replace(&out, b"first-token").expect("first write");
+        super::super::private_file::replace(&out, b"second").expect("replace");
         assert_eq!(std::fs::read(&out).expect("read"), b"second");
         #[cfg(unix)]
         {

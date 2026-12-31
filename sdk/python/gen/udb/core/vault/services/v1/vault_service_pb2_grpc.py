@@ -135,6 +135,21 @@ class VaultServiceStub(object):
                 request_serializer=udb_dot_core_dot_vault_dot_services_dot_v1_dot_vault__service__pb2.GetTransitKeyRequest.SerializeToString,
                 response_deserializer=udb_dot_core_dot_vault_dot_services_dot_v1_dot_vault__service__pb2.GetTransitKeyResponse.FromString,
                 _registered_method=True)
+        self.ListTransitKeys = channel.unary_unary(
+                '/udb.core.vault.services.v1.VaultService/ListTransitKeys',
+                request_serializer=udb_dot_core_dot_vault_dot_services_dot_v1_dot_vault__service__pb2.ListTransitKeysRequest.SerializeToString,
+                response_deserializer=udb_dot_core_dot_vault_dot_services_dot_v1_dot_vault__service__pb2.ListTransitKeysResponse.FromString,
+                _registered_method=True)
+        self.ListSecretVersions = channel.unary_unary(
+                '/udb.core.vault.services.v1.VaultService/ListSecretVersions',
+                request_serializer=udb_dot_core_dot_vault_dot_services_dot_v1_dot_vault__service__pb2.ListSecretVersionsRequest.SerializeToString,
+                response_deserializer=udb_dot_core_dot_vault_dot_services_dot_v1_dot_vault__service__pb2.ListSecretVersionsResponse.FromString,
+                _registered_method=True)
+        self.ListDatabaseCredentials = channel.unary_unary(
+                '/udb.core.vault.services.v1.VaultService/ListDatabaseCredentials',
+                request_serializer=udb_dot_core_dot_vault_dot_services_dot_v1_dot_vault__service__pb2.ListDatabaseCredentialsRequest.SerializeToString,
+                response_deserializer=udb_dot_core_dot_vault_dot_services_dot_v1_dot_vault__service__pb2.ListDatabaseCredentialsResponse.FromString,
+                _registered_method=True)
         self.BatchEncrypt = channel.unary_unary(
                 '/udb.core.vault.services.v1.VaultService/BatchEncrypt',
                 request_serializer=udb_dot_core_dot_vault_dot_services_dot_v1_dot_vault__service__pb2.BatchEncryptRequest.SerializeToString,
@@ -199,8 +214,9 @@ class VaultServiceServicer(object):
         raise NotImplementedError('Method not implemented!')
 
     def DeleteSecret(self, request, context):
-        """Soft-delete the latest version (recoverable bookkeeping state). The ciphertext
-        is retained; use DestroySecret to crypto-shred.
+        """Soft-delete the newest version. GetSecret without a version then answers "not
+        found" until UndeleteSecret or a new PutSecret; an older version is still read
+        when it is named. The ciphertext is retained; use DestroySecret to crypto-shred.
         """
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
         context.set_details('Method not implemented!')
@@ -370,6 +386,31 @@ class VaultServiceServicer(object):
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
 
+    def ListTransitKeys(self, request, context):
+        """The transit keys of a tenant, by name: algorithm and versions, never key
+        material. With policy rules for `vault.key.*`, only the names the caller may
+        read (`vault.key.read`). READ-ONLY.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def ListSecretVersions(self, request, context):
+        """The stored versions of one secret: number, state and time, never a value.
+        A missing path is an empty list, not an error. READ-ONLY.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def ListDatabaseCredentials(self, request, context):
+        """The database logins the vault issued: who they are for, their state and when
+        they end, never a password. READ-ONLY.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
     def BatchEncrypt(self, request, context):
         """Encrypt MANY plaintexts under one transit key in a single call: the key is
         unwrapped ONCE and each plaintext sealed with the active version, amortizing
@@ -499,6 +540,21 @@ def add_VaultServiceServicer_to_server(servicer, server):
                     servicer.GetTransitKey,
                     request_deserializer=udb_dot_core_dot_vault_dot_services_dot_v1_dot_vault__service__pb2.GetTransitKeyRequest.FromString,
                     response_serializer=udb_dot_core_dot_vault_dot_services_dot_v1_dot_vault__service__pb2.GetTransitKeyResponse.SerializeToString,
+            ),
+            'ListTransitKeys': grpc.unary_unary_rpc_method_handler(
+                    servicer.ListTransitKeys,
+                    request_deserializer=udb_dot_core_dot_vault_dot_services_dot_v1_dot_vault__service__pb2.ListTransitKeysRequest.FromString,
+                    response_serializer=udb_dot_core_dot_vault_dot_services_dot_v1_dot_vault__service__pb2.ListTransitKeysResponse.SerializeToString,
+            ),
+            'ListSecretVersions': grpc.unary_unary_rpc_method_handler(
+                    servicer.ListSecretVersions,
+                    request_deserializer=udb_dot_core_dot_vault_dot_services_dot_v1_dot_vault__service__pb2.ListSecretVersionsRequest.FromString,
+                    response_serializer=udb_dot_core_dot_vault_dot_services_dot_v1_dot_vault__service__pb2.ListSecretVersionsResponse.SerializeToString,
+            ),
+            'ListDatabaseCredentials': grpc.unary_unary_rpc_method_handler(
+                    servicer.ListDatabaseCredentials,
+                    request_deserializer=udb_dot_core_dot_vault_dot_services_dot_v1_dot_vault__service__pb2.ListDatabaseCredentialsRequest.FromString,
+                    response_serializer=udb_dot_core_dot_vault_dot_services_dot_v1_dot_vault__service__pb2.ListDatabaseCredentialsResponse.SerializeToString,
             ),
             'BatchEncrypt': grpc.unary_unary_rpc_method_handler(
                     servicer.BatchEncrypt,
@@ -1116,6 +1172,87 @@ class VaultService(object):
             '/udb.core.vault.services.v1.VaultService/GetTransitKey',
             udb_dot_core_dot_vault_dot_services_dot_v1_dot_vault__service__pb2.GetTransitKeyRequest.SerializeToString,
             udb_dot_core_dot_vault_dot_services_dot_v1_dot_vault__service__pb2.GetTransitKeyResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def ListTransitKeys(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/udb.core.vault.services.v1.VaultService/ListTransitKeys',
+            udb_dot_core_dot_vault_dot_services_dot_v1_dot_vault__service__pb2.ListTransitKeysRequest.SerializeToString,
+            udb_dot_core_dot_vault_dot_services_dot_v1_dot_vault__service__pb2.ListTransitKeysResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def ListSecretVersions(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/udb.core.vault.services.v1.VaultService/ListSecretVersions',
+            udb_dot_core_dot_vault_dot_services_dot_v1_dot_vault__service__pb2.ListSecretVersionsRequest.SerializeToString,
+            udb_dot_core_dot_vault_dot_services_dot_v1_dot_vault__service__pb2.ListSecretVersionsResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def ListDatabaseCredentials(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/udb.core.vault.services.v1.VaultService/ListDatabaseCredentials',
+            udb_dot_core_dot_vault_dot_services_dot_v1_dot_vault__service__pb2.ListDatabaseCredentialsRequest.SerializeToString,
+            udb_dot_core_dot_vault_dot_services_dot_v1_dot_vault__service__pb2.ListDatabaseCredentialsResponse.FromString,
             options,
             channel_credentials,
             insecure,

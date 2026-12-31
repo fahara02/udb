@@ -110,6 +110,8 @@ pub(crate) fn file_list_filter(
     reference_id: &str,
     reference_type: &str,
     uploaded_by: &str,
+    owner_user_id: &str,
+    filename_prefix: &str,
 ) -> LogicalFilter {
     let mut filters = file_tenant_active_clauses(tenant_id, project_id);
     if !file_type.is_empty() {
@@ -123,6 +125,23 @@ pub(crate) fn file_list_filter(
     }
     if !uploaded_by.trim().is_empty() {
         filters.push(file_uuid_eq("uploaded_by", uploaded_by.trim()));
+    }
+    if !owner_user_id.trim().is_empty() {
+        let person = owner_user_id.trim();
+        filters.push(LogicalFilter::Or(vec![
+            file_uuid_eq("owner_user_id", person),
+            LogicalFilter::And(vec![
+                LogicalFilter::IsNull("owner_user_id".to_string()),
+                file_uuid_eq("uploaded_by", person),
+            ]),
+        ]));
+    }
+    if !filename_prefix.is_empty() {
+        filters.push(LogicalFilter::Comparison {
+            field: "filename".to_string(),
+            op: ComparisonOp::StartsWith,
+            value: logical_string(filename_prefix),
+        });
     }
     LogicalFilter::And(filters)
 }
@@ -148,6 +167,7 @@ pub(crate) fn file_projection() -> LogicalProjection {
             "status",
             "checksum",
             "uploaded_by",
+            "owner_user_id",
             "deleted_by",
         ]
         .into_iter()
@@ -180,6 +200,10 @@ pub(crate) fn file_register_record(
 ) -> LogicalRecord {
     let mut record = LogicalRecord::new();
     record.insert("uploaded_by".to_string(), logical_uuid_or_null(uploaded_by));
+    record.insert(
+        "owner_user_id".to_string(),
+        logical_uuid_or_null(&req.owner_user_id),
+    );
     record.insert("file_id".to_string(), logical_string(file_id));
     record.insert("tenant_id".to_string(), logical_string(tenant_id));
     record.insert(
@@ -271,6 +295,10 @@ pub(crate) fn file_full_record(file: &storage_entity_pb::File) -> LogicalRecord 
     record.insert(
         "uploaded_by".to_string(),
         logical_uuid_or_null(&file.uploaded_by),
+    );
+    record.insert(
+        "owner_user_id".to_string(),
+        logical_uuid_or_null(&file.owner_user_id),
     );
     record.insert(
         "deleted_by".to_string(),

@@ -46,6 +46,11 @@ message File {
       index_type: "BTREE"
       columns: "uploaded_by"
     }
+    indexes: {
+      index_name: "idx_files_owner_user_id"
+      index_type: "BTREE"
+      columns: "owner_user_id"
+    }
     cdc_topic: "udb.storage.files.cdc"
     required_scope: "storage:read"
     comment: "Object-storage file metadata for uploads, downloads, and lifecycle"
@@ -124,6 +129,8 @@ message File {
   google.protobuf.Timestamp expires_at = 18 [(udb.core.common.v1.pg_column) = { column_name: "expires_at" sql_type: "TIMESTAMPTZ" }];
   // @inject_tag: gorm:"column:expires_at"
 
+  // The verified caller that registered the upload, a person or a service
+  // account. Never taken from a request. Empty on files registered before 0.6.34.
   string uploaded_by = 19 [(udb.core.common.v1.pg_column) = { column_name: "uploaded_by" sql_type: "UUID" }];
   // @inject_tag: gorm:"column:uploaded_by"
 
@@ -154,4 +161,9 @@ message File {
   // FAILED. Free text, shown to operators, never used for a control decision.
   string scan_detail = 26 [(udb.core.common.v1.pg_column) = { column_name: "scan_detail" sql_type: "TEXT" comment: "Signature name or failure reason from the scanning engine" }];
   // @inject_tag: gorm:"column:scan_detail"
+
+  // The person this file belongs to. Empty means the uploader (`uploaded_by`):
+  // a service that uploads for somebody names them here.
+  string owner_user_id = 27 [(udb.core.common.v1.pg_column) = { column_name: "owner_user_id" sql_type: "UUID" comment: "Person the file belongs to; NULL means the uploader" }];
+  // @inject_tag: gorm:"column:owner_user_id"
 }

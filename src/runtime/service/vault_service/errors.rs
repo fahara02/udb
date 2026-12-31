@@ -7,6 +7,13 @@
 
 use tonic::Status;
 
+use crate::runtime::error_reasons::{self, ErrorReason};
+
+/// Gives `status` its registered reason; code, message and detail stay.
+fn with_reason(status: Status, reason: ErrorReason) -> Status {
+    error_reasons::annotate(status, reason, None, None)
+}
+
 pub(crate) fn vault_capability_status(
     operation: impl Into<String>,
     capability_required: impl Into<String>,
@@ -28,7 +35,22 @@ pub(crate) fn vault_internal_status(
 }
 
 pub(crate) fn vault_master_key_unavailable_status(message: impl Into<String>) -> Status {
-    vault_capability_status("seal_gate", "vault_master_key", message)
+    with_reason(
+        vault_capability_status("seal_gate", "vault_master_key", message),
+        error_reasons::VAULT_SEALED,
+    )
+}
+
+/// [`vault_master_key_operation_status`] for an operation the master key itself
+/// could not serve: the vault is sealed.
+pub(crate) fn vault_sealed_operation_status(
+    operation: impl Into<String>,
+    message: impl Into<String>,
+) -> Status {
+    with_reason(
+        vault_master_key_operation_status(operation, message),
+        error_reasons::VAULT_SEALED,
+    )
 }
 
 pub(crate) fn vault_master_key_operation_status(
@@ -75,7 +97,7 @@ pub(crate) fn vault_db_native_store_required_status() -> Status {
 /// typed `ABORTED` the proto promises (retryable) instead of the raw Postgres
 /// `23505`/`AlreadyExists` the executor would otherwise return.
 pub(crate) fn vault_secret_cas_conflict_status(attempted_version: i64) -> Status {
-    crate::runtime::executor_utils::retryable_aborted_status(
+    vault_version_conflict(crate::runtime::executor_utils::retryable_aborted_status(
         "vault",
         "secret version CAS",
         0,
@@ -83,7 +105,11 @@ pub(crate) fn vault_secret_cas_conflict_status(attempted_version: i64) -> Status
             "CAS conflict: version {attempted_version} for this secret_path was written \
              concurrently; re-read the latest version and retry"
         ),
-    )
+    ))
+}
+
+pub(crate) fn vault_version_conflict(status: Status) -> Status {
+    with_reason(status, error_reasons::VAULT_VERSION_CONFLICT)
 }
 
 /// Whether a native-write `Status` is the unique-constraint collision the CAS
@@ -112,12 +138,15 @@ pub(crate) fn vault_db_idempotency_conflict_status() -> Status {
 }
 
 pub(crate) fn vault_db_lease_not_found_status() -> Status {
-    crate::runtime::executor_utils::schema_status(
-        tonic::Code::NotFound,
-        "vault",
-        "revoke_database_credentials",
-        "vault_db_credential_lease_not_found",
-        "database credential lease was not found in the authenticated tenant/project",
+    with_reason(
+        crate::runtime::executor_utils::schema_status(
+            tonic::Code::NotFound,
+            "vault",
+            "revoke_database_credentials",
+            "vault_db_credential_lease_not_found",
+            "database credential lease was not found in the authenticated tenant/project",
+        ),
+        error_reasons::VAULT_DB_LEASE_NOT_FOUND,
     )
 }
 
@@ -135,13 +164,18 @@ pub(crate) fn vault_schema_not_found_status(
     schema_code: &'static str,
     message: &'static str,
 ) -> Status {
-    crate::runtime::executor_utils::schema_status(
+    let status = crate::runtime::executor_utils::schema_status(
         tonic::Code::NotFound,
         "vault",
         operation,
         schema_code,
         message,
-    )
+    );
+    if schema_code == "vault_secret_not_found" {
+        with_reason(status, error_reasons::VAULT_SECRET_NOT_FOUND)
+    } else {
+        status
+    }
 }
 
 pub(crate) fn vault_schema_already_exists_status(

@@ -4458,6 +4458,9 @@ LINT_WORKFLOW_TRIGGER_PATHS = (
     ("scripts/notify_sidecar_roundtrip_smoke.py", "notification sidecar round-trip smoke"),
     ("scripts/notify_sidecar_smoke.py", "notification sidecar smoke"),
     ("scripts/livekit_sfu_smoke.py", "LiveKit SFU smoke"),
+    ("scripts/calls-smoke/smoke.mjs", "browser call smoke"),
+    ("scripts/vault-smoke/page.mjs", "vault page smoke"),
+    ("scripts/vault-smoke/smoke.py", "vault command smoke"),
     ("sidecars/embedding/**", "embedding sidecar source"),
     ("sidecars/notify/**", "notification sidecar source"),
 )

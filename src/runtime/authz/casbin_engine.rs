@@ -209,16 +209,12 @@ const UDB_MATCH_FN: &str = "udbMatch";
 
 /// The object/action matcher the default model uses (`udbMatch`). It applies
 /// the SAME rule as the explicit-deny path (`pattern_match`): exact, `*`, or a
-/// `prefix.*` package glob that matches `prefix` and `prefix.<anything>` only.
+/// `prefix.*` package glob that matches `prefix` and `prefix.<anything>` only, or a
+/// path pattern such as `env/prod/*`.
 /// `keyMatch2` treated the policy as an unescaped regex, so an allow on
 /// `acme.hr.v1.*` also granted `acme.hr.v10.Secret` and every `.` matched any
-/// character, while the same text as a deny did not. Path-style patterns
-/// (containing `/`) keep `keyMatch2` semantics.
+/// character, while the same text as a deny did not.
 pub(crate) fn udb_match(value: &str, pattern: &str) -> bool {
-    let pattern = pattern.trim();
-    if pattern.contains('/') {
-        return casbin::function_map::key_match2(value, pattern);
-    }
     super::pattern_match(pattern, value)
 }
 
@@ -666,13 +662,14 @@ impl AuthzSnapshot {
                         req.resource.resource_name.clone()
                     };
                     format!(
-                        "{base}. {}",
+                        "{base}. {}. {}",
                         super::grant_command_hint(
                             &principal.tenant_id,
                             super::Grantee::for_principal(principal, roles),
                             req.action,
                             &resource,
-                        )
+                        ),
+                        explain_hint(principal, roles, req.action, &resource)
                     )
                 }
             },
@@ -705,6 +702,37 @@ impl AuthzSnapshot {
             ..Default::default()
         }
     }
+}
+
+/// The caller's own roles and the command that explains its denial. Nothing
+/// about another principal or rule.
+fn explain_hint(
+    principal: &super::Principal,
+    roles: &[String],
+    action: &str,
+    resource: &str,
+) -> String {
+    let mut own: Vec<&str> = roles
+        .iter()
+        .map(|role| role.trim())
+        .filter(|role| !role.is_empty())
+        .collect();
+    own.sort_unstable();
+    own.dedup();
+    let own = if own.is_empty() {
+        "none".to_string()
+    } else {
+        own.join(", ")
+    };
+    // The caller's identity, never a role: `explain` takes a subject.
+    let subject = match super::Grantee::for_principal(principal, &[]) {
+        super::Grantee::Role(who) | super::Grantee::Subject(who) => who,
+    };
+    format!(
+        "Your roles: {own}. To see why, run `udb authz explain '{subject}' '{action}' \
+         '{resource}' --tenant {}`",
+        principal.tenant_id
+    )
 }
 
 /// Upper bound on cached enforcers (item 16): `UDB_AUTHZ_ENFORCER_CACHE_CAP`
@@ -889,7 +917,23 @@ mod tests {
             "a dot must match only a dot"
         );
         assert!(udb_match("udb.cdc.orders", "udb.cdc.orders"));
-        assert!(udb_match("/api/items/7", "/api/items/*"));
+        for (value, pattern, wanted) in [
+            ("/api/items/7", "/api/items/*", true),
+            ("/api/items/7/parts", "/api/items/*", true),
+            ("/api/items", "/api/items/*", false),
+            ("/api/items-old/7", "/api/items/*", false),
+            ("/api/items/7/parts", "/api/items/:id/parts", true),
+            ("/api/items/7/8/parts", "/api/items/:id/parts", false),
+            ("/api/items//parts", "/api/items/:id/parts", false),
+            ("env/a/b/pg/DSN", "env/*/pg/DSN", true),
+            ("env/a/b/pg/DSN2", "env/*/pg/DSN", false),
+            // Only `*` and `:name` are special: a dot is a dot.
+            ("env/prod-eu/X", "env/prod.eu/*", false),
+            ("env/prod.eu/X", "env/prod.eu/*", true),
+            ("env/aaa", "env/a+", false),
+        ] {
+            assert_eq!(udb_match(value, pattern), wanted, "{value} {pattern}");
+        }
     }
 
     #[test]

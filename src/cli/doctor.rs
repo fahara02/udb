@@ -320,7 +320,7 @@ pub(crate) async fn run_doctor(
     let mut warnings = init.warnings.clone();
 
     // --enterprise: run the same one-shot prerequisite preflight as startup
-    // (UDB_FRICTION §2). Assume a PUBLIC bind for the auth-plane-exposure check
+    //. Assume a PUBLIC bind for the auth-plane-exposure check
     // (the common enterprise case); Fail findings fail the report, Warn advise.
     // The structured findings are reused below to derive remediations, so the
     // `--fix` path shares this single diagnostic engine (no second one).
@@ -497,6 +497,23 @@ pub(crate) async fn run_doctor(
                     "could not check project storage isolation: {}",
                     err.message()
                 )),
+            }
+        }
+
+        // Large tables the planner has no statistics for.
+        if enterprise || with_probes {
+            let declared: Vec<(String, String)> = load_manifest_best_effort(proto_root, namespace)
+                .map(|manifest| {
+                    manifest
+                        .tables
+                        .into_iter()
+                        .map(|table| (table.schema, table.table))
+                        .collect()
+                })
+                .unwrap_or_default();
+            match runtime.never_analyzed_table_warnings(&declared).await {
+                Ok(findings) => warnings.extend(findings),
+                Err(err) => warnings.push(format!("could not check table statistics: {err}")),
             }
         }
 

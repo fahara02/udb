@@ -34,6 +34,8 @@ private static final long serialVersionUID = 0L;
     referenceType_ = "";
     uploadedBy_ = "";
     pageToken_ = "";
+    ownerUserId_ = "";
+    filenamePrefix_ = "";
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -209,6 +211,11 @@ private static final long serialVersionUID = 0L;
   @SuppressWarnings("serial")
   private volatile java.lang.Object uploadedBy_ = "";
   /**
+   * <pre>
+   * The account that registered the upload: a service account's own id for a
+   * file a service uploaded. Use owner_user_id to find a person's files.
+   * </pre>
+   *
    * <code>string uploaded_by = 5 [json_name = "uploadedBy"];</code>
    * @return The uploadedBy.
    */
@@ -226,6 +233,11 @@ private static final long serialVersionUID = 0L;
     }
   }
   /**
+   * <pre>
+   * The account that registered the upload: a service account's own id for a
+   * file a service uploaded. Use owner_user_id to find a person's files.
+   * </pre>
+   *
    * <code>string uploaded_by = 5 [json_name = "uploadedBy"];</code>
    * @return The bytes for uploadedBy.
    */
@@ -271,7 +283,9 @@ private static final long serialVersionUID = 0L;
   private volatile java.lang.Object pageToken_ = "";
   /**
    * <pre>
-   * Opaque pagination token returned by ListFilesResponse.next_page_token.
+   * Opaque pagination token returned by ListFilesResponse.next_page_token. It
+   * is a position: files deleted between two pages move the later ones up, so
+   * collect every page before deleting.
    * </pre>
    *
    * <code>string page_token = 8 [json_name = "pageToken"];</code>
@@ -292,7 +306,9 @@ private static final long serialVersionUID = 0L;
   }
   /**
    * <pre>
-   * Opaque pagination token returned by ListFilesResponse.next_page_token.
+   * Opaque pagination token returned by ListFilesResponse.next_page_token. It
+   * is a position: files deleted between two pages move the later ones up, so
+   * collect every page before deleting.
    * </pre>
    *
    * <code>string page_token = 8 [json_name = "pageToken"];</code>
@@ -307,6 +323,102 @@ private static final long serialVersionUID = 0L;
           com.google.protobuf.ByteString.copyFromUtf8(
               (java.lang.String) ref);
       pageToken_ = b;
+      return b;
+    } else {
+      return (com.google.protobuf.ByteString) ref;
+    }
+  }
+
+  public static final int OWNER_USER_ID_FIELD_NUMBER = 9;
+  @SuppressWarnings("serial")
+  private volatile java.lang.Object ownerUserId_ = "";
+  /**
+   * <pre>
+   * Files that belong to this person: named as owner, or uploaded by them with
+   * no other owner named.
+   * </pre>
+   *
+   * <code>string owner_user_id = 9 [json_name = "ownerUserId"];</code>
+   * @return The ownerUserId.
+   */
+  @java.lang.Override
+  public java.lang.String getOwnerUserId() {
+    java.lang.Object ref = ownerUserId_;
+    if (ref instanceof java.lang.String) {
+      return (java.lang.String) ref;
+    } else {
+      com.google.protobuf.ByteString bs =
+          (com.google.protobuf.ByteString) ref;
+      java.lang.String s = bs.toStringUtf8();
+      ownerUserId_ = s;
+      return s;
+    }
+  }
+  /**
+   * <pre>
+   * Files that belong to this person: named as owner, or uploaded by them with
+   * no other owner named.
+   * </pre>
+   *
+   * <code>string owner_user_id = 9 [json_name = "ownerUserId"];</code>
+   * @return The bytes for ownerUserId.
+   */
+  @java.lang.Override
+  public com.google.protobuf.ByteString
+      getOwnerUserIdBytes() {
+    java.lang.Object ref = ownerUserId_;
+    if (ref instanceof java.lang.String) {
+      com.google.protobuf.ByteString b =
+          com.google.protobuf.ByteString.copyFromUtf8(
+              (java.lang.String) ref);
+      ownerUserId_ = b;
+      return b;
+    } else {
+      return (com.google.protobuf.ByteString) ref;
+    }
+  }
+
+  public static final int FILENAME_PREFIX_FIELD_NUMBER = 10;
+  @SuppressWarnings("serial")
+  private volatile java.lang.Object filenamePrefix_ = "";
+  /**
+   * <pre>
+   * Files whose name starts with this text, letter case included.
+   * </pre>
+   *
+   * <code>string filename_prefix = 10 [json_name = "filenamePrefix"];</code>
+   * @return The filenamePrefix.
+   */
+  @java.lang.Override
+  public java.lang.String getFilenamePrefix() {
+    java.lang.Object ref = filenamePrefix_;
+    if (ref instanceof java.lang.String) {
+      return (java.lang.String) ref;
+    } else {
+      com.google.protobuf.ByteString bs =
+          (com.google.protobuf.ByteString) ref;
+      java.lang.String s = bs.toStringUtf8();
+      filenamePrefix_ = s;
+      return s;
+    }
+  }
+  /**
+   * <pre>
+   * Files whose name starts with this text, letter case included.
+   * </pre>
+   *
+   * <code>string filename_prefix = 10 [json_name = "filenamePrefix"];</code>
+   * @return The bytes for filenamePrefix.
+   */
+  @java.lang.Override
+  public com.google.protobuf.ByteString
+      getFilenamePrefixBytes() {
+    java.lang.Object ref = filenamePrefix_;
+    if (ref instanceof java.lang.String) {
+      com.google.protobuf.ByteString b =
+          com.google.protobuf.ByteString.copyFromUtf8(
+              (java.lang.String) ref);
+      filenamePrefix_ = b;
       return b;
     } else {
       return (com.google.protobuf.ByteString) ref;
@@ -351,6 +463,12 @@ private static final long serialVersionUID = 0L;
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(pageToken_)) {
       com.google.protobuf.GeneratedMessage.writeString(output, 8, pageToken_);
     }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(ownerUserId_)) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 9, ownerUserId_);
+    }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(filenamePrefix_)) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 10, filenamePrefix_);
+    }
     getUnknownFields().writeTo(output);
   }
 
@@ -386,6 +504,12 @@ private static final long serialVersionUID = 0L;
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(pageToken_)) {
       size += com.google.protobuf.GeneratedMessage.computeStringSize(8, pageToken_);
     }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(ownerUserId_)) {
+      size += com.google.protobuf.GeneratedMessage.computeStringSize(9, ownerUserId_);
+    }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(filenamePrefix_)) {
+      size += com.google.protobuf.GeneratedMessage.computeStringSize(10, filenamePrefix_);
+    }
     size += getUnknownFields().getSerializedSize();
     memoizedSize = size;
     return size;
@@ -417,6 +541,10 @@ private static final long serialVersionUID = 0L;
         != other.getPageSize()) return false;
     if (!getPageToken()
         .equals(other.getPageToken())) return false;
+    if (!getOwnerUserId()
+        .equals(other.getOwnerUserId())) return false;
+    if (!getFilenamePrefix()
+        .equals(other.getFilenamePrefix())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -444,6 +572,10 @@ private static final long serialVersionUID = 0L;
     hash = (53 * hash) + getPageSize();
     hash = (37 * hash) + PAGE_TOKEN_FIELD_NUMBER;
     hash = (53 * hash) + getPageToken().hashCode();
+    hash = (37 * hash) + OWNER_USER_ID_FIELD_NUMBER;
+    hash = (53 * hash) + getOwnerUserId().hashCode();
+    hash = (37 * hash) + FILENAME_PREFIX_FIELD_NUMBER;
+    hash = (53 * hash) + getFilenamePrefix().hashCode();
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -583,6 +715,8 @@ private static final long serialVersionUID = 0L;
       page_ = 0;
       pageSize_ = 0;
       pageToken_ = "";
+      ownerUserId_ = "";
+      filenamePrefix_ = "";
       return this;
     }
 
@@ -640,6 +774,12 @@ private static final long serialVersionUID = 0L;
       if (((from_bitField0_ & 0x00000080) != 0)) {
         result.pageToken_ = pageToken_;
       }
+      if (((from_bitField0_ & 0x00000100) != 0)) {
+        result.ownerUserId_ = ownerUserId_;
+      }
+      if (((from_bitField0_ & 0x00000200) != 0)) {
+        result.filenamePrefix_ = filenamePrefix_;
+      }
     }
 
     @java.lang.Override
@@ -688,6 +828,16 @@ private static final long serialVersionUID = 0L;
       if (!other.getPageToken().isEmpty()) {
         pageToken_ = other.pageToken_;
         bitField0_ |= 0x00000080;
+        onChanged();
+      }
+      if (!other.getOwnerUserId().isEmpty()) {
+        ownerUserId_ = other.ownerUserId_;
+        bitField0_ |= 0x00000100;
+        onChanged();
+      }
+      if (!other.getFilenamePrefix().isEmpty()) {
+        filenamePrefix_ = other.filenamePrefix_;
+        bitField0_ |= 0x00000200;
         onChanged();
       }
       this.mergeUnknownFields(other.getUnknownFields());
@@ -756,6 +906,16 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000080;
               break;
             } // case 66
+            case 74: {
+              ownerUserId_ = input.readStringRequireUtf8();
+              bitField0_ |= 0x00000100;
+              break;
+            } // case 74
+            case 82: {
+              filenamePrefix_ = input.readStringRequireUtf8();
+              bitField0_ |= 0x00000200;
+              break;
+            } // case 82
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -1063,6 +1223,11 @@ private static final long serialVersionUID = 0L;
 
     private java.lang.Object uploadedBy_ = "";
     /**
+     * <pre>
+     * The account that registered the upload: a service account's own id for a
+     * file a service uploaded. Use owner_user_id to find a person's files.
+     * </pre>
+     *
      * <code>string uploaded_by = 5 [json_name = "uploadedBy"];</code>
      * @return The uploadedBy.
      */
@@ -1079,6 +1244,11 @@ private static final long serialVersionUID = 0L;
       }
     }
     /**
+     * <pre>
+     * The account that registered the upload: a service account's own id for a
+     * file a service uploaded. Use owner_user_id to find a person's files.
+     * </pre>
+     *
      * <code>string uploaded_by = 5 [json_name = "uploadedBy"];</code>
      * @return The bytes for uploadedBy.
      */
@@ -1096,6 +1266,11 @@ private static final long serialVersionUID = 0L;
       }
     }
     /**
+     * <pre>
+     * The account that registered the upload: a service account's own id for a
+     * file a service uploaded. Use owner_user_id to find a person's files.
+     * </pre>
+     *
      * <code>string uploaded_by = 5 [json_name = "uploadedBy"];</code>
      * @param value The uploadedBy to set.
      * @return This builder for chaining.
@@ -1109,6 +1284,11 @@ private static final long serialVersionUID = 0L;
       return this;
     }
     /**
+     * <pre>
+     * The account that registered the upload: a service account's own id for a
+     * file a service uploaded. Use owner_user_id to find a person's files.
+     * </pre>
+     *
      * <code>string uploaded_by = 5 [json_name = "uploadedBy"];</code>
      * @return This builder for chaining.
      */
@@ -1119,6 +1299,11 @@ private static final long serialVersionUID = 0L;
       return this;
     }
     /**
+     * <pre>
+     * The account that registered the upload: a service account's own id for a
+     * file a service uploaded. Use owner_user_id to find a person's files.
+     * </pre>
+     *
      * <code>string uploaded_by = 5 [json_name = "uploadedBy"];</code>
      * @param value The bytes for uploadedBy to set.
      * @return This builder for chaining.
@@ -1200,7 +1385,9 @@ private static final long serialVersionUID = 0L;
     private java.lang.Object pageToken_ = "";
     /**
      * <pre>
-     * Opaque pagination token returned by ListFilesResponse.next_page_token.
+     * Opaque pagination token returned by ListFilesResponse.next_page_token. It
+     * is a position: files deleted between two pages move the later ones up, so
+     * collect every page before deleting.
      * </pre>
      *
      * <code>string page_token = 8 [json_name = "pageToken"];</code>
@@ -1220,7 +1407,9 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * Opaque pagination token returned by ListFilesResponse.next_page_token.
+     * Opaque pagination token returned by ListFilesResponse.next_page_token. It
+     * is a position: files deleted between two pages move the later ones up, so
+     * collect every page before deleting.
      * </pre>
      *
      * <code>string page_token = 8 [json_name = "pageToken"];</code>
@@ -1241,7 +1430,9 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * Opaque pagination token returned by ListFilesResponse.next_page_token.
+     * Opaque pagination token returned by ListFilesResponse.next_page_token. It
+     * is a position: files deleted between two pages move the later ones up, so
+     * collect every page before deleting.
      * </pre>
      *
      * <code>string page_token = 8 [json_name = "pageToken"];</code>
@@ -1258,7 +1449,9 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * Opaque pagination token returned by ListFilesResponse.next_page_token.
+     * Opaque pagination token returned by ListFilesResponse.next_page_token. It
+     * is a position: files deleted between two pages move the later ones up, so
+     * collect every page before deleting.
      * </pre>
      *
      * <code>string page_token = 8 [json_name = "pageToken"];</code>
@@ -1272,7 +1465,9 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * Opaque pagination token returned by ListFilesResponse.next_page_token.
+     * Opaque pagination token returned by ListFilesResponse.next_page_token. It
+     * is a position: files deleted between two pages move the later ones up, so
+     * collect every page before deleting.
      * </pre>
      *
      * <code>string page_token = 8 [json_name = "pageToken"];</code>
@@ -1285,6 +1480,195 @@ private static final long serialVersionUID = 0L;
       checkByteStringIsUtf8(value);
       pageToken_ = value;
       bitField0_ |= 0x00000080;
+      onChanged();
+      return this;
+    }
+
+    private java.lang.Object ownerUserId_ = "";
+    /**
+     * <pre>
+     * Files that belong to this person: named as owner, or uploaded by them with
+     * no other owner named.
+     * </pre>
+     *
+     * <code>string owner_user_id = 9 [json_name = "ownerUserId"];</code>
+     * @return The ownerUserId.
+     */
+    public java.lang.String getOwnerUserId() {
+      java.lang.Object ref = ownerUserId_;
+      if (!(ref instanceof java.lang.String)) {
+        com.google.protobuf.ByteString bs =
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        ownerUserId_ = s;
+        return s;
+      } else {
+        return (java.lang.String) ref;
+      }
+    }
+    /**
+     * <pre>
+     * Files that belong to this person: named as owner, or uploaded by them with
+     * no other owner named.
+     * </pre>
+     *
+     * <code>string owner_user_id = 9 [json_name = "ownerUserId"];</code>
+     * @return The bytes for ownerUserId.
+     */
+    public com.google.protobuf.ByteString
+        getOwnerUserIdBytes() {
+      java.lang.Object ref = ownerUserId_;
+      if (ref instanceof String) {
+        com.google.protobuf.ByteString b =
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        ownerUserId_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+    /**
+     * <pre>
+     * Files that belong to this person: named as owner, or uploaded by them with
+     * no other owner named.
+     * </pre>
+     *
+     * <code>string owner_user_id = 9 [json_name = "ownerUserId"];</code>
+     * @param value The ownerUserId to set.
+     * @return This builder for chaining.
+     */
+    public Builder setOwnerUserId(
+        java.lang.String value) {
+      if (value == null) { throw new NullPointerException(); }
+      ownerUserId_ = value;
+      bitField0_ |= 0x00000100;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Files that belong to this person: named as owner, or uploaded by them with
+     * no other owner named.
+     * </pre>
+     *
+     * <code>string owner_user_id = 9 [json_name = "ownerUserId"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearOwnerUserId() {
+      ownerUserId_ = getDefaultInstance().getOwnerUserId();
+      bitField0_ = (bitField0_ & ~0x00000100);
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Files that belong to this person: named as owner, or uploaded by them with
+     * no other owner named.
+     * </pre>
+     *
+     * <code>string owner_user_id = 9 [json_name = "ownerUserId"];</code>
+     * @param value The bytes for ownerUserId to set.
+     * @return This builder for chaining.
+     */
+    public Builder setOwnerUserIdBytes(
+        com.google.protobuf.ByteString value) {
+      if (value == null) { throw new NullPointerException(); }
+      checkByteStringIsUtf8(value);
+      ownerUserId_ = value;
+      bitField0_ |= 0x00000100;
+      onChanged();
+      return this;
+    }
+
+    private java.lang.Object filenamePrefix_ = "";
+    /**
+     * <pre>
+     * Files whose name starts with this text, letter case included.
+     * </pre>
+     *
+     * <code>string filename_prefix = 10 [json_name = "filenamePrefix"];</code>
+     * @return The filenamePrefix.
+     */
+    public java.lang.String getFilenamePrefix() {
+      java.lang.Object ref = filenamePrefix_;
+      if (!(ref instanceof java.lang.String)) {
+        com.google.protobuf.ByteString bs =
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        filenamePrefix_ = s;
+        return s;
+      } else {
+        return (java.lang.String) ref;
+      }
+    }
+    /**
+     * <pre>
+     * Files whose name starts with this text, letter case included.
+     * </pre>
+     *
+     * <code>string filename_prefix = 10 [json_name = "filenamePrefix"];</code>
+     * @return The bytes for filenamePrefix.
+     */
+    public com.google.protobuf.ByteString
+        getFilenamePrefixBytes() {
+      java.lang.Object ref = filenamePrefix_;
+      if (ref instanceof String) {
+        com.google.protobuf.ByteString b =
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        filenamePrefix_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+    /**
+     * <pre>
+     * Files whose name starts with this text, letter case included.
+     * </pre>
+     *
+     * <code>string filename_prefix = 10 [json_name = "filenamePrefix"];</code>
+     * @param value The filenamePrefix to set.
+     * @return This builder for chaining.
+     */
+    public Builder setFilenamePrefix(
+        java.lang.String value) {
+      if (value == null) { throw new NullPointerException(); }
+      filenamePrefix_ = value;
+      bitField0_ |= 0x00000200;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Files whose name starts with this text, letter case included.
+     * </pre>
+     *
+     * <code>string filename_prefix = 10 [json_name = "filenamePrefix"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearFilenamePrefix() {
+      filenamePrefix_ = getDefaultInstance().getFilenamePrefix();
+      bitField0_ = (bitField0_ & ~0x00000200);
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Files whose name starts with this text, letter case included.
+     * </pre>
+     *
+     * <code>string filename_prefix = 10 [json_name = "filenamePrefix"];</code>
+     * @param value The bytes for filenamePrefix to set.
+     * @return This builder for chaining.
+     */
+    public Builder setFilenamePrefixBytes(
+        com.google.protobuf.ByteString value) {
+      if (value == null) { throw new NullPointerException(); }
+      checkByteStringIsUtf8(value);
+      filenamePrefix_ = value;
+      bitField0_ |= 0x00000200;
       onChanged();
       return this;
     }

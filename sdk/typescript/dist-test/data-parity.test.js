@@ -229,7 +229,7 @@ function scriptedPlane(scripts, settle) {
                 queueMicrotask(() => {
                     for (const item of script) {
                         if (item.refuse) {
-                            stream.emit("error", Object.assign(new Error("refused"), { code: item.refuse }));
+                            stream.emit("error", item.detail ? failure(item.refuse, item.detail) : Object.assign(new Error("refused"), { code: item.refuse }));
                             return;
                         }
                         if (item.hold)
@@ -346,6 +346,25 @@ function scriptedPlane(scripts, settle) {
     });
     strict_1.default.equal(subscriptions.length, 3);
     strict_1.default.ok(reconnects[0].includes("udb: consumer c reconnecting"));
+});
+(0, node_test_1.test)("a planned end of the stream is a renewal, not an error", async () => {
+    const controller = new AbortController();
+    const { plane, subscriptions } = scriptedPlane([
+        [{ refuse: grpc.status.UNAUTHENTICATED, detail: { kind: 2, reason: "UDB_SUBSCRIPTION_RENEW" } }],
+        [{ hold: true }],
+    ]);
+    const errors = [];
+    let renewed = 0;
+    await (0, stores_1.consume)(plane, "c", "fixture", async () => { }, {
+        signal: controller.signal,
+        backoffMs: 1,
+        onError: (err) => errors.push(err),
+        onRenew: () => {
+            renewed += 1;
+            setTimeout(() => controller.abort(), 20);
+        },
+    });
+    strict_1.default.deepEqual([renewed, subscriptions.length, errors], [1, 2, []]);
 });
 (0, node_test_1.test)("a shutdown flush that fails is reported, not swallowed", async () => {
     const controller = new AbortController();

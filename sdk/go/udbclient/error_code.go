@@ -96,6 +96,7 @@ var reasonCodes = map[string]ErrorCode{
 	"UDB_UNKNOWN_MESSAGE_TYPE":         CodeInvalid,
 	"UDB_ENVELOPE_VERSION_UNSUPPORTED": CodePrecondition,
 	"UDB_TOKEN_EXPIRED":                CodeUnauthenticated,
+	"UDB_SUBSCRIPTION_RENEW":           CodeUnauthenticated,
 	"UDB_TOKEN_REVOKED":                CodeUnauthenticated,
 }
 

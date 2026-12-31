@@ -571,7 +571,10 @@ public sealed class LivePerfTests
         if (outcome.Code == "FAILED_PRECONDITION" && rpc["capability_optional"]!.GetValue<bool>())
         {
             var detail = outcome.Detail.ToLowerInvariant();
-            if (detail.Length == 0 || detail.Contains("webrtc egress") || detail.Contains("egress is not enabled"))
+            // Guests need a media server; the egress rows need egress.
+            if (rpc["rpc"]!.GetValue<string>() == "JoinRoomAsGuest"
+                ? detail.Contains("livekit sfu")
+                : detail.Length == 0 || detail.Contains("webrtc egress") || detail.Contains("egress is not enabled"))
             {
                 outcome = outcome with { Code = "CAPABILITY_SKIPPED" };
             }

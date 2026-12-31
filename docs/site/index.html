@@ -37,7 +37,7 @@
 <main>
   <div class="hero">
     <div class="wrap">
-      <span class="pill reveal"><span class="dot"></span> <b>v0.6.33</b> · 18 backends · <span data-udb-count="total_rpcs">446</span> RPCs · seven SDKs</span>
+      <span class="pill reveal"><span class="dot"></span> <b>v0.6.34</b> · 18 backends · <span data-udb-count="total_rpcs">449</span> RPCs · seven SDKs</span>
       <div class="reveal d1"><img class="logo" src="./assets/udb_logo.svg" alt="Universal Data Broker logo"></div>
       <h1 class="reveal d1">UDB is the typed control point for <span class="g">app data</span></h1>
       <p class="tagline reveal d2"><b>Declare once</b> · <b>enforce centrally</b> · <b>call from any SDK</b></p>
@@ -59,8 +59,8 @@
       </div>
       <div class="badges reveal d5">
         <span class="badge">DataBroker <b><span data-udb-count="data_rpcs">87</span> RPCs</b></span>
-        <span class="badge">Native services <b><span data-udb-count="native_rpcs">359</span> RPCs</b></span>
-        <span class="badge">Contract <b>8.0.0</b></span>
+        <span class="badge">Native services <b><span data-udb-count="native_rpcs">362</span> RPCs</b></span>
+        <span class="badge">Contract <b><span data-udb-value="contract_version">11.0.0</span></b></span>
         <span class="badge">Protocol <b>1.0.0</b></span>
       </div>
     </div>
@@ -72,7 +72,7 @@
       <div class="stats">
         <div class="stat reveal"><div class="n"><span data-count="18">18</span></div><div class="l">Backend kinds</div></div>
         <div class="stat reveal d1"><div class="n"><span data-count="87" data-udb-count="data_rpcs">87</span></div><div class="l">DataBroker RPCs</div></div>
-        <div class="stat reveal d2"><div class="n"><span data-count="359" data-udb-count="native_rpcs">359</span></div><div class="l">Control-plane RPCs</div></div>
+        <div class="stat reveal d2"><div class="n"><span data-count="362" data-udb-count="native_rpcs">362</span></div><div class="l">Control-plane RPCs</div></div>
         <div class="stat reveal d3"><div class="n"><span data-count="7">7</span></div><div class="l">SDK languages</div></div>
       </div>
     </div>
@@ -82,10 +82,11 @@
     <div class="wrap prose">
       <div class="eyebrow reveal">The product</div>
       <h2 class="reveal">A data contract that also owns <span class="accent">runtime behavior</span></h2>
-      <p class="lead reveal d1">UDB is useful when the hard part is not a single database query. It is keeping
-        tenant scope, project scope, auth metadata, schema drift, generated clients, native services, and
-        backend-specific execution consistent as the product grows. The descriptor is the source of truth; the
-        broker enforces it on every request.</p>
+      <p class="lead reveal d1">UDB is a server that stands between your application and your databases. You describe your
+        data in <code>.proto</code> files, and UDB creates the tables and gives you one gRPC API to read and write
+        them, with each tenant seeing only its own rows. The same server also provides sign-in, permissions, files,
+        secrets, scheduled jobs and video calls. Start with the
+        <a href="https://github.com/fahara02/udb/blob/main/docs/first-project.md">first project guide</a>.</p>
       <div class="feature-table reveal d2">
         <div><b>Model</b><span>Entities, table placement, columns, data classes, and storage targets live in annotated protobuf.</span></div>
         <div><b>Enforce</b><span>Auth, scopes, tenant/project binding, row-level security, idempotency, and audit metadata are checked before dispatch.</span></div>
@@ -106,7 +107,7 @@
           <a href="./data-plane.html">Inspect the data plane</a>
         </article>
         <article class="surface reveal d1">
-          <span>Control plane</span><h3><span data-udb-count="native_rpcs">359</span> native RPCs</h3>
+          <span>Control plane</span><h3><span data-udb-count="native_rpcs">362</span> native RPCs</h3>
           <p>Auth, identity federation, tenancy, policy bundles, API keys, notifications, storage, realtime, analytics, audit, and operational services behind the native control-plane listener (loopback <code>:50061</code> by default).</p>
           <a href="./control-plane.html">Inspect native services</a>
         </article>
@@ -153,7 +154,7 @@
           <div class="bar"><span class="dot" style="background:#ff5f57"></span><span class="dot" style="background:#febc2e"></span><span class="dot" style="background:#28c840"></span><span class="f">invoice.proto</span></div>
 <pre><span class="k">message</span> <span class="t">Invoice</span> {
   <span class="k">option</span> (udb.core.common.v1.pg_table) = {
-    table: <span class="s">"invoices"</span>  schema: <span class="s">"billing"</span>
+    table_name: <span class="s">"invoices"</span>  schema_name: <span class="s">"billing"</span>
   };
   <span class="k">string</span> invoice_id  = 1 [(...pg_column) = { primary_key: true }];
   <span class="k">string</span> tenant_id   = 2 [(...pg_column) = { tenant_column: true }];
@@ -212,11 +213,12 @@ rows, _ := invoices.<span class="fn">Select</span>(ctx, map[string]any{<span cla
 <span class="k">await</span> udb.storage.<span class="fn">uploadFile</span>(<span class="s">"invoice.pdf"</span>, pdf, { contentType: <span class="s">"application/pdf"</span> });
 <span class="k">await</span> udb.authz.<span class="fn">allowRole</span>(<span class="s">"reader"</span>, { resource: <span class="s">"invoice"</span>, action: <span class="s">"Select"</span> });
 <span class="k">const</span> rows = <span class="k">await</span> udb.data.table(<span class="s">"acme.billing.v1.Invoice"</span>).select({ where: { status: <span class="s">"open"</span> } });</pre></div>
-            <div class="panel" id="p4"><pre><span class="c"># env, broker, first admin, catalog + policies</span>
-$ udb env --profile dev --out .env
-$ udb serve proto "" 0.0.0.0:50051
-$ udb auth bootstrap user --tenant acme --project billing ...
-$ udb up --project billing --tenant $TENANT_UUID
+            <div class="panel" id="p4"><pre><span class="c"># a local PostgreSQL and a broker, no Docker needed</span>
+$ udb dev up --embedded
+
+<span class="c"># in a second terminal, in the same folder</span>
+$ udb proto export --fmt
+$ udb lint --human
 $ udb sdk generate --lang all
 
 <span class="c"># inspect the generated contract</span>
@@ -266,11 +268,11 @@ $ udb native manifest | jq <span class="s">'.service_count'</span></pre></div>
       <div class="grid c3 mt28">
         <a class="card reveal" href="./architecture.html"><div class="ic">🧭</div><h3>Architecture</h3><p>Proto → catalog manifest → per-request runtime pipeline; the descriptor is the single source of truth.</p><span class="more">How it works</span></a>
         <a class="card warm reveal d1" href="./data-plane.html"><div class="ic">🗄️</div><h3>Data plane</h3><p><span data-udb-count="data_rpcs">87</span> RPCs across every backend, plus 2PC/XA, sagas, CDC→Kafka, and migrations.</p><span class="more">Explore</span></a>
-        <a class="card reveal d2" href="./control-plane.html"><div class="ic">🔐</div><h3>Control plane</h3><p><span data-udb-count="native_services">28</span> native services, <span data-udb-count="native_rpcs">359</span> RPCs — auth, identity, tenancy, and policy distribution.</p><span class="more">See services</span></a>
+        <a class="card reveal d2" href="./control-plane.html"><div class="ic">🔐</div><h3>Control plane</h3><p><span data-udb-count="native_services">28</span> native services, <span data-udb-count="native_rpcs">362</span> RPCs — auth, identity, tenancy, and policy distribution.</p><span class="more">See services</span></a>
         <a class="card warm reveal" href="./security.html"><div class="ic">🛡️</div><h3>Security</h3><p>RLS, encryption, mTLS, fail-closed posture, and compliance profiles.</p><span class="more">Security model</span></a>
         <a class="card reveal d1" href="./enterprise.html"><div class="ic">⚙️</div><h3>Enterprise &amp; HA</h3><p>Leader election, recovery, observability, SLOs, and runbooks.</p><span class="more">Operate at scale</span></a>
         <a class="card reveal d2" href="./sdks.html"><div class="ic">🧩</div><h3>SDKs</h3><p>Workflow helpers for app code, raw generated clients for advanced protocol access.</p><span class="more">Get started</span></a>
-        <a class="card warm reveal d3" href="./benchmarks.html"><div class="ic">📈</div><h3>Benchmarks</h3><p>Dashboard shell for release-binary SDK results when CI publishes bench JSON.</p><span class="more">See curves</span></a>
+        <a class="card warm reveal d3" href="./benchmarks.html"><div class="ic">📈</div><h3>Benchmarks</h3><p>SDK results measured against a release binary. The page names the release they belong to.</p><span class="more">See curves</span></a>
       </div>
     </div>
   </section>
@@ -289,7 +291,7 @@ $ udb native manifest | jq <span class="s">'.service_count'</span></pre></div>
       <a href="https://github.com/fahara02/udb/blob/main/LICENSE">MIT</a>
     </nav>
   </div>
-  <div class="wrap" style="margin-top:16px"><small>UDB · crate v0.6.33 · protocol v1.0.0 · policy-aware data routing. Built in Rust.</small></div>
+  <div class="wrap" style="margin-top:16px"><small>UDB · crate v0.6.34 · protocol v1.0.0 · policy-aware data routing. Built in Rust.</small></div>
 </footer>
 
 <script defer src="./app.js"></script>

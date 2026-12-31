@@ -736,3 +736,38 @@ fn a_role_without_a_grant_on_a_new_entity_is_named_with_its_grant() {
     open.push(rule("", "Select", "acme.v1.Lesson"));
     assert!(missing_role_grants_for_new_entities(&open, &new_entities).is_empty());
 }
+
+#[tokio::test]
+async fn a_denial_names_the_callers_roles_and_the_explain_command_and_nothing_of_others() {
+    let snap = AuthzSnapshot {
+        policies: vec![AuthzPolicy {
+            id: "secret-rule-id".to_string(),
+            tenant: "acme".to_string(),
+            subject: "someone-else".to_string(),
+            action: "Select".to_string(),
+            resource: "acme.Invoice".to_string(),
+            effect: Effect::Allow,
+            ..Default::default()
+        }],
+        ..Default::default()
+    };
+    let caller = principal("svc", "acme", &[], &[]);
+    let resource = ResourceRef::message("acme.Invoice");
+    let attributes = no_attrs();
+    let denied = snap
+        .casbin_authorize(&query(&caller, &resource, "Select", "", &attributes))
+        .await;
+    assert!(!denied.allowed);
+    let reason = &denied.deny_reason;
+    for wanted in [
+        "'Select'",
+        "acme.Invoice",
+        "tenant 'acme'",
+        "Your roles: none.",
+        "udb authz explain",
+        "--tenant acme",
+    ] {
+        assert!(reason.contains(wanted), "{wanted}: {reason}");
+    }
+    assert!(!reason.contains("someone-else"), "{reason}");
+}

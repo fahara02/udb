@@ -50,10 +50,12 @@ type File struct {
 	Status        FileStatus             `protobuf:"varint,16,opt,name=status,proto3,enum=udb.core.storage.entity.v1.FileStatus" json:"status,omitempty"`                   // @inject_tag: gorm:"column:status;not null;serializer:proto_enum"
 	Checksum      string                 `protobuf:"bytes,17,opt,name=checksum,proto3" json:"checksum,omitempty"`                                                           // @inject_tag: gorm:"column:checksum"
 	ExpiresAt     *timestamppb.Timestamp `protobuf:"bytes,18,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`                                        // @inject_tag: gorm:"column:expires_at"
-	UploadedBy    string                 `protobuf:"bytes,19,opt,name=uploaded_by,json=uploadedBy,proto3" json:"uploaded_by,omitempty"`                                     // @inject_tag: gorm:"column:uploaded_by"
-	AuditInfo     *v1.AuditInfo          `protobuf:"bytes,20,opt,name=audit_info,json=auditInfo,proto3" json:"audit_info,omitempty"`                                        // @inject_tag: gorm:"column:audit_info;not null"
-	DeletedAt     *timestamppb.Timestamp `protobuf:"bytes,21,opt,name=deleted_at,json=deletedAt,proto3" json:"deleted_at,omitempty"`
-	DeletedBy     string                 `protobuf:"bytes,22,opt,name=deleted_by,json=deletedBy,proto3" json:"deleted_by,omitempty"`
+	// The verified caller that registered the upload, a person or a service
+	// account. Never taken from a request. Empty on files registered before 0.6.34.
+	UploadedBy string                 `protobuf:"bytes,19,opt,name=uploaded_by,json=uploadedBy,proto3" json:"uploaded_by,omitempty"` // @inject_tag: gorm:"column:uploaded_by"
+	AuditInfo  *v1.AuditInfo          `protobuf:"bytes,20,opt,name=audit_info,json=auditInfo,proto3" json:"audit_info,omitempty"`    // @inject_tag: gorm:"column:audit_info;not null"
+	DeletedAt  *timestamppb.Timestamp `protobuf:"bytes,21,opt,name=deleted_at,json=deletedAt,proto3" json:"deleted_at,omitempty"`
+	DeletedBy  string                 `protobuf:"bytes,22,opt,name=deleted_by,json=deletedBy,proto3" json:"deleted_by,omitempty"`
 	// ── Content scanning (V050-3) ─────────────────────────────────────────────
 	//
 	// Written only by `SetScanVerdict`, which requires the privileged scanner
@@ -67,7 +69,10 @@ type File struct {
 	ScannedBy string `protobuf:"bytes,25,opt,name=scanned_by,json=scannedBy,proto3" json:"scanned_by,omitempty"` // @inject_tag: gorm:"column:scanned_by"
 	// Engine-supplied detail: signature name for INFECTED, failure reason for
 	// FAILED. Free text, shown to operators, never used for a control decision.
-	ScanDetail    string `protobuf:"bytes,26,opt,name=scan_detail,json=scanDetail,proto3" json:"scan_detail,omitempty"` // @inject_tag: gorm:"column:scan_detail"
+	ScanDetail string `protobuf:"bytes,26,opt,name=scan_detail,json=scanDetail,proto3" json:"scan_detail,omitempty"` // @inject_tag: gorm:"column:scan_detail"
+	// The person this file belongs to. Empty means the uploader (`uploaded_by`):
+	// a service that uploads for somebody names them here.
+	OwnerUserId   string `protobuf:"bytes,27,opt,name=owner_user_id,json=ownerUserId,proto3" json:"owner_user_id,omitempty"` // @inject_tag: gorm:"column:owner_user_id"
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -284,11 +289,18 @@ func (x *File) GetScanDetail() string {
 	return ""
 }
 
+func (x *File) GetOwnerUserId() string {
+	if x != nil {
+		return x.OwnerUserId
+	}
+	return ""
+}
+
 var File_udb_core_storage_entity_v1_file_proto protoreflect.FileDescriptor
 
 const file_udb_core_storage_entity_v1_file_proto_rawDesc = "" +
 	"\n" +
-	"%udb/core/storage/entity/v1/file.proto\x12\x1audb.core.storage.entity.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1budb/core/common/v1/db.proto\x1a!udb/core/common/v1/security.proto\x1a\x1eudb/core/common/v1/types.proto\x1a&udb/core/storage/entity/v1/enums.proto\"\xe4\x16\n" +
+	"%udb/core/storage/entity/v1/file.proto\x12\x1audb.core.storage.entity.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1budb/core/common/v1/db.proto\x1a!udb/core/common/v1/security.proto\x1a\x1eudb/core/common/v1/types.proto\x1a&udb/core/storage/entity/v1/enums.proto\"\x8a\x18\n" +
 	"\x04File\x12C\n" +
 	"\afile_id\x18\x01 \x01(\tB*\x82\xb7\x18&\n" +
 	"\afile_id\x12\x04UUID\x18\x01(\x01:\x11gen_random_uuid()R\x06fileId\x127\n" +
@@ -365,12 +377,15 @@ const file_udb_core_storage_entity_v1_file_proto_rawDesc = "" +
 	"scanned_by\x12\fVARCHAR(200)Z3Verified scanner identity that recorded the verdictR\tscannedBy\x12s\n" +
 	"\vscan_detail\x18\x1a \x01(\tBR\x82\xb7\x18N\n" +
 	"\vscan_detail\x12\x04TEXTZ9Signature name or failure reason from the scanning engineR\n" +
-	"scanDetail:\xe8\x04\xfa\xb6\x18\xc5\x03\n" +
+	"scanDetail\x12r\n" +
+	"\rowner_user_id\x18\x1b \x01(\tBN\x82\xb7\x18J\n" +
+	"\rowner_user_id\x12\x04UUIDZ3Person the file belongs to; NULL means the uploaderR\vownerUserId:\x9a\x05\xfa\xb6\x18\xf7\x03\n" +
 	"\x05files\x12\vudb_storage\x18\x01 \x01*BObject-storage file metadata for uploads, downloads, and lifecycle0\x018\x01@\x01b\xa5\x01\n" +
 	"\x18storage_tenant_isolation\x1a\x86\x01(tenant_id = NULLIF(current_setting('app.current_tenant_id', true), '')::uuid OR current_setting('app.platform_admin', true) = 'true')(\x01h\x01\x8a\x01$\n" +
 	"\x10idx_files_tenant\x12\x05BTREEZ\ttenant_id\x8a\x01:\n" +
 	"\x13idx_files_reference\x12\x05BTREEZ\freference_idZ\x0ereference_type\x8a\x01+\n" +
-	"\x15idx_files_uploaded_by\x12\x05BTREEZ\vuploaded_by\xf2\x01\x15udb.storage.files.cdc\xfa\x01\fstorage:read\x8a\xb2\x19\x99\x01\n" +
+	"\x15idx_files_uploaded_by\x12\x05BTREEZ\vuploaded_by\x8a\x01/\n" +
+	"\x17idx_files_owner_user_id\x12\x05BTREEZ\rowner_user_id\xf2\x01\x15udb.storage.files.cdc\xfa\x01\fstorage:read\x8a\xb2\x19\x99\x01\n" +
 	"\x06tenant\x1a\ttenant_id*4tenant_id = current_setting('app.current_tenant_id')2\vsoft_delete:\x13storage.operational@\xfb\x13H\x02R\x06tenantZ\bstandardr\x15tenant.data_residencyB\x80\x02\n" +
 	"\x1ecom.udb.core.storage.entity.v1B\tFileProtoP\x01ZFgithub.com/fahara02/udb/sdk/go/gen/udb/core/storage/entity/v1;entityv1\xa2\x02\x04UCSE\xaa\x02\x1aUdb.Core.Storage.Entity.V1\xca\x02\x1aUdb\\Core\\Storage\\Entity\\V1\xe2\x02&Udb\\GPBMetadata\\Core\\Storage\\Entity\\V1\xea\x02\x1eUdb::Core::Storage::Entity::V1b\x06proto3"
 

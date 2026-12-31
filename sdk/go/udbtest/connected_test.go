@@ -49,3 +49,28 @@ func TestConsumeReportsConnectedWithoutAnEvent(t *testing.T) {
 		t.Fatal("OnConnected did not run before the first event")
 	}
 }
+
+// A stream the broker ends as planned is not an error: the consumer reconnects and
+// says so through OnRenew.
+func TestConsumeReportsAPlannedEndAsARenewal(t *testing.T) {
+	fake := udbtest.New(t, &storagev1.File{})
+	u := fake.Client(t, conformance.NewID())
+	if err := fake.InjectFault(udbtest.Fault{Method: "PublishCDC", Code: codes.Unauthenticated, Reason: "UDB_SUBSCRIPTION_RENEW"}); err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	renewed, connected := 0, false
+	_ = udbclient.Consume(ctx, u, "renewed", "orders.*", ignoreEvent, udbclient.ConsumeOptions{
+		Backoff: time.Millisecond,
+		OnError: func(err error) { t.Errorf("a planned end was reported as an error: %v", err) },
+		OnRenew: func() { renewed++ },
+		OnConnected: func() {
+			connected = true
+			cancel()
+		},
+	})
+	if renewed != 1 || !connected {
+		t.Fatalf("renewed %d time(s), connected again: %v", renewed, connected)
+	}
+}

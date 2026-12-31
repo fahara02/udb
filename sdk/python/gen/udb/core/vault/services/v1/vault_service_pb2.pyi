@@ -380,6 +380,118 @@ class GetTransitKeyResponse(_message.Message):
     error: _dto_pb2.ApiError
     def __init__(self, exists: bool = ..., key_name: _Optional[str] = ..., algorithm: _Optional[str] = ..., active_version: _Optional[int] = ..., versions: _Optional[_Iterable[_Union[TransitKeyVersionInfo, _Mapping]]] = ..., error: _Optional[_Union[_dto_pb2.ApiError, _Mapping]] = ...) -> None: ...
 
+class ListTransitKeysRequest(_message.Message):
+    __slots__ = ("tenant_id", "name_prefix", "page_size", "page_token")
+    TENANT_ID_FIELD_NUMBER: _ClassVar[int]
+    NAME_PREFIX_FIELD_NUMBER: _ClassVar[int]
+    PAGE_SIZE_FIELD_NUMBER: _ClassVar[int]
+    PAGE_TOKEN_FIELD_NUMBER: _ClassVar[int]
+    tenant_id: str
+    name_prefix: str
+    page_size: int
+    page_token: str
+    def __init__(self, tenant_id: _Optional[str] = ..., name_prefix: _Optional[str] = ..., page_size: _Optional[int] = ..., page_token: _Optional[str] = ...) -> None: ...
+
+class TransitKeySummary(_message.Message):
+    __slots__ = ("key_name", "algorithm", "active_version", "latest_version", "version_count")
+    KEY_NAME_FIELD_NUMBER: _ClassVar[int]
+    ALGORITHM_FIELD_NUMBER: _ClassVar[int]
+    ACTIVE_VERSION_FIELD_NUMBER: _ClassVar[int]
+    LATEST_VERSION_FIELD_NUMBER: _ClassVar[int]
+    VERSION_COUNT_FIELD_NUMBER: _ClassVar[int]
+    key_name: str
+    algorithm: str
+    active_version: int
+    latest_version: int
+    version_count: int
+    def __init__(self, key_name: _Optional[str] = ..., algorithm: _Optional[str] = ..., active_version: _Optional[int] = ..., latest_version: _Optional[int] = ..., version_count: _Optional[int] = ...) -> None: ...
+
+class ListTransitKeysResponse(_message.Message):
+    __slots__ = ("keys", "next_page_token", "error")
+    KEYS_FIELD_NUMBER: _ClassVar[int]
+    NEXT_PAGE_TOKEN_FIELD_NUMBER: _ClassVar[int]
+    ERROR_FIELD_NUMBER: _ClassVar[int]
+    keys: _containers.RepeatedCompositeFieldContainer[TransitKeySummary]
+    next_page_token: str
+    error: _dto_pb2.ApiError
+    def __init__(self, keys: _Optional[_Iterable[_Union[TransitKeySummary, _Mapping]]] = ..., next_page_token: _Optional[str] = ..., error: _Optional[_Union[_dto_pb2.ApiError, _Mapping]] = ...) -> None: ...
+
+class ListSecretVersionsRequest(_message.Message):
+    __slots__ = ("tenant_id", "secret_path", "page_size", "page_token")
+    TENANT_ID_FIELD_NUMBER: _ClassVar[int]
+    SECRET_PATH_FIELD_NUMBER: _ClassVar[int]
+    PAGE_SIZE_FIELD_NUMBER: _ClassVar[int]
+    PAGE_TOKEN_FIELD_NUMBER: _ClassVar[int]
+    tenant_id: str
+    secret_path: str
+    page_size: int
+    page_token: str
+    def __init__(self, tenant_id: _Optional[str] = ..., secret_path: _Optional[str] = ..., page_size: _Optional[int] = ..., page_token: _Optional[str] = ...) -> None: ...
+
+class SecretVersionInfo(_message.Message):
+    __slots__ = ("version", "state", "created_at")
+    VERSION_FIELD_NUMBER: _ClassVar[int]
+    STATE_FIELD_NUMBER: _ClassVar[int]
+    CREATED_AT_FIELD_NUMBER: _ClassVar[int]
+    version: int
+    state: str
+    created_at: _timestamp_pb2.Timestamp
+    def __init__(self, version: _Optional[int] = ..., state: _Optional[str] = ..., created_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ...) -> None: ...
+
+class ListSecretVersionsResponse(_message.Message):
+    __slots__ = ("secret_path", "versions", "error", "next_page_token")
+    SECRET_PATH_FIELD_NUMBER: _ClassVar[int]
+    VERSIONS_FIELD_NUMBER: _ClassVar[int]
+    ERROR_FIELD_NUMBER: _ClassVar[int]
+    NEXT_PAGE_TOKEN_FIELD_NUMBER: _ClassVar[int]
+    secret_path: str
+    versions: _containers.RepeatedCompositeFieldContainer[SecretVersionInfo]
+    error: _dto_pb2.ApiError
+    next_page_token: str
+    def __init__(self, secret_path: _Optional[str] = ..., versions: _Optional[_Iterable[_Union[SecretVersionInfo, _Mapping]]] = ..., error: _Optional[_Union[_dto_pb2.ApiError, _Mapping]] = ..., next_page_token: _Optional[str] = ...) -> None: ...
+
+class ListDatabaseCredentialsRequest(_message.Message):
+    __slots__ = ("tenant_id", "project_id", "role_name", "include_revoked", "page_size", "page_token")
+    TENANT_ID_FIELD_NUMBER: _ClassVar[int]
+    PROJECT_ID_FIELD_NUMBER: _ClassVar[int]
+    ROLE_NAME_FIELD_NUMBER: _ClassVar[int]
+    INCLUDE_REVOKED_FIELD_NUMBER: _ClassVar[int]
+    PAGE_SIZE_FIELD_NUMBER: _ClassVar[int]
+    PAGE_TOKEN_FIELD_NUMBER: _ClassVar[int]
+    tenant_id: str
+    project_id: str
+    role_name: str
+    include_revoked: bool
+    page_size: int
+    page_token: str
+    def __init__(self, tenant_id: _Optional[str] = ..., project_id: _Optional[str] = ..., role_name: _Optional[str] = ..., include_revoked: bool = ..., page_size: _Optional[int] = ..., page_token: _Optional[str] = ...) -> None: ...
+
+class DatabaseCredentialSummary(_message.Message):
+    __slots__ = ("lease_id", "role_name", "username", "state", "target_instance", "expires_at")
+    LEASE_ID_FIELD_NUMBER: _ClassVar[int]
+    ROLE_NAME_FIELD_NUMBER: _ClassVar[int]
+    USERNAME_FIELD_NUMBER: _ClassVar[int]
+    STATE_FIELD_NUMBER: _ClassVar[int]
+    TARGET_INSTANCE_FIELD_NUMBER: _ClassVar[int]
+    EXPIRES_AT_FIELD_NUMBER: _ClassVar[int]
+    lease_id: str
+    role_name: str
+    username: str
+    state: str
+    target_instance: str
+    expires_at: _timestamp_pb2.Timestamp
+    def __init__(self, lease_id: _Optional[str] = ..., role_name: _Optional[str] = ..., username: _Optional[str] = ..., state: _Optional[str] = ..., target_instance: _Optional[str] = ..., expires_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ...) -> None: ...
+
+class ListDatabaseCredentialsResponse(_message.Message):
+    __slots__ = ("credentials", "next_page_token", "error")
+    CREDENTIALS_FIELD_NUMBER: _ClassVar[int]
+    NEXT_PAGE_TOKEN_FIELD_NUMBER: _ClassVar[int]
+    ERROR_FIELD_NUMBER: _ClassVar[int]
+    credentials: _containers.RepeatedCompositeFieldContainer[DatabaseCredentialSummary]
+    next_page_token: str
+    error: _dto_pb2.ApiError
+    def __init__(self, credentials: _Optional[_Iterable[_Union[DatabaseCredentialSummary, _Mapping]]] = ..., next_page_token: _Optional[str] = ..., error: _Optional[_Union[_dto_pb2.ApiError, _Mapping]] = ...) -> None: ...
+
 class BatchEncryptRequest(_message.Message):
     __slots__ = ("tenant_id", "key_name", "plaintexts")
     TENANT_ID_FIELD_NUMBER: _ClassVar[int]
@@ -495,16 +607,18 @@ class SealStatusRequest(_message.Message):
     def __init__(self, tenant_id: _Optional[str] = ...) -> None: ...
 
 class SealStatusResponse(_message.Message):
-    __slots__ = ("sealed", "kek_configured", "message", "error")
+    __slots__ = ("sealed", "kek_configured", "message", "error", "without_name_rules")
     SEALED_FIELD_NUMBER: _ClassVar[int]
     KEK_CONFIGURED_FIELD_NUMBER: _ClassVar[int]
     MESSAGE_FIELD_NUMBER: _ClassVar[int]
     ERROR_FIELD_NUMBER: _ClassVar[int]
+    WITHOUT_NAME_RULES_FIELD_NUMBER: _ClassVar[int]
     sealed: bool
     kek_configured: bool
     message: str
     error: _dto_pb2.ApiError
-    def __init__(self, sealed: bool = ..., kek_configured: bool = ..., message: _Optional[str] = ..., error: _Optional[_Union[_dto_pb2.ApiError, _Mapping]] = ...) -> None: ...
+    without_name_rules: _containers.RepeatedScalarFieldContainer[str]
+    def __init__(self, sealed: bool = ..., kek_configured: bool = ..., message: _Optional[str] = ..., error: _Optional[_Union[_dto_pb2.ApiError, _Mapping]] = ..., without_name_rules: _Optional[_Iterable[str]] = ...) -> None: ...
 
 class GenerateDatabaseCredentialsRequest(_message.Message):
     __slots__ = ("tenant_id", "role_name", "ttl_seconds", "project_id", "idempotency_key")

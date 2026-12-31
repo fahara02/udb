@@ -257,8 +257,9 @@ service VaultService {
     option (google.api.http) = {get: "/v1/vault/secrets"};
   }
 
-  // Soft-delete the latest version (recoverable bookkeeping state). The ciphertext
-  // is retained; use DestroySecret to crypto-shred.
+  // Soft-delete the newest version. GetSecret without a version then answers "not
+  // found" until UndeleteSecret or a new PutSecret; an older version is still read
+  // when it is named. The ciphertext is retained; use DestroySecret to crypto-shred.
   rpc DeleteSecret(DeleteSecretRequest) returns (DeleteSecretResponse) {
     option (udb.core.common.v1.operation_kind) = OPERATION_KIND_MUTATION;
     option (udb.core.common.v1.endpoint_security) = {
@@ -1070,6 +1071,121 @@ service VaultService {
     option (google.api.http) = {post: "/v1/vault/transit:describe" body: "*"};
   }
 
+  // The transit keys of a tenant, by name: algorithm and versions, never key
+  // material. With policy rules for `vault.key.*`, only the names the caller may
+  // read (`vault.key.read`). READ-ONLY.
+  rpc ListTransitKeys(ListTransitKeysRequest) returns (ListTransitKeysResponse) {
+    option (udb.core.common.v1.operation_kind) = OPERATION_KIND_READ_ONLY;
+    option (udb.core.common.v1.endpoint_security) = {
+      mode: AUTH_MODE_BEARER
+      scopes: "udb:vault:read-key"
+      allowed_credential_types: CREDENTIAL_TYPE_BEARER_JWT
+      allowed_credential_types: CREDENTIAL_TYPE_SESSION
+      allowed_credential_types: CREDENTIAL_TYPE_SERVICE_ACCOUNT
+      decision_resource: "vault.ListTransitKeys"
+      request_context_required: true
+      tenant_required: true
+    };
+    option (udb.core.common.v1.sdk_surface) = {
+      include_in_facade: true
+      method_alias: "list_transit_keys" rest_operation_id: "vaultListTransitKeys"
+      required_credential_provider: "udb"
+      default_deadline_ms: 30000
+      default_max_attempts: 3
+      server_only: true
+      boilerplate_recipe_tags: "vault"
+      generate_minimal_example: true
+    };
+    option (udb.core.common.v1.method_dependency_contract) = {
+      required_native_services: "vault"
+      required_backends: "postgres"
+      required_env: "UDB_NATIVE_SERVICES_ENABLED"
+      required_env: "UDB_GRPC_TARGET"
+    };
+    option (udb.core.common.v1.rest_contract) = {
+      response_envelope: true
+      api_error: true
+      explicit_nulls: true
+    };
+    option (google.api.http) = {get: "/v1/vault/transit/keys"};
+  }
+
+  // The stored versions of one secret: number, state and time, never a value.
+  // A missing path is an empty list, not an error. READ-ONLY.
+  rpc ListSecretVersions(ListSecretVersionsRequest) returns (ListSecretVersionsResponse) {
+    option (udb.core.common.v1.operation_kind) = OPERATION_KIND_READ_ONLY;
+    option (udb.core.common.v1.endpoint_security) = {
+      mode: AUTH_MODE_BEARER
+      scopes: "udb:vault:list-secrets"
+      allowed_credential_types: CREDENTIAL_TYPE_BEARER_JWT
+      allowed_credential_types: CREDENTIAL_TYPE_SESSION
+      allowed_credential_types: CREDENTIAL_TYPE_SERVICE_ACCOUNT
+      decision_resource: "vault.ListSecretVersions"
+      request_context_required: true
+      tenant_required: true
+    };
+    option (udb.core.common.v1.sdk_surface) = {
+      include_in_facade: true
+      method_alias: "list_secret_versions" rest_operation_id: "vaultListSecretVersions"
+      required_credential_provider: "udb"
+      default_deadline_ms: 30000
+      default_max_attempts: 3
+      server_only: true
+      boilerplate_recipe_tags: "vault"
+      generate_minimal_example: true
+    };
+    option (udb.core.common.v1.method_dependency_contract) = {
+      required_native_services: "vault"
+      required_backends: "postgres"
+      required_env: "UDB_NATIVE_SERVICES_ENABLED"
+      required_env: "UDB_GRPC_TARGET"
+    };
+    option (udb.core.common.v1.rest_contract) = {
+      response_envelope: true
+      api_error: true
+      explicit_nulls: true
+    };
+    option (google.api.http) = {get: "/v1/vault/secret-versions/{secret_path=**}"};
+  }
+
+  // The database logins the vault issued: who they are for, their state and when
+  // they end, never a password. READ-ONLY.
+  rpc ListDatabaseCredentials(ListDatabaseCredentialsRequest) returns (ListDatabaseCredentialsResponse) {
+    option (udb.core.common.v1.operation_kind) = OPERATION_KIND_READ_ONLY;
+    option (udb.core.common.v1.endpoint_security) = {
+      mode: AUTH_MODE_BEARER
+      scopes: "udb:vault:list-db-credentials"
+      allowed_credential_types: CREDENTIAL_TYPE_BEARER_JWT
+      allowed_credential_types: CREDENTIAL_TYPE_SESSION
+      allowed_credential_types: CREDENTIAL_TYPE_SERVICE_ACCOUNT
+      decision_resource: "vault.ListDatabaseCredentials"
+      request_context_required: true
+      tenant_required: true
+    };
+    option (udb.core.common.v1.sdk_surface) = {
+      include_in_facade: true
+      method_alias: "list_database_credentials" rest_operation_id: "vaultListDatabaseCredentials"
+      required_credential_provider: "udb"
+      default_deadline_ms: 30000
+      default_max_attempts: 3
+      server_only: true
+      boilerplate_recipe_tags: "vault"
+      generate_minimal_example: true
+    };
+    option (udb.core.common.v1.method_dependency_contract) = {
+      required_native_services: "vault"
+      required_backends: "postgres"
+      required_env: "UDB_NATIVE_SERVICES_ENABLED"
+      required_env: "UDB_GRPC_TARGET"
+    };
+    option (udb.core.common.v1.rest_contract) = {
+      response_envelope: true
+      api_error: true
+      explicit_nulls: true
+    };
+    option (google.api.http) = {get: "/v1/vault/database/credentials"};
+  }
+
   // Encrypt MANY plaintexts under one transit key in a single call: the key is
   // unwrapped ONCE and each plaintext sealed with the active version, amortizing
   // the master-key unwrap over the batch. Order-preserving. AUDITED.
@@ -1549,6 +1665,133 @@ message GetTransitKeyResponse {
   udb.core.common.v1.ApiError error = 6;
 }
 
+message ListTransitKeysRequest {
+  option (udb.core.common.v1.message_sdk_surface) = {
+    include_in_facade: true required_credential_provider: "udb"
+    default_deadline_ms: 30000 default_max_attempts: 3 server_only: true
+    boilerplate_recipe_tags: "vault" generate_minimal_example: true
+  };
+  // Empty means the verified caller's tenant; another tenant is refused.
+  string tenant_id = 1;
+  string name_prefix = 2;
+  // Default 50, at most 500.
+  int32 page_size = 3;
+  string page_token = 4;
+}
+
+message TransitKeySummary {
+  option (udb.core.common.v1.message_sdk_surface) = {
+    include_in_facade: true required_credential_provider: "udb"
+    default_deadline_ms: 30000 default_max_attempts: 3 server_only: true
+    boilerplate_recipe_tags: "vault" generate_minimal_example: true
+  };
+  // The key's caller-chosen resource name, unique in the tenant.
+  string key_name = 1;
+  string algorithm = 2;
+  // The version Encrypt and Sign use; 0 when no version is ACTIVE.
+  int32 active_version = 3;
+  int32 latest_version = 4;
+  int32 version_count = 5;
+}
+
+message ListTransitKeysResponse {
+  option (udb.core.common.v1.message_sdk_surface) = {
+    include_in_facade: true required_credential_provider: "udb"
+    default_deadline_ms: 30000 default_max_attempts: 3 server_only: true
+    boilerplate_recipe_tags: "vault" generate_minimal_example: true
+  };
+  repeated TransitKeySummary keys = 1;
+  // Empty when there are no more keys.
+  string next_page_token = 2;
+  udb.core.common.v1.ApiError error = 3;
+}
+
+message ListSecretVersionsRequest {
+  option (udb.core.common.v1.message_sdk_surface) = {
+    include_in_facade: true required_credential_provider: "udb"
+    default_deadline_ms: 30000 default_max_attempts: 3 server_only: true
+    boilerplate_recipe_tags: "vault" generate_minimal_example: true
+  };
+  // Empty means the verified caller's tenant; another tenant is refused.
+  string tenant_id = 1;
+  string secret_path = 2;
+  // Default 50, at most 500.
+  int32 page_size = 3;
+  string page_token = 4;
+}
+
+// One stored version of a secret: no value.
+message SecretVersionInfo {
+  option (udb.core.common.v1.message_sdk_surface) = {
+    include_in_facade: true required_credential_provider: "udb"
+    default_deadline_ms: 30000 default_max_attempts: 3 server_only: true
+    boilerplate_recipe_tags: "vault" generate_minimal_example: true
+  };
+  int32 version = 1;
+  string state = 2;
+  google.protobuf.Timestamp created_at = 3;
+}
+
+message ListSecretVersionsResponse {
+  option (udb.core.common.v1.message_sdk_surface) = {
+    include_in_facade: true required_credential_provider: "udb"
+    default_deadline_ms: 30000 default_max_attempts: 3 server_only: true
+    boilerplate_recipe_tags: "vault" generate_minimal_example: true
+  };
+  string secret_path = 1;
+  // Newest first.
+  repeated SecretVersionInfo versions = 2;
+  udb.core.common.v1.ApiError error = 3;
+  // Empty when there are no older versions.
+  string next_page_token = 4;
+}
+
+message ListDatabaseCredentialsRequest {
+  option (udb.core.common.v1.message_sdk_surface) = {
+    include_in_facade: true required_credential_provider: "udb"
+    default_deadline_ms: 30000 default_max_attempts: 3 server_only: true
+    boilerplate_recipe_tags: "vault" generate_minimal_example: true
+  };
+  // Empty means the verified caller's tenant; another tenant is refused.
+  string tenant_id = 1;
+  // Empty means the verified caller's project.
+  string project_id = 2;
+  // Only logins of this role; empty means every role.
+  string role_name = 3;
+  // Also list logins that were revoked.
+  bool include_revoked = 4;
+  // Default 50, at most 500.
+  int32 page_size = 5;
+  string page_token = 6;
+}
+
+// One issued database login: no password.
+message DatabaseCredentialSummary {
+  option (udb.core.common.v1.message_sdk_surface) = {
+    include_in_facade: true required_credential_provider: "udb"
+    default_deadline_ms: 30000 default_max_attempts: 3 server_only: true
+    boilerplate_recipe_tags: "vault" generate_minimal_example: true
+  };
+  string lease_id = 1;
+  string role_name = 2;
+  string username = 3;
+  string state = 4;
+  string target_instance = 5;
+  google.protobuf.Timestamp expires_at = 6;
+}
+
+message ListDatabaseCredentialsResponse {
+  option (udb.core.common.v1.message_sdk_surface) = {
+    include_in_facade: true required_credential_provider: "udb"
+    default_deadline_ms: 30000 default_max_attempts: 3 server_only: true
+    boilerplate_recipe_tags: "vault" generate_minimal_example: true
+  };
+  repeated DatabaseCredentialSummary credentials = 1;
+  // Empty when there are no more logins.
+  string next_page_token = 2;
+  udb.core.common.v1.ApiError error = 3;
+}
+
 message BatchEncryptRequest {
   option (udb.core.common.v1.message_sdk_surface) = {
     include_in_facade: true required_credential_provider: "udb"
@@ -1686,6 +1929,9 @@ message SealStatusResponse {
   bool kek_configured = 2;
   string message = 3;
   udb.core.common.v1.ApiError error = 4;
+  // Kinds of names no policy rule of this tenant limits: "secret", "key",
+  // "db_login". For these, whoever holds the method scope may use every name.
+  repeated string without_name_rules = 5;
 }
 
 // ── Dynamic DB credentials messages (deferred) ────────────────────────────

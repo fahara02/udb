@@ -41,6 +41,9 @@ const (
 	VaultService_Rewrap_FullMethodName                             = "/udb.core.vault.services.v1.VaultService/Rewrap"
 	VaultService_GetTransitPublicKey_FullMethodName                = "/udb.core.vault.services.v1.VaultService/GetTransitPublicKey"
 	VaultService_GetTransitKey_FullMethodName                      = "/udb.core.vault.services.v1.VaultService/GetTransitKey"
+	VaultService_ListTransitKeys_FullMethodName                    = "/udb.core.vault.services.v1.VaultService/ListTransitKeys"
+	VaultService_ListSecretVersions_FullMethodName                 = "/udb.core.vault.services.v1.VaultService/ListSecretVersions"
+	VaultService_ListDatabaseCredentials_FullMethodName            = "/udb.core.vault.services.v1.VaultService/ListDatabaseCredentials"
 	VaultService_BatchEncrypt_FullMethodName                       = "/udb.core.vault.services.v1.VaultService/BatchEncrypt"
 	VaultService_BatchDecrypt_FullMethodName                       = "/udb.core.vault.services.v1.VaultService/BatchDecrypt"
 )
@@ -109,8 +112,9 @@ type VaultServiceClient interface {
 	// Idempotency fields: no declared method replay contract.
 	// End UDB contract.
 	ListSecrets(ctx context.Context, in *ListSecretsRequest, opts ...grpc.CallOption) (*ListSecretsResponse, error)
-	// Soft-delete the latest version (recoverable bookkeeping state). The ciphertext
-	// is retained; use DestroySecret to crypto-shred.
+	// Soft-delete the newest version. GetSecret without a version then answers "not
+	// found" until UndeleteSecret or a new PutSecret; an older version is still read
+	// when it is named. The ciphertext is retained; use DestroySecret to crypto-shred.
 	// UDB contract: /udb.core.vault.services.v1.VaultService/DeleteSecret
 	// Listener: control plane.
 	// Scopes: udb:vault:delete-secret.
@@ -331,6 +335,40 @@ type VaultServiceClient interface {
 	// Idempotency fields: no declared method replay contract.
 	// End UDB contract.
 	GetTransitKey(ctx context.Context, in *GetTransitKeyRequest, opts ...grpc.CallOption) (*GetTransitKeyResponse, error)
+	// The transit keys of a tenant, by name: algorithm and versions, never key
+	// material. With policy rules for `vault.key.*`, only the names the caller may
+	// read (`vault.key.read`). READ-ONLY.
+	// UDB contract: /udb.core.vault.services.v1.VaultService/ListTransitKeys
+	// Listener: control plane.
+	// Scopes: udb:vault:read-key.
+	// Credential types: BEARER_JWT (1), SESSION (2), SERVICE_ACCOUNT (4).
+	// Operation kind: read_only.
+	// Idempotency: read-only unary calls may retry transient failures.
+	// Idempotency fields: no declared method replay contract.
+	// End UDB contract.
+	ListTransitKeys(ctx context.Context, in *ListTransitKeysRequest, opts ...grpc.CallOption) (*ListTransitKeysResponse, error)
+	// The stored versions of one secret: number, state and time, never a value.
+	// A missing path is an empty list, not an error. READ-ONLY.
+	// UDB contract: /udb.core.vault.services.v1.VaultService/ListSecretVersions
+	// Listener: control plane.
+	// Scopes: udb:vault:list-secrets.
+	// Credential types: BEARER_JWT (1), SESSION (2), SERVICE_ACCOUNT (4).
+	// Operation kind: read_only.
+	// Idempotency: read-only unary calls may retry transient failures.
+	// Idempotency fields: no declared method replay contract.
+	// End UDB contract.
+	ListSecretVersions(ctx context.Context, in *ListSecretVersionsRequest, opts ...grpc.CallOption) (*ListSecretVersionsResponse, error)
+	// The database logins the vault issued: who they are for, their state and when
+	// they end, never a password. READ-ONLY.
+	// UDB contract: /udb.core.vault.services.v1.VaultService/ListDatabaseCredentials
+	// Listener: control plane.
+	// Scopes: udb:vault:list-db-credentials.
+	// Credential types: BEARER_JWT (1), SESSION (2), SERVICE_ACCOUNT (4).
+	// Operation kind: read_only.
+	// Idempotency: read-only unary calls may retry transient failures.
+	// Idempotency fields: no declared method replay contract.
+	// End UDB contract.
+	ListDatabaseCredentials(ctx context.Context, in *ListDatabaseCredentialsRequest, opts ...grpc.CallOption) (*ListDatabaseCredentialsResponse, error)
 	// Encrypt MANY plaintexts under one transit key in a single call: the key is
 	// unwrapped ONCE and each plaintext sealed with the active version, amortizing
 	// the master-key unwrap over the batch. Order-preserving. AUDITED.
@@ -584,6 +622,36 @@ func (c *vaultServiceClient) GetTransitKey(ctx context.Context, in *GetTransitKe
 	return out, nil
 }
 
+func (c *vaultServiceClient) ListTransitKeys(ctx context.Context, in *ListTransitKeysRequest, opts ...grpc.CallOption) (*ListTransitKeysResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListTransitKeysResponse)
+	err := c.cc.Invoke(ctx, VaultService_ListTransitKeys_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *vaultServiceClient) ListSecretVersions(ctx context.Context, in *ListSecretVersionsRequest, opts ...grpc.CallOption) (*ListSecretVersionsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListSecretVersionsResponse)
+	err := c.cc.Invoke(ctx, VaultService_ListSecretVersions_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *vaultServiceClient) ListDatabaseCredentials(ctx context.Context, in *ListDatabaseCredentialsRequest, opts ...grpc.CallOption) (*ListDatabaseCredentialsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListDatabaseCredentialsResponse)
+	err := c.cc.Invoke(ctx, VaultService_ListDatabaseCredentials_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *vaultServiceClient) BatchEncrypt(ctx context.Context, in *BatchEncryptRequest, opts ...grpc.CallOption) (*BatchEncryptResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(BatchEncryptResponse)
@@ -636,8 +704,9 @@ type VaultServiceServer interface {
 	// List secret paths under an optional prefix. Returns metadata only — NEVER
 	// any secret value.
 	ListSecrets(context.Context, *ListSecretsRequest) (*ListSecretsResponse, error)
-	// Soft-delete the latest version (recoverable bookkeeping state). The ciphertext
-	// is retained; use DestroySecret to crypto-shred.
+	// Soft-delete the newest version. GetSecret without a version then answers "not
+	// found" until UndeleteSecret or a new PutSecret; an older version is still read
+	// when it is named. The ciphertext is retained; use DestroySecret to crypto-shred.
 	DeleteSecret(context.Context, *DeleteSecretRequest) (*DeleteSecretResponse, error)
 	// Restore a soft-DELETED secret: flip its latest deleted version back to ACTIVE.
 	// A soft delete keeps the ciphertext + wrapped key, so recovery is exact. A
@@ -712,6 +781,16 @@ type VaultServiceServer interface {
 	// states and creation times only: no key material is unwrapped or returned.
 	// A missing key is `exists = false`, not an error. READ-ONLY.
 	GetTransitKey(context.Context, *GetTransitKeyRequest) (*GetTransitKeyResponse, error)
+	// The transit keys of a tenant, by name: algorithm and versions, never key
+	// material. With policy rules for `vault.key.*`, only the names the caller may
+	// read (`vault.key.read`). READ-ONLY.
+	ListTransitKeys(context.Context, *ListTransitKeysRequest) (*ListTransitKeysResponse, error)
+	// The stored versions of one secret: number, state and time, never a value.
+	// A missing path is an empty list, not an error. READ-ONLY.
+	ListSecretVersions(context.Context, *ListSecretVersionsRequest) (*ListSecretVersionsResponse, error)
+	// The database logins the vault issued: who they are for, their state and when
+	// they end, never a password. READ-ONLY.
+	ListDatabaseCredentials(context.Context, *ListDatabaseCredentialsRequest) (*ListDatabaseCredentialsResponse, error)
 	// Encrypt MANY plaintexts under one transit key in a single call: the key is
 	// unwrapped ONCE and each plaintext sealed with the active version, amortizing
 	// the master-key unwrap over the batch. Order-preserving. AUDITED.
@@ -793,6 +872,15 @@ func (UnimplementedVaultServiceServer) GetTransitPublicKey(context.Context, *Get
 }
 func (UnimplementedVaultServiceServer) GetTransitKey(context.Context, *GetTransitKeyRequest) (*GetTransitKeyResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetTransitKey not implemented")
+}
+func (UnimplementedVaultServiceServer) ListTransitKeys(context.Context, *ListTransitKeysRequest) (*ListTransitKeysResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListTransitKeys not implemented")
+}
+func (UnimplementedVaultServiceServer) ListSecretVersions(context.Context, *ListSecretVersionsRequest) (*ListSecretVersionsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListSecretVersions not implemented")
+}
+func (UnimplementedVaultServiceServer) ListDatabaseCredentials(context.Context, *ListDatabaseCredentialsRequest) (*ListDatabaseCredentialsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListDatabaseCredentials not implemented")
 }
 func (UnimplementedVaultServiceServer) BatchEncrypt(context.Context, *BatchEncryptRequest) (*BatchEncryptResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method BatchEncrypt not implemented")
@@ -1216,6 +1304,60 @@ func _VaultService_GetTransitKey_Handler(srv interface{}, ctx context.Context, d
 	return interceptor(ctx, in, info, handler)
 }
 
+func _VaultService_ListTransitKeys_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListTransitKeysRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(VaultServiceServer).ListTransitKeys(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: VaultService_ListTransitKeys_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(VaultServiceServer).ListTransitKeys(ctx, req.(*ListTransitKeysRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _VaultService_ListSecretVersions_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListSecretVersionsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(VaultServiceServer).ListSecretVersions(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: VaultService_ListSecretVersions_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(VaultServiceServer).ListSecretVersions(ctx, req.(*ListSecretVersionsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _VaultService_ListDatabaseCredentials_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListDatabaseCredentialsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(VaultServiceServer).ListDatabaseCredentials(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: VaultService_ListDatabaseCredentials_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(VaultServiceServer).ListDatabaseCredentials(ctx, req.(*ListDatabaseCredentialsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _VaultService_BatchEncrypt_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(BatchEncryptRequest)
 	if err := dec(in); err != nil {
@@ -1346,6 +1488,18 @@ var VaultService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetTransitKey",
 			Handler:    _VaultService_GetTransitKey_Handler,
+		},
+		{
+			MethodName: "ListTransitKeys",
+			Handler:    _VaultService_ListTransitKeys_Handler,
+		},
+		{
+			MethodName: "ListSecretVersions",
+			Handler:    _VaultService_ListSecretVersions_Handler,
+		},
+		{
+			MethodName: "ListDatabaseCredentials",
+			Handler:    _VaultService_ListDatabaseCredentials_Handler,
 		},
 		{
 			MethodName: "BatchEncrypt",

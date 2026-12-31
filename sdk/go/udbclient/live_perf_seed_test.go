@@ -52,6 +52,7 @@ import (
 	tenantpb "github.com/fahara02/udb/sdk/go/gen/udb/core/tenant/services/v1"
 	vaultpb "github.com/fahara02/udb/sdk/go/gen/udb/core/vault/services/v1"
 	webhookpb "github.com/fahara02/udb/sdk/go/gen/udb/core/webhook/services/v1"
+	webrtcentpb "github.com/fahara02/udb/sdk/go/gen/udb/core/webrtc/entity/v1"
 	webrtcpb "github.com/fahara02/udb/sdk/go/gen/udb/core/webrtc/services/v1"
 	workflowpb "github.com/fahara02/udb/sdk/go/gen/udb/core/workflow/services/v1"
 	entityv1 "github.com/fahara02/udb/sdk/go/gen/udb/entity/v1"
@@ -205,7 +206,8 @@ func perfSeed(t *testing.T, ctx context.Context, broker servicesv1.DataBrokerCli
 	fix.set("resource_name", "postgres:default")
 	fix.set("vault_db_role", "readonly")
 	fix.set("vault_db_idempotency_key", "sdk-perf-vault-db-generate-"+suffix)
-	fix.set("egress_id", "eg-"+tenant+"-"+uuid4())
+	// The media server's part of the id is letters, digits and "_" only.
+	fix.set("egress_id", "eg-"+tenant+"-EG_"+strings.ReplaceAll(uuid4(), "-", ""))
 
 	rc := liveRequestContext(tenant, project, "go.live.perf.seed")
 
@@ -1389,6 +1391,15 @@ func perfSeed(t *testing.T, ctx context.Context, broker servicesv1.DataBrokerCli
 				}); err == nil {
 					fix.set(key, js.GetResumeToken())
 				}
+			}
+			// ControlCall needs a connected host of the room it controls.
+			if js, err := peers.JoinSession(nativeCtxFn(), &webrtcpb.JoinSessionRequest{
+				TenantId: uuidTenant, RoomId: jsrID, DisplayName: "sdk-perf-host", Metadata: `{}`, UserAgent: "sdk-perf",
+				Role: webrtcentpb.PeerRole_PEER_ROLE_HOST,
+			}); err == nil {
+				fix.set("host_resume_token", js.GetResumeToken())
+			} else {
+				t.Logf("perf seed: host JoinSession failed: %v", err)
 			}
 			for _, key := range []string{"guest_token", "guest_pass_id"} {
 				if pass, err := rooms.CreateGuestPass(nativeCtxFn(), &webrtcpb.CreateGuestPassRequest{

@@ -629,8 +629,8 @@ pub(super) fn catalog_incompatible_status(
             if !behind.is_empty() {
                 message.push_str(&format!(
                     ". {active} is behind the live database schema by {} op(s) the database \
-                     already has: {}. Advance the ACTIVE catalog first (reviewed transition: \
-                     plan, approve, apply, stage, activate); {status_hint}",
+                     already has: {}. Advance the ACTIVE catalog first: `udb schema change --project \
+                     {project}` carries the reviewed transition through; {status_hint}",
                     behind.len(),
                     change_list(&behind)
                 ));
@@ -1130,7 +1130,7 @@ pub(super) async fn ensure_migration_payload_json_column(
     // aborts PlanMigration (which in turn blocks Apply/Status/Approve). Guard the
     // UPDATE on the column's existence (pg_attribute) so it is a no-op when there
     // is nothing to migrate. Mirrors the canonical-store backfill in
-    // postgres_migration_audit.rs. bug_report.md A5.
+    // postgres_migration_audit.rs.
     let backfill = format!(
         "DO $$
          BEGIN
@@ -7350,7 +7350,11 @@ mod catalog_incompatibility_message_tests {
         );
         assert!(message.contains("idx_b"), "{message}");
         assert!(
-            message.contains("udb catalog transition status --project virtued"),
+            message.contains("udb catalog transition status --project billing"),
+            "{message}"
+        );
+        assert!(
+            message.contains("`udb schema change --project billing`"),
             "{message}"
         );
         assert!(message.contains("version 1.2.0"), "{message}");
@@ -7376,6 +7380,7 @@ mod catalog_incompatibility_message_tests {
             "{message}"
         );
         assert!(message.contains("ACTIVE catalog is stale"), "{message}");
+        assert!(!message.contains("udb schema change"), "{message}");
         assert!(message.contains("--project <project>"), "{message}");
     }
 }

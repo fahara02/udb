@@ -31,6 +31,9 @@ class ListFilesRequest extends \Google\Protobuf\Internal\Message
      */
     protected $reference_type = '';
     /**
+     * The account that registered the upload: a service account's own id for a
+     * file a service uploaded. Use owner_user_id to find a person's files.
+     *
      * Generated from protobuf field <code>string uploaded_by = 5 [json_name = "uploadedBy"];</code>
      */
     protected $uploaded_by = '';
@@ -43,11 +46,26 @@ class ListFilesRequest extends \Google\Protobuf\Internal\Message
      */
     protected $page_size = 0;
     /**
-     * Opaque pagination token returned by ListFilesResponse.next_page_token.
+     * Opaque pagination token returned by ListFilesResponse.next_page_token. It
+     * is a position: files deleted between two pages move the later ones up, so
+     * collect every page before deleting.
      *
      * Generated from protobuf field <code>string page_token = 8 [json_name = "pageToken"];</code>
      */
     protected $page_token = '';
+    /**
+     * Files that belong to this person: named as owner, or uploaded by them with
+     * no other owner named.
+     *
+     * Generated from protobuf field <code>string owner_user_id = 9 [json_name = "ownerUserId"];</code>
+     */
+    protected $owner_user_id = '';
+    /**
+     * Files whose name starts with this text, letter case included.
+     *
+     * Generated from protobuf field <code>string filename_prefix = 10 [json_name = "filenamePrefix"];</code>
+     */
+    protected $filename_prefix = '';
 
     /**
      * Constructor.
@@ -60,10 +78,19 @@ class ListFilesRequest extends \Google\Protobuf\Internal\Message
      *     @type string $reference_id
      *     @type string $reference_type
      *     @type string $uploaded_by
+     *           The account that registered the upload: a service account's own id for a
+     *           file a service uploaded. Use owner_user_id to find a person's files.
      *     @type int $page
      *     @type int $page_size
      *     @type string $page_token
-     *           Opaque pagination token returned by ListFilesResponse.next_page_token.
+     *           Opaque pagination token returned by ListFilesResponse.next_page_token. It
+     *           is a position: files deleted between two pages move the later ones up, so
+     *           collect every page before deleting.
+     *     @type string $owner_user_id
+     *           Files that belong to this person: named as owner, or uploaded by them with
+     *           no other owner named.
+     *     @type string $filename_prefix
+     *           Files whose name starts with this text, letter case included.
      * }
      */
     public function __construct($data = NULL) {
@@ -160,6 +187,9 @@ class ListFilesRequest extends \Google\Protobuf\Internal\Message
     }
 
     /**
+     * The account that registered the upload: a service account's own id for a
+     * file a service uploaded. Use owner_user_id to find a person's files.
+     *
      * Generated from protobuf field <code>string uploaded_by = 5 [json_name = "uploadedBy"];</code>
      * @return string
      */
@@ -169,6 +199,9 @@ class ListFilesRequest extends \Google\Protobuf\Internal\Message
     }
 
     /**
+     * The account that registered the upload: a service account's own id for a
+     * file a service uploaded. Use owner_user_id to find a person's files.
+     *
      * Generated from protobuf field <code>string uploaded_by = 5 [json_name = "uploadedBy"];</code>
      * @param string $var
      * @return $this
@@ -226,7 +259,9 @@ class ListFilesRequest extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Opaque pagination token returned by ListFilesResponse.next_page_token.
+     * Opaque pagination token returned by ListFilesResponse.next_page_token. It
+     * is a position: files deleted between two pages move the later ones up, so
+     * collect every page before deleting.
      *
      * Generated from protobuf field <code>string page_token = 8 [json_name = "pageToken"];</code>
      * @return string
@@ -237,7 +272,9 @@ class ListFilesRequest extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Opaque pagination token returned by ListFilesResponse.next_page_token.
+     * Opaque pagination token returned by ListFilesResponse.next_page_token. It
+     * is a position: files deleted between two pages move the later ones up, so
+     * collect every page before deleting.
      *
      * Generated from protobuf field <code>string page_token = 8 [json_name = "pageToken"];</code>
      * @param string $var
@@ -247,6 +284,60 @@ class ListFilesRequest extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkString($var, True);
         $this->page_token = $var;
+
+        return $this;
+    }
+
+    /**
+     * Files that belong to this person: named as owner, or uploaded by them with
+     * no other owner named.
+     *
+     * Generated from protobuf field <code>string owner_user_id = 9 [json_name = "ownerUserId"];</code>
+     * @return string
+     */
+    public function getOwnerUserId()
+    {
+        return $this->owner_user_id;
+    }
+
+    /**
+     * Files that belong to this person: named as owner, or uploaded by them with
+     * no other owner named.
+     *
+     * Generated from protobuf field <code>string owner_user_id = 9 [json_name = "ownerUserId"];</code>
+     * @param string $var
+     * @return $this
+     */
+    public function setOwnerUserId($var)
+    {
+        GPBUtil::checkString($var, True);
+        $this->owner_user_id = $var;
+
+        return $this;
+    }
+
+    /**
+     * Files whose name starts with this text, letter case included.
+     *
+     * Generated from protobuf field <code>string filename_prefix = 10 [json_name = "filenamePrefix"];</code>
+     * @return string
+     */
+    public function getFilenamePrefix()
+    {
+        return $this->filename_prefix;
+    }
+
+    /**
+     * Files whose name starts with this text, letter case included.
+     *
+     * Generated from protobuf field <code>string filename_prefix = 10 [json_name = "filenamePrefix"];</code>
+     * @param string $var
+     * @return $this
+     */
+    public function setFilenamePrefix($var)
+    {
+        GPBUtil::checkString($var, True);
+        $this->filename_prefix = $var;
 
         return $this;
     }

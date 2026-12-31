@@ -926,7 +926,7 @@ async fn run_startup_lifecycle_core(
         );
     } else if let Some(pool) = runtime.pg_pool_clone() {
         use crate::engine::PG_ADVISORY_LOCK_KEY;
-        // UDB_FRICTION §6: the startup lock below is a PostgreSQL *session-level*
+        // the startup lock below is a PostgreSQL *session-level*
         // advisory lock. Over a transaction pooler (PgBouncer / Neon `-pooler`)
         // a "session" is not pinned to one server backend, so a crashed instance
         // can strand the lock on a pooled backend → every subsequent start sees
@@ -1847,7 +1847,7 @@ async fn run_startup_lifecycle_core(
                         // mismatch) must NOT exit the whole broker under STARTUP_FORCE_SYNC.
                         // When degraded-backend startup is allowed, emit the drift metric,
                         // warn, and keep serving the other backends; otherwise stay
-                        // fail-closed (explicit flag, not force-sync). bug_report.md C3.
+                        // fail-closed (explicit flag, not force-sync).
                         if allow_degraded_backend_startup(runtime) {
                             runtime.emit_drift_metric("qdrant_apply");
                             report.warnings.push(format!(
@@ -1897,7 +1897,7 @@ async fn run_startup_lifecycle_core(
                         })?;
                     if let Err(err) = runtime.ensure_s3_bucket(store).await {
                         // C3: object-store apply drift degrades the object backend
-                        // instead of crashing the broker, when allowed. bug_report.md C3.
+                        // instead of crashing the broker, when allowed.
                         if allow_degraded_backend_startup(runtime) {
                             runtime.emit_drift_metric("s3_apply");
                             report.warnings.push(format!(
@@ -1946,7 +1946,7 @@ async fn run_startup_lifecycle_core(
                         Err(err) => {
                             // C3: a configured backend's resource-apply drift degrades
                             // that backend instead of exiting the whole broker, when
-                            // degraded startup is allowed. bug_report.md C3.
+                            // degraded startup is allowed.
                             if allow_degraded_backend_startup(runtime) {
                                 runtime.emit_drift_metric("backend_apply");
                                 report.warnings.push(format!(
@@ -3062,7 +3062,7 @@ fn fail(
 /// for callers that parse it), but ALSO emit each accumulated error as its own
 /// `tracing::error!` line. The compact JSON blob `{"run_id":…,"steps":[…],"errors":[…]}`
 /// is unreadable in `docker logs`; the per-error lines make a failed startup
-/// diagnosable at a glance (UDB_FRICTION §3).
+/// diagnosable at a glance.
 fn report_failure_json(report: &StartupLifecycleReport, fallback: String) -> String {
     for err in &report.errors {
         tracing::error!(

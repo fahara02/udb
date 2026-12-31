@@ -1117,17 +1117,27 @@ fn put_secret_cas_conflict_maps_to_aborted() {
 }
 
 /// GetSecret never returns a soft-DELETED value: an explicit `version = N` must
-/// require ACTIVE exactly as `version = 0` does. A DELETED version reads as "not
-/// found" whether or not the caller names it.
+/// require ACTIVE exactly as `version = 0` does, and `version = 0` is the newest
+/// version or nothing.
 #[test]
 fn get_secret_hides_soft_deleted_versions() {
-    // version 0 (latest ACTIVE) skips a DELETED higher version.
     let versions = vec![
         stored_secret(1, STATE_ACTIVE),
         stored_secret(2, STATE_DELETED),
     ];
-    let latest = select_readable_secret(&versions, 0).expect("an ACTIVE version exists");
-    assert_eq!(latest.version, 1);
+    assert!(
+        select_readable_secret(&versions, 0).is_none(),
+        "a deleted secret must not read as its older value"
+    );
+    let stored_again = [
+        stored_secret(1, STATE_ACTIVE),
+        stored_secret(2, STATE_DELETED),
+        stored_secret(3, STATE_ACTIVE),
+    ];
+    assert_eq!(
+        select_readable_secret(&stored_again, 0).map(|secret| secret.version),
+        Some(3)
+    );
 
     // An explicit request for the DELETED version 2 is hidden (None), not returned.
     assert!(select_readable_secret(&versions, 2).is_none());
@@ -1331,4 +1341,36 @@ async fn get_transit_key_is_behind_the_seal_and_the_tenant_guard() {
         .await
         .expect_err("another tenant's keys are not readable");
     assert_eq!(foreign.code(), tonic::Code::PermissionDenied);
+}
+
+#[test]
+fn vault_refusals_a_caller_reacts_to_carry_registered_reasons() {
+    use crate::runtime::error_reasons::reason_of;
+    let not_found =
+        |code| super::errors::vault_schema_not_found_status("get_secret", code, "not found");
+    assert_eq!(
+        reason_of(&not_found("vault_secret_not_found")).as_deref(),
+        Some("UDB_VAULT_SECRET_NOT_FOUND")
+    );
+    assert_ne!(
+        reason_of(&not_found("vault_transit_key_not_found")).as_deref(),
+        Some("UDB_VAULT_SECRET_NOT_FOUND")
+    );
+    let conflict = vault_secret_cas_conflict_status(7);
+    assert_eq!(conflict.code(), tonic::Code::Aborted);
+    assert_eq!(
+        reason_of(&conflict).as_deref(),
+        Some("UDB_VAULT_VERSION_CONFLICT")
+    );
+    assert_eq!(
+        reason_of(&super::errors::vault_master_key_unavailable_status(
+            "sealed"
+        ))
+        .as_deref(),
+        Some("UDB_VAULT_SEALED")
+    );
+    assert_eq!(
+        reason_of(&super::errors::vault_db_lease_not_found_status()).as_deref(),
+        Some("UDB_VAULT_DB_LEASE_NOT_FOUND")
+    );
 }

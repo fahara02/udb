@@ -654,9 +654,12 @@ class LivePerfTest {
     if ("FAILED_PRECONDITION".equals(outcome.code())
         && rpc.get("capability_optional").getAsBoolean()) {
       String detail = outcome.detail().toLowerCase(Locale.ROOT);
-      if (detail.isEmpty()
-          || detail.contains("webrtc egress")
-          || detail.contains("egress is not enabled")) {
+      // Guests need a media server; the egress rows need egress.
+      if ("JoinRoomAsGuest".equals(rpc.get("rpc").getAsString())
+          ? detail.contains("livekit sfu")
+          : detail.isEmpty()
+              || detail.contains("webrtc egress")
+              || detail.contains("egress is not enabled")) {
         outcome = new Outcome("CAPABILITY_SKIPPED", outcome.detail());
       }
     }

@@ -40,6 +40,7 @@ import (
 	"math/rand"
 	"reflect"
 	"regexp"
+	"strconv"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -52,6 +53,7 @@ import (
 	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/types/known/structpb"
 )
 
 // Keepalive defaults for the long-lived UDB channel. They keep an otherwise idle
@@ -287,6 +289,15 @@ func (e *Error) Error() string {
 }
 
 func (e *Error) Unwrap() error { return e.cause }
+
+// GRPCStatus is the status the broker sent, so status.Convert(err).Message() is the
+// broker's own text.
+func (e *Error) GRPCStatus() *status.Status {
+	if st, ok := status.FromError(e.cause); ok && e.cause != nil {
+		return st
+	}
+	return status.New(e.Code, e.Message)
+}
 
 // mapError converts a gRPC error (with optional trailer metadata) into *Error.
 // A nil err returns nil.
@@ -710,7 +721,7 @@ func (g *GeneratedClient) NewServerStream(ctx context.Context, fullMethod string
 			return nil, mapError(fullMethod, err, nil)
 		}
 	}
-	return &cancelOnRecvStream{ClientStream: g.versionStream(cs, cancel), cancel: cancel}, nil
+	return &cancelOnRecvStream{ClientStream: g.versionStream(cs, cancel), cancel: cancel, method: fullMethod}, nil
 }
 
 // NewClientStream opens a client-streaming or bidi RPC. Never retried (the body
@@ -730,7 +741,7 @@ func (g *GeneratedClient) NewClientStream(ctx context.Context, fullMethod string
 		cancel()
 		return nil, mapError(fullMethod, err, nil)
 	}
-	return &cancelOnCloseStream{ClientStream: g.versionStream(cs, cancel), cancel: cancel}, nil
+	return &cancelOnCloseStream{ClientStream: g.versionStream(cs, cancel), cancel: cancel, method: fullMethod}, nil
 }
 
 func (g *GeneratedClient) streamContext(ctx context.Context, method string, serverStreams bool) (context.Context, context.CancelFunc, error) {
@@ -804,6 +815,7 @@ func (s *versionClientStream) RecvMsg(message any) error {
 type cancelOnRecvStream struct {
 	grpc.ClientStream
 	cancel context.CancelFunc
+	method string
 }
 
 func (s *cancelOnRecvStream) RecvMsg(m any) error {
@@ -811,12 +823,13 @@ func (s *cancelOnRecvStream) RecvMsg(m any) error {
 	if err != nil {
 		s.cancel()
 	}
-	return err
+	return streamError(s.method, err, s.ClientStream)
 }
 
 type cancelOnCloseStream struct {
 	grpc.ClientStream
 	cancel context.CancelFunc
+	method string
 }
 
 func (s *cancelOnCloseStream) RecvMsg(m any) error {
@@ -824,7 +837,23 @@ func (s *cancelOnCloseStream) RecvMsg(m any) error {
 	if err != nil {
 		s.cancel()
 	}
-	return err
+	return streamError(s.method, err, s.ClientStream)
+}
+
+// streamError types a refusal that ended an open stream: its detail is in the
+// trailer, like that of a unary call. io.EOF and this client's own errors stay as
+// they are.
+func streamError(method string, err error, stream grpc.ClientStream) error {
+	if err == nil {
+		return nil
+	}
+	if _, typed := AsError(err); typed {
+		return err
+	}
+	if _, fromServer := status.FromError(err); !fromServer {
+		return err
+	}
+	return mapError(method, err, stream.Trailer())
 }
 
 func (s *cancelOnCloseStream) CloseSend() error {
@@ -945,7 +974,7 @@ func (g *GeneratedClient) streamInterceptor() grpc.StreamClientInterceptor {
 			g.kickReconnect(cc, err)
 			return nil, mapError(method, err, nil)
 		}
-		return &cancelOnCloseStream{ClientStream: g.versionStream(cs, cancel), cancel: cancel}, nil
+		return &cancelOnCloseStream{ClientStream: g.versionStream(cs, cancel), cancel: cancel, method: method}, nil
 	}
 }
 
@@ -1905,6 +1934,134 @@ func (r *Repository) Delete(ctx context.Context, dispatch IRDispatcher, key map[
 		d.Where(field, "eq", value)
 	}
 	return d.Execute(ctx, dispatch, opts...)
+}
+
+// SelectDispatcher is the read side Count and List need; the DataBroker client
+// satisfies it.
+type SelectDispatcher interface {
+	Select(ctx context.Context, in *entityv1.SelectRequest, opts ...grpc.CallOption) (*entityv1.RecordSet, error)
+}
+
+// Count returns how many rows match filter (nil matches every row).
+func (r *Repository) Count(ctx context.Context, broker SelectDispatcher, filter map[string]any, opts ...grpc.CallOption) (int64, error) {
+	req, err := r.selectRequest(filter)
+	if err != nil {
+		return 0, err
+	}
+	req.Limit, req.IncludeTotal = 1, true
+	res, err := broker.Select(ctx, req, opts...)
+	if err != nil {
+		return 0, err
+	}
+	return res.GetExactTotal(), nil
+}
+
+// List returns one page of at most limit rows matching filter, in primary-key order.
+// Pass "" as cursor for the first page, then the returned one; it is "" after the last.
+func (r *Repository) List(ctx context.Context, broker SelectDispatcher, filter map[string]any, limit int32, cursor string, opts ...grpc.CallOption) ([]map[string]any, string, error) {
+	if limit <= 0 {
+		return nil, "", errors.New("udb: list needs a limit of at least 1")
+	}
+	req, err := r.selectRequest(filter)
+	if err != nil {
+		return nil, "", err
+	}
+	req.Limit, req.PageToken = limit, cursor
+	res, err := broker.Select(ctx, req, opts...)
+	if err != nil {
+		return nil, "", err
+	}
+	if len(res.GetRecordsJson()) == 0 && len(res.GetRows()) > 0 {
+		return nil, "", fmt.Errorf("udb: the broker sent %d row(s) without records_json", len(res.GetRows()))
+	}
+	rows := make([]map[string]any, 0, len(res.GetRecordsJson()))
+	for _, raw := range res.GetRecordsJson() {
+		row := map[string]any{}
+		decoder := json.NewDecoder(bytes.NewReader(raw))
+		decoder.UseNumber()
+		if err := decoder.Decode(&row); err != nil {
+			return nil, "", fmt.Errorf("udb: decode %s row: %w", r.MessageType, err)
+		}
+		rows = append(rows, row)
+	}
+	return rows, res.GetNextPageToken(), nil
+}
+
+func (r *Repository) selectRequest(filter map[string]any) (*entityv1.SelectRequest, error) {
+	if err := r.validateFilter(filter); err != nil {
+		return nil, err
+	}
+	req := &entityv1.SelectRequest{MessageType: r.MessageType}
+	if len(filter) > 0 {
+		encoded, err := structpb.NewStruct(repositoryFilterValue(filter).(map[string]any))
+		if err != nil {
+			return nil, fmt.Errorf("udb: %s filter: %w", r.MessageType, err)
+		}
+		req.Filter = encoded
+	}
+	return req, nil
+}
+
+// validateFilter refuses a column the entity does not declare.
+func (r *Repository) validateFilter(filter map[string]any) error {
+	for name, value := range filter {
+		var parts []any
+		switch name {
+		case "$and", "$or":
+			list, ok := value.([]any)
+			if !ok {
+				return fmt.Errorf("udb: %s in a filter takes a []any of filters", name)
+			}
+			parts = list
+		case "$not":
+			parts = []any{value}
+		default:
+			if err := r.validateRecord(map[string]any{name: value}); err != nil {
+				return err
+			}
+			continue
+		}
+		for _, part := range parts {
+			nested, ok := part.(map[string]any)
+			if !ok {
+				return fmt.Errorf("udb: %s in a filter takes map[string]any filters", name)
+			}
+			if err := r.validateFilter(nested); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+// repositoryFilterValue sends an integer a Struct number cannot hold as its digits.
+func repositoryFilterValue(value any) any {
+	const exact = 1<<53 - 1
+	switch v := value.(type) {
+	case int:
+		return repositoryFilterValue(int64(v))
+	case int64:
+		if v > exact || v < -exact {
+			return strconv.FormatInt(v, 10)
+		}
+	case uint64:
+		if v > exact {
+			return strconv.FormatUint(v, 10)
+		}
+	case map[string]any:
+		out := make(map[string]any, len(v))
+		for key, item := range v {
+			out[key] = repositoryFilterValue(item)
+		}
+		return out
+	case []any:
+		out := make([]any, len(v))
+		for i, item := range v {
+			out[i] = repositoryFilterValue(item)
+		}
+		return out
+	}
+	return value
 }
 
 func (r *Repository) validateRecord(record map[string]any) error {

@@ -37,6 +37,7 @@ from udb.core.analytics.services.v1 import core_pb2 as analytics_pb, analytics_s
 from udb.core.notification.services.v1 import core_pb2 as notif_pb, notification_service_pb2_grpc as notif_grpc
 from udb.core.storage.services.v1 import storage_service_pb2 as storage_pb, storage_service_pb2_grpc as storage_grpc
 from udb.core.asset.services.v1 import asset_service_pb2 as asset_pb, asset_service_pb2_grpc as asset_grpc
+from udb.core.webrtc.entity.v1 import enums_pb2 as webrtc_enums_pb
 from udb.core.webrtc.services.v1 import webrtc_service_pb2 as webrtc_pb, webrtc_service_pb2_grpc as webrtc_grpc
 # New-service request messages for the perf seed (Vault/Lock/Workflow/Scheduler/
 # Webhook/Backup/Embedding/Search/Metering/Config) — populate the seed refs those
@@ -3926,6 +3927,12 @@ def perf_seed(
                     metadata=md, timeout=8.0,
                 )
                 fix.set(key, session.resume_token)
+            # ControlCall needs a connected host of the room it controls.
+            host = peers.JoinSession(
+                webrtc_pb.JoinSessionRequest(tenant_id=tenant, room_id=js_room_id, display_name="sdk-perf-host", metadata="{}", user_agent="sdk-perf", role=webrtc_enums_pb.PEER_ROLE_HOST),
+                metadata=md, timeout=8.0,
+            )
+            fix.set("host_resume_token", host.resume_token)
             joinable, revocable = (
                 rooms.CreateGuestPass(
                     webrtc_pb.CreateGuestPassRequest(tenant_id=tenant, room_id=js_room_id, label=label),

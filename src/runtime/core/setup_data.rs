@@ -267,7 +267,9 @@ pub(crate) const DELETED_READ_AUDIT_TOPIC: &str = "udb.data.deleted_read";
 
 /// Admit an `include_deleted` read before anything else reads the request. The
 /// verified caller must hold `udb:deleted:read` (or the `udb:*` / `*` wildcard
-/// every data-plane scope check accepts), and the entity must have soft delete:
+/// every data-plane scope check accepts), or the same scope for this one entity:
+/// `udb:deleted:read:<package.Message>`, compared with the entity the request
+/// resolves to, never with the spelling it used. And the entity must have soft delete:
 /// an entity without it is refused by name rather than read as a plain Select.
 /// Returns the soft-delete column each returned row carries.
 fn admit_include_deleted(
@@ -275,20 +277,34 @@ fn admit_include_deleted(
     message_type: &str,
     context: &RequestContext,
 ) -> Result<String, tonic::Status> {
+    let table = resolve_table_for_message(manifest, message_type);
+    let entity = table.as_ref().map_or_else(
+        |_| message_type.trim().to_string(),
+        |table| match table.proto_package.trim() {
+            "" => table.message_name.clone(),
+            package => format!("{package}.{}", table.message_name),
+        },
+    );
+    let entity_scope = format!("{DELETED_READ_SCOPE}:{entity}");
     let granted = context.scopes.iter().any(|scope| {
         let scope = scope.trim();
-        scope == DELETED_READ_SCOPE || scope == "udb:*" || scope == "*"
+        scope == DELETED_READ_SCOPE
+            || scope == "udb:*"
+            || scope == "*"
+            || (table.is_ok() && scope == entity_scope)
     });
     if !granted {
         return Err(crate::runtime::error_reasons::Refusal::new(
             crate::runtime::error_reasons::DELETED_READ_SCOPE_MISSING,
-            format!("include_deleted needs scope {DELETED_READ_SCOPE}"),
+            format!(
+                "include_deleted on {message_type} needs scope {DELETED_READ_SCOPE}, or \
+                 {DELETED_READ_SCOPE}:<package.Message> for that entity alone"
+            ),
         )
         .missing("scope", DELETED_READ_SCOPE)
         .into_status());
     }
-    let table = resolve_table_for_message(manifest, message_type)
-        .map_err(|_| message_type_lookup_status(manifest, message_type))?;
+    let table = table.map_err(|_| message_type_lookup_status(manifest, message_type))?;
     crate::planning::broker::soft_delete_read_column(table).map_err(|message| {
         setup_data_invalid_field(
             "include_deleted",
@@ -820,7 +836,7 @@ impl DataBrokerRuntime {
             )
             .max(probe_budget);
             for plugin in crate::backend::all_plugins() {
-                // C4 (bug_report.md): a backend's startup registration — driver
+                // C4: a backend's startup registration — driver
                 // connect / metadata fetch to a configured-but-UNREACHABLE server
                 // (MSSQL/MySQL/Cassandra/etc.) — must never abort the whole broker.
                 // The register_* error handling already degrades on a returned
@@ -5629,7 +5645,7 @@ impl DataBrokerRuntime {
             // HEAD is wired for S3-compatible stores only (explicit capability
             // error for Azure Blob / GCS, never a misrouted S3 lookup).
             ensure_s3_compatible_object_target(&target, "object_exists_backend_target")?;
-            // Q#7 (bug_report.md): existence-after-write must HEAD the SAME instance
+            // Q#7: existence-after-write must HEAD the SAME instance
             // the object was WRITTEN to. PutObject resolves the write instance
             // (`choose_instance_name_for_project(.., write=true, ..)`); resolving a
             // read replica here (`write=false`) can target a different MinIO/S3
@@ -12954,7 +12970,7 @@ pub(crate) async fn register_qdrant(ctx: &mut RegisterCtx<'_>) {
             base_url: url.trim_end_matches('/').to_string(),
             // Store the TRIMMED key: an untrimmed value (e.g. a trailing CRLF
             // `\r` from a Windows `.env`) becomes an invalid HTTP header value and
-            // surfaces only as an opaque reqwest "builder error" (UDB_FRICTION §3).
+            // surfaces only as an opaque reqwest "builder error".
             api_key: {
                 let trimmed = qdrant_config.api_key.trim();
                 (!trimmed.is_empty()).then(|| trimmed.to_string())
@@ -15632,7 +15648,17 @@ mod include_deleted_admission_tests {
                 "deleted_at"
             );
         }
-        let refused_scopes: [&[&str]; 2] = [&["udb:read", "udb:admin"], &[]];
+        // The scope for one entity admits that entity only, however the request spells it.
+        let own = "udb:deleted:read:acme.sd.v1.Doc";
+        assert!(admit_include_deleted(&manifest, "acme.sd.v1.Doc", &context(&[own])).is_ok());
+        let refused_scopes: [&[&str]; 6] = [
+            &["udb:read", "udb:admin"],
+            &[],
+            &["udb:deleted:read:acme.sd.v1.Other"],
+            &["udb:deleted:read:acme.sd.v1.Doc2"],
+            &["udb:deleted:read:Doc"],
+            &["udb:deleted:read:"],
+        ];
         for scopes in refused_scopes {
             let refused = admit_include_deleted(&manifest, "acme.sd.v1.Doc", &context(scopes))
                 .expect_err("refused without udb:deleted:read");

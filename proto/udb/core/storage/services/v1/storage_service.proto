@@ -721,6 +721,11 @@ message RegisterUploadRequest {
   int32 expires_in_minutes = 9;
   // Declared upload size in bytes, used for the pre-upload tenant quota check.
   int64 size_bytes = 10;
+  // The person the file belongs to, when that is not the caller: the user id
+  // (UUID format) the broker assigned to their account. Naming somebody
+  // else takes a service account or an admin scope. EraseUser with delete_files
+  // deletes the files a person owns.
+  string owner_user_id = 11;
 }
 
 message RegisterUploadResponse {
@@ -938,6 +943,9 @@ message UpdateFileRequest {
   // Optional PATCH mask relative to the file resource. When omitted, legacy
   // clients keep the historical non-empty-field patch behavior.
   google.protobuf.FieldMask update_mask = 9;
+  // The person the file belongs to; see RegisterUploadRequest. Name it in
+  // update_mask with an empty value to give the file back to its uploader.
+  string owner_user_id = 10;
 }
 
 message UpdateFileResponse {
@@ -1062,11 +1070,20 @@ message ListFilesRequest {
   string file_type = 2;
   string reference_id = 3;
   string reference_type = 4;
+  // The account that registered the upload: a service account's own id for a
+  // file a service uploaded. Use owner_user_id to find a person's files.
   string uploaded_by = 5;
   int32 page = 6;
   int32 page_size = 7;
-  // Opaque pagination token returned by ListFilesResponse.next_page_token.
+  // Opaque pagination token returned by ListFilesResponse.next_page_token. It
+  // is a position: files deleted between two pages move the later ones up, so
+  // collect every page before deleting.
   string page_token = 8;
+  // Files that belong to this person: named as owner, or uploaded by them with
+  // no other owner named.
+  string owner_user_id = 9;
+  // Files whose name starts with this text, letter case included.
+  string filename_prefix = 10;
 }
 
 message ListFilesResponse {

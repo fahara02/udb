@@ -50,6 +50,7 @@ use super::errors::{
 };
 use super::events::enqueue_vault_event_in_tx;
 use super::model::{StoredTransitKey, active_transit, select_readable_secret, transit_version};
+use super::path_rules::VaultRight;
 use super::quota::admit_transit_op;
 use super::store::{
     like_prefix_pattern, secret_conflict, secret_count_distinct_paths_sql, secret_list_page_sql,
@@ -71,6 +72,8 @@ pub(crate) async fn put_secret(
     validate_request_tenant(&metadata, &req.tenant_id)?;
     let tenant_id = req.tenant_id.trim().to_string();
     let secret_path = req.secret_path.trim().to_string();
+    svc.authorize_name(VaultRight::WriteSecret, &secret_path)
+        .await?;
     if secret_path.is_empty() {
         return Err(vault_required_secret_path());
     }
@@ -93,13 +96,15 @@ pub(crate) async fn put_secret(
     let current_latest = versions.iter().map(|s| s.version).max().unwrap_or(0);
     // Compare-and-swap: refuse to clobber a concurrent writer.
     if i64::from(req.expected_version) != current_latest {
-        return Err(crate::runtime::executor_utils::retryable_aborted_status(
-            "vault",
-            "secret version CAS",
-            0,
-            format!(
-                "CAS conflict: expected version {} but current latest is {current_latest}",
-                req.expected_version
+        return Err(super::errors::vault_version_conflict(
+            crate::runtime::executor_utils::retryable_aborted_status(
+                "vault",
+                "secret version CAS",
+                0,
+                format!(
+                    "CAS conflict: expected version {} but current latest is {current_latest}",
+                    req.expected_version
+                ),
             ),
         ));
     }
@@ -193,6 +198,8 @@ pub(crate) async fn get_secret(
     validate_request_tenant(&metadata, &req.tenant_id)?;
     let tenant_id = req.tenant_id.trim().to_string();
     let secret_path = req.secret_path.trim().to_string();
+    svc.authorize_name(VaultRight::ReadSecret, &secret_path)
+        .await?;
     if secret_path.is_empty() {
         return Err(vault_required_secret_path());
     }
@@ -253,6 +260,40 @@ pub(crate) async fn get_secret(
     }))
 }
 
+/// One keyset (seek) page: latest version and state per path, ordered by path, so the
+/// last row's path is the next cursor.
+async fn secret_page(
+    pool: &sqlx::PgPool,
+    tenant_id: &str,
+    prefix: &str,
+    after: &str,
+    limit: usize,
+) -> Result<Vec<vault_pb::SecretSummary>, Status> {
+    let sql = secret_list_page_sql(!prefix.is_empty(), !after.is_empty());
+    let mut query = sqlx::query(&sql).bind(tenant_id);
+    if !prefix.is_empty() {
+        query = query.bind(like_prefix_pattern(prefix));
+    }
+    if !after.is_empty() {
+        query = query.bind(after);
+    }
+    let rows = query
+        .bind(limit as i64)
+        .fetch_all(pool)
+        .await
+        .map_err(|err| vault_internal_status("list_secrets_page", err.to_string()))?;
+    let decode = |err: sqlx::Error| vault_internal_status("list_secrets_decode", err.to_string());
+    rows.iter()
+        .map(|row| {
+            Ok(vault_pb::SecretSummary {
+                secret_path: row.try_get("secret_path").map_err(decode)?,
+                latest_version: row.try_get("latest_version").map_err(decode)?,
+                state: row.try_get("state").map_err(decode)?,
+            })
+        })
+        .collect()
+}
+
 pub(crate) async fn list_secrets(
     svc: &VaultServiceImpl,
     request: Request<vault_pb::ListSecretsRequest>,
@@ -275,9 +316,7 @@ pub(crate) async fn list_secrets(
     let (context, pool) = svc.resolve_project_store(context, true, "list_secrets")?;
 
     let prefix = req.path_prefix.trim();
-    let has_prefix = !prefix.is_empty();
     let cursor = req.page_token.trim();
-    let has_cursor = !cursor.is_empty();
     // Page size: the request `page_size` (default 50) clamped to the per-list cap.
     let page_size = if req.page_size > 0 {
         (req.page_size as usize).min(MAX_LIST_SECRETS as usize)
@@ -285,61 +324,63 @@ pub(crate) async fn list_secrets(
         50usize.min(MAX_LIST_SECRETS as usize)
     };
 
-    // Correct DISTINCT-path total (no in-memory truncation at the version-scan
-    // cap): computed in the store over ALL matching versions.
-    let count_sql = secret_count_distinct_paths_sql(has_prefix);
-    let mut count_query = sqlx::query_scalar::<sqlx::Postgres, i64>(&count_sql).bind(&tenant_id);
-    if has_prefix {
-        count_query = count_query.bind(like_prefix_pattern(prefix));
-    }
-    let total_count = count_query
-        .fetch_one(&pool)
-        .await
-        .map_err(|err| vault_internal_status("list_secrets_count", err.to_string()))?
-        as i32;
-
-    // Keyset (seek) page: latest version + state per path, ordered by path so the
-    // last row's path is the next cursor — no OFFSET scan, no truncated total.
-    let page_sql = secret_list_page_sql(has_prefix, has_cursor);
-    let mut page_query = sqlx::query(&page_sql).bind(&tenant_id);
-    if has_prefix {
-        page_query = page_query.bind(like_prefix_pattern(prefix));
-    }
-    if has_cursor {
-        page_query = page_query.bind(cursor.to_string());
-    }
-    page_query = page_query.bind(page_size as i64);
-    let rows = page_query
-        .fetch_all(&pool)
-        .await
-        .map_err(|err| vault_internal_status("list_secrets_page", err.to_string()))?;
-
-    let secrets = rows
-        .iter()
-        .map(|row| {
-            Ok(vault_pb::SecretSummary {
-                secret_path: row
-                    .try_get::<String, _>("secret_path")
-                    .map_err(|err| vault_internal_status("list_secrets_decode", err.to_string()))?,
-                latest_version: row
-                    .try_get::<i32, _>("latest_version")
-                    .map_err(|err| vault_internal_status("list_secrets_decode", err.to_string()))?,
-                state: row
-                    .try_get::<String, _>("state")
-                    .map_err(|err| vault_internal_status("list_secrets_decode", err.to_string()))?,
-            })
-        })
-        .collect::<Result<Vec<_>, Status>>()?;
-    let returned_count = secrets.len() as i64;
-    // A full page means there may be more; the cursor is the last path returned.
-    let next_page_token = if secrets.len() == page_size {
-        secrets
-            .last()
-            .map(|s| s.secret_path.clone())
-            .unwrap_or_default()
+    let rules = svc.name_rules(VaultRight::ListSecret);
+    let (secrets, total_count, next_page_token) = if rules.is_limited() {
+        // Neither the page nor the total may tell that other names exist, so both come
+        // from the names the caller may list.
+        let mut allowed = Vec::new();
+        let mut after = String::new();
+        loop {
+            let batch =
+                secret_page(&pool, &tenant_id, prefix, &after, MAX_LIST_SECRETS as usize).await?;
+            let full = batch.len() == MAX_LIST_SECRETS as usize;
+            if let Some(last) = batch.last() {
+                after.clone_from(&last.secret_path);
+            }
+            for secret in batch {
+                if rules.allows(&secret.secret_path).await {
+                    allowed.push(secret);
+                }
+            }
+            if !full {
+                break;
+            }
+        }
+        // The database orders by its collation; the cursor below compares bytes.
+        allowed.sort_by(|a: &vault_pb::SecretSummary, b| a.secret_path.cmp(&b.secret_path));
+        let total = allowed.len() as i32;
+        let mut rest = allowed
+            .into_iter()
+            .filter(|secret| cursor.is_empty() || secret.secret_path.as_str() > cursor);
+        let page: Vec<_> = rest.by_ref().take(page_size).collect();
+        let next = match (page.last(), rest.next()) {
+            (Some(last), Some(_)) => last.secret_path.clone(),
+            _ => String::new(),
+        };
+        (page, total, next)
     } else {
-        String::new()
+        // Correct DISTINCT-path total (no in-memory truncation at the version-scan
+        // cap): computed in the store over ALL matching versions.
+        let count_sql = secret_count_distinct_paths_sql(!prefix.is_empty());
+        let mut count_query =
+            sqlx::query_scalar::<sqlx::Postgres, i64>(&count_sql).bind(&tenant_id);
+        if !prefix.is_empty() {
+            count_query = count_query.bind(like_prefix_pattern(prefix));
+        }
+        let total = count_query
+            .fetch_one(&pool)
+            .await
+            .map_err(|err| vault_internal_status("list_secrets_count", err.to_string()))?
+            as i32;
+        let page = secret_page(&pool, &tenant_id, prefix, cursor, page_size).await?;
+        // A full page means there may be more; the cursor is the last path returned.
+        let next = match page.last() {
+            Some(last) if page.len() == page_size => last.secret_path.clone(),
+            _ => String::new(),
+        };
+        (page, total, next)
     };
+    let returned_count = secrets.len() as i64;
 
     // Fulfil the declared `udb.vault.secret.listed.v1` event contract (was
     // declared in the proto but never emitted). Metadata only — counts and the
@@ -377,6 +418,8 @@ pub(crate) async fn delete_secret(
     validate_request_tenant(&metadata, &req.tenant_id)?;
     let tenant_id = req.tenant_id.trim().to_string();
     let secret_path = req.secret_path.trim().to_string();
+    svc.authorize_name(VaultRight::DeleteSecret, &secret_path)
+        .await?;
     if secret_path.is_empty() {
         return Err(vault_required_secret_path());
     }
@@ -398,10 +441,10 @@ pub(crate) async fn delete_secret(
         .await?;
     let Some(latest) = versions
         .iter()
-        .filter(|s| s.state == STATE_ACTIVE)
         .max_by_key(|s| s.version)
+        .filter(|s| s.state == STATE_ACTIVE)
     else {
-        // Idempotent: nothing active to soft-delete.
+        // Idempotent: the secret is deleted already, or never was.
         return Ok(Response::new(vault_pb::DeleteSecretResponse {
             message: "secret not found".to_string(),
             error: None,
@@ -472,6 +515,8 @@ pub(crate) async fn undelete_secret(
     validate_request_tenant(&metadata, &req.tenant_id)?;
     let tenant_id = req.tenant_id.trim().to_string();
     let secret_path = req.secret_path.trim().to_string();
+    svc.authorize_name(VaultRight::DeleteSecret, &secret_path)
+        .await?;
     if secret_path.is_empty() {
         return Err(vault_required_secret_path());
     }
@@ -577,6 +622,8 @@ pub(crate) async fn destroy_secret(
     validate_request_tenant(&metadata, &req.tenant_id)?;
     let tenant_id = req.tenant_id.trim().to_string();
     let secret_path = req.secret_path.trim().to_string();
+    svc.authorize_name(VaultRight::DeleteSecret, &secret_path)
+        .await?;
     if secret_path.is_empty() {
         return Err(vault_required_secret_path());
     }
@@ -657,6 +704,7 @@ pub(crate) async fn create_transit_key(
     validate_request_tenant(&metadata, &req.tenant_id)?;
     let tenant_id = req.tenant_id.trim().to_string();
     let key_name = req.key_name.trim().to_string();
+    svc.authorize_name(VaultRight::ManageKey, &key_name).await?;
     if key_name.is_empty() {
         return Err(vault_required_key_name());
     }
@@ -752,6 +800,7 @@ pub(crate) async fn rotate_transit_key(
     validate_request_tenant(&metadata, &req.tenant_id)?;
     let tenant_id = req.tenant_id.trim().to_string();
     let key_name = req.key_name.trim().to_string();
+    svc.authorize_name(VaultRight::ManageKey, &key_name).await?;
     if key_name.is_empty() {
         return Err(vault_required_key_name());
     }
@@ -851,6 +900,7 @@ pub(crate) async fn encrypt(
     validate_request_tenant(&metadata, &req.tenant_id)?;
     let tenant_id = req.tenant_id.trim().to_string();
     let key_name = req.key_name.trim().to_string();
+    svc.authorize_name(VaultRight::UseKey, &key_name).await?;
     if key_name.is_empty() {
         return Err(vault_required_key_name());
     }
@@ -915,6 +965,7 @@ pub(crate) async fn decrypt(
     validate_request_tenant(&metadata, &req.tenant_id)?;
     let tenant_id = req.tenant_id.trim().to_string();
     let key_name = req.key_name.trim().to_string();
+    svc.authorize_name(VaultRight::UseKey, &key_name).await?;
     if key_name.is_empty() {
         return Err(vault_required_key_name());
     }
@@ -992,6 +1043,7 @@ pub(crate) async fn batch_encrypt(
     validate_request_tenant(&metadata, &req.tenant_id)?;
     let tenant_id = req.tenant_id.trim().to_string();
     let key_name = req.key_name.trim().to_string();
+    svc.authorize_name(VaultRight::UseKey, &key_name).await?;
     if key_name.is_empty() {
         return Err(vault_required_key_name());
     }
@@ -1074,6 +1126,7 @@ pub(crate) async fn batch_decrypt(
     validate_request_tenant(&metadata, &req.tenant_id)?;
     let tenant_id = req.tenant_id.trim().to_string();
     let key_name = req.key_name.trim().to_string();
+    svc.authorize_name(VaultRight::UseKey, &key_name).await?;
     if key_name.is_empty() {
         return Err(vault_required_key_name());
     }
@@ -1175,6 +1228,7 @@ pub(crate) async fn generate_data_key(
     validate_request_tenant(&metadata, &req.tenant_id)?;
     let tenant_id = req.tenant_id.trim().to_string();
     let key_name = req.key_name.trim().to_string();
+    svc.authorize_name(VaultRight::UseKey, &key_name).await?;
     if key_name.is_empty() {
         return Err(vault_required_key_name());
     }
@@ -1244,6 +1298,7 @@ pub(crate) async fn rewrap(
     validate_request_tenant(&metadata, &req.tenant_id)?;
     let tenant_id = req.tenant_id.trim().to_string();
     let key_name = req.key_name.trim().to_string();
+    svc.authorize_name(VaultRight::UseKey, &key_name).await?;
     if key_name.is_empty() {
         return Err(vault_required_key_name());
     }
@@ -1330,6 +1385,7 @@ pub(crate) async fn get_transit_public_key(
     validate_request_tenant(&metadata, &req.tenant_id)?;
     let tenant_id = req.tenant_id.trim().to_string();
     let key_name = req.key_name.trim().to_string();
+    svc.authorize_name(VaultRight::ReadKey, &key_name).await?;
     if key_name.is_empty() {
         return Err(vault_required_key_name());
     }
@@ -1403,6 +1459,7 @@ pub(crate) async fn get_transit_key(
         tenant_id => tenant_id.to_string(),
     };
     let key_name = req.key_name.trim().to_string();
+    svc.authorize_name(VaultRight::ReadKey, &key_name).await?;
     if key_name.is_empty() {
         return Err(vault_required_key_name());
     }
@@ -1463,6 +1520,7 @@ pub(crate) async fn sign(
     validate_request_tenant(&metadata, &req.tenant_id)?;
     let tenant_id = req.tenant_id.trim().to_string();
     let key_name = req.key_name.trim().to_string();
+    svc.authorize_name(VaultRight::UseKey, &key_name).await?;
     if key_name.is_empty() {
         return Err(vault_required_key_name());
     }
@@ -1534,6 +1592,7 @@ pub(crate) async fn verify(
     validate_request_tenant(&metadata, &req.tenant_id)?;
     let tenant_id = req.tenant_id.trim().to_string();
     let key_name = req.key_name.trim().to_string();
+    svc.authorize_name(VaultRight::UseKey, &key_name).await?;
     if key_name.is_empty() {
         return Err(vault_required_key_name());
     }
@@ -1625,6 +1684,7 @@ pub(crate) async fn hmac(
     validate_request_tenant(&metadata, &req.tenant_id)?;
     let tenant_id = req.tenant_id.trim().to_string();
     let key_name = req.key_name.trim().to_string();
+    svc.authorize_name(VaultRight::UseKey, &key_name).await?;
     if key_name.is_empty() {
         return Err(vault_required_key_name());
     }
@@ -1708,6 +1768,7 @@ pub(crate) async fn seal_status(
         } else {
             "vault is unsealed (dev passthrough — no master KEK configured)".to_string()
         },
+        without_name_rules: svc.kinds_without_rules(),
         error: None,
     }))
 }

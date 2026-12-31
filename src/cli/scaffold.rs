@@ -35,7 +35,7 @@ pub(crate) fn migration_to_orm_next_steps() -> String {
         "Next steps (migration → ORM models):",
         "  1. udb plan                              # preview the migration plan from your proto",
         "  2. udb sync-migrations                   # write db_ops/migrations artifacts (proto is source of truth)",
-        "  3. udb system-ddl | psql $DATABASE_URL   # apply the schema to the database",
+        "  3. udb up                                # create the tables and serve the catalog",
         "  4. udb orm scaffold --lang <lang> [--entity <pkg.Message>]",
         "                                           # generate typed entity/repository models (reuses `udb sdk generate`)",
         "See docs/orm-scaffold.md for the full migrate-plan/apply → model-generation workflow.",

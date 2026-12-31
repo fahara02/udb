@@ -109,6 +109,7 @@ const REASON_CODES = {
     UDB_UNKNOWN_MESSAGE_TYPE: ErrorCode.Invalid,
     UDB_ENVELOPE_VERSION_UNSUPPORTED: ErrorCode.Precondition,
     UDB_TOKEN_EXPIRED: ErrorCode.Unauthenticated,
+    UDB_SUBSCRIPTION_RENEW: ErrorCode.Unauthenticated,
     UDB_TOKEN_REVOKED: ErrorCode.Unauthenticated,
 };
 /** Wire values of `udb.entity.v1.ErrorKind` (proto/udb/entity/v1/error.proto). */
@@ -1590,7 +1591,10 @@ async function consume(plane, name, topicPattern, handle, opts = {}) {
         // ever-longer outage across a routine reauthentication.
         if (progress.settlements !== before || inspect(inner).grpc === grpc.status.UNAUTHENTICATED)
             delay = o.backoffMs;
-        opts.onError?.(new Error(`udb: consumer ${name} reconnecting: ${errorText(inner)}`, { cause: inner }));
+        if (inspect(inner).reason === "UDB_SUBSCRIPTION_RENEW")
+            opts.onRenew?.();
+        else
+            opts.onError?.(new Error(`udb: consumer ${name} reconnecting: ${errorText(inner)}`, { cause: inner }));
         await sleep(delay, opts.signal);
         if (opts.signal?.aborted)
             return finish();

@@ -58,6 +58,15 @@ class RegisterUploadRequest extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>int64 size_bytes = 10 [json_name = "sizeBytes"];</code>
      */
     protected $size_bytes = 0;
+    /**
+     * The person the file belongs to, when that is not the caller: the user id
+     * (UUID format) the broker assigned to their account. Naming somebody
+     * else takes a service account or an admin scope. EraseUser with delete_files
+     * deletes the files a person owns.
+     *
+     * Generated from protobuf field <code>string owner_user_id = 11 [json_name = "ownerUserId"];</code>
+     */
+    protected $owner_user_id = '';
 
     /**
      * Constructor.
@@ -77,6 +86,11 @@ class RegisterUploadRequest extends \Google\Protobuf\Internal\Message
      *     @type int $expires_in_minutes
      *     @type int|string $size_bytes
      *           Declared upload size in bytes, used for the pre-upload tenant quota check.
+     *     @type string $owner_user_id
+     *           The person the file belongs to, when that is not the caller: the user id
+     *           (UUID format) the broker assigned to their account. Naming somebody
+     *           else takes a service account or an admin scope. EraseUser with delete_files
+     *           deletes the files a person owns.
      * }
      */
     public function __construct($data = NULL) {
@@ -318,6 +332,38 @@ class RegisterUploadRequest extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkInt64($var);
         $this->size_bytes = $var;
+
+        return $this;
+    }
+
+    /**
+     * The person the file belongs to, when that is not the caller: the user id
+     * (UUID format) the broker assigned to their account. Naming somebody
+     * else takes a service account or an admin scope. EraseUser with delete_files
+     * deletes the files a person owns.
+     *
+     * Generated from protobuf field <code>string owner_user_id = 11 [json_name = "ownerUserId"];</code>
+     * @return string
+     */
+    public function getOwnerUserId()
+    {
+        return $this->owner_user_id;
+    }
+
+    /**
+     * The person the file belongs to, when that is not the caller: the user id
+     * (UUID format) the broker assigned to their account. Naming somebody
+     * else takes a service account or an admin scope. EraseUser with delete_files
+     * deletes the files a person owns.
+     *
+     * Generated from protobuf field <code>string owner_user_id = 11 [json_name = "ownerUserId"];</code>
+     * @param string $var
+     * @return $this
+     */
+    public function setOwnerUserId($var)
+    {
+        GPBUtil::checkString($var, True);
+        $this->owner_user_id = $var;
 
         return $this;
     }

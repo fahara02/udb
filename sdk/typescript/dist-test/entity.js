@@ -390,6 +390,7 @@ class TypedTable {
     /** The row with `key`: its primary key or a declared unique key. A missing row
      *  throws {@link UdbNotFoundError}. */
     async get(key, opts = {}) {
+        this.requireKey(key);
         const page = await this.select({ ...opts, where: key, limit: 2 });
         if (page.rows.length === 0) {
             throw new UdbNotFoundError(`udb: not found: ${this.spec.messageType} ${JSON.stringify(key)}`);
@@ -462,6 +463,7 @@ class TypedTable {
     /** Write the updatable columns of `next` only if the stored row still holds
      *  `expected`. A lost race throws {@link UdbConflictError}. */
     async updateIf(next, expected, opts = {}) {
+        this.refuseUndefined(expected, "expected");
         await this.update(this.keyOf(next), this.withoutKey(this.fieldsOf(next)), this.fieldsOf(expected), undefined, opts);
     }
     /** Read the row, apply `change`, and write back only the columns it modified,
@@ -502,6 +504,7 @@ class TypedTable {
     }
     /** Remove the row with `key`. A missing row throws {@link UdbNotFoundError}. */
     async delete(key, opts = {}) {
+        this.requireKey(key);
         try {
             await this.handle.delete(this.fieldsOf(key), {
                 ...opts,
@@ -514,6 +517,8 @@ class TypedTable {
     }
     /** @internal The filter-first compare-and-swap behind {@link TypedRepo}. */
     async guardedUpdate(where, changes, expected, opts) {
+        this.refuseUndefined(where, "where");
+        this.refuseUndefined(expected, "expected");
         try {
             await this.handle.update(this.fieldsOf(where), this.fieldsOf(changes), {
                 ...opts,
@@ -526,6 +531,8 @@ class TypedTable {
     }
     /** @internal The filter-first compare-and-swap behind {@link TypedRepo}. */
     async guardedDelete(where, expected, opts) {
+        this.refuseUndefined(where, "where");
+        this.refuseUndefined(expected, "expected");
         try {
             await this.handle.delete(this.fieldsOf(where), {
                 ...opts,
@@ -545,11 +552,13 @@ class TypedTable {
         catch (err) {
             throw classifyTableError(err);
         }
-        if (Number(response?.affected_rows ?? 0) === 0) {
+        // A replay of an idempotency key writes nothing and is still a success.
+        if (Number(response?.affected_rows ?? 0) === 0 && response?.was_duplicate !== true) {
             throw new UdbNotFoundError(`udb: not found: ${this.spec.messageType} was left untouched`);
         }
     }
     async update(key, changes, expected, deltas, opts) {
+        this.requireKey(key);
         const increments = Object.entries(deltas ?? {}).map(([name, delta]) => ({
             column: this.fieldOf(name),
             delta,
@@ -564,6 +573,40 @@ class TypedTable {
         }
         catch (err) {
             throw classifyTableError(err);
+        }
+    }
+    /** A key column without a value would be left out of the filter, which then
+     *  matches other rows too. */
+    requireKey(key) {
+        const entries = Object.entries(key);
+        if (entries.length === 0)
+            throw new Error(`udb: ${this.spec.messageType} key is empty`);
+        for (const [name, value] of entries) {
+            if (value === undefined || value === null) {
+                throw new Error(`udb: ${this.spec.messageType} has no value for key column ${name}`);
+            }
+        }
+        if (this.spec.uniqueKeys === undefined)
+            return;
+        const given = new Set(entries.map(([name]) => this.fieldOf(name)));
+        const covered = [this.spec.key, ...this.spec.uniqueKeys].some((columns) => columns.length > 0 && columns.every((column) => given.has(column)));
+        if (!covered) {
+            throw new Error(`udb: ${this.spec.messageType} key ${[...given].join(", ")} covers neither the primary key nor a unique key`);
+        }
+    }
+    /** Refuse a write condition that would be silently dropped. */
+    refuseUndefined(values, what) {
+        for (const [name, value] of Object.entries(values)) {
+            if (value === undefined) {
+                throw new Error(`udb: ${this.spec.messageType} ${what}.${name} is undefined; pass null to require NULL`);
+            }
+            if (name === "$and" || name === "$or") {
+                for (const part of value)
+                    this.refuseUndefined(part, what);
+            }
+            else if (name === "$not") {
+                this.refuseUndefined(value, what);
+            }
         }
     }
     withoutKey(fields) {
@@ -620,6 +663,10 @@ class TypedRepo {
     /** One page of rows matching `where`. A row that fails to decode fails the page. */
     list(where = {}, opts = {}) {
         return this.table.select({ ...opts, where });
+    }
+    /** How many rows match `where`. */
+    count(where = {}, opts = {}) {
+        return this.table.count(where, opts);
     }
     /** The row identified by its FULL primary key, or null when absent. A partial
      *  key is refused before the RPC: use {@link findFirst} for other lookups. */

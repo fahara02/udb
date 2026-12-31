@@ -104,8 +104,9 @@ await invoices.upsert({ invoice_id: "inv-1", tenant_id: tenant, amount_cents: 42
 
 ## Authorization is default-deny
 
-Without a seeded access policy, even the org-owner admin gets `PERMISSION_DENIED`
-on every CRUD call — that is the point. `bootstrap.sh` seeds three allow rules
+A caller no rule allows gets `PERMISSION_DENIED` on every CRUD call — that is the
+point. UDB seeds one rule itself, for the role `organization_owner`, which the first
+admin holds; everybody else needs yours. `bootstrap.sh` seeds three allow rules
 (`Select` / `Upsert` / `Delete`) into the `udb_authz.policy_rules` governance
 table (Casbin). The data plane reads a PG-warmed snapshot of that table, so the
 same rule governs the SDK's `authz.can`/`require` and the server-side gate.

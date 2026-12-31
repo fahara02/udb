@@ -128,4 +128,30 @@ public interface RegisterUploadRequestOrBuilder extends
    * @return The sizeBytes.
    */
   long getSizeBytes();
+
+  /**
+   * <pre>
+   * The person the file belongs to, when that is not the caller: the user id
+   * (UUID format) the broker assigned to their account. Naming somebody
+   * else takes a service account or an admin scope. EraseUser with delete_files
+   * deletes the files a person owns.
+   * </pre>
+   *
+   * <code>string owner_user_id = 11 [json_name = "ownerUserId"];</code>
+   * @return The ownerUserId.
+   */
+  java.lang.String getOwnerUserId();
+  /**
+   * <pre>
+   * The person the file belongs to, when that is not the caller: the user id
+   * (UUID format) the broker assigned to their account. Naming somebody
+   * else takes a service account or an admin scope. EraseUser with delete_files
+   * deletes the files a person owns.
+   * </pre>
+   *
+   * <code>string owner_user_id = 11 [json_name = "ownerUserId"];</code>
+   * @return The bytes for ownerUserId.
+   */
+  com.google.protobuf.ByteString
+      getOwnerUserIdBytes();
 }

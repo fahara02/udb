@@ -99,8 +99,8 @@ reasons! {
         "The caller lacks a scope the operation needs; ErrorDetail.missing names it.",
         "Add the scope to the service account's grant and request it when connecting.";
     DELETED_READ_SCOPE_MISSING = "UDB_DELETED_READ_SCOPE_MISSING", Permission, PermissionDenied,
-        "A Select set include_deleted, and the caller lacks the deleted-row read scope; missing names it (udb:deleted:read).",
-        "Grant udb:deleted:read to the service account or user that needs deleted rows, or leave include_deleted unset to read live rows only.";
+        "A Select set include_deleted, and the caller lacks the deleted-row read scope; missing names it (udb:deleted:read, or udb:deleted:read:<package.Message> for one entity).",
+        "Grant udb:deleted:read (or udb:deleted:read:<package.Message>, for one entity) to the service account or user that needs deleted rows, or leave include_deleted unset to read live rows only.";
     POLICY_DENIED = "UDB_POLICY_DENIED", Permission, PermissionDenied,
         "No policy rule allows this action for the caller; ErrorDetail.missing names the rule that would.",
         "Add the rule (`udb authz explain` shows the closest candidate and the attribute that failed).";
@@ -140,6 +140,9 @@ reasons! {
     TOKEN_EXPIRED = "UDB_TOKEN_EXPIRED", Policy, Unauthenticated,
         "The access token's expiry (exp) has passed, beyond the allowed clock skew.",
         "Refresh the token (or sign in again) and repeat the request; a delegated job token cannot be refreshed, so ask the service to mint a new one from a fresh user token.";
+    SUBSCRIPTION_RENEW = "UDB_SUBSCRIPTION_RENEW", Policy, Unauthenticated,
+        "A change subscription ended as planned: its credential expired, or it reached its maximum age. No event is lost.",
+        "Authenticate again and reconnect; the subscription continues after the last acknowledged event. The SDK consumers do this by themselves.";
     TOKEN_REVOKED = "UDB_TOKEN_REVOKED", Policy, Unauthenticated,
         "The access token is no longer backed by live state: its jti, session or refresh family was revoked, its user or tenant was revoked or deactivated, or (for a delegated token) the acting service lost its grant or udb:token:delegate.",
         "Sign in again; do not retry with the same token. For a delegated job token, mint a new one only if the user and the service are still allowed to act.";
@@ -179,6 +182,33 @@ reasons! {
     VALUE_REDACTED = "UDB_VALUE_REDACTED", Redacted, FailedPrecondition,
         "A protected value is redacted for the caller.",
         "Request the required PII read scope, or omit the protected value.";
+    VAULT_SEALED = "UDB_VAULT_SEALED", Capability, FailedPrecondition,
+        "The vault is sealed: the broker has no usable master key, so it serves no secret or key.",
+        "The operator configures the master key (UDB_ENCRYPTION_KEY or the Vault KEK); retrying before that does not help.";
+    VAULT_VERSION_CONFLICT = "UDB_VAULT_VERSION_CONFLICT", Retryable, Aborted,
+        "PutSecret's expected_version is not the secret's latest version, or another writer stored that version first.",
+        "Read the latest version, decide again what to write, and send it with that expected_version.";
+    VAULT_SECRET_NOT_FOUND = "UDB_VAULT_SECRET_NOT_FOUND", Schema, NotFound,
+        "No readable secret (or secret version) is at that path for the caller's tenant and project.",
+        "Check the path, version, tenant and project; a deleted secret must be undeleted before it can be read.";
+    VAULT_DB_LEASE_NOT_FOUND = "UDB_VAULT_DB_LEASE_NOT_FOUND", Schema, NotFound,
+        "No database credential lease with that id exists for the caller's tenant and project.",
+        "Check the lease id; issue new database credentials if the old ones are gone.";
+    LOCK_HELD = "UDB_LOCK_HELD", Schema, AlreadyExists,
+        "AcquireLock found the lock held by another owner.",
+        "Wait and acquire again; the lock frees when its owner releases it or its lease expires.";
+    LOCK_OWNER_MISMATCH = "UDB_LOCK_OWNER_MISMATCH", Policy, PermissionDenied,
+        "RenewLock or ReleaseLock named an owner that does not hold the lock.",
+        "Stop the protected work; acquire the lock again with your own owner id.";
+    LOCK_NOT_HELD = "UDB_LOCK_NOT_HELD", Schema, NotFound,
+        "No such lock is held: it was never acquired, was released, or its lease expired.",
+        "Stop the protected work and acquire the lock again.";
+    LOCK_LEASE_LOST = "UDB_LOCK_LEASE_LOST", Policy, FailedPrecondition,
+        "The caller's lease ran out and another owner now holds the lock.",
+        "Stop the protected work at once; acquire again before writing anything more.";
+    LOCK_FENCED = "UDB_LOCK_FENCED", Policy, FailedPrecondition,
+        "The fencing token is older than the lock's current one: a later holder superseded the caller.",
+        "Stop the protected work; acquire the lock again and use the new token.";
     FAILURE = "UDB_FAILURE", Unspecified, Unknown,
         "A refusal has no recognized error kind; the original gRPC code is retained.",
         "Report the original code, correlation ID and operation to the operator.";

@@ -1,0 +1,49 @@
+:root {
+  color-scheme: light dark;
+  --back: #f6f7f9; --card: #fff; --line: #d9dde3; --text: #1b2330; --soft: #5b6675;
+  --main: #1f5fbf; --on-main: #fff; --bad: #b3261e; --good: #1c7a45;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --back: #12161c; --card: #1b212a; --line: #323b47; --text: #e7ebf0; --soft: #9aa6b5;
+    --main: #7fb0ff; --on-main: #0c1a30; --bad: #ff8f87; --good: #6fd39b;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--back); color: var(--text); font: 15px/1.5 system-ui, sans-serif; }
+h1 { font-size: 1.15rem; margin: 0; }
+h2 { font-size: 1.05rem; margin: 0 0 .75rem; overflow-wrap: anywhere; }
+p { margin: .4rem 0; }
+.soft { color: var(--soft); }
+.bad { color: var(--bad); }
+.mono { font-family: ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
+header { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; align-items: center; padding: .75rem 1.25rem; background: var(--card); border-bottom: 1px solid var(--line); }
+header .who { margin-left: auto; font-size: .85rem; text-align: right; overflow-wrap: anywhere; }
+nav { display: flex; flex-wrap: wrap; gap: .25rem; }
+nav button { border-color: transparent; background: none; color: var(--text); }
+nav button[aria-current="page"] { background: var(--back); border-color: var(--line); font-weight: 600; }
+main { max-width: 64rem; margin: 1.25rem auto; padding: 0 1.25rem; display: grid; gap: 1rem; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 1.1rem 1.25rem; min-width: 0; }
+.sign-in { max-width: 24rem; margin: 10vh auto; }
+.bar { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: .75rem 0; }
+.bar input { flex: 1 1 12rem; width: auto; }
+label { display: block; margin: .7rem 0; font-size: .9rem; }
+input, select, textarea { display: block; width: 100%; margin-top: .25rem; padding: .5rem .6rem; font: inherit; color: inherit; background: var(--back); border: 1px solid var(--line); border-radius: 6px; }
+textarea { min-height: 6rem; font-family: ui-monospace, Consolas, monospace; resize: vertical; }
+button { font: inherit; padding: .4rem .8rem; border-radius: 6px; border: 1px solid var(--line); background: var(--card); color: var(--text); cursor: pointer; }
+button.main { background: var(--main); border-color: var(--main); color: var(--on-main); }
+button.bad { color: var(--bad); border-color: var(--bad); }
+button:disabled { opacity: .55; cursor: default; }
+button.link { border: 0; background: none; padding: 0; color: var(--main); text-align: left; }
+:focus-visible { outline: 2px solid var(--main); outline-offset: 2px; }
+.wide { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: .5rem .75rem .5rem 0; border-top: 1px solid var(--line); vertical-align: top; }
+th { border-top: 0; font-size: .82rem; color: var(--soft); font-weight: 600; }
+td.act { text-align: right; white-space: nowrap; }
+.value { display: block; padding: .75rem; background: var(--back); border: 1px solid var(--line); border-radius: 6px; white-space: pre-wrap; max-height: 20rem; overflow: auto; }
+dialog { border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--text); width: min(34rem, calc(100vw - 2rem)); padding: 1.25rem; }
+dialog::backdrop { background: rgb(0 0 0 / .45); }
+#notes { position: fixed; right: 1rem; bottom: 1rem; display: grid; gap: .5rem; max-width: min(26rem, calc(100vw - 2rem)); }
+#notes div { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--good); border-radius: 6px; padding: .6rem .9rem; box-shadow: 0 4px 14px rgb(0 0 0 / .18); overflow-wrap: anywhere; }
+#notes div.bad { border-left-color: var(--bad); color: var(--text); }

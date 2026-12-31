@@ -930,7 +930,9 @@ fn domain_match(pattern: &str, value: &str) -> bool {
     wildcard(pattern, value)
 }
 
-/// Action/resource pattern: exact, `*`, or dotted prefix wildcard `data.*`.
+/// Action/resource pattern: exact, `*`, a dotted prefix wildcard `data.*`, or a path
+/// pattern ([`path_match`]). ALLOW and DENY rules both use it, so the same text means
+/// the same names in either.
 fn pattern_match(pattern: &str, value: &str) -> bool {
     let pattern = pattern.trim();
     if pattern.is_empty() || pattern == "*" || pattern == value {
@@ -939,7 +941,44 @@ fn pattern_match(pattern: &str, value: &str) -> bool {
     if let Some(prefix) = pattern.strip_suffix(".*") {
         return value == prefix || value.starts_with(&format!("{prefix}."));
     }
-    false
+    pattern.contains('/') && path_match(pattern.as_bytes(), value.as_bytes())
+}
+
+/// A pattern with a `/`: `*` after a slash matches the rest, further folders included
+/// (`env/prod/*`), and `:name` after a slash matches one part (`/items/:id`). Every
+/// other character stands for itself.
+fn path_match(pattern: &[u8], value: &[u8]) -> bool {
+    let (mut p, mut v) = (0, 0);
+    // Where to go on when the text after the last `*` does not fit yet.
+    let mut star: Option<(usize, usize)> = None;
+    loop {
+        if p == pattern.len() && v == value.len() {
+            return true;
+        }
+        let part_start = p > 0 && pattern[p - 1] == b'/';
+        let next = match pattern.get(p) {
+            Some(b'*') if part_start => {
+                star = Some((p + 1, v));
+                p += 1;
+                continue;
+            }
+            Some(b':') if part_start && pattern.get(p + 1).is_some_and(|c| *c != b'/') => {
+                let length = |text: &[u8]| text.iter().take_while(|c| **c != b'/').count();
+                let part = length(&value[v..]);
+                (part > 0).then(|| (p + length(&pattern[p..]), v + part))
+            }
+            Some(c) if value.get(v) == Some(c) => Some((p + 1, v + 1)),
+            _ => None,
+        };
+        (p, v) = match (next, star) {
+            (Some(next), _) => next,
+            (None, Some((after, at))) if at < value.len() => {
+                star = Some((after, at + 1));
+                (after, at + 1)
+            }
+            _ => return false,
+        };
+    }
 }
 
 fn subject_match(pattern: &str, identities: &[&str]) -> bool {

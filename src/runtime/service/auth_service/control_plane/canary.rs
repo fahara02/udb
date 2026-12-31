@@ -222,7 +222,7 @@ pub fn evaluate_canary(
         return CanaryVerdict::Rollback;
     }
     if !conclusive {
-        // P2 (bug_report.md): ZERO observations means there is no metric source at
+        // P2: ZERO observations means there is no metric source at
         // all (e.g. `NoSignalSource` in a deployment with no canary backend) —
         // keep baking (stay ACTIVE, manually promotable) rather than auto-pausing
         // every canary within one cycle. A non-zero but below-`min_samples` count
@@ -460,7 +460,7 @@ mod tests {
         assert_eq!(v, CanaryVerdict::Pause);
     }
 
-    // P2 (bug_report.md): ZERO observations = no metric source at all → keep
+    // P2: ZERO observations = no metric source at all → keep
     // baking (Hold), NOT auto-pause. Otherwise every ACTIVE canary in a
     // deployment without a canary metric backend is paused within one cycle and
     // PromoteCanary (requires ACTIVE) becomes unreachable. A non-zero but

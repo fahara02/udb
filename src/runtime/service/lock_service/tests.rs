@@ -533,3 +533,29 @@ mod lease_table_ensure {
         runtime.release_native_lease(&lease(2), &owner).await;
     }
 }
+
+#[test]
+fn lock_refusals_a_caller_reacts_to_carry_registered_reasons() {
+    use crate::runtime::error_reasons::reason_of;
+    for (status, reason) in [
+        (lock_already_held_status(), "UDB_LOCK_HELD"),
+        (lock_not_held_status("renew_lock"), "UDB_LOCK_NOT_HELD"),
+        (lock_lease_lost_status(), "UDB_LOCK_LEASE_LOST"),
+        (
+            lock_held_by_different_owner_status("release_lock"),
+            "UDB_LOCK_OWNER_MISMATCH",
+        ),
+        (
+            ensure_fencing_token_fresh(1, 2).expect_err("stale token"),
+            "UDB_LOCK_FENCED",
+        ),
+    ] {
+        assert_eq!(reason_of(&status).as_deref(), Some(reason), "{status:?}");
+    }
+    // A missing capability is not one of them.
+    let other = reason_of(&fencing_token_unavailable_status());
+    assert!(
+        !other.unwrap_or_default().starts_with("UDB_LOCK_"),
+        "only lock-state refusals carry a lock reason"
+    );
+}

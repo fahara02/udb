@@ -1832,8 +1832,8 @@
     "operation_id": "submitPolicyDraft",
     "op_kind": "MUTATION",
     "request_msg": "SubmitPolicyDraftRequest",
-    "body": "`{\"actor\":{\"subject\":\"<seed:subject>\",\"break_glass\":true,\"break_glass_reason\":\"sdk perf bench\",\"break_glass_expires_at_unix\": \"<seed:gov_exp>\"}, \"draft_id\":\"<seed:policy_draft_id>\", \"expected_updated_at_unix\":1900000000}`",
-    "notes": "scope `udb:authz:policy:write`."
+    "body": "`{\"actor\":{\"subject\":\"<seed:subject>\",\"break_glass\":true,\"break_glass_reason\":\"sdk perf bench\",\"break_glass_expires_at_unix\": \"<seed:gov_exp>\"}, \"draft_id\":\"<seed:policy_draft_id>\"}`",
+    "notes": "scope `udb:authz:policy:write`. Targets a seeded OPEN draft; a non-zero `expected_updated_at_unix` must equal the draft's own."
   },
   {
     "file": "authz.md",
@@ -4777,6 +4777,30 @@
   },
   {
     "file": "vault.md",
+    "rpc": "ListDatabaseCredentials",
+    "service": "VaultService",
+    "wire_rpc": "VaultService/ListDatabaseCredentials",
+    "api_alias": "list_database_credentials",
+    "operation_id": "vaultListDatabaseCredentials",
+    "op_kind": "READ_ONLY",
+    "request_msg": "ListDatabaseCredentialsRequest",
+    "body": "`{ \"tenant_id\": \"<seed:tenant_id>\", \"project_id\": \"<seed:project>\", \"page_size\": 50 }`",
+    "notes": "lists the issued database logins of the project; never a password."
+  },
+  {
+    "file": "vault.md",
+    "rpc": "ListSecretVersions",
+    "service": "VaultService",
+    "wire_rpc": "VaultService/ListSecretVersions",
+    "api_alias": "list_secret_versions",
+    "operation_id": "vaultListSecretVersions",
+    "op_kind": "READ_ONLY",
+    "request_msg": "ListSecretVersionsRequest",
+    "body": "`{ \"tenant_id\": \"<seed:tenant_id>\", \"secret_path\": \"<seed:vault_secret_path>\" }`",
+    "notes": "lists the versions of the seeded secret; never a value."
+  },
+  {
+    "file": "vault.md",
     "rpc": "ListSecrets",
     "service": "VaultService",
     "wire_rpc": "VaultService/ListSecrets",
@@ -4786,6 +4810,18 @@
     "request_msg": "ListSecretsRequest",
     "body": "`{ \"tenant_id\": \"<seed:tenant_id>\", \"path_prefix\": \"app/\", \"page\": 1, \"page_size\": 50 }`",
     "notes": "lists secrets under the seeded application prefix."
+  },
+  {
+    "file": "vault.md",
+    "rpc": "ListTransitKeys",
+    "service": "VaultService",
+    "wire_rpc": "VaultService/ListTransitKeys",
+    "api_alias": "list_transit_keys",
+    "operation_id": "vaultListTransitKeys",
+    "op_kind": "READ_ONLY",
+    "request_msg": "ListTransitKeysRequest",
+    "body": "`{ \"tenant_id\": \"<seed:tenant_id>\", \"page_size\": 50 }`",
+    "notes": "lists the transit keys of the tenant; never key material."
   },
   {
     "file": "vault.md",
@@ -4964,8 +5000,8 @@
     "operation_id": "controlCall",
     "op_kind": "MUTATION",
     "request_msg": "ControlCallRequest",
-    "body": "`{ \"tenant_id\": \"<seed:tenant_id>\", \"room_id\": \"<seed:room_id>\", \"action\": 1, \"actor_resume_token\": \"<seed:resume_token>\" }`",
-    "notes": "host control: `actor_resume_token` is the token of a peer that is a host. Action 1 lists everyone in the call and outside."
+    "body": "`{ \"tenant_id\": \"<seed:tenant_id>\", \"room_id\": \"<seed:join_session_room_id>\", \"action\": 1, \"actor_resume_token\": \"<seed:host_resume_token>\" }`",
+    "notes": "host control: `actor_resume_token` is the token of a connected HOST peer of this room. Action 1 lists everyone in the call and outside."
   },
   {
     "file": "webrtc.md",

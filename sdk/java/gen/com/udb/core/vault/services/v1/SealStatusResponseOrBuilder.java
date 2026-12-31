@@ -56,4 +56,49 @@ public interface SealStatusResponseOrBuilder extends
    * <code>.udb.core.common.v1.ApiError error = 4 [json_name = "error"];</code>
    */
   com.udb.core.common.v1.ApiErrorOrBuilder getErrorOrBuilder();
+
+  /**
+   * <pre>
+   * Kinds of names no policy rule of this tenant limits: "secret", "key",
+   * "db_login". For these, whoever holds the method scope may use every name.
+   * </pre>
+   *
+   * <code>repeated string without_name_rules = 5 [json_name = "withoutNameRules"];</code>
+   * @return A list containing the withoutNameRules.
+   */
+  java.util.List<java.lang.String>
+      getWithoutNameRulesList();
+  /**
+   * <pre>
+   * Kinds of names no policy rule of this tenant limits: "secret", "key",
+   * "db_login". For these, whoever holds the method scope may use every name.
+   * </pre>
+   *
+   * <code>repeated string without_name_rules = 5 [json_name = "withoutNameRules"];</code>
+   * @return The count of withoutNameRules.
+   */
+  int getWithoutNameRulesCount();
+  /**
+   * <pre>
+   * Kinds of names no policy rule of this tenant limits: "secret", "key",
+   * "db_login". For these, whoever holds the method scope may use every name.
+   * </pre>
+   *
+   * <code>repeated string without_name_rules = 5 [json_name = "withoutNameRules"];</code>
+   * @param index The index of the element to return.
+   * @return The withoutNameRules at the given index.
+   */
+  java.lang.String getWithoutNameRules(int index);
+  /**
+   * <pre>
+   * Kinds of names no policy rule of this tenant limits: "secret", "key",
+   * "db_login". For these, whoever holds the method scope may use every name.
+   * </pre>
+   *
+   * <code>repeated string without_name_rules = 5 [json_name = "withoutNameRules"];</code>
+   * @param index The index of the value to return.
+   * @return The bytes of the withoutNameRules at the given index.
+   */
+  com.google.protobuf.ByteString
+      getWithoutNameRulesBytes(int index);
 }

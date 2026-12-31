@@ -435,7 +435,7 @@ fn parse_args_recognizes_doctor_without_proto_root() {
 
 #[test]
 fn crypto_provider_is_installed_for_tls_serving() {
-    // Regression for bug_report.md: rustls 0.23 panics ("Could not automatically
+    // Regression: rustls 0.23 panics ("Could not automatically
     // determine the process-level CryptoProvider") when building any ServerConfig
     // while both aws-lc-rs and ring are linked and no provider is installed —
     // making mandatory-TLS production mode unbootable. install_default_crypto_provider()
@@ -1577,7 +1577,7 @@ fn baseline_generated_authn_authz_inventory_docs_are_present() {
     // Counts pin the CURRENT generator output (`node
     // scripts/generate-authn-authz-inventory.mjs`); regenerate the docs and
     // update these together when the RPC/field surface grows.
-    assert!(rpc.contains("- Native RPCs inventoried: 359"));
+    assert!(rpc.contains("- Native RPCs inventoried: 362"));
     assert!(rpc.contains("- RPCs without endpoint_security: 0"));
     assert!(rpc.contains("- WebRTC SignalingService.Signal endpoint security: present"));
 

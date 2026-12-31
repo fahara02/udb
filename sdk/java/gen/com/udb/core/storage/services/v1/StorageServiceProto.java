@@ -143,7 +143,7 @@ public final class StorageServiceProto {
       "dto.proto\032!udb/core/common/v1/security.p" +
       "roto\032&udb/core/storage/entity/v1/enums.p" +
       "roto\032%udb/core/storage/entity/v1/file.pr" +
-      "oto\"\226\003\n\025RegisterUploadRequest\022\033\n\ttenant_" +
+      "oto\"\272\003\n\025RegisterUploadRequest\022\033\n\ttenant_" +
       "id\030\001 \001(\tR\010tenantId\022\035\n\nproject_id\030\002 \001(\tR\t" +
       "projectId\022\032\n\010filename\030\003 \001(\tR\010filename\022!\n" +
       "\014content_type\030\004 \001(\tR\013contentType\022\033\n\tfile" +
@@ -152,305 +152,309 @@ public final class StorageServiceProto {
       "R\rreferenceType\022 \n\tis_public\030\010 \001(\010H\000R\010is" +
       "Public\210\001\001\022,\n\022expires_in_minutes\030\t \001(\005R\020e" +
       "xpiresInMinutes\022\035\n\nsize_bytes\030\n \001(\003R\tsiz" +
-      "eBytes:\036\232\262\031\032\010\001\032\003udb(\260\352\0010\003@\001J\007storageP\001B\014" +
-      "\n\n_is_public\"\342\001\n\026RegisterUploadResponse\022" +
-      "\027\n\007file_id\030\001 \001(\tR\006fileId\022\035\n\nupload_url\030\002" +
-      " \001(\tR\tuploadUrl\022\035\n\nobject_key\030\003 \001(\tR\tobj" +
-      "ectKey\0222\n\005error\030\004 \001(\0132\034.udb.core.common." +
-      "v1.ApiErrorR\005error\022\035\n\nexpires_at\030\005 \001(\003R\t" +
-      "expiresAt:\036\232\262\031\032\010\001\032\003udb(\260\352\0010\003@\001J\007storageP" +
-      "\001\"\235\001\n\027ReissueUploadUrlRequest\022\033\n\ttenant_" +
+      "eBytes\022\"\n\rowner_user_id\030\013 \001(\tR\013ownerUser" +
+      "Id:\036\232\262\031\032\010\001\032\003udb(\260\352\0010\003@\001J\007storageP\001B\014\n\n_i" +
+      "s_public\"\342\001\n\026RegisterUploadResponse\022\027\n\007f" +
+      "ile_id\030\001 \001(\tR\006fileId\022\035\n\nupload_url\030\002 \001(\t" +
+      "R\tuploadUrl\022\035\n\nobject_key\030\003 \001(\tR\tobjectK" +
+      "ey\0222\n\005error\030\004 \001(\0132\034.udb.core.common.v1.A" +
+      "piErrorR\005error\022\035\n\nexpires_at\030\005 \001(\003R\texpi" +
+      "resAt:\036\232\262\031\032\010\001\032\003udb(\260\352\0010\003@\001J\007storageP\001\"\235\001" +
+      "\n\027ReissueUploadUrlRequest\022\033\n\ttenant_id\030\001" +
+      " \001(\tR\010tenantId\022\027\n\007file_id\030\002 \001(\tR\006fileId\022" +
+      ",\n\022expires_in_minutes\030\003 \001(\005R\020expiresInMi" +
+      "nutes:\036\232\262\031\032\010\001\032\003udb(\260\352\0010\003@\001J\007storageP\001\"\344\001" +
+      "\n\030ReissueUploadUrlResponse\022\027\n\007file_id\030\001 " +
+      "\001(\tR\006fileId\022\035\n\nupload_url\030\002 \001(\tR\tuploadU" +
+      "rl\022\035\n\nobject_key\030\003 \001(\tR\tobjectKey\0222\n\005err" +
+      "or\030\004 \001(\0132\034.udb.core.common.v1.ApiErrorR\005" +
+      "error\022\035\n\nexpires_at\030\005 \001(\003R\texpiresAt:\036\232\262" +
+      "\031\032\010\001\032\003udb(\260\352\0010\003@\001J\007storageP\001\"\226\003\n\025Finaliz" +
+      "eUploadRequest\022\033\n\ttenant_id\030\001 \001(\tR\010tenan" +
+      "tId\022\027\n\007file_id\030\002 \001(\tR\006fileId\022!\n\014content_" +
+      "type\030\003 \001(\tR\013contentType\022\033\n\tfile_type\030\004 \001" +
+      "(\tR\010fileType\022!\n\014reference_id\030\005 \001(\tR\013refe" +
+      "renceId\022%\n\016reference_type\030\006 \001(\tR\rreferen" +
+      "ceType\022 \n\tis_public\030\007 \001(\010H\000R\010isPublic\210\001\001" +
+      "\022\035\n\nsize_bytes\030\010 \001(\003R\tsizeBytes\022\037\n\010check" +
+      "sum\030\t \001(\tH\001R\010checksum\210\001\001\022\027\n\004etag\030\n \001(\tH\002" +
+      "R\004etag\210\001\001:\036\232\262\031\032\010\001\032\003udb(\260\352\0010\003@\001J\007storageP" +
+      "\001B\014\n\n_is_publicB\013\n\t_checksumB\007\n\005_etag\"\242\001" +
+      "\n\026FinalizeUploadResponse\0224\n\004file\030\001 \001(\0132 " +
+      ".udb.core.storage.entity.v1.FileR\004file\0222" +
+      "\n\005error\030\002 \001(\0132\034.udb.core.common.v1.ApiEr" +
+      "rorR\005error:\036\232\262\031\032\010\001\032\003udb(\260\352\0010\003@\001J\007storage" +
+      "P\001\"\233\001\n\025GetDownloadUrlRequest\022\033\n\ttenant_i" +
+      "d\030\001 \001(\tR\010tenantId\022\027\n\007file_id\030\002 \001(\tR\006file" +
+      "Id\022,\n\022expires_in_minutes\030\003 \001(\005R\020expiresI" +
+      "nMinutes:\036\232\262\031\032\010\001\032\003udb(\260\352\0010\003@\001J\007storageP\001" +
+      "\"\312\001\n\026GetDownloadUrlResponse\022!\n\014download_" +
+      "url\030\001 \001(\tR\013downloadUrl\0229\n\nexpires_at\030\002 \001" +
+      "(\0132\032.google.protobuf.TimestampR\texpiresA" +
+      "t\0222\n\005error\030\003 \001(\0132\034.udb.core.common.v1.Ap" +
+      "iErrorR\005error:\036\232\262\031\032\010\001\032\003udb(\260\352\0010\003@\001J\007stor" +
+      "ageP\001\"\257\001\n\023DownloadFileRequest\022\033\n\ttenant_" +
       "id\030\001 \001(\tR\010tenantId\022\027\n\007file_id\030\002 \001(\tR\006fil" +
-      "eId\022,\n\022expires_in_minutes\030\003 \001(\005R\020expires" +
-      "InMinutes:\036\232\262\031\032\010\001\032\003udb(\260\352\0010\003@\001J\007storageP" +
-      "\001\"\344\001\n\030ReissueUploadUrlResponse\022\027\n\007file_i" +
-      "d\030\001 \001(\tR\006fileId\022\035\n\nupload_url\030\002 \001(\tR\tupl" +
-      "oadUrl\022\035\n\nobject_key\030\003 \001(\tR\tobjectKey\0222\n" +
-      "\005error\030\004 \001(\0132\034.udb.core.common.v1.ApiErr" +
-      "orR\005error\022\035\n\nexpires_at\030\005 \001(\003R\texpiresAt" +
-      ":\036\232\262\031\032\010\001\032\003udb(\260\352\0010\003@\001J\007storageP\001\"\226\003\n\025Fin" +
-      "alizeUploadRequest\022\033\n\ttenant_id\030\001 \001(\tR\010t" +
-      "enantId\022\027\n\007file_id\030\002 \001(\tR\006fileId\022!\n\014cont" +
-      "ent_type\030\003 \001(\tR\013contentType\022\033\n\tfile_type" +
-      "\030\004 \001(\tR\010fileType\022!\n\014reference_id\030\005 \001(\tR\013" +
-      "referenceId\022%\n\016reference_type\030\006 \001(\tR\rref" +
-      "erenceType\022 \n\tis_public\030\007 \001(\010H\000R\010isPubli" +
-      "c\210\001\001\022\035\n\nsize_bytes\030\010 \001(\003R\tsizeBytes\022\037\n\010c" +
-      "hecksum\030\t \001(\tH\001R\010checksum\210\001\001\022\027\n\004etag\030\n \001" +
-      "(\tH\002R\004etag\210\001\001:\036\232\262\031\032\010\001\032\003udb(\260\352\0010\003@\001J\007stor" +
-      "ageP\001B\014\n\n_is_publicB\013\n\t_checksumB\007\n\005_eta" +
-      "g\"\242\001\n\026FinalizeUploadResponse\0224\n\004file\030\001 \001" +
-      "(\0132 .udb.core.storage.entity.v1.FileR\004fi" +
-      "le\0222\n\005error\030\002 \001(\0132\034.udb.core.common.v1.A" +
-      "piErrorR\005error:\036\232\262\031\032\010\001\032\003udb(\260\352\0010\003@\001J\007sto" +
-      "rageP\001\"\233\001\n\025GetDownloadUrlRequest\022\033\n\ttena" +
-      "nt_id\030\001 \001(\tR\010tenantId\022\027\n\007file_id\030\002 \001(\tR\006" +
-      "fileId\022,\n\022expires_in_minutes\030\003 \001(\005R\020expi" +
-      "resInMinutes:\036\232\262\031\032\010\001\032\003udb(\260\352\0010\003@\001J\007stora" +
-      "geP\001\"\312\001\n\026GetDownloadUrlResponse\022!\n\014downl" +
-      "oad_url\030\001 \001(\tR\013downloadUrl\0229\n\nexpires_at" +
-      "\030\002 \001(\0132\032.google.protobuf.TimestampR\texpi" +
-      "resAt\0222\n\005error\030\003 \001(\0132\034.udb.core.common.v" +
-      "1.ApiErrorR\005error:\036\232\262\031\032\010\001\032\003udb(\260\352\0010\003@\001J\007" +
-      "storageP\001\"\257\001\n\023DownloadFileRequest\022\033\n\tten" +
-      "ant_id\030\001 \001(\tR\010tenantId\022\027\n\007file_id\030\002 \001(\tR" +
-      "\006fileId\022-\n\020chunk_size_bytes\030\003 \001(\005H\000R\016chu" +
-      "nkSizeBytes\210\001\001:\036\232\262\031\032\010\001\032\003udb(\260\352\0010\003@\001J\007sto" +
-      "rageP\001B\023\n\021_chunk_size_bytes\"\325\001\n\021Download" +
-      "FileChunk\022\022\n\004data\030\001 \001(\014R\004data\022&\n\014content" +
-      "_type\030\002 \001(\tH\000R\013contentType\210\001\001\022\"\n\ntotal_s" +
-      "ize\030\003 \001(\003H\001R\ttotalSize\210\001\001\022\027\n\004etag\030\004 \001(\tH" +
-      "\002R\004etag\210\001\001:\036\232\262\031\032\010\001\032\003udb(\260\352\0010\003@\001J\007storage" +
-      "P\001B\017\n\r_content_typeB\r\n\013_total_sizeB\007\n\005_e" +
-      "tag\"f\n\016GetFileRequest\022\033\n\ttenant_id\030\001 \001(\t" +
-      "R\010tenantId\022\027\n\007file_id\030\002 \001(\tR\006fileId:\036\232\262\031" +
-      "\032\010\001\032\003udb(\260\352\0010\003@\001J\007storageP\001\"\233\001\n\017GetFileR" +
-      "esponse\0224\n\004file\030\001 \001(\0132 .udb.core.storage" +
-      ".entity.v1.FileR\004file\0222\n\005error\030\002 \001(\0132\034.u" +
-      "db.core.common.v1.ApiErrorR\005error:\036\232\262\031\032\010" +
-      "\001\032\003udb(\260\352\0010\003@\001J\007storageP\001\"\374\002\n\021UpdateFile" +
-      "Request\022\033\n\ttenant_id\030\001 \001(\tR\010tenantId\022\027\n\007" +
-      "file_id\030\002 \001(\tR\006fileId\022\032\n\010filename\030\003 \001(\tR" +
-      "\010filename\022!\n\014content_type\030\004 \001(\tR\013content" +
-      "Type\022\033\n\tfile_type\030\005 \001(\tR\010fileType\022!\n\014ref" +
-      "erence_id\030\006 \001(\tR\013referenceId\022%\n\016referenc" +
-      "e_type\030\007 \001(\tR\rreferenceType\022 \n\tis_public" +
-      "\030\010 \001(\010H\000R\010isPublic\210\001\001\022;\n\013update_mask\030\t \001" +
-      "(\0132\032.google.protobuf.FieldMaskR\nupdateMa" +
-      "sk:\036\232\262\031\032\010\001\032\003udb(\260\352\0010\003@\001J\007storageP\001B\014\n\n_i" +
-      "s_public\"\202\001\n\022UpdateFileResponse\022\030\n\007messa" +
-      "ge\030\001 \001(\tR\007message\0222\n\005error\030\002 \001(\0132\034.udb.c" +
+      "eId\022-\n\020chunk_size_bytes\030\003 \001(\005H\000R\016chunkSi" +
+      "zeBytes\210\001\001:\036\232\262\031\032\010\001\032\003udb(\260\352\0010\003@\001J\007storage" +
+      "P\001B\023\n\021_chunk_size_bytes\"\325\001\n\021DownloadFile" +
+      "Chunk\022\022\n\004data\030\001 \001(\014R\004data\022&\n\014content_typ" +
+      "e\030\002 \001(\tH\000R\013contentType\210\001\001\022\"\n\ntotal_size\030" +
+      "\003 \001(\003H\001R\ttotalSize\210\001\001\022\027\n\004etag\030\004 \001(\tH\002R\004e" +
+      "tag\210\001\001:\036\232\262\031\032\010\001\032\003udb(\260\352\0010\003@\001J\007storageP\001B\017" +
+      "\n\r_content_typeB\r\n\013_total_sizeB\007\n\005_etag\"" +
+      "f\n\016GetFileRequest\022\033\n\ttenant_id\030\001 \001(\tR\010te" +
+      "nantId\022\027\n\007file_id\030\002 \001(\tR\006fileId:\036\232\262\031\032\010\001\032" +
+      "\003udb(\260\352\0010\003@\001J\007storageP\001\"\233\001\n\017GetFileRespo" +
+      "nse\0224\n\004file\030\001 \001(\0132 .udb.core.storage.ent" +
+      "ity.v1.FileR\004file\0222\n\005error\030\002 \001(\0132\034.udb.c" +
       "ore.common.v1.ApiErrorR\005error:\036\232\262\031\032\010\001\032\003u" +
-      "db(\260\352\0010\003@\001J\007storageP\001\"\254\002\n\025SetScanVerdict" +
-      "Request\022\033\n\ttenant_id\030\001 \001(\tR\010tenantId\022\027\n\007" +
-      "file_id\030\002 \001(\tR\006fileId\022A\n\007verdict\030\003 \001(\0162\'" +
-      ".udb.core.storage.entity.v1.ScanVerdictR" +
-      "\007verdict\022\026\n\006detail\030\004 \001(\tR\006detail\0229\n\nscan" +
-      "ned_at\030\005 \001(\0132\032.google.protobuf.Timestamp" +
-      "R\tscannedAt\022\'\n\017idempotency_key\030\006 \001(\tR\016id" +
-      "empotencyKey:\036\232\262\031\032\010\001\032\003udb(\260\352\0010\003@\001J\007stora" +
-      "geP\001\"\311\001\n\026SetScanVerdictResponse\022\030\n\007messa" +
-      "ge\030\001 \001(\tR\007message\022A\n\007verdict\030\002 \001(\0162\'.udb" +
-      ".core.storage.entity.v1.ScanVerdictR\007ver" +
-      "dict\0222\n\005error\030\003 \001(\0132\034.udb.core.common.v1" +
-      ".ApiErrorR\005error:\036\232\262\031\032\010\001\032\003udb(\260\352\0010\003@\001J\007s" +
-      "torageP\001\"\221\002\n\021DeleteFileRequest\022\033\n\ttenant" +
-      "_id\030\001 \001(\tR\010tenantId\022\027\n\007file_id\030\002 \001(\tR\006fi" +
-      "leId\022<\n\004mode\030\003 \001(\0162(.udb.core.storage.se" +
-      "rvices.v1.DeleteModeR\004mode\022\026\n\006reason\030\004 \001" +
-      "(\tR\006reason\022\'\n\017expected_status\030\005 \001(\tR\016exp" +
-      "ectedStatus\022\'\n\017idempotency_key\030\006 \001(\tR\016id" +
-      "empotencyKey:\036\232\262\031\032\010\001\032\003udb(\260\352\0010\003@\001J\007stora" +
-      "geP\001\"\202\001\n\022DeleteFileResponse\022\030\n\007success\030\001" +
-      " \001(\010R\007success\0222\n\005error\030\002 \001(\0132\034.udb.core." +
-      "common.v1.ApiErrorR\005error:\036\232\262\031\032\010\001\032\003udb(\260" +
-      "\352\0010\003@\001J\007storageP\001\"\247\002\n\020ListFilesRequest\022\033" +
-      "\n\ttenant_id\030\001 \001(\tR\010tenantId\022\033\n\tfile_type" +
-      "\030\002 \001(\tR\010fileType\022!\n\014reference_id\030\003 \001(\tR\013" +
-      "referenceId\022%\n\016reference_type\030\004 \001(\tR\rref" +
-      "erenceType\022\037\n\013uploaded_by\030\005 \001(\tR\nuploade" +
-      "dBy\022\022\n\004page\030\006 \001(\005R\004page\022\033\n\tpage_size\030\007 \001" +
-      "(\005R\010pageSize\022\035\n\npage_token\030\010 \001(\tR\tpageTo" +
-      "ken:\036\232\262\031\032\010\001\032\003udb(\260\352\0010\003@\001J\007storageP\001\"\350\001\n\021" +
-      "ListFilesResponse\0226\n\005files\030\001 \003(\0132 .udb.c" +
-      "ore.storage.entity.v1.FileR\005files\022\037\n\013tot" +
-      "al_count\030\002 \001(\005R\ntotalCount\0222\n\005error\030\003 \001(" +
-      "\0132\034.udb.core.common.v1.ApiErrorR\005error\022&" +
-      "\n\017next_page_token\030\004 \001(\tR\rnextPageToken:\036" +
-      "\232\262\031\032\010\001\032\003udb(\260\352\0010\003@\001J\007storageP\001*U\n\nDelete" +
-      "Mode\022\033\n\027DELETE_MODE_UNSPECIFIED\020\000\022\024\n\020DEL" +
-      "ETE_MODE_SOFT\020\001\022\024\n\020DELETE_MODE_HARD\020\0022\2439" +
-      "\n\016StorageService\022\215\006\n\016RegisterUpload\0223.ud" +
-      "b.core.storage.services.v1.RegisterUploa" +
-      "dRequest\0324.udb.core.storage.services.v1." +
-      "RegisterUploadResponse\"\217\005\312\363\030B\010\002\032\033udb:sto" +
-      "rage:register-upload \001J\004\001\002\003\004j\026storage.Re" +
-      "gisterUpload\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030;\010\001\022\017registe" +
-      "r_upload\032\003udb(\260\352\0010\003@\001J\007storageP\001Z\016regist" +
-      "erUpload\342\363\030\301\001\n\007storage\022\022udb/native/stora" +
-      "ge\032\033UDB_NATIVE_SERVICES_ENABLED\032\017UDB_GRP" +
-      "C_TARGET\".udb.native.storage.register_up" +
-      "load.boilerplate*\017register_upload2\013udb_s" +
-      "torage:\007storageJ\013UDB_API_KEYZ\020udb native" +
-      " smoke\352\363\030\237\001\n\026storage.RegisterUpload\022\016sto" +
-      "rage.events\032\ttenant_id\"\010standard*\rat_lea" +
-      "st_once2\006stable:I\n%udb.storage.file.uplo" +
-      "ad_url_issued.v1\022\007file_id\032\rat_least_once" +
-      "\"\010standard\362\363\030O\n\007storage\032\010postgres\032\014objec" +
-      "t_store2\033UDB_NATIVE_SERVICES_ENABLED2\017UD" +
-      "B_GRPC_TARGET\370\363\030\002\212\364\030\035\n\007file_id\022\007GetFile\032" +
-      "\007file_id(\001\202\323\344\223\002\030\"\023/v1/storage/uploads:\001*" +
-      "\022\353\007\n\016FinalizeUpload\0223.udb.core.storage.s" +
-      "ervices.v1.FinalizeUploadRequest\0324.udb.c" +
-      "ore.storage.services.v1.FinalizeUploadRe" +
-      "sponse\"\355\006\312\363\030B\010\002\032\033udb:storage:finalize-up" +
-      "load \001J\004\001\002\003\004j\026storage.FinalizeUpload\220\001\001\322" +
-      "\363\030\006\010\001\020\001 \001\332\363\030;\010\001\022\017finalize_upload\032\003udb(\260\352" +
-      "\0010\003@\001J\007storageP\001Z\016finalizeUpload\342\363\030\301\001\n\007s" +
-      "torage\022\022udb/native/storage\032\033UDB_NATIVE_S" +
-      "ERVICES_ENABLED\032\017UDB_GRPC_TARGET\".udb.na" +
-      "tive.storage.finalize_upload.boilerplate" +
-      "*\017finalize_upload2\013udb_storage:\007storageJ" +
-      "\013UDB_API_KEYZ\020udb native smoke\352\363\030\231\001\n\026sto" +
-      "rage.FinalizeUpload\022\016storage.events\032\tten" +
-      "ant_id\"\010standard*\rat_least_once2\006stable:" +
-      "C\n\035udb.storage.file.finalized.v1\022\007file_i" +
-      "d\032\rat_least_once\"\010standard(\001\362\363\030O\n\007storag" +
-      "e\032\010postgres\032\014object_store2\033UDB_NATIVE_SE" +
-      "RVICES_ENABLED2\017UDB_GRPC_TARGET\370\363\030\002\212\364\030\024\022" +
-      "\007GetFile\032\007file_id(\001\222\364\030!\n\004File\022\007PENDING\032\006" +
-      "ACTIVE\"\006ACTIVE(\001\242\364\030\260\001\n,\n\026STORAGE_QUOTA_E" +
-      "XCEEDED\022\022RESOURCE_EXHAUSTED\n(\n\021ALREADY_F" +
-      "INALIZED\022\023FAILED_PRECONDITION\n)\n\022OBJECT_" +
-      "NOT_PRESENT\022\023FAILED_PRECONDITION\n+\n\024UPLO" +
-      "AD_SIZE_MISMATCH\022\023FAILED_PRECONDITION\202\323\344" +
-      "\223\002+\"&/v1/storage/uploads/{file_id}:final" +
-      "ize:\001*\022\270\005\n\016GetDownloadUrl\0223.udb.core.sto" +
-      "rage.services.v1.GetDownloadUrlRequest\0324" +
-      ".udb.core.storage.services.v1.GetDownloa" +
-      "dUrlResponse\"\272\004\312\363\030C\010\002\032\034udb:storage:get-d" +
-      "ownload-url \001J\004\001\002\003\004j\026storage.GetDownload" +
-      "Url\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030<\010\001\022\020get_download_url" +
-      "\032\003udb(\260\352\0010\003@\001J\007storageP\001Z\016getDownloadUrl" +
-      "\342\363\030\303\001\n\007storage\022\022udb/native/storage\032\033UDB_" +
-      "NATIVE_SERVICES_ENABLED\032\017UDB_GRPC_TARGET" +
-      "\"/udb.native.storage.get_download_url.bo" +
-      "ilerplate*\020get_download_url2\013udb_storage" +
-      ":\007storageJ\013UDB_API_KEYZ\020udb native smoke" +
-      "\352\363\030T\n\026storage.GetDownloadUrl\022\016storage.ev" +
-      "ents\032\ttenant_id\"\010standard*\rat_least_once" +
-      "2\006stable\362\363\030O\n\007storage\032\010postgres\032\014object_" +
-      "store2\033UDB_NATIVE_SERVICES_ENABLED2\017UDB_" +
-      "GRPC_TARGET\370\363\030\001\202\323\344\223\002,\022*/v1/storage/files" +
-      "/{file_id}:getDownloadUrl\022\250\003\n\020ReissueUpl" +
-      "oadUrl\0225.udb.core.storage.services.v1.Re" +
-      "issueUploadUrlRequest\0326.udb.core.storage" +
-      ".services.v1.ReissueUploadUrlResponse\"\244\002" +
-      "\312\363\030G\010\002\032\036udb:storage:reissue-upload-url \001" +
-      "J\004\001\002\003\004j\030storage.ReissueUploadUrl\220\001\001\322\363\030\006\010" +
-      "\001\020\001 \001\332\363\030@\010\001\022\022reissue_upload_url\032\003udb(\260\352\001" +
-      "0\003@\001J\007storageP\001Z\020reissueUploadUrl\362\363\030O\n\007s" +
-      "torage\032\010postgres\032\014object_store2\033UDB_NATI" +
-      "VE_SERVICES_ENABLED2\017UDB_GRPC_TARGET\370\363\030\001" +
-      "\202\323\344\223\002.\022,/v1/storage/files/{file_id}:reis" +
-      "sueUploadUrl\022\234\005\n\014DownloadFile\0221.udb.core" +
-      ".storage.services.v1.DownloadFileRequest" +
-      "\032/.udb.core.storage.services.v1.Download" +
-      "FileChunk\"\245\004\312\363\030A\010\002\032\034udb:storage:get-down" +
-      "load-url \001J\004\001\002\003\004j\024storage.DownloadFile\220\001" +
-      "\001\322\363\030\006\010\001\020\001 \001\332\363\0307\010\001\022\rdownload_file\032\003udb(\260\352" +
-      "\0010\003@\001J\007storageP\001Z\014downloadFile\342\363\030\275\001\n\007sto" +
-      "rage\022\022udb/native/storage\032\033UDB_NATIVE_SER" +
-      "VICES_ENABLED\032\017UDB_GRPC_TARGET\",udb.nati" +
-      "ve.storage.download_file.boilerplate*\rdo" +
-      "wnload_file2\013udb_storage:\007storageJ\013UDB_A" +
-      "PI_KEYZ\020udb native smoke\352\363\030R\n\024storage.Do" +
-      "wnloadFile\022\016storage.events\032\ttenant_id\"\010s" +
-      "tandard*\rat_least_once2\006stable\362\363\030O\n\007stor" +
-      "age\032\010postgres\032\014object_store2\033UDB_NATIVE_" +
-      "SERVICES_ENABLED2\017UDB_GRPC_TARGET\370\363\030\001\202\323\344" +
-      "\223\002&\022$/v1/storage/files/{file_id}:downloa" +
-      "d0\001\022\337\004\n\007GetFile\022,.udb.core.storage.servi" +
-      "ces.v1.GetFileRequest\032-.udb.core.storage" +
-      ".services.v1.GetFileResponse\"\366\003\312\363\0304\010\002\032\024u" +
-      "db:storage:get-file \001J\004\001\002\003\004j\017storage.Get" +
-      "File\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030-\010\001\022\010get_file\032\003udb(\260" +
-      "\352\0010\003@\001J\007storageP\001Z\007getFile\342\363\030\263\001\n\007storage" +
-      "\022\022udb/native/storage\032\033UDB_NATIVE_SERVICE" +
-      "S_ENABLED\032\017UDB_GRPC_TARGET\"\'udb.native.s" +
-      "torage.get_file.boilerplate*\010get_file2\013u" +
-      "db_storage:\007storageJ\013UDB_API_KEYZ\020udb na" +
-      "tive smoke\352\363\030M\n\017storage.GetFile\022\016storage" +
-      ".events\032\ttenant_id\"\010standard*\rat_least_o" +
-      "nce2\006stable\362\363\030O\n\007storage\032\010postgres\032\014obje" +
-      "ct_store2\033UDB_NATIVE_SERVICES_ENABLED2\017U" +
-      "DB_GRPC_TARGET\370\363\030\001\202\323\344\223\002\035\022\033/v1/storage/fi" +
-      "les/{file_id}\022\313\005\n\nUpdateFile\022/.udb.core." +
-      "storage.services.v1.UpdateFileRequest\0320." +
-      "udb.core.storage.services.v1.UpdateFileR" +
-      "esponse\"\331\004\312\363\030:\010\002\032\027udb:storage:update-fil" +
-      "e \001J\004\001\002\003\004j\022storage.UpdateFile\220\001\001\322\363\030\006\010\001\020\001" +
-      " \001\332\363\0303\010\001\022\013update_file\032\003udb(\260\352\0010\003@\001J\007stor" +
-      "ageP\001Z\nupdateFile\342\363\030\271\001\n\007storage\022\022udb/nat" +
-      "ive/storage\032\033UDB_NATIVE_SERVICES_ENABLED" +
-      "\032\017UDB_GRPC_TARGET\"*udb.native.storage.up" +
-      "date_file.boilerplate*\013update_file2\013udb_" +
-      "storage:\007storageJ\013UDB_API_KEYZ\020udb nativ" +
-      "e smoke\352\363\030\232\001\n\022storage.UpdateFile\022\016storag" +
-      "e.events\032\ttenant_id\"\010standard*\rat_least_" +
-      "once2\006stable:H\n$udb.storage.file.metadat" +
-      "a_updated.v1\022\007file_id\032\rat_least_once\"\010st" +
-      "andard\362\363\030O\n\007storage\032\010postgres\032\014object_st" +
-      "ore2\033UDB_NATIVE_SERVICES_ENABLED2\017UDB_GR" +
-      "PC_TARGET\370\363\030\002\202\323\344\223\002 2\033/v1/storage/files/{" +
-      "file_id}:\001*\022\277\005\n\nDeleteFile\022/.udb.core.st" +
-      "orage.services.v1.DeleteFileRequest\0320.ud" +
-      "b.core.storage.services.v1.DeleteFileRes" +
-      "ponse\"\315\004\312\363\030:\010\002\032\027udb:storage:delete-file " +
-      "\001J\004\001\002\003\004j\022storage.DeleteFile\220\001\001\322\363\030\006\010\001\020\001 \001" +
-      "\332\363\0303\010\001\022\013delete_file\032\003udb(\260\352\0010\003@\001J\007storag" +
-      "eP\001Z\ndeleteFile\342\363\030\271\001\n\007storage\022\022udb/nativ" +
+      "db(\260\352\0010\003@\001J\007storageP\001\"\240\003\n\021UpdateFileRequ" +
+      "est\022\033\n\ttenant_id\030\001 \001(\tR\010tenantId\022\027\n\007file" +
+      "_id\030\002 \001(\tR\006fileId\022\032\n\010filename\030\003 \001(\tR\010fil" +
+      "ename\022!\n\014content_type\030\004 \001(\tR\013contentType" +
+      "\022\033\n\tfile_type\030\005 \001(\tR\010fileType\022!\n\014referen" +
+      "ce_id\030\006 \001(\tR\013referenceId\022%\n\016reference_ty" +
+      "pe\030\007 \001(\tR\rreferenceType\022 \n\tis_public\030\010 \001" +
+      "(\010H\000R\010isPublic\210\001\001\022;\n\013update_mask\030\t \001(\0132\032" +
+      ".google.protobuf.FieldMaskR\nupdateMask\022\"" +
+      "\n\rowner_user_id\030\n \001(\tR\013ownerUserId:\036\232\262\031\032" +
+      "\010\001\032\003udb(\260\352\0010\003@\001J\007storageP\001B\014\n\n_is_public" +
+      "\"\202\001\n\022UpdateFileResponse\022\030\n\007message\030\001 \001(\t" +
+      "R\007message\0222\n\005error\030\002 \001(\0132\034.udb.core.comm" +
+      "on.v1.ApiErrorR\005error:\036\232\262\031\032\010\001\032\003udb(\260\352\0010\003" +
+      "@\001J\007storageP\001\"\254\002\n\025SetScanVerdictRequest\022" +
+      "\033\n\ttenant_id\030\001 \001(\tR\010tenantId\022\027\n\007file_id\030" +
+      "\002 \001(\tR\006fileId\022A\n\007verdict\030\003 \001(\0162\'.udb.cor" +
+      "e.storage.entity.v1.ScanVerdictR\007verdict" +
+      "\022\026\n\006detail\030\004 \001(\tR\006detail\0229\n\nscanned_at\030\005" +
+      " \001(\0132\032.google.protobuf.TimestampR\tscanne" +
+      "dAt\022\'\n\017idempotency_key\030\006 \001(\tR\016idempotenc" +
+      "yKey:\036\232\262\031\032\010\001\032\003udb(\260\352\0010\003@\001J\007storageP\001\"\311\001\n" +
+      "\026SetScanVerdictResponse\022\030\n\007message\030\001 \001(\t" +
+      "R\007message\022A\n\007verdict\030\002 \001(\0162\'.udb.core.st" +
+      "orage.entity.v1.ScanVerdictR\007verdict\0222\n\005" +
+      "error\030\003 \001(\0132\034.udb.core.common.v1.ApiErro" +
+      "rR\005error:\036\232\262\031\032\010\001\032\003udb(\260\352\0010\003@\001J\007storageP\001" +
+      "\"\221\002\n\021DeleteFileRequest\022\033\n\ttenant_id\030\001 \001(" +
+      "\tR\010tenantId\022\027\n\007file_id\030\002 \001(\tR\006fileId\022<\n\004" +
+      "mode\030\003 \001(\0162(.udb.core.storage.services.v" +
+      "1.DeleteModeR\004mode\022\026\n\006reason\030\004 \001(\tR\006reas" +
+      "on\022\'\n\017expected_status\030\005 \001(\tR\016expectedSta" +
+      "tus\022\'\n\017idempotency_key\030\006 \001(\tR\016idempotenc" +
+      "yKey:\036\232\262\031\032\010\001\032\003udb(\260\352\0010\003@\001J\007storageP\001\"\202\001\n" +
+      "\022DeleteFileResponse\022\030\n\007success\030\001 \001(\010R\007su" +
+      "ccess\0222\n\005error\030\002 \001(\0132\034.udb.core.common.v" +
+      "1.ApiErrorR\005error:\036\232\262\031\032\010\001\032\003udb(\260\352\0010\003@\001J\007" +
+      "storageP\001\"\364\002\n\020ListFilesRequest\022\033\n\ttenant" +
+      "_id\030\001 \001(\tR\010tenantId\022\033\n\tfile_type\030\002 \001(\tR\010" +
+      "fileType\022!\n\014reference_id\030\003 \001(\tR\013referenc" +
+      "eId\022%\n\016reference_type\030\004 \001(\tR\rreferenceTy" +
+      "pe\022\037\n\013uploaded_by\030\005 \001(\tR\nuploadedBy\022\022\n\004p" +
+      "age\030\006 \001(\005R\004page\022\033\n\tpage_size\030\007 \001(\005R\010page" +
+      "Size\022\035\n\npage_token\030\010 \001(\tR\tpageToken\022\"\n\ro" +
+      "wner_user_id\030\t \001(\tR\013ownerUserId\022\'\n\017filen" +
+      "ame_prefix\030\n \001(\tR\016filenamePrefix:\036\232\262\031\032\010\001" +
+      "\032\003udb(\260\352\0010\003@\001J\007storageP\001\"\350\001\n\021ListFilesRe" +
+      "sponse\0226\n\005files\030\001 \003(\0132 .udb.core.storage" +
+      ".entity.v1.FileR\005files\022\037\n\013total_count\030\002 " +
+      "\001(\005R\ntotalCount\0222\n\005error\030\003 \001(\0132\034.udb.cor" +
+      "e.common.v1.ApiErrorR\005error\022&\n\017next_page" +
+      "_token\030\004 \001(\tR\rnextPageToken:\036\232\262\031\032\010\001\032\003udb" +
+      "(\260\352\0010\003@\001J\007storageP\001*U\n\nDeleteMode\022\033\n\027DEL" +
+      "ETE_MODE_UNSPECIFIED\020\000\022\024\n\020DELETE_MODE_SO" +
+      "FT\020\001\022\024\n\020DELETE_MODE_HARD\020\0022\2439\n\016StorageSe" +
+      "rvice\022\215\006\n\016RegisterUpload\0223.udb.core.stor" +
+      "age.services.v1.RegisterUploadRequest\0324." +
+      "udb.core.storage.services.v1.RegisterUpl" +
+      "oadResponse\"\217\005\312\363\030B\010\002\032\033udb:storage:regist" +
+      "er-upload \001J\004\001\002\003\004j\026storage.RegisterUploa" +
+      "d\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030;\010\001\022\017register_upload\032\003u" +
+      "db(\260\352\0010\003@\001J\007storageP\001Z\016registerUpload\342\363\030" +
+      "\301\001\n\007storage\022\022udb/native/storage\032\033UDB_NAT" +
+      "IVE_SERVICES_ENABLED\032\017UDB_GRPC_TARGET\".u" +
+      "db.native.storage.register_upload.boiler" +
+      "plate*\017register_upload2\013udb_storage:\007sto" +
+      "rageJ\013UDB_API_KEYZ\020udb native smoke\352\363\030\237\001" +
+      "\n\026storage.RegisterUpload\022\016storage.events" +
+      "\032\ttenant_id\"\010standard*\rat_least_once2\006st" +
+      "able:I\n%udb.storage.file.upload_url_issu" +
+      "ed.v1\022\007file_id\032\rat_least_once\"\010standard\362" +
+      "\363\030O\n\007storage\032\010postgres\032\014object_store2\033UD" +
+      "B_NATIVE_SERVICES_ENABLED2\017UDB_GRPC_TARG" +
+      "ET\370\363\030\002\212\364\030\035\n\007file_id\022\007GetFile\032\007file_id(\001\202" +
+      "\323\344\223\002\030\"\023/v1/storage/uploads:\001*\022\353\007\n\016Finali" +
+      "zeUpload\0223.udb.core.storage.services.v1." +
+      "FinalizeUploadRequest\0324.udb.core.storage" +
+      ".services.v1.FinalizeUploadResponse\"\355\006\312\363" +
+      "\030B\010\002\032\033udb:storage:finalize-upload \001J\004\001\002\003" +
+      "\004j\026storage.FinalizeUpload\220\001\001\322\363\030\006\010\001\020\001 \001\332\363" +
+      "\030;\010\001\022\017finalize_upload\032\003udb(\260\352\0010\003@\001J\007stor" +
+      "ageP\001Z\016finalizeUpload\342\363\030\301\001\n\007storage\022\022udb" +
+      "/native/storage\032\033UDB_NATIVE_SERVICES_ENA" +
+      "BLED\032\017UDB_GRPC_TARGET\".udb.native.storag" +
+      "e.finalize_upload.boilerplate*\017finalize_" +
+      "upload2\013udb_storage:\007storageJ\013UDB_API_KE" +
+      "YZ\020udb native smoke\352\363\030\231\001\n\026storage.Finali" +
+      "zeUpload\022\016storage.events\032\ttenant_id\"\010sta" +
+      "ndard*\rat_least_once2\006stable:C\n\035udb.stor" +
+      "age.file.finalized.v1\022\007file_id\032\rat_least" +
+      "_once\"\010standard(\001\362\363\030O\n\007storage\032\010postgres" +
+      "\032\014object_store2\033UDB_NATIVE_SERVICES_ENAB" +
+      "LED2\017UDB_GRPC_TARGET\370\363\030\002\212\364\030\024\022\007GetFile\032\007f" +
+      "ile_id(\001\222\364\030!\n\004File\022\007PENDING\032\006ACTIVE\"\006ACT" +
+      "IVE(\001\242\364\030\260\001\n,\n\026STORAGE_QUOTA_EXCEEDED\022\022RE" +
+      "SOURCE_EXHAUSTED\n(\n\021ALREADY_FINALIZED\022\023F" +
+      "AILED_PRECONDITION\n)\n\022OBJECT_NOT_PRESENT" +
+      "\022\023FAILED_PRECONDITION\n+\n\024UPLOAD_SIZE_MIS" +
+      "MATCH\022\023FAILED_PRECONDITION\202\323\344\223\002+\"&/v1/st" +
+      "orage/uploads/{file_id}:finalize:\001*\022\270\005\n\016" +
+      "GetDownloadUrl\0223.udb.core.storage.servic" +
+      "es.v1.GetDownloadUrlRequest\0324.udb.core.s" +
+      "torage.services.v1.GetDownloadUrlRespons" +
+      "e\"\272\004\312\363\030C\010\002\032\034udb:storage:get-download-url" +
+      " \001J\004\001\002\003\004j\026storage.GetDownloadUrl\220\001\001\322\363\030\006\010" +
+      "\001\020\001 \001\332\363\030<\010\001\022\020get_download_url\032\003udb(\260\352\0010\003" +
+      "@\001J\007storageP\001Z\016getDownloadUrl\342\363\030\303\001\n\007stor" +
+      "age\022\022udb/native/storage\032\033UDB_NATIVE_SERV" +
+      "ICES_ENABLED\032\017UDB_GRPC_TARGET\"/udb.nativ" +
+      "e.storage.get_download_url.boilerplate*\020" +
+      "get_download_url2\013udb_storage:\007storageJ\013" +
+      "UDB_API_KEYZ\020udb native smoke\352\363\030T\n\026stora" +
+      "ge.GetDownloadUrl\022\016storage.events\032\ttenan" +
+      "t_id\"\010standard*\rat_least_once2\006stable\362\363\030" +
+      "O\n\007storage\032\010postgres\032\014object_store2\033UDB_" +
+      "NATIVE_SERVICES_ENABLED2\017UDB_GRPC_TARGET" +
+      "\370\363\030\001\202\323\344\223\002,\022*/v1/storage/files/{file_id}:" +
+      "getDownloadUrl\022\250\003\n\020ReissueUploadUrl\0225.ud" +
+      "b.core.storage.services.v1.ReissueUpload" +
+      "UrlRequest\0326.udb.core.storage.services.v" +
+      "1.ReissueUploadUrlResponse\"\244\002\312\363\030G\010\002\032\036udb" +
+      ":storage:reissue-upload-url \001J\004\001\002\003\004j\030sto" +
+      "rage.ReissueUploadUrl\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030@\010\001" +
+      "\022\022reissue_upload_url\032\003udb(\260\352\0010\003@\001J\007stora" +
+      "geP\001Z\020reissueUploadUrl\362\363\030O\n\007storage\032\010pos" +
+      "tgres\032\014object_store2\033UDB_NATIVE_SERVICES" +
+      "_ENABLED2\017UDB_GRPC_TARGET\370\363\030\001\202\323\344\223\002.\022,/v1" +
+      "/storage/files/{file_id}:reissueUploadUr" +
+      "l\022\234\005\n\014DownloadFile\0221.udb.core.storage.se" +
+      "rvices.v1.DownloadFileRequest\032/.udb.core" +
+      ".storage.services.v1.DownloadFileChunk\"\245" +
+      "\004\312\363\030A\010\002\032\034udb:storage:get-download-url \001J" +
+      "\004\001\002\003\004j\024storage.DownloadFile\220\001\001\322\363\030\006\010\001\020\001 \001" +
+      "\332\363\0307\010\001\022\rdownload_file\032\003udb(\260\352\0010\003@\001J\007stor" +
+      "ageP\001Z\014downloadFile\342\363\030\275\001\n\007storage\022\022udb/n" +
+      "ative/storage\032\033UDB_NATIVE_SERVICES_ENABL" +
+      "ED\032\017UDB_GRPC_TARGET\",udb.native.storage." +
+      "download_file.boilerplate*\rdownload_file" +
+      "2\013udb_storage:\007storageJ\013UDB_API_KEYZ\020udb" +
+      " native smoke\352\363\030R\n\024storage.DownloadFile\022" +
+      "\016storage.events\032\ttenant_id\"\010standard*\rat" +
+      "_least_once2\006stable\362\363\030O\n\007storage\032\010postgr" +
+      "es\032\014object_store2\033UDB_NATIVE_SERVICES_EN" +
+      "ABLED2\017UDB_GRPC_TARGET\370\363\030\001\202\323\344\223\002&\022$/v1/st" +
+      "orage/files/{file_id}:download0\001\022\337\004\n\007Get" +
+      "File\022,.udb.core.storage.services.v1.GetF" +
+      "ileRequest\032-.udb.core.storage.services.v" +
+      "1.GetFileResponse\"\366\003\312\363\0304\010\002\032\024udb:storage:" +
+      "get-file \001J\004\001\002\003\004j\017storage.GetFile\220\001\001\322\363\030\006" +
+      "\010\001\020\001 \001\332\363\030-\010\001\022\010get_file\032\003udb(\260\352\0010\003@\001J\007sto" +
+      "rageP\001Z\007getFile\342\363\030\263\001\n\007storage\022\022udb/nativ" +
       "e/storage\032\033UDB_NATIVE_SERVICES_ENABLED\032\017" +
-      "UDB_GRPC_TARGET\"*udb.native.storage.dele" +
-      "te_file.boilerplate*\013delete_file2\013udb_st" +
-      "orage:\007storageJ\013UDB_API_KEYZ\020udb native " +
-      "smoke\352\363\030\221\001\n\022storage.DeleteFile\022\016storage." +
-      "events\032\ttenant_id\"\010standard*\rat_least_on" +
-      "ce2\006stable:?\n\033udb.storage.file.deleted.v" +
+      "UDB_GRPC_TARGET\"\'udb.native.storage.get_" +
+      "file.boilerplate*\010get_file2\013udb_storage:" +
+      "\007storageJ\013UDB_API_KEYZ\020udb native smoke\352" +
+      "\363\030M\n\017storage.GetFile\022\016storage.events\032\tte" +
+      "nant_id\"\010standard*\rat_least_once2\006stable" +
+      "\362\363\030O\n\007storage\032\010postgres\032\014object_store2\033U" +
+      "DB_NATIVE_SERVICES_ENABLED2\017UDB_GRPC_TAR" +
+      "GET\370\363\030\001\202\323\344\223\002\035\022\033/v1/storage/files/{file_i" +
+      "d}\022\313\005\n\nUpdateFile\022/.udb.core.storage.ser" +
+      "vices.v1.UpdateFileRequest\0320.udb.core.st" +
+      "orage.services.v1.UpdateFileResponse\"\331\004\312" +
+      "\363\030:\010\002\032\027udb:storage:update-file \001J\004\001\002\003\004j\022" +
+      "storage.UpdateFile\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\0303\010\001\022\013u" +
+      "pdate_file\032\003udb(\260\352\0010\003@\001J\007storageP\001Z\nupda" +
+      "teFile\342\363\030\271\001\n\007storage\022\022udb/native/storage" +
+      "\032\033UDB_NATIVE_SERVICES_ENABLED\032\017UDB_GRPC_" +
+      "TARGET\"*udb.native.storage.update_file.b" +
+      "oilerplate*\013update_file2\013udb_storage:\007st" +
+      "orageJ\013UDB_API_KEYZ\020udb native smoke\352\363\030\232" +
+      "\001\n\022storage.UpdateFile\022\016storage.events\032\tt" +
+      "enant_id\"\010standard*\rat_least_once2\006stabl" +
+      "e:H\n$udb.storage.file.metadata_updated.v" +
       "1\022\007file_id\032\rat_least_once\"\010standard\362\363\030O\n" +
       "\007storage\032\010postgres\032\014object_store2\033UDB_NA" +
       "TIVE_SERVICES_ENABLED2\017UDB_GRPC_TARGET\370\363" +
-      "\030\002\202\323\344\223\002\035*\033/v1/storage/files/{file_id}\022\351\004" +
-      "\n\tListFiles\022..udb.core.storage.services." +
-      "v1.ListFilesRequest\032/.udb.core.storage.s" +
-      "ervices.v1.ListFilesResponse\"\372\003\312\363\0308\010\002\032\026u" +
-      "db:storage:list-files \001J\004\001\002\003\004j\021storage.L" +
-      "istFiles\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\0301\010\001\022\nlist_files\032" +
-      "\003udb(\260\352\0010\003@\001J\007storageP\001Z\tlistFiles\342\363\030\267\001\n" +
-      "\007storage\022\022udb/native/storage\032\033UDB_NATIVE" +
-      "_SERVICES_ENABLED\032\017UDB_GRPC_TARGET\")udb." +
-      "native.storage.list_files.boilerplate*\nl" +
-      "ist_files2\013udb_storage:\007storageJ\013UDB_API" +
-      "_KEYZ\020udb native smoke\352\363\030O\n\021storage.List" +
-      "Files\022\016storage.events\032\ttenant_id\"\010standa" +
-      "rd*\rat_least_once2\006stable\362\363\030O\n\007storage\032\010" +
-      "postgres\032\014object_store2\033UDB_NATIVE_SERVI" +
-      "CES_ENABLED2\017UDB_GRPC_TARGET\370\363\030\001\202\323\344\223\002\023\022\021" +
-      "/v1/storage/files\022\254\005\n\016SetScanVerdict\0223.u" +
-      "db.core.storage.services.v1.SetScanVerdi" +
-      "ctRequest\0324.udb.core.storage.services.v1" +
-      ".SetScanVerdictResponse\"\256\004\312\363\030B\010\002\032\034udb:st" +
-      "orage:set-scan-verdict \001J\003\001\003\004j\026storage.S" +
-      "etScanVerdict\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030<\010\001\022\020set_sc" +
-      "an_verdict\032\003udb(\260\352\0010\003@\001J\007storageP\001Z\016setS" +
-      "canVerdict\342\363\030\303\001\n\007storage\022\022udb/native/sto" +
-      "rage\032\033UDB_NATIVE_SERVICES_ENABLED\032\017UDB_G" +
-      "RPC_TARGET\"/udb.native.storage.set_scan_" +
-      "verdict.boilerplate*\020set_scan_verdict2\013u" +
-      "db_storage:\007storageJ\013UDB_API_KEYZ\020udb na" +
-      "tive smoke\352\363\030T\n\026storage.SetScanVerdict\022\016" +
-      "storage.events\032\ttenant_id\"\010standard*\rat_" +
-      "least_once2\006stable\362\363\030A\n\007storage\032\010postgre" +
-      "s2\033UDB_NATIVE_SERVICES_ENABLED2\017UDB_GRPC" +
-      "_TARGET\370\363\030\002\202\323\344\223\002/\"*/v1/storage/files/{fi" +
-      "le_id}:setScanVerdict:\001*\032\200\003\312\360\031f\n\007storage" +
-      "\022\007storage\032\007storage\"\007Storage*\007storage0\0018\001" +
-      "H\001h\001z\007storage\202\001\007storage\212\001\007storage\222\001\016nati" +
-      "ve.storage\230\001\001\322\360\031\032\010\001\032\003udb(\260\352\0010\003@\001J\007storag" +
-      "eP\001\332\360\031\222\001\n\007storage\022\022udb/native/storage\032\033U" +
-      "DB_NATIVE_SERVICES_ENABLED\032\017UDB_GRPC_TAR" +
-      "GET\"\036udb.native.storage.config.json:\007sto" +
-      "rageJ\013UDB_API_KEYZ\017udb native lint\342\360\031]\n\007" +
-      "storage\032\010postgres\032\014object_store2\033UDB_NAT" +
-      "IVE_SERVICES_ENABLED2\017UDB_GRPC_TARGET:\014o" +
-      "bject_storeB\230\002\n com.udb.core.storage.ser" +
-      "vices.v1B\023StorageServiceProtoP\001ZJgithub." +
-      "com/fahara02/udb/sdk/go/gen/udb/core/sto" +
-      "rage/services/v1;servicesv1\242\002\004UCSS\252\002\034Udb" +
-      ".Core.Storage.Services.V1\312\002\034Udb\\Core\\Sto" +
-      "rage\\Services\\V1\342\002(Udb\\GPBMetadata\\Core\\" +
-      "Storage\\Services\\V1\352\002 Udb::Core::Storage" +
-      "::Services::V1b\006proto3"
+      "\030\002\202\323\344\223\002 2\033/v1/storage/files/{file_id}:\001*" +
+      "\022\277\005\n\nDeleteFile\022/.udb.core.storage.servi" +
+      "ces.v1.DeleteFileRequest\0320.udb.core.stor" +
+      "age.services.v1.DeleteFileResponse\"\315\004\312\363\030" +
+      ":\010\002\032\027udb:storage:delete-file \001J\004\001\002\003\004j\022st" +
+      "orage.DeleteFile\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\0303\010\001\022\013del" +
+      "ete_file\032\003udb(\260\352\0010\003@\001J\007storageP\001Z\ndelete" +
+      "File\342\363\030\271\001\n\007storage\022\022udb/native/storage\032\033" +
+      "UDB_NATIVE_SERVICES_ENABLED\032\017UDB_GRPC_TA" +
+      "RGET\"*udb.native.storage.delete_file.boi" +
+      "lerplate*\013delete_file2\013udb_storage:\007stor" +
+      "ageJ\013UDB_API_KEYZ\020udb native smoke\352\363\030\221\001\n" +
+      "\022storage.DeleteFile\022\016storage.events\032\tten" +
+      "ant_id\"\010standard*\rat_least_once2\006stable:" +
+      "?\n\033udb.storage.file.deleted.v1\022\007file_id\032" +
+      "\rat_least_once\"\010standard\362\363\030O\n\007storage\032\010p" +
+      "ostgres\032\014object_store2\033UDB_NATIVE_SERVIC" +
+      "ES_ENABLED2\017UDB_GRPC_TARGET\370\363\030\002\202\323\344\223\002\035*\033/" +
+      "v1/storage/files/{file_id}\022\351\004\n\tListFiles" +
+      "\022..udb.core.storage.services.v1.ListFile" +
+      "sRequest\032/.udb.core.storage.services.v1." +
+      "ListFilesResponse\"\372\003\312\363\0308\010\002\032\026udb:storage:" +
+      "list-files \001J\004\001\002\003\004j\021storage.ListFiles\220\001\001" +
+      "\322\363\030\006\010\001\020\001 \001\332\363\0301\010\001\022\nlist_files\032\003udb(\260\352\0010\003@" +
+      "\001J\007storageP\001Z\tlistFiles\342\363\030\267\001\n\007storage\022\022u" +
+      "db/native/storage\032\033UDB_NATIVE_SERVICES_E" +
+      "NABLED\032\017UDB_GRPC_TARGET\")udb.native.stor" +
+      "age.list_files.boilerplate*\nlist_files2\013" +
+      "udb_storage:\007storageJ\013UDB_API_KEYZ\020udb n" +
+      "ative smoke\352\363\030O\n\021storage.ListFiles\022\016stor" +
+      "age.events\032\ttenant_id\"\010standard*\rat_leas" +
+      "t_once2\006stable\362\363\030O\n\007storage\032\010postgres\032\014o" +
+      "bject_store2\033UDB_NATIVE_SERVICES_ENABLED" +
+      "2\017UDB_GRPC_TARGET\370\363\030\001\202\323\344\223\002\023\022\021/v1/storage" +
+      "/files\022\254\005\n\016SetScanVerdict\0223.udb.core.sto" +
+      "rage.services.v1.SetScanVerdictRequest\0324" +
+      ".udb.core.storage.services.v1.SetScanVer" +
+      "dictResponse\"\256\004\312\363\030B\010\002\032\034udb:storage:set-s" +
+      "can-verdict \001J\003\001\003\004j\026storage.SetScanVerdi" +
+      "ct\220\001\001\322\363\030\006\010\001\020\001 \001\332\363\030<\010\001\022\020set_scan_verdict\032" +
+      "\003udb(\260\352\0010\003@\001J\007storageP\001Z\016setScanVerdict\342" +
+      "\363\030\303\001\n\007storage\022\022udb/native/storage\032\033UDB_N" +
+      "ATIVE_SERVICES_ENABLED\032\017UDB_GRPC_TARGET\"" +
+      "/udb.native.storage.set_scan_verdict.boi" +
+      "lerplate*\020set_scan_verdict2\013udb_storage:" +
+      "\007storageJ\013UDB_API_KEYZ\020udb native smoke\352" +
+      "\363\030T\n\026storage.SetScanVerdict\022\016storage.eve" +
+      "nts\032\ttenant_id\"\010standard*\rat_least_once2" +
+      "\006stable\362\363\030A\n\007storage\032\010postgres2\033UDB_NATI" +
+      "VE_SERVICES_ENABLED2\017UDB_GRPC_TARGET\370\363\030\002" +
+      "\202\323\344\223\002/\"*/v1/storage/files/{file_id}:setS" +
+      "canVerdict:\001*\032\200\003\312\360\031f\n\007storage\022\007storage\032\007" +
+      "storage\"\007Storage*\007storage0\0018\001H\001h\001z\007stora" +
+      "ge\202\001\007storage\212\001\007storage\222\001\016native.storage\230" +
+      "\001\001\322\360\031\032\010\001\032\003udb(\260\352\0010\003@\001J\007storageP\001\332\360\031\222\001\n\007s" +
+      "torage\022\022udb/native/storage\032\033UDB_NATIVE_S" +
+      "ERVICES_ENABLED\032\017UDB_GRPC_TARGET\"\036udb.na" +
+      "tive.storage.config.json:\007storageJ\013UDB_A" +
+      "PI_KEYZ\017udb native lint\342\360\031]\n\007storage\032\010po" +
+      "stgres\032\014object_store2\033UDB_NATIVE_SERVICE" +
+      "S_ENABLED2\017UDB_GRPC_TARGET:\014object_store" +
+      "B\230\002\n com.udb.core.storage.services.v1B\023S" +
+      "torageServiceProtoP\001ZJgithub.com/fahara0" +
+      "2/udb/sdk/go/gen/udb/core/storage/servic" +
+      "es/v1;servicesv1\242\002\004UCSS\252\002\034Udb.Core.Stora" +
+      "ge.Services.V1\312\002\034Udb\\Core\\Storage\\Servic" +
+      "es\\V1\342\002(Udb\\GPBMetadata\\Core\\Storage\\Ser" +
+      "vices\\V1\352\002 Udb::Core::Storage::Services:" +
+      ":V1b\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -468,7 +472,7 @@ public final class StorageServiceProto {
     internal_static_udb_core_storage_services_v1_RegisterUploadRequest_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_udb_core_storage_services_v1_RegisterUploadRequest_descriptor,
-        new java.lang.String[] { "TenantId", "ProjectId", "Filename", "ContentType", "FileType", "ReferenceId", "ReferenceType", "IsPublic", "ExpiresInMinutes", "SizeBytes", });
+        new java.lang.String[] { "TenantId", "ProjectId", "Filename", "ContentType", "FileType", "ReferenceId", "ReferenceType", "IsPublic", "ExpiresInMinutes", "SizeBytes", "OwnerUserId", });
     internal_static_udb_core_storage_services_v1_RegisterUploadResponse_descriptor =
       getDescriptor().getMessageTypes().get(1);
     internal_static_udb_core_storage_services_v1_RegisterUploadResponse_fieldAccessorTable = new
@@ -540,7 +544,7 @@ public final class StorageServiceProto {
     internal_static_udb_core_storage_services_v1_UpdateFileRequest_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_udb_core_storage_services_v1_UpdateFileRequest_descriptor,
-        new java.lang.String[] { "TenantId", "FileId", "Filename", "ContentType", "FileType", "ReferenceId", "ReferenceType", "IsPublic", "UpdateMask", });
+        new java.lang.String[] { "TenantId", "FileId", "Filename", "ContentType", "FileType", "ReferenceId", "ReferenceType", "IsPublic", "UpdateMask", "OwnerUserId", });
     internal_static_udb_core_storage_services_v1_UpdateFileResponse_descriptor =
       getDescriptor().getMessageTypes().get(13);
     internal_static_udb_core_storage_services_v1_UpdateFileResponse_fieldAccessorTable = new
@@ -576,7 +580,7 @@ public final class StorageServiceProto {
     internal_static_udb_core_storage_services_v1_ListFilesRequest_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_udb_core_storage_services_v1_ListFilesRequest_descriptor,
-        new java.lang.String[] { "TenantId", "FileType", "ReferenceId", "ReferenceType", "UploadedBy", "Page", "PageSize", "PageToken", });
+        new java.lang.String[] { "TenantId", "FileType", "ReferenceId", "ReferenceType", "UploadedBy", "Page", "PageSize", "PageToken", "OwnerUserId", "FilenamePrefix", });
     internal_static_udb_core_storage_services_v1_ListFilesResponse_descriptor =
       getDescriptor().getMessageTypes().get(19);
     internal_static_udb_core_storage_services_v1_ListFilesResponse_fieldAccessorTable = new

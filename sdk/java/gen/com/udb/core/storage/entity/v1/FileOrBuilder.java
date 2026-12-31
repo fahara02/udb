@@ -367,7 +367,8 @@ public interface FileOrBuilder extends
 
   /**
    * <pre>
-   * &#64;inject_tag: gorm:"column:uploaded_by"
+   * The verified caller that registered the upload, a person or a service
+   * account. Never taken from a request. Empty on files registered before 0.6.34.
    * </pre>
    *
    * <code>string uploaded_by = 19 [json_name = "uploadedBy", (.udb.core.common.v1.pg_column) = { ... }</code>
@@ -376,7 +377,8 @@ public interface FileOrBuilder extends
   java.lang.String getUploadedBy();
   /**
    * <pre>
-   * &#64;inject_tag: gorm:"column:uploaded_by"
+   * The verified caller that registered the upload, a person or a service
+   * account. Never taken from a request. Empty on files registered before 0.6.34.
    * </pre>
    *
    * <code>string uploaded_by = 19 [json_name = "uploadedBy", (.udb.core.common.v1.pg_column) = { ... }</code>
@@ -538,4 +540,26 @@ public interface FileOrBuilder extends
    */
   com.google.protobuf.ByteString
       getScanDetailBytes();
+
+  /**
+   * <pre>
+   * The person this file belongs to. Empty means the uploader (`uploaded_by`):
+   * a service that uploads for somebody names them here.
+   * </pre>
+   *
+   * <code>string owner_user_id = 27 [json_name = "ownerUserId", (.udb.core.common.v1.pg_column) = { ... }</code>
+   * @return The ownerUserId.
+   */
+  java.lang.String getOwnerUserId();
+  /**
+   * <pre>
+   * The person this file belongs to. Empty means the uploader (`uploaded_by`):
+   * a service that uploads for somebody names them here.
+   * </pre>
+   *
+   * <code>string owner_user_id = 27 [json_name = "ownerUserId", (.udb.core.common.v1.pg_column) = { ... }</code>
+   * @return The bytes for ownerUserId.
+   */
+  com.google.protobuf.ByteString
+      getOwnerUserIdBytes();
 }

@@ -43,6 +43,8 @@ pub(crate) struct SchemaChangeOptions {
     pub dsn: String,
     pub proto: String,
     pub target: String,
+    /// A policy file whose rules for the new tables are added after the activation.
+    pub policies: String,
     /// Approve the planned run and carry it through.
     pub yes: bool,
     pub json: bool,
@@ -294,6 +296,26 @@ fn tables_without_rules(new_tables: &[(String, String)], policies: &[AuthzPolicy
         .collect()
 }
 
+/// The rules of a policy file that are about one of the new tables, whoever they name
+/// and whether they allow or deny.
+fn rules_for_new_tables(
+    new_tables: &[(String, String)],
+    declared: &[AuthzPolicy],
+) -> Vec<AuthzPolicy> {
+    declared
+        .iter()
+        .filter(|rule| {
+            let as_service_allow = AuthzPolicy {
+                effect: udb::AuthzEffect::Allow,
+                role: String::new(),
+                ..(*rule).clone()
+            };
+            tables_without_rules(new_tables, &[as_service_allow]).len() < new_tables.len()
+        })
+        .cloned()
+        .collect()
+}
+
 /// Where a transition stopped.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Phase {
@@ -488,6 +510,8 @@ struct Change<'a> {
     target: &'a CatalogManifest,
     state_path: PathBuf,
     approved: bool,
+    /// The rules of `--policies`, for one tenant.
+    policies: Vec<AuthzPolicy>,
     /// This command without `--yes`.
     command: String,
 }
@@ -630,6 +654,34 @@ async fn verify(change: &Change<'_>, state: &mut State, report: &mut Report) -> 
             report.tables.len()
         ),
     );
+    let new_rules = rules_for_new_tables(&state.new_tables, &change.policies);
+    if !new_rules.is_empty() {
+        let count = new_rules.len();
+        // Additive: no rule of the tenant is changed or removed here.
+        let added = udb::runtime::service::reconcile_authz_policies_offline_with(
+            &change.dsn,
+            &report.tenant,
+            new_rules,
+            udb::runtime::service::PolicyReconcileOptions {
+                apply: true,
+                additive: true,
+                allowed_removals: Vec::new(),
+            },
+            "udb schema change",
+        )
+        .await;
+        match added {
+            Ok(_) => report.step(
+                "policies",
+                "ok",
+                format!("the {count} rule(s) of --policies for the new tables are in force"),
+            ),
+            Err(err) => {
+                report.fail("policies", err, &active_state, &next);
+                return 1;
+            }
+        }
+    }
     if !state.new_tables.is_empty() {
         let mut policies = Vec::new();
         for domain in [report.tenant.clone(), "*".to_string()] {
@@ -891,10 +943,22 @@ fn inputs(options: &SchemaChangeOptions) -> Result<Inputs, String> {
     })
 }
 
+fn declared_policies(file: &str, tenant: &str) -> Result<Vec<AuthzPolicy>, String> {
+    if file.trim().is_empty() {
+        return Ok(Vec::new());
+    }
+    let declared = super::ops_cli::load_policy_file(file.trim())?;
+    udb::runtime::service::normalize_declared_policies(tenant, declared)
+}
+
 /// This command again, without the DSN (it carries a password) and `--yes`.
 fn command_line(options: &SchemaChangeOptions, project: &str, tenant: &str) -> String {
     let mut command = "udb schema change".to_string();
-    for (flag, value) in [("-f", &options.file), ("--proto", &options.proto)] {
+    for (flag, value) in [
+        ("-f", &options.file),
+        ("--proto", &options.proto),
+        ("--policies", &options.policies),
+    ] {
         if !value.trim().is_empty() {
             command.push_str(&format!(" {flag} {}", value.trim()));
         }
@@ -936,6 +1000,14 @@ async fn change_database(
         Ok(target) => target,
         Err(err) => {
             report.fail("manifest", err, "unchanged", &command);
+            return 1;
+        }
+    };
+    // Read before anything changes: a mistake in the file must not surface after.
+    let policies = match declared_policies(&options.policies, &inputs.tenant) {
+        Ok(policies) => policies,
+        Err(err) => {
+            report.fail("policies", err, "unchanged", &command);
             return 1;
         }
     };
@@ -981,6 +1053,7 @@ async fn change_database(
         target: &target,
         state_path: path,
         approved: options.yes || options.rehearsal_child,
+        policies,
         command: command.clone(),
     };
 
@@ -1315,6 +1388,11 @@ async fn rehearsal_child(
         .stdin(Stdio::null());
     if options.json {
         command.arg("--json");
+    }
+    if !options.policies.trim().is_empty() {
+        let policies = std::path::absolute(options.policies.trim())
+            .map_err(|err| format!("resolve the policy file: {err}"))?;
+        command.arg("--policies").arg(policies);
     }
     let status = command
         .status()

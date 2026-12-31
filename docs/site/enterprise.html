@@ -79,7 +79,7 @@
       <h2 class="reveal">SLOs, traces, and <span class="accent">honest health</span></h2>
       <div class="grid c3 mt28">
         <div class="card reveal"><div class="ic">🔭</div><h3>OpenTelemetry</h3><p>W3C trace propagation and spans at the chokepoints: <code>grpc.request</code> → <code>authz.decide</code> → <code>backend.query</code>/<code>mutate</code> → <code>cdc.publish</code> → <code>saga.compensate</code>.</p></div>
-        <div class="card reveal d1"><div class="ic">📈</div><h3>SLOs &amp; error budgets</h3><p>14 lanes with p50/p95/p99 + availability mapped to real metrics — authn, authz, storage, asset, WebRTC, CDC, and policy-distribution latency.</p></div>
+        <div class="card reveal d1"><div class="ic">📈</div><h3>SLOs &amp; error budgets</h3><p>Latency and availability objectives mapped to real metrics — authn, authz, storage, asset, WebRTC, CDC, and policy-distribution latency.</p></div>
         <div class="card reveal d2"><div class="ic">🩺</div><h3>gRPC health per listener</h3><p><code>doctor</code>, <code>GetHealthReport</code>, gRPC health, and <code>/readyz</code> all fold the same readiness facts — capabilities match actual mounted routes.</p></div>
       </div>
       <div class="callout cool mt28 reveal">
@@ -117,7 +117,7 @@
       <a href="https://github.com/fahara02/udb/blob/main/LICENSE">MIT</a>
     </nav>
   </div>
-  <div class="wrap" style="margin-top:16px"><small>UDB · crate v0.6.33 · protocol v1.0.0 · policy-aware data routing. Built in Rust.</small></div>
+  <div class="wrap" style="margin-top:16px"><small>UDB · crate v0.6.34 · protocol v1.0.0 · policy-aware data routing. Built in Rust.</small></div>
 </footer>
 
 <script defer src="./app.js"></script>

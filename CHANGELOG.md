@@ -5,6 +5,74 @@ the package version in `Cargo.toml`; historical v0.3.2 audit material is folded
 into the v0.3.x entries because the codebase advanced to v0.3.7 before that
 release line was tagged.
 
+## [0.6.34] - 2027-01-01
+
+### Breaking for callers
+
+- **A deleted secret reads as deleted.** `GetSecret` without a version answered the older version
+  after `DeleteSecret` marked only the newest one. It now answers "not found" until the secret is
+  brought back or stored again. A version named by its number is read as before.
+  - fix: to go back to an older value, read it by its version and store it again.
+- **`*` and `:name` in a policy object with a `/` are the only special characters.** Such an object
+  was read as a regular expression, so a `.` matched any character. ALLOW and DENY rules now match
+  the same names; a DENY such as `env/prod/*` matched only that exact text before.
+- **TypeScript: a key with a missing part, and `undefined` in `where` or `expected` of a guarded
+  write, are refused.** They were left out of the filter, so a write could touch other rows.
+  - fix: give every part of the key; pass `null` to ask for an empty field.
+- **Python: `update_if` with nothing expected, and a key with a missing part, are refused.** The
+  first ran as an unconditional update.
+- **Generated TypeScript and Python name the unique keys of an entity**, so they need the SDK of the
+  same version.
+  - fix: update the SDK and the generated code together.
+- **A consumer ends its stream on `UDB_SUBSCRIPTION_RENEW`.** The planned end of a change
+  subscription has its own reason instead of a general one.
+
+### Added
+
+- **`udb login` and `udb logout`.** A person signs in to a broker once, with a code in the browser
+  or with password and second factor. The sign-in renews itself and later commands use it.
+- **`udb vault`.** Secrets, encryption keys and database logins from the command line. A value is
+  never an argument, and is printed only when asked. See `docs/vault.md`.
+- **`udb vault ui`.** The vault as a web page inside the `udb` program. People sign in with their
+  own account and see what their rights allow.
+- **`udb env list|push|pull` and `udb run`.** The settings of a project live in the vault, one
+  folder per group. A person gets the groups their rules allow; `udb run` starts a program with
+  them and writes nothing to disk.
+- **Rights per secret, key and database login.** A policy rule such as `vault.secret.read` on
+  `env/billing/prod/postgres/*` says which names somebody may use. Lists leave out the others.
+  A role that is taken away counts within seconds, before the sign-in ends. Without a rule about
+  secrets the scopes decide alone, as before; `udb vault status` says so.
+- **Three vault calls:** `ListTransitKeys`, `ListSecretVersions` and `ListDatabaseCredentials`.
+- **`udb auth user create`** makes an account with a temporary password the person must replace at
+  the first sign-in. **`udb auth role create --scope`** says what the members of a role may call.
+- **`udb check --method` and `--table`** say before a deploy whether an account may call a method
+  or use a table, and name the scope, credential or policy row that is missing.
+- **`udb schema change --policies`** adds the rules of new tables right after the change.
+- **Every command says its effect.** `udb help <command>` names what running it changes, and
+  `docs/cli` is written from the same text.
+- **`udb:deleted:read:<package.Message>`** allows reading the deleted rows of one entity only.
+- **Generated repositories count and list by page** in Go, TypeScript and Python. Each entity has a
+  constant with its table name, and an entity without a primary key has a repository too.
+- **`udb doctor`** names large tables PostgreSQL has never analyzed. **`udb lint`** names an enum
+  whose Go package is unknown.
+- **Reasons for vault and lock refusals**, among them `UDB_VAULT_SEALED`,
+  `UDB_VAULT_VERSION_CONFLICT`, `UDB_LOCK_HELD` and `UDB_LOCK_LEASE_LOST`.
+
+### Fixed
+
+- **A file remembers who uploaded it.** `RegisterUpload` did not store the caller, so erasing a
+  person and `ListFiles` by uploader found nothing. `UpdateFile` sets the owner of older files.
+- **Commands reach a broker with a public certificate** without a CA file.
+- **Errors of a Go stream keep their reason**, as those of single calls do.
+- **A repeated TypeScript or Python write with the same idempotency key** succeeds instead of answering "not
+  found".
+- **`udb lint` reports your protos only.** It listed dozens of notes about UDB's own files after
+  `udb proto export`.
+- **`udb sdk generate`** says that `gofmt` is missing before it writes anything.
+- **Clearer refusals:** a denial names your roles and the command that explains it, a wrong filter
+  names the operator and what was sent, and a project without a catalog names the command that
+  makes one.
+
 ## [0.6.33] - 2026-12-31
 
 ### Breaking for callers

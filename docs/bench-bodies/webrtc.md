@@ -2,13 +2,13 @@
 
 _proto: core/webrtc/services/v1/webrtc_service.proto · 22 RPCs_
 
-Seed legend (substitute real values for `<seed:KEY>`): `tenant_id`, `project`, `room_id`, `peer_id`, `track_id`, `unpublish_track_id`, `leave_peer_id`, `signal_peer_id`, `close_room_id`, `user_id`, `guest_pass_id`, `guest_token`, `resume_token`, `leave_resume_token`.
+Seed legend (substitute real values for `<seed:KEY>`): `tenant_id`, `project`, `room_id`, `peer_id`, `track_id`, `unpublish_track_id`, `leave_peer_id`, `signal_peer_id`, `close_room_id`, `user_id`, `guest_pass_id`, `guest_token`, `resume_token`, `leave_resume_token`, `host_resume_token`.
 
 All RPCs require `endpoint_security` bearer auth with `tenant_required: true`; `tenant_id` is a real request field on every request message (verified in proto) and must match the authenticated tenant. `config`/`metadata`/`settings` are free-form JSON strings.
 
 | done | RPC | op_kind | request msg | valid body | seed refs / notes |
 | --- | --- | --- | --- | --- | --- |
-| [ ] | PeerService.ControlCall | MUTATION | ControlCallRequest | `{ "tenant_id": "<seed:tenant_id>", "room_id": "<seed:room_id>", "action": 1, "actor_resume_token": "<seed:resume_token>" }` | host control: `actor_resume_token` is the token of a peer that is a host. Action 1 lists everyone in the call and outside. |
+| [ ] | PeerService.ControlCall | MUTATION | ControlCallRequest | `{ "tenant_id": "<seed:tenant_id>", "room_id": "<seed:join_session_room_id>", "action": 1, "actor_resume_token": "<seed:host_resume_token>" }` | host control: `actor_resume_token` is the token of a connected HOST peer of this room. Action 1 lists everyone in the call and outside. |
 | [x] | PeerService.GetPeer | READ_ONLY | GetPeerRequest | `{ "tenant_id": "<seed:tenant_id>", "peer_id": "<seed:peer_id>" }` | no room_id; peer looked up by id within tenant. |
 | [x] | PeerService.JoinRoom | MUTATION | JoinRoomRequest | `{ "tenant_id": "<seed:tenant_id>", "room_id": "<seed:room_id>", "display_name": "Bench User", "metadata": "{}", "user_agent": "bench/1.0" }` | room must exist+open. metadata JSON string. Returns new `peer_id` + existing_peers. |
 | [x] | PeerService.JoinSession | MUTATION | JoinSessionRequest | `{ "tenant_id": "<seed:tenant_id>", "room_id": "<seed:join_session_room_id>", "display_name": "Bench Session", "metadata": "{}", "user_agent": "bench/1.0", "ttl_seconds": 3600 }` | atomic: joins the room (mirrors JoinRoom) AND mints TURN credentials for the freshly-inserted peer in one RPC. Uses a DEDICATED high-capacity room (`join_session_room_id`) — the main `room_id` is filled to its cap by JoinRoom's iters. `ttl_seconds` int32 = TURN credential lifetime; TURN config must be present (fail-closed). Returns new `peer_id` + ICE servers. |

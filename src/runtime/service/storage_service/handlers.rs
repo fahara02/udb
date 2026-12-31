@@ -16,6 +16,7 @@ use crate::ir::{
 use crate::proto::udb::core::storage::entity::v1 as storage_entity_pb;
 use crate::proto::udb::core::storage::services::v1 as storage_pb;
 
+use super::super::method_security::{claim_context_present, current_claim_context};
 use super::super::native_helpers::{
     emit_payload_event, metadata_project_id, native_next_page_token_for_total,
     native_offset_page_window, parse_uuid, tenant_only_native_service_context, update_mask_allows,
@@ -122,8 +123,31 @@ pub(super) fn require_quota_reservation(quota: i64, declared_size: i64) -> Resul
 /// The verified caller's account id, stored as a file's uploader. Empty for a
 /// caller without an account (a bare certificate, an in-process call).
 fn caller_user_id() -> String {
-    let subject = super::super::method_security::current_claim_context().subject;
+    let subject = current_claim_context().subject;
     Uuid::parse_str(subject.trim()).map_or_else(|_| String::new(), |id| id.to_string())
+}
+
+/// The owner a request names, as a canonical id. A person may name themselves;
+/// naming somebody else takes a service account or an admin scope, or anybody
+/// could put files on another person's account.
+fn authorized_owner(owner_user_id: &str) -> Result<String, Status> {
+    if owner_user_id.trim().is_empty() {
+        return Ok(String::new());
+    }
+    let owner = parse_uuid("owner_user_id", owner_user_id)?.to_string();
+    if claim_context_present() {
+        let ctx = current_claim_context();
+        if !(ctx.has_admin_scope() || ctx.is_service_account() || caller_user_id() == owner) {
+            return Err(crate::runtime::executor_utils::policy_status_with_code(
+                tonic::Code::PermissionDenied,
+                "storage",
+                "file_owner_not_self",
+                "a signed-in user may only own files themselves; naming another person as \
+                 owner_user_id takes a service account or an admin scope",
+            ));
+        }
+    }
+    Ok(owner)
 }
 
 /// Register a new upload's metadata row in `PENDING` state and mint the
@@ -144,6 +168,7 @@ pub(crate) async fn register_upload(
     // Fail closed on a filename that would escape the tenant/file object-key
     // prefix (path traversal / absolute path) before minting the key below.
     validate_object_key_filename(&req.filename)?;
+    req.owner_user_id = authorized_owner(&req.owner_user_id)?;
     // Per-tenant fair admission (held for the whole RPC) — one tenant's
     // upload flood can't starve shared object capacity.
     let _admit = svc.admit(&req.tenant_id, &req.project_id).await?;
@@ -1042,8 +1067,10 @@ pub(crate) async fn update_file(
             "reference_id",
             "reference_type",
             "is_public",
+            "owner_user_id",
         ],
     )?;
+    let owner_user_id = authorized_owner(&req.owner_user_id)?;
     if update_mask
         .as_ref()
         .is_some_and(|paths| paths.contains("is_public"))
@@ -1122,6 +1149,15 @@ pub(crate) async fn update_file(
             LogicalValue::Bool(req.is_public.unwrap_or(false)),
         );
         fields.push("is_public".to_string());
+    }
+    if update_mask_allows(&update_mask, "owner_user_id", !owner_user_id.is_empty()) {
+        // Taking a file away from another person needs the same right as giving one.
+        authorized_owner(&prior.owner_user_id)?;
+        record.insert(
+            "owner_user_id".to_string(),
+            logical_uuid_or_null(&owner_user_id),
+        );
+        fields.push("owner_user_id".to_string());
     }
     if !fields.is_empty() {
         runtime
@@ -1476,8 +1512,8 @@ pub(crate) struct UploadErasure {
     pub bytes_pending: i64,
 }
 
-/// Count the files `user_id` uploaded in the tenant and, with `delete`, delete
-/// each one the way DeleteFile HARD does, then blank the names their records
+/// Count the files that belong to `user_id` in the tenant (named as owner, or
+/// uploaded by them with no other owner named) and, with `delete`, delete each one the way DeleteFile HARD does, then blank the names their records
 /// keep. For a caller that already decided the person may be erased.
 pub(crate) async fn erase_uploads(
     svc: &StorageServiceImpl,
@@ -1495,10 +1531,12 @@ pub(crate) async fn erase_uploads(
             "file_id",
             "tenant_id",
             "uploaded_by",
+            "owner_user_id",
             "deleted_at",
             "filename",
         ],
     );
+    let owner = format!("COALESCE({}, {})", m.q("owner_user_id"), m.q("uploaded_by"));
     let failed =
         |err: sqlx::Error| storage_internal_status("erase_uploads", format!("file erasure: {err}"));
     let mut tx = crate::runtime::system_scope::tenant(pool, &tenant.to_string())
@@ -1518,7 +1556,6 @@ pub(crate) async fn erase_uploads(
         id = m.q("file_id"),
         rel = m.relation,
         tenant = m.q("tenant_id"),
-        owner = m.q("uploaded_by"),
         deleted = m.q("deleted_at"),
     ))
     .bind(tenant)
@@ -1567,7 +1604,6 @@ pub(crate) async fn erase_uploads(
         rel = m.relation,
         name = m.q("filename"),
         tenant = m.q("tenant_id"),
-        owner = m.q("uploaded_by"),
         deleted = m.q("deleted_at"),
     ))
     .bind(tenant)
@@ -1809,6 +1845,11 @@ pub(crate) async fn list_files(
     let _admit = svc.admit_read(&req.tenant_id).await?;
     let tenant_id = parse_uuid("tenant_id", &req.tenant_id)?.to_string();
     let type_filter = file_type_to_db(&req.file_type, "")?;
+    let owner_user_id = if req.owner_user_id.trim().is_empty() {
+        String::new()
+    } else {
+        parse_uuid("owner_user_id", &req.owner_user_id)?.to_string()
+    };
     let page_window = native_offset_page_window(req.page, req.page_size, &req.page_token, 50);
     let context = tenant_only_native_service_context(&metadata, &tenant_id);
     let runtime = svc.require_runtime()?;
@@ -1819,6 +1860,8 @@ pub(crate) async fn list_files(
         &req.reference_id,
         &req.reference_type,
         &req.uploaded_by,
+        &owner_user_id,
+        &req.filename_prefix,
     );
     // Count via the typed path (reads the per-tenant-bounded matching set). No
     // IR-level aggregate yet (P4.D), so this is a bounded scan, not a hot-path
@@ -1830,11 +1873,14 @@ pub(crate) async fn list_files(
         message_type: FILE_MSG.to_string(),
         filter: Some(filter),
         projection: Some(file_projection()),
-        sort: vec![LogicalSort {
-            field: "filename".to_string(),
-            direction: SortDirection::Asc,
-            nulls: NullOrder::Default,
-        }],
+        // The id settles equal names, or a file could show on two pages or none.
+        sort: ["filename", "file_id"]
+            .map(|field| LogicalSort {
+                field: field.to_string(),
+                direction: SortDirection::Asc,
+                nulls: NullOrder::Default,
+            })
+            .to_vec(),
         include: Vec::new(),
         pagination: Some(LogicalPagination::page(
             page_window.offset as u64,

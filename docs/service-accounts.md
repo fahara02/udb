@@ -15,6 +15,46 @@ protobuf JSON field names; every SDK exposes the same fields on its generated
 clients. All of these RPCs live on the native control-plane listener
 (`UDB_AUTH_GRPC_ADDR`, default `:50061`).
 
+## Create one
+
+Goal: an account for one backend service, with an API key.
+
+You need the control-plane address in `UDB_AUTH_TARGET` and an admin bearer in
+`UDB_AUTH_TOKEN` (or sign in once with `udb login`). Put the password in a file
+that only you can read.
+
+```bash
+# 1. The account. It prints the user_id.
+udb auth service-account create --tenant "$TENANT" --username billing-api \
+  --email billing-api@example.com --password-file billing-api.password
+
+# 2. The grant: the most it may ever do.
+udb auth grant create --tenant "$TENANT" --user "$USER_ID" --identity billing-api \
+  --scope udb:read --scope udb:write
+
+# 3. A key. It is written once, to a new file.
+udb auth api-key create --owner "$USER_ID" --name billing-api \
+  --scope udb:read --scope udb:write --out billing-api.key
+
+# 4. A role for your data rules (`udb policy apply`).
+udb auth role bind --principal "$USER_ID" --role svc_billing --tenant "$TENANT"
+```
+
+To declare all of this in a file instead, use `udb identity apply -f
+identities.yaml`, or `service_accounts:` in `udb.yaml` with `udb up`
+(example file:
+`examples/server_setup/udb.yaml`).
+
+It worked when `udb auth grant get --tenant "$TENANT" --user "$USER_ID"` shows
+the grant, and the service can call UDB with the key.
+
+| You see | Cause and fix |
+|---|---|
+| The account cannot sign in at all | It has no ACTIVE grant. Run step 2 |
+| `PERMISSION_DENIED` on a data call | No rule allows the role. Ask `udb authz explain <subject> <action> <resource>` |
+| A wildcard or admin scope is refused | A grant never holds them. Name each scope |
+| A scope outside the grant is refused for a key | Add it with `udb auth grant replace`, then `udb auth api-key update` |
+
 ## A service account in one minute
 
 A service account is two records, and it needs both:

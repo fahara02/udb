@@ -707,6 +707,99 @@ public final class VaultServiceGrpc {
     return getGetTransitKeyMethod;
   }
 
+  private static volatile io.grpc.MethodDescriptor<com.udb.core.vault.services.v1.ListTransitKeysRequest,
+      com.udb.core.vault.services.v1.ListTransitKeysResponse> getListTransitKeysMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "ListTransitKeys",
+      requestType = com.udb.core.vault.services.v1.ListTransitKeysRequest.class,
+      responseType = com.udb.core.vault.services.v1.ListTransitKeysResponse.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<com.udb.core.vault.services.v1.ListTransitKeysRequest,
+      com.udb.core.vault.services.v1.ListTransitKeysResponse> getListTransitKeysMethod() {
+    io.grpc.MethodDescriptor<com.udb.core.vault.services.v1.ListTransitKeysRequest, com.udb.core.vault.services.v1.ListTransitKeysResponse> getListTransitKeysMethod;
+    if ((getListTransitKeysMethod = VaultServiceGrpc.getListTransitKeysMethod) == null) {
+      synchronized (VaultServiceGrpc.class) {
+        if ((getListTransitKeysMethod = VaultServiceGrpc.getListTransitKeysMethod) == null) {
+          VaultServiceGrpc.getListTransitKeysMethod = getListTransitKeysMethod =
+              io.grpc.MethodDescriptor.<com.udb.core.vault.services.v1.ListTransitKeysRequest, com.udb.core.vault.services.v1.ListTransitKeysResponse>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "ListTransitKeys"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  com.udb.core.vault.services.v1.ListTransitKeysRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  com.udb.core.vault.services.v1.ListTransitKeysResponse.getDefaultInstance()))
+              .setSchemaDescriptor(new VaultServiceMethodDescriptorSupplier("ListTransitKeys"))
+              .build();
+        }
+      }
+    }
+    return getListTransitKeysMethod;
+  }
+
+  private static volatile io.grpc.MethodDescriptor<com.udb.core.vault.services.v1.ListSecretVersionsRequest,
+      com.udb.core.vault.services.v1.ListSecretVersionsResponse> getListSecretVersionsMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "ListSecretVersions",
+      requestType = com.udb.core.vault.services.v1.ListSecretVersionsRequest.class,
+      responseType = com.udb.core.vault.services.v1.ListSecretVersionsResponse.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<com.udb.core.vault.services.v1.ListSecretVersionsRequest,
+      com.udb.core.vault.services.v1.ListSecretVersionsResponse> getListSecretVersionsMethod() {
+    io.grpc.MethodDescriptor<com.udb.core.vault.services.v1.ListSecretVersionsRequest, com.udb.core.vault.services.v1.ListSecretVersionsResponse> getListSecretVersionsMethod;
+    if ((getListSecretVersionsMethod = VaultServiceGrpc.getListSecretVersionsMethod) == null) {
+      synchronized (VaultServiceGrpc.class) {
+        if ((getListSecretVersionsMethod = VaultServiceGrpc.getListSecretVersionsMethod) == null) {
+          VaultServiceGrpc.getListSecretVersionsMethod = getListSecretVersionsMethod =
+              io.grpc.MethodDescriptor.<com.udb.core.vault.services.v1.ListSecretVersionsRequest, com.udb.core.vault.services.v1.ListSecretVersionsResponse>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "ListSecretVersions"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  com.udb.core.vault.services.v1.ListSecretVersionsRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  com.udb.core.vault.services.v1.ListSecretVersionsResponse.getDefaultInstance()))
+              .setSchemaDescriptor(new VaultServiceMethodDescriptorSupplier("ListSecretVersions"))
+              .build();
+        }
+      }
+    }
+    return getListSecretVersionsMethod;
+  }
+
+  private static volatile io.grpc.MethodDescriptor<com.udb.core.vault.services.v1.ListDatabaseCredentialsRequest,
+      com.udb.core.vault.services.v1.ListDatabaseCredentialsResponse> getListDatabaseCredentialsMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "ListDatabaseCredentials",
+      requestType = com.udb.core.vault.services.v1.ListDatabaseCredentialsRequest.class,
+      responseType = com.udb.core.vault.services.v1.ListDatabaseCredentialsResponse.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<com.udb.core.vault.services.v1.ListDatabaseCredentialsRequest,
+      com.udb.core.vault.services.v1.ListDatabaseCredentialsResponse> getListDatabaseCredentialsMethod() {
+    io.grpc.MethodDescriptor<com.udb.core.vault.services.v1.ListDatabaseCredentialsRequest, com.udb.core.vault.services.v1.ListDatabaseCredentialsResponse> getListDatabaseCredentialsMethod;
+    if ((getListDatabaseCredentialsMethod = VaultServiceGrpc.getListDatabaseCredentialsMethod) == null) {
+      synchronized (VaultServiceGrpc.class) {
+        if ((getListDatabaseCredentialsMethod = VaultServiceGrpc.getListDatabaseCredentialsMethod) == null) {
+          VaultServiceGrpc.getListDatabaseCredentialsMethod = getListDatabaseCredentialsMethod =
+              io.grpc.MethodDescriptor.<com.udb.core.vault.services.v1.ListDatabaseCredentialsRequest, com.udb.core.vault.services.v1.ListDatabaseCredentialsResponse>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "ListDatabaseCredentials"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  com.udb.core.vault.services.v1.ListDatabaseCredentialsRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  com.udb.core.vault.services.v1.ListDatabaseCredentialsResponse.getDefaultInstance()))
+              .setSchemaDescriptor(new VaultServiceMethodDescriptorSupplier("ListDatabaseCredentials"))
+              .build();
+        }
+      }
+    }
+    return getListDatabaseCredentialsMethod;
+  }
+
   private static volatile io.grpc.MethodDescriptor<com.udb.core.vault.services.v1.BatchEncryptRequest,
       com.udb.core.vault.services.v1.BatchEncryptResponse> getBatchEncryptMethod;
 
@@ -894,8 +987,9 @@ public final class VaultServiceGrpc {
 
     /**
      * <pre>
-     * Soft-delete the latest version (recoverable bookkeeping state). The ciphertext
-     * is retained; use DestroySecret to crypto-shred.
+     * Soft-delete the newest version. GetSecret without a version then answers "not
+     * found" until UndeleteSecret or a new PutSecret; an older version is still read
+     * when it is named. The ciphertext is retained; use DestroySecret to crypto-shred.
      * </pre>
      */
     default void deleteSecret(com.udb.core.vault.services.v1.DeleteSecretRequest request,
@@ -1114,6 +1208,40 @@ public final class VaultServiceGrpc {
 
     /**
      * <pre>
+     * The transit keys of a tenant, by name: algorithm and versions, never key
+     * material. With policy rules for `vault.key.*`, only the names the caller may
+     * read (`vault.key.read`). READ-ONLY.
+     * </pre>
+     */
+    default void listTransitKeys(com.udb.core.vault.services.v1.ListTransitKeysRequest request,
+        io.grpc.stub.StreamObserver<com.udb.core.vault.services.v1.ListTransitKeysResponse> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getListTransitKeysMethod(), responseObserver);
+    }
+
+    /**
+     * <pre>
+     * The stored versions of one secret: number, state and time, never a value.
+     * A missing path is an empty list, not an error. READ-ONLY.
+     * </pre>
+     */
+    default void listSecretVersions(com.udb.core.vault.services.v1.ListSecretVersionsRequest request,
+        io.grpc.stub.StreamObserver<com.udb.core.vault.services.v1.ListSecretVersionsResponse> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getListSecretVersionsMethod(), responseObserver);
+    }
+
+    /**
+     * <pre>
+     * The database logins the vault issued: who they are for, their state and when
+     * they end, never a password. READ-ONLY.
+     * </pre>
+     */
+    default void listDatabaseCredentials(com.udb.core.vault.services.v1.ListDatabaseCredentialsRequest request,
+        io.grpc.stub.StreamObserver<com.udb.core.vault.services.v1.ListDatabaseCredentialsResponse> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getListDatabaseCredentialsMethod(), responseObserver);
+    }
+
+    /**
+     * <pre>
      * Encrypt MANY plaintexts under one transit key in a single call: the key is
      * unwrapped ONCE and each plaintext sealed with the active version, amortizing
      * the master-key unwrap over the batch. Order-preserving. AUDITED.
@@ -1242,8 +1370,9 @@ public final class VaultServiceGrpc {
 
     /**
      * <pre>
-     * Soft-delete the latest version (recoverable bookkeeping state). The ciphertext
-     * is retained; use DestroySecret to crypto-shred.
+     * Soft-delete the newest version. GetSecret without a version then answers "not
+     * found" until UndeleteSecret or a new PutSecret; an older version is still read
+     * when it is named. The ciphertext is retained; use DestroySecret to crypto-shred.
      * </pre>
      */
     public void deleteSecret(com.udb.core.vault.services.v1.DeleteSecretRequest request,
@@ -1480,6 +1609,43 @@ public final class VaultServiceGrpc {
 
     /**
      * <pre>
+     * The transit keys of a tenant, by name: algorithm and versions, never key
+     * material. With policy rules for `vault.key.*`, only the names the caller may
+     * read (`vault.key.read`). READ-ONLY.
+     * </pre>
+     */
+    public void listTransitKeys(com.udb.core.vault.services.v1.ListTransitKeysRequest request,
+        io.grpc.stub.StreamObserver<com.udb.core.vault.services.v1.ListTransitKeysResponse> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getListTransitKeysMethod(), getCallOptions()), request, responseObserver);
+    }
+
+    /**
+     * <pre>
+     * The stored versions of one secret: number, state and time, never a value.
+     * A missing path is an empty list, not an error. READ-ONLY.
+     * </pre>
+     */
+    public void listSecretVersions(com.udb.core.vault.services.v1.ListSecretVersionsRequest request,
+        io.grpc.stub.StreamObserver<com.udb.core.vault.services.v1.ListSecretVersionsResponse> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getListSecretVersionsMethod(), getCallOptions()), request, responseObserver);
+    }
+
+    /**
+     * <pre>
+     * The database logins the vault issued: who they are for, their state and when
+     * they end, never a password. READ-ONLY.
+     * </pre>
+     */
+    public void listDatabaseCredentials(com.udb.core.vault.services.v1.ListDatabaseCredentialsRequest request,
+        io.grpc.stub.StreamObserver<com.udb.core.vault.services.v1.ListDatabaseCredentialsResponse> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getListDatabaseCredentialsMethod(), getCallOptions()), request, responseObserver);
+    }
+
+    /**
+     * <pre>
      * Encrypt MANY plaintexts under one transit key in a single call: the key is
      * unwrapped ONCE and each plaintext sealed with the active version, amortizing
      * the master-key unwrap over the batch. Order-preserving. AUDITED.
@@ -1582,8 +1748,9 @@ public final class VaultServiceGrpc {
 
     /**
      * <pre>
-     * Soft-delete the latest version (recoverable bookkeeping state). The ciphertext
-     * is retained; use DestroySecret to crypto-shred.
+     * Soft-delete the newest version. GetSecret without a version then answers "not
+     * found" until UndeleteSecret or a new PutSecret; an older version is still read
+     * when it is named. The ciphertext is retained; use DestroySecret to crypto-shred.
      * </pre>
      */
     public com.udb.core.vault.services.v1.DeleteSecretResponse deleteSecret(com.udb.core.vault.services.v1.DeleteSecretRequest request) throws io.grpc.StatusException {
@@ -1802,6 +1969,40 @@ public final class VaultServiceGrpc {
 
     /**
      * <pre>
+     * The transit keys of a tenant, by name: algorithm and versions, never key
+     * material. With policy rules for `vault.key.*`, only the names the caller may
+     * read (`vault.key.read`). READ-ONLY.
+     * </pre>
+     */
+    public com.udb.core.vault.services.v1.ListTransitKeysResponse listTransitKeys(com.udb.core.vault.services.v1.ListTransitKeysRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getListTransitKeysMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * The stored versions of one secret: number, state and time, never a value.
+     * A missing path is an empty list, not an error. READ-ONLY.
+     * </pre>
+     */
+    public com.udb.core.vault.services.v1.ListSecretVersionsResponse listSecretVersions(com.udb.core.vault.services.v1.ListSecretVersionsRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getListSecretVersionsMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * The database logins the vault issued: who they are for, their state and when
+     * they end, never a password. READ-ONLY.
+     * </pre>
+     */
+    public com.udb.core.vault.services.v1.ListDatabaseCredentialsResponse listDatabaseCredentials(com.udb.core.vault.services.v1.ListDatabaseCredentialsRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getListDatabaseCredentialsMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
      * Encrypt MANY plaintexts under one transit key in a single call: the key is
      * unwrapped ONCE and each plaintext sealed with the active version, amortizing
      * the master-key unwrap over the batch. Order-preserving. AUDITED.
@@ -1902,8 +2103,9 @@ public final class VaultServiceGrpc {
 
     /**
      * <pre>
-     * Soft-delete the latest version (recoverable bookkeeping state). The ciphertext
-     * is retained; use DestroySecret to crypto-shred.
+     * Soft-delete the newest version. GetSecret without a version then answers "not
+     * found" until UndeleteSecret or a new PutSecret; an older version is still read
+     * when it is named. The ciphertext is retained; use DestroySecret to crypto-shred.
      * </pre>
      */
     public com.udb.core.vault.services.v1.DeleteSecretResponse deleteSecret(com.udb.core.vault.services.v1.DeleteSecretRequest request) {
@@ -2122,6 +2324,40 @@ public final class VaultServiceGrpc {
 
     /**
      * <pre>
+     * The transit keys of a tenant, by name: algorithm and versions, never key
+     * material. With policy rules for `vault.key.*`, only the names the caller may
+     * read (`vault.key.read`). READ-ONLY.
+     * </pre>
+     */
+    public com.udb.core.vault.services.v1.ListTransitKeysResponse listTransitKeys(com.udb.core.vault.services.v1.ListTransitKeysRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getListTransitKeysMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * The stored versions of one secret: number, state and time, never a value.
+     * A missing path is an empty list, not an error. READ-ONLY.
+     * </pre>
+     */
+    public com.udb.core.vault.services.v1.ListSecretVersionsResponse listSecretVersions(com.udb.core.vault.services.v1.ListSecretVersionsRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getListSecretVersionsMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * The database logins the vault issued: who they are for, their state and when
+     * they end, never a password. READ-ONLY.
+     * </pre>
+     */
+    public com.udb.core.vault.services.v1.ListDatabaseCredentialsResponse listDatabaseCredentials(com.udb.core.vault.services.v1.ListDatabaseCredentialsRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getListDatabaseCredentialsMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
      * Encrypt MANY plaintexts under one transit key in a single call: the key is
      * unwrapped ONCE and each plaintext sealed with the active version, amortizing
      * the master-key unwrap over the batch. Order-preserving. AUDITED.
@@ -2226,8 +2462,9 @@ public final class VaultServiceGrpc {
 
     /**
      * <pre>
-     * Soft-delete the latest version (recoverable bookkeeping state). The ciphertext
-     * is retained; use DestroySecret to crypto-shred.
+     * Soft-delete the newest version. GetSecret without a version then answers "not
+     * found" until UndeleteSecret or a new PutSecret; an older version is still read
+     * when it is named. The ciphertext is retained; use DestroySecret to crypto-shred.
      * </pre>
      */
     public com.google.common.util.concurrent.ListenableFuture<com.udb.core.vault.services.v1.DeleteSecretResponse> deleteSecret(
@@ -2464,6 +2701,43 @@ public final class VaultServiceGrpc {
 
     /**
      * <pre>
+     * The transit keys of a tenant, by name: algorithm and versions, never key
+     * material. With policy rules for `vault.key.*`, only the names the caller may
+     * read (`vault.key.read`). READ-ONLY.
+     * </pre>
+     */
+    public com.google.common.util.concurrent.ListenableFuture<com.udb.core.vault.services.v1.ListTransitKeysResponse> listTransitKeys(
+        com.udb.core.vault.services.v1.ListTransitKeysRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getListTransitKeysMethod(), getCallOptions()), request);
+    }
+
+    /**
+     * <pre>
+     * The stored versions of one secret: number, state and time, never a value.
+     * A missing path is an empty list, not an error. READ-ONLY.
+     * </pre>
+     */
+    public com.google.common.util.concurrent.ListenableFuture<com.udb.core.vault.services.v1.ListSecretVersionsResponse> listSecretVersions(
+        com.udb.core.vault.services.v1.ListSecretVersionsRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getListSecretVersionsMethod(), getCallOptions()), request);
+    }
+
+    /**
+     * <pre>
+     * The database logins the vault issued: who they are for, their state and when
+     * they end, never a password. READ-ONLY.
+     * </pre>
+     */
+    public com.google.common.util.concurrent.ListenableFuture<com.udb.core.vault.services.v1.ListDatabaseCredentialsResponse> listDatabaseCredentials(
+        com.udb.core.vault.services.v1.ListDatabaseCredentialsRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getListDatabaseCredentialsMethod(), getCallOptions()), request);
+    }
+
+    /**
+     * <pre>
      * Encrypt MANY plaintexts under one transit key in a single call: the key is
      * unwrapped ONCE and each plaintext sealed with the active version, amortizing
      * the master-key unwrap over the batch. Order-preserving. AUDITED.
@@ -2510,8 +2784,11 @@ public final class VaultServiceGrpc {
   private static final int METHODID_REWRAP = 19;
   private static final int METHODID_GET_TRANSIT_PUBLIC_KEY = 20;
   private static final int METHODID_GET_TRANSIT_KEY = 21;
-  private static final int METHODID_BATCH_ENCRYPT = 22;
-  private static final int METHODID_BATCH_DECRYPT = 23;
+  private static final int METHODID_LIST_TRANSIT_KEYS = 22;
+  private static final int METHODID_LIST_SECRET_VERSIONS = 23;
+  private static final int METHODID_LIST_DATABASE_CREDENTIALS = 24;
+  private static final int METHODID_BATCH_ENCRYPT = 25;
+  private static final int METHODID_BATCH_DECRYPT = 26;
 
   private static final class MethodHandlers<Req, Resp> implements
       io.grpc.stub.ServerCalls.UnaryMethod<Req, Resp>,
@@ -2617,6 +2894,18 @@ public final class VaultServiceGrpc {
         case METHODID_GET_TRANSIT_KEY:
           serviceImpl.getTransitKey((com.udb.core.vault.services.v1.GetTransitKeyRequest) request,
               (io.grpc.stub.StreamObserver<com.udb.core.vault.services.v1.GetTransitKeyResponse>) responseObserver);
+          break;
+        case METHODID_LIST_TRANSIT_KEYS:
+          serviceImpl.listTransitKeys((com.udb.core.vault.services.v1.ListTransitKeysRequest) request,
+              (io.grpc.stub.StreamObserver<com.udb.core.vault.services.v1.ListTransitKeysResponse>) responseObserver);
+          break;
+        case METHODID_LIST_SECRET_VERSIONS:
+          serviceImpl.listSecretVersions((com.udb.core.vault.services.v1.ListSecretVersionsRequest) request,
+              (io.grpc.stub.StreamObserver<com.udb.core.vault.services.v1.ListSecretVersionsResponse>) responseObserver);
+          break;
+        case METHODID_LIST_DATABASE_CREDENTIALS:
+          serviceImpl.listDatabaseCredentials((com.udb.core.vault.services.v1.ListDatabaseCredentialsRequest) request,
+              (io.grpc.stub.StreamObserver<com.udb.core.vault.services.v1.ListDatabaseCredentialsResponse>) responseObserver);
           break;
         case METHODID_BATCH_ENCRYPT:
           serviceImpl.batchEncrypt((com.udb.core.vault.services.v1.BatchEncryptRequest) request,
@@ -2798,6 +3087,27 @@ public final class VaultServiceGrpc {
               com.udb.core.vault.services.v1.GetTransitKeyRequest,
               com.udb.core.vault.services.v1.GetTransitKeyResponse>(
                 service, METHODID_GET_TRANSIT_KEY)))
+        .<com.udb.core.vault.services.v1.ListTransitKeysRequest, com.udb.core.vault.services.v1.ListTransitKeysResponse>addMethod(
+          getListTransitKeysMethod(),
+          io.grpc.stub.ServerCalls.<com.udb.core.vault.services.v1.ListTransitKeysRequest, com.udb.core.vault.services.v1.ListTransitKeysResponse>asyncUnaryCall(
+            new MethodHandlers<
+              com.udb.core.vault.services.v1.ListTransitKeysRequest,
+              com.udb.core.vault.services.v1.ListTransitKeysResponse>(
+                service, METHODID_LIST_TRANSIT_KEYS)))
+        .<com.udb.core.vault.services.v1.ListSecretVersionsRequest, com.udb.core.vault.services.v1.ListSecretVersionsResponse>addMethod(
+          getListSecretVersionsMethod(),
+          io.grpc.stub.ServerCalls.<com.udb.core.vault.services.v1.ListSecretVersionsRequest, com.udb.core.vault.services.v1.ListSecretVersionsResponse>asyncUnaryCall(
+            new MethodHandlers<
+              com.udb.core.vault.services.v1.ListSecretVersionsRequest,
+              com.udb.core.vault.services.v1.ListSecretVersionsResponse>(
+                service, METHODID_LIST_SECRET_VERSIONS)))
+        .<com.udb.core.vault.services.v1.ListDatabaseCredentialsRequest, com.udb.core.vault.services.v1.ListDatabaseCredentialsResponse>addMethod(
+          getListDatabaseCredentialsMethod(),
+          io.grpc.stub.ServerCalls.<com.udb.core.vault.services.v1.ListDatabaseCredentialsRequest, com.udb.core.vault.services.v1.ListDatabaseCredentialsResponse>asyncUnaryCall(
+            new MethodHandlers<
+              com.udb.core.vault.services.v1.ListDatabaseCredentialsRequest,
+              com.udb.core.vault.services.v1.ListDatabaseCredentialsResponse>(
+                service, METHODID_LIST_DATABASE_CREDENTIALS)))
         .<com.udb.core.vault.services.v1.BatchEncryptRequest, com.udb.core.vault.services.v1.BatchEncryptResponse>addMethod(
           getBatchEncryptMethod(),
           io.grpc.stub.ServerCalls.<com.udb.core.vault.services.v1.BatchEncryptRequest, com.udb.core.vault.services.v1.BatchEncryptResponse>asyncUnaryCall(
@@ -2882,6 +3192,9 @@ public final class VaultServiceGrpc {
               .addMethod(getRewrapMethod())
               .addMethod(getGetTransitPublicKeyMethod())
               .addMethod(getGetTransitKeyMethod())
+              .addMethod(getListTransitKeysMethod())
+              .addMethod(getListSecretVersionsMethod())
+              .addMethod(getListDatabaseCredentialsMethod())
               .addMethod(getBatchEncryptMethod())
               .addMethod(getBatchDecryptMethod())
               .build();

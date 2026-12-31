@@ -35,6 +35,7 @@ private static final long serialVersionUID = 0L;
     fileType_ = "";
     referenceId_ = "";
     referenceType_ = "";
+    ownerUserId_ = "";
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -377,6 +378,59 @@ private static final long serialVersionUID = 0L;
     return sizeBytes_;
   }
 
+  public static final int OWNER_USER_ID_FIELD_NUMBER = 11;
+  @SuppressWarnings("serial")
+  private volatile java.lang.Object ownerUserId_ = "";
+  /**
+   * <pre>
+   * The person the file belongs to, when that is not the caller: the user id
+   * (UUID format) the broker assigned to their account. Naming somebody
+   * else takes a service account or an admin scope. EraseUser with delete_files
+   * deletes the files a person owns.
+   * </pre>
+   *
+   * <code>string owner_user_id = 11 [json_name = "ownerUserId"];</code>
+   * @return The ownerUserId.
+   */
+  @java.lang.Override
+  public java.lang.String getOwnerUserId() {
+    java.lang.Object ref = ownerUserId_;
+    if (ref instanceof java.lang.String) {
+      return (java.lang.String) ref;
+    } else {
+      com.google.protobuf.ByteString bs =
+          (com.google.protobuf.ByteString) ref;
+      java.lang.String s = bs.toStringUtf8();
+      ownerUserId_ = s;
+      return s;
+    }
+  }
+  /**
+   * <pre>
+   * The person the file belongs to, when that is not the caller: the user id
+   * (UUID format) the broker assigned to their account. Naming somebody
+   * else takes a service account or an admin scope. EraseUser with delete_files
+   * deletes the files a person owns.
+   * </pre>
+   *
+   * <code>string owner_user_id = 11 [json_name = "ownerUserId"];</code>
+   * @return The bytes for ownerUserId.
+   */
+  @java.lang.Override
+  public com.google.protobuf.ByteString
+      getOwnerUserIdBytes() {
+    java.lang.Object ref = ownerUserId_;
+    if (ref instanceof java.lang.String) {
+      com.google.protobuf.ByteString b =
+          com.google.protobuf.ByteString.copyFromUtf8(
+              (java.lang.String) ref);
+      ownerUserId_ = b;
+      return b;
+    } else {
+      return (com.google.protobuf.ByteString) ref;
+    }
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -421,6 +475,9 @@ private static final long serialVersionUID = 0L;
     if (sizeBytes_ != 0L) {
       output.writeInt64(10, sizeBytes_);
     }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(ownerUserId_)) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 11, ownerUserId_);
+    }
     getUnknownFields().writeTo(output);
   }
 
@@ -463,6 +520,9 @@ private static final long serialVersionUID = 0L;
       size += com.google.protobuf.CodedOutputStream
         .computeInt64Size(10, sizeBytes_);
     }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(ownerUserId_)) {
+      size += com.google.protobuf.GeneratedMessage.computeStringSize(11, ownerUserId_);
+    }
     size += getUnknownFields().getSerializedSize();
     memoizedSize = size;
     return size;
@@ -501,6 +561,8 @@ private static final long serialVersionUID = 0L;
         != other.getExpiresInMinutes()) return false;
     if (getSizeBytes()
         != other.getSizeBytes()) return false;
+    if (!getOwnerUserId()
+        .equals(other.getOwnerUserId())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -536,6 +598,8 @@ private static final long serialVersionUID = 0L;
     hash = (37 * hash) + SIZE_BYTES_FIELD_NUMBER;
     hash = (53 * hash) + com.google.protobuf.Internal.hashLong(
         getSizeBytes());
+    hash = (37 * hash) + OWNER_USER_ID_FIELD_NUMBER;
+    hash = (53 * hash) + getOwnerUserId().hashCode();
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -677,6 +741,7 @@ private static final long serialVersionUID = 0L;
       isPublic_ = false;
       expiresInMinutes_ = 0;
       sizeBytes_ = 0L;
+      ownerUserId_ = "";
       return this;
     }
 
@@ -742,6 +807,9 @@ private static final long serialVersionUID = 0L;
       if (((from_bitField0_ & 0x00000200) != 0)) {
         result.sizeBytes_ = sizeBytes_;
       }
+      if (((from_bitField0_ & 0x00000400) != 0)) {
+        result.ownerUserId_ = ownerUserId_;
+      }
       result.bitField0_ |= to_bitField0_;
     }
 
@@ -800,6 +868,11 @@ private static final long serialVersionUID = 0L;
       }
       if (other.getSizeBytes() != 0L) {
         setSizeBytes(other.getSizeBytes());
+      }
+      if (!other.getOwnerUserId().isEmpty()) {
+        ownerUserId_ = other.ownerUserId_;
+        bitField0_ |= 0x00000400;
+        onChanged();
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -877,6 +950,11 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000200;
               break;
             } // case 80
+            case 90: {
+              ownerUserId_ = input.readStringRequireUtf8();
+              bitField0_ |= 0x00000400;
+              break;
+            } // case 90
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -1526,6 +1604,113 @@ private static final long serialVersionUID = 0L;
     public Builder clearSizeBytes() {
       bitField0_ = (bitField0_ & ~0x00000200);
       sizeBytes_ = 0L;
+      onChanged();
+      return this;
+    }
+
+    private java.lang.Object ownerUserId_ = "";
+    /**
+     * <pre>
+     * The person the file belongs to, when that is not the caller: the user id
+     * (UUID format) the broker assigned to their account. Naming somebody
+     * else takes a service account or an admin scope. EraseUser with delete_files
+     * deletes the files a person owns.
+     * </pre>
+     *
+     * <code>string owner_user_id = 11 [json_name = "ownerUserId"];</code>
+     * @return The ownerUserId.
+     */
+    public java.lang.String getOwnerUserId() {
+      java.lang.Object ref = ownerUserId_;
+      if (!(ref instanceof java.lang.String)) {
+        com.google.protobuf.ByteString bs =
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        ownerUserId_ = s;
+        return s;
+      } else {
+        return (java.lang.String) ref;
+      }
+    }
+    /**
+     * <pre>
+     * The person the file belongs to, when that is not the caller: the user id
+     * (UUID format) the broker assigned to their account. Naming somebody
+     * else takes a service account or an admin scope. EraseUser with delete_files
+     * deletes the files a person owns.
+     * </pre>
+     *
+     * <code>string owner_user_id = 11 [json_name = "ownerUserId"];</code>
+     * @return The bytes for ownerUserId.
+     */
+    public com.google.protobuf.ByteString
+        getOwnerUserIdBytes() {
+      java.lang.Object ref = ownerUserId_;
+      if (ref instanceof String) {
+        com.google.protobuf.ByteString b =
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        ownerUserId_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+    /**
+     * <pre>
+     * The person the file belongs to, when that is not the caller: the user id
+     * (UUID format) the broker assigned to their account. Naming somebody
+     * else takes a service account or an admin scope. EraseUser with delete_files
+     * deletes the files a person owns.
+     * </pre>
+     *
+     * <code>string owner_user_id = 11 [json_name = "ownerUserId"];</code>
+     * @param value The ownerUserId to set.
+     * @return This builder for chaining.
+     */
+    public Builder setOwnerUserId(
+        java.lang.String value) {
+      if (value == null) { throw new NullPointerException(); }
+      ownerUserId_ = value;
+      bitField0_ |= 0x00000400;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * The person the file belongs to, when that is not the caller: the user id
+     * (UUID format) the broker assigned to their account. Naming somebody
+     * else takes a service account or an admin scope. EraseUser with delete_files
+     * deletes the files a person owns.
+     * </pre>
+     *
+     * <code>string owner_user_id = 11 [json_name = "ownerUserId"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearOwnerUserId() {
+      ownerUserId_ = getDefaultInstance().getOwnerUserId();
+      bitField0_ = (bitField0_ & ~0x00000400);
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * The person the file belongs to, when that is not the caller: the user id
+     * (UUID format) the broker assigned to their account. Naming somebody
+     * else takes a service account or an admin scope. EraseUser with delete_files
+     * deletes the files a person owns.
+     * </pre>
+     *
+     * <code>string owner_user_id = 11 [json_name = "ownerUserId"];</code>
+     * @param value The bytes for ownerUserId to set.
+     * @return This builder for chaining.
+     */
+    public Builder setOwnerUserIdBytes(
+        com.google.protobuf.ByteString value) {
+      if (value == null) { throw new NullPointerException(); }
+      checkByteStringIsUtf8(value);
+      ownerUserId_ = value;
+      bitField0_ |= 0x00000400;
       onChanged();
       return this;
     }

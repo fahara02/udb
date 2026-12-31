@@ -94,6 +94,9 @@ class TableSpec(Generic[Row]):
     #: Columns ``update_if`` and ``update_with_retry`` never write, besides the key.
     #: Empty means the conventional tenant and project column names.
     update_excluded: tuple[str, ...] = ()
+    #: The declared unique keys. When given, a key that covers neither the primary key
+    #: nor one of them is refused; ``None`` means they are not known.
+    unique_keys: tuple[tuple[str, ...], ...] | None = None
 
 
 @dataclass
@@ -160,6 +163,22 @@ class _TableBase(Generic[Row]):
             key[column] = value
         if not key:
             raise ValueError(f"udb: {self._spec.message_type} declares no primary key")
+        return key
+
+    def _require_key(self, key: Mapping[str, Any]) -> Mapping[str, Any]:
+        """Refuse a key with a part missing: as a filter it would match other rows too."""
+        name = self._spec.message_type
+        if not key:
+            raise ValueError(f"udb: {name} key is empty")
+        for column, value in key.items():
+            if value is None:
+                raise ValueError(f"udb: {name} has no value for key column {column}")
+        if self._spec.unique_keys is not None:
+            declared = [k for k in (self._spec.key, *self._spec.unique_keys) if k]
+            if not any(set(k) <= set(key) for k in declared):
+                raise ValueError(
+                    f"udb: {name} key {sorted(key)} covers neither the primary key nor a unique key"
+                )
         return key
 
     def _select_request(
@@ -251,7 +270,8 @@ class _TableBase(Generic[Row]):
         )
 
     def _after_write(self, response: Any) -> None:
-        if response.affected_rows == 0:
+        # A replay of an idempotency key writes nothing and is still a success.
+        if response.affected_rows == 0 and not response.was_duplicate:
             raise UdbNotFound(f"udb: not found: {self._spec.message_type} was left untouched")
         self._client.remember_write(response)
 
@@ -304,6 +324,11 @@ class _TableBase(Generic[Row]):
     def _update_if_request(
         self, next_row: Mapping[str, Any], expected: Mapping[str, Any], idempotency_key: str
     ) -> types_pb2.UpdateRequest:
+        if not expected:
+            raise ValueError(
+                f"udb: {self._spec.message_type}.update_if: expected precondition is empty; "
+                "refusing to run an unconditional update"
+            )
         return self._update_request(
             self._fields_of(self.key_of(next_row)),
             self._updatable(self._fields_of(next_row)),
@@ -363,6 +388,7 @@ class Table(_TableBase[Row]):
 
     def get(self, key: Mapping[str, Any], *, include_pii: bool = False) -> Row:
         """The row with ``key``. A missing row raises :class:`UdbNotFound`."""
+        self._require_key(key)
         return self._single(self.select(key, limit=2, include_pii=include_pii), key)
 
     def select(
@@ -481,7 +507,7 @@ class Table(_TableBase[Row]):
         """Set only the given columns; ``None`` clears a column. A missing row
         raises :class:`UdbNotFound` and nothing is written."""
         request = self._update_request(
-            self._fields_of(key), self._patch_fields(changes), None, None, 1, idempotency_key
+            self._fields_of(self._require_key(key)), self._patch_fields(changes), None, None, 1, idempotency_key
         )
         self._client.remember_write(self._call("Update", request))
 
@@ -526,12 +552,12 @@ class Table(_TableBase[Row]):
     ) -> None:
         """Add ``deltas`` to numeric columns, atomically on the broker, with no
         read-modify-write window."""
-        request = self._update_request(self._fields_of(key), None, None, deltas, 1, idempotency_key)
+        request = self._update_request(self._fields_of(self._require_key(key)), None, None, deltas, 1, idempotency_key)
         self._client.remember_write(self._call("Update", request))
 
     def delete(self, key: Mapping[str, Any], *, idempotency_key: str = "") -> None:
         """Remove the row with ``key``. A missing row raises :class:`UdbNotFound`."""
-        request = self._delete_request(self._fields_of(key), None, 1, idempotency_key)
+        request = self._delete_request(self._fields_of(self._require_key(key)), None, 1, idempotency_key)
         self._client.remember_write(self._call("Delete", request))
 
     # The filter-first verbs behind :class:`Repo`.
@@ -563,6 +589,7 @@ class AsyncTable(_TableBase[Row]):
 
     async def get(self, key: Mapping[str, Any], *, include_pii: bool = False) -> Row:
         """See :meth:`Table.get`."""
+        self._require_key(key)
         return self._single(await self.select(key, limit=2, include_pii=include_pii), key)
 
     async def select(
@@ -665,7 +692,7 @@ class AsyncTable(_TableBase[Row]):
     ) -> None:
         """See :meth:`Table.patch`."""
         request = self._update_request(
-            self._fields_of(key), self._patch_fields(changes), None, None, 1, idempotency_key
+            self._fields_of(self._require_key(key)), self._patch_fields(changes), None, None, 1, idempotency_key
         )
         self._client.remember_write(await self._call("Update", request))
 
@@ -708,12 +735,12 @@ class AsyncTable(_TableBase[Row]):
         self, key: Mapping[str, Any], deltas: Mapping[str, float], *, idempotency_key: str = ""
     ) -> None:
         """See :meth:`Table.increment`."""
-        request = self._update_request(self._fields_of(key), None, None, deltas, 1, idempotency_key)
+        request = self._update_request(self._fields_of(self._require_key(key)), None, None, deltas, 1, idempotency_key)
         self._client.remember_write(await self._call("Update", request))
 
     async def delete(self, key: Mapping[str, Any], *, idempotency_key: str = "") -> None:
         """See :meth:`Table.delete`."""
-        request = self._delete_request(self._fields_of(key), None, 1, idempotency_key)
+        request = self._delete_request(self._fields_of(self._require_key(key)), None, 1, idempotency_key)
         self._client.remember_write(await self._call("Delete", request))
 
     async def _guarded_update(
@@ -779,6 +806,10 @@ class Repo(_RepoBase[Row]):
         """One page of rows matching ``where``. A row that fails to decode fails the page."""
         return self._table.select(where, **options)
 
+    def count(self, where: Filter | None = None) -> int:
+        """How many rows match ``where``."""
+        return self._table.count(where)
+
     def get(self, where: Filter, *, include_pii: bool = False) -> Row | None:
         """The row identified by its FULL primary key, or ``None`` when absent. A
         partial key is refused before the RPC: use :meth:`find_first` for other lookups."""
@@ -823,6 +854,10 @@ class AsyncRepo(_RepoBase[Row]):
     async def list(self, where: Filter | None = None, **options: Any) -> TablePage[Row]:
         """See :meth:`Repo.list`."""
         return await self._table.select(where, **options)
+
+    async def count(self, where: Filter | None = None) -> int:
+        """See :meth:`Repo.count`."""
+        return await self._table.count(where)
 
     async def get(self, where: Filter, *, include_pii: bool = False) -> Row | None:
         """See :meth:`Repo.get`."""

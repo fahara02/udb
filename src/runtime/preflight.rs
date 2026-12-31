@@ -1,4 +1,4 @@
-//! Enterprise startup preflight (UDB_FRICTION §2).
+//! Enterprise startup preflight.
 //!
 //! In a hardened/enterprise deployment several hard prerequisites previously
 //! surfaced only ONE AT A TIME as runtime failures on a fresh start — encryption
@@ -377,7 +377,7 @@ pub fn log_findings(findings: &[PreflightFinding]) {
         total = findings.len(),
         will_fail = fails,
         "enterprise preflight: {} prerequisite(s) unmet — listing ALL now so you don't \
-         discover them one-restart-at-a-time (UDB_FRICTION §2)",
+         discover them one-restart-at-a-time",
         findings.len()
     );
     for finding in findings {

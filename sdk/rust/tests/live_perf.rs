@@ -805,6 +805,10 @@ fn is_capability_skip(rpc: &RpcPlan, outcome: &Outcome) -> bool {
         return false;
     }
     let detail = outcome.1.to_lowercase();
+    if rpc.rpc == "JoinRoomAsGuest" {
+        // Guests need a media server.
+        return detail.contains("livekit sfu");
+    }
     detail.is_empty()
         || detail.contains("webrtc egress")
         || detail.contains("egress is not enabled")

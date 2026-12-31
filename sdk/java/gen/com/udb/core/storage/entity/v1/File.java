@@ -52,6 +52,7 @@ private static final long serialVersionUID = 0L;
     scanVerdict_ = 0;
     scannedBy_ = "";
     scanDetail_ = "";
+    ownerUserId_ = "";
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -814,7 +815,8 @@ private static final long serialVersionUID = 0L;
   private volatile java.lang.Object uploadedBy_ = "";
   /**
    * <pre>
-   * &#64;inject_tag: gorm:"column:uploaded_by"
+   * The verified caller that registered the upload, a person or a service
+   * account. Never taken from a request. Empty on files registered before 0.6.34.
    * </pre>
    *
    * <code>string uploaded_by = 19 [json_name = "uploadedBy", (.udb.core.common.v1.pg_column) = { ... }</code>
@@ -835,7 +837,8 @@ private static final long serialVersionUID = 0L;
   }
   /**
    * <pre>
-   * &#64;inject_tag: gorm:"column:uploaded_by"
+   * The verified caller that registered the upload, a person or a service
+   * account. Never taken from a request. Empty on files registered before 0.6.34.
    * </pre>
    *
    * <code>string uploaded_by = 19 [json_name = "uploadedBy", (.udb.core.common.v1.pg_column) = { ... }</code>
@@ -1131,6 +1134,55 @@ private static final long serialVersionUID = 0L;
     }
   }
 
+  public static final int OWNER_USER_ID_FIELD_NUMBER = 27;
+  @SuppressWarnings("serial")
+  private volatile java.lang.Object ownerUserId_ = "";
+  /**
+   * <pre>
+   * The person this file belongs to. Empty means the uploader (`uploaded_by`):
+   * a service that uploads for somebody names them here.
+   * </pre>
+   *
+   * <code>string owner_user_id = 27 [json_name = "ownerUserId", (.udb.core.common.v1.pg_column) = { ... }</code>
+   * @return The ownerUserId.
+   */
+  @java.lang.Override
+  public java.lang.String getOwnerUserId() {
+    java.lang.Object ref = ownerUserId_;
+    if (ref instanceof java.lang.String) {
+      return (java.lang.String) ref;
+    } else {
+      com.google.protobuf.ByteString bs =
+          (com.google.protobuf.ByteString) ref;
+      java.lang.String s = bs.toStringUtf8();
+      ownerUserId_ = s;
+      return s;
+    }
+  }
+  /**
+   * <pre>
+   * The person this file belongs to. Empty means the uploader (`uploaded_by`):
+   * a service that uploads for somebody names them here.
+   * </pre>
+   *
+   * <code>string owner_user_id = 27 [json_name = "ownerUserId", (.udb.core.common.v1.pg_column) = { ... }</code>
+   * @return The bytes for ownerUserId.
+   */
+  @java.lang.Override
+  public com.google.protobuf.ByteString
+      getOwnerUserIdBytes() {
+    java.lang.Object ref = ownerUserId_;
+    if (ref instanceof java.lang.String) {
+      com.google.protobuf.ByteString b =
+          com.google.protobuf.ByteString.copyFromUtf8(
+              (java.lang.String) ref);
+      ownerUserId_ = b;
+      return b;
+    } else {
+      return (com.google.protobuf.ByteString) ref;
+    }
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -1222,6 +1274,9 @@ private static final long serialVersionUID = 0L;
     }
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(scanDetail_)) {
       com.google.protobuf.GeneratedMessage.writeString(output, 26, scanDetail_);
+    }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(ownerUserId_)) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 27, ownerUserId_);
     }
     getUnknownFields().writeTo(output);
   }
@@ -1319,6 +1374,9 @@ private static final long serialVersionUID = 0L;
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(scanDetail_)) {
       size += com.google.protobuf.GeneratedMessage.computeStringSize(26, scanDetail_);
     }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(ownerUserId_)) {
+      size += com.google.protobuf.GeneratedMessage.computeStringSize(27, ownerUserId_);
+    }
     size += getUnknownFields().getSerializedSize();
     memoizedSize = size;
     return size;
@@ -1395,6 +1453,8 @@ private static final long serialVersionUID = 0L;
         .equals(other.getScannedBy())) return false;
     if (!getScanDetail()
         .equals(other.getScanDetail())) return false;
+    if (!getOwnerUserId()
+        .equals(other.getOwnerUserId())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -1468,6 +1528,8 @@ private static final long serialVersionUID = 0L;
     hash = (53 * hash) + getScannedBy().hashCode();
     hash = (37 * hash) + SCAN_DETAIL_FIELD_NUMBER;
     hash = (53 * hash) + getScanDetail().hashCode();
+    hash = (37 * hash) + OWNER_USER_ID_FIELD_NUMBER;
+    hash = (53 * hash) + getOwnerUserId().hashCode();
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -1654,6 +1716,7 @@ private static final long serialVersionUID = 0L;
       }
       scannedBy_ = "";
       scanDetail_ = "";
+      ownerUserId_ = "";
       return this;
     }
 
@@ -1777,6 +1840,9 @@ private static final long serialVersionUID = 0L;
       }
       if (((from_bitField0_ & 0x02000000) != 0)) {
         result.scanDetail_ = scanDetail_;
+      }
+      if (((from_bitField0_ & 0x04000000) != 0)) {
+        result.ownerUserId_ = ownerUserId_;
       }
       result.bitField0_ |= to_bitField0_;
     }
@@ -1903,6 +1969,11 @@ private static final long serialVersionUID = 0L;
       if (!other.getScanDetail().isEmpty()) {
         scanDetail_ = other.scanDetail_;
         bitField0_ |= 0x02000000;
+        onChanged();
+      }
+      if (!other.getOwnerUserId().isEmpty()) {
+        ownerUserId_ = other.ownerUserId_;
+        bitField0_ |= 0x04000000;
         onChanged();
       }
       this.mergeUnknownFields(other.getUnknownFields());
@@ -2069,6 +2140,11 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x02000000;
               break;
             } // case 210
+            case 218: {
+              ownerUserId_ = input.readStringRequireUtf8();
+              bitField0_ |= 0x04000000;
+              break;
+            } // case 218
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -3697,7 +3773,8 @@ private static final long serialVersionUID = 0L;
     private java.lang.Object uploadedBy_ = "";
     /**
      * <pre>
-     * &#64;inject_tag: gorm:"column:uploaded_by"
+     * The verified caller that registered the upload, a person or a service
+     * account. Never taken from a request. Empty on files registered before 0.6.34.
      * </pre>
      *
      * <code>string uploaded_by = 19 [json_name = "uploadedBy", (.udb.core.common.v1.pg_column) = { ... }</code>
@@ -3717,7 +3794,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * &#64;inject_tag: gorm:"column:uploaded_by"
+     * The verified caller that registered the upload, a person or a service
+     * account. Never taken from a request. Empty on files registered before 0.6.34.
      * </pre>
      *
      * <code>string uploaded_by = 19 [json_name = "uploadedBy", (.udb.core.common.v1.pg_column) = { ... }</code>
@@ -3738,7 +3816,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * &#64;inject_tag: gorm:"column:uploaded_by"
+     * The verified caller that registered the upload, a person or a service
+     * account. Never taken from a request. Empty on files registered before 0.6.34.
      * </pre>
      *
      * <code>string uploaded_by = 19 [json_name = "uploadedBy", (.udb.core.common.v1.pg_column) = { ... }</code>
@@ -3755,7 +3834,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * &#64;inject_tag: gorm:"column:uploaded_by"
+     * The verified caller that registered the upload, a person or a service
+     * account. Never taken from a request. Empty on files registered before 0.6.34.
      * </pre>
      *
      * <code>string uploaded_by = 19 [json_name = "uploadedBy", (.udb.core.common.v1.pg_column) = { ... }</code>
@@ -3769,7 +3849,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * &#64;inject_tag: gorm:"column:uploaded_by"
+     * The verified caller that registered the upload, a person or a service
+     * account. Never taken from a request. Empty on files registered before 0.6.34.
      * </pre>
      *
      * <code>string uploaded_by = 19 [json_name = "uploadedBy", (.udb.core.common.v1.pg_column) = { ... }</code>
@@ -4579,6 +4660,103 @@ private static final long serialVersionUID = 0L;
       checkByteStringIsUtf8(value);
       scanDetail_ = value;
       bitField0_ |= 0x02000000;
+      onChanged();
+      return this;
+    }
+
+    private java.lang.Object ownerUserId_ = "";
+    /**
+     * <pre>
+     * The person this file belongs to. Empty means the uploader (`uploaded_by`):
+     * a service that uploads for somebody names them here.
+     * </pre>
+     *
+     * <code>string owner_user_id = 27 [json_name = "ownerUserId", (.udb.core.common.v1.pg_column) = { ... }</code>
+     * @return The ownerUserId.
+     */
+    public java.lang.String getOwnerUserId() {
+      java.lang.Object ref = ownerUserId_;
+      if (!(ref instanceof java.lang.String)) {
+        com.google.protobuf.ByteString bs =
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        ownerUserId_ = s;
+        return s;
+      } else {
+        return (java.lang.String) ref;
+      }
+    }
+    /**
+     * <pre>
+     * The person this file belongs to. Empty means the uploader (`uploaded_by`):
+     * a service that uploads for somebody names them here.
+     * </pre>
+     *
+     * <code>string owner_user_id = 27 [json_name = "ownerUserId", (.udb.core.common.v1.pg_column) = { ... }</code>
+     * @return The bytes for ownerUserId.
+     */
+    public com.google.protobuf.ByteString
+        getOwnerUserIdBytes() {
+      java.lang.Object ref = ownerUserId_;
+      if (ref instanceof String) {
+        com.google.protobuf.ByteString b =
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        ownerUserId_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+    /**
+     * <pre>
+     * The person this file belongs to. Empty means the uploader (`uploaded_by`):
+     * a service that uploads for somebody names them here.
+     * </pre>
+     *
+     * <code>string owner_user_id = 27 [json_name = "ownerUserId", (.udb.core.common.v1.pg_column) = { ... }</code>
+     * @param value The ownerUserId to set.
+     * @return This builder for chaining.
+     */
+    public Builder setOwnerUserId(
+        java.lang.String value) {
+      if (value == null) { throw new NullPointerException(); }
+      ownerUserId_ = value;
+      bitField0_ |= 0x04000000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * The person this file belongs to. Empty means the uploader (`uploaded_by`):
+     * a service that uploads for somebody names them here.
+     * </pre>
+     *
+     * <code>string owner_user_id = 27 [json_name = "ownerUserId", (.udb.core.common.v1.pg_column) = { ... }</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearOwnerUserId() {
+      ownerUserId_ = getDefaultInstance().getOwnerUserId();
+      bitField0_ = (bitField0_ & ~0x04000000);
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * The person this file belongs to. Empty means the uploader (`uploaded_by`):
+     * a service that uploads for somebody names them here.
+     * </pre>
+     *
+     * <code>string owner_user_id = 27 [json_name = "ownerUserId", (.udb.core.common.v1.pg_column) = { ... }</code>
+     * @param value The bytes for ownerUserId to set.
+     * @return This builder for chaining.
+     */
+    public Builder setOwnerUserIdBytes(
+        com.google.protobuf.ByteString value) {
+      if (value == null) { throw new NullPointerException(); }
+      checkByteStringIsUtf8(value);
+      ownerUserId_ = value;
+      bitField0_ |= 0x04000000;
       onChanged();
       return this;
     }

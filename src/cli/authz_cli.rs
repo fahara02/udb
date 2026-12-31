@@ -772,7 +772,7 @@ pub(super) fn attach_correlation_id<T>(request: &mut Request<T>) {
 pub(super) fn with_metadata<T>(message: T) -> Request<T> {
     let mut request = Request::new(message);
     attach_correlation_id(&mut request);
-    if let Ok(token) = env::var("UDB_AUTH_TOKEN").or_else(|_| env::var("UDB_BEARER_TOKEN")) {
+    if let Some(token) = super::saved_login::bearer() {
         let token = token.trim();
         if !token.is_empty() {
             if token.bytes().any(|b| matches!(b, b'\r' | b'\n')) {

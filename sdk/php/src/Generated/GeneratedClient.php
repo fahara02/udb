@@ -19,10 +19,10 @@ use Grpc\BaseStub;
  * the embedded proto descriptor set by `udb sdk generate`, so its surface can
  * never drift from the wire contract.
  *
- *   UDB version ...... 0.6.33
+ *   UDB version ...... 0.6.34
  *   Protocol version . 1.0.0
  *   Services ......... 29
- *   RPCs ............. 446
+ *   RPCs ............. 449
  *
  * This class COMPOSES WITH the hand-written layer; it does not replace it:
  *   - it reuses {@see UdbMetadata} for the eight broker headers,
@@ -376,7 +376,10 @@ final class GeneratedClient
         "GetTransitPublicKey" => "read_only",
         "Hmac" => "mutation",
         "LeaseOAuthToken" => "mutation",
+        "ListDatabaseCredentials" => "read_only",
+        "ListSecretVersions" => "read_only",
         "ListSecrets" => "read_only",
+        "ListTransitKeys" => "read_only",
         "PutSecret" => "mutation",
         "RevokeDatabaseCredentials" => "destructive",
         "Rewrap" => "mutation",
@@ -831,7 +834,10 @@ final class GeneratedClient
         "VaultService/GetTransitPublicKey" => "read_only",
         "VaultService/Hmac" => "mutation",
         "VaultService/LeaseOAuthToken" => "mutation",
+        "VaultService/ListDatabaseCredentials" => "read_only",
+        "VaultService/ListSecretVersions" => "read_only",
         "VaultService/ListSecrets" => "read_only",
+        "VaultService/ListTransitKeys" => "read_only",
         "VaultService/PutSecret" => "mutation",
         "VaultService/RevokeDatabaseCredentials" => "destructive",
         "VaultService/Rewrap" => "mutation",
@@ -1286,7 +1292,10 @@ final class GeneratedClient
         "VaultService/GetTransitPublicKey" => "get_transit_public_key",
         "VaultService/Hmac" => "hmac",
         "VaultService/LeaseOAuthToken" => "lease_oauth_token",
+        "VaultService/ListDatabaseCredentials" => "list_database_credentials",
+        "VaultService/ListSecretVersions" => "list_secret_versions",
         "VaultService/ListSecrets" => "list_secrets",
+        "VaultService/ListTransitKeys" => "list_transit_keys",
         "VaultService/PutSecret" => "put_secret",
         "VaultService/RevokeDatabaseCredentials" => "revoke_database_credentials",
         "VaultService/Rewrap" => "rewrap",
@@ -1740,7 +1749,10 @@ final class GeneratedClient
         "VaultService/GetTransitPublicKey" => "vaultGetTransitPublicKey",
         "VaultService/Hmac" => "vaultHmac",
         "VaultService/LeaseOAuthToken" => "leaseOauthToken",
+        "VaultService/ListDatabaseCredentials" => "vaultListDatabaseCredentials",
+        "VaultService/ListSecretVersions" => "vaultListSecretVersions",
         "VaultService/ListSecrets" => "listSecrets",
+        "VaultService/ListTransitKeys" => "vaultListTransitKeys",
         "VaultService/PutSecret" => "putSecret",
         "VaultService/RevokeDatabaseCredentials" => "revokeDatabaseCredentials",
         "VaultService/Rewrap" => "vaultRewrap",
@@ -2194,7 +2206,10 @@ final class GeneratedClient
         "VaultService/GetTransitPublicKey" => "post",
         "VaultService/Hmac" => "post",
         "VaultService/LeaseOAuthToken" => "post",
+        "VaultService/ListDatabaseCredentials" => "get",
+        "VaultService/ListSecretVersions" => "get",
         "VaultService/ListSecrets" => "get",
+        "VaultService/ListTransitKeys" => "get",
         "VaultService/PutSecret" => "post",
         "VaultService/RevokeDatabaseCredentials" => "post",
         "VaultService/Rewrap" => "post",
@@ -2648,7 +2663,10 @@ final class GeneratedClient
         "VaultService/GetTransitPublicKey" => "/v1/vault/transit:publicKey",
         "VaultService/Hmac" => "/v1/vault/transit:hmac",
         "VaultService/LeaseOAuthToken" => "/v1/vault/oauth-tokens/{secret_path=**}:lease",
+        "VaultService/ListDatabaseCredentials" => "/v1/vault/database/credentials",
+        "VaultService/ListSecretVersions" => "/v1/vault/secret-versions/{secret_path=**}",
         "VaultService/ListSecrets" => "/v1/vault/secrets",
+        "VaultService/ListTransitKeys" => "/v1/vault/transit/keys",
         "VaultService/PutSecret" => "/v1/vault/secrets:put",
         "VaultService/RevokeDatabaseCredentials" => "/v1/vault/database/credentials/{lease_id}:revoke",
         "VaultService/Rewrap" => "/v1/vault/transit:rewrap",
@@ -2873,7 +2891,7 @@ final class GeneratedClient
         "udb.core.notification.entity.v1.NotificationTemplate" => ['table' => "notification_templates", 'primary_keys' => ["template_id"], 'fields' => ["template_id", "event_type", "channel", "subject_template", "body_template", "locale", "is_active", "created_at", "updated_at", "deleted_at", "created_by", "deleted_by", "tenant_id", "project_id"], 'relations_json' => "[{\"name\":\"notification_logs\",\"kind\":\"has_many\",\"local_fields\":[\"template_id\"],\"target_message_type\":\"udb.core.notification.entity.v1.NotificationLog\",\"target_table\":\"udb_notification.notification_logs\",\"target_fields\":[\"template_id\"],\"on_delete\":\"SET NULL\",\"on_update\":\"NO ACTION\"}]", 'version_field' => "", 'tenant_field' => "tenant_id", 'project_field' => "project_id", 'php_type' => "Udb\Core\Notification\Entity\V1\NotificationTemplate"],
         "udb.core.scheduler.entity.v1.ScheduledJob" => ['table' => "scheduled_jobs", 'primary_keys' => ["job_id"], 'fields' => ["job_id", "tenant_id", "project_id", "name", "schedule_type", "cron_expression", "payload", "target_topic", "status", "next_fire_at", "last_fired_at", "max_attempts", "attempt_count", "backoff_seconds", "audit_info", "deleted_at", "deleted_by", "created_at", "updated_at", "created_by"], 'relations_json' => "[]", 'version_field' => "", 'tenant_field' => "tenant_id", 'project_field' => "project_id", 'php_type' => "Udb\Core\Scheduler\Entity\V1\ScheduledJob"],
         "udb.core.search.entity.v1.SearchIndex" => ['table' => "search_indexes", 'primary_keys' => ["index_id"], 'fields' => ["index_id", "tenant_id", "index_name", "source_message_type", "backend", "resource_name", "vector_dims", "tenant_column", "source_cdc_topic", "status", "created_at", "updated_at", "metadata_json", "created_by"], 'relations_json' => "[]", 'version_field' => "", 'tenant_field' => "tenant_id", 'project_field' => "", 'php_type' => "Udb\Core\Search\Entity\V1\SearchIndex"],
-        "udb.core.storage.entity.v1.File" => ['table' => "files", 'primary_keys' => ["file_id"], 'fields' => ["file_id", "tenant_id", "project_id", "filename", "content_type", "size_bytes", "backend", "bucket", "object_key", "url", "cdn_url", "file_type", "reference_id", "reference_type", "is_public", "status", "checksum", "expires_at", "uploaded_by", "audit_info", "deleted_at", "deleted_by", "scan_verdict", "scanned_at", "scanned_by", "scan_detail", "created_at", "updated_at", "created_by"], 'relations_json' => "[]", 'version_field' => "", 'tenant_field' => "tenant_id", 'project_field' => "project_id", 'php_type' => "Udb\Core\Storage\Entity\V1\File"],
+        "udb.core.storage.entity.v1.File" => ['table' => "files", 'primary_keys' => ["file_id"], 'fields' => ["file_id", "tenant_id", "project_id", "filename", "content_type", "size_bytes", "backend", "bucket", "object_key", "url", "cdn_url", "file_type", "reference_id", "reference_type", "is_public", "status", "checksum", "expires_at", "uploaded_by", "audit_info", "deleted_at", "deleted_by", "scan_verdict", "scanned_at", "scanned_by", "scan_detail", "owner_user_id", "created_at", "updated_at", "created_by"], 'relations_json' => "[]", 'version_field' => "", 'tenant_field' => "tenant_id", 'project_field' => "project_id", 'php_type' => "Udb\Core\Storage\Entity\V1\File"],
         "udb.core.tenant.entity.v1.Tenant" => ['table' => "tenants", 'primary_keys' => ["tenant_id"], 'fields' => ["tenant_id", "code", "name", "type", "status", "parent_tenant_id", "config", "branding", "audit_info", "deleted_at", "deleted_by", "created_at", "updated_at", "created_by"], 'relations_json' => "[{\"name\":\"parent_tenant\",\"kind\":\"belongs_to\",\"local_fields\":[\"parent_tenant_id\"],\"target_message_type\":\"udb.core.tenant.entity.v1.Tenant\",\"target_table\":\"udb_tenant.tenants\",\"target_fields\":[\"tenant_id\"],\"on_delete\":\"SET NULL\",\"on_update\":\"NO ACTION\"},{\"name\":\"tenant_configs\",\"kind\":\"has_many\",\"local_fields\":[\"tenant_id\"],\"target_message_type\":\"udb.core.tenant.entity.v1.TenantConfig\",\"target_table\":\"udb_tenant.tenant_configs\",\"target_fields\":[\"tenant_id\"],\"on_delete\":\"CASCADE\",\"on_update\":\"NO ACTION\"},{\"name\":\"tenants\",\"kind\":\"has_many\",\"local_fields\":[\"tenant_id\"],\"target_message_type\":\"udb.core.tenant.entity.v1.Tenant\",\"target_table\":\"udb_tenant.tenants\",\"target_fields\":[\"parent_tenant_id\"],\"on_delete\":\"SET NULL\",\"on_update\":\"NO ACTION\"}]", 'version_field' => "", 'tenant_field' => "tenant_id", 'project_field' => "", 'php_type' => "Udb\Core\Tenant\Entity\V1\Tenant"],
         "udb.core.tenant.entity.v1.TenantConfig" => ['table' => "tenant_configs", 'primary_keys' => ["config_id"], 'fields' => ["id", "tenant_id", "config_key", "config_value", "type", "description", "audit_info", "created_at", "updated_at", "created_by"], 'relations_json' => "[{\"name\":\"tenant\",\"kind\":\"belongs_to\",\"local_fields\":[\"tenant_id\"],\"target_message_type\":\"udb.core.tenant.entity.v1.Tenant\",\"target_table\":\"udb_tenant.tenants\",\"target_fields\":[\"tenant_id\"],\"on_delete\":\"CASCADE\",\"on_update\":\"NO ACTION\"}]", 'version_field' => "", 'tenant_field' => "tenant_id", 'project_field' => "", 'php_type' => "Udb\Core\Tenant\Entity\V1\TenantConfig"],
         "udb.core.vault.entity.v1.VaultDbCredentialLease" => ['table' => "vault_db_credential_leases", 'primary_keys' => ["lease_id"], 'fields' => ["lease_id", "tenant_id", "role_name", "username", "parent_role", "backend", "issued_at", "expires_at", "revoked_at", "state", "metadata_json", "project_id", "idempotency_key", "request_hash", "credential_ciphertext", "target_instance", "last_error", "revoke_reason", "revocation_operation_id", "revocation_requested_at", "created_at", "updated_at", "created_by"], 'relations_json' => "[]", 'version_field' => "", 'tenant_field' => "tenant_id", 'project_field' => "project_id", 'php_type' => "Udb\Core\Vault\Entity\V1\VaultDbCredentialLease"],
@@ -3220,7 +3238,10 @@ final class GeneratedClient
         "hmac" => "hmac",
         "lease_oauth_token" => "leaseOauthToken",
         "lease_o_auth_token" => "leaseOauthToken",
+        "list_database_credentials" => "listDatabaseCredentials",
+        "list_secret_versions" => "listSecretVersions",
         "list_secrets" => "listSecrets",
+        "list_transit_keys" => "listTransitKeys",
         "put_secret" => "putSecret",
         "revoke_database_credentials" => "revokeDatabaseCredentials",
         "rewrap" => "rewrap",
@@ -9874,6 +9895,48 @@ final class GeneratedClient
         );
     }
     /**
+     * udb.core.vault.services.v1.VaultService / ListDatabaseCredentials (unary), public alias list_database_credentials.
+     *
+     * Forwards to {@see stubFor()}->ListDatabaseCredentials(); retries transient codes.
+     * Path: /udb.core.vault.services.v1.VaultService/ListDatabaseCredentials
+     *
+     * @param  \Google\Protobuf\Internal\Message  $request
+     * @return \Google\Protobuf\Internal\Message  the decoded ListDatabaseCredentialsResponse
+     */
+    public function listDatabaseCredentials($request, ?UdbMetadata $metadata = null)
+    {
+        return $this->invokeUnary(
+            'ListDatabaseCredentials',
+            'VaultService',
+            'udb.core.vault.services.v1',
+            fn (BaseStub $stub, array $md, array $opts) => $stub->ListDatabaseCredentials($request, $md, $opts),
+            $metadata,
+            'read_only' === 'read_only',
+            $request,
+        );
+    }
+    /**
+     * udb.core.vault.services.v1.VaultService / ListSecretVersions (unary), public alias list_secret_versions.
+     *
+     * Forwards to {@see stubFor()}->ListSecretVersions(); retries transient codes.
+     * Path: /udb.core.vault.services.v1.VaultService/ListSecretVersions
+     *
+     * @param  \Google\Protobuf\Internal\Message  $request
+     * @return \Google\Protobuf\Internal\Message  the decoded ListSecretVersionsResponse
+     */
+    public function listSecretVersions($request, ?UdbMetadata $metadata = null)
+    {
+        return $this->invokeUnary(
+            'ListSecretVersions',
+            'VaultService',
+            'udb.core.vault.services.v1',
+            fn (BaseStub $stub, array $md, array $opts) => $stub->ListSecretVersions($request, $md, $opts),
+            $metadata,
+            'read_only' === 'read_only',
+            $request,
+        );
+    }
+    /**
      * udb.core.vault.services.v1.VaultService / ListSecrets (unary), public alias list_secrets.
      *
      * Forwards to {@see stubFor()}->ListSecrets(); retries transient codes.
@@ -9889,6 +9952,27 @@ final class GeneratedClient
             'VaultService',
             'udb.core.vault.services.v1',
             fn (BaseStub $stub, array $md, array $opts) => $stub->ListSecrets($request, $md, $opts),
+            $metadata,
+            'read_only' === 'read_only',
+            $request,
+        );
+    }
+    /**
+     * udb.core.vault.services.v1.VaultService / ListTransitKeys (unary), public alias list_transit_keys.
+     *
+     * Forwards to {@see stubFor()}->ListTransitKeys(); retries transient codes.
+     * Path: /udb.core.vault.services.v1.VaultService/ListTransitKeys
+     *
+     * @param  \Google\Protobuf\Internal\Message  $request
+     * @return \Google\Protobuf\Internal\Message  the decoded ListTransitKeysResponse
+     */
+    public function listTransitKeys($request, ?UdbMetadata $metadata = null)
+    {
+        return $this->invokeUnary(
+            'ListTransitKeys',
+            'VaultService',
+            'udb.core.vault.services.v1',
+            fn (BaseStub $stub, array $md, array $opts) => $stub->ListTransitKeys($request, $md, $opts),
             $metadata,
             'read_only' === 'read_only',
             $request,
@@ -12957,7 +13041,7 @@ final class GeneratedClient
         return $this->stubFor('TenantService', 'udb.core.tenant.services.v1');
     }
     /**
-     * Underlying buf-generated stub for udb.core.vault.services.v1.VaultService (24 RPC(s)).
+     * Underlying buf-generated stub for udb.core.vault.services.v1.VaultService (27 RPC(s)).
      * Channel is shared with every other service stub on this client.
      *
      * @return BaseStub  a VaultServiceClient

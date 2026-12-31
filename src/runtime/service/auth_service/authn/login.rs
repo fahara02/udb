@@ -300,7 +300,7 @@ impl AuthnServiceImpl {
                             tonic::Code::PermissionDenied,
                             "login",
                             "api_key_scope_not_granted",
-                            "requested API-key scope is not granted to this key",
+                            scope_not_granted_message(requested),
                         ));
                     }
                 }
@@ -1038,7 +1038,7 @@ impl AuthnServiceImpl {
         // (rt_<family>.<jti>), NOT the server-side session id. It is rotated on
         // every RefreshToken call and reuse of a superseded value revokes the
         // family. Falls back to empty when no Postgres pool backs the registry.
-        // P3 (bug_report.md): register/refresh this device so ListDevices returns
+        // P3: register/refresh this device so ListDevices returns
         // it and RevokeDevice is reachable. `sign_in.device_id` is the client device
         // fingerprint (LoginRequest field 7 on the password path). Best-effort; empty when no fingerprint.
         let login_device_id = self
@@ -1650,9 +1650,29 @@ impl AuthnServiceImpl {
     }
 }
 
+/// Names only the scope the caller asked for, never what the key holds.
+fn scope_not_granted_message(requested: &str) -> String {
+    format!(
+        "the requested scope '{}' is not granted to this API key. Request only scopes the key \
+         holds, or add it: `udb auth grant replace` for the service account, then `udb auth \
+         api-key update` for the key",
+        requested.trim()
+    )
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_refused_api_key_scope_is_named_and_the_keys_own_scopes_are_not() {
+        let message = scope_not_granted_message(" db:delete ");
+        assert!(
+            message.contains("scope 'db:delete' is not granted"),
+            "{message}"
+        );
+        assert!(!message.contains("db:read"), "{message}");
+    }
     use crate::proto::udb::core::authn::services::v1::authn_service_server::AuthnService;
     use crate::proto::{ErrorDetail, ErrorKind};
     use crate::runtime::executor_utils::ERROR_DETAIL_METADATA_KEY;

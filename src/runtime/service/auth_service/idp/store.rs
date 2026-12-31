@@ -1427,7 +1427,7 @@ pub async fn create_external_user(
     // `created_by` is a nullable UUID FK to users.user_id. SCIM/JIT provisioning
     // has no creating admin (the caller passes a system label like "scim"), so a
     // non-UUID value must bind as SQL NULL rather than be cast text->uuid (which
-    // fails). bug_report.md A3.
+    // fails).
     let created_by_uuid = Uuid::parse_str(created_by.trim()).ok();
     let row = sqlx::query(&sql)
         .bind(&username)

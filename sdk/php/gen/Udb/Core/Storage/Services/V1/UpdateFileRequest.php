@@ -56,6 +56,13 @@ class UpdateFileRequest extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>.google.protobuf.FieldMask update_mask = 9 [json_name = "updateMask"];</code>
      */
     protected $update_mask = null;
+    /**
+     * The person the file belongs to; see RegisterUploadRequest. Name it in
+     * update_mask with an empty value to give the file back to its uploader.
+     *
+     * Generated from protobuf field <code>string owner_user_id = 10 [json_name = "ownerUserId"];</code>
+     */
+    protected $owner_user_id = '';
 
     /**
      * Constructor.
@@ -76,6 +83,9 @@ class UpdateFileRequest extends \Google\Protobuf\Internal\Message
      *     @type \Google\Protobuf\FieldMask $update_mask
      *           Optional PATCH mask relative to the file resource. When omitted, legacy
      *           clients keep the historical non-empty-field patch behavior.
+     *     @type string $owner_user_id
+     *           The person the file belongs to; see RegisterUploadRequest. Name it in
+     *           update_mask with an empty value to give the file back to its uploader.
      * }
      */
     public function __construct($data = NULL) {
@@ -309,6 +319,34 @@ class UpdateFileRequest extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkMessage($var, \Google\Protobuf\FieldMask::class);
         $this->update_mask = $var;
+
+        return $this;
+    }
+
+    /**
+     * The person the file belongs to; see RegisterUploadRequest. Name it in
+     * update_mask with an empty value to give the file back to its uploader.
+     *
+     * Generated from protobuf field <code>string owner_user_id = 10 [json_name = "ownerUserId"];</code>
+     * @return string
+     */
+    public function getOwnerUserId()
+    {
+        return $this->owner_user_id;
+    }
+
+    /**
+     * The person the file belongs to; see RegisterUploadRequest. Name it in
+     * update_mask with an empty value to give the file back to its uploader.
+     *
+     * Generated from protobuf field <code>string owner_user_id = 10 [json_name = "ownerUserId"];</code>
+     * @param string $var
+     * @return $this
+     */
+    public function setOwnerUserId($var)
+    {
+        GPBUtil::checkString($var, True);
+        $this->owner_user_id = $var;
 
         return $this;
     }

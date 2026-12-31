@@ -29,6 +29,8 @@ private static final long serialVersionUID = 0L;
   }
   private SealStatusResponse() {
     message_ = "";
+    withoutNameRules_ =
+        com.google.protobuf.LazyStringArrayList.emptyList();
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -140,6 +142,63 @@ private static final long serialVersionUID = 0L;
     return error_ == null ? com.udb.core.common.v1.ApiError.getDefaultInstance() : error_;
   }
 
+  public static final int WITHOUT_NAME_RULES_FIELD_NUMBER = 5;
+  @SuppressWarnings("serial")
+  private com.google.protobuf.LazyStringArrayList withoutNameRules_ =
+      com.google.protobuf.LazyStringArrayList.emptyList();
+  /**
+   * <pre>
+   * Kinds of names no policy rule of this tenant limits: "secret", "key",
+   * "db_login". For these, whoever holds the method scope may use every name.
+   * </pre>
+   *
+   * <code>repeated string without_name_rules = 5 [json_name = "withoutNameRules"];</code>
+   * @return A list containing the withoutNameRules.
+   */
+  public com.google.protobuf.ProtocolStringList
+      getWithoutNameRulesList() {
+    return withoutNameRules_;
+  }
+  /**
+   * <pre>
+   * Kinds of names no policy rule of this tenant limits: "secret", "key",
+   * "db_login". For these, whoever holds the method scope may use every name.
+   * </pre>
+   *
+   * <code>repeated string without_name_rules = 5 [json_name = "withoutNameRules"];</code>
+   * @return The count of withoutNameRules.
+   */
+  public int getWithoutNameRulesCount() {
+    return withoutNameRules_.size();
+  }
+  /**
+   * <pre>
+   * Kinds of names no policy rule of this tenant limits: "secret", "key",
+   * "db_login". For these, whoever holds the method scope may use every name.
+   * </pre>
+   *
+   * <code>repeated string without_name_rules = 5 [json_name = "withoutNameRules"];</code>
+   * @param index The index of the element to return.
+   * @return The withoutNameRules at the given index.
+   */
+  public java.lang.String getWithoutNameRules(int index) {
+    return withoutNameRules_.get(index);
+  }
+  /**
+   * <pre>
+   * Kinds of names no policy rule of this tenant limits: "secret", "key",
+   * "db_login". For these, whoever holds the method scope may use every name.
+   * </pre>
+   *
+   * <code>repeated string without_name_rules = 5 [json_name = "withoutNameRules"];</code>
+   * @param index The index of the value to return.
+   * @return The bytes of the withoutNameRules at the given index.
+   */
+  public com.google.protobuf.ByteString
+      getWithoutNameRulesBytes(int index) {
+    return withoutNameRules_.getByteString(index);
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -166,6 +225,9 @@ private static final long serialVersionUID = 0L;
     if (((bitField0_ & 0x00000001) != 0)) {
       output.writeMessage(4, getError());
     }
+    for (int i = 0; i < withoutNameRules_.size(); i++) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 5, withoutNameRules_.getRaw(i));
+    }
     getUnknownFields().writeTo(output);
   }
 
@@ -189,6 +251,14 @@ private static final long serialVersionUID = 0L;
     if (((bitField0_ & 0x00000001) != 0)) {
       size += com.google.protobuf.CodedOutputStream
         .computeMessageSize(4, getError());
+    }
+    {
+      int dataSize = 0;
+      for (int i = 0; i < withoutNameRules_.size(); i++) {
+        dataSize += computeStringSizeNoTag(withoutNameRules_.getRaw(i));
+      }
+      size += dataSize;
+      size += 1 * getWithoutNameRulesList().size();
     }
     size += getUnknownFields().getSerializedSize();
     memoizedSize = size;
@@ -216,6 +286,8 @@ private static final long serialVersionUID = 0L;
       if (!getError()
           .equals(other.getError())) return false;
     }
+    if (!getWithoutNameRulesList()
+        .equals(other.getWithoutNameRulesList())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -238,6 +310,10 @@ private static final long serialVersionUID = 0L;
     if (hasError()) {
       hash = (37 * hash) + ERROR_FIELD_NUMBER;
       hash = (53 * hash) + getError().hashCode();
+    }
+    if (getWithoutNameRulesCount() > 0) {
+      hash = (37 * hash) + WITHOUT_NAME_RULES_FIELD_NUMBER;
+      hash = (53 * hash) + getWithoutNameRulesList().hashCode();
     }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
@@ -384,6 +460,8 @@ private static final long serialVersionUID = 0L;
         errorBuilder_.dispose();
         errorBuilder_ = null;
       }
+      withoutNameRules_ =
+          com.google.protobuf.LazyStringArrayList.emptyList();
       return this;
     }
 
@@ -433,6 +511,10 @@ private static final long serialVersionUID = 0L;
             : errorBuilder_.build();
         to_bitField0_ |= 0x00000001;
       }
+      if (((from_bitField0_ & 0x00000010) != 0)) {
+        withoutNameRules_.makeImmutable();
+        result.withoutNameRules_ = withoutNameRules_;
+      }
       result.bitField0_ |= to_bitField0_;
     }
 
@@ -461,6 +543,16 @@ private static final long serialVersionUID = 0L;
       }
       if (other.hasError()) {
         mergeError(other.getError());
+      }
+      if (!other.withoutNameRules_.isEmpty()) {
+        if (withoutNameRules_.isEmpty()) {
+          withoutNameRules_ = other.withoutNameRules_;
+          bitField0_ |= 0x00000010;
+        } else {
+          ensureWithoutNameRulesIsMutable();
+          withoutNameRules_.addAll(other.withoutNameRules_);
+        }
+        onChanged();
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -510,6 +602,12 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000008;
               break;
             } // case 34
+            case 42: {
+              java.lang.String s = input.readStringRequireUtf8();
+              ensureWithoutNameRulesIsMutable();
+              withoutNameRules_.add(s);
+              break;
+            } // case 42
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -806,6 +904,162 @@ private static final long serialVersionUID = 0L;
         error_ = null;
       }
       return errorBuilder_;
+    }
+
+    private com.google.protobuf.LazyStringArrayList withoutNameRules_ =
+        com.google.protobuf.LazyStringArrayList.emptyList();
+    private void ensureWithoutNameRulesIsMutable() {
+      if (!withoutNameRules_.isModifiable()) {
+        withoutNameRules_ = new com.google.protobuf.LazyStringArrayList(withoutNameRules_);
+      }
+      bitField0_ |= 0x00000010;
+    }
+    /**
+     * <pre>
+     * Kinds of names no policy rule of this tenant limits: "secret", "key",
+     * "db_login". For these, whoever holds the method scope may use every name.
+     * </pre>
+     *
+     * <code>repeated string without_name_rules = 5 [json_name = "withoutNameRules"];</code>
+     * @return A list containing the withoutNameRules.
+     */
+    public com.google.protobuf.ProtocolStringList
+        getWithoutNameRulesList() {
+      withoutNameRules_.makeImmutable();
+      return withoutNameRules_;
+    }
+    /**
+     * <pre>
+     * Kinds of names no policy rule of this tenant limits: "secret", "key",
+     * "db_login". For these, whoever holds the method scope may use every name.
+     * </pre>
+     *
+     * <code>repeated string without_name_rules = 5 [json_name = "withoutNameRules"];</code>
+     * @return The count of withoutNameRules.
+     */
+    public int getWithoutNameRulesCount() {
+      return withoutNameRules_.size();
+    }
+    /**
+     * <pre>
+     * Kinds of names no policy rule of this tenant limits: "secret", "key",
+     * "db_login". For these, whoever holds the method scope may use every name.
+     * </pre>
+     *
+     * <code>repeated string without_name_rules = 5 [json_name = "withoutNameRules"];</code>
+     * @param index The index of the element to return.
+     * @return The withoutNameRules at the given index.
+     */
+    public java.lang.String getWithoutNameRules(int index) {
+      return withoutNameRules_.get(index);
+    }
+    /**
+     * <pre>
+     * Kinds of names no policy rule of this tenant limits: "secret", "key",
+     * "db_login". For these, whoever holds the method scope may use every name.
+     * </pre>
+     *
+     * <code>repeated string without_name_rules = 5 [json_name = "withoutNameRules"];</code>
+     * @param index The index of the value to return.
+     * @return The bytes of the withoutNameRules at the given index.
+     */
+    public com.google.protobuf.ByteString
+        getWithoutNameRulesBytes(int index) {
+      return withoutNameRules_.getByteString(index);
+    }
+    /**
+     * <pre>
+     * Kinds of names no policy rule of this tenant limits: "secret", "key",
+     * "db_login". For these, whoever holds the method scope may use every name.
+     * </pre>
+     *
+     * <code>repeated string without_name_rules = 5 [json_name = "withoutNameRules"];</code>
+     * @param index The index to set the value at.
+     * @param value The withoutNameRules to set.
+     * @return This builder for chaining.
+     */
+    public Builder setWithoutNameRules(
+        int index, java.lang.String value) {
+      if (value == null) { throw new NullPointerException(); }
+      ensureWithoutNameRulesIsMutable();
+      withoutNameRules_.set(index, value);
+      bitField0_ |= 0x00000010;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Kinds of names no policy rule of this tenant limits: "secret", "key",
+     * "db_login". For these, whoever holds the method scope may use every name.
+     * </pre>
+     *
+     * <code>repeated string without_name_rules = 5 [json_name = "withoutNameRules"];</code>
+     * @param value The withoutNameRules to add.
+     * @return This builder for chaining.
+     */
+    public Builder addWithoutNameRules(
+        java.lang.String value) {
+      if (value == null) { throw new NullPointerException(); }
+      ensureWithoutNameRulesIsMutable();
+      withoutNameRules_.add(value);
+      bitField0_ |= 0x00000010;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Kinds of names no policy rule of this tenant limits: "secret", "key",
+     * "db_login". For these, whoever holds the method scope may use every name.
+     * </pre>
+     *
+     * <code>repeated string without_name_rules = 5 [json_name = "withoutNameRules"];</code>
+     * @param values The withoutNameRules to add.
+     * @return This builder for chaining.
+     */
+    public Builder addAllWithoutNameRules(
+        java.lang.Iterable<java.lang.String> values) {
+      ensureWithoutNameRulesIsMutable();
+      com.google.protobuf.AbstractMessageLite.Builder.addAll(
+          values, withoutNameRules_);
+      bitField0_ |= 0x00000010;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Kinds of names no policy rule of this tenant limits: "secret", "key",
+     * "db_login". For these, whoever holds the method scope may use every name.
+     * </pre>
+     *
+     * <code>repeated string without_name_rules = 5 [json_name = "withoutNameRules"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearWithoutNameRules() {
+      withoutNameRules_ =
+        com.google.protobuf.LazyStringArrayList.emptyList();
+      bitField0_ = (bitField0_ & ~0x00000010);;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Kinds of names no policy rule of this tenant limits: "secret", "key",
+     * "db_login". For these, whoever holds the method scope may use every name.
+     * </pre>
+     *
+     * <code>repeated string without_name_rules = 5 [json_name = "withoutNameRules"];</code>
+     * @param value The bytes of the withoutNameRules to add.
+     * @return This builder for chaining.
+     */
+    public Builder addWithoutNameRulesBytes(
+        com.google.protobuf.ByteString value) {
+      if (value == null) { throw new NullPointerException(); }
+      checkByteStringIsUtf8(value);
+      ensureWithoutNameRulesIsMutable();
+      withoutNameRules_.add(value);
+      bitField0_ |= 0x00000010;
+      onChanged();
+      return this;
     }
 
     // @@protoc_insertion_point(builder_scope:udb.core.vault.services.v1.SealStatusResponse)

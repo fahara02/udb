@@ -139,7 +139,9 @@ fn json_timestamp(
 ///
 /// A soft-DELETED (or crypto-shredded DESTROYED) version is never a readable
 /// value, so BOTH selection paths require `state == ACTIVE`:
-///   * `requested_version == 0` ⇒ the highest ACTIVE version (the live secret);
+///   * `requested_version == 0` ⇒ the newest version. When that one is deleted the
+///     secret is deleted: an older value is never handed out in its place, because
+///     it may be the very one that was replaced for being known;
 ///   * `requested_version > 0`  ⇒ that exact version, but only if it is ACTIVE.
 ///
 /// This closes the prior asymmetry where an explicit version returned a DELETED
@@ -156,8 +158,8 @@ pub(crate) fn select_readable_secret(
     } else {
         versions
             .iter()
-            .filter(|s| s.state == STATE_ACTIVE)
             .max_by_key(|s| s.version)
+            .filter(|s| s.state == STATE_ACTIVE)
     }
 }
 

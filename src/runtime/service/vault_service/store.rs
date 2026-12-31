@@ -324,3 +324,48 @@ pub(crate) fn like_prefix_pattern(prefix: &str) -> String {
     out.push('%');
     out
 }
+
+/// One page of a tenant's transit keys, one row per name. `$1` tenant, `$2` name
+/// pattern ([`like_prefix_pattern`]), `$3` the last name of the previous page (empty
+/// for the first), `$4` limit.
+pub(crate) fn transit_key_page_sql() -> String {
+    let m = native_model(
+        VAULT_TRANSIT_KEY_MSG,
+        &["tenant_id", "key_name", "version", "algorithm", "state"],
+    );
+    let (name, version) = (m.q("key_name"), m.q("version"));
+    format!(
+        "SELECT {name} AS key_name, \
+         (ARRAY_AGG({algorithm}::text ORDER BY {version} DESC))[1] AS algorithm, \
+         COALESCE(MAX({version}) FILTER (WHERE {state} = '{active}'), 0)::int4 AS active_version, \
+         MAX({version})::int4 AS latest_version, COUNT(*)::int4 AS version_count \
+         FROM {rel} WHERE {tenant} = $1 AND {name} LIKE $2 ESCAPE '\\' \
+         AND ($3 = '' OR {name} > $3) GROUP BY {name} ORDER BY {name} LIMIT $4",
+        algorithm = m.q("algorithm"),
+        state = m.q("state"),
+        active = KEY_STATE_ACTIVE,
+        rel = m.relation,
+        tenant = m.q("tenant_id"),
+    )
+}
+
+/// The stored versions of one secret, newest first: never the ciphertext. `$1`
+/// tenant, `$2` path.
+pub(crate) fn secret_versions_sql() -> String {
+    let m = native_model(
+        VAULT_SECRET_MSG,
+        &["tenant_id", "secret_path", "version", "state", "created_at"],
+    );
+    let version = m.q("version");
+    format!(
+        "SELECT {version}::int4 AS version, {state}::text AS state, \
+         {created_at}::timestamptz AS created_at FROM {rel} \
+         WHERE {tenant} = $1 AND {path} = $2 AND ($3::int4 = 0 OR {version} < $3) \
+         ORDER BY {version} DESC LIMIT $4",
+        state = m.q("state"),
+        created_at = m.q("created_at"),
+        rel = m.relation,
+        tenant = m.q("tenant_id"),
+        path = m.q("secret_path"),
+    )
+}

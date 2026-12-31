@@ -274,10 +274,12 @@
     var metaText = [
       data.generated_at ? "Generated " + esc(data.generated_at) : "",
       release.asset ? "binary " + esc(release.asset) : "",
+      (data.environment || {}).runner_os ? "GitHub Actions runner, " + esc(data.environment.runner_os) : "",
       provenance && provenance.run_id === String((data.environment || {}).run_id)
         ? "release commit " + esc(provenance.release_commit.slice(0, 8)) : "",
       data.git && data.git.short_commit ? "harness commit " + esc(data.git.short_commit) : ""
     ].filter(Boolean).join(" · ");
+    if (metaText) metaText += ". Machine size and broker settings are not recorded in this run.";
     $("bench-meta").innerHTML = metaText || "No release run has been published into bench-results.json yet.";
 
     $("bench-kpis").innerHTML = [

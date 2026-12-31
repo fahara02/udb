@@ -5,7 +5,7 @@
       "message_type": "udb.core.storage.entity.v1.File",
       "message": {},
       "mode": "insert",
-      "json": "{\"backend\":null,\"bucket\":null,\"cdn_url\":null,\"checksum\":null,\"content_type\":null,\"deleted_at\":null,\"deleted_by\":null,\"expires_at\":null,\"file_type\":\"UNSPECIFIED\",\"filename\":\"\",\"is_public\":false,\"object_key\":\"\",\"project_id\":null,\"reference_id\":null,\"reference_type\":null,\"scan_detail\":null,\"scan_verdict\":\"UNSPECIFIED\",\"scanned_at\":null,\"scanned_by\":null,\"size_bytes\":0,\"status\":\"UNSPECIFIED\",\"uploaded_by\":null,\"url\":null}"
+      "json": "{\"backend\":null,\"bucket\":null,\"cdn_url\":null,\"checksum\":null,\"content_type\":null,\"deleted_at\":null,\"deleted_by\":null,\"expires_at\":null,\"file_type\":\"UNSPECIFIED\",\"filename\":\"\",\"is_public\":false,\"object_key\":\"\",\"owner_user_id\":null,\"project_id\":null,\"reference_id\":null,\"reference_type\":null,\"scan_detail\":null,\"scan_verdict\":\"UNSPECIFIED\",\"scanned_at\":null,\"scanned_by\":null,\"size_bytes\":0,\"status\":\"UNSPECIFIED\",\"uploaded_by\":null,\"url\":null}"
     },
     {
       "name": "file with enums in text columns and a timestamp",
@@ -18,7 +18,7 @@
         "expires_at": "2026-10-07T09:30:00Z"
       },
       "mode": "insert",
-      "json": "{\"backend\":null,\"bucket\":null,\"cdn_url\":null,\"checksum\":null,\"content_type\":null,\"deleted_at\":null,\"deleted_by\":null,\"expires_at\":\"2026-10-07T09:30:00Z\",\"file_type\":\"PDF\",\"filename\":\"notes.pdf\",\"is_public\":false,\"object_key\":\"\",\"project_id\":null,\"reference_id\":null,\"reference_type\":null,\"scan_detail\":null,\"scan_verdict\":\"UNSPECIFIED\",\"scanned_at\":null,\"scanned_by\":null,\"size_bytes\":0,\"status\":\"PENDING\",\"tenant_id\":\"0190f1b2-0000-7000-8000-0000000000aa\",\"uploaded_by\":null,\"url\":null}"
+      "json": "{\"backend\":null,\"bucket\":null,\"cdn_url\":null,\"checksum\":null,\"content_type\":null,\"deleted_at\":null,\"deleted_by\":null,\"expires_at\":\"2026-10-07T09:30:00Z\",\"file_type\":\"PDF\",\"filename\":\"notes.pdf\",\"is_public\":false,\"object_key\":\"\",\"owner_user_id\":null,\"project_id\":null,\"reference_id\":null,\"reference_type\":null,\"scan_detail\":null,\"scan_verdict\":\"UNSPECIFIED\",\"scanned_at\":null,\"scanned_by\":null,\"size_bytes\":0,\"status\":\"PENDING\",\"tenant_id\":\"0190f1b2-0000-7000-8000-0000000000aa\",\"uploaded_by\":null,\"url\":null}"
     },
     {
       "name": "update leaves out the key, tenant and project",
@@ -31,7 +31,7 @@
         "is_public": true
       },
       "mode": "update",
-      "json": "{\"backend\":null,\"bucket\":null,\"cdn_url\":null,\"checksum\":null,\"content_type\":null,\"deleted_at\":null,\"deleted_by\":null,\"expires_at\":null,\"file_type\":\"UNSPECIFIED\",\"filename\":\"a.txt\",\"is_public\":true,\"object_key\":\"\",\"reference_id\":null,\"reference_type\":null,\"scan_detail\":null,\"scan_verdict\":\"UNSPECIFIED\",\"scanned_at\":null,\"scanned_by\":null,\"size_bytes\":0,\"status\":\"UNSPECIFIED\",\"uploaded_by\":null,\"url\":null}"
+      "json": "{\"backend\":null,\"bucket\":null,\"cdn_url\":null,\"checksum\":null,\"content_type\":null,\"deleted_at\":null,\"deleted_by\":null,\"expires_at\":null,\"file_type\":\"UNSPECIFIED\",\"filename\":\"a.txt\",\"is_public\":true,\"object_key\":\"\",\"owner_user_id\":null,\"reference_id\":null,\"reference_type\":null,\"scan_detail\":null,\"scan_verdict\":\"UNSPECIFIED\",\"scanned_at\":null,\"scanned_by\":null,\"size_bytes\":0,\"status\":\"UNSPECIFIED\",\"uploaded_by\":null,\"url\":null}"
     },
     {
       "name": "int64 beyond 2^53 is an exact JSON number",
@@ -42,7 +42,7 @@
         "filename": "<big>&.bin"
       },
       "mode": "insert",
-      "json": "{\"backend\":null,\"bucket\":null,\"cdn_url\":null,\"checksum\":null,\"content_type\":null,\"deleted_at\":null,\"deleted_by\":null,\"expires_at\":null,\"file_id\":\"0190f1b2-0000-7000-8000-000000000003\",\"file_type\":\"UNSPECIFIED\",\"filename\":\"\\u003cbig\\u003e\\u0026.bin\",\"is_public\":false,\"object_key\":\"\",\"project_id\":null,\"reference_id\":null,\"reference_type\":null,\"scan_detail\":null,\"scan_verdict\":\"UNSPECIFIED\",\"scanned_at\":null,\"scanned_by\":null,\"size_bytes\":9007199254740993,\"status\":\"UNSPECIFIED\",\"uploaded_by\":null,\"url\":null}"
+      "json": "{\"backend\":null,\"bucket\":null,\"cdn_url\":null,\"checksum\":null,\"content_type\":null,\"deleted_at\":null,\"deleted_by\":null,\"expires_at\":null,\"file_id\":\"0190f1b2-0000-7000-8000-000000000003\",\"file_type\":\"UNSPECIFIED\",\"filename\":\"\\u003cbig\\u003e\\u0026.bin\",\"is_public\":false,\"object_key\":\"\",\"owner_user_id\":null,\"project_id\":null,\"reference_id\":null,\"reference_type\":null,\"scan_detail\":null,\"scan_verdict\":\"UNSPECIFIED\",\"scanned_at\":null,\"scanned_by\":null,\"size_bytes\":9007199254740993,\"status\":\"UNSPECIFIED\",\"uploaded_by\":null,\"url\":null}"
     },
     {
       "name": "timestamp offsets normalize to UTC with 0, 3, 6 or 9 digits",
@@ -52,7 +52,7 @@
         "scanned_at": "2026-10-07T09:30:00.000000001Z"
       },
       "mode": "insert",
-      "json": "{\"backend\":null,\"bucket\":null,\"cdn_url\":null,\"checksum\":null,\"content_type\":null,\"deleted_at\":null,\"deleted_by\":null,\"expires_at\":\"2026-10-07T09:30:00.123400Z\",\"file_type\":\"UNSPECIFIED\",\"filename\":\"\",\"is_public\":false,\"object_key\":\"\",\"project_id\":null,\"reference_id\":null,\"reference_type\":null,\"scan_detail\":null,\"scan_verdict\":\"UNSPECIFIED\",\"scanned_at\":\"2026-10-07T09:30:00.000000001Z\",\"scanned_by\":null,\"size_bytes\":0,\"status\":\"UNSPECIFIED\",\"uploaded_by\":null,\"url\":null}"
+      "json": "{\"backend\":null,\"bucket\":null,\"cdn_url\":null,\"checksum\":null,\"content_type\":null,\"deleted_at\":null,\"deleted_by\":null,\"expires_at\":\"2026-10-07T09:30:00.123400Z\",\"file_type\":\"UNSPECIFIED\",\"filename\":\"\",\"is_public\":false,\"object_key\":\"\",\"owner_user_id\":null,\"project_id\":null,\"reference_id\":null,\"reference_type\":null,\"scan_detail\":null,\"scan_verdict\":\"UNSPECIFIED\",\"scanned_at\":\"2026-10-07T09:30:00.000000001Z\",\"scanned_by\":null,\"size_bytes\":0,\"status\":\"UNSPECIFIED\",\"uploaded_by\":null,\"url\":null}"
     },
     {
       "name": "a JSON column keeps key order and digits",

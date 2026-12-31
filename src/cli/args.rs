@@ -25,6 +25,10 @@ pub(crate) enum Command {
         /// `--service-role <code>`, repeatable: roles services hold, each
         /// table needing a rule for at least one of them.
         service_roles: Vec<String>,
+        /// Native methods the account of `identity` must be able to call.
+        methods: Vec<String>,
+        /// `<message>:<Action>[,<Action>]` it must be able to do.
+        tables: Vec<String>,
     },
     Drift,
     /// Check runtime environment and backend readiness.
@@ -33,7 +37,7 @@ pub(crate) enum Command {
         with_probes: bool,
         /// `--enterprise`: also run the enterprise prerequisite preflight
         /// (encryption key, auth secrets, sessions, auth-plane exposure, redis,
-        /// authz default-deny) — UDB_FRICTION §2.
+        /// authz default-deny)
         enterprise: bool,
         /// `--fix`: APPLY the auto-fixable remediations doctor already emits, but
         /// ONLY to local files (e.g. append a missing `UDB_*` with a documented
@@ -506,6 +510,18 @@ pub(crate) enum AuthCommand {
         principal_id: String,
         all_for_principal: bool,
     },
+    /// `udb auth user create`: a person with a temporary password they must replace
+    /// at the first sign-in.
+    UserCreate {
+        username: String,
+        email: String,
+        phone: String,
+        full_name: String,
+        password_file: String,
+        tenant: String,
+        project: String,
+        reason: String,
+    },
     /// `udb auth user disable|enable|deactivate --user <uuid> [--reason <r>]`:
     /// ChangeUserStatus. disable = SUSPENDED and deactivate = DEACTIVATED (both
     /// refuse sign-in and end every session); enable = ACTIVE and clears the
@@ -735,6 +751,8 @@ pub(crate) enum AuthCommand {
         description: String,
         tenant: String,
         project: String,
+        /// What a person with this role may call.
+        scopes: Vec<String>,
     },
     RoleList {
         domain: String,
@@ -1155,6 +1173,16 @@ fn parse_auth_subcommand(args: &[String]) -> Option<(AuthCommand, usize)> {
             provider_id: flag_value("--provider").unwrap_or_default(),
             subject: flag_value("--subject").unwrap_or_default(),
         },
+        (Some("user"), Some("create")) => AuthCommand::UserCreate {
+            username: flag_value("--username").unwrap_or_default(),
+            email: flag_value("--email").unwrap_or_default(),
+            phone: flag_value("--phone").unwrap_or_default(),
+            full_name: flag_value("--name").unwrap_or_default(),
+            password_file: flag_value("--password-file").unwrap_or_default(),
+            tenant: flag_value("--tenant").unwrap_or_default(),
+            project: flag_value("--project").unwrap_or_default(),
+            reason: flag_value("--reason").unwrap_or_default(),
+        },
         (Some("user"), Some(action @ ("disable" | "enable" | "deactivate"))) => {
             AuthCommand::UserStatus {
                 user_id: flag_value("--user").unwrap_or_default(),
@@ -1360,6 +1388,7 @@ fn parse_auth_subcommand(args: &[String]) -> Option<(AuthCommand, usize)> {
             description: flag_value("--description").unwrap_or_default(),
             tenant: flag_value("--tenant").unwrap_or_default(),
             project: flag_value("--project").unwrap_or_default(),
+            scopes: flag_values("--scope"),
         },
         (Some("role"), Some("list")) => AuthCommand::RoleList {
             domain: flag_value("--domain").unwrap_or_default(),
@@ -1594,6 +1623,7 @@ fn parse_ops_subcommand(args: &[String]) -> Option<(OpsCommand, usize)> {
                 dsn: flag_value("--dsn").unwrap_or_default(),
                 proto: flag_value("--proto").unwrap_or_default(),
                 target: flag_value("--target").unwrap_or_default(),
+                policies: flag_value("--policies").unwrap_or_default(),
                 yes: has_flag("--yes"),
                 json: has_flag("--json"),
                 rehearse: has_flag("--rehearse"),
@@ -2074,6 +2104,8 @@ pub(crate) fn parse_args(args: &[String]) -> (Command, String, String, String) {
                     .filter(|w| w[0] == "--service-role")
                     .map(|w| w[1].clone())
                     .collect(),
+                methods: flag_values("--method"),
+                tables: flag_values("--table"),
             }
         }
         Some("drift") => {

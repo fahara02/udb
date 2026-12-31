@@ -122,6 +122,9 @@ on:
       - "scripts/notify_sidecar_roundtrip_smoke.py"
       - "scripts/notify_sidecar_smoke.py"
       - "scripts/livekit_sfu_smoke.py"
+      - "scripts/calls-smoke/smoke.mjs"
+      - "scripts/vault-smoke/page.mjs"
+      - "scripts/vault-smoke/smoke.py"
       - "sidecars/embedding/**"
       - "sidecars/notify/**"
   pull_request:
@@ -240,6 +243,9 @@ on:
       - "scripts/notify_sidecar_roundtrip_smoke.py"
       - "scripts/notify_sidecar_smoke.py"
       - "scripts/livekit_sfu_smoke.py"
+      - "scripts/calls-smoke/smoke.mjs"
+      - "scripts/vault-smoke/page.mjs"
+      - "scripts/vault-smoke/smoke.py"
       - "sidecars/embedding/**"
       - "sidecars/notify/**"
   workflow_dispatch:

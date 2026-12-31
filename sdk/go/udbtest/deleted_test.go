@@ -23,6 +23,24 @@ func TestFakeIncludeDeletedContractWithTheScope(t *testing.T) {
 	})
 }
 
+// The scope for one entity opens the deleted rows of that entity only.
+func TestFakeIncludeDeletedScopeForOneEntity(t *testing.T) {
+	fake := udbtest.New(t, &storagev1.File{})
+	tenant := conformance.NewID()
+	read := func(key, scope string) error {
+		fake.AddIdentityAPIKey(key, udbtest.Identity{TenantID: tenant, UserID: "auditor", Scopes: []string{"udb:read", scope}})
+		_, err := udbclient.TableOf[*storagev1.File](fake.ClientForKey(t, key)).Select(context.Background(),
+			udbclient.Filter{"filename": "x"}, udbclient.SelectOptions{IncludeDeleted: true})
+		return err
+	}
+	if err := read("own", udbtest.DeletedReadScopeFor("udb.core.storage.entity.v1.File")); err != nil {
+		t.Fatalf("the entity's own scope was refused: %v", err)
+	}
+	if err := read("other", udbtest.DeletedReadScopeFor("udb.core.storage.entity.v1.Files")); udbclient.Inspect(err).Reason != "UDB_DELETED_READ_SCOPE_MISSING" {
+		t.Fatalf("another entity's scope was accepted: %v", err)
+	}
+}
+
 // An include_deleted read stays in the caller's tenant, is recorded once with
 // its row count, and is refused by name on an entity without soft delete.
 func TestFakeIncludeDeletedIsTenantScopedAuditedAndRefusedWithoutSoftDelete(t *testing.T) {

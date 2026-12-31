@@ -947,15 +947,16 @@ fn declares(value: &str) -> bool {
 /// acts on in this UDB version. A schema author who sets one may believe the
 /// broker encrypts, audits, retains, restricts or shards data accordingly; it
 /// does not. Each option yields ONE warning naming how many places declare it
-/// (and the first few), so a catalog that sets it on every table — the
-/// embedded native catalogs do for the table-security profiles — stays readable.
+/// (and the first few), so a catalog that sets it on every table stays readable.
 /// Catalogs are never refused for these.
 fn lint_unenforced_options(manifest: &CatalogManifest, items: &mut Vec<LintItem>) {
     let mut found: BTreeMap<&'static str, Vec<String>> = BTreeMap::new();
     let mut note = |option: &'static str, location: String| {
         found.entry(option).or_default().push(location);
     };
-    for table in &manifest.tables {
+    // UDB's own tables are not the reader's to change.
+    let own = |table: &&ManifestTable| !table.proto_package.starts_with("udb.core.");
+    for table in manifest.tables.iter().filter(own) {
         let at = || format!("{}.{}", table.schema, table.table);
         let ts = &table.table_security;
         if declares(&ts.encryption_profile) {
@@ -1067,6 +1068,60 @@ pub fn add_parser_findings(
         });
         report.error_count += 1;
         report.passed = false;
+    }
+}
+
+/// An enum of another proto package whose Go type has no import path: said here,
+/// not first when `udb sdk generate` runs. A warning, because a project that
+/// generates no Go is not affected.
+pub fn add_enum_go_package_findings(
+    report: &mut LintReport,
+    entities: &[crate::runtime::sdk_manifest::EntityDescriptor],
+) {
+    for entity in entities {
+        for column in &entity.columns {
+            if !column.declared_in_proto
+                || !column.enum_cross_package
+                || column.enum_go_import.is_some()
+                || column.enum_values.is_empty()
+            {
+                continue;
+            }
+            let is_key = entity
+                .primary_keys
+                .iter()
+                .chain(entity.unique_keys.iter().flatten())
+                .any(|key| {
+                    column.field_name.eq_ignore_ascii_case(key)
+                        || column.column_name.eq_ignore_ascii_case(key)
+                });
+            let sql_type = column.sql_type.trim().to_ascii_uppercase();
+            let text = ["VARCHAR", "CHARACTER VARYING", "TEXT", "CHAR", "CITEXT"]
+                .iter()
+                .any(|prefix| sql_type.starts_with(prefix));
+            let effect = if is_key && text {
+                "`udb sdk generate --lang go` refuses it, because the field is part of a key"
+            } else {
+                "generated Go code cannot name its type and treats it as a number"
+            };
+            report.items.push(LintItem {
+                severity: LintSeverity::Warning,
+                kind: "enum_go_package_unknown".to_string(),
+                table: entity.table.clone(),
+                column: column.column_name.clone(),
+                description: format!(
+                    "{}.{} is the enum {} of another package, whose Go package is unknown: {effect}.",
+                    entity.message_type,
+                    column.field_name,
+                    column.proto_type.trim_start_matches('.')
+                ),
+                suggestion: "Add `option go_package` to the proto file that declares the enum, \
+                             and keep that file under the proto directory."
+                    .to_string(),
+                ..LintItem::default()
+            });
+            report.warning_count += 1;
+        }
     }
 }
 
@@ -2385,6 +2440,49 @@ mod tests {
     }
 
     #[test]
+    fn an_enum_without_a_go_package_is_reported_at_lint_time() {
+        let root = std::env::temp_dir().join(format!("udb-lint-enum-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir_all(&root).expect("create scratch proto dir");
+        for (file, text) in [
+            (
+                "bare.proto",
+                "syntax = \"proto3\";\npackage acme.bare.v1;\nenum State {\n  STATE_UNSPECIFIED = 0;\n}\n",
+            ),
+            (
+                "geo.proto",
+                "syntax = \"proto3\";\npackage acme.geo.v1;\noption go_package = \"acme.test/geo;geov1\";\nenum Region {\n  REGION_UNSPECIFIED = 0;\n}\n",
+            ),
+            (
+                "order.proto",
+                r#"syntax = "proto3";
+package acme.order.v1;
+message Order {
+  option (table) = { table_name: "orders" schema_name: "acme" migration_order: 1 };
+  string id = 1;
+  acme.bare.v1.State state = 2;
+  acme.geo.v1.Region region = 3;
+}
+"#,
+            ),
+        ] {
+            std::fs::write(root.join(file), text).expect("write proto");
+        }
+        let entities = crate::runtime::sdk_manifest::entity_manifest_from_proto_dir(&root)
+            .expect("build descriptors");
+        std::fs::remove_dir_all(&root).ok();
+        let mut report = LintReport {
+            passed: true,
+            ..LintReport::default()
+        };
+        add_enum_go_package_findings(&mut report, &entities);
+        assert_eq!(report.items.len(), 1, "{:#?}", report.items);
+        assert_eq!(report.items[0].column, "state");
+        assert!(report.items[0].description.contains("acme.bare.v1.State"));
+        assert_eq!(report.warning_count, 1);
+        assert!(report.passed);
+    }
+
+    #[test]
     fn a_table_name_two_messages_share_fails_the_lint_report() {
         let mut report = lint_catalog(&manifest_of(vec![fqn_table(
             "acme.notes.v1",
@@ -2524,8 +2622,10 @@ mod unenforced_option_tests {
         });
         let mut second = table("Second");
         second.table_security.encryption_profile = "tenant".to_string();
+        let mut native = second.clone();
+        native.proto_package = "udb.core.vault.entity.v1".to_string();
         let manifest = CatalogManifest {
-            tables: vec![first, second],
+            tables: vec![first, second, native],
             stores: vec![ManifestStore {
                 store_kind: "vector".to_string(),
                 logical_name: "First".to_string(),
@@ -2545,6 +2645,7 @@ mod unenforced_option_tests {
                 .filter(|item| item.description.starts_with(option))
                 .count()
         };
+        // A table of UDB itself declares it too, and is not mentioned.
         // Two tables declare encryption_profile: still ONE finding.
         assert_eq!(named("db_table_security.encryption_profile"), 1);
         assert!(

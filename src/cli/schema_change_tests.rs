@@ -58,6 +58,24 @@ fn a_new_table_needs_a_rule_of_a_service() {
         vec!["billing.payments"]
     );
     assert!(tables_without_rules(&new_tables, &[rule("svc", "acme.v1.*")]).is_empty());
+    // `--policies` takes over what the file says about the new tables, DENY included,
+    // and leaves its other rules alone.
+    let deny = AuthzPolicy {
+        effect: udb::AuthzEffect::Deny,
+        ..rule("intern", "acme.v1.Payment")
+    };
+    let file = [
+        rule("billing_api", "acme.v1.Invoice"),
+        rule("billing_api", "acme.v1.Customer"),
+        deny,
+        rule("organization_owner", "*"),
+    ];
+    let roles: Vec<String> = rules_for_new_tables(&new_tables, &file)
+        .into_iter()
+        .map(|rule| rule.role)
+        .collect();
+    assert_eq!(roles, ["billing_api", "intern", "organization_owner"]);
+    assert!(rules_for_new_tables(&[], &file).is_empty());
 }
 
 #[test]
@@ -392,6 +410,7 @@ message Invoice {{
             target: &target.manifest,
             state_path: state_path.to_path_buf(),
             approved: true,
+            policies: Vec::new(),
             command: "udb schema change".to_string(),
         };
         let mut transition = Interrupted {

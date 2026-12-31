@@ -297,6 +297,69 @@ fn match_code(
     }
 }
 
+/// The hits of one breaking change in one file.
+#[derive(Debug, PartialEq, Eq, serde::Serialize)]
+struct FileHits {
+    file: String,
+    lines: Vec<usize>,
+    /// The detectors that matched in it, as `code `X`` or `env `Y``.
+    detectors: Vec<String>,
+}
+
+/// `hits` are (detector label, `path:line` or a plain sentence). One finding per
+/// detector and file, its line numbers together; a hit with no line number is
+/// kept as it is. The second value groups the same hits by file.
+fn group_hits(hits: &[(String, String)]) -> (Vec<String>, Vec<FileHits>) {
+    let mut found: Vec<(&str, &str, Vec<usize>)> = Vec::new();
+    for (label, hit) in hits {
+        let (place, line) = match hit
+            .rsplit_once(':')
+            .and_then(|(path, line)| Some((path, line.parse::<usize>().ok()?)))
+        {
+            Some((path, line)) => (path, Some(line)),
+            None => (hit.as_str(), None),
+        };
+        let index = match found
+            .iter()
+            .position(|(have, at, _)| have == label && *at == place)
+        {
+            Some(index) => index,
+            None => {
+                found.push((label, place, Vec::new()));
+                found.len() - 1
+            }
+        };
+        found[index].2.extend(line);
+    }
+    let mut findings = Vec::new();
+    let mut files: BTreeMap<&str, (BTreeSet<usize>, BTreeSet<&str>)> = BTreeMap::new();
+    for (label, place, lines) in found {
+        let numbers: Vec<String> = lines.iter().map(usize::to_string).collect();
+        // An `env` hit from this process's environment names no file.
+        let sentence = lines.is_empty() && place.starts_with("set in ");
+        let joint = if sentence { "" } else { "at " };
+        if numbers.is_empty() {
+            findings.push(format!("{label} {joint}{place}"));
+        } else {
+            findings.push(format!("{label} at {place}:{}", numbers.join(",")));
+        }
+        if !sentence {
+            let entry = files.entry(place).or_default();
+            entry.0.extend(lines);
+            entry.1.insert(label);
+        }
+    }
+    let files = files
+        .into_iter()
+        .map(|(file, (lines, detectors))| FileHits {
+            file: file.to_string(),
+            lines: lines.into_iter().collect(),
+            detectors: detectors.into_iter().map(str::to_string).collect(),
+        })
+        .collect();
+    (findings, files)
+}
+
 fn match_env(
     path: &std::path::Path,
     text: &str,
@@ -339,6 +402,11 @@ const NEW_LINT_WARNINGS: &[(&str, &str, &str)] = &[
         "0.6.21",
         "option_not_enforced",
         "a proto option that is stored but changes nothing at run time",
+    ),
+    (
+        "0.6.34",
+        "enum_go_package_unknown",
+        "an enum of another proto package with no go_package",
     ),
 ];
 
@@ -458,24 +526,25 @@ pub(crate) fn run_upgrade_command(
     let mut affected = 0usize;
     let mut report = Vec::new();
     for entry in &entries {
-        let mut findings = Vec::new();
+        let mut hits = Vec::new();
+        let mut probed = Vec::new();
         let mut unchecked = Vec::new();
         for detector in &entry.detectors {
             match detector {
-                Detector::Code(needle) => findings.extend(
+                Detector::Code(needle) => hits.extend(
                     found.code[needle]
                         .iter()
-                        .map(|hit| format!("code `{needle}` at {hit}")),
+                        .map(|hit| (format!("code `{needle}`"), hit.clone())),
                 ),
-                Detector::File(suffix) => findings.extend(
+                Detector::File(suffix) => hits.extend(
                     found.files[suffix]
                         .iter()
-                        .map(|hit| format!("file `{suffix}` at {hit}")),
+                        .map(|hit| (format!("file `{suffix}`"), hit.clone())),
                 ),
-                Detector::Env(name) => findings.extend(
+                Detector::Env(name) => hits.extend(
                     found.env[name]
                         .iter()
-                        .map(|hit| format!("env `{name}` {hit}")),
+                        .map(|hit| (format!("env `{name}`"), hit.clone())),
                 ),
                 Detector::Sql(query) => match pool.as_ref() {
                     None => unchecked.push(format!("sql probe needs --dsn: {query}")),
@@ -494,7 +563,7 @@ pub(crate) fn run_upgrade_command(
                         match count {
                             Ok(0) => {}
                             Ok(count) => {
-                                findings.push(format!("sql probe matched {count} row(s): {query}"))
+                                probed.push(format!("sql probe matched {count} row(s): {query}"))
                             }
                             Err(err) => {
                                 unchecked.push(format!("sql probe failed ({err}): {query}"))
@@ -504,6 +573,8 @@ pub(crate) fn run_upgrade_command(
                 },
             }
         }
+        let (mut findings, files) = group_hits(&hits);
+        findings.extend(probed);
         let hit = !findings.is_empty();
         if hit {
             affected += 1;
@@ -513,6 +584,7 @@ pub(crate) fn run_upgrade_command(
             "change": entry.summary,
             "affects_you": hit,
             "findings": findings,
+            "files": files,
             "not_checked": unchecked,
             "fix": entry.fix,
         }));
@@ -797,6 +869,31 @@ mod upgrade_cli_tests {
             ]
         );
         assert_eq!(first.fix, "send whole rows, or use Update.");
+    }
+
+    #[test]
+    fn hits_of_one_change_are_grouped_by_file() {
+        let hit = |label: &str, at: &str| (label.to_string(), at.to_string());
+        let (findings, files) = super::group_hits(&[
+            hit("code `A`", r"C:\app\a.go:3"),
+            hit("code `A`", r"C:\app\a.go:9"),
+            hit("code `B`", r"C:\app\a.go:4"),
+            hit("code `A`", "b.go:1"),
+            hit("env `X`", "set in this process's environment (X)"),
+        ]);
+        assert_eq!(
+            findings,
+            [
+                r"code `A` at C:\app\a.go:3,9",
+                r"code `B` at C:\app\a.go:4",
+                "code `A` at b.go:1",
+                "env `X` set in this process's environment (X)",
+            ]
+        );
+        assert_eq!(files.len(), 2, "no file for the environment: {files:?}");
+        let a = files.iter().find(|f| f.file.ends_with("a.go"));
+        assert_eq!(a.map(|f| f.lines.clone()), Some(vec![3, 4, 9]));
+        assert_eq!(super::group_hits(&[]).0, Vec::<String>::new());
     }
 
     #[test]

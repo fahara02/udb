@@ -2213,7 +2213,7 @@ impl AuthnServiceImpl {
     /// call site).
     /// Validate that a client-supplied identifier is a well-formed UUID at the
     /// RPC boundary, returning `InvalidArgument` (never reaching the DB with a
-    /// malformed id, never leaking a raw Postgres `22P02` error). bug_report.md B1.
+    /// malformed id, never leaking a raw Postgres `22P02` error).
     pub(super) fn require_uuid_arg(value: &str, field: &str) -> Result<(), Status> {
         let trimmed = value.trim();
         if trimmed.is_empty() {

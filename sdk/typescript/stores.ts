@@ -88,6 +88,7 @@ const REASON_CODES: Record<string, ErrorCode> = {
   UDB_UNKNOWN_MESSAGE_TYPE: ErrorCode.Invalid,
   UDB_ENVELOPE_VERSION_UNSUPPORTED: ErrorCode.Precondition,
   UDB_TOKEN_EXPIRED: ErrorCode.Unauthenticated,
+  UDB_SUBSCRIPTION_RENEW: ErrorCode.Unauthenticated,
   UDB_TOKEN_REVOKED: ErrorCode.Unauthenticated,
 };
 
@@ -1357,8 +1358,12 @@ export interface ConsumeOptions {
   fromEarliest?: boolean;
   /** Observes handler failures and reconnects. */
   onError?: (err: unknown) => void;
+  /** Called instead of `onError` when the broker ended the stream as planned: its
+   *  credential expired or it reached its maximum age. The consumer authenticates
+   *  again and continues; nothing is lost. */
+  onRenew?: () => void;
   /** Called each time the broker has accepted the subscription, the first included.
-   *  Between `onError` and the next `onConnected` the consumer is not receiving. */
+   *  Between `onError` or `onRenew` and the next `onConnected` the consumer is not receiving. */
   onConnected?: () => void;
   /** Called once per connection, when the stream has read the journal to its head:
    *  events after it are live. */
@@ -1888,7 +1893,8 @@ export async function consume<P = Record<string, unknown>>(
     // Credential expiry and progress on a healthy stream must not accumulate an
     // ever-longer outage across a routine reauthentication.
     if (progress.settlements !== before || inspect(inner).grpc === grpc.status.UNAUTHENTICATED) delay = o.backoffMs;
-    opts.onError?.(new Error(`udb: consumer ${name} reconnecting: ${errorText(inner)}`, { cause: inner }));
+    if (inspect(inner).reason === "UDB_SUBSCRIPTION_RENEW") opts.onRenew?.();
+    else opts.onError?.(new Error(`udb: consumer ${name} reconnecting: ${errorText(inner)}`, { cause: inner }));
     await sleep(delay, opts.signal);
     if (opts.signal?.aborted) return finish();
     delay = Math.min(delay * 2, MAX_BACKOFF_MS);

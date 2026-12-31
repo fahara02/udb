@@ -1330,6 +1330,27 @@ def _validate_entity_record(binding: EntityBinding, record: Mapping[str, Any]) -
             raise ValueError(f"udb: field {field_name!r} is not declared on entity {binding.message_type}")
 
 
+def _resolve_select(target: Any) -> Any:
+    """Return an object exposing ``select``: the DataBroker service client, or the
+    aggregate :class:`GeneratedClient`."""
+    broker = getattr(target, "DataBroker", target)
+    if callable(getattr(broker, "select", None)):
+        return broker
+    raise UdbConfigurationError("count and list need a target with select (pass the DataBroker client)")
+
+
+def _validate_entity_filter(binding: EntityBinding, filter: Mapping[str, Any]) -> None:
+    """Refuse a column the entity does not declare."""
+    for name, value in filter.items():
+        if name in ("$and", "$or"):
+            for part in value:
+                _validate_entity_filter(binding, part)
+        elif name == "$not":
+            _validate_entity_filter(binding, value)
+        else:
+            _validate_entity_record(binding, {name: value})
+
+
 class Repository:
     """Descriptor-backed repository over the existing neutral-IR builders.
 
@@ -1487,6 +1508,28 @@ class Repository:
             .execute(dispatch, backend=backend, metadata=metadata, timeout=timeout)
         )
 
+    def count(
+        self,
+        filter: Mapping[str, Any] | None,
+        dispatch: Any,
+        *,
+        metadata: Metadata | None = None,
+        timeout: float | None = None,
+    ) -> int:
+        """How many rows match ``filter`` (column to value, or to a ``$`` operator)."""
+        request = self._select_request(filter, limit=1, include_total=True)
+        response = _resolve_select(dispatch).select(request, metadata=metadata, timeout=timeout)
+        return response.exact_total
+
+    def _select_request(self, filter: Mapping[str, Any] | None, **options: Any) -> Any:
+        from .client import to_struct
+
+        _validate_entity_filter(self.binding, filter or {})
+        types_pb2 = importlib.import_module("udb.entity.v1.types_pb2")
+        return types_pb2.SelectRequest(
+            message_type=self.binding.message_type, filter=to_struct(filter or {}), **options
+        )
+
     def delete(
         self,
         key: Mapping[str, Any],
@@ -1502,6 +1545,27 @@ class Repository:
                 raise ValueError(f"udb: missing primary key field {field_name!r}")
             d.where(field_name, "eq", key[field_name])
         return d.execute(dispatch, backend=backend, metadata=metadata, timeout=timeout)
+
+    def list(
+        self,
+        filter: Mapping[str, Any] | None,
+        limit: int,
+        cursor: str,
+        dispatch: Any,
+        *,
+        metadata: Metadata | None = None,
+        timeout: float | None = None,
+    ) -> tuple[Sequence[dict[str, Any]], str]:
+        """One page of at most ``limit`` rows matching ``filter``, in primary-key order.
+        Pass ``""`` as ``cursor`` for the first page, then the returned one; it is ``""``
+        after the last."""
+        from .client import decode_records
+
+        if limit < 1:
+            raise ValueError("udb: list needs a limit of at least 1")
+        request = self._select_request(filter, limit=limit, page_token=cursor)
+        response = _resolve_select(dispatch).select(request, metadata=metadata, timeout=timeout)
+        return decode_records(response), response.next_page_token
 
 
 def repository(message_type: str) -> Repository:

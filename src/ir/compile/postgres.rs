@@ -216,7 +216,7 @@ impl SqlDialect for Postgres {
             // ("COALESCE types text and jsonb cannot be matched", or an
             // assignment type mismatch). Cast it so `SET j = $1::JSONB` /
             // `COALESCE($1::JSONB, j)` type-check; a value already bound as jsonb
-            // casts to itself (no-op). bug_report.md A4.
+            // casts to itself (no-op).
             format!("{placeholder}::JSONB")
         } else if {
             // Column types with a canonical TEXT input form but NO implicit

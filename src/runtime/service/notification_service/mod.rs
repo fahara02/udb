@@ -428,7 +428,7 @@ impl NotificationServiceImpl {
                 operation,
                 "active_project_catalog",
                 format!(
-                    "notification project '{}' has no explicitly active catalog; default-project fallback is refused",
+                    "notification project '{}' has no ACTIVE catalog, and another project's is never used for it: run `udb up`, or `udb catalog bootstrap --project <id>`",
                     context.project_id
                 ),
             ));

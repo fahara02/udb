@@ -29,6 +29,7 @@ use super::config::{
 };
 use super::errors::{
     vault_field_violation, vault_internal_status, vault_master_key_operation_status,
+    vault_sealed_operation_status,
 };
 
 // ── secret-bearing types with redacting Debug (day one) ───────────────────────
@@ -97,13 +98,13 @@ pub(crate) fn wrap_dek(runtime: &DataBrokerRuntime, dek: &DataKey) -> Result<Str
     let wrapped = runtime
         .encrypt_secret_at_rest(&dek.to_b64())
         .map_err(|err| {
-            vault_master_key_operation_status(
+            vault_sealed_operation_status(
                 "wrap_data_key",
                 format!("vault is sealed: cannot wrap data key ({err})"),
             )
         })?;
     if !is_wrapped_dek_envelope(&wrapped) {
-        return Err(vault_master_key_operation_status(
+        return Err(vault_sealed_operation_status(
             "wrap_data_key",
             "vault is sealed: master KEK returned no authenticated key envelope",
         ));
@@ -122,7 +123,7 @@ pub(crate) fn unwrap_dek(runtime: &DataBrokerRuntime, wrapped: &str) -> Result<D
         ));
     }
     let b64 = runtime.decrypt_secret_at_rest(wrapped).map_err(|err| {
-        vault_master_key_operation_status(
+        vault_sealed_operation_status(
             "unwrap_data_key",
             format!("vault is sealed: cannot unwrap data key ({err})"),
         )

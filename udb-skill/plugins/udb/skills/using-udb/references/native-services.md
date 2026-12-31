@@ -26,7 +26,7 @@ Contract version `11.0.0` · 28 native services.
 | `search` | Search | search | yes | postgres | 5 | control-plane |
 | `storage` | Storage | storage | yes | postgres, object_store | 10 | control-plane |
 | `tenant` | Tenants | tenant | yes | postgres | 8 | control-plane |
-| `vault` | Vault | vault | yes | postgres | 24 | control-plane |
+| `vault` | Vault | vault | yes | postgres | 27 | control-plane |
 | `webhook` | Webhooks | webhook | yes | postgres | 6 | control-plane |
 | `webrtc_peer` | WebRTC Peers | realtime | yes | postgres | 8 | control-plane, peer |
 | `webrtc_room` | WebRTC Rooms | realtime | yes | postgres | 13 | control-plane |
@@ -456,7 +456,10 @@ Each table lists the scope that admits an RPC; `udb:admin` (and, for authn, auth
 | `GetTransitPublicKey` | read_only | `udb:vault:get-public-key` | bearer JWT, session, service account | required |
 | `Hmac` | mutation | `udb:vault:hmac` | bearer JWT, session, service account | required |
 | `LeaseOAuthToken` | mutation | `udb:vault:lease-oauth-token` | bearer JWT, session, service account | required |
+| `ListDatabaseCredentials` | read_only | `udb:vault:list-db-credentials` | bearer JWT, session, service account | required |
+| `ListSecretVersions` | read_only | `udb:vault:list-secrets` | bearer JWT, session, service account | required |
 | `ListSecrets` | read_only | `udb:vault:list-secrets` | bearer JWT, session, service account | required |
+| `ListTransitKeys` | read_only | `udb:vault:read-key` | bearer JWT, session, service account | required |
 | `PutSecret` | mutation | `udb:vault:put-secret` | bearer JWT, session, service account | required |
 | `RevokeDatabaseCredentials` | destructive | `udb:vault:revoke-db-credentials` | bearer JWT, session, service account | required |
 | `Rewrap` | mutation | `udb:vault:rewrap` | bearer JWT, session, service account | required |

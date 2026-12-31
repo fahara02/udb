@@ -189,7 +189,8 @@ def main(argv: list[str]) -> int:
             "delegating_service": live.requires_delegating_service_perf_identity(client_cls, method.name),
             "reauthenticate_before": client_cls is live.TenantServiceClient and method.name == "PurgeTenant",
             "capability_optional": client_cls is live.RoomServiceClient
-            and method.name in live.WEBRTC_EGRESS_OPTIONAL_METHODS,
+            and (method.name in live.WEBRTC_EGRESS_OPTIONAL_METHODS
+                 or method.name == "JoinRoomAsGuest"),
         }
         if not cdc:
             try:

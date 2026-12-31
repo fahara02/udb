@@ -120,7 +120,7 @@ fn discover_filter(
                     discover_filter(table, resolver, item, out, errors);
                 }
             } else {
-                errors.push("logical filter operator requires an array".into());
+                errors.push(super::logical_operator_needs_array(key, value));
             }
             continue;
         }

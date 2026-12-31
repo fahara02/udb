@@ -13,6 +13,7 @@ use crate::proto::udb::core::vault::services::v1 as vault_pb;
 use super::VaultServiceImpl;
 use super::errors::{vault_field_violation, vault_internal_status, vault_required_secret_path};
 use super::handlers::{get_secret, put_secret};
+use super::path_rules::VaultRight;
 
 const DEFAULT_MIN_VALID_SECONDS: i64 = 60;
 const LOCK_WAIT: std::time::Duration = std::time::Duration::from_secs(15);
@@ -198,7 +199,7 @@ async fn read_credential(
     secret_path: &str,
 ) -> Result<(OAuthCredential, i32), Status> {
     let secret = get_secret(
-        svc,
+        &svc.already_authorized(),
         inner_request(
             metadata,
             vault_pb::GetSecretRequest {
@@ -224,6 +225,8 @@ pub(crate) async fn lease_oauth_token(
     let req = request.into_inner();
     let tenant_id = req.tenant_id.trim().to_string();
     let secret_path = req.secret_path.trim().to_string();
+    svc.authorize_name(VaultRight::LeaseSecret, &secret_path)
+        .await?;
     if secret_path.is_empty() {
         return Err(vault_required_secret_path());
     }
@@ -292,7 +295,7 @@ pub(crate) async fn lease_oauth_token(
             )
         })?;
         let stored = put_secret(
-            svc,
+            &svc.already_authorized(),
             inner_request(
                 &metadata,
                 vault_pb::PutSecretRequest {

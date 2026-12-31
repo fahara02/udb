@@ -129,7 +129,8 @@ class File extends \Google\Protobuf\Internal\Message
      */
     protected $expires_at = null;
     /**
-     * \@inject_tag: gorm:"column:uploaded_by"
+     * The verified caller that registered the upload, a person or a service
+     * account. Never taken from a request. Empty on files registered before 0.6.34.
      *
      * Generated from protobuf field <code>string uploaded_by = 19 [json_name = "uploadedBy", (.udb.core.common.v1.pg_column) = {</code>
      */
@@ -178,6 +179,13 @@ class File extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>string scan_detail = 26 [json_name = "scanDetail", (.udb.core.common.v1.pg_column) = {</code>
      */
     protected $scan_detail = '';
+    /**
+     * The person this file belongs to. Empty means the uploader (`uploaded_by`):
+     * a service that uploads for somebody names them here.
+     *
+     * Generated from protobuf field <code>string owner_user_id = 27 [json_name = "ownerUserId", (.udb.core.common.v1.pg_column) = {</code>
+     */
+    protected $owner_user_id = '';
 
     /**
      * Constructor.
@@ -226,7 +234,8 @@ class File extends \Google\Protobuf\Internal\Message
      *     @type \Google\Protobuf\Timestamp $expires_at
      *           \@inject_tag: gorm:"column:expires_at"
      *     @type string $uploaded_by
-     *           \@inject_tag: gorm:"column:uploaded_by"
+     *           The verified caller that registered the upload, a person or a service
+     *           account. Never taken from a request. Empty on files registered before 0.6.34.
      *     @type \Udb\Core\Common\V1\AuditInfo $audit_info
      *           \@inject_tag: gorm:"column:audit_info;not null"
      *     @type \Google\Protobuf\Timestamp $deleted_at
@@ -245,6 +254,9 @@ class File extends \Google\Protobuf\Internal\Message
      *     @type string $scan_detail
      *           Engine-supplied detail: signature name for INFECTED, failure reason for
      *           FAILED. Free text, shown to operators, never used for a control decision.
+     *     @type string $owner_user_id
+     *           The person this file belongs to. Empty means the uploader (`uploaded_by`):
+     *           a service that uploads for somebody names them here.
      * }
      */
     public function __construct($data = NULL) {
@@ -739,7 +751,8 @@ class File extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * \@inject_tag: gorm:"column:uploaded_by"
+     * The verified caller that registered the upload, a person or a service
+     * account. Never taken from a request. Empty on files registered before 0.6.34.
      *
      * Generated from protobuf field <code>string uploaded_by = 19 [json_name = "uploadedBy", (.udb.core.common.v1.pg_column) = {</code>
      * @return string
@@ -750,7 +763,8 @@ class File extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * \@inject_tag: gorm:"column:uploaded_by"
+     * The verified caller that registered the upload, a person or a service
+     * account. Never taken from a request. Empty on files registered before 0.6.34.
      *
      * Generated from protobuf field <code>string uploaded_by = 19 [json_name = "uploadedBy", (.udb.core.common.v1.pg_column) = {</code>
      * @param string $var
@@ -976,6 +990,34 @@ class File extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkString($var, True);
         $this->scan_detail = $var;
+
+        return $this;
+    }
+
+    /**
+     * The person this file belongs to. Empty means the uploader (`uploaded_by`):
+     * a service that uploads for somebody names them here.
+     *
+     * Generated from protobuf field <code>string owner_user_id = 27 [json_name = "ownerUserId", (.udb.core.common.v1.pg_column) = {</code>
+     * @return string
+     */
+    public function getOwnerUserId()
+    {
+        return $this->owner_user_id;
+    }
+
+    /**
+     * The person this file belongs to. Empty means the uploader (`uploaded_by`):
+     * a service that uploads for somebody names them here.
+     *
+     * Generated from protobuf field <code>string owner_user_id = 27 [json_name = "ownerUserId", (.udb.core.common.v1.pg_column) = {</code>
+     * @param string $var
+     * @return $this
+     */
+    public function setOwnerUserId($var)
+    {
+        GPBUtil::checkString($var, True);
+        $this->owner_user_id = $var;
 
         return $this;
     }
