@@ -423,7 +423,8 @@ export class UdbCall {
     this.#set({ roomId: grant.room_id, peerId: grant.peer_id });
     // LiveKit brings its own relay; UDB's is used only when one is configured.
     const iceServers = (grant.ice_servers ?? []).filter((server) => server.urls.some((url) => /^turns?:/.test(url)));
-    await this.room.connect(grant.sfu_url, grant.sfu_token, iceServers.length ? { rtcConfig: { iceServers } } : {});
+    const rtcConfig = { ...this.options.rtcConfig, ...(iceServers.length ? { iceServers } : {}) };
+    await this.room.connect(grant.sfu_url, grant.sfu_token, Object.keys(rtcConfig).length ? { rtcConfig } : {});
   }
 
   /** The person hung up while the server was still answering. */

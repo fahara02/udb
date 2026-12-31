@@ -153,6 +153,9 @@ export interface CallOptions {
   storage?: Pick<Storage, "getItem" | "setItem" | "removeItem"> | null;
   /** Extra options for the LiveKit Room. */
   roomOptions?: Record<string, unknown>;
+  /** The browser's connection settings. `{ iceTransportPolicy: "relay" }` sends
+   *  everything through the TURN server, to try it out. */
+  rtcConfig?: RTCConfiguration;
 }
 
 export class CallError extends Error {

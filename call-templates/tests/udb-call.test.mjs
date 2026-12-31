@@ -127,9 +127,11 @@ test("joining connects the media server with what the server gave", async () => 
 
 test("a configured TURN server is used, STUN alone does not replace LiveKit's own", async () => {
   const turn = { urls: ["turn:t.example"], username: "u", credential: "c" };
-  const { call, room } = callWith({ join: [grant(1, { ice_servers: [{ urls: ["stun:s.example"] }, turn] })] });
+  const { call, room } = callWith({ join: [grant(1, { ice_servers: [{ urls: ["stun:s.example"] }, turn] })] }, { rtcConfig: { iceTransportPolicy: "relay" } });
   await call.join();
-  assert.deepEqual(room.connections[0].options, { rtcConfig: { iceServers: [turn] } });
+  assert.deepEqual(room.connections[0].options, {
+    rtcConfig: { iceTransportPolicy: "relay", iceServers: [turn] },
+  });
 });
 
 test("a reload comes back as the same participant", async () => {

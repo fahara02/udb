@@ -32,7 +32,9 @@ A LiveKit without TLS (`ws://`) as the public address is accepted only with
 
 People behind a strict company firewall need a relay (TURN). LiveKit has one built in: turn
 it on there. A TURN server of your own works too: set `UDB_TURN_URLS` and
-`UDB_TURN_SECRET`. Without either, everyone else can still call.
+`UDB_TURN_SECRET`. Without either, everyone else can still call. To try the relay out, give
+`createCall` the option `rtcConfig: { iceTransportPolicy: "relay" }`: everything then goes
+through it.
 
 ## 2. Write both ends
 

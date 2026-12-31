@@ -221,6 +221,40 @@ async function edges() {
   await udb.webrtc.room.closeRoom(roomId);
 }
 
+/** One join after the other into a call of two; how long until the first picture. */
+async function joins(times) {
+  const { room_id: roomId } = await udb.webrtc.room.createRoom({ name: "joins", max_participants: 3 });
+  const hugo = await open("Hugo", { room: roomId });
+  const omar = await open("Omar", { room: roomId });
+  people.push(hugo, omar);
+  await hugo.join();
+  await state(hugo, "connected");
+  const all = { connected: [], picture: [] };
+  for (let round = 0; round < times; round++) {
+    const measured = await omar.page.evaluate(async () => {
+      const started = performance.now();
+      const since = async (check) => {
+        while (!(await check())) await new Promise((resolve) => setTimeout(resolve, 20));
+        return performance.now() - started;
+      };
+      void call.join();
+      const connected = await since(() => call.getSnapshot().state === "connected");
+      const picture = await since(async () => Object.values(await received()).some((from) => from.frames > 0));
+      await call.leave();
+      return { connected, picture };
+    });
+    for (const stage of Object.keys(all)) all[stage].push(measured[stage]);
+    await counted(roomId, 1);
+  }
+  for (const [stage, values] of Object.entries(all)) {
+    values.sort((a, b) => a - b);
+    const at = (part) => (values[Math.min(values.length - 1, Math.ceil(values.length * part) - 1)] / 1000).toFixed(2);
+    console.log(`  ${stage}: p50 ${at(0.5)} s, p95 ${at(0.95)} s of ${times}`);
+  }
+  assert.ok(all.picture.at(-1) / 1000 <= LIMIT, "a first picture took too long");
+  await udb.webrtc.room.closeRoom(roomId);
+}
+
 /** A call with a host: who gets in, on which device, and what the host decides. */
 async function hosted() {
   const { room_id: roomId } = await udb.webrtc.room.createRoom({ name: "hosted", max_participants: 5 });
@@ -431,6 +465,10 @@ try {
   await Promise.all(browsers.splice(0).map((browser) => browser.close()));
   people.length = 0;
   await edges();
+  await Promise.all(browsers.splice(0).map((browser) => browser.close()));
+  people.length = 0;
+  step("joining again and again");
+  await joins(Number(env("UDB_CALLS_JOINS", "5")));
   console.log("calls smoke passed");
 } catch (error) {
   failed = error;
