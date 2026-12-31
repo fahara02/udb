@@ -7328,7 +7328,7 @@ mod catalog_incompatibility_message_tests {
             "stage_catalog",
             &CatalogIncompatibility {
                 level: "backward",
-                project_id: "virtued",
+                project_id: "billing",
                 from_version: "1.2.0",
                 from_integrity: "0123456789abcdef0123",
                 from_manifest: Some(&active),
