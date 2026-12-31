@@ -32,6 +32,12 @@ class StartTrackEgressResponse extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>.udb.core.common.v1.ApiError error = 4 [json_name = "error"];</code>
      */
     protected $error = null;
+    /**
+     * Where the recording is written, in the bucket of the object store.
+     *
+     * Generated from protobuf field <code>string destination = 5 [json_name = "destination"];</code>
+     */
+    protected $destination = '';
 
     /**
      * Constructor.
@@ -44,6 +50,8 @@ class StartTrackEgressResponse extends \Google\Protobuf\Internal\Message
      *     @type string $message
      *     @type \Udb\Core\Common\V1\ApiError $error
      *           Error information if operation failed.
+     *     @type string $destination
+     *           Where the recording is written, in the bucket of the object store.
      * }
      */
     public function __construct($data = NULL) {
@@ -149,6 +157,32 @@ class StartTrackEgressResponse extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkMessage($var, \Udb\Core\Common\V1\ApiError::class);
         $this->error = $var;
+
+        return $this;
+    }
+
+    /**
+     * Where the recording is written, in the bucket of the object store.
+     *
+     * Generated from protobuf field <code>string destination = 5 [json_name = "destination"];</code>
+     * @return string
+     */
+    public function getDestination()
+    {
+        return $this->destination;
+    }
+
+    /**
+     * Where the recording is written, in the bucket of the object store.
+     *
+     * Generated from protobuf field <code>string destination = 5 [json_name = "destination"];</code>
+     * @param string $var
+     * @return $this
+     */
+    public function setDestination($var)
+    {
+        GPBUtil::checkString($var, True);
+        $this->destination = $var;
 
         return $this;
     }

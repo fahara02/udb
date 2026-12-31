@@ -33,11 +33,9 @@ import org.junit.jupiter.api.Test;
 /**
  * Recovery after a broker restart, mirroring the Go SDK's reconnect tests.
  *
- * <p>The Java SDK owns no renewable credential (no refresh token or password is kept; an API key
- * is sent on every call and checked by the broker each time), so it has no bearer to renew after a
- * refusal. What it does own is the channel and the sign-in: the channel must reconnect promptly
- * once the broker is back, and {@link UdbProject#loginAndAdoptTenant} must ride out a broker that
- * is restarting.
+ * <p>These cover the channel and the sign-in: the channel must reconnect promptly once the broker
+ * is back, and {@link UdbProject#loginAndAdoptTenant} must ride out a broker that is restarting.
+ * Renewing an API key's bearer is covered by {@link UdbApiKeySessionTest}.
  */
 final class UdbBrokerRestartTest {
 

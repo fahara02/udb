@@ -138,6 +138,12 @@ services:
     profiles: ["sfu"]
     environment:
       <<: *udb-broker-env
+      UDB_ENV: development
+      UDB_TLS_REQUIRED: "false"
+      UDB_MTLS_REQUIRED: "false"
+      UDB_SERVICE_IDENTITY_REQUIRED: "false"
+      # Sign-in and the room calls; the default binds loopback inside the container.
+      UDB_AUTH_GRPC_ADDR: 0.0.0.0:50061
       UDB_TURN_SECRET: local-turn-secret
       UDB_TURN_URLS: turn:coturn:3478?transport=udp,turn:coturn:3478?transport=tcp
       UDB_LIVEKIT_URL: ws://livekit:7880
@@ -170,7 +176,7 @@ services:
         condition: service_started
     ports:
       - "50081:50051"
-      - "50082:50052"
+      - "50082:50061"
 
   notify-sidecar:
     profiles: ["notify"]
@@ -251,30 +257,32 @@ services:
     profiles: ["sfu"]
     image: ${UDB_INTEGRATION_LIVEKIT_IMAGE:-livekit/livekit-server:v1.14.1}
     # Redis is how LiveKit and its recorder find each other.
-    command: ["--dev", "--bind", "0.0.0.0", "--node-ip", "127.0.0.1", "--redis-host", "redis:6379"]
+    # Media goes to this container's own address, which a Linux host and the
+    # recorder both reach: a browser sends nothing to 127.0.0.1.
+    command: ["--dev", "--bind", "0.0.0.0", "--redis-host", "redis:6379"]
     depends_on:
       redis:
         condition: service_healthy
-    # The media ports are told to the browser as they are here: the same outside.
     ports:
       - "57880:7880"
       - "7881:7881"
       - "7882:7882/udp"
 
-  # In LiveKit's own network: the media address above is 127.0.0.1.
   livekit-egress:
     profiles: ["sfu-record"]
     image: ${UDB_INTEGRATION_EGRESS_IMAGE:-livekit/egress:v1.14.1}
-    network_mode: "service:livekit"
     cap_add: ["SYS_ADMIN"]
     environment:
       EGRESS_CONFIG_BODY: |
         api_key: devkey
         api_secret: secret
-        ws_url: ws://127.0.0.1:7880
+        ws_url: ws://livekit:7880
         insecure: true
         redis:
           address: redis:6379
+        # The recorder counts four free cores per recording unless told less.
+        cpu_cost:
+          room_composite_cpu_cost: 0.5
     depends_on:
       livekit:
         condition: service_started

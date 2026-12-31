@@ -76,6 +76,10 @@ class GuestPassInfo extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>bool wait_for_member = 14 [json_name = "waitForMember"];</code>
      */
     protected $wait_for_member = false;
+    /**
+     * Generated from protobuf field <code>bool needs_admission = 15 [json_name = "needsAdmission"];</code>
+     */
+    protected $needs_admission = false;
 
     /**
      * Constructor.
@@ -100,6 +104,7 @@ class GuestPassInfo extends \Google\Protobuf\Internal\Message
      *     @type string $status
      *           ACTIVE | EXPIRED | REVOKED | USED_UP, at the time of the answer.
      *     @type bool $wait_for_member
+     *     @type bool $needs_admission
      * }
      */
     public function __construct($data = NULL) {
@@ -463,6 +468,28 @@ class GuestPassInfo extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkBool($var);
         $this->wait_for_member = $var;
+
+        return $this;
+    }
+
+    /**
+     * Generated from protobuf field <code>bool needs_admission = 15 [json_name = "needsAdmission"];</code>
+     * @return bool
+     */
+    public function getNeedsAdmission()
+    {
+        return $this->needs_admission;
+    }
+
+    /**
+     * Generated from protobuf field <code>bool needs_admission = 15 [json_name = "needsAdmission"];</code>
+     * @param bool $var
+     * @return $this
+     */
+    public function setNeedsAdmission($var)
+    {
+        GPBUtil::checkBool($var);
+        $this->needs_admission = $var;
 
         return $this;
     }

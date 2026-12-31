@@ -8,12 +8,10 @@ use Fahara02\UdbLaravel\Support\SignInRetry;
 
 /*
  * Recovery after a broker restart, mirroring the Go SDK's reconnect tests as far
- * as PHP allows. The PHP SDK owns no renewable credential (no refresh token or
- * password is kept; an API key rides every call), so there is no bearer for it
- * to renew after a refusal. The grpc extension hosts no server, so these run
- * offline: the sign-in retry policy over a scripted sign-in, and the reconnect
- * cap every SDK-built channel carries. The end-to-end proof is the live
- * BrokerRestartTest (tests/Live).
+ * as PHP allows. The grpc extension hosts no server, so these run offline: the
+ * sign-in retry policy over a scripted sign-in, and the reconnect cap every
+ * SDK-built channel carries. The end-to-end proof is the live BrokerRestartTest
+ * (tests/Live). Renewing an API key's bearer is covered by ApiKeySessionTest.
  */
 
 function scriptedSignIn(array $codes, int &$calls): Closure

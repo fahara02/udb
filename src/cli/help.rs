@@ -678,12 +678,17 @@ const COMMANDS: &[CmdHelp] = &[
         name: "check",
         group: "Schema & SQL",
         summary: "One verdict over catalog lint, policy lint and entity/policy coverage.",
-        usage: "udb check [--policies <policies.yaml|json>] [--code <go dir> --identities <identities.yaml> --identity <service> [--purpose <p>] [--role <role>]]",
+        usage: "udb check [--policies <policies.yaml|json>] [--code <go dir> --identities <identities.yaml> --identity <service> [--purpose <p>] [--role <role>]] [--service-role <role>]…",
         details: "  Runs the catalog lint (including projection options: unknown keys, and
   payload_fields / fts_columns naming missing, encrypted or PII columns), the
   policy lint and the entity coverage check, prints one JSON report and exits 1
   when any part has an error. Policies come from --policies, else
   UDB_ABAC_POLICY_FILE; without either the policy checks are skipped.
+  The coverage check names, as warnings: a table no rule allows; a table only
+  other roles may use, when --service-role (or the roles of --identities) says
+  which roles services hold; and an event topic without a rule for
+  EnqueueOutboxEvent or PublishCDC (outbox_topic in the protos, and a table's
+  cdc_topic for PublishCDC).
   --code uses the Go AST to resolve generated-store calls, aliases, typed
   parameters and receiver fields, including declarations in sibling files.
   Requires Go on PATH; only the embedded standard-library analyzer is compiled.
@@ -729,6 +734,20 @@ const COMMANDS: &[CmdHelp] = &[
   Prints each change with where it hits and its fix; exits 1 when any applies.",
     },
     CmdHelp {
+        name: "upgrade can-start",
+        group: "Admin",
+        summary: "Say whether this version would start on the database, changing nothing.",
+        usage: "udb upgrade can-start [<proto-root> [<namespace>]] [--dsn <dsn>] [--json]",
+        details: "  Run it with the NEW binary and the protos it will serve, in the broker's
+  environment, before you upgrade or downgrade. It runs the refusals of `udb
+  serve` itself (version pin, security posture, stored catalogs, lint, blocked
+  and unapproved changes, existing rows, refused downgrades) and lists the
+  recorded release and the pending changes with their safety. It writes nothing
+  to the database, takes no startup lock and creates no system table. It cannot
+  tell whether the role may apply what is pending; the report says what it left
+  unchecked. Exit codes: 0 would start, 1 would refuse.",
+    },
+    CmdHelp {
         name: "upgrade step-back",
         group: "Admin",
         summary: "Let an older broker start again on a database a newer one migrated.",
@@ -771,7 +790,12 @@ const COMMANDS: &[CmdHelp] = &[
         details: "  Reads a list of policies (or {tenant, policies}) and compares the whole rule,
   purpose, conditions and scopes included, against the tenant's active rows in
   udb_authz.policy_rules. A policy naming another tenant is refused. Postgres-direct
-  (UDB_PG_DSN / DATABASE_URL / --dsn).",
+  (UDB_PG_DSN / DATABASE_URL / --dsn).
+  decision_changes lists who would lose access (allow_to_deny) and who would gain it
+  (deny_to_allow), by role or subject, resource and action, as the broker itself would
+  decide; it asks only what a changed rule can reach and says when a limit left
+  something out. Role bindings are not followed. A warning is printed when these rules
+  end default-allow (UDB_ABAC_DEFAULT_ALLOW, read from this environment).",
     },
     CmdHelp {
         name: "policy apply",
@@ -954,6 +978,40 @@ const COMMANDS: &[CmdHelp] = &[
         summary: "Drop a rehearsal copy that `udb schema change --copy` made.",
         usage: "udb schema drop-copy --copy-server <dsn> --database <name>",
         details: "  Refuses a database this command did not create.",
+    },
+    CmdHelp {
+        name: "db backup-drill",
+        group: "Admin",
+        summary: "Prove a backup: dump, restore into a new database, compare, drop it.",
+        usage: "udb db backup-drill --target-server <dsn> [--dsn <dsn>] [--database <name>] [--json]",
+        details: "  --dsn (or UDB_PG_DSN) is the database to back up; it is read in one read-only
+  snapshot and never written. --target-server is a database on the server to
+  restore on, as a role that may create databases. The drill creates a new
+  database there (--database names it; an existing one is refused), restores the
+  pg_dump with pg_restore, compares the row count and a checksum of every table,
+  prints how long each step took, and drops what it created. Both roles must
+  read every row (a superuser, or BYPASSRLS with pg_read_all_data). Needs
+  pg_dump and pg_restore of the server's version on PATH, and disk space for the
+  dump here and for a second copy on the target server. Roles, grants, object
+  storage and other backends are not part of it. Exit codes: 0 the backup
+  restores, 1 it does not or a table differs, 2 inputs missing.",
+    },
+    CmdHelp {
+        name: "db check-isolation",
+        group: "Auth & policy",
+        summary: "Prove that one tenant cannot read, change or delete another's rows.",
+        usage: "udb db check-isolation [--dsn <dsn>] [--proto <dir>] [--tenant-b <id>] [--project-b <id>] [--blind-max-mb <n>] [--json]",
+        details: "  Connect as the role the application queries run as: a superuser or BYPASSRLS
+  role is refused, because row security does not apply to it. In one transaction
+  that is rolled back it takes, for every tenant-scoped table, a tenant whose
+  rows it can see and tries to read, update and delete them as another tenant;
+  where a table has its own UPDATE or DELETE policy it also writes without a
+  WHERE clause, up to --blind-max-mb (default 64). It holds row locks until the
+  rollback and fires the tables' triggers; sequences a trigger uses stay
+  advanced. UDB's own tables that do not force row security are listed as not
+  checked. It proves the database layer, not the broker's own filtering. Exit
+  codes: 0 isolated, 1 a table leaks (each is named), 2 not run or nothing could
+  be checked.",
     },
     CmdHelp {
         name: "db prepare-sql",

@@ -20,6 +20,16 @@ class PeerState(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     PEER_STATE_DISCONNECTED: _ClassVar[PeerState]
     PEER_STATE_FAILED: _ClassVar[PeerState]
     PEER_STATE_CLOSED: _ClassVar[PeerState]
+    PEER_STATE_WAITING: _ClassVar[PeerState]
+
+class PeerRole(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    PEER_ROLE_UNSPECIFIED: _ClassVar[PeerRole]
+    PEER_ROLE_HOST: _ClassVar[PeerRole]
+    PEER_ROLE_MEMBER: _ClassVar[PeerRole]
+    PEER_ROLE_GUEST: _ClassVar[PeerRole]
+    PEER_ROLE_VIEWER: _ClassVar[PeerRole]
+    PEER_ROLE_LISTENER: _ClassVar[PeerRole]
 
 class TrackKind(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
@@ -46,6 +56,13 @@ PEER_STATE_CONNECTED: PeerState
 PEER_STATE_DISCONNECTED: PeerState
 PEER_STATE_FAILED: PeerState
 PEER_STATE_CLOSED: PeerState
+PEER_STATE_WAITING: PeerState
+PEER_ROLE_UNSPECIFIED: PeerRole
+PEER_ROLE_HOST: PeerRole
+PEER_ROLE_MEMBER: PeerRole
+PEER_ROLE_GUEST: PeerRole
+PEER_ROLE_VIEWER: PeerRole
+PEER_ROLE_LISTENER: PeerRole
 TRACK_KIND_UNSPECIFIED: TrackKind
 TRACK_KIND_AUDIO: TrackKind
 TRACK_KIND_VIDEO: TrackKind

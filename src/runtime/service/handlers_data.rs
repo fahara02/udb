@@ -293,7 +293,7 @@ impl DataBrokerService {
             .clone();
         let runtime = self.runtime_snapshot().clone();
         let security_for_stream = security.clone();
-        let mut stream = request.into_inner();
+        let stream = request.into_inner();
         let metrics = self.metrics.clone();
         let channels = runtime.channels().clone();
         // #112: capture the (cloneable) ABAC authz inputs so each streamed item's

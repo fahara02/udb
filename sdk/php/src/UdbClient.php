@@ -54,6 +54,7 @@ class UdbClient
 
     private ?UdbMetadata $boundContext = null;
     private ?DataBrokerClient $stub = null;
+    private ?\Closure $credentialResolver = null;
 
     /**
      * @param  array{
@@ -108,6 +109,22 @@ class UdbClient
     }
 
     /**
+     * Let the owner of a self-renewing credential ({@see UdbProject} with an API
+     * key) replace the bearer in the metadata of each call.
+     *
+     * @param  (\Closure(UdbMetadata):UdbMetadata)|null  $resolver
+     */
+    public function resolveCredentialWith(?\Closure $resolver): void
+    {
+        $this->credentialResolver = $resolver;
+    }
+
+    private function current(UdbMetadata $metadata): UdbMetadata
+    {
+        return $this->credentialResolver === null ? $metadata : ($this->credentialResolver)($metadata);
+    }
+
+    /**
      * Return the bound Metadata (or throw if none bound — common
      * when called from a queue worker without first calling
      * `bindContext` or supplying an explicit metadata override).
@@ -123,7 +140,7 @@ class UdbClient
                 . 'second argument to the RPC method.'
             );
         }
-        return $this->boundContext;
+        return $this->current($this->boundContext);
     }
 
     // ── RPC methods ─────────────────────────────────────────────
@@ -301,7 +318,7 @@ class UdbClient
         ?UdbMetadata $metadata,
         string $responseClass,
     ): object {
-        $meta = $metadata ?? $this->context();
+        $meta = $metadata === null ? $this->context() : $this->current($metadata);
         $deadlineMs = (int) ($this->config['deadline_ms'] ?? 30_000);
         $opts = [];
         if ($deadlineMs > 0) {

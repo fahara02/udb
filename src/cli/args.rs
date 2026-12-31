@@ -22,6 +22,9 @@ pub(crate) enum Command {
         /// `--role` / `--subject`: whose grants the code scan checks against.
         role: String,
         subject: String,
+        /// `--service-role <code>`, repeatable: roles services hold, each
+        /// table needing a rule for at least one of them.
+        service_roles: Vec<String>,
     },
     Drift,
     /// Check runtime environment and backend readiness.
@@ -275,6 +278,12 @@ pub(crate) enum Command {
         older_version: String,
         confirmed: bool,
         dsn: String,
+    },
+    /// `udb upgrade can-start [<proto-root> [<namespace>]] [--dsn <dsn>] [--json]`:
+    /// whether this version would start on the database. Changes nothing.
+    UpgradeCanStart {
+        dsn: String,
+        json: bool,
     },
     /// `udb upgrade --check --from X [--to Y] [--repo <dir>] [--dsn <dsn>]`.
     Upgrade {
@@ -961,6 +970,20 @@ pub(crate) enum OpsCommand {
         copy_server: String,
         database: String,
     },
+    /// `udb db backup-drill --target-server <dsn> [--dsn <dsn>] [--database <name>]
+    ///   [--json]`: back up, restore into a new database, compare, drop it.
+    DbBackupDrill {
+        options: udb::migration::backup_drill::BackupDrillOptions,
+        json: bool,
+    },
+    /// `udb db check-isolation [--dsn <dsn>] [--proto <dir>] [--tenant-b <id>]
+    ///   [--project-b <id>] [--blind-max-mb <n>] [--json]`. `blind_max_mb` is -1
+    /// when the flag does not hold a number of megabytes.
+    DbCheckIsolation {
+        options: udb::migration::tenant_isolation::IsolationOptions,
+        proto: String,
+        json: bool,
+    },
     /// `udb db prepare-sql [--proto <dir>] [--role <name>] [--database <name>]`:
     /// the SQL a database administrator runs before the first start.
     DbPrepareSql {
@@ -1587,6 +1610,31 @@ fn parse_ops_subcommand(args: &[String]) -> Option<(OpsCommand, usize)> {
             copy_server: flag_value("--copy-server").unwrap_or_default(),
             database: flag_value("--database").unwrap_or_default(),
         },
+        (Some("db"), Some("backup-drill")) => OpsCommand::DbBackupDrill {
+            options: udb::migration::backup_drill::BackupDrillOptions {
+                source_dsn: flag_value("--dsn").unwrap_or_default(),
+                target_server_dsn: flag_value("--target-server").unwrap_or_default(),
+                database: flag_value("--database").unwrap_or_default(),
+            },
+            json: has_flag("--json"),
+        },
+        (Some("db"), Some("check-isolation")) => {
+            let defaults = udb::migration::tenant_isolation::IsolationOptions::default();
+            let blind_max_mb = match flag_value("--blind-max-mb") {
+                None => Some(defaults.blind_max_mb),
+                Some(value) => value.trim().parse::<i64>().ok().filter(|mb| *mb >= 0),
+            };
+            OpsCommand::DbCheckIsolation {
+                options: udb::migration::tenant_isolation::IsolationOptions {
+                    dsn: flag_value("--dsn").unwrap_or_default(),
+                    tenant_b: flag_value("--tenant-b").unwrap_or_default(),
+                    project_b: flag_value("--project-b").unwrap_or_default(),
+                    blind_max_mb: blind_max_mb.unwrap_or(-1),
+                },
+                proto: flag_value("--proto").unwrap_or_default(),
+                json: has_flag("--json"),
+            }
+        }
         (Some("db"), Some("prepare-sql")) => OpsCommand::DbPrepareSql {
             proto: flag_value("--proto").unwrap_or_default(),
             role: flag_value("--role").unwrap_or_default(),
@@ -1769,6 +1817,7 @@ pub(crate) const VALUE_FLAGS: &[&str] = &[
     "--policies",
     "--code",
     "--identities",
+    "--service-role",
     "--identity",
     "--purpose",
     "--public-key",
@@ -1816,6 +1865,11 @@ pub(crate) const VALUE_FLAGS: &[&str] = &[
     "--rehearse-dsn",
     "--copy-server",
     "--copy-free-path",
+    "--target-server",
+    "--tenant-b",
+    "--project-b",
+    "--blind-max-mb",
+    "--older-version",
 ];
 
 /// Collect positional (non-flag) tokens after `start`, skipping any token that
@@ -2015,6 +2069,11 @@ pub(crate) fn parse_args(args: &[String]) -> (Command, String, String, String) {
                 purpose: flag_value("--purpose"),
                 role: flag_value("--role"),
                 subject: flag_value("--subject"),
+                service_roles: args
+                    .windows(2)
+                    .filter(|w| w[0] == "--service-role")
+                    .map(|w| w[1].clone())
+                    .collect(),
             }
         }
         Some("drift") => {
@@ -2254,6 +2313,12 @@ pub(crate) fn parse_args(args: &[String]) -> (Command, String, String, String) {
                     older_version: flag_value("--older-version"),
                     confirmed: args.iter().any(|a| a == "--yes"),
                     dsn: flag_value("--dsn"),
+                }
+            } else if args.get(1).map(String::as_str) == Some("can-start") {
+                offset = 2;
+                Command::UpgradeCanStart {
+                    dsn: flag_value("--dsn"),
+                    json: args.iter().any(|a| a == "--json"),
                 }
             } else {
             offset = 1;

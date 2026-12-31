@@ -269,6 +269,120 @@ pub async fn export_authz_policies_offline(
     Ok(exportable_policies(result?))
 }
 
+/// What applying a policy file would change for callers.
+#[derive(Debug, Clone, Default, serde::Serialize)]
+pub struct PolicyChangePreview {
+    /// Set when these rules end default-allow.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub warning: Option<String>,
+    /// Absent when only the warning was asked for.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub decisions: Option<crate::runtime::authz::preview::DecisionPreview>,
+}
+
+/// Compare what the live rules and the declared ones decide (already passed
+/// through [`normalize_declared_policies`]). Reads only. `decisions: false`
+/// looks at default-allow alone.
+pub async fn preview_authz_policies_offline(
+    dsn: &str,
+    tenant_id: &str,
+    declared: Vec<AuthzPolicy>,
+    additive: bool,
+    decisions: bool,
+) -> Result<PolicyChangePreview, String> {
+    let tenant_id = tenant_id.trim();
+    let platform = tenant_id == PLATFORM_POLICY_DOMAIN;
+    let pool = connect_offline(dsn).await?;
+    let read = async {
+        let live = read_policies_once(&pool, tenant_id).await?;
+        // Platform rules decide in every tenant too.
+        let shared = if platform {
+            Vec::new()
+        } else {
+            read_policies_once(&pool, PLATFORM_POLICY_DOMAIN).await?
+        };
+        let policy = policy_rule_columns();
+        let others: bool = sqlx::query_scalar(&format!(
+            "SELECT EXISTS (SELECT 1 FROM {rel} WHERE {tenant} NOT IN ($1, '*') \
+             AND {deleted_at} IS NULL AND {is_active} = TRUE)",
+            rel = policy.relation,
+            tenant = policy.q("tenant_id"),
+            deleted_at = policy.q("deleted_at"),
+            is_active = policy.q("is_active"),
+        ))
+        .bind(tenant_id)
+        .fetch_one(&pool)
+        .await
+        .map_err(|err| format!("look for other tenants' policies failed: {err}"))?;
+        Ok::<_, String>((live, shared, others))
+    }
+    .await;
+    pool.close().await;
+    let (live, shared, others) = read?;
+
+    let declared: BTreeMap<String, AuthzPolicy> = declared
+        .into_iter()
+        .map(|policy| (policy_key(&policy), policy))
+        .collect();
+    let plan = plan_reconcile(
+        tenant_id,
+        live.clone(),
+        &declared,
+        PolicyReconcileOptions {
+            additive,
+            ..Default::default()
+        },
+    );
+    let retired: BTreeSet<&str> = plan
+        .removed
+        .iter()
+        .chain(&plan.duplicates)
+        .map(|policy| policy.id.as_str())
+        .collect();
+    let mut after: Vec<AuthzPolicy> = live
+        .iter()
+        .filter(|policy| !retired.contains(policy.id.as_str()))
+        .cloned()
+        .chain(plan.added.iter().cloned())
+        .collect();
+    let mut before = live;
+    before.extend(shared.iter().cloned());
+    after.extend(shared);
+
+    let setting = std::env::var("UDB_ABAC_DEFAULT_ALLOW").ok();
+    // A platform rule reaches callers of every tenant: ask as one of them.
+    let asked_as = if platform { "any-tenant" } else { tenant_id };
+    let warning = crate::runtime::authz::preview::default_allow_end_warning(
+        asked_as,
+        &before,
+        &after,
+        others,
+        setting.as_deref(),
+    );
+    let decisions = if decisions {
+        let per_tenant = crate::runtime::security::abac_default_allow_per_tenant();
+        let snapshot = |policies: Vec<AuthzPolicy>| crate::runtime::authz::AuthzSnapshot {
+            policies,
+            // Another tenant's rule has already ended the plain setting.
+            default_allow: crate::runtime::security::abac_default_allow_requested()
+                && (per_tenant || !others),
+            default_allow_per_tenant: per_tenant,
+            ..Default::default()
+        };
+        Some(
+            crate::runtime::authz::preview::preview_decision_changes(
+                asked_as,
+                &snapshot(before),
+                &snapshot(after),
+            )
+            .await,
+        )
+    } else {
+        None
+    };
+    Ok(PolicyChangePreview { warning, decisions })
+}
+
 async fn read_policies_once(
     pool: &sqlx::PgPool,
     tenant_id: &str,

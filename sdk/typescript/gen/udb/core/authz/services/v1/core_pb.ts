@@ -566,7 +566,8 @@ export type CreateRoleRequest = Message<"udb.core.authz.services.v1.CreateRoleRe
    * tenant/project (e.g. "udb:authn:manage-grants"), projected at login and
    * refresh. Service accounts never get them: their scopes come only from
    * their typed grant. Refused: empty, wildcard, admin, owner, platform and
-   * the token-exchange scope; at most 64 scopes of at most 120 characters.
+   * the token-exchange scope; at most 128 scopes of at most 120
+   * characters, 7680 characters together.
    * Returned as `Role.token_scopes_json`.
    *
    * @generated from field: repeated string token_scopes = 11;

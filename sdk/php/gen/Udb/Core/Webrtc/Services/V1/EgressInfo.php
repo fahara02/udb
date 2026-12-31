@@ -60,6 +60,12 @@ class EgressInfo extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>.google.protobuf.Timestamp stopped_at = 9 [json_name = "stoppedAt"];</code>
      */
     protected $stopped_at = null;
+    /**
+     * Why it failed, in the recorder's words; set with EGRESS_STATUS_FAILED.
+     *
+     * Generated from protobuf field <code>string failure_reason = 10 [json_name = "failureReason"];</code>
+     */
+    protected $failure_reason = '';
 
     /**
      * Constructor.
@@ -80,6 +86,8 @@ class EgressInfo extends \Google\Protobuf\Internal\Message
      *           Output destination URI (e.g. an object-store key / presigned target).
      *     @type \Google\Protobuf\Timestamp $started_at
      *     @type \Google\Protobuf\Timestamp $stopped_at
+     *     @type string $failure_reason
+     *           Why it failed, in the recorder's words; set with EGRESS_STATUS_FAILED.
      * }
      */
     public function __construct($data = NULL) {
@@ -317,6 +325,32 @@ class EgressInfo extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkMessage($var, \Google\Protobuf\Timestamp::class);
         $this->stopped_at = $var;
+
+        return $this;
+    }
+
+    /**
+     * Why it failed, in the recorder's words; set with EGRESS_STATUS_FAILED.
+     *
+     * Generated from protobuf field <code>string failure_reason = 10 [json_name = "failureReason"];</code>
+     * @return string
+     */
+    public function getFailureReason()
+    {
+        return $this->failure_reason;
+    }
+
+    /**
+     * Why it failed, in the recorder's words; set with EGRESS_STATUS_FAILED.
+     *
+     * Generated from protobuf field <code>string failure_reason = 10 [json_name = "failureReason"];</code>
+     * @param string $var
+     * @return $this
+     */
+    public function setFailureReason($var)
+    {
+        GPBUtil::checkString($var, True);
+        $this->failure_reason = $var;
 
         return $this;
     }

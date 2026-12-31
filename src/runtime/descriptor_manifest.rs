@@ -1819,6 +1819,36 @@ mod tests {
             }
         }
 
+        // An event message names the topic it is really sent on: a consumer
+        // subscribes to what is written there, and one other separator
+        // (`peer_joined` for `peer.joined`) hears nothing, without an error.
+        let letters = |topic: &str| topic.replace(['.', '_'], "");
+        let sent: BTreeMap<String, &str> = actual_map
+            .values()
+            .flatten()
+            .map(|topic| (letters(topic), *topic))
+            .collect();
+        let messages: BTreeSet<&str> = manifest
+            .messages
+            .iter()
+            .filter_map(|message| message.event_contract.as_ref())
+            .map(|event| event.outbox_topic.as_str())
+            .collect();
+        for topic in &messages {
+            if let Some(real) = sent.get(&letters(topic)) {
+                assert_eq!(
+                    topic, real,
+                    "an event message names a topic nothing is sent on"
+                );
+            }
+        }
+        for topic in actual_map.values().flatten() {
+            assert!(
+                !topic.starts_with("udb.webrtc.") || messages.contains(topic),
+                "{topic} is sent but no event message describes it"
+            );
+        }
+
         // declared ⊆ actual: every declared emit must be a real runtime emission.
         for (path, declared) in &declared_map {
             let actual_for = actual_map.get(path.as_str()).unwrap_or_else(|| {

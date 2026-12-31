@@ -147,10 +147,7 @@ pub(crate) trait SfuBridge: Send + Sync {
         Some("the media server of this broker cannot record".to_string())
     }
 
-    async fn start_recording(
-        &self,
-        _recording: SfuRecording,
-    ) -> Result<SfuRecordingState, String> {
+    async fn start_recording(&self, _recording: SfuRecording) -> Result<SfuRecordingState, String> {
         Err("the media server of this broker cannot record".to_string())
     }
 
@@ -205,6 +202,8 @@ pub(crate) struct SfuRecordingState {
     pub(crate) path: String,
     pub(crate) started_at: i64,
     pub(crate) ended_at: i64,
+    /// Why it failed, else empty.
+    pub(crate) failure: String,
 }
 
 #[cfg(feature = "webrtc")]
@@ -1214,8 +1213,14 @@ impl WebrtcServiceImpl {
         }
         tx.commit().await.map_err(|err| fail("commit", err))?;
         for old in &replaced {
-            self.announce_peer_left(pool, tenant_id_str, room_id_str, old, Some(controls::REPLACED))
-                .await;
+            self.announce_peer_left(
+                pool,
+                tenant_id_str,
+                room_id_str,
+                old,
+                Some(controls::REPLACED),
+            )
+            .await;
         }
 
         // Fetch the freshly-created peer + the other peers already in the room.
@@ -3136,9 +3141,7 @@ impl PeerService for WebrtcServiceImpl {
         let tenant_id = parse_uuid("tenant_id", &req.tenant_id)?;
         let room_id = parse_uuid("room_id", &req.room_id)?;
         let peer_id = parse_uuid("peer_id", &req.peer_id)?;
-        let success = self
-            .close_peer(tenant_id, room_id, peer_id, None)
-            .await?;
+        let success = self.close_peer(tenant_id, room_id, peer_id, None).await?;
         Ok(Response::new(webrtc_pb::LeaveRoomResponse {
             success,
             error: None,

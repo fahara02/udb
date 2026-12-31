@@ -28,7 +28,7 @@ Contract version `11.0.0` · 28 native services.
 | `tenant` | Tenants | tenant | yes | postgres | 8 | control-plane |
 | `vault` | Vault | vault | yes | postgres | 24 | control-plane |
 | `webhook` | Webhooks | webhook | yes | postgres | 6 | control-plane |
-| `webrtc_peer` | WebRTC Peers | realtime | yes | postgres | 7 | control-plane, peer |
+| `webrtc_peer` | WebRTC Peers | realtime | yes | postgres | 8 | control-plane, peer |
 | `webrtc_room` | WebRTC Rooms | realtime | yes | postgres | 13 | control-plane |
 | `webrtc_signaling` | WebRTC Signaling | realtime | yes | — | 1 | control-plane, peer |
 | `webrtc_track` | WebRTC Tracks | realtime | yes | postgres | 4 | control-plane, peer |
@@ -481,6 +481,7 @@ Each table lists the scope that admits an RPC; `udb:admin` (and, for authn, auth
 
 | RPC | Kind | Scope (any of) | Credentials | Tenant |
 | --- | --- | --- | --- | --- |
+| `ControlCall` | mutation | `udb:webrtc:peer:control-call` | bearer JWT, session, service account | required |
 | `GetPeer` | read_only | `udb:webrtc:peer:get-peer` | bearer JWT, session | required |
 | `JoinRoom` | mutation | `udb:webrtc:peer:join-room` | bearer JWT, session, service account | required |
 | `JoinSession` | mutation | `udb:webrtc:peer:join-room` | bearer JWT, session, service account | required |

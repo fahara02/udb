@@ -40,6 +40,31 @@ class JoinSessionRequest extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>int32 ttl_seconds = 6 [json_name = "ttlSeconds"];</code>
      */
     protected $ttl_seconds = 0;
+    /**
+     * What the person may do in the call; MEMBER when not given.
+     *
+     * Generated from protobuf field <code>.udb.core.webrtc.entity.v1.PeerRole role = 7 [json_name = "role"];</code>
+     */
+    protected $role = 0;
+    /**
+     * Your id of the person. One person is in a room once: a second join is refused
+     * with ALREADY_IN_CALL unless take_over is set. Empty: any number of times.
+     *
+     * Generated from protobuf field <code>string person_id = 8 [json_name = "personId"];</code>
+     */
+    protected $person_id = '';
+    /**
+     * Put the person's other device out of the call and take its place.
+     *
+     * Generated from protobuf field <code>bool take_over = 9 [json_name = "takeOver"];</code>
+     */
+    protected $take_over = false;
+    /**
+     * A host lets the person in first (PeerService/ControlCall).
+     *
+     * Generated from protobuf field <code>bool needs_admission = 10 [json_name = "needsAdmission"];</code>
+     */
+    protected $needs_admission = false;
 
     /**
      * Constructor.
@@ -54,6 +79,15 @@ class JoinSessionRequest extends \Google\Protobuf\Internal\Message
      *           JSON
      *     @type string $user_agent
      *     @type int $ttl_seconds
+     *     @type int $role
+     *           What the person may do in the call; MEMBER when not given.
+     *     @type string $person_id
+     *           Your id of the person. One person is in a room once: a second join is refused
+     *           with ALREADY_IN_CALL unless take_over is set. Empty: any number of times.
+     *     @type bool $take_over
+     *           Put the person's other device out of the call and take its place.
+     *     @type bool $needs_admission
+     *           A host lets the person in first (PeerService/ControlCall).
      * }
      */
     public function __construct($data = NULL) {
@@ -193,6 +227,112 @@ class JoinSessionRequest extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkInt32($var);
         $this->ttl_seconds = $var;
+
+        return $this;
+    }
+
+    /**
+     * What the person may do in the call; MEMBER when not given.
+     *
+     * Generated from protobuf field <code>.udb.core.webrtc.entity.v1.PeerRole role = 7 [json_name = "role"];</code>
+     * @return int
+     */
+    public function getRole()
+    {
+        return $this->role;
+    }
+
+    /**
+     * What the person may do in the call; MEMBER when not given.
+     *
+     * Generated from protobuf field <code>.udb.core.webrtc.entity.v1.PeerRole role = 7 [json_name = "role"];</code>
+     * @param int $var
+     * @return $this
+     */
+    public function setRole($var)
+    {
+        GPBUtil::checkEnum($var, \Udb\Core\Webrtc\Entity\V1\PeerRole::class);
+        $this->role = $var;
+
+        return $this;
+    }
+
+    /**
+     * Your id of the person. One person is in a room once: a second join is refused
+     * with ALREADY_IN_CALL unless take_over is set. Empty: any number of times.
+     *
+     * Generated from protobuf field <code>string person_id = 8 [json_name = "personId"];</code>
+     * @return string
+     */
+    public function getPersonId()
+    {
+        return $this->person_id;
+    }
+
+    /**
+     * Your id of the person. One person is in a room once: a second join is refused
+     * with ALREADY_IN_CALL unless take_over is set. Empty: any number of times.
+     *
+     * Generated from protobuf field <code>string person_id = 8 [json_name = "personId"];</code>
+     * @param string $var
+     * @return $this
+     */
+    public function setPersonId($var)
+    {
+        GPBUtil::checkString($var, True);
+        $this->person_id = $var;
+
+        return $this;
+    }
+
+    /**
+     * Put the person's other device out of the call and take its place.
+     *
+     * Generated from protobuf field <code>bool take_over = 9 [json_name = "takeOver"];</code>
+     * @return bool
+     */
+    public function getTakeOver()
+    {
+        return $this->take_over;
+    }
+
+    /**
+     * Put the person's other device out of the call and take its place.
+     *
+     * Generated from protobuf field <code>bool take_over = 9 [json_name = "takeOver"];</code>
+     * @param bool $var
+     * @return $this
+     */
+    public function setTakeOver($var)
+    {
+        GPBUtil::checkBool($var);
+        $this->take_over = $var;
+
+        return $this;
+    }
+
+    /**
+     * A host lets the person in first (PeerService/ControlCall).
+     *
+     * Generated from protobuf field <code>bool needs_admission = 10 [json_name = "needsAdmission"];</code>
+     * @return bool
+     */
+    public function getNeedsAdmission()
+    {
+        return $this->needs_admission;
+    }
+
+    /**
+     * A host lets the person in first (PeerService/ControlCall).
+     *
+     * Generated from protobuf field <code>bool needs_admission = 10 [json_name = "needsAdmission"];</code>
+     * @param bool $var
+     * @return $this
+     */
+    public function setNeedsAdmission($var)
+    {
+        GPBUtil::checkBool($var);
+        $this->needs_admission = $var;
 
         return $this;
     }

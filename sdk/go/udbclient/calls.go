@@ -268,10 +268,11 @@ type callRequest struct {
 	DisplayName string `json:"display_name"`
 	GuestToken  string `json:"guest_token"`
 	ResumeToken string `json:"resume_token"`
-	TakeOver    bool   `json:"take_over"`
-	Action      string `json:"action"`
-	PeerID      string `json:"peer_id"`
-	Role        string `json:"role"`
+	// Anything but true is no, as in the other SDKs.
+	TakeOver any    `json:"take_over"`
+	Action   string `json:"action"`
+	PeerID   string `json:"peer_id"`
+	Role     string `json:"role"`
 }
 
 // NewCallsHandler answers the browser's call client. Mount it so that the
@@ -414,7 +415,7 @@ func (config CallsConfig) answer(w http.ResponseWriter, r *http.Request) (any, e
 		}
 		joined, err := webrtc.Peer.Join(ctx, &webrtcv1.JoinSessionRequest{
 			RoomId: body.RoomID, DisplayName: name, Metadata: person.MetadataJSON, UserAgent: userAgent,
-			Role: role, PersonId: person.PersonID, NeedsAdmission: person.NeedsAdmission, TakeOver: body.TakeOver,
+			Role: role, PersonId: person.PersonID, NeedsAdmission: person.NeedsAdmission, TakeOver: body.TakeOver == true,
 		})
 		if err != nil {
 			return nil, err

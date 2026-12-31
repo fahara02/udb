@@ -658,39 +658,450 @@ func (x *TrackPublished) GetTimestamp() *timestamppb.Timestamp {
 	return nil
 }
 
+// Emitted when a track ends with its room.
+type TrackEnded struct {
+	state    protoimpl.MessageState `protogen:"open.v1"`
+	EventId  string                 `protobuf:"bytes,1,opt,name=event_id,json=eventId,proto3" json:"event_id,omitempty"`
+	RoomId   string                 `protobuf:"bytes,2,opt,name=room_id,json=roomId,proto3" json:"room_id,omitempty"`
+	TrackId  string                 `protobuf:"bytes,3,opt,name=track_id,json=trackId,proto3" json:"track_id,omitempty"`
+	TenantId string                 `protobuf:"bytes,4,opt,name=tenant_id,json=tenantId,proto3" json:"tenant_id,omitempty"`
+	// Such as "room_closed".
+	Reason        string                 `protobuf:"bytes,5,opt,name=reason,proto3" json:"reason,omitempty"`
+	Timestamp     *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=timestamp,proto3" json:"timestamp,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TrackEnded) Reset() {
+	*x = TrackEnded{}
+	mi := &file_udb_core_webrtc_events_v1_webrtc_events_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TrackEnded) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TrackEnded) ProtoMessage() {}
+
+func (x *TrackEnded) ProtoReflect() protoreflect.Message {
+	mi := &file_udb_core_webrtc_events_v1_webrtc_events_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TrackEnded.ProtoReflect.Descriptor instead.
+func (*TrackEnded) Descriptor() ([]byte, []int) {
+	return file_udb_core_webrtc_events_v1_webrtc_events_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *TrackEnded) GetEventId() string {
+	if x != nil {
+		return x.EventId
+	}
+	return ""
+}
+
+func (x *TrackEnded) GetRoomId() string {
+	if x != nil {
+		return x.RoomId
+	}
+	return ""
+}
+
+func (x *TrackEnded) GetTrackId() string {
+	if x != nil {
+		return x.TrackId
+	}
+	return ""
+}
+
+func (x *TrackEnded) GetTenantId() string {
+	if x != nil {
+		return x.TenantId
+	}
+	return ""
+}
+
+func (x *TrackEnded) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
+
+func (x *TrackEnded) GetTimestamp() *timestamppb.Timestamp {
+	if x != nil {
+		return x.Timestamp
+	}
+	return nil
+}
+
+// Emitted when a person waits to be let in, and when a host changes something
+// about someone in the call.
+type PeerChanged struct {
+	state    protoimpl.MessageState `protogen:"open.v1"`
+	EventId  string                 `protobuf:"bytes,1,opt,name=event_id,json=eventId,proto3" json:"event_id,omitempty"`
+	RoomId   string                 `protobuf:"bytes,2,opt,name=room_id,json=roomId,proto3" json:"room_id,omitempty"`
+	PeerId   string                 `protobuf:"bytes,3,opt,name=peer_id,json=peerId,proto3" json:"peer_id,omitempty"`
+	TenantId string                 `protobuf:"bytes,4,opt,name=tenant_id,json=tenantId,proto3" json:"tenant_id,omitempty"`
+	// "waiting", "admitted", "denied", "role", "muted" or "removed".
+	Change string `protobuf:"bytes,5,opt,name=change,proto3" json:"change,omitempty"`
+	// Set with "waiting" and "role".
+	Role string `protobuf:"bytes,6,opt,name=role,proto3" json:"role,omitempty"`
+	// Set with "role".
+	PreviousRole string `protobuf:"bytes,7,opt,name=previous_role,json=previousRole,proto3" json:"previous_role,omitempty"`
+	// The host who did it; empty when it was no host in the call.
+	ActorPeerId   string                 `protobuf:"bytes,8,opt,name=actor_peer_id,json=actorPeerId,proto3" json:"actor_peer_id,omitempty"`
+	Timestamp     *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=timestamp,proto3" json:"timestamp,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PeerChanged) Reset() {
+	*x = PeerChanged{}
+	mi := &file_udb_core_webrtc_events_v1_webrtc_events_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PeerChanged) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PeerChanged) ProtoMessage() {}
+
+func (x *PeerChanged) ProtoReflect() protoreflect.Message {
+	mi := &file_udb_core_webrtc_events_v1_webrtc_events_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PeerChanged.ProtoReflect.Descriptor instead.
+func (*PeerChanged) Descriptor() ([]byte, []int) {
+	return file_udb_core_webrtc_events_v1_webrtc_events_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *PeerChanged) GetEventId() string {
+	if x != nil {
+		return x.EventId
+	}
+	return ""
+}
+
+func (x *PeerChanged) GetRoomId() string {
+	if x != nil {
+		return x.RoomId
+	}
+	return ""
+}
+
+func (x *PeerChanged) GetPeerId() string {
+	if x != nil {
+		return x.PeerId
+	}
+	return ""
+}
+
+func (x *PeerChanged) GetTenantId() string {
+	if x != nil {
+		return x.TenantId
+	}
+	return ""
+}
+
+func (x *PeerChanged) GetChange() string {
+	if x != nil {
+		return x.Change
+	}
+	return ""
+}
+
+func (x *PeerChanged) GetRole() string {
+	if x != nil {
+		return x.Role
+	}
+	return ""
+}
+
+func (x *PeerChanged) GetPreviousRole() string {
+	if x != nil {
+		return x.PreviousRole
+	}
+	return ""
+}
+
+func (x *PeerChanged) GetActorPeerId() string {
+	if x != nil {
+		return x.ActorPeerId
+	}
+	return ""
+}
+
+func (x *PeerChanged) GetTimestamp() *timestamppb.Timestamp {
+	if x != nil {
+		return x.Timestamp
+	}
+	return nil
+}
+
+// Emitted when a guest pass is made. The token itself is in no event.
+type GuestPassCreated struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	EventId       string                 `protobuf:"bytes,1,opt,name=event_id,json=eventId,proto3" json:"event_id,omitempty"`
+	GuestPassId   string                 `protobuf:"bytes,2,opt,name=guest_pass_id,json=guestPassId,proto3" json:"guest_pass_id,omitempty"`
+	RoomId        string                 `protobuf:"bytes,3,opt,name=room_id,json=roomId,proto3" json:"room_id,omitempty"`
+	TenantId      string                 `protobuf:"bytes,4,opt,name=tenant_id,json=tenantId,proto3" json:"tenant_id,omitempty"`
+	ExpiresAtUnix int64                  `protobuf:"varint,5,opt,name=expires_at_unix,json=expiresAtUnix,proto3" json:"expires_at_unix,omitempty"`
+	MaxUses       int32                  `protobuf:"varint,6,opt,name=max_uses,json=maxUses,proto3" json:"max_uses,omitempty"`
+	CreatedBy     string                 `protobuf:"bytes,7,opt,name=created_by,json=createdBy,proto3" json:"created_by,omitempty"`
+	Timestamp     *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=timestamp,proto3" json:"timestamp,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GuestPassCreated) Reset() {
+	*x = GuestPassCreated{}
+	mi := &file_udb_core_webrtc_events_v1_webrtc_events_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GuestPassCreated) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GuestPassCreated) ProtoMessage() {}
+
+func (x *GuestPassCreated) ProtoReflect() protoreflect.Message {
+	mi := &file_udb_core_webrtc_events_v1_webrtc_events_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GuestPassCreated.ProtoReflect.Descriptor instead.
+func (*GuestPassCreated) Descriptor() ([]byte, []int) {
+	return file_udb_core_webrtc_events_v1_webrtc_events_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *GuestPassCreated) GetEventId() string {
+	if x != nil {
+		return x.EventId
+	}
+	return ""
+}
+
+func (x *GuestPassCreated) GetGuestPassId() string {
+	if x != nil {
+		return x.GuestPassId
+	}
+	return ""
+}
+
+func (x *GuestPassCreated) GetRoomId() string {
+	if x != nil {
+		return x.RoomId
+	}
+	return ""
+}
+
+func (x *GuestPassCreated) GetTenantId() string {
+	if x != nil {
+		return x.TenantId
+	}
+	return ""
+}
+
+func (x *GuestPassCreated) GetExpiresAtUnix() int64 {
+	if x != nil {
+		return x.ExpiresAtUnix
+	}
+	return 0
+}
+
+func (x *GuestPassCreated) GetMaxUses() int32 {
+	if x != nil {
+		return x.MaxUses
+	}
+	return 0
+}
+
+func (x *GuestPassCreated) GetCreatedBy() string {
+	if x != nil {
+		return x.CreatedBy
+	}
+	return ""
+}
+
+func (x *GuestPassCreated) GetTimestamp() *timestamppb.Timestamp {
+	if x != nil {
+		return x.Timestamp
+	}
+	return nil
+}
+
+// Emitted when a guest pass is ended.
+type GuestPassRevoked struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	EventId       string                 `protobuf:"bytes,1,opt,name=event_id,json=eventId,proto3" json:"event_id,omitempty"`
+	GuestPassId   string                 `protobuf:"bytes,2,opt,name=guest_pass_id,json=guestPassId,proto3" json:"guest_pass_id,omitempty"`
+	RoomId        string                 `protobuf:"bytes,3,opt,name=room_id,json=roomId,proto3" json:"room_id,omitempty"`
+	TenantId      string                 `protobuf:"bytes,4,opt,name=tenant_id,json=tenantId,proto3" json:"tenant_id,omitempty"`
+	ExpiresAtUnix int64                  `protobuf:"varint,5,opt,name=expires_at_unix,json=expiresAtUnix,proto3" json:"expires_at_unix,omitempty"`
+	MaxUses       int32                  `protobuf:"varint,6,opt,name=max_uses,json=maxUses,proto3" json:"max_uses,omitempty"`
+	RevokedBy     string                 `protobuf:"bytes,7,opt,name=revoked_by,json=revokedBy,proto3" json:"revoked_by,omitempty"`
+	// How many people the end of the pass put out of the call.
+	RemovedPeerCount int64                  `protobuf:"varint,8,opt,name=removed_peer_count,json=removedPeerCount,proto3" json:"removed_peer_count,omitempty"`
+	Timestamp        *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=timestamp,proto3" json:"timestamp,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *GuestPassRevoked) Reset() {
+	*x = GuestPassRevoked{}
+	mi := &file_udb_core_webrtc_events_v1_webrtc_events_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GuestPassRevoked) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GuestPassRevoked) ProtoMessage() {}
+
+func (x *GuestPassRevoked) ProtoReflect() protoreflect.Message {
+	mi := &file_udb_core_webrtc_events_v1_webrtc_events_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GuestPassRevoked.ProtoReflect.Descriptor instead.
+func (*GuestPassRevoked) Descriptor() ([]byte, []int) {
+	return file_udb_core_webrtc_events_v1_webrtc_events_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *GuestPassRevoked) GetEventId() string {
+	if x != nil {
+		return x.EventId
+	}
+	return ""
+}
+
+func (x *GuestPassRevoked) GetGuestPassId() string {
+	if x != nil {
+		return x.GuestPassId
+	}
+	return ""
+}
+
+func (x *GuestPassRevoked) GetRoomId() string {
+	if x != nil {
+		return x.RoomId
+	}
+	return ""
+}
+
+func (x *GuestPassRevoked) GetTenantId() string {
+	if x != nil {
+		return x.TenantId
+	}
+	return ""
+}
+
+func (x *GuestPassRevoked) GetExpiresAtUnix() int64 {
+	if x != nil {
+		return x.ExpiresAtUnix
+	}
+	return 0
+}
+
+func (x *GuestPassRevoked) GetMaxUses() int32 {
+	if x != nil {
+		return x.MaxUses
+	}
+	return 0
+}
+
+func (x *GuestPassRevoked) GetRevokedBy() string {
+	if x != nil {
+		return x.RevokedBy
+	}
+	return ""
+}
+
+func (x *GuestPassRevoked) GetRemovedPeerCount() int64 {
+	if x != nil {
+		return x.RemovedPeerCount
+	}
+	return 0
+}
+
+func (x *GuestPassRevoked) GetTimestamp() *timestamppb.Timestamp {
+	if x != nil {
+		return x.Timestamp
+	}
+	return nil
+}
+
 var File_udb_core_webrtc_events_v1_webrtc_events_proto protoreflect.FileDescriptor
 
 const file_udb_core_webrtc_events_v1_webrtc_events_proto_rawDesc = "" +
 	"\n" +
-	"-udb/core/webrtc/events/v1/webrtc_events.proto\x12\x19udb.core.webrtc.events.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a!udb/core/common/v1/security.proto\"\x8d\x02\n" +
+	"-udb/core/webrtc/events/v1/webrtc_events.proto\x12\x19udb.core.webrtc.events.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a!udb/core/common/v1/security.proto\"\x8b\x02\n" +
 	"\vRoomCreated\x12\x19\n" +
 	"\bevent_id\x18\x01 \x01(\tR\aeventId\x12\x17\n" +
 	"\aroom_id\x18\x02 \x01(\tR\x06roomId\x12\x1b\n" +
 	"\ttenant_id\x18\x03 \x01(\tR\btenantId\x128\n" +
-	"\ttimestamp\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\ttimestamp:s\x92\xb2\x19o\n" +
-	"%udb.core.webrtc.events.v1.RoomCreated\x12\x1audb.webrtc.room_created.v1\x1a\ttenant_id\"\bstandard*\rat_least_once2\x06stable\"\x8a\x02\n" +
+	"\ttimestamp\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\ttimestamp:q\x92\xb2\x19m\n" +
+	"%udb.core.webrtc.events.v1.RoomCreated\x12\x1audb.webrtc.room.created.v1\x1a\aroom_id\"\bstandard*\rat_least_once2\x06stable\"\x88\x02\n" +
 	"\n" +
 	"RoomClosed\x12\x19\n" +
 	"\bevent_id\x18\x01 \x01(\tR\aeventId\x12\x17\n" +
 	"\aroom_id\x18\x02 \x01(\tR\x06roomId\x12\x1b\n" +
 	"\ttenant_id\x18\x03 \x01(\tR\btenantId\x128\n" +
-	"\ttimestamp\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\ttimestamp:q\x92\xb2\x19m\n" +
-	"$udb.core.webrtc.events.v1.RoomClosed\x12\x19udb.webrtc.room_closed.v1\x1a\ttenant_id\"\bstandard*\rat_least_once2\x06stable\"\xa3\x02\n" +
+	"\ttimestamp\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\ttimestamp:o\x92\xb2\x19k\n" +
+	"$udb.core.webrtc.events.v1.RoomClosed\x12\x19udb.webrtc.room.closed.v1\x1a\aroom_id\"\bstandard*\rat_least_once2\x06stable\"\xa1\x02\n" +
 	"\n" +
 	"PeerJoined\x12\x19\n" +
 	"\bevent_id\x18\x01 \x01(\tR\aeventId\x12\x17\n" +
 	"\aroom_id\x18\x02 \x01(\tR\x06roomId\x12\x17\n" +
 	"\apeer_id\x18\x03 \x01(\tR\x06peerId\x12\x1b\n" +
 	"\ttenant_id\x18\x04 \x01(\tR\btenantId\x128\n" +
-	"\ttimestamp\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\ttimestamp:q\x92\xb2\x19m\n" +
-	"$udb.core.webrtc.events.v1.PeerJoined\x12\x19udb.webrtc.peer_joined.v1\x1a\ttenant_id\"\bstandard*\rat_least_once2\x06stable\"\x9d\x02\n" +
+	"\ttimestamp\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\ttimestamp:o\x92\xb2\x19k\n" +
+	"$udb.core.webrtc.events.v1.PeerJoined\x12\x19udb.webrtc.peer.joined.v1\x1a\aroom_id\"\bstandard*\rat_least_once2\x06stable\"\x9b\x02\n" +
 	"\bPeerLeft\x12\x19\n" +
 	"\bevent_id\x18\x01 \x01(\tR\aeventId\x12\x17\n" +
 	"\aroom_id\x18\x02 \x01(\tR\x06roomId\x12\x17\n" +
 	"\apeer_id\x18\x03 \x01(\tR\x06peerId\x12\x1b\n" +
 	"\ttenant_id\x18\x04 \x01(\tR\btenantId\x128\n" +
-	"\ttimestamp\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\ttimestamp:m\x92\xb2\x19i\n" +
-	"\"udb.core.webrtc.events.v1.PeerLeft\x12\x17udb.webrtc.peer_left.v1\x1a\ttenant_id\"\bstandard*\rat_least_once2\x06stable\"\xdf\x02\n" +
+	"\ttimestamp\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\ttimestamp:k\x92\xb2\x19g\n" +
+	"\"udb.core.webrtc.events.v1.PeerLeft\x12\x17udb.webrtc.peer.left.v1\x1a\aroom_id\"\bstandard*\rat_least_once2\x06stable\"\xdd\x02\n" +
 	"\rEgressStarted\x12\x19\n" +
 	"\bevent_id\x18\x01 \x01(\tR\aeventId\x12\x1b\n" +
 	"\tegress_id\x18\x02 \x01(\tR\begressId\x12\x17\n" +
@@ -698,31 +1109,74 @@ const file_udb_core_webrtc_events_v1_webrtc_events_proto_rawDesc = "" +
 	"\btrack_id\x18\x04 \x01(\tR\atrackId\x12\x1b\n" +
 	"\ttenant_id\x18\x05 \x01(\tR\btenantId\x12\x12\n" +
 	"\x04kind\x18\x06 \x01(\tR\x04kind\x128\n" +
-	"\ttimestamp\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\ttimestamp:w\x92\xb2\x19s\n" +
-	"'udb.core.webrtc.events.v1.EgressStarted\x12\x1cudb.webrtc.egress_started.v1\x1a\ttenant_id\"\bstandard*\rat_least_once2\x06stable\"\xb0\x02\n" +
+	"\ttimestamp\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\ttimestamp:u\x92\xb2\x19q\n" +
+	"'udb.core.webrtc.events.v1.EgressStarted\x12\x1cudb.webrtc.egress.started.v1\x1a\aroom_id\"\bstandard*\rat_least_once2\x06stable\"\xae\x02\n" +
 	"\rEgressStopped\x12\x19\n" +
 	"\bevent_id\x18\x01 \x01(\tR\aeventId\x12\x1b\n" +
 	"\tegress_id\x18\x02 \x01(\tR\begressId\x12\x17\n" +
 	"\aroom_id\x18\x03 \x01(\tR\x06roomId\x12\x1b\n" +
 	"\ttenant_id\x18\x04 \x01(\tR\btenantId\x128\n" +
-	"\ttimestamp\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\ttimestamp:w\x92\xb2\x19s\n" +
-	"'udb.core.webrtc.events.v1.EgressStopped\x12\x1cudb.webrtc.egress_stopped.v1\x1a\ttenant_id\"\bstandard*\rat_least_once2\x06stable\"\xc5\x02\n" +
+	"\ttimestamp\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\ttimestamp:u\x92\xb2\x19q\n" +
+	"'udb.core.webrtc.events.v1.EgressStopped\x12\x1cudb.webrtc.egress.stopped.v1\x1a\aroom_id\"\bstandard*\rat_least_once2\x06stable\"\xc3\x02\n" +
 	"\fEgressFailed\x12\x19\n" +
 	"\bevent_id\x18\x01 \x01(\tR\aeventId\x12\x1b\n" +
 	"\tegress_id\x18\x02 \x01(\tR\begressId\x12\x17\n" +
 	"\aroom_id\x18\x03 \x01(\tR\x06roomId\x12\x1b\n" +
 	"\ttenant_id\x18\x04 \x01(\tR\btenantId\x12\x16\n" +
 	"\x06reason\x18\x05 \x01(\tR\x06reason\x128\n" +
-	"\ttimestamp\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\ttimestamp:u\x92\xb2\x19q\n" +
-	"&udb.core.webrtc.events.v1.EgressFailed\x12\x1budb.webrtc.egress_failed.v1\x1a\ttenant_id\"\bstandard*\rat_least_once2\x06stable\"\xca\x02\n" +
+	"\ttimestamp\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\ttimestamp:s\x92\xb2\x19o\n" +
+	"&udb.core.webrtc.events.v1.EgressFailed\x12\x1budb.webrtc.egress.failed.v1\x1a\aroom_id\"\bstandard*\rat_least_once2\x06stable\"\xc8\x02\n" +
 	"\x0eTrackPublished\x12\x19\n" +
 	"\bevent_id\x18\x01 \x01(\tR\aeventId\x12\x17\n" +
 	"\aroom_id\x18\x02 \x01(\tR\x06roomId\x12\x17\n" +
 	"\apeer_id\x18\x03 \x01(\tR\x06peerId\x12\x19\n" +
 	"\btrack_id\x18\x04 \x01(\tR\atrackId\x12\x1b\n" +
 	"\ttenant_id\x18\x05 \x01(\tR\btenantId\x128\n" +
-	"\ttimestamp\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\ttimestamp:y\x92\xb2\x19u\n" +
-	"(udb.core.webrtc.events.v1.TrackPublished\x12\x1dudb.webrtc.track_published.v1\x1a\ttenant_id\"\bstandard*\rat_least_once2\x06stableB\x82\x02\n" +
+	"\ttimestamp\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\ttimestamp:w\x92\xb2\x19s\n" +
+	"(udb.core.webrtc.events.v1.TrackPublished\x12\x1dudb.webrtc.track.published.v1\x1a\aroom_id\"\bstandard*\rat_least_once2\x06stable\"\xbb\x02\n" +
+	"\n" +
+	"TrackEnded\x12\x19\n" +
+	"\bevent_id\x18\x01 \x01(\tR\aeventId\x12\x17\n" +
+	"\aroom_id\x18\x02 \x01(\tR\x06roomId\x12\x19\n" +
+	"\btrack_id\x18\x03 \x01(\tR\atrackId\x12\x1b\n" +
+	"\ttenant_id\x18\x04 \x01(\tR\btenantId\x12\x16\n" +
+	"\x06reason\x18\x05 \x01(\tR\x06reason\x128\n" +
+	"\ttimestamp\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\ttimestamp:o\x92\xb2\x19k\n" +
+	"$udb.core.webrtc.events.v1.TrackEnded\x12\x19udb.webrtc.track.ended.v1\x1a\aroom_id\"\bstandard*\rat_least_once2\x06stable\"\x99\x03\n" +
+	"\vPeerChanged\x12\x19\n" +
+	"\bevent_id\x18\x01 \x01(\tR\aeventId\x12\x17\n" +
+	"\aroom_id\x18\x02 \x01(\tR\x06roomId\x12\x17\n" +
+	"\apeer_id\x18\x03 \x01(\tR\x06peerId\x12\x1b\n" +
+	"\ttenant_id\x18\x04 \x01(\tR\btenantId\x12\x16\n" +
+	"\x06change\x18\x05 \x01(\tR\x06change\x12\x12\n" +
+	"\x04role\x18\x06 \x01(\tR\x04role\x12#\n" +
+	"\rprevious_role\x18\a \x01(\tR\fpreviousRole\x12\"\n" +
+	"\ractor_peer_id\x18\b \x01(\tR\vactorPeerId\x128\n" +
+	"\ttimestamp\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\ttimestamp:q\x92\xb2\x19m\n" +
+	"%udb.core.webrtc.events.v1.PeerChanged\x12\x1audb.webrtc.peer.changed.v1\x1a\aroom_id\"\bstandard*\rat_least_once2\x06stable\"\xa1\x03\n" +
+	"\x10GuestPassCreated\x12\x19\n" +
+	"\bevent_id\x18\x01 \x01(\tR\aeventId\x12\"\n" +
+	"\rguest_pass_id\x18\x02 \x01(\tR\vguestPassId\x12\x17\n" +
+	"\aroom_id\x18\x03 \x01(\tR\x06roomId\x12\x1b\n" +
+	"\ttenant_id\x18\x04 \x01(\tR\btenantId\x12&\n" +
+	"\x0fexpires_at_unix\x18\x05 \x01(\x03R\rexpiresAtUnix\x12\x19\n" +
+	"\bmax_uses\x18\x06 \x01(\x05R\amaxUses\x12\x1d\n" +
+	"\n" +
+	"created_by\x18\a \x01(\tR\tcreatedBy\x128\n" +
+	"\ttimestamp\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\ttimestamp:|\x92\xb2\x19x\n" +
+	"*udb.core.webrtc.events.v1.GuestPassCreated\x12 udb.webrtc.guest_pass.created.v1\x1a\aroom_id\"\bstandard*\rat_least_once2\x06stable\"\xcf\x03\n" +
+	"\x10GuestPassRevoked\x12\x19\n" +
+	"\bevent_id\x18\x01 \x01(\tR\aeventId\x12\"\n" +
+	"\rguest_pass_id\x18\x02 \x01(\tR\vguestPassId\x12\x17\n" +
+	"\aroom_id\x18\x03 \x01(\tR\x06roomId\x12\x1b\n" +
+	"\ttenant_id\x18\x04 \x01(\tR\btenantId\x12&\n" +
+	"\x0fexpires_at_unix\x18\x05 \x01(\x03R\rexpiresAtUnix\x12\x19\n" +
+	"\bmax_uses\x18\x06 \x01(\x05R\amaxUses\x12\x1d\n" +
+	"\n" +
+	"revoked_by\x18\a \x01(\tR\trevokedBy\x12,\n" +
+	"\x12removed_peer_count\x18\b \x01(\x03R\x10removedPeerCount\x128\n" +
+	"\ttimestamp\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\ttimestamp:|\x92\xb2\x19x\n" +
+	"*udb.core.webrtc.events.v1.GuestPassRevoked\x12 udb.webrtc.guest_pass.revoked.v1\x1a\aroom_id\"\bstandard*\rat_least_once2\x06stableB\x82\x02\n" +
 	"\x1dcom.udb.core.webrtc.events.v1B\x11WebrtcEventsProtoP\x01ZEgithub.com/fahara02/udb/sdk/go/gen/udb/core/webrtc/events/v1;eventsv1\xa2\x02\x04UCWE\xaa\x02\x19Udb.Core.Webrtc.Events.V1\xca\x02\x19Udb\\Core\\Webrtc\\Events\\V1\xe2\x02%Udb\\GPBMetadata\\Core\\Webrtc\\Events\\V1\xea\x02\x1dUdb::Core::Webrtc::Events::V1b\x06proto3"
 
 var (
@@ -737,7 +1191,7 @@ func file_udb_core_webrtc_events_v1_webrtc_events_proto_rawDescGZIP() []byte {
 	return file_udb_core_webrtc_events_v1_webrtc_events_proto_rawDescData
 }
 
-var file_udb_core_webrtc_events_v1_webrtc_events_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
+var file_udb_core_webrtc_events_v1_webrtc_events_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
 var file_udb_core_webrtc_events_v1_webrtc_events_proto_goTypes = []any{
 	(*RoomCreated)(nil),           // 0: udb.core.webrtc.events.v1.RoomCreated
 	(*RoomClosed)(nil),            // 1: udb.core.webrtc.events.v1.RoomClosed
@@ -747,22 +1201,30 @@ var file_udb_core_webrtc_events_v1_webrtc_events_proto_goTypes = []any{
 	(*EgressStopped)(nil),         // 5: udb.core.webrtc.events.v1.EgressStopped
 	(*EgressFailed)(nil),          // 6: udb.core.webrtc.events.v1.EgressFailed
 	(*TrackPublished)(nil),        // 7: udb.core.webrtc.events.v1.TrackPublished
-	(*timestamppb.Timestamp)(nil), // 8: google.protobuf.Timestamp
+	(*TrackEnded)(nil),            // 8: udb.core.webrtc.events.v1.TrackEnded
+	(*PeerChanged)(nil),           // 9: udb.core.webrtc.events.v1.PeerChanged
+	(*GuestPassCreated)(nil),      // 10: udb.core.webrtc.events.v1.GuestPassCreated
+	(*GuestPassRevoked)(nil),      // 11: udb.core.webrtc.events.v1.GuestPassRevoked
+	(*timestamppb.Timestamp)(nil), // 12: google.protobuf.Timestamp
 }
 var file_udb_core_webrtc_events_v1_webrtc_events_proto_depIdxs = []int32{
-	8, // 0: udb.core.webrtc.events.v1.RoomCreated.timestamp:type_name -> google.protobuf.Timestamp
-	8, // 1: udb.core.webrtc.events.v1.RoomClosed.timestamp:type_name -> google.protobuf.Timestamp
-	8, // 2: udb.core.webrtc.events.v1.PeerJoined.timestamp:type_name -> google.protobuf.Timestamp
-	8, // 3: udb.core.webrtc.events.v1.PeerLeft.timestamp:type_name -> google.protobuf.Timestamp
-	8, // 4: udb.core.webrtc.events.v1.EgressStarted.timestamp:type_name -> google.protobuf.Timestamp
-	8, // 5: udb.core.webrtc.events.v1.EgressStopped.timestamp:type_name -> google.protobuf.Timestamp
-	8, // 6: udb.core.webrtc.events.v1.EgressFailed.timestamp:type_name -> google.protobuf.Timestamp
-	8, // 7: udb.core.webrtc.events.v1.TrackPublished.timestamp:type_name -> google.protobuf.Timestamp
-	8, // [8:8] is the sub-list for method output_type
-	8, // [8:8] is the sub-list for method input_type
-	8, // [8:8] is the sub-list for extension type_name
-	8, // [8:8] is the sub-list for extension extendee
-	0, // [0:8] is the sub-list for field type_name
+	12, // 0: udb.core.webrtc.events.v1.RoomCreated.timestamp:type_name -> google.protobuf.Timestamp
+	12, // 1: udb.core.webrtc.events.v1.RoomClosed.timestamp:type_name -> google.protobuf.Timestamp
+	12, // 2: udb.core.webrtc.events.v1.PeerJoined.timestamp:type_name -> google.protobuf.Timestamp
+	12, // 3: udb.core.webrtc.events.v1.PeerLeft.timestamp:type_name -> google.protobuf.Timestamp
+	12, // 4: udb.core.webrtc.events.v1.EgressStarted.timestamp:type_name -> google.protobuf.Timestamp
+	12, // 5: udb.core.webrtc.events.v1.EgressStopped.timestamp:type_name -> google.protobuf.Timestamp
+	12, // 6: udb.core.webrtc.events.v1.EgressFailed.timestamp:type_name -> google.protobuf.Timestamp
+	12, // 7: udb.core.webrtc.events.v1.TrackPublished.timestamp:type_name -> google.protobuf.Timestamp
+	12, // 8: udb.core.webrtc.events.v1.TrackEnded.timestamp:type_name -> google.protobuf.Timestamp
+	12, // 9: udb.core.webrtc.events.v1.PeerChanged.timestamp:type_name -> google.protobuf.Timestamp
+	12, // 10: udb.core.webrtc.events.v1.GuestPassCreated.timestamp:type_name -> google.protobuf.Timestamp
+	12, // 11: udb.core.webrtc.events.v1.GuestPassRevoked.timestamp:type_name -> google.protobuf.Timestamp
+	12, // [12:12] is the sub-list for method output_type
+	12, // [12:12] is the sub-list for method input_type
+	12, // [12:12] is the sub-list for extension type_name
+	12, // [12:12] is the sub-list for extension extendee
+	0,  // [0:12] is the sub-list for field type_name
 }
 
 func init() { file_udb_core_webrtc_events_v1_webrtc_events_proto_init() }
@@ -776,7 +1238,7 @@ func file_udb_core_webrtc_events_v1_webrtc_events_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_udb_core_webrtc_events_v1_webrtc_events_proto_rawDesc), len(file_udb_core_webrtc_events_v1_webrtc_events_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   8,
+			NumMessages:   12,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

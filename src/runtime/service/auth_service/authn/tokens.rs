@@ -230,6 +230,15 @@ impl AuthnServiceImpl {
         }
     }
 
+    /// The `jti` to sign for `id`: a session id is a credential and goes in as
+    /// [`authn::session_jti`]; every other id is public already.
+    pub(super) fn public_jti(&self, id: &str) -> String {
+        match authn::session_hash_from_jti(id, &self.hash_key()) {
+            Some(hash) => authn::session_jti(&hash),
+            None => id.to_string(),
+        }
+    }
+
     pub(super) fn issue_access_token(
         &self,
         subject: &str,
@@ -243,6 +252,7 @@ impl AuthnServiceImpl {
         account_kind: i32,
         now: u64,
     ) -> (String, i64) {
+        let jti = &self.public_jti(jti);
         // Rotation-aware signing: when the DB-backed signing-key registry has an
         // ACTIVE key (published into the process-global snapshot by
         // `refresh_signing_key_cache` at startup seed / on rotation), sign with
@@ -311,6 +321,7 @@ impl AuthnServiceImpl {
         account_kind: i32,
         now: u64,
     ) -> (String, i64) {
+        let jti = &self.public_jti(jti);
         match crate::runtime::security::sign_access_token_proven_at(
             &self.security,
             subject,
@@ -395,6 +406,47 @@ impl AuthnServiceImpl {
         {
             return;
         }
+        self.reload_snapshot_if_stale().await;
+    }
+
+    /// Whether a sign-in token that says it is a platform admin's still is one.
+    /// Every other role ends with the token; this one reaches every tenant, so
+    /// taking it away ends it at the next call. The holder's own refresh gives a
+    /// token without it. Read from the warm snapshot: only a token whose role is
+    /// not found there costs a revision read.
+    pub(super) async fn platform_admin_still_bound(
+        &self,
+        claims: &crate::runtime::security::SecurityClaims,
+    ) -> bool {
+        let role = super::super::PLATFORM_ADMIN_ROLE_CODE;
+        let jti = claims.jti.as_deref().unwrap_or_default();
+        let signed_in = jti.starts_with("rtf_") || authn::session_hash_from_jti(jti, b"").is_some();
+        if !signed_in
+            || self.authz_snapshot.is_none()
+            || !claims
+                .roles
+                .as_ref()
+                .is_some_and(|roles| roles.iter().any(|held| held == role))
+        {
+            return true;
+        }
+        let bound = || {
+            self.bound_role_codes(
+                claims.sub.as_deref().unwrap_or_default(),
+                claims.tenant_id.as_deref().unwrap_or_default(),
+                claims.project_id.as_deref().unwrap_or_default(),
+            )
+            .iter()
+            .any(|held| held == role)
+        };
+        if bound() {
+            return true;
+        }
+        self.reload_snapshot_if_stale().await;
+        bound()
+    }
+
+    async fn reload_snapshot_if_stale(&self) {
         let (Some(cell), Some(pool)) = (self.authz_snapshot.as_ref(), self.pg_pool.as_ref()) else {
             return;
         };
@@ -639,16 +691,17 @@ impl AuthnServiceImpl {
         };
         let now = now_unix();
         let jti = claims.jti.clone().unwrap_or_default();
-        let session_id = if jti.starts_with("sess_") {
-            jti.clone()
-        } else {
-            String::new()
-        };
-        let token_type = if jti.starts_with("sess_") {
+        let session_hash = authn::session_hash_from_jti(&jti, &self.hash_key());
+        let token_type = if session_hash.is_some() {
             "session"
         } else {
             "jwt_access"
         };
+        // The session's public id. The session id is a credential of its own,
+        // which holding a token does not entitle to.
+        let session_id = session_hash
+            .map(|hash| public_session_handle_from_hash(&hash))
+            .unwrap_or_default();
         // Real introspection: a signature-valid, unexpired token is still only
         // `active` if it is not revoked and its persisted session/user state holds.
         let (revoked, revocation_reason) = self

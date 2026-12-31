@@ -95,6 +95,17 @@ try (var auth = new UdbAuthClient("localhost:50051", meta)) {
 }
 ```
 
+## Service Accounts: An API Key That Renews Itself
+
+A `UdbProject` configured with `apiKey(...)` (and no bearer) exchanges the key
+with `AuthnService.Authenticate` when it opens; the key is never sent as a
+header. Every stub carries the resulting bearer, which is exchanged again before
+it expires. Concurrent calls share one exchange. A refused (revoked) key is
+thrown at once and is not tried again until a backoff (1s doubling to 60s) has
+passed; a temporary outage keeps the bearer that is still valid. For your own
+channels, attach a `UdbApiKeySession` with
+`UdbCredentials.useApiKeySession(...)`.
+
 ## A Job That Acts For A User: Delegated Job Tokens
 
 A durable job (an export, a report, a nightly sync) that must act for the user

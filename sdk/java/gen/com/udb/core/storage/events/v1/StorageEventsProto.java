@@ -72,7 +72,7 @@ public final class StorageEventsProto {
       "R\texpiresAt\0228\n\ttimestamp\030\007 \001(\0132\032.google." +
       "protobuf.TimestampR\ttimestamp:\210\001\222\262\031\203\001\n.u" +
       "db.core.storage.events.v1.FileUploadUrlI" +
-      "ssued\022%udb.storage.file_upload_url_issue" +
+      "ssued\022%udb.storage.file.upload_url_issue" +
       "d.v1\032\ttenant_id\"\010standard*\rat_least_once" +
       "2\006stable\"\361\002\n\014FileUploaded\022\031\n\010event_id\030\001 " +
       "\001(\tR\007eventId\022\027\n\007file_id\030\002 \001(\tR\006fileId\022\033\n" +
@@ -90,7 +90,7 @@ public final class StorageEventsProto {
       "le_type\030\005 \001(\tR\010fileType\0228\n\ttimestamp\030\006 \001" +
       "(\0132\032.google.protobuf.TimestampR\ttimestam" +
       "p:y\222\262\031u\n(udb.core.storage.events.v1.File" +
-      "Finalized\022\035udb.storage.file_finalized.v1" +
+      "Finalized\022\035udb.storage.file.finalized.v1" +
       "\032\ttenant_id\"\010standard*\rat_least_once2\006st" +
       "able\"\343\002\n\023FileMetadataUpdated\022\031\n\010event_id" +
       "\030\001 \001(\tR\007eventId\022\027\n\007file_id\030\002 \001(\tR\006fileId" +
@@ -99,7 +99,7 @@ public final class StorageEventsProto {
       "Public\0228\n\ttimestamp\030\006 \001(\0132\032.google.proto" +
       "buf.TimestampR\ttimestamp:\207\001\222\262\031\202\001\n.udb.co" +
       "re.storage.events.v1.FileMetadataUpdated" +
-      "\022$udb.storage.file_metadata_updated.v1\032\t" +
+      "\022$udb.storage.file.metadata_updated.v1\032\t" +
       "tenant_id\"\010standard*\rat_least_once2\006stab" +
       "le\"\256\002\n\013FileDeleted\022\031\n\010event_id\030\001 \001(\tR\007ev" +
       "entId\022\027\n\007file_id\030\002 \001(\tR\006fileId\022\033\n\ttenant" +
@@ -107,7 +107,7 @@ public final class StorageEventsProto {
       "\tdeletedBy\0228\n\ttimestamp\030\005 \001(\0132\032.google.p" +
       "rotobuf.TimestampR\ttimestamp:u\222\262\031q\n&udb." +
       "core.storage.events.v1.FileDeleted\022\033udb." +
-      "storage.file_deleted.v1\032\ttenant_id\"\010stan" +
+      "storage.file.deleted.v1\032\ttenant_id\"\010stan" +
       "dard*\rat_least_once2\006stableB\211\002\n\036com.udb." +
       "core.storage.events.v1B\022StorageEventsPro" +
       "toP\001ZFgithub.com/fahara02/udb/sdk/go/gen" +

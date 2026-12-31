@@ -78,6 +78,25 @@ public final class UdbProject implements AutoCloseable {
       this.webrtcChannel = channel(config.webrtcTarget(), config);
     }
 
+    // A service-account key is exchanged, never sent: the bearer it buys is
+    // attached to every stub and renewed before it expires.
+    if (!initialMetadata.apiKey().isBlank() && initialMetadata.bearerToken().isBlank()) {
+      UdbApiKeySession session =
+          new UdbApiKeySession(
+              authChannel,
+              initialMetadata,
+              initialMetadata.apiKey(),
+              UdbApiKeySession.DEFAULT_SKEW,
+              this::adopt);
+      try {
+        session.accessToken();
+      } catch (RuntimeException refused) {
+        close();
+        throw refused;
+      }
+      credentials.useApiKeySession(session);
+    }
+
     this.data = new UdbClient(dataChannel, metadata, credentials);
     this.auth = new UdbAuthClient(authChannel, metadata, credentials);
 
@@ -98,7 +117,32 @@ public final class UdbProject implements AutoCloseable {
     this.webRtc = new UdbWebRtcClient(webrtcChannel, metadata, credentials);
   }
 
-  /** Open a project facade from config. See {@link Udb#project(UdbProjectConfig)}. */
+  /** Take the identity of a verified service principal; request and audit fields stay. */
+  private void adopt(Principal principal) {
+    UdbMetadata current = metadata.current();
+    metadata.set(
+        new UdbMetadata(
+            principal.getTenantId(),
+            current.purpose(),
+            current.correlationId(),
+            List.copyOf(principal.getScopesList()),
+            principal.getServiceIdentity(),
+            principal.getUserId(),
+            principal.getProjectId(),
+            current.clientCatalogVersion(),
+            "",
+            "",
+            current.consistency(),
+            current.primaryRead(),
+            current.maxReplicaLagMs(),
+            current.eventualConsistencyAllowed(),
+            current.readFenceJson()));
+  }
+
+  /**
+   * Open a project facade from config. See {@link Udb#project(UdbProjectConfig)}. A configured API
+   * key (with no bearer) is exchanged here, so a refused key is thrown at once.
+   */
   public static UdbProject open(UdbProjectConfig config) {
     return new UdbProject(config);
   }

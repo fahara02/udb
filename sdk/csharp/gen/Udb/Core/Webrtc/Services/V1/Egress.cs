@@ -27,7 +27,7 @@ namespace Udb.Core.Webrtc.Services.V1 {
             "Cih1ZGIvY29yZS93ZWJydGMvc2VydmljZXMvdjEvZWdyZXNzLnByb3RvEht1",
             "ZGIuY29yZS53ZWJydGMuc2VydmljZXMudjEaH2dvb2dsZS9wcm90b2J1Zi90",
             "aW1lc3RhbXAucHJvdG8aHHVkYi9jb3JlL2NvbW1vbi92MS9kdG8ucHJvdG8a",
-            "IXVkYi9jb3JlL2NvbW1vbi92MS9zZWN1cml0eS5wcm90byKIAwoKRWdyZXNz",
+            "IXVkYi9jb3JlL2NvbW1vbi92MS9zZWN1cml0eS5wcm90byKvAwoKRWdyZXNz",
             "SW5mbxIbCgllZ3Jlc3NfaWQYASABKAlSCGVncmVzc0lkEhsKCXRlbmFudF9p",
             "ZBgCIAEoCVIIdGVuYW50SWQSFwoHcm9vbV9pZBgDIAEoCVIGcm9vbUlkEhkK",
             "CHRyYWNrX2lkGAQgASgJUgd0cmFja0lkEhIKBGtpbmQYBSABKAlSBGtpbmQS",
@@ -35,64 +35,67 @@ namespace Udb.Core.Webrtc.Services.V1 {
             "LkVncmVzc1N0YXR1c1IGc3RhdHVzEiAKC2Rlc3RpbmF0aW9uGAcgASgJUgtk",
             "ZXN0aW5hdGlvbhI5CgpzdGFydGVkX2F0GAggASgLMhouZ29vZ2xlLnByb3Rv",
             "YnVmLlRpbWVzdGFtcFIJc3RhcnRlZEF0EjkKCnN0b3BwZWRfYXQYCSABKAsy",
-            "Gi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wUglzdG9wcGVkQXQ6HZqyGRkI",
-            "ARoDdWRiKLDqATADQAFKBndlYnJ0Y1ABIsQBChlTdGFydFJvb21Db21wb3Np",
-            "dGVSZXF1ZXN0EhsKCXRlbmFudF9pZBgBIAEoCVIIdGVuYW50SWQSFwoHcm9v",
-            "bV9pZBgCIAEoCVIGcm9vbUlkEhYKBmZvcm1hdBgDIAEoCVIGZm9ybWF0EiAK",
-            "C2Rlc3RpbmF0aW9uGAQgASgJUgtkZXN0aW5hdGlvbhIYCgdvcHRpb25zGAUg",
-            "ASgJUgdvcHRpb25zOh2ashkZCAEaA3VkYiiw6gEwA0ABSgZ3ZWJydGNQASLp",
-            "AQoaU3RhcnRSb29tQ29tcG9zaXRlUmVzcG9uc2USGwoJZWdyZXNzX2lkGAEg",
-            "ASgJUghlZ3Jlc3NJZBJBCgZzdGF0dXMYAiABKA4yKS51ZGIuY29yZS53ZWJy",
-            "dGMuc2VydmljZXMudjEuRWdyZXNzU3RhdHVzUgZzdGF0dXMSGAoHbWVzc2Fn",
-            "ZRgDIAEoCVIHbWVzc2FnZRIyCgVlcnJvchgEIAEoCzIcLnVkYi5jb3JlLmNv",
-            "bW1vbi52MS5BcGlFcnJvclIFZXJyb3I6HZqyGRkIARoDdWRiKLDqATADQAFK",
-            "BndlYnJ0Y1ABIt0BChdTdGFydFRyYWNrRWdyZXNzUmVxdWVzdBIbCgl0ZW5h",
-            "bnRfaWQYASABKAlSCHRlbmFudElkEhcKB3Jvb21faWQYAiABKAlSBnJvb21J",
-            "ZBIZCgh0cmFja19pZBgDIAEoCVIHdHJhY2tJZBIWCgZmb3JtYXQYBCABKAlS",
-            "BmZvcm1hdBIgCgtkZXN0aW5hdGlvbhgFIAEoCVILZGVzdGluYXRpb24SGAoH",
-            "b3B0aW9ucxgGIAEoCVIHb3B0aW9uczodmrIZGQgBGgN1ZGIosOoBMANAAUoG",
-            "d2VicnRjUAEi5wEKGFN0YXJ0VHJhY2tFZ3Jlc3NSZXNwb25zZRIbCgllZ3Jl",
-            "c3NfaWQYASABKAlSCGVncmVzc0lkEkEKBnN0YXR1cxgCIAEoDjIpLnVkYi5j",
-            "b3JlLndlYnJ0Yy5zZXJ2aWNlcy52MS5FZ3Jlc3NTdGF0dXNSBnN0YXR1cxIY",
-            "CgdtZXNzYWdlGAMgASgJUgdtZXNzYWdlEjIKBWVycm9yGAQgASgLMhwudWRi",
-            "LmNvcmUuY29tbW9uLnYxLkFwaUVycm9yUgVlcnJvcjodmrIZGQgBGgN1ZGIo",
-            "sOoBMANAAUoGd2VicnRjUAEibAoRU3RvcEVncmVzc1JlcXVlc3QSGwoJdGVu",
-            "YW50X2lkGAEgASgJUgh0ZW5hbnRJZBIbCgllZ3Jlc3NfaWQYAiABKAlSCGVn",
-            "cmVzc0lkOh2ashkZCAEaA3VkYiiw6gEwA0ABSgZ3ZWJydGNQASLhAQoSU3Rv",
-            "cEVncmVzc1Jlc3BvbnNlEhsKCWVncmVzc19pZBgBIAEoCVIIZWdyZXNzSWQS",
-            "QQoGc3RhdHVzGAIgASgOMikudWRiLmNvcmUud2VicnRjLnNlcnZpY2VzLnYx",
-            "LkVncmVzc1N0YXR1c1IGc3RhdHVzEhgKB21lc3NhZ2UYAyABKAlSB21lc3Nh",
-            "Z2USMgoFZXJyb3IYBCABKAsyHC51ZGIuY29yZS5jb21tb24udjEuQXBpRXJy",
-            "b3JSBWVycm9yOh2ashkZCAEaA3VkYiiw6gEwA0ABSgZ3ZWJydGNQASLnAQoR",
-            "TGlzdEVncmVzc1JlcXVlc3QSGwoJdGVuYW50X2lkGAEgASgJUgh0ZW5hbnRJ",
-            "ZBIXCgdyb29tX2lkGAIgASgJUgZyb29tSWQSQQoGc3RhdHVzGAMgASgOMiku",
-            "dWRiLmNvcmUud2VicnRjLnNlcnZpY2VzLnYxLkVncmVzc1N0YXR1c1IGc3Rh",
-            "dHVzEhsKCXBhZ2Vfc2l6ZRgEIAEoBVIIcGFnZVNpemUSHQoKcGFnZV90b2tl",
-            "bhgFIAEoCVIJcGFnZVRva2VuOh2ashkZCAEaA3VkYiiw6gEwA0ABSgZ3ZWJy",
-            "dGNQASL1AQoSTGlzdEVncmVzc1Jlc3BvbnNlEkMKCGVncmVzc2VzGAEgAygL",
-            "MicudWRiLmNvcmUud2VicnRjLnNlcnZpY2VzLnYxLkVncmVzc0luZm9SCGVn",
-            "cmVzc2VzEh8KC3RvdGFsX2NvdW50GAIgASgFUgp0b3RhbENvdW50EjIKBWVy",
-            "cm9yGAMgASgLMhwudWRiLmNvcmUuY29tbW9uLnYxLkFwaUVycm9yUgVlcnJv",
-            "chImCg9uZXh0X3BhZ2VfdG9rZW4YBCABKAlSDW5leHRQYWdlVG9rZW46HZqy",
-            "GRkIARoDdWRiKLDqATADQAFKBndlYnJ0Y1ABKrQBCgxFZ3Jlc3NTdGF0dXMS",
-            "HQoZRUdSRVNTX1NUQVRVU19VTlNQRUNJRklFRBAAEhoKFkVHUkVTU19TVEFU",
-            "VVNfU1RBUlRJTkcQARIYChRFR1JFU1NfU1RBVFVTX0FDVElWRRACEhoKFkVH",
-            "UkVTU19TVEFUVVNfU1RPUFBJTkcQAxIZChVFR1JFU1NfU1RBVFVTX1NUT1BQ",
-            "RUQQBBIYChRFR1JFU1NfU1RBVFVTX0ZBSUxFRBAFQooCCh9jb20udWRiLmNv",
-            "cmUud2VicnRjLnNlcnZpY2VzLnYxQgtFZ3Jlc3NQcm90b1ABWklnaXRodWIu",
-            "Y29tL2ZhaGFyYTAyL3VkYi9zZGsvZ28vZ2VuL3VkYi9jb3JlL3dlYnJ0Yy9z",
-            "ZXJ2aWNlcy92MTtzZXJ2aWNlc3YxogIEVUNXU6oCG1VkYi5Db3JlLldlYnJ0",
-            "Yy5TZXJ2aWNlcy5WMcoCG1VkYlxDb3JlXFdlYnJ0Y1xTZXJ2aWNlc1xWMeIC",
-            "J1VkYlxHUEJNZXRhZGF0YVxDb3JlXFdlYnJ0Y1xTZXJ2aWNlc1xWMeoCH1Vk",
-            "Yjo6Q29yZTo6V2VicnRjOjpTZXJ2aWNlczo6VjFiBnByb3RvMw=="));
+            "Gi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wUglzdG9wcGVkQXQSJQoOZmFp",
+            "bHVyZV9yZWFzb24YCiABKAlSDWZhaWx1cmVSZWFzb246HZqyGRkIARoDdWRi",
+            "KLDqATADQAFKBndlYnJ0Y1ABIsQBChlTdGFydFJvb21Db21wb3NpdGVSZXF1",
+            "ZXN0EhsKCXRlbmFudF9pZBgBIAEoCVIIdGVuYW50SWQSFwoHcm9vbV9pZBgC",
+            "IAEoCVIGcm9vbUlkEhYKBmZvcm1hdBgDIAEoCVIGZm9ybWF0EiAKC2Rlc3Rp",
+            "bmF0aW9uGAQgASgJUgtkZXN0aW5hdGlvbhIYCgdvcHRpb25zGAUgASgJUgdv",
+            "cHRpb25zOh2ashkZCAEaA3VkYiiw6gEwA0ABSgZ3ZWJydGNQASKLAgoaU3Rh",
+            "cnRSb29tQ29tcG9zaXRlUmVzcG9uc2USGwoJZWdyZXNzX2lkGAEgASgJUghl",
+            "Z3Jlc3NJZBJBCgZzdGF0dXMYAiABKA4yKS51ZGIuY29yZS53ZWJydGMuc2Vy",
+            "dmljZXMudjEuRWdyZXNzU3RhdHVzUgZzdGF0dXMSGAoHbWVzc2FnZRgDIAEo",
+            "CVIHbWVzc2FnZRIyCgVlcnJvchgEIAEoCzIcLnVkYi5jb3JlLmNvbW1vbi52",
+            "MS5BcGlFcnJvclIFZXJyb3ISIAoLZGVzdGluYXRpb24YBSABKAlSC2Rlc3Rp",
+            "bmF0aW9uOh2ashkZCAEaA3VkYiiw6gEwA0ABSgZ3ZWJydGNQASLdAQoXU3Rh",
+            "cnRUcmFja0VncmVzc1JlcXVlc3QSGwoJdGVuYW50X2lkGAEgASgJUgh0ZW5h",
+            "bnRJZBIXCgdyb29tX2lkGAIgASgJUgZyb29tSWQSGQoIdHJhY2tfaWQYAyAB",
+            "KAlSB3RyYWNrSWQSFgoGZm9ybWF0GAQgASgJUgZmb3JtYXQSIAoLZGVzdGlu",
+            "YXRpb24YBSABKAlSC2Rlc3RpbmF0aW9uEhgKB29wdGlvbnMYBiABKAlSB29w",
+            "dGlvbnM6HZqyGRkIARoDdWRiKLDqATADQAFKBndlYnJ0Y1ABIokCChhTdGFy",
+            "dFRyYWNrRWdyZXNzUmVzcG9uc2USGwoJZWdyZXNzX2lkGAEgASgJUghlZ3Jl",
+            "c3NJZBJBCgZzdGF0dXMYAiABKA4yKS51ZGIuY29yZS53ZWJydGMuc2Vydmlj",
+            "ZXMudjEuRWdyZXNzU3RhdHVzUgZzdGF0dXMSGAoHbWVzc2FnZRgDIAEoCVIH",
+            "bWVzc2FnZRIyCgVlcnJvchgEIAEoCzIcLnVkYi5jb3JlLmNvbW1vbi52MS5B",
+            "cGlFcnJvclIFZXJyb3ISIAoLZGVzdGluYXRpb24YBSABKAlSC2Rlc3RpbmF0",
+            "aW9uOh2ashkZCAEaA3VkYiiw6gEwA0ABSgZ3ZWJydGNQASJsChFTdG9wRWdy",
+            "ZXNzUmVxdWVzdBIbCgl0ZW5hbnRfaWQYASABKAlSCHRlbmFudElkEhsKCWVn",
+            "cmVzc19pZBgCIAEoCVIIZWdyZXNzSWQ6HZqyGRkIARoDdWRiKLDqATADQAFK",
+            "BndlYnJ0Y1ABIuEBChJTdG9wRWdyZXNzUmVzcG9uc2USGwoJZWdyZXNzX2lk",
+            "GAEgASgJUghlZ3Jlc3NJZBJBCgZzdGF0dXMYAiABKA4yKS51ZGIuY29yZS53",
+            "ZWJydGMuc2VydmljZXMudjEuRWdyZXNzU3RhdHVzUgZzdGF0dXMSGAoHbWVz",
+            "c2FnZRgDIAEoCVIHbWVzc2FnZRIyCgVlcnJvchgEIAEoCzIcLnVkYi5jb3Jl",
+            "LmNvbW1vbi52MS5BcGlFcnJvclIFZXJyb3I6HZqyGRkIARoDdWRiKLDqATAD",
+            "QAFKBndlYnJ0Y1ABIucBChFMaXN0RWdyZXNzUmVxdWVzdBIbCgl0ZW5hbnRf",
+            "aWQYASABKAlSCHRlbmFudElkEhcKB3Jvb21faWQYAiABKAlSBnJvb21JZBJB",
+            "CgZzdGF0dXMYAyABKA4yKS51ZGIuY29yZS53ZWJydGMuc2VydmljZXMudjEu",
+            "RWdyZXNzU3RhdHVzUgZzdGF0dXMSGwoJcGFnZV9zaXplGAQgASgFUghwYWdl",
+            "U2l6ZRIdCgpwYWdlX3Rva2VuGAUgASgJUglwYWdlVG9rZW46HZqyGRkIARoD",
+            "dWRiKLDqATADQAFKBndlYnJ0Y1ABIvUBChJMaXN0RWdyZXNzUmVzcG9uc2US",
+            "QwoIZWdyZXNzZXMYASADKAsyJy51ZGIuY29yZS53ZWJydGMuc2VydmljZXMu",
+            "djEuRWdyZXNzSW5mb1IIZWdyZXNzZXMSHwoLdG90YWxfY291bnQYAiABKAVS",
+            "CnRvdGFsQ291bnQSMgoFZXJyb3IYAyABKAsyHC51ZGIuY29yZS5jb21tb24u",
+            "djEuQXBpRXJyb3JSBWVycm9yEiYKD25leHRfcGFnZV90b2tlbhgEIAEoCVIN",
+            "bmV4dFBhZ2VUb2tlbjodmrIZGQgBGgN1ZGIosOoBMANAAUoGd2VicnRjUAEq",
+            "tAEKDEVncmVzc1N0YXR1cxIdChlFR1JFU1NfU1RBVFVTX1VOU1BFQ0lGSUVE",
+            "EAASGgoWRUdSRVNTX1NUQVRVU19TVEFSVElORxABEhgKFEVHUkVTU19TVEFU",
+            "VVNfQUNUSVZFEAISGgoWRUdSRVNTX1NUQVRVU19TVE9QUElORxADEhkKFUVH",
+            "UkVTU19TVEFUVVNfU1RPUFBFRBAEEhgKFEVHUkVTU19TVEFUVVNfRkFJTEVE",
+            "EAVCigIKH2NvbS51ZGIuY29yZS53ZWJydGMuc2VydmljZXMudjFCC0VncmVz",
+            "c1Byb3RvUAFaSWdpdGh1Yi5jb20vZmFoYXJhMDIvdWRiL3Nkay9nby9nZW4v",
+            "dWRiL2NvcmUvd2VicnRjL3NlcnZpY2VzL3YxO3NlcnZpY2VzdjGiAgRVQ1dT",
+            "qgIbVWRiLkNvcmUuV2VicnRjLlNlcnZpY2VzLlYxygIbVWRiXENvcmVcV2Vi",
+            "cnRjXFNlcnZpY2VzXFYx4gInVWRiXEdQQk1ldGFkYXRhXENvcmVcV2VicnRj",
+            "XFNlcnZpY2VzXFYx6gIfVWRiOjpDb3JlOjpXZWJydGM6OlNlcnZpY2VzOjpW",
+            "MWIGcHJvdG8z"));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::Google.Protobuf.WellKnownTypes.TimestampReflection.Descriptor, global::Udb.Core.Common.V1.DtoReflection.Descriptor, global::Udb.Core.Common.V1.SecurityReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::Udb.Core.Webrtc.Services.V1.EgressStatus), }, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Core.Webrtc.Services.V1.EgressInfo), global::Udb.Core.Webrtc.Services.V1.EgressInfo.Parser, new[]{ "EgressId", "TenantId", "RoomId", "TrackId", "Kind", "Status", "Destination", "StartedAt", "StoppedAt" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Core.Webrtc.Services.V1.EgressInfo), global::Udb.Core.Webrtc.Services.V1.EgressInfo.Parser, new[]{ "EgressId", "TenantId", "RoomId", "TrackId", "Kind", "Status", "Destination", "StartedAt", "StoppedAt", "FailureReason" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Core.Webrtc.Services.V1.StartRoomCompositeRequest), global::Udb.Core.Webrtc.Services.V1.StartRoomCompositeRequest.Parser, new[]{ "TenantId", "RoomId", "Format", "Destination", "Options" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Core.Webrtc.Services.V1.StartRoomCompositeResponse), global::Udb.Core.Webrtc.Services.V1.StartRoomCompositeResponse.Parser, new[]{ "EgressId", "Status", "Message", "Error" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Core.Webrtc.Services.V1.StartRoomCompositeResponse), global::Udb.Core.Webrtc.Services.V1.StartRoomCompositeResponse.Parser, new[]{ "EgressId", "Status", "Message", "Error", "Destination" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Core.Webrtc.Services.V1.StartTrackEgressRequest), global::Udb.Core.Webrtc.Services.V1.StartTrackEgressRequest.Parser, new[]{ "TenantId", "RoomId", "TrackId", "Format", "Destination", "Options" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Core.Webrtc.Services.V1.StartTrackEgressResponse), global::Udb.Core.Webrtc.Services.V1.StartTrackEgressResponse.Parser, new[]{ "EgressId", "Status", "Message", "Error" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Core.Webrtc.Services.V1.StartTrackEgressResponse), global::Udb.Core.Webrtc.Services.V1.StartTrackEgressResponse.Parser, new[]{ "EgressId", "Status", "Message", "Error", "Destination" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Core.Webrtc.Services.V1.StopEgressRequest), global::Udb.Core.Webrtc.Services.V1.StopEgressRequest.Parser, new[]{ "TenantId", "EgressId" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Core.Webrtc.Services.V1.StopEgressResponse), global::Udb.Core.Webrtc.Services.V1.StopEgressResponse.Parser, new[]{ "EgressId", "Status", "Message", "Error" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Core.Webrtc.Services.V1.ListEgressRequest), global::Udb.Core.Webrtc.Services.V1.ListEgressRequest.Parser, new[]{ "TenantId", "RoomId", "Status", "PageSize", "PageToken" }, null, null, null, null),
@@ -180,6 +183,7 @@ namespace Udb.Core.Webrtc.Services.V1 {
       destination_ = other.destination_;
       startedAt_ = other.startedAt_ != null ? other.startedAt_.Clone() : null;
       stoppedAt_ = other.stoppedAt_ != null ? other.stoppedAt_.Clone() : null;
+      failureReason_ = other.failureReason_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -309,6 +313,21 @@ namespace Udb.Core.Webrtc.Services.V1 {
       }
     }
 
+    /// <summary>Field number for the "failure_reason" field.</summary>
+    public const int FailureReasonFieldNumber = 10;
+    private string failureReason_ = "";
+    /// <summary>
+    /// Why it failed, in the recorder's words; set with EGRESS_STATUS_FAILED.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string FailureReason {
+      get { return failureReason_; }
+      set {
+        failureReason_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -333,6 +352,7 @@ namespace Udb.Core.Webrtc.Services.V1 {
       if (Destination != other.Destination) return false;
       if (!object.Equals(StartedAt, other.StartedAt)) return false;
       if (!object.Equals(StoppedAt, other.StoppedAt)) return false;
+      if (FailureReason != other.FailureReason) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -349,6 +369,7 @@ namespace Udb.Core.Webrtc.Services.V1 {
       if (Destination.Length != 0) hash ^= Destination.GetHashCode();
       if (startedAt_ != null) hash ^= StartedAt.GetHashCode();
       if (stoppedAt_ != null) hash ^= StoppedAt.GetHashCode();
+      if (FailureReason.Length != 0) hash ^= FailureReason.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -403,6 +424,10 @@ namespace Udb.Core.Webrtc.Services.V1 {
         output.WriteRawTag(74);
         output.WriteMessage(StoppedAt);
       }
+      if (FailureReason.Length != 0) {
+        output.WriteRawTag(82);
+        output.WriteString(FailureReason);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -449,6 +474,10 @@ namespace Udb.Core.Webrtc.Services.V1 {
         output.WriteRawTag(74);
         output.WriteMessage(StoppedAt);
       }
+      if (FailureReason.Length != 0) {
+        output.WriteRawTag(82);
+        output.WriteString(FailureReason);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -485,6 +514,9 @@ namespace Udb.Core.Webrtc.Services.V1 {
       }
       if (stoppedAt_ != null) {
         size += 1 + pb::CodedOutputStream.ComputeMessageSize(StoppedAt);
+      }
+      if (FailureReason.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(FailureReason);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -530,6 +562,9 @@ namespace Udb.Core.Webrtc.Services.V1 {
           StoppedAt = new global::Google.Protobuf.WellKnownTypes.Timestamp();
         }
         StoppedAt.MergeFrom(other.StoppedAt);
+      }
+      if (other.FailureReason.Length != 0) {
+        FailureReason = other.FailureReason;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -592,6 +627,10 @@ namespace Udb.Core.Webrtc.Services.V1 {
             input.ReadMessage(StoppedAt);
             break;
           }
+          case 82: {
+            FailureReason = input.ReadString();
+            break;
+          }
         }
       }
     #endif
@@ -651,6 +690,10 @@ namespace Udb.Core.Webrtc.Services.V1 {
               StoppedAt = new global::Google.Protobuf.WellKnownTypes.Timestamp();
             }
             input.ReadMessage(StoppedAt);
+            break;
+          }
+          case 82: {
+            FailureReason = input.ReadString();
             break;
           }
         }
@@ -740,7 +783,7 @@ namespace Udb.Core.Webrtc.Services.V1 {
     public const int FormatFieldNumber = 3;
     private string format_ = "";
     /// <summary>
-    /// Output container/format hint (e.g. "mp4", "hls"); backend-validated.
+    /// "mp4" (default), or "ogg" for sound only.
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -755,7 +798,7 @@ namespace Udb.Core.Webrtc.Services.V1 {
     public const int DestinationFieldNumber = 4;
     private string destination_ = "";
     /// <summary>
-    /// Output destination URI (e.g. object-store key); backend-validated.
+    /// File name under recordings/&lt;tenant>/&lt;room>/; empty: one is made from the time.
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -770,7 +813,7 @@ namespace Udb.Core.Webrtc.Services.V1 {
     public const int OptionsFieldNumber = 5;
     private string options_ = "";
     /// <summary>
-    /// Optional layout/options as JSON.
+    /// JSON: {"layout": "grid" | "speaker" | "single-speaker", "audio_only": true}
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -1057,6 +1100,7 @@ namespace Udb.Core.Webrtc.Services.V1 {
       status_ = other.status_;
       message_ = other.message_;
       error_ = other.error_ != null ? other.error_.Clone() : null;
+      destination_ = other.destination_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -1120,6 +1164,21 @@ namespace Udb.Core.Webrtc.Services.V1 {
       }
     }
 
+    /// <summary>Field number for the "destination" field.</summary>
+    public const int DestinationFieldNumber = 5;
+    private string destination_ = "";
+    /// <summary>
+    /// Where the recording is written, in the bucket of the object store.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string Destination {
+      get { return destination_; }
+      set {
+        destination_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -1139,6 +1198,7 @@ namespace Udb.Core.Webrtc.Services.V1 {
       if (Status != other.Status) return false;
       if (Message != other.Message) return false;
       if (!object.Equals(Error, other.Error)) return false;
+      if (Destination != other.Destination) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -1150,6 +1210,7 @@ namespace Udb.Core.Webrtc.Services.V1 {
       if (Status != global::Udb.Core.Webrtc.Services.V1.EgressStatus.Unspecified) hash ^= Status.GetHashCode();
       if (Message.Length != 0) hash ^= Message.GetHashCode();
       if (error_ != null) hash ^= Error.GetHashCode();
+      if (Destination.Length != 0) hash ^= Destination.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -1184,6 +1245,10 @@ namespace Udb.Core.Webrtc.Services.V1 {
         output.WriteRawTag(34);
         output.WriteMessage(Error);
       }
+      if (Destination.Length != 0) {
+        output.WriteRawTag(42);
+        output.WriteString(Destination);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -1210,6 +1275,10 @@ namespace Udb.Core.Webrtc.Services.V1 {
         output.WriteRawTag(34);
         output.WriteMessage(Error);
       }
+      if (Destination.Length != 0) {
+        output.WriteRawTag(42);
+        output.WriteString(Destination);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -1231,6 +1300,9 @@ namespace Udb.Core.Webrtc.Services.V1 {
       }
       if (error_ != null) {
         size += 1 + pb::CodedOutputStream.ComputeMessageSize(Error);
+      }
+      if (Destination.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(Destination);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -1258,6 +1330,9 @@ namespace Udb.Core.Webrtc.Services.V1 {
           Error = new global::Udb.Core.Common.V1.ApiError();
         }
         Error.MergeFrom(other.Error);
+      }
+      if (other.Destination.Length != 0) {
+        Destination = other.Destination;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -1297,6 +1372,10 @@ namespace Udb.Core.Webrtc.Services.V1 {
             input.ReadMessage(Error);
             break;
           }
+          case 42: {
+            Destination = input.ReadString();
+            break;
+          }
         }
       }
     #endif
@@ -1333,6 +1412,10 @@ namespace Udb.Core.Webrtc.Services.V1 {
               Error = new global::Udb.Core.Common.V1.ApiError();
             }
             input.ReadMessage(Error);
+            break;
+          }
+          case 42: {
+            Destination = input.ReadString();
             break;
           }
         }
@@ -1435,7 +1518,7 @@ namespace Udb.Core.Webrtc.Services.V1 {
     public const int FormatFieldNumber = 4;
     private string format_ = "";
     /// <summary>
-    /// Output container/format hint; backend-validated.
+    /// Leave empty: a track is written as it was sent.
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -1450,7 +1533,7 @@ namespace Udb.Core.Webrtc.Services.V1 {
     public const int DestinationFieldNumber = 5;
     private string destination_ = "";
     /// <summary>
-    /// Output destination URI; backend-validated.
+    /// File name under recordings/&lt;tenant>/&lt;room>/; empty: one is made from the time.
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -1465,7 +1548,7 @@ namespace Udb.Core.Webrtc.Services.V1 {
     public const int OptionsFieldNumber = 6;
     private string options_ = "";
     /// <summary>
-    /// Optional options as JSON.
+    /// Not used.
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -1776,6 +1859,7 @@ namespace Udb.Core.Webrtc.Services.V1 {
       status_ = other.status_;
       message_ = other.message_;
       error_ = other.error_ != null ? other.error_.Clone() : null;
+      destination_ = other.destination_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -1836,6 +1920,21 @@ namespace Udb.Core.Webrtc.Services.V1 {
       }
     }
 
+    /// <summary>Field number for the "destination" field.</summary>
+    public const int DestinationFieldNumber = 5;
+    private string destination_ = "";
+    /// <summary>
+    /// Where the recording is written, in the bucket of the object store.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string Destination {
+      get { return destination_; }
+      set {
+        destination_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -1855,6 +1954,7 @@ namespace Udb.Core.Webrtc.Services.V1 {
       if (Status != other.Status) return false;
       if (Message != other.Message) return false;
       if (!object.Equals(Error, other.Error)) return false;
+      if (Destination != other.Destination) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -1866,6 +1966,7 @@ namespace Udb.Core.Webrtc.Services.V1 {
       if (Status != global::Udb.Core.Webrtc.Services.V1.EgressStatus.Unspecified) hash ^= Status.GetHashCode();
       if (Message.Length != 0) hash ^= Message.GetHashCode();
       if (error_ != null) hash ^= Error.GetHashCode();
+      if (Destination.Length != 0) hash ^= Destination.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -1900,6 +2001,10 @@ namespace Udb.Core.Webrtc.Services.V1 {
         output.WriteRawTag(34);
         output.WriteMessage(Error);
       }
+      if (Destination.Length != 0) {
+        output.WriteRawTag(42);
+        output.WriteString(Destination);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -1926,6 +2031,10 @@ namespace Udb.Core.Webrtc.Services.V1 {
         output.WriteRawTag(34);
         output.WriteMessage(Error);
       }
+      if (Destination.Length != 0) {
+        output.WriteRawTag(42);
+        output.WriteString(Destination);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -1947,6 +2056,9 @@ namespace Udb.Core.Webrtc.Services.V1 {
       }
       if (error_ != null) {
         size += 1 + pb::CodedOutputStream.ComputeMessageSize(Error);
+      }
+      if (Destination.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(Destination);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -1974,6 +2086,9 @@ namespace Udb.Core.Webrtc.Services.V1 {
           Error = new global::Udb.Core.Common.V1.ApiError();
         }
         Error.MergeFrom(other.Error);
+      }
+      if (other.Destination.Length != 0) {
+        Destination = other.Destination;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -2013,6 +2128,10 @@ namespace Udb.Core.Webrtc.Services.V1 {
             input.ReadMessage(Error);
             break;
           }
+          case 42: {
+            Destination = input.ReadString();
+            break;
+          }
         }
       }
     #endif
@@ -2049,6 +2168,10 @@ namespace Udb.Core.Webrtc.Services.V1 {
               Error = new global::Udb.Core.Common.V1.ApiError();
             }
             input.ReadMessage(Error);
+            break;
+          }
+          case 42: {
+            Destination = input.ReadString();
             break;
           }
         }

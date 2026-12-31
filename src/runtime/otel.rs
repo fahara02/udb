@@ -175,6 +175,32 @@ fn context_from_headers(headers: &http::HeaderMap) -> TraceContext {
     ctx
 }
 
+/// The header a correlation id travels in, both ways.
+pub const CORRELATION_ID_HEADER: &str = "x-correlation-id";
+
+/// Give a request a correlation id when the method it calls requires a request
+/// context (`request_context_required`) and the caller sent none, so that a
+/// plain generated stub is served like an SDK. Returns the id made, which the
+/// response carries back. An id the caller did send (`x-correlation-id`,
+/// `x-request-id` or `traceparent`) is never replaced or added to.
+fn supply_request_context(path: &str, headers: &mut http::HeaderMap) -> Option<http::HeaderValue> {
+    let required = crate::runtime::service::method_security::method_security(path)
+        .is_some_and(|security| security.request_context_required);
+    let sent = [CORRELATION_ID_HEADER, "x-request-id", "traceparent"]
+        .into_iter()
+        .any(|name| {
+            headers
+                .get(name)
+                .is_some_and(|value| !value.as_bytes().trim_ascii().is_empty())
+        });
+    if !required || sent {
+        return None;
+    }
+    let id = http::HeaderValue::from_str(&format!("udb-{}", uuid::Uuid::new_v4())).ok()?;
+    headers.insert(CORRELATION_ID_HEADER, id.clone());
+    Some(id)
+}
+
 /// Tower layer that extracts inbound trace context and runs the wrapped tonic
 /// service inside the [`current_trace_context`] task-local scope. Stateless and
 /// `Clone`; the parent mounts it like [`crate::runtime::service::method_security::MethodSecurityLayer`]
@@ -238,9 +264,12 @@ where
         self.inner.poll_ready(cx)
     }
 
-    fn call(&mut self, req: http::Request<ReqBody>) -> Self::Future {
-        let ctx = context_from_headers(req.headers());
+    fn call(&mut self, mut req: http::Request<ReqBody>) -> Self::Future {
         let path = req.uri().path().to_string();
+        // Before anything reads the headers: the security gate, the handlers and
+        // the audit trail all see the same id.
+        let supplied = supply_request_context(&path, req.headers_mut());
+        let ctx = context_from_headers(req.headers());
         // Standard tower clone-and-swap: `self.inner` is the copy `poll_ready`
         // readied, so drive it to completion and leave a fresh clone behind for
         // the next request (mirrors how tonic-generated services dispatch).
@@ -268,6 +297,9 @@ where
         // an operator can spot a mixed-version fleet from any client log.
         let fut = async move {
             let mut response = fut.await?;
+            if let Some(id) = supplied {
+                response.headers_mut().insert(CORRELATION_ID_HEADER, id);
+            }
             response.headers_mut().insert(
                 UDB_VERSION_HEADER,
                 http::HeaderValue::from_static(env!("CARGO_PKG_VERSION")),
@@ -594,6 +626,81 @@ mod tests {
         assert_eq!(observed.correlation_id, "corr-123");
         // Leaving the scope restores the empty default.
         assert!(!current_trace_context().is_present());
+    }
+
+    /// Records the `x-correlation-id` the layer handed to the wrapped service.
+    #[derive(Clone, Default)]
+    struct Seen(std::sync::Arc<std::sync::Mutex<Option<String>>>);
+
+    impl Service<http::Request<BoxBody>> for Seen {
+        type Response = http::Response<BoxBody>;
+        type Error = std::convert::Infallible;
+        type Future = Pin<Box<dyn Future<Output = Result<Self::Response, Self::Error>> + Send>>;
+
+        fn poll_ready(&mut self, _cx: &mut Context<'_>) -> Poll<Result<(), Self::Error>> {
+            Poll::Ready(Ok(()))
+        }
+
+        fn call(&mut self, req: http::Request<BoxBody>) -> Self::Future {
+            *self.0.lock().unwrap() = req
+                .headers()
+                .get(CORRELATION_ID_HEADER)
+                .map(|v| v.to_str().unwrap().to_string());
+            Box::pin(async { Ok(http::Response::new(tonic::codegen::empty_body())) })
+        }
+    }
+
+    /// `(what the handler saw, what the response returned)`.
+    async fn correlation_of(
+        path: &str,
+        sent: &[(&'static str, &str)],
+    ) -> (Option<String>, Option<String>) {
+        let seen = Seen::default();
+        let mut service = TraceExtractLayer::new().wrap(seen.clone());
+        let mut builder = http::Request::builder().uri(path);
+        for (name, value) in sent {
+            builder = builder.header(*name, *value);
+        }
+        let request = builder.body(tonic::codegen::empty_body()).unwrap();
+        let response = service.call(request).await.expect("call");
+        let returned = response
+            .headers()
+            .get(CORRELATION_ID_HEADER)
+            .map(|v| v.to_str().unwrap().to_string());
+        let handled = seen.0.lock().unwrap().clone();
+        (handled, returned)
+    }
+
+    #[tokio::test]
+    async fn a_missing_correlation_id_is_supplied_and_returned() {
+        let requires = crate::runtime::service::method_security::method_security_registry()
+            .iter()
+            .find(|(_, security)| security.request_context_required)
+            .map(|(path, _)| path.clone())
+            .expect("a method that requires a request context");
+
+        let (handled, returned) = correlation_of(&requires, &[]).await;
+        assert!(handled.as_deref().is_some_and(|id| id.starts_with("udb-")));
+        assert_eq!(handled, returned);
+        // Two requests never share one.
+        assert_ne!(correlation_of(&requires, &[]).await.0, handled);
+        // A blank header is not an id.
+        let (handled, _) = correlation_of(&requires, &[(CORRELATION_ID_HEADER, "")]).await;
+        assert!(handled.is_some_and(|id| id.starts_with("udb-")));
+
+        // Whatever the caller sent is left exactly as sent.
+        let (handled, returned) =
+            correlation_of(&requires, &[(CORRELATION_ID_HEADER, "mine")]).await;
+        assert_eq!(handled.as_deref(), Some("mine"));
+        assert_eq!(returned, None);
+        for name in ["x-request-id", "traceparent"] {
+            let (handled, returned) = correlation_of(&requires, &[(name, "theirs")]).await;
+            assert_eq!((handled, returned), (None, None), "{name}");
+        }
+
+        // A method that requires no request context is not touched.
+        let (handled, returned) = correlation_of("/udb.services.v1.DataBroker/Select", &[]).await;
+        assert_eq!((handled, returned), (None, None));
     }
 
     #[test]

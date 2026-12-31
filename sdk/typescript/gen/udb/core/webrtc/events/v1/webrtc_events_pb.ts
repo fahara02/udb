@@ -13,7 +13,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file udb/core/webrtc/events/v1/webrtc_events.proto.
  */
 export const file_udb_core_webrtc_events_v1_webrtc_events: GenFile = /*@__PURE__*/
-  fileDesc("Ci11ZGIvY29yZS93ZWJydGMvZXZlbnRzL3YxL3dlYnJ0Y19ldmVudHMucHJvdG8SGXVkYi5jb3JlLndlYnJ0Yy5ldmVudHMudjEi5wEKC1Jvb21DcmVhdGVkEhAKCGV2ZW50X2lkGAEgASgJEg8KB3Jvb21faWQYAiABKAkSEQoJdGVuYW50X2lkGAMgASgJEi0KCXRpbWVzdGFtcBgEIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXA6c5KyGW8KJXVkYi5jb3JlLndlYnJ0Yy5ldmVudHMudjEuUm9vbUNyZWF0ZWQSGnVkYi53ZWJydGMucm9vbV9jcmVhdGVkLnYxGgl0ZW5hbnRfaWQiCHN0YW5kYXJkKg1hdF9sZWFzdF9vbmNlMgZzdGFibGUi5AEKClJvb21DbG9zZWQSEAoIZXZlbnRfaWQYASABKAkSDwoHcm9vbV9pZBgCIAEoCRIRCgl0ZW5hbnRfaWQYAyABKAkSLQoJdGltZXN0YW1wGAQgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcDpxkrIZbQokdWRiLmNvcmUud2VicnRjLmV2ZW50cy52MS5Sb29tQ2xvc2VkEhl1ZGIud2VicnRjLnJvb21fY2xvc2VkLnYxGgl0ZW5hbnRfaWQiCHN0YW5kYXJkKg1hdF9sZWFzdF9vbmNlMgZzdGFibGUi9QEKClBlZXJKb2luZWQSEAoIZXZlbnRfaWQYASABKAkSDwoHcm9vbV9pZBgCIAEoCRIPCgdwZWVyX2lkGAMgASgJEhEKCXRlbmFudF9pZBgEIAEoCRItCgl0aW1lc3RhbXAYBSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wOnGSshltCiR1ZGIuY29yZS53ZWJydGMuZXZlbnRzLnYxLlBlZXJKb2luZWQSGXVkYi53ZWJydGMucGVlcl9qb2luZWQudjEaCXRlbmFudF9pZCIIc3RhbmRhcmQqDWF0X2xlYXN0X29uY2UyBnN0YWJsZSLvAQoIUGVlckxlZnQSEAoIZXZlbnRfaWQYASABKAkSDwoHcm9vbV9pZBgCIAEoCRIPCgdwZWVyX2lkGAMgASgJEhEKCXRlbmFudF9pZBgEIAEoCRItCgl0aW1lc3RhbXAYBSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wOm2SshlpCiJ1ZGIuY29yZS53ZWJydGMuZXZlbnRzLnYxLlBlZXJMZWZ0Ehd1ZGIud2VicnRjLnBlZXJfbGVmdC52MRoJdGVuYW50X2lkIghzdGFuZGFyZCoNYXRfbGVhc3Rfb25jZTIGc3RhYmxlIqACCg1FZ3Jlc3NTdGFydGVkEhAKCGV2ZW50X2lkGAEgASgJEhEKCWVncmVzc19pZBgCIAEoCRIPCgdyb29tX2lkGAMgASgJEhAKCHRyYWNrX2lkGAQgASgJEhEKCXRlbmFudF9pZBgFIAEoCRIMCgRraW5kGAYgASgJEi0KCXRpbWVzdGFtcBgHIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXA6d5KyGXMKJ3VkYi5jb3JlLndlYnJ0Yy5ldmVudHMudjEuRWdyZXNzU3RhcnRlZBIcdWRiLndlYnJ0Yy5lZ3Jlc3Nfc3RhcnRlZC52MRoJdGVuYW50X2lkIghzdGFuZGFyZCoNYXRfbGVhc3Rfb25jZTIGc3RhYmxlIoACCg1FZ3Jlc3NTdG9wcGVkEhAKCGV2ZW50X2lkGAEgASgJEhEKCWVncmVzc19pZBgCIAEoCRIPCgdyb29tX2lkGAMgASgJEhEKCXRlbmFudF9pZBgEIAEoCRItCgl0aW1lc3RhbXAYBSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wOneSshlzCid1ZGIuY29yZS53ZWJydGMuZXZlbnRzLnYxLkVncmVzc1N0b3BwZWQSHHVkYi53ZWJydGMuZWdyZXNzX3N0b3BwZWQudjEaCXRlbmFudF9pZCIIc3RhbmRhcmQqDWF0X2xlYXN0X29uY2UyBnN0YWJsZSKNAgoMRWdyZXNzRmFpbGVkEhAKCGV2ZW50X2lkGAEgASgJEhEKCWVncmVzc19pZBgCIAEoCRIPCgdyb29tX2lkGAMgASgJEhEKCXRlbmFudF9pZBgEIAEoCRIOCgZyZWFzb24YBSABKAkSLQoJdGltZXN0YW1wGAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcDp1krIZcQomdWRiLmNvcmUud2VicnRjLmV2ZW50cy52MS5FZ3Jlc3NGYWlsZWQSG3VkYi53ZWJydGMuZWdyZXNzX2ZhaWxlZC52MRoJdGVuYW50X2lkIghzdGFuZGFyZCoNYXRfbGVhc3Rfb25jZTIGc3RhYmxlIpMCCg5UcmFja1B1Ymxpc2hlZBIQCghldmVudF9pZBgBIAEoCRIPCgdyb29tX2lkGAIgASgJEg8KB3BlZXJfaWQYAyABKAkSEAoIdHJhY2tfaWQYBCABKAkSEQoJdGVuYW50X2lkGAUgASgJEi0KCXRpbWVzdGFtcBgGIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXA6eZKyGXUKKHVkYi5jb3JlLndlYnJ0Yy5ldmVudHMudjEuVHJhY2tQdWJsaXNoZWQSHXVkYi53ZWJydGMudHJhY2tfcHVibGlzaGVkLnYxGgl0ZW5hbnRfaWQiCHN0YW5kYXJkKg1hdF9sZWFzdF9vbmNlMgZzdGFibGVCggIKHWNvbS51ZGIuY29yZS53ZWJydGMuZXZlbnRzLnYxQhFXZWJydGNFdmVudHNQcm90b1ABWkVnaXRodWIuY29tL2ZhaGFyYTAyL3VkYi9zZGsvZ28vZ2VuL3VkYi9jb3JlL3dlYnJ0Yy9ldmVudHMvdjE7ZXZlbnRzdjGiAgRVQ1dFqgIZVWRiLkNvcmUuV2VicnRjLkV2ZW50cy5WMcoCGVVkYlxDb3JlXFdlYnJ0Y1xFdmVudHNcVjHiAiVVZGJcR1BCTWV0YWRhdGFcQ29yZVxXZWJydGNcRXZlbnRzXFYx6gIdVWRiOjpDb3JlOjpXZWJydGM6OkV2ZW50czo6VjFiBnByb3RvMw", [file_google_protobuf_timestamp, file_udb_core_common_v1_security]);
+  fileDesc("Ci11ZGIvY29yZS93ZWJydGMvZXZlbnRzL3YxL3dlYnJ0Y19ldmVudHMucHJvdG8SGXVkYi5jb3JlLndlYnJ0Yy5ldmVudHMudjEi5QEKC1Jvb21DcmVhdGVkEhAKCGV2ZW50X2lkGAEgASgJEg8KB3Jvb21faWQYAiABKAkSEQoJdGVuYW50X2lkGAMgASgJEi0KCXRpbWVzdGFtcBgEIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXA6cZKyGW0KJXVkYi5jb3JlLndlYnJ0Yy5ldmVudHMudjEuUm9vbUNyZWF0ZWQSGnVkYi53ZWJydGMucm9vbS5jcmVhdGVkLnYxGgdyb29tX2lkIghzdGFuZGFyZCoNYXRfbGVhc3Rfb25jZTIGc3RhYmxlIuIBCgpSb29tQ2xvc2VkEhAKCGV2ZW50X2lkGAEgASgJEg8KB3Jvb21faWQYAiABKAkSEQoJdGVuYW50X2lkGAMgASgJEi0KCXRpbWVzdGFtcBgEIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXA6b5KyGWsKJHVkYi5jb3JlLndlYnJ0Yy5ldmVudHMudjEuUm9vbUNsb3NlZBIZdWRiLndlYnJ0Yy5yb29tLmNsb3NlZC52MRoHcm9vbV9pZCIIc3RhbmRhcmQqDWF0X2xlYXN0X29uY2UyBnN0YWJsZSLzAQoKUGVlckpvaW5lZBIQCghldmVudF9pZBgBIAEoCRIPCgdyb29tX2lkGAIgASgJEg8KB3BlZXJfaWQYAyABKAkSEQoJdGVuYW50X2lkGAQgASgJEi0KCXRpbWVzdGFtcBgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXA6b5KyGWsKJHVkYi5jb3JlLndlYnJ0Yy5ldmVudHMudjEuUGVlckpvaW5lZBIZdWRiLndlYnJ0Yy5wZWVyLmpvaW5lZC52MRoHcm9vbV9pZCIIc3RhbmRhcmQqDWF0X2xlYXN0X29uY2UyBnN0YWJsZSLtAQoIUGVlckxlZnQSEAoIZXZlbnRfaWQYASABKAkSDwoHcm9vbV9pZBgCIAEoCRIPCgdwZWVyX2lkGAMgASgJEhEKCXRlbmFudF9pZBgEIAEoCRItCgl0aW1lc3RhbXAYBSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wOmuSshlnCiJ1ZGIuY29yZS53ZWJydGMuZXZlbnRzLnYxLlBlZXJMZWZ0Ehd1ZGIud2VicnRjLnBlZXIubGVmdC52MRoHcm9vbV9pZCIIc3RhbmRhcmQqDWF0X2xlYXN0X29uY2UyBnN0YWJsZSKeAgoNRWdyZXNzU3RhcnRlZBIQCghldmVudF9pZBgBIAEoCRIRCgllZ3Jlc3NfaWQYAiABKAkSDwoHcm9vbV9pZBgDIAEoCRIQCgh0cmFja19pZBgEIAEoCRIRCgl0ZW5hbnRfaWQYBSABKAkSDAoEa2luZBgGIAEoCRItCgl0aW1lc3RhbXAYByABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wOnWSshlxCid1ZGIuY29yZS53ZWJydGMuZXZlbnRzLnYxLkVncmVzc1N0YXJ0ZWQSHHVkYi53ZWJydGMuZWdyZXNzLnN0YXJ0ZWQudjEaB3Jvb21faWQiCHN0YW5kYXJkKg1hdF9sZWFzdF9vbmNlMgZzdGFibGUi/gEKDUVncmVzc1N0b3BwZWQSEAoIZXZlbnRfaWQYASABKAkSEQoJZWdyZXNzX2lkGAIgASgJEg8KB3Jvb21faWQYAyABKAkSEQoJdGVuYW50X2lkGAQgASgJEi0KCXRpbWVzdGFtcBgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXA6dZKyGXEKJ3VkYi5jb3JlLndlYnJ0Yy5ldmVudHMudjEuRWdyZXNzU3RvcHBlZBIcdWRiLndlYnJ0Yy5lZ3Jlc3Muc3RvcHBlZC52MRoHcm9vbV9pZCIIc3RhbmRhcmQqDWF0X2xlYXN0X29uY2UyBnN0YWJsZSKLAgoMRWdyZXNzRmFpbGVkEhAKCGV2ZW50X2lkGAEgASgJEhEKCWVncmVzc19pZBgCIAEoCRIPCgdyb29tX2lkGAMgASgJEhEKCXRlbmFudF9pZBgEIAEoCRIOCgZyZWFzb24YBSABKAkSLQoJdGltZXN0YW1wGAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcDpzkrIZbwomdWRiLmNvcmUud2VicnRjLmV2ZW50cy52MS5FZ3Jlc3NGYWlsZWQSG3VkYi53ZWJydGMuZWdyZXNzLmZhaWxlZC52MRoHcm9vbV9pZCIIc3RhbmRhcmQqDWF0X2xlYXN0X29uY2UyBnN0YWJsZSKRAgoOVHJhY2tQdWJsaXNoZWQSEAoIZXZlbnRfaWQYASABKAkSDwoHcm9vbV9pZBgCIAEoCRIPCgdwZWVyX2lkGAMgASgJEhAKCHRyYWNrX2lkGAQgASgJEhEKCXRlbmFudF9pZBgFIAEoCRItCgl0aW1lc3RhbXAYBiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wOneSshlzCih1ZGIuY29yZS53ZWJydGMuZXZlbnRzLnYxLlRyYWNrUHVibGlzaGVkEh11ZGIud2VicnRjLnRyYWNrLnB1Ymxpc2hlZC52MRoHcm9vbV9pZCIIc3RhbmRhcmQqDWF0X2xlYXN0X29uY2UyBnN0YWJsZSKEAgoKVHJhY2tFbmRlZBIQCghldmVudF9pZBgBIAEoCRIPCgdyb29tX2lkGAIgASgJEhAKCHRyYWNrX2lkGAMgASgJEhEKCXRlbmFudF9pZBgEIAEoCRIOCgZyZWFzb24YBSABKAkSLQoJdGltZXN0YW1wGAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcDpvkrIZawokdWRiLmNvcmUud2VicnRjLmV2ZW50cy52MS5UcmFja0VuZGVkEhl1ZGIud2VicnRjLnRyYWNrLmVuZGVkLnYxGgdyb29tX2lkIghzdGFuZGFyZCoNYXRfbGVhc3Rfb25jZTIGc3RhYmxlIsICCgtQZWVyQ2hhbmdlZBIQCghldmVudF9pZBgBIAEoCRIPCgdyb29tX2lkGAIgASgJEg8KB3BlZXJfaWQYAyABKAkSEQoJdGVuYW50X2lkGAQgASgJEg4KBmNoYW5nZRgFIAEoCRIMCgRyb2xlGAYgASgJEhUKDXByZXZpb3VzX3JvbGUYByABKAkSFQoNYWN0b3JfcGVlcl9pZBgIIAEoCRItCgl0aW1lc3RhbXAYCSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wOnGSshltCiV1ZGIuY29yZS53ZWJydGMuZXZlbnRzLnYxLlBlZXJDaGFuZ2VkEhp1ZGIud2VicnRjLnBlZXIuY2hhbmdlZC52MRoHcm9vbV9pZCIIc3RhbmRhcmQqDWF0X2xlYXN0X29uY2UyBnN0YWJsZSLLAgoQR3Vlc3RQYXNzQ3JlYXRlZBIQCghldmVudF9pZBgBIAEoCRIVCg1ndWVzdF9wYXNzX2lkGAIgASgJEg8KB3Jvb21faWQYAyABKAkSEQoJdGVuYW50X2lkGAQgASgJEhcKD2V4cGlyZXNfYXRfdW5peBgFIAEoAxIQCghtYXhfdXNlcxgGIAEoBRISCgpjcmVhdGVkX2J5GAcgASgJEi0KCXRpbWVzdGFtcBgIIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXA6fJKyGXgKKnVkYi5jb3JlLndlYnJ0Yy5ldmVudHMudjEuR3Vlc3RQYXNzQ3JlYXRlZBIgdWRiLndlYnJ0Yy5ndWVzdF9wYXNzLmNyZWF0ZWQudjEaB3Jvb21faWQiCHN0YW5kYXJkKg1hdF9sZWFzdF9vbmNlMgZzdGFibGUi5wIKEEd1ZXN0UGFzc1Jldm9rZWQSEAoIZXZlbnRfaWQYASABKAkSFQoNZ3Vlc3RfcGFzc19pZBgCIAEoCRIPCgdyb29tX2lkGAMgASgJEhEKCXRlbmFudF9pZBgEIAEoCRIXCg9leHBpcmVzX2F0X3VuaXgYBSABKAMSEAoIbWF4X3VzZXMYBiABKAUSEgoKcmV2b2tlZF9ieRgHIAEoCRIaChJyZW1vdmVkX3BlZXJfY291bnQYCCABKAMSLQoJdGltZXN0YW1wGAkgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcDp8krIZeAoqdWRiLmNvcmUud2VicnRjLmV2ZW50cy52MS5HdWVzdFBhc3NSZXZva2VkEiB1ZGIud2VicnRjLmd1ZXN0X3Bhc3MucmV2b2tlZC52MRoHcm9vbV9pZCIIc3RhbmRhcmQqDWF0X2xlYXN0X29uY2UyBnN0YWJsZUKCAgodY29tLnVkYi5jb3JlLndlYnJ0Yy5ldmVudHMudjFCEVdlYnJ0Y0V2ZW50c1Byb3RvUAFaRWdpdGh1Yi5jb20vZmFoYXJhMDIvdWRiL3Nkay9nby9nZW4vdWRiL2NvcmUvd2VicnRjL2V2ZW50cy92MTtldmVudHN2MaICBFVDV0WqAhlVZGIuQ29yZS5XZWJydGMuRXZlbnRzLlYxygIZVWRiXENvcmVcV2VicnRjXEV2ZW50c1xWMeICJVVkYlxHUEJNZXRhZGF0YVxDb3JlXFdlYnJ0Y1xFdmVudHNcVjHqAh1VZGI6OkNvcmU6OldlYnJ0Yzo6RXZlbnRzOjpWMWIGcHJvdG8z", [file_google_protobuf_timestamp, file_udb_core_common_v1_security]);
 
 /**
  * Emitted when a room is created.
@@ -342,3 +342,232 @@ export type TrackPublished = Message<"udb.core.webrtc.events.v1.TrackPublished">
  */
 export const TrackPublishedSchema: GenMessage<TrackPublished> = /*@__PURE__*/
   messageDesc(file_udb_core_webrtc_events_v1_webrtc_events, 7);
+
+/**
+ * Emitted when a track ends with its room.
+ *
+ * @generated from message udb.core.webrtc.events.v1.TrackEnded
+ */
+export type TrackEnded = Message<"udb.core.webrtc.events.v1.TrackEnded"> & {
+  /**
+   * @generated from field: string event_id = 1;
+   */
+  eventId: string;
+
+  /**
+   * @generated from field: string room_id = 2;
+   */
+  roomId: string;
+
+  /**
+   * @generated from field: string track_id = 3;
+   */
+  trackId: string;
+
+  /**
+   * @generated from field: string tenant_id = 4;
+   */
+  tenantId: string;
+
+  /**
+   * Such as "room_closed".
+   *
+   * @generated from field: string reason = 5;
+   */
+  reason: string;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp timestamp = 6;
+   */
+  timestamp?: Timestamp | undefined;
+};
+
+/**
+ * Describes the message udb.core.webrtc.events.v1.TrackEnded.
+ * Use `create(TrackEndedSchema)` to create a new message.
+ */
+export const TrackEndedSchema: GenMessage<TrackEnded> = /*@__PURE__*/
+  messageDesc(file_udb_core_webrtc_events_v1_webrtc_events, 8);
+
+/**
+ * Emitted when a person waits to be let in, and when a host changes something
+ * about someone in the call.
+ *
+ * @generated from message udb.core.webrtc.events.v1.PeerChanged
+ */
+export type PeerChanged = Message<"udb.core.webrtc.events.v1.PeerChanged"> & {
+  /**
+   * @generated from field: string event_id = 1;
+   */
+  eventId: string;
+
+  /**
+   * @generated from field: string room_id = 2;
+   */
+  roomId: string;
+
+  /**
+   * @generated from field: string peer_id = 3;
+   */
+  peerId: string;
+
+  /**
+   * @generated from field: string tenant_id = 4;
+   */
+  tenantId: string;
+
+  /**
+   * "waiting", "admitted", "denied", "role", "muted" or "removed".
+   *
+   * @generated from field: string change = 5;
+   */
+  change: string;
+
+  /**
+   * Set with "waiting" and "role".
+   *
+   * @generated from field: string role = 6;
+   */
+  role: string;
+
+  /**
+   * Set with "role".
+   *
+   * @generated from field: string previous_role = 7;
+   */
+  previousRole: string;
+
+  /**
+   * The host who did it; empty when it was no host in the call.
+   *
+   * @generated from field: string actor_peer_id = 8;
+   */
+  actorPeerId: string;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp timestamp = 9;
+   */
+  timestamp?: Timestamp | undefined;
+};
+
+/**
+ * Describes the message udb.core.webrtc.events.v1.PeerChanged.
+ * Use `create(PeerChangedSchema)` to create a new message.
+ */
+export const PeerChangedSchema: GenMessage<PeerChanged> = /*@__PURE__*/
+  messageDesc(file_udb_core_webrtc_events_v1_webrtc_events, 9);
+
+/**
+ * Emitted when a guest pass is made. The token itself is in no event.
+ *
+ * @generated from message udb.core.webrtc.events.v1.GuestPassCreated
+ */
+export type GuestPassCreated = Message<"udb.core.webrtc.events.v1.GuestPassCreated"> & {
+  /**
+   * @generated from field: string event_id = 1;
+   */
+  eventId: string;
+
+  /**
+   * @generated from field: string guest_pass_id = 2;
+   */
+  guestPassId: string;
+
+  /**
+   * @generated from field: string room_id = 3;
+   */
+  roomId: string;
+
+  /**
+   * @generated from field: string tenant_id = 4;
+   */
+  tenantId: string;
+
+  /**
+   * @generated from field: int64 expires_at_unix = 5;
+   */
+  expiresAtUnix: bigint;
+
+  /**
+   * @generated from field: int32 max_uses = 6;
+   */
+  maxUses: number;
+
+  /**
+   * @generated from field: string created_by = 7;
+   */
+  createdBy: string;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp timestamp = 8;
+   */
+  timestamp?: Timestamp | undefined;
+};
+
+/**
+ * Describes the message udb.core.webrtc.events.v1.GuestPassCreated.
+ * Use `create(GuestPassCreatedSchema)` to create a new message.
+ */
+export const GuestPassCreatedSchema: GenMessage<GuestPassCreated> = /*@__PURE__*/
+  messageDesc(file_udb_core_webrtc_events_v1_webrtc_events, 10);
+
+/**
+ * Emitted when a guest pass is ended.
+ *
+ * @generated from message udb.core.webrtc.events.v1.GuestPassRevoked
+ */
+export type GuestPassRevoked = Message<"udb.core.webrtc.events.v1.GuestPassRevoked"> & {
+  /**
+   * @generated from field: string event_id = 1;
+   */
+  eventId: string;
+
+  /**
+   * @generated from field: string guest_pass_id = 2;
+   */
+  guestPassId: string;
+
+  /**
+   * @generated from field: string room_id = 3;
+   */
+  roomId: string;
+
+  /**
+   * @generated from field: string tenant_id = 4;
+   */
+  tenantId: string;
+
+  /**
+   * @generated from field: int64 expires_at_unix = 5;
+   */
+  expiresAtUnix: bigint;
+
+  /**
+   * @generated from field: int32 max_uses = 6;
+   */
+  maxUses: number;
+
+  /**
+   * @generated from field: string revoked_by = 7;
+   */
+  revokedBy: string;
+
+  /**
+   * How many people the end of the pass put out of the call.
+   *
+   * @generated from field: int64 removed_peer_count = 8;
+   */
+  removedPeerCount: bigint;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp timestamp = 9;
+   */
+  timestamp?: Timestamp | undefined;
+};
+
+/**
+ * Describes the message udb.core.webrtc.events.v1.GuestPassRevoked.
+ * Use `create(GuestPassRevokedSchema)` to create a new message.
+ */
+export const GuestPassRevokedSchema: GenMessage<GuestPassRevoked> = /*@__PURE__*/
+  messageDesc(file_udb_core_webrtc_events_v1_webrtc_events, 11);

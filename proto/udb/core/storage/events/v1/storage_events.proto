@@ -15,7 +15,7 @@ option php_namespace = "Udb\\Core\\Storage\\Events\\V1";
 message FileUploadUrlIssued {
   option (udb.core.common.v1.message_event_contract) = {
     event_type: "udb.core.storage.events.v1.FileUploadUrlIssued"
-    outbox_topic: "udb.storage.file_upload_url_issued.v1"
+    outbox_topic: "udb.storage.file.upload_url_issued.v1"
     partition_key_field: "tenant_id"
     payload_redaction_profile: "standard"
     delivery_guarantee: "at_least_once"
@@ -53,7 +53,7 @@ message FileUploaded {
 message FileFinalized {
   option (udb.core.common.v1.message_event_contract) = {
     event_type: "udb.core.storage.events.v1.FileFinalized"
-    outbox_topic: "udb.storage.file_finalized.v1"
+    outbox_topic: "udb.storage.file.finalized.v1"
     partition_key_field: "tenant_id"
     payload_redaction_profile: "standard"
     delivery_guarantee: "at_least_once"
@@ -71,7 +71,7 @@ message FileFinalized {
 message FileMetadataUpdated {
   option (udb.core.common.v1.message_event_contract) = {
     event_type: "udb.core.storage.events.v1.FileMetadataUpdated"
-    outbox_topic: "udb.storage.file_metadata_updated.v1"
+    outbox_topic: "udb.storage.file.metadata_updated.v1"
     partition_key_field: "tenant_id"
     payload_redaction_profile: "standard"
     delivery_guarantee: "at_least_once"
@@ -89,7 +89,7 @@ message FileMetadataUpdated {
 message FileDeleted {
   option (udb.core.common.v1.message_event_contract) = {
     event_type: "udb.core.storage.events.v1.FileDeleted"
-    outbox_topic: "udb.storage.file_deleted.v1"
+    outbox_topic: "udb.storage.file.deleted.v1"
     partition_key_field: "tenant_id"
     payload_redaction_profile: "standard"
     delivery_guarantee: "at_least_once"

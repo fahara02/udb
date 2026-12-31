@@ -2224,7 +2224,7 @@ const file_udb_core_authn_events_v1_authn_events_proto_rawDesc = "" +
 	"\ttenant_id\x18\x05 \x01(\tR\btenantId\x12;\n" +
 	"\voccurred_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
 	"occurredAt:\x7f\x92\xb2\x19{\n" +
-	"+udb.core.authn.events.v1.EmailVerifiedEvent\x12 udb.authn.user.email.verified.v1\x1a\ttenant_id\"\bstandard*\rat_least_once2\x06stable\"\xad\x04\n" +
+	"+udb.core.authn.events.v1.EmailVerifiedEvent\x12 udb.authn.user.email.verified.v1\x1a\ttenant_id\"\bstandard*\rat_least_once2\x06stable\"\xa8\x04\n" +
 	"\x1bPasswordResetRequestedEvent\x12\x19\n" +
 	"\bevent_id\x18\x01 \x01(\tR\aeventId\x12\x17\n" +
 	"\auser_id\x18\x02 \x01(\tR\x06userId\x12'\n" +
@@ -2240,8 +2240,8 @@ const file_udb_core_authn_events_v1_authn_events_proto_rawDesc = "" +
 	"\ttenant_id\x18\t \x01(\tR\btenantId\x12\x1d\n" +
 	"\n" +
 	"project_id\x18\n" +
-	" \x01(\tR\tprojectId:\x93\x01\x92\xb2\x19\x8e\x01\n" +
-	"4udb.core.authn.events.v1.PasswordResetRequestedEvent\x12*udb.authn.user.password.reset.requested.v1\x1a\ttenant_id\"\bstandard*\rat_least_once2\x06stable\"\xd5\x03\n" +
+	" \x01(\tR\tprojectId:\x8e\x01\x92\xb2\x19\x89\x01\n" +
+	"4udb.core.authn.events.v1.PasswordResetRequestedEvent\x12%udb.authn.password.reset.requested.v1\x1a\ttenant_id\"\bstandard*\rat_least_once2\x06stable\"\xca\x03\n" +
 	"\"PasswordResetByEmailRequestedEvent\x12\x19\n" +
 	"\bevent_id\x18\x01 \x01(\tR\aeventId\x12\x17\n" +
 	"\auser_id\x18\x02 \x01(\tR\x06userId\x12!\n" +
@@ -2252,8 +2252,8 @@ const file_udb_core_authn_events_v1_authn_events_proto_rawDesc = "" +
 	"\x0ecorrelation_id\x18\x06 \x01(\tR\rcorrelationId\x12;\n" +
 	"\voccurred_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\n" +
 	"occurredAt\x12\x1b\n" +
-	"\ttenant_id\x18\b \x01(\tR\btenantId:\xa0\x01\x92\xb2\x19\x9b\x01\n" +
-	";udb.core.authn.events.v1.PasswordResetByEmailRequestedEvent\x120udb.authn.user.email.password.reset.requested.v1\x1a\ttenant_id\"\bstandard*\rat_least_once2\x06stable\"\xed\x03\n" +
+	"\ttenant_id\x18\b \x01(\tR\btenantId:\x95\x01\x92\xb2\x19\x90\x01\n" +
+	";udb.core.authn.events.v1.PasswordResetByEmailRequestedEvent\x12%udb.authn.password.reset.requested.v1\x1a\ttenant_id\"\bstandard*\rat_least_once2\x06stable\"\xed\x03\n" +
 	"\x10LoginFailedEvent\x12\x19\n" +
 	"\bevent_id\x18\x01 \x01(\tR\aeventId\x12\x17\n" +
 	"\auser_id\x18\x02 \x01(\tR\x06userId\x12'\n" +

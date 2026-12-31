@@ -230,7 +230,7 @@ message EmailVerifiedEvent {
 message PasswordResetRequestedEvent {
   option (udb.core.common.v1.message_event_contract) = {
     event_type: "udb.core.authn.events.v1.PasswordResetRequestedEvent"
-    outbox_topic: "udb.authn.user.password.reset.requested.v1"
+    outbox_topic: "udb.authn.password.reset.requested.v1"
     partition_key_field: "tenant_id"
     payload_redaction_profile: "standard"
     delivery_guarantee: "at_least_once"
@@ -252,7 +252,7 @@ message PasswordResetRequestedEvent {
 message PasswordResetByEmailRequestedEvent {
   option (udb.core.common.v1.message_event_contract) = {
     event_type: "udb.core.authn.events.v1.PasswordResetByEmailRequestedEvent"
-    outbox_topic: "udb.authn.user.email.password.reset.requested.v1"
+    outbox_topic: "udb.authn.password.reset.requested.v1"
     partition_key_field: "tenant_id"
     payload_redaction_profile: "standard"
     delivery_guarantee: "at_least_once"

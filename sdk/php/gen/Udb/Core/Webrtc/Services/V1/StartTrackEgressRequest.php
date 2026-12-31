@@ -29,19 +29,19 @@ class StartTrackEgressRequest extends \Google\Protobuf\Internal\Message
      */
     protected $track_id = '';
     /**
-     * Output container/format hint; backend-validated.
+     * Leave empty: a track is written as it was sent.
      *
      * Generated from protobuf field <code>string format = 4 [json_name = "format"];</code>
      */
     protected $format = '';
     /**
-     * Output destination URI; backend-validated.
+     * File name under recordings/<tenant>/<room>/; empty: one is made from the time.
      *
      * Generated from protobuf field <code>string destination = 5 [json_name = "destination"];</code>
      */
     protected $destination = '';
     /**
-     * Optional options as JSON.
+     * Not used.
      *
      * Generated from protobuf field <code>string options = 6 [json_name = "options"];</code>
      */
@@ -57,11 +57,11 @@ class StartTrackEgressRequest extends \Google\Protobuf\Internal\Message
      *     @type string $room_id
      *     @type string $track_id
      *     @type string $format
-     *           Output container/format hint; backend-validated.
+     *           Leave empty: a track is written as it was sent.
      *     @type string $destination
-     *           Output destination URI; backend-validated.
+     *           File name under recordings/<tenant>/<room>/; empty: one is made from the time.
      *     @type string $options
-     *           Optional options as JSON.
+     *           Not used.
      * }
      */
     public function __construct($data = NULL) {
@@ -136,7 +136,7 @@ class StartTrackEgressRequest extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Output container/format hint; backend-validated.
+     * Leave empty: a track is written as it was sent.
      *
      * Generated from protobuf field <code>string format = 4 [json_name = "format"];</code>
      * @return string
@@ -147,7 +147,7 @@ class StartTrackEgressRequest extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Output container/format hint; backend-validated.
+     * Leave empty: a track is written as it was sent.
      *
      * Generated from protobuf field <code>string format = 4 [json_name = "format"];</code>
      * @param string $var
@@ -162,7 +162,7 @@ class StartTrackEgressRequest extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Output destination URI; backend-validated.
+     * File name under recordings/<tenant>/<room>/; empty: one is made from the time.
      *
      * Generated from protobuf field <code>string destination = 5 [json_name = "destination"];</code>
      * @return string
@@ -173,7 +173,7 @@ class StartTrackEgressRequest extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Output destination URI; backend-validated.
+     * File name under recordings/<tenant>/<room>/; empty: one is made from the time.
      *
      * Generated from protobuf field <code>string destination = 5 [json_name = "destination"];</code>
      * @param string $var
@@ -188,7 +188,7 @@ class StartTrackEgressRequest extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Optional options as JSON.
+     * Not used.
      *
      * Generated from protobuf field <code>string options = 6 [json_name = "options"];</code>
      * @return string
@@ -199,7 +199,7 @@ class StartTrackEgressRequest extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Optional options as JSON.
+     * Not used.
      *
      * Generated from protobuf field <code>string options = 6 [json_name = "options"];</code>
      * @param string $var

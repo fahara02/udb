@@ -175,4 +175,16 @@ public interface JoinRoomAsGuestResponseOrBuilder extends
    */
   com.google.protobuf.ByteString
       getResumeTokenBytes();
+
+  /**
+   * <pre>
+   * A host has not let the person in yet: there is no media in this answer. Ask
+   * again with the resume_token every few seconds; a person who does not is
+   * forgotten after a while.
+   * </pre>
+   *
+   * <code>bool waiting = 10 [json_name = "waiting"];</code>
+   * @return The waiting.
+   */
+  boolean getWaiting();
 }

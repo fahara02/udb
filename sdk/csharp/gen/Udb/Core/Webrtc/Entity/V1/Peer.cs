@@ -29,7 +29,7 @@ namespace Udb.Core.Webrtc.Entity.V1 {
             "bXAucHJvdG8aG3VkYi9jb3JlL2NvbW1vbi92MS9kYi5wcm90bxohdWRiL2Nv",
             "cmUvY29tbW9uL3YxL3NlY3VyaXR5LnByb3RvGh51ZGIvY29yZS9jb21tb24v",
             "djEvdHlwZXMucHJvdG8aJXVkYi9jb3JlL3dlYnJ0Yy9lbnRpdHkvdjEvZW51",
-            "bXMucHJvdG8ikw0KBFBlZXISQwoHcGVlcl9pZBgBIAEoCUIqgrcYJgoHcGVl",
+            "bXMucHJvdG8i8RAKBFBlZXISQwoHcGVlcl9pZBgBIAEoCUIqgrcYJgoHcGVl",
             "cl9pZBIEVVVJRBgBKAE6EWdlbl9yYW5kb21fdXVpZCgpUgZwZWVySWQSLgoH",
             "cm9vbV9pZBgCIAEoCUIVgrcYEQoHcm9vbV9pZBIEVVVJRBgBUgZyb29tSWQS",
             "NwoJdGVuYW50X2lkGAMgASgJQhqCtxgWCgl0ZW5hbnRfaWQSBFVVSUQYAZgC",
@@ -55,28 +55,39 @@ namespace Udb.Core.Webrtc.Entity.V1 {
             "dGUgYWN0b3JSCWRlbGV0ZWRCeRJ4Cg1ndWVzdF9wYXNzX2lkGA0gASgJQlSC",
             "txhQCg1ndWVzdF9wYXNzX2lkEgRVVUlEWjlHdWVzdCBwYXNzIHRoZSBwZWVy",
             "IGpvaW5lZCB3aXRoIChOVUxMID0gc2lnbmVkLWluIHBlcnNvbilSC2d1ZXN0",
-            "UGFzc0lkOoME+rYY4QIKBXBlZXJzEgp1ZGJfd2VicnRjGAIgASorV2ViUlRD",
-            "IHBlZXIgY29ubmVjdGlvbnMgKHJvb20gcGFydGljaXBhbnRzKTABOAFAAWKj",
-            "AQoWcGVlcnNfdGVuYW50X2lzb2xhdGlvbhqGASh0ZW5hbnRfaWQgPSBOVUxM",
-            "SUYoY3VycmVudF9zZXR0aW5nKCdhcHAuY3VycmVudF90ZW5hbnRfaWQnLCB0",
-            "cnVlKSwgJycpOjp1dWlkIE9SIGN1cnJlbnRfc2V0dGluZygnYXBwLnBsYXRm",
-            "b3JtX2FkbWluJywgdHJ1ZSkgPSAndHJ1ZScpKAFoAYoBIAoOaWR4X3BlZXJz",
-            "X3Jvb20SBUJUUkVFWgdyb29tX2lkigEkChBpZHhfcGVlcnNfdGVuYW50EgVC",
-            "VFJFRVoJdGVuYW50X2lk8gEUdWRiLndlYnJ0Yy5wZWVycy5jZGP6AQt3ZWJy",
-            "dGM6cmVhZIqyGZgBCgZ0ZW5hbnQaCXRlbmFudF9pZCo0dGVuYW50X2lkID0g",
-            "Y3VycmVudF9zZXR0aW5nKCdhcHAuY3VycmVudF90ZW5hbnRfaWQnKTILc29m",
-            "dF9kZWxldGU6EndlYnJ0Yy5vcGVyYXRpb25hbED7E0gCUgZ0ZW5hbnRaCHN0",
-            "YW5kYXJkchV0ZW5hbnQuZGF0YV9yZXNpZGVuY3lC+gEKHWNvbS51ZGIuY29y",
-            "ZS53ZWJydGMuZW50aXR5LnYxQglQZWVyUHJvdG9QAVpFZ2l0aHViLmNvbS9m",
-            "YWhhcmEwMi91ZGIvc2RrL2dvL2dlbi91ZGIvY29yZS93ZWJydGMvZW50aXR5",
-            "L3YxO2VudGl0eXYxogIEVUNXRaoCGVVkYi5Db3JlLldlYnJ0Yy5FbnRpdHku",
-            "VjHKAhlVZGJcQ29yZVxXZWJydGNcRW50aXR5XFYx4gIlVWRiXEdQQk1ldGFk",
-            "YXRhXENvcmVcV2VicnRjXEVudGl0eVxWMeoCHVVkYjo6Q29yZTo6V2VicnRj",
-            "OjpFbnRpdHk6OlYxYgZwcm90bzM="));
+            "UGFzc0lkEnQKBHJvbGUYDiABKA4yIy51ZGIuY29yZS53ZWJydGMuZW50aXR5",
+            "LnYxLlBlZXJSb2xlQjuCtxg3CgRyb2xlEgtWQVJDSEFSKDIwKVoiV2hhdCB0",
+            "aGUgcGVyc29uIG1heSBkbyBpbiB0aGUgY2FsbFIEcm9sZRJxCglwZXJzb25f",
+            "aWQYDyABKAlCVIK3GFAKCXBlcnNvbl9pZBIMVkFSQ0hBUigyNTUpWjVUaGUg",
+            "YXBwbGljYXRpb24ncyBpZCBvZiB0aGUgcGVyc29uIChOVUxMID0gbm90IGdp",
+            "dmVuKVIIcGVyc29uSWQSZwoLbGVmdF9yZWFzb24YECABKAlCRoK3GEIKC2xl",
+            "ZnRfcmVhc29uEgtWQVJDSEFSKDQwKVomV2h5IHRoZSBwZWVyIHdhcyBwdXQg",
+            "b3V0IChOVUxMID0gbGVmdClSCmxlZnRSZWFzb24SiQEKD3JvbGVfY2hhbmdl",
+            "ZF9hdBgRIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCRYK3GEEK",
+            "D3JvbGVfY2hhbmdlZF9hdBILVElNRVNUQU1QVFpaIVdoZW4gYSBob3N0IGxh",
+            "c3QgY2hhbmdlZCB0aGUgcm9sZVINcm9sZUNoYW5nZWRBdDqDBPq2GOECCgVw",
+            "ZWVycxIKdWRiX3dlYnJ0YxgCIAEqK1dlYlJUQyBwZWVyIGNvbm5lY3Rpb25z",
+            "IChyb29tIHBhcnRpY2lwYW50cykwATgBQAFiowEKFnBlZXJzX3RlbmFudF9p",
+            "c29sYXRpb24ahgEodGVuYW50X2lkID0gTlVMTElGKGN1cnJlbnRfc2V0dGlu",
+            "ZygnYXBwLmN1cnJlbnRfdGVuYW50X2lkJywgdHJ1ZSksICcnKTo6dXVpZCBP",
+            "UiBjdXJyZW50X3NldHRpbmcoJ2FwcC5wbGF0Zm9ybV9hZG1pbicsIHRydWUp",
+            "ID0gJ3RydWUnKSgBaAGKASAKDmlkeF9wZWVyc19yb29tEgVCVFJFRVoHcm9v",
+            "bV9pZIoBJAoQaWR4X3BlZXJzX3RlbmFudBIFQlRSRUVaCXRlbmFudF9pZPIB",
+            "FHVkYi53ZWJydGMucGVlcnMuY2Rj+gELd2VicnRjOnJlYWSKshmYAQoGdGVu",
+            "YW50Ggl0ZW5hbnRfaWQqNHRlbmFudF9pZCA9IGN1cnJlbnRfc2V0dGluZygn",
+            "YXBwLmN1cnJlbnRfdGVuYW50X2lkJykyC3NvZnRfZGVsZXRlOhJ3ZWJydGMu",
+            "b3BlcmF0aW9uYWxA+xNIAlIGdGVuYW50WghzdGFuZGFyZHIVdGVuYW50LmRh",
+            "dGFfcmVzaWRlbmN5QvoBCh1jb20udWRiLmNvcmUud2VicnRjLmVudGl0eS52",
+            "MUIJUGVlclByb3RvUAFaRWdpdGh1Yi5jb20vZmFoYXJhMDIvdWRiL3Nkay9n",
+            "by9nZW4vdWRiL2NvcmUvd2VicnRjL2VudGl0eS92MTtlbnRpdHl2MaICBFVD",
+            "V0WqAhlVZGIuQ29yZS5XZWJydGMuRW50aXR5LlYxygIZVWRiXENvcmVcV2Vi",
+            "cnRjXEVudGl0eVxWMeICJVVkYlxHUEJNZXRhZGF0YVxDb3JlXFdlYnJ0Y1xF",
+            "bnRpdHlcVjHqAh1VZGI6OkNvcmU6OldlYnJ0Yzo6RW50aXR5OjpWMWIGcHJv",
+            "dG8z"));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::Google.Protobuf.WellKnownTypes.TimestampReflection.Descriptor, global::Udb.Core.Common.V1.DbReflection.Descriptor, global::Udb.Core.Common.V1.SecurityReflection.Descriptor, global::Udb.Core.Common.V1.TypesReflection.Descriptor, global::Udb.Core.Webrtc.Entity.V1.EnumsReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Core.Webrtc.Entity.V1.Peer), global::Udb.Core.Webrtc.Entity.V1.Peer.Parser, new[]{ "PeerId", "RoomId", "TenantId", "DisplayName", "State", "Metadata", "UserAgent", "JoinedAt", "LeftAt", "AuditInfo", "DeletedAt", "DeletedBy", "GuestPassId" }, null, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Core.Webrtc.Entity.V1.Peer), global::Udb.Core.Webrtc.Entity.V1.Peer.Parser, new[]{ "PeerId", "RoomId", "TenantId", "DisplayName", "State", "Metadata", "UserAgent", "JoinedAt", "LeftAt", "AuditInfo", "DeletedAt", "DeletedBy", "GuestPassId", "Role", "PersonId", "LeftReason", "RoleChangedAt" }, null, null, null, null)
           }));
     }
     #endregion
@@ -134,6 +145,10 @@ namespace Udb.Core.Webrtc.Entity.V1 {
       deletedAt_ = other.deletedAt_ != null ? other.deletedAt_.Clone() : null;
       deletedBy_ = other.deletedBy_;
       guestPassId_ = other.guestPassId_;
+      role_ = other.role_;
+      personId_ = other.personId_;
+      leftReason_ = other.leftReason_;
+      roleChangedAt_ = other.roleChangedAt_ != null ? other.roleChangedAt_.Clone() : null;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -326,6 +341,63 @@ namespace Udb.Core.Webrtc.Entity.V1 {
       }
     }
 
+    /// <summary>Field number for the "role" field.</summary>
+    public const int RoleFieldNumber = 14;
+    private global::Udb.Core.Webrtc.Entity.V1.PeerRole role_ = global::Udb.Core.Webrtc.Entity.V1.PeerRole.Unspecified;
+    /// <summary>
+    /// NULL in rows from before roles: a member, or a guest when guest_pass_id is set.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Udb.Core.Webrtc.Entity.V1.PeerRole Role {
+      get { return role_; }
+      set {
+        role_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "person_id" field.</summary>
+    public const int PersonIdFieldNumber = 15;
+    private string personId_ = "";
+    /// <summary>
+    /// Who the person is to the application. At most one peer per person is in a room.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string PersonId {
+      get { return personId_; }
+      set {
+        personId_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "left_reason" field.</summary>
+    public const int LeftReasonFieldNumber = 16;
+    private string leftReason_ = "";
+    /// <summary>
+    /// Why the peer is out: REMOVED, REPLACED, ADMISSION_DENIED; empty when the person left.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string LeftReason {
+      get { return leftReason_; }
+      set {
+        leftReason_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "role_changed_at" field.</summary>
+    public const int RoleChangedAtFieldNumber = 17;
+    private global::Google.Protobuf.WellKnownTypes.Timestamp roleChangedAt_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Google.Protobuf.WellKnownTypes.Timestamp RoleChangedAt {
+      get { return roleChangedAt_; }
+      set {
+        roleChangedAt_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -354,6 +426,10 @@ namespace Udb.Core.Webrtc.Entity.V1 {
       if (!object.Equals(DeletedAt, other.DeletedAt)) return false;
       if (DeletedBy != other.DeletedBy) return false;
       if (GuestPassId != other.GuestPassId) return false;
+      if (Role != other.Role) return false;
+      if (PersonId != other.PersonId) return false;
+      if (LeftReason != other.LeftReason) return false;
+      if (!object.Equals(RoleChangedAt, other.RoleChangedAt)) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -374,6 +450,10 @@ namespace Udb.Core.Webrtc.Entity.V1 {
       if (deletedAt_ != null) hash ^= DeletedAt.GetHashCode();
       if (DeletedBy.Length != 0) hash ^= DeletedBy.GetHashCode();
       if (GuestPassId.Length != 0) hash ^= GuestPassId.GetHashCode();
+      if (Role != global::Udb.Core.Webrtc.Entity.V1.PeerRole.Unspecified) hash ^= Role.GetHashCode();
+      if (PersonId.Length != 0) hash ^= PersonId.GetHashCode();
+      if (LeftReason.Length != 0) hash ^= LeftReason.GetHashCode();
+      if (roleChangedAt_ != null) hash ^= RoleChangedAt.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -444,6 +524,22 @@ namespace Udb.Core.Webrtc.Entity.V1 {
         output.WriteRawTag(106);
         output.WriteString(GuestPassId);
       }
+      if (Role != global::Udb.Core.Webrtc.Entity.V1.PeerRole.Unspecified) {
+        output.WriteRawTag(112);
+        output.WriteEnum((int) Role);
+      }
+      if (PersonId.Length != 0) {
+        output.WriteRawTag(122);
+        output.WriteString(PersonId);
+      }
+      if (LeftReason.Length != 0) {
+        output.WriteRawTag(130, 1);
+        output.WriteString(LeftReason);
+      }
+      if (roleChangedAt_ != null) {
+        output.WriteRawTag(138, 1);
+        output.WriteMessage(RoleChangedAt);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -506,6 +602,22 @@ namespace Udb.Core.Webrtc.Entity.V1 {
         output.WriteRawTag(106);
         output.WriteString(GuestPassId);
       }
+      if (Role != global::Udb.Core.Webrtc.Entity.V1.PeerRole.Unspecified) {
+        output.WriteRawTag(112);
+        output.WriteEnum((int) Role);
+      }
+      if (PersonId.Length != 0) {
+        output.WriteRawTag(122);
+        output.WriteString(PersonId);
+      }
+      if (LeftReason.Length != 0) {
+        output.WriteRawTag(130, 1);
+        output.WriteString(LeftReason);
+      }
+      if (roleChangedAt_ != null) {
+        output.WriteRawTag(138, 1);
+        output.WriteMessage(RoleChangedAt);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -554,6 +666,18 @@ namespace Udb.Core.Webrtc.Entity.V1 {
       }
       if (GuestPassId.Length != 0) {
         size += 1 + pb::CodedOutputStream.ComputeStringSize(GuestPassId);
+      }
+      if (Role != global::Udb.Core.Webrtc.Entity.V1.PeerRole.Unspecified) {
+        size += 1 + pb::CodedOutputStream.ComputeEnumSize((int) Role);
+      }
+      if (PersonId.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(PersonId);
+      }
+      if (LeftReason.Length != 0) {
+        size += 2 + pb::CodedOutputStream.ComputeStringSize(LeftReason);
+      }
+      if (roleChangedAt_ != null) {
+        size += 2 + pb::CodedOutputStream.ComputeMessageSize(RoleChangedAt);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -617,6 +741,21 @@ namespace Udb.Core.Webrtc.Entity.V1 {
       }
       if (other.GuestPassId.Length != 0) {
         GuestPassId = other.GuestPassId;
+      }
+      if (other.Role != global::Udb.Core.Webrtc.Entity.V1.PeerRole.Unspecified) {
+        Role = other.Role;
+      }
+      if (other.PersonId.Length != 0) {
+        PersonId = other.PersonId;
+      }
+      if (other.LeftReason.Length != 0) {
+        LeftReason = other.LeftReason;
+      }
+      if (other.roleChangedAt_ != null) {
+        if (roleChangedAt_ == null) {
+          RoleChangedAt = new global::Google.Protobuf.WellKnownTypes.Timestamp();
+        }
+        RoleChangedAt.MergeFrom(other.RoleChangedAt);
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -701,6 +840,25 @@ namespace Udb.Core.Webrtc.Entity.V1 {
             GuestPassId = input.ReadString();
             break;
           }
+          case 112: {
+            Role = (global::Udb.Core.Webrtc.Entity.V1.PeerRole) input.ReadEnum();
+            break;
+          }
+          case 122: {
+            PersonId = input.ReadString();
+            break;
+          }
+          case 130: {
+            LeftReason = input.ReadString();
+            break;
+          }
+          case 138: {
+            if (roleChangedAt_ == null) {
+              RoleChangedAt = new global::Google.Protobuf.WellKnownTypes.Timestamp();
+            }
+            input.ReadMessage(RoleChangedAt);
+            break;
+          }
         }
       }
     #endif
@@ -782,6 +940,25 @@ namespace Udb.Core.Webrtc.Entity.V1 {
           }
           case 106: {
             GuestPassId = input.ReadString();
+            break;
+          }
+          case 112: {
+            Role = (global::Udb.Core.Webrtc.Entity.V1.PeerRole) input.ReadEnum();
+            break;
+          }
+          case 122: {
+            PersonId = input.ReadString();
+            break;
+          }
+          case 130: {
+            LeftReason = input.ReadString();
+            break;
+          }
+          case 138: {
+            if (roleChangedAt_ == null) {
+              RoleChangedAt = new global::Google.Protobuf.WellKnownTypes.Timestamp();
+            }
+            input.ReadMessage(RoleChangedAt);
             break;
           }
         }

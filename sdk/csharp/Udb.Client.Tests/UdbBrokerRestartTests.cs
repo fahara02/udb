@@ -1,10 +1,9 @@
 // Recovery after a broker restart, mirroring the Go SDK's reconnect tests.
 //
-// The C# SDK owns no renewable credential (it keeps no refresh token or
-// password; an API key rides every call and the broker checks it each time), so
-// there is no bearer for it to renew after a refusal. What it does own is the
-// channel and the sign-in: the channel must reconnect promptly once the broker is
-// back, and LoginAndAdoptTenantAsync must ride out a broker that is restarting.
+// These cover the channel and the sign-in: the channel must reconnect promptly
+// once the broker is back, and LoginAndAdoptTenantAsync must ride out a broker
+// that is restarting. Renewing an API key's bearer is covered by
+// UdbApiKeySessionTests.
 //
 // The in-process broker is a bare Kestrel HTTP/2 server speaking the gRPC wire
 // format by hand, so the test needs no server-side generated code.
@@ -46,6 +45,9 @@ internal sealed class RestartBroker : IAsyncDisposable
 
     public StatusCode LoginFailure { get; set; } = StatusCode.Unavailable;
 
+    /// <summary>Answers Authenticate when set: OK with a reply, or a refusal status.</summary>
+    public Func<(StatusCode, AuthnV1.AuthnResponse?)>? OnAuthenticate { get; set; }
+
     public string Address => $"http://127.0.0.1:{Port}";
 
     public async Task StartAsync()
@@ -80,7 +82,15 @@ internal sealed class RestartBroker : IAsyncDisposable
                 });
             });
             app.MapPost("/udb.core.authn.services.v1.AuthnService/Authenticate", ctx =>
-                Reply(ctx, new AuthnV1.AuthnResponse
+            {
+                if (OnAuthenticate is { } answer)
+                {
+                    var (status, reply) = answer();
+                    return status == StatusCode.OK
+                        ? Reply(ctx, reply!)
+                        : Fail(ctx, status, "api key is revoked");
+                }
+                return Reply(ctx, new AuthnV1.AuthnResponse
                 {
                     Principal = new AuthnV1.Principal
                     {
@@ -88,7 +98,8 @@ internal sealed class RestartBroker : IAsyncDisposable
                         ProjectId = "project-canonical",
                         UserId = "gateway",
                     },
-                }));
+                });
+            });
             try
             {
                 await app.StartAsync();

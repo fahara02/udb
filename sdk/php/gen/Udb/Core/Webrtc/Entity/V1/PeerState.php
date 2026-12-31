@@ -40,6 +40,12 @@ class PeerState
      * Generated from protobuf enum <code>PEER_STATE_CLOSED = 6;</code>
      */
     const PEER_STATE_CLOSED = 6;
+    /**
+     * Outside, until a host lets the person in or turns them away.
+     *
+     * Generated from protobuf enum <code>PEER_STATE_WAITING = 7;</code>
+     */
+    const PEER_STATE_WAITING = 7;
 
     private static $valueToName = [
         self::PEER_STATE_UNSPECIFIED => 'PEER_STATE_UNSPECIFIED',
@@ -49,6 +55,7 @@ class PeerState
         self::PEER_STATE_DISCONNECTED => 'PEER_STATE_DISCONNECTED',
         self::PEER_STATE_FAILED => 'PEER_STATE_FAILED',
         self::PEER_STATE_CLOSED => 'PEER_STATE_CLOSED',
+        self::PEER_STATE_WAITING => 'PEER_STATE_WAITING',
     ];
 
     public static function name($value)

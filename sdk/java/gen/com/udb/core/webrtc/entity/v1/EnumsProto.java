@@ -39,24 +39,29 @@ public final class EnumsProto {
       "\031udb.core.webrtc.entity.v1*j\n\tRoomState\022" +
       "\032\n\026ROOM_STATE_UNSPECIFIED\020\000\022\025\n\021ROOM_STAT" +
       "E_ACTIVE\020\001\022\023\n\017ROOM_STATE_IDLE\020\002\022\025\n\021ROOM_" +
-      "STATE_CLOSED\020\003*\273\001\n\tPeerState\022\032\n\026PEER_STA" +
+      "STATE_CLOSED\020\003*\323\001\n\tPeerState\022\032\n\026PEER_STA" +
       "TE_UNSPECIFIED\020\000\022\022\n\016PEER_STATE_NEW\020\001\022\031\n\025" +
       "PEER_STATE_CONNECTING\020\002\022\030\n\024PEER_STATE_CO" +
       "NNECTED\020\003\022\033\n\027PEER_STATE_DISCONNECTED\020\004\022\025" +
       "\n\021PEER_STATE_FAILED\020\005\022\025\n\021PEER_STATE_CLOS" +
-      "ED\020\006*\177\n\tTrackKind\022\032\n\026TRACK_KIND_UNSPECIF" +
-      "IED\020\000\022\024\n\020TRACK_KIND_AUDIO\020\001\022\024\n\020TRACK_KIN" +
-      "D_VIDEO\020\002\022\025\n\021TRACK_KIND_SCREEN\020\003\022\023\n\017TRAC" +
-      "K_KIND_DATA\020\004*o\n\nTrackState\022\033\n\027TRACK_STA" +
-      "TE_UNSPECIFIED\020\000\022\026\n\022TRACK_STATE_ACTIVE\020\001" +
-      "\022\025\n\021TRACK_STATE_MUTED\020\002\022\025\n\021TRACK_STATE_E" +
-      "NDED\020\003B\373\001\n\035com.udb.core.webrtc.entity.v1" +
-      "B\nEnumsProtoP\001ZEgithub.com/fahara02/udb/" +
-      "sdk/go/gen/udb/core/webrtc/entity/v1;ent" +
-      "ityv1\242\002\004UCWE\252\002\031Udb.Core.Webrtc.Entity.V1" +
-      "\312\002\031Udb\\Core\\Webrtc\\Entity\\V1\342\002%Udb\\GPBMe" +
-      "tadata\\Core\\Webrtc\\Entity\\V1\352\002\035Udb::Core" +
-      "::Webrtc::Entity::V1b\006proto3"
+      "ED\020\006\022\026\n\022PEER_STATE_WAITING\020\007*\222\001\n\010PeerRol" +
+      "e\022\031\n\025PEER_ROLE_UNSPECIFIED\020\000\022\022\n\016PEER_ROL" +
+      "E_HOST\020\001\022\024\n\020PEER_ROLE_MEMBER\020\002\022\023\n\017PEER_R" +
+      "OLE_GUEST\020\003\022\024\n\020PEER_ROLE_VIEWER\020\004\022\026\n\022PEE" +
+      "R_ROLE_LISTENER\020\005*\177\n\tTrackKind\022\032\n\026TRACK_" +
+      "KIND_UNSPECIFIED\020\000\022\024\n\020TRACK_KIND_AUDIO\020\001" +
+      "\022\024\n\020TRACK_KIND_VIDEO\020\002\022\025\n\021TRACK_KIND_SCR" +
+      "EEN\020\003\022\023\n\017TRACK_KIND_DATA\020\004*o\n\nTrackState" +
+      "\022\033\n\027TRACK_STATE_UNSPECIFIED\020\000\022\026\n\022TRACK_S" +
+      "TATE_ACTIVE\020\001\022\025\n\021TRACK_STATE_MUTED\020\002\022\025\n\021" +
+      "TRACK_STATE_ENDED\020\003B\373\001\n\035com.udb.core.web" +
+      "rtc.entity.v1B\nEnumsProtoP\001ZEgithub.com/" +
+      "fahara02/udb/sdk/go/gen/udb/core/webrtc/" +
+      "entity/v1;entityv1\242\002\004UCWE\252\002\031Udb.Core.Web" +
+      "rtc.Entity.V1\312\002\031Udb\\Core\\Webrtc\\Entity\\V" +
+      "1\342\002%Udb\\GPBMetadata\\Core\\Webrtc\\Entity\\V" +
+      "1\352\002\035Udb::Core::Webrtc::Entity::V1b\006proto" +
+      "3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,

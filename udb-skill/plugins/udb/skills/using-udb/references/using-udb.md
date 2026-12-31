@@ -276,7 +276,8 @@ What a caller must present:
   `udb:*`, `udb:admin`, `udb:auth:admin`.
 - Plus (per annotation): a **tenant-bound** claim, a **request-context header**
   (`x-correlation-id` / `x-request-id` / `traceparent` — the SDKs auto-attach
-  these), sometimes an assurance level (MFA) or `internal_grpc_only` (loopback/
+  these; the broker makes and returns an `x-correlation-id` when a caller sends
+  none), sometimes an assurance level (MFA) or `internal_grpc_only` (loopback/
   mTLS only).
 
 16 AuthnService RPCs are **public** (no bearer; per
@@ -444,7 +445,7 @@ $records = $client->select($req, $meta);
 | `x-user-id` | end-user id (advisory; the authoritative subject is the JWT `sub`, and a disagreeing `x-user-id` is rejected) |
 | `x-scopes` | comma-separated scopes, e.g. `udb:read,udb:write` |
 | `x-purpose` | request intent, e.g. `web.request` — **required** on tenant-scoped data ops (empty → PERMISSION_DENIED before authz) |
-| `x-correlation-id` / `x-request-id` / `traceparent` | request-context / tracing id (**required** by many native RPCs; SDKs auto-attach) |
+| `x-correlation-id` / `x-request-id` / `traceparent` | request-context / tracing id (many native RPCs require one; SDKs auto-attach, and the broker makes and returns an `x-correlation-id` when none is sent) |
 | `x-service-identity` | calling service name |
 | `x-udb-client-catalog-version` | client's catalog/protocol version |
 | `authorization: Bearer <jwt>` | bearer credential |
@@ -583,6 +584,21 @@ gate on subject id, `service_identity`, role, or scope instead.
   `PermissionDenied "<scope>_not_granted"`.
 - Missing keys/secrets → `UDB_JWT_PRIVATE_KEY` unset ⇒ tokens silently not minted
   (sessions-only); missing hash secret ⇒ preflight failure / API-key create error.
+
+### Audio and video calls (0.6.33)
+
+Full guide: `docs/calls.md` (bundled for Claude as `references/calls.md`).
+
+- `udb gen calls --server ts|go|python --client react|web` writes both ends. Fill in
+  `authorize` (who may join, with which role) and draw the page; do not write LiveKit
+  tokens, reconnect logic or a waiting room yourself.
+- The broker needs `UDB_LIVEKIT_URL`, `UDB_LIVEKIT_API_KEY`, `UDB_LIVEKIT_API_SECRET` and,
+  when browsers use another address, `UDB_LIVEKIT_PUBLIC_URL` (`wss://`). Recording is off
+  until `UDB_WEBRTC_EGRESS_ENABLED=1`.
+- A page never holds a UDB credential. Your server calls UDB as a service account with
+  `udb:webrtc:peer:join-room`, and `udb:webrtc:peer:control-call` when there are hosts.
+- People without an account join with a guest pass (`createGuestPass`); revoking it ends
+  their call.
 
 ### Service accounts acting for users (0.6.4)
 
@@ -914,7 +930,7 @@ isn't configured (not an auth failure — a capability gap). Master switch
 | **AuthzService** | 41 | roles/policies, `Authorize`, `CheckAccess`, native-access grant, policy bundles | — |
 | **IdentityProviderService** | 27 | OIDC/SAML/SCIM federation | IdP config |
 | **VaultService** | 23 | secrets (versioned CAS), transit encrypt/sign/data keys, dynamic DB creds | **unseal** (master key) or `FAILED_PRECONDITION` |
-| **WebRTC** (Room 9 / Peer 5 / Track 4 / Turn 1 / Signaling 1) | 20 | rooms, peers, tracks, TURN creds, SFU signaling, egress | peer listener; TURN secret |
+| **WebRTC** (Room 13 / Peer 8 / Track 4 / Turn 1 / Signaling 1) | 27 | calls: rooms, guests, roles, waiting room, recording, TURN creds, SFU signaling | LiveKit; peer listener; TURN secret |
 | **EmbeddingService** | 19 | vector points upsert/query/delete | a vector backend |
 | **MessagingService** | 15 | end-to-end-encrypted (MLS) messaging: device keys, KeyPackages, groups, per-device inbox, encrypted history backup | Postgres |
 | **NotificationService** | 12 | templated multi-channel notifications + delivery logs; opt-out → `SUPPRESSED` | **Kafka** |
@@ -1167,13 +1183,14 @@ automatically).
 - **Scope:** per method (`udb:control:<method>`, see the RPC inventory). **Gotcha:** for fleet/sidecar distribution, not
   everyday app use.
 
-### WebRTC (Room/Peer/Track/Turn/Signaling — 20 RPCs, two planes)
+### WebRTC (Room/Peer/Track/Turn/Signaling — 27 RPCs, two planes)
 - **RoomService** (control plane `:50061` only): `CreateRoom`, `GetRoom`,
   `UpdateRoom`, `CloseRoom`, `ListRooms`, egress (`StartRoomComposite`,
-  `StartTrackEgress`, `StopEgress`, `ListEgress`).
+  `StartTrackEgress`, `StopEgress`, `ListEgress`), guest passes
+  (`CreateGuestPass`, `ListGuestPasses`, `RevokeGuestPass`, `JoinRoomAsGuest`).
 - **Peer/Track/Turn/Signaling** (peer plane `:50071` with a peer token, also
-  mounted on the control plane): `JoinRoom`/`JoinSession`/`LeaveRoom`/`GetPeer`/
-  `ListPeers`, `PublishTrack`/`UnpublishTrack`/`MuteTrack`/`ListTracks`,
+  mounted on the control plane): `JoinRoom`/`JoinSession`/`ResumeSession`/
+  `LeaveSession`/`ControlCall`/`LeaveRoom`/`GetPeer`/`ListPeers`, `PublishTrack`/`UnpublishTrack`/`MuteTrack`/`ListTracks`,
   `IssueCredentials` (TURN), `Signal` (SDP/ICE stream).
 - **Scope:** per method (`udb:webrtc:<method>`, see the RPC inventory). **Deps:** peer listener enabled; TURN secret for
   credentials. **Gotcha:** browser/app peer calls go to `:50071`, room admin to
@@ -1735,8 +1752,8 @@ every unmet prerequisite/backend at once, not one restart at a time.
   refresh token exists for service accounts.)
 - **TS:** `UdbProject.connectEnterprise(config)` or the manual
   `login → authenticateBearer → setTenant(principal.tenant_id)` steps.
-- All SDKs auto-attach `x-request-id`/`x-correlation-id` so native RPCs don't
-  fail `request context required`.
+- All SDKs auto-attach `x-request-id`/`x-correlation-id`. A raw generated stub
+  may send none: the broker then makes a correlation id and returns it.
 
 ---
 

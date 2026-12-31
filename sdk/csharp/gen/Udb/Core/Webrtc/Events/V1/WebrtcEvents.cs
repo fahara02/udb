@@ -27,67 +27,103 @@ namespace Udb.Core.Webrtc.Events.V1 {
             "Ci11ZGIvY29yZS93ZWJydGMvZXZlbnRzL3YxL3dlYnJ0Y19ldmVudHMucHJv",
             "dG8SGXVkYi5jb3JlLndlYnJ0Yy5ldmVudHMudjEaH2dvb2dsZS9wcm90b2J1",
             "Zi90aW1lc3RhbXAucHJvdG8aIXVkYi9jb3JlL2NvbW1vbi92MS9zZWN1cml0",
-            "eS5wcm90byKNAgoLUm9vbUNyZWF0ZWQSGQoIZXZlbnRfaWQYASABKAlSB2V2",
+            "eS5wcm90byKLAgoLUm9vbUNyZWF0ZWQSGQoIZXZlbnRfaWQYASABKAlSB2V2",
             "ZW50SWQSFwoHcm9vbV9pZBgCIAEoCVIGcm9vbUlkEhsKCXRlbmFudF9pZBgD",
             "IAEoCVIIdGVuYW50SWQSOAoJdGltZXN0YW1wGAQgASgLMhouZ29vZ2xlLnBy",
-            "b3RvYnVmLlRpbWVzdGFtcFIJdGltZXN0YW1wOnOSshlvCiV1ZGIuY29yZS53",
-            "ZWJydGMuZXZlbnRzLnYxLlJvb21DcmVhdGVkEhp1ZGIud2VicnRjLnJvb21f",
-            "Y3JlYXRlZC52MRoJdGVuYW50X2lkIghzdGFuZGFyZCoNYXRfbGVhc3Rfb25j",
-            "ZTIGc3RhYmxlIooCCgpSb29tQ2xvc2VkEhkKCGV2ZW50X2lkGAEgASgJUgdl",
-            "dmVudElkEhcKB3Jvb21faWQYAiABKAlSBnJvb21JZBIbCgl0ZW5hbnRfaWQY",
-            "AyABKAlSCHRlbmFudElkEjgKCXRpbWVzdGFtcBgEIAEoCzIaLmdvb2dsZS5w",
-            "cm90b2J1Zi5UaW1lc3RhbXBSCXRpbWVzdGFtcDpxkrIZbQokdWRiLmNvcmUu",
-            "d2VicnRjLmV2ZW50cy52MS5Sb29tQ2xvc2VkEhl1ZGIud2VicnRjLnJvb21f",
-            "Y2xvc2VkLnYxGgl0ZW5hbnRfaWQiCHN0YW5kYXJkKg1hdF9sZWFzdF9vbmNl",
-            "MgZzdGFibGUiowIKClBlZXJKb2luZWQSGQoIZXZlbnRfaWQYASABKAlSB2V2",
-            "ZW50SWQSFwoHcm9vbV9pZBgCIAEoCVIGcm9vbUlkEhcKB3BlZXJfaWQYAyAB",
-            "KAlSBnBlZXJJZBIbCgl0ZW5hbnRfaWQYBCABKAlSCHRlbmFudElkEjgKCXRp",
-            "bWVzdGFtcBgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBSCXRp",
-            "bWVzdGFtcDpxkrIZbQokdWRiLmNvcmUud2VicnRjLmV2ZW50cy52MS5QZWVy",
-            "Sm9pbmVkEhl1ZGIud2VicnRjLnBlZXJfam9pbmVkLnYxGgl0ZW5hbnRfaWQi",
-            "CHN0YW5kYXJkKg1hdF9sZWFzdF9vbmNlMgZzdGFibGUinQIKCFBlZXJMZWZ0",
-            "EhkKCGV2ZW50X2lkGAEgASgJUgdldmVudElkEhcKB3Jvb21faWQYAiABKAlS",
-            "BnJvb21JZBIXCgdwZWVyX2lkGAMgASgJUgZwZWVySWQSGwoJdGVuYW50X2lk",
-            "GAQgASgJUgh0ZW5hbnRJZBI4Cgl0aW1lc3RhbXAYBSABKAsyGi5nb29nbGUu",
-            "cHJvdG9idWYuVGltZXN0YW1wUgl0aW1lc3RhbXA6bZKyGWkKInVkYi5jb3Jl",
-            "LndlYnJ0Yy5ldmVudHMudjEuUGVlckxlZnQSF3VkYi53ZWJydGMucGVlcl9s",
-            "ZWZ0LnYxGgl0ZW5hbnRfaWQiCHN0YW5kYXJkKg1hdF9sZWFzdF9vbmNlMgZz",
-            "dGFibGUi3wIKDUVncmVzc1N0YXJ0ZWQSGQoIZXZlbnRfaWQYASABKAlSB2V2",
-            "ZW50SWQSGwoJZWdyZXNzX2lkGAIgASgJUghlZ3Jlc3NJZBIXCgdyb29tX2lk",
-            "GAMgASgJUgZyb29tSWQSGQoIdHJhY2tfaWQYBCABKAlSB3RyYWNrSWQSGwoJ",
-            "dGVuYW50X2lkGAUgASgJUgh0ZW5hbnRJZBISCgRraW5kGAYgASgJUgRraW5k",
-            "EjgKCXRpbWVzdGFtcBgHIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3Rh",
-            "bXBSCXRpbWVzdGFtcDp3krIZcwondWRiLmNvcmUud2VicnRjLmV2ZW50cy52",
-            "MS5FZ3Jlc3NTdGFydGVkEhx1ZGIud2VicnRjLmVncmVzc19zdGFydGVkLnYx",
-            "Ggl0ZW5hbnRfaWQiCHN0YW5kYXJkKg1hdF9sZWFzdF9vbmNlMgZzdGFibGUi",
-            "sAIKDUVncmVzc1N0b3BwZWQSGQoIZXZlbnRfaWQYASABKAlSB2V2ZW50SWQS",
-            "GwoJZWdyZXNzX2lkGAIgASgJUghlZ3Jlc3NJZBIXCgdyb29tX2lkGAMgASgJ",
-            "UgZyb29tSWQSGwoJdGVuYW50X2lkGAQgASgJUgh0ZW5hbnRJZBI4Cgl0aW1l",
-            "c3RhbXAYBSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wUgl0aW1l",
-            "c3RhbXA6d5KyGXMKJ3VkYi5jb3JlLndlYnJ0Yy5ldmVudHMudjEuRWdyZXNz",
-            "U3RvcHBlZBIcdWRiLndlYnJ0Yy5lZ3Jlc3Nfc3RvcHBlZC52MRoJdGVuYW50",
-            "X2lkIghzdGFuZGFyZCoNYXRfbGVhc3Rfb25jZTIGc3RhYmxlIsUCCgxFZ3Jl",
-            "c3NGYWlsZWQSGQoIZXZlbnRfaWQYASABKAlSB2V2ZW50SWQSGwoJZWdyZXNz",
-            "X2lkGAIgASgJUghlZ3Jlc3NJZBIXCgdyb29tX2lkGAMgASgJUgZyb29tSWQS",
-            "GwoJdGVuYW50X2lkGAQgASgJUgh0ZW5hbnRJZBIWCgZyZWFzb24YBSABKAlS",
-            "BnJlYXNvbhI4Cgl0aW1lc3RhbXAYBiABKAsyGi5nb29nbGUucHJvdG9idWYu",
-            "VGltZXN0YW1wUgl0aW1lc3RhbXA6dZKyGXEKJnVkYi5jb3JlLndlYnJ0Yy5l",
-            "dmVudHMudjEuRWdyZXNzRmFpbGVkEht1ZGIud2VicnRjLmVncmVzc19mYWls",
-            "ZWQudjEaCXRlbmFudF9pZCIIc3RhbmRhcmQqDWF0X2xlYXN0X29uY2UyBnN0",
-            "YWJsZSLKAgoOVHJhY2tQdWJsaXNoZWQSGQoIZXZlbnRfaWQYASABKAlSB2V2",
-            "ZW50SWQSFwoHcm9vbV9pZBgCIAEoCVIGcm9vbUlkEhcKB3BlZXJfaWQYAyAB",
-            "KAlSBnBlZXJJZBIZCgh0cmFja19pZBgEIAEoCVIHdHJhY2tJZBIbCgl0ZW5h",
-            "bnRfaWQYBSABKAlSCHRlbmFudElkEjgKCXRpbWVzdGFtcBgGIAEoCzIaLmdv",
-            "b2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBSCXRpbWVzdGFtcDp5krIZdQoodWRi",
-            "LmNvcmUud2VicnRjLmV2ZW50cy52MS5UcmFja1B1Ymxpc2hlZBIddWRiLndl",
-            "YnJ0Yy50cmFja19wdWJsaXNoZWQudjEaCXRlbmFudF9pZCIIc3RhbmRhcmQq",
-            "DWF0X2xlYXN0X29uY2UyBnN0YWJsZUKCAgodY29tLnVkYi5jb3JlLndlYnJ0",
-            "Yy5ldmVudHMudjFCEVdlYnJ0Y0V2ZW50c1Byb3RvUAFaRWdpdGh1Yi5jb20v",
-            "ZmFoYXJhMDIvdWRiL3Nkay9nby9nZW4vdWRiL2NvcmUvd2VicnRjL2V2ZW50",
-            "cy92MTtldmVudHN2MaICBFVDV0WqAhlVZGIuQ29yZS5XZWJydGMuRXZlbnRz",
-            "LlYxygIZVWRiXENvcmVcV2VicnRjXEV2ZW50c1xWMeICJVVkYlxHUEJNZXRh",
-            "ZGF0YVxDb3JlXFdlYnJ0Y1xFdmVudHNcVjHqAh1VZGI6OkNvcmU6OldlYnJ0",
-            "Yzo6RXZlbnRzOjpWMWIGcHJvdG8z"));
+            "b3RvYnVmLlRpbWVzdGFtcFIJdGltZXN0YW1wOnGSshltCiV1ZGIuY29yZS53",
+            "ZWJydGMuZXZlbnRzLnYxLlJvb21DcmVhdGVkEhp1ZGIud2VicnRjLnJvb20u",
+            "Y3JlYXRlZC52MRoHcm9vbV9pZCIIc3RhbmRhcmQqDWF0X2xlYXN0X29uY2Uy",
+            "BnN0YWJsZSKIAgoKUm9vbUNsb3NlZBIZCghldmVudF9pZBgBIAEoCVIHZXZl",
+            "bnRJZBIXCgdyb29tX2lkGAIgASgJUgZyb29tSWQSGwoJdGVuYW50X2lkGAMg",
+            "ASgJUgh0ZW5hbnRJZBI4Cgl0aW1lc3RhbXAYBCABKAsyGi5nb29nbGUucHJv",
+            "dG9idWYuVGltZXN0YW1wUgl0aW1lc3RhbXA6b5KyGWsKJHVkYi5jb3JlLndl",
+            "YnJ0Yy5ldmVudHMudjEuUm9vbUNsb3NlZBIZdWRiLndlYnJ0Yy5yb29tLmNs",
+            "b3NlZC52MRoHcm9vbV9pZCIIc3RhbmRhcmQqDWF0X2xlYXN0X29uY2UyBnN0",
+            "YWJsZSKhAgoKUGVlckpvaW5lZBIZCghldmVudF9pZBgBIAEoCVIHZXZlbnRJ",
+            "ZBIXCgdyb29tX2lkGAIgASgJUgZyb29tSWQSFwoHcGVlcl9pZBgDIAEoCVIG",
+            "cGVlcklkEhsKCXRlbmFudF9pZBgEIAEoCVIIdGVuYW50SWQSOAoJdGltZXN0",
+            "YW1wGAUgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcFIJdGltZXN0",
+            "YW1wOm+SshlrCiR1ZGIuY29yZS53ZWJydGMuZXZlbnRzLnYxLlBlZXJKb2lu",
+            "ZWQSGXVkYi53ZWJydGMucGVlci5qb2luZWQudjEaB3Jvb21faWQiCHN0YW5k",
+            "YXJkKg1hdF9sZWFzdF9vbmNlMgZzdGFibGUimwIKCFBlZXJMZWZ0EhkKCGV2",
+            "ZW50X2lkGAEgASgJUgdldmVudElkEhcKB3Jvb21faWQYAiABKAlSBnJvb21J",
+            "ZBIXCgdwZWVyX2lkGAMgASgJUgZwZWVySWQSGwoJdGVuYW50X2lkGAQgASgJ",
+            "Ugh0ZW5hbnRJZBI4Cgl0aW1lc3RhbXAYBSABKAsyGi5nb29nbGUucHJvdG9i",
+            "dWYuVGltZXN0YW1wUgl0aW1lc3RhbXA6a5KyGWcKInVkYi5jb3JlLndlYnJ0",
+            "Yy5ldmVudHMudjEuUGVlckxlZnQSF3VkYi53ZWJydGMucGVlci5sZWZ0LnYx",
+            "Ggdyb29tX2lkIghzdGFuZGFyZCoNYXRfbGVhc3Rfb25jZTIGc3RhYmxlIt0C",
+            "Cg1FZ3Jlc3NTdGFydGVkEhkKCGV2ZW50X2lkGAEgASgJUgdldmVudElkEhsK",
+            "CWVncmVzc19pZBgCIAEoCVIIZWdyZXNzSWQSFwoHcm9vbV9pZBgDIAEoCVIG",
+            "cm9vbUlkEhkKCHRyYWNrX2lkGAQgASgJUgd0cmFja0lkEhsKCXRlbmFudF9p",
+            "ZBgFIAEoCVIIdGVuYW50SWQSEgoEa2luZBgGIAEoCVIEa2luZBI4Cgl0aW1l",
+            "c3RhbXAYByABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wUgl0aW1l",
+            "c3RhbXA6dZKyGXEKJ3VkYi5jb3JlLndlYnJ0Yy5ldmVudHMudjEuRWdyZXNz",
+            "U3RhcnRlZBIcdWRiLndlYnJ0Yy5lZ3Jlc3Muc3RhcnRlZC52MRoHcm9vbV9p",
+            "ZCIIc3RhbmRhcmQqDWF0X2xlYXN0X29uY2UyBnN0YWJsZSKuAgoNRWdyZXNz",
+            "U3RvcHBlZBIZCghldmVudF9pZBgBIAEoCVIHZXZlbnRJZBIbCgllZ3Jlc3Nf",
+            "aWQYAiABKAlSCGVncmVzc0lkEhcKB3Jvb21faWQYAyABKAlSBnJvb21JZBIb",
+            "Cgl0ZW5hbnRfaWQYBCABKAlSCHRlbmFudElkEjgKCXRpbWVzdGFtcBgFIAEo",
+            "CzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBSCXRpbWVzdGFtcDp1krIZ",
+            "cQondWRiLmNvcmUud2VicnRjLmV2ZW50cy52MS5FZ3Jlc3NTdG9wcGVkEhx1",
+            "ZGIud2VicnRjLmVncmVzcy5zdG9wcGVkLnYxGgdyb29tX2lkIghzdGFuZGFy",
+            "ZCoNYXRfbGVhc3Rfb25jZTIGc3RhYmxlIsMCCgxFZ3Jlc3NGYWlsZWQSGQoI",
+            "ZXZlbnRfaWQYASABKAlSB2V2ZW50SWQSGwoJZWdyZXNzX2lkGAIgASgJUghl",
+            "Z3Jlc3NJZBIXCgdyb29tX2lkGAMgASgJUgZyb29tSWQSGwoJdGVuYW50X2lk",
+            "GAQgASgJUgh0ZW5hbnRJZBIWCgZyZWFzb24YBSABKAlSBnJlYXNvbhI4Cgl0",
+            "aW1lc3RhbXAYBiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wUgl0",
+            "aW1lc3RhbXA6c5KyGW8KJnVkYi5jb3JlLndlYnJ0Yy5ldmVudHMudjEuRWdy",
+            "ZXNzRmFpbGVkEht1ZGIud2VicnRjLmVncmVzcy5mYWlsZWQudjEaB3Jvb21f",
+            "aWQiCHN0YW5kYXJkKg1hdF9sZWFzdF9vbmNlMgZzdGFibGUiyAIKDlRyYWNr",
+            "UHVibGlzaGVkEhkKCGV2ZW50X2lkGAEgASgJUgdldmVudElkEhcKB3Jvb21f",
+            "aWQYAiABKAlSBnJvb21JZBIXCgdwZWVyX2lkGAMgASgJUgZwZWVySWQSGQoI",
+            "dHJhY2tfaWQYBCABKAlSB3RyYWNrSWQSGwoJdGVuYW50X2lkGAUgASgJUgh0",
+            "ZW5hbnRJZBI4Cgl0aW1lc3RhbXAYBiABKAsyGi5nb29nbGUucHJvdG9idWYu",
+            "VGltZXN0YW1wUgl0aW1lc3RhbXA6d5KyGXMKKHVkYi5jb3JlLndlYnJ0Yy5l",
+            "dmVudHMudjEuVHJhY2tQdWJsaXNoZWQSHXVkYi53ZWJydGMudHJhY2sucHVi",
+            "bGlzaGVkLnYxGgdyb29tX2lkIghzdGFuZGFyZCoNYXRfbGVhc3Rfb25jZTIG",
+            "c3RhYmxlIrsCCgpUcmFja0VuZGVkEhkKCGV2ZW50X2lkGAEgASgJUgdldmVu",
+            "dElkEhcKB3Jvb21faWQYAiABKAlSBnJvb21JZBIZCgh0cmFja19pZBgDIAEo",
+            "CVIHdHJhY2tJZBIbCgl0ZW5hbnRfaWQYBCABKAlSCHRlbmFudElkEhYKBnJl",
+            "YXNvbhgFIAEoCVIGcmVhc29uEjgKCXRpbWVzdGFtcBgGIAEoCzIaLmdvb2ds",
+            "ZS5wcm90b2J1Zi5UaW1lc3RhbXBSCXRpbWVzdGFtcDpvkrIZawokdWRiLmNv",
+            "cmUud2VicnRjLmV2ZW50cy52MS5UcmFja0VuZGVkEhl1ZGIud2VicnRjLnRy",
+            "YWNrLmVuZGVkLnYxGgdyb29tX2lkIghzdGFuZGFyZCoNYXRfbGVhc3Rfb25j",
+            "ZTIGc3RhYmxlIpkDCgtQZWVyQ2hhbmdlZBIZCghldmVudF9pZBgBIAEoCVIH",
+            "ZXZlbnRJZBIXCgdyb29tX2lkGAIgASgJUgZyb29tSWQSFwoHcGVlcl9pZBgD",
+            "IAEoCVIGcGVlcklkEhsKCXRlbmFudF9pZBgEIAEoCVIIdGVuYW50SWQSFgoG",
+            "Y2hhbmdlGAUgASgJUgZjaGFuZ2USEgoEcm9sZRgGIAEoCVIEcm9sZRIjCg1w",
+            "cmV2aW91c19yb2xlGAcgASgJUgxwcmV2aW91c1JvbGUSIgoNYWN0b3JfcGVl",
+            "cl9pZBgIIAEoCVILYWN0b3JQZWVySWQSOAoJdGltZXN0YW1wGAkgASgLMhou",
+            "Z29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcFIJdGltZXN0YW1wOnGSshltCiV1",
+            "ZGIuY29yZS53ZWJydGMuZXZlbnRzLnYxLlBlZXJDaGFuZ2VkEhp1ZGIud2Vi",
+            "cnRjLnBlZXIuY2hhbmdlZC52MRoHcm9vbV9pZCIIc3RhbmRhcmQqDWF0X2xl",
+            "YXN0X29uY2UyBnN0YWJsZSKhAwoQR3Vlc3RQYXNzQ3JlYXRlZBIZCghldmVu",
+            "dF9pZBgBIAEoCVIHZXZlbnRJZBIiCg1ndWVzdF9wYXNzX2lkGAIgASgJUgtn",
+            "dWVzdFBhc3NJZBIXCgdyb29tX2lkGAMgASgJUgZyb29tSWQSGwoJdGVuYW50",
+            "X2lkGAQgASgJUgh0ZW5hbnRJZBImCg9leHBpcmVzX2F0X3VuaXgYBSABKANS",
+            "DWV4cGlyZXNBdFVuaXgSGQoIbWF4X3VzZXMYBiABKAVSB21heFVzZXMSHQoK",
+            "Y3JlYXRlZF9ieRgHIAEoCVIJY3JlYXRlZEJ5EjgKCXRpbWVzdGFtcBgIIAEo",
+            "CzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBSCXRpbWVzdGFtcDp8krIZ",
+            "eAoqdWRiLmNvcmUud2VicnRjLmV2ZW50cy52MS5HdWVzdFBhc3NDcmVhdGVk",
+            "EiB1ZGIud2VicnRjLmd1ZXN0X3Bhc3MuY3JlYXRlZC52MRoHcm9vbV9pZCII",
+            "c3RhbmRhcmQqDWF0X2xlYXN0X29uY2UyBnN0YWJsZSLPAwoQR3Vlc3RQYXNz",
+            "UmV2b2tlZBIZCghldmVudF9pZBgBIAEoCVIHZXZlbnRJZBIiCg1ndWVzdF9w",
+            "YXNzX2lkGAIgASgJUgtndWVzdFBhc3NJZBIXCgdyb29tX2lkGAMgASgJUgZy",
+            "b29tSWQSGwoJdGVuYW50X2lkGAQgASgJUgh0ZW5hbnRJZBImCg9leHBpcmVz",
+            "X2F0X3VuaXgYBSABKANSDWV4cGlyZXNBdFVuaXgSGQoIbWF4X3VzZXMYBiAB",
+            "KAVSB21heFVzZXMSHQoKcmV2b2tlZF9ieRgHIAEoCVIJcmV2b2tlZEJ5EiwK",
+            "EnJlbW92ZWRfcGVlcl9jb3VudBgIIAEoA1IQcmVtb3ZlZFBlZXJDb3VudBI4",
+            "Cgl0aW1lc3RhbXAYCSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1w",
+            "Ugl0aW1lc3RhbXA6fJKyGXgKKnVkYi5jb3JlLndlYnJ0Yy5ldmVudHMudjEu",
+            "R3Vlc3RQYXNzUmV2b2tlZBIgdWRiLndlYnJ0Yy5ndWVzdF9wYXNzLnJldm9r",
+            "ZWQudjEaB3Jvb21faWQiCHN0YW5kYXJkKg1hdF9sZWFzdF9vbmNlMgZzdGFi",
+            "bGVCggIKHWNvbS51ZGIuY29yZS53ZWJydGMuZXZlbnRzLnYxQhFXZWJydGNF",
+            "dmVudHNQcm90b1ABWkVnaXRodWIuY29tL2ZhaGFyYTAyL3VkYi9zZGsvZ28v",
+            "Z2VuL3VkYi9jb3JlL3dlYnJ0Yy9ldmVudHMvdjE7ZXZlbnRzdjGiAgRVQ1dF",
+            "qgIZVWRiLkNvcmUuV2VicnRjLkV2ZW50cy5WMcoCGVVkYlxDb3JlXFdlYnJ0",
+            "Y1xFdmVudHNcVjHiAiVVZGJcR1BCTWV0YWRhdGFcQ29yZVxXZWJydGNcRXZl",
+            "bnRzXFYx6gIdVWRiOjpDb3JlOjpXZWJydGM6OkV2ZW50czo6VjFiBnByb3Rv",
+            "Mw=="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::Google.Protobuf.WellKnownTypes.TimestampReflection.Descriptor, global::Udb.Core.Common.V1.SecurityReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
@@ -98,7 +134,11 @@ namespace Udb.Core.Webrtc.Events.V1 {
             new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Core.Webrtc.Events.V1.EgressStarted), global::Udb.Core.Webrtc.Events.V1.EgressStarted.Parser, new[]{ "EventId", "EgressId", "RoomId", "TrackId", "TenantId", "Kind", "Timestamp" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Core.Webrtc.Events.V1.EgressStopped), global::Udb.Core.Webrtc.Events.V1.EgressStopped.Parser, new[]{ "EventId", "EgressId", "RoomId", "TenantId", "Timestamp" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Core.Webrtc.Events.V1.EgressFailed), global::Udb.Core.Webrtc.Events.V1.EgressFailed.Parser, new[]{ "EventId", "EgressId", "RoomId", "TenantId", "Reason", "Timestamp" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Core.Webrtc.Events.V1.TrackPublished), global::Udb.Core.Webrtc.Events.V1.TrackPublished.Parser, new[]{ "EventId", "RoomId", "PeerId", "TrackId", "TenantId", "Timestamp" }, null, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Core.Webrtc.Events.V1.TrackPublished), global::Udb.Core.Webrtc.Events.V1.TrackPublished.Parser, new[]{ "EventId", "RoomId", "PeerId", "TrackId", "TenantId", "Timestamp" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Core.Webrtc.Events.V1.TrackEnded), global::Udb.Core.Webrtc.Events.V1.TrackEnded.Parser, new[]{ "EventId", "RoomId", "TrackId", "TenantId", "Reason", "Timestamp" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Core.Webrtc.Events.V1.PeerChanged), global::Udb.Core.Webrtc.Events.V1.PeerChanged.Parser, new[]{ "EventId", "RoomId", "PeerId", "TenantId", "Change", "Role", "PreviousRole", "ActorPeerId", "Timestamp" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Core.Webrtc.Events.V1.GuestPassCreated), global::Udb.Core.Webrtc.Events.V1.GuestPassCreated.Parser, new[]{ "EventId", "GuestPassId", "RoomId", "TenantId", "ExpiresAtUnix", "MaxUses", "CreatedBy", "Timestamp" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Core.Webrtc.Events.V1.GuestPassRevoked), global::Udb.Core.Webrtc.Events.V1.GuestPassRevoked.Parser, new[]{ "EventId", "GuestPassId", "RoomId", "TenantId", "ExpiresAtUnix", "MaxUses", "RevokedBy", "RemovedPeerCount", "Timestamp" }, null, null, null, null)
           }));
     }
     #endregion
@@ -3039,6 +3079,1901 @@ namespace Udb.Core.Webrtc.Events.V1 {
             break;
           }
           case 50: {
+            if (timestamp_ == null) {
+              Timestamp = new global::Google.Protobuf.WellKnownTypes.Timestamp();
+            }
+            input.ReadMessage(Timestamp);
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
+  /// <summary>
+  /// Emitted when a track ends with its room.
+  /// </summary>
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class TrackEnded : pb::IMessage<TrackEnded>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<TrackEnded> _parser = new pb::MessageParser<TrackEnded>(() => new TrackEnded());
+    private pb::UnknownFieldSet _unknownFields;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<TrackEnded> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::Udb.Core.Webrtc.Events.V1.WebrtcEventsReflection.Descriptor.MessageTypes[8]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public TrackEnded() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public TrackEnded(TrackEnded other) : this() {
+      eventId_ = other.eventId_;
+      roomId_ = other.roomId_;
+      trackId_ = other.trackId_;
+      tenantId_ = other.tenantId_;
+      reason_ = other.reason_;
+      timestamp_ = other.timestamp_ != null ? other.timestamp_.Clone() : null;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public TrackEnded Clone() {
+      return new TrackEnded(this);
+    }
+
+    /// <summary>Field number for the "event_id" field.</summary>
+    public const int EventIdFieldNumber = 1;
+    private string eventId_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string EventId {
+      get { return eventId_; }
+      set {
+        eventId_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "room_id" field.</summary>
+    public const int RoomIdFieldNumber = 2;
+    private string roomId_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string RoomId {
+      get { return roomId_; }
+      set {
+        roomId_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "track_id" field.</summary>
+    public const int TrackIdFieldNumber = 3;
+    private string trackId_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string TrackId {
+      get { return trackId_; }
+      set {
+        trackId_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "tenant_id" field.</summary>
+    public const int TenantIdFieldNumber = 4;
+    private string tenantId_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string TenantId {
+      get { return tenantId_; }
+      set {
+        tenantId_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "reason" field.</summary>
+    public const int ReasonFieldNumber = 5;
+    private string reason_ = "";
+    /// <summary>
+    /// Such as "room_closed".
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string Reason {
+      get { return reason_; }
+      set {
+        reason_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "timestamp" field.</summary>
+    public const int TimestampFieldNumber = 6;
+    private global::Google.Protobuf.WellKnownTypes.Timestamp timestamp_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Google.Protobuf.WellKnownTypes.Timestamp Timestamp {
+      get { return timestamp_; }
+      set {
+        timestamp_ = value;
+      }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as TrackEnded);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(TrackEnded other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (EventId != other.EventId) return false;
+      if (RoomId != other.RoomId) return false;
+      if (TrackId != other.TrackId) return false;
+      if (TenantId != other.TenantId) return false;
+      if (Reason != other.Reason) return false;
+      if (!object.Equals(Timestamp, other.Timestamp)) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (EventId.Length != 0) hash ^= EventId.GetHashCode();
+      if (RoomId.Length != 0) hash ^= RoomId.GetHashCode();
+      if (TrackId.Length != 0) hash ^= TrackId.GetHashCode();
+      if (TenantId.Length != 0) hash ^= TenantId.GetHashCode();
+      if (Reason.Length != 0) hash ^= Reason.GetHashCode();
+      if (timestamp_ != null) hash ^= Timestamp.GetHashCode();
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (EventId.Length != 0) {
+        output.WriteRawTag(10);
+        output.WriteString(EventId);
+      }
+      if (RoomId.Length != 0) {
+        output.WriteRawTag(18);
+        output.WriteString(RoomId);
+      }
+      if (TrackId.Length != 0) {
+        output.WriteRawTag(26);
+        output.WriteString(TrackId);
+      }
+      if (TenantId.Length != 0) {
+        output.WriteRawTag(34);
+        output.WriteString(TenantId);
+      }
+      if (Reason.Length != 0) {
+        output.WriteRawTag(42);
+        output.WriteString(Reason);
+      }
+      if (timestamp_ != null) {
+        output.WriteRawTag(50);
+        output.WriteMessage(Timestamp);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (EventId.Length != 0) {
+        output.WriteRawTag(10);
+        output.WriteString(EventId);
+      }
+      if (RoomId.Length != 0) {
+        output.WriteRawTag(18);
+        output.WriteString(RoomId);
+      }
+      if (TrackId.Length != 0) {
+        output.WriteRawTag(26);
+        output.WriteString(TrackId);
+      }
+      if (TenantId.Length != 0) {
+        output.WriteRawTag(34);
+        output.WriteString(TenantId);
+      }
+      if (Reason.Length != 0) {
+        output.WriteRawTag(42);
+        output.WriteString(Reason);
+      }
+      if (timestamp_ != null) {
+        output.WriteRawTag(50);
+        output.WriteMessage(Timestamp);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (EventId.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(EventId);
+      }
+      if (RoomId.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(RoomId);
+      }
+      if (TrackId.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(TrackId);
+      }
+      if (TenantId.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(TenantId);
+      }
+      if (Reason.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(Reason);
+      }
+      if (timestamp_ != null) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Timestamp);
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(TrackEnded other) {
+      if (other == null) {
+        return;
+      }
+      if (other.EventId.Length != 0) {
+        EventId = other.EventId;
+      }
+      if (other.RoomId.Length != 0) {
+        RoomId = other.RoomId;
+      }
+      if (other.TrackId.Length != 0) {
+        TrackId = other.TrackId;
+      }
+      if (other.TenantId.Length != 0) {
+        TenantId = other.TenantId;
+      }
+      if (other.Reason.Length != 0) {
+        Reason = other.Reason;
+      }
+      if (other.timestamp_ != null) {
+        if (timestamp_ == null) {
+          Timestamp = new global::Google.Protobuf.WellKnownTypes.Timestamp();
+        }
+        Timestamp.MergeFrom(other.Timestamp);
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 10: {
+            EventId = input.ReadString();
+            break;
+          }
+          case 18: {
+            RoomId = input.ReadString();
+            break;
+          }
+          case 26: {
+            TrackId = input.ReadString();
+            break;
+          }
+          case 34: {
+            TenantId = input.ReadString();
+            break;
+          }
+          case 42: {
+            Reason = input.ReadString();
+            break;
+          }
+          case 50: {
+            if (timestamp_ == null) {
+              Timestamp = new global::Google.Protobuf.WellKnownTypes.Timestamp();
+            }
+            input.ReadMessage(Timestamp);
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 10: {
+            EventId = input.ReadString();
+            break;
+          }
+          case 18: {
+            RoomId = input.ReadString();
+            break;
+          }
+          case 26: {
+            TrackId = input.ReadString();
+            break;
+          }
+          case 34: {
+            TenantId = input.ReadString();
+            break;
+          }
+          case 42: {
+            Reason = input.ReadString();
+            break;
+          }
+          case 50: {
+            if (timestamp_ == null) {
+              Timestamp = new global::Google.Protobuf.WellKnownTypes.Timestamp();
+            }
+            input.ReadMessage(Timestamp);
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
+  /// <summary>
+  /// Emitted when a person waits to be let in, and when a host changes something
+  /// about someone in the call.
+  /// </summary>
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class PeerChanged : pb::IMessage<PeerChanged>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<PeerChanged> _parser = new pb::MessageParser<PeerChanged>(() => new PeerChanged());
+    private pb::UnknownFieldSet _unknownFields;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<PeerChanged> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::Udb.Core.Webrtc.Events.V1.WebrtcEventsReflection.Descriptor.MessageTypes[9]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public PeerChanged() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public PeerChanged(PeerChanged other) : this() {
+      eventId_ = other.eventId_;
+      roomId_ = other.roomId_;
+      peerId_ = other.peerId_;
+      tenantId_ = other.tenantId_;
+      change_ = other.change_;
+      role_ = other.role_;
+      previousRole_ = other.previousRole_;
+      actorPeerId_ = other.actorPeerId_;
+      timestamp_ = other.timestamp_ != null ? other.timestamp_.Clone() : null;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public PeerChanged Clone() {
+      return new PeerChanged(this);
+    }
+
+    /// <summary>Field number for the "event_id" field.</summary>
+    public const int EventIdFieldNumber = 1;
+    private string eventId_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string EventId {
+      get { return eventId_; }
+      set {
+        eventId_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "room_id" field.</summary>
+    public const int RoomIdFieldNumber = 2;
+    private string roomId_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string RoomId {
+      get { return roomId_; }
+      set {
+        roomId_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "peer_id" field.</summary>
+    public const int PeerIdFieldNumber = 3;
+    private string peerId_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string PeerId {
+      get { return peerId_; }
+      set {
+        peerId_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "tenant_id" field.</summary>
+    public const int TenantIdFieldNumber = 4;
+    private string tenantId_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string TenantId {
+      get { return tenantId_; }
+      set {
+        tenantId_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "change" field.</summary>
+    public const int ChangeFieldNumber = 5;
+    private string change_ = "";
+    /// <summary>
+    /// "waiting", "admitted", "denied", "role", "muted" or "removed".
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string Change {
+      get { return change_; }
+      set {
+        change_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "role" field.</summary>
+    public const int RoleFieldNumber = 6;
+    private string role_ = "";
+    /// <summary>
+    /// Set with "waiting" and "role".
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string Role {
+      get { return role_; }
+      set {
+        role_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "previous_role" field.</summary>
+    public const int PreviousRoleFieldNumber = 7;
+    private string previousRole_ = "";
+    /// <summary>
+    /// Set with "role".
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string PreviousRole {
+      get { return previousRole_; }
+      set {
+        previousRole_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "actor_peer_id" field.</summary>
+    public const int ActorPeerIdFieldNumber = 8;
+    private string actorPeerId_ = "";
+    /// <summary>
+    /// The host who did it; empty when it was no host in the call.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string ActorPeerId {
+      get { return actorPeerId_; }
+      set {
+        actorPeerId_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "timestamp" field.</summary>
+    public const int TimestampFieldNumber = 9;
+    private global::Google.Protobuf.WellKnownTypes.Timestamp timestamp_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Google.Protobuf.WellKnownTypes.Timestamp Timestamp {
+      get { return timestamp_; }
+      set {
+        timestamp_ = value;
+      }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as PeerChanged);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(PeerChanged other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (EventId != other.EventId) return false;
+      if (RoomId != other.RoomId) return false;
+      if (PeerId != other.PeerId) return false;
+      if (TenantId != other.TenantId) return false;
+      if (Change != other.Change) return false;
+      if (Role != other.Role) return false;
+      if (PreviousRole != other.PreviousRole) return false;
+      if (ActorPeerId != other.ActorPeerId) return false;
+      if (!object.Equals(Timestamp, other.Timestamp)) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (EventId.Length != 0) hash ^= EventId.GetHashCode();
+      if (RoomId.Length != 0) hash ^= RoomId.GetHashCode();
+      if (PeerId.Length != 0) hash ^= PeerId.GetHashCode();
+      if (TenantId.Length != 0) hash ^= TenantId.GetHashCode();
+      if (Change.Length != 0) hash ^= Change.GetHashCode();
+      if (Role.Length != 0) hash ^= Role.GetHashCode();
+      if (PreviousRole.Length != 0) hash ^= PreviousRole.GetHashCode();
+      if (ActorPeerId.Length != 0) hash ^= ActorPeerId.GetHashCode();
+      if (timestamp_ != null) hash ^= Timestamp.GetHashCode();
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (EventId.Length != 0) {
+        output.WriteRawTag(10);
+        output.WriteString(EventId);
+      }
+      if (RoomId.Length != 0) {
+        output.WriteRawTag(18);
+        output.WriteString(RoomId);
+      }
+      if (PeerId.Length != 0) {
+        output.WriteRawTag(26);
+        output.WriteString(PeerId);
+      }
+      if (TenantId.Length != 0) {
+        output.WriteRawTag(34);
+        output.WriteString(TenantId);
+      }
+      if (Change.Length != 0) {
+        output.WriteRawTag(42);
+        output.WriteString(Change);
+      }
+      if (Role.Length != 0) {
+        output.WriteRawTag(50);
+        output.WriteString(Role);
+      }
+      if (PreviousRole.Length != 0) {
+        output.WriteRawTag(58);
+        output.WriteString(PreviousRole);
+      }
+      if (ActorPeerId.Length != 0) {
+        output.WriteRawTag(66);
+        output.WriteString(ActorPeerId);
+      }
+      if (timestamp_ != null) {
+        output.WriteRawTag(74);
+        output.WriteMessage(Timestamp);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (EventId.Length != 0) {
+        output.WriteRawTag(10);
+        output.WriteString(EventId);
+      }
+      if (RoomId.Length != 0) {
+        output.WriteRawTag(18);
+        output.WriteString(RoomId);
+      }
+      if (PeerId.Length != 0) {
+        output.WriteRawTag(26);
+        output.WriteString(PeerId);
+      }
+      if (TenantId.Length != 0) {
+        output.WriteRawTag(34);
+        output.WriteString(TenantId);
+      }
+      if (Change.Length != 0) {
+        output.WriteRawTag(42);
+        output.WriteString(Change);
+      }
+      if (Role.Length != 0) {
+        output.WriteRawTag(50);
+        output.WriteString(Role);
+      }
+      if (PreviousRole.Length != 0) {
+        output.WriteRawTag(58);
+        output.WriteString(PreviousRole);
+      }
+      if (ActorPeerId.Length != 0) {
+        output.WriteRawTag(66);
+        output.WriteString(ActorPeerId);
+      }
+      if (timestamp_ != null) {
+        output.WriteRawTag(74);
+        output.WriteMessage(Timestamp);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (EventId.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(EventId);
+      }
+      if (RoomId.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(RoomId);
+      }
+      if (PeerId.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(PeerId);
+      }
+      if (TenantId.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(TenantId);
+      }
+      if (Change.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(Change);
+      }
+      if (Role.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(Role);
+      }
+      if (PreviousRole.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(PreviousRole);
+      }
+      if (ActorPeerId.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(ActorPeerId);
+      }
+      if (timestamp_ != null) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Timestamp);
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(PeerChanged other) {
+      if (other == null) {
+        return;
+      }
+      if (other.EventId.Length != 0) {
+        EventId = other.EventId;
+      }
+      if (other.RoomId.Length != 0) {
+        RoomId = other.RoomId;
+      }
+      if (other.PeerId.Length != 0) {
+        PeerId = other.PeerId;
+      }
+      if (other.TenantId.Length != 0) {
+        TenantId = other.TenantId;
+      }
+      if (other.Change.Length != 0) {
+        Change = other.Change;
+      }
+      if (other.Role.Length != 0) {
+        Role = other.Role;
+      }
+      if (other.PreviousRole.Length != 0) {
+        PreviousRole = other.PreviousRole;
+      }
+      if (other.ActorPeerId.Length != 0) {
+        ActorPeerId = other.ActorPeerId;
+      }
+      if (other.timestamp_ != null) {
+        if (timestamp_ == null) {
+          Timestamp = new global::Google.Protobuf.WellKnownTypes.Timestamp();
+        }
+        Timestamp.MergeFrom(other.Timestamp);
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 10: {
+            EventId = input.ReadString();
+            break;
+          }
+          case 18: {
+            RoomId = input.ReadString();
+            break;
+          }
+          case 26: {
+            PeerId = input.ReadString();
+            break;
+          }
+          case 34: {
+            TenantId = input.ReadString();
+            break;
+          }
+          case 42: {
+            Change = input.ReadString();
+            break;
+          }
+          case 50: {
+            Role = input.ReadString();
+            break;
+          }
+          case 58: {
+            PreviousRole = input.ReadString();
+            break;
+          }
+          case 66: {
+            ActorPeerId = input.ReadString();
+            break;
+          }
+          case 74: {
+            if (timestamp_ == null) {
+              Timestamp = new global::Google.Protobuf.WellKnownTypes.Timestamp();
+            }
+            input.ReadMessage(Timestamp);
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 10: {
+            EventId = input.ReadString();
+            break;
+          }
+          case 18: {
+            RoomId = input.ReadString();
+            break;
+          }
+          case 26: {
+            PeerId = input.ReadString();
+            break;
+          }
+          case 34: {
+            TenantId = input.ReadString();
+            break;
+          }
+          case 42: {
+            Change = input.ReadString();
+            break;
+          }
+          case 50: {
+            Role = input.ReadString();
+            break;
+          }
+          case 58: {
+            PreviousRole = input.ReadString();
+            break;
+          }
+          case 66: {
+            ActorPeerId = input.ReadString();
+            break;
+          }
+          case 74: {
+            if (timestamp_ == null) {
+              Timestamp = new global::Google.Protobuf.WellKnownTypes.Timestamp();
+            }
+            input.ReadMessage(Timestamp);
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
+  /// <summary>
+  /// Emitted when a guest pass is made. The token itself is in no event.
+  /// </summary>
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class GuestPassCreated : pb::IMessage<GuestPassCreated>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<GuestPassCreated> _parser = new pb::MessageParser<GuestPassCreated>(() => new GuestPassCreated());
+    private pb::UnknownFieldSet _unknownFields;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<GuestPassCreated> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::Udb.Core.Webrtc.Events.V1.WebrtcEventsReflection.Descriptor.MessageTypes[10]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public GuestPassCreated() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public GuestPassCreated(GuestPassCreated other) : this() {
+      eventId_ = other.eventId_;
+      guestPassId_ = other.guestPassId_;
+      roomId_ = other.roomId_;
+      tenantId_ = other.tenantId_;
+      expiresAtUnix_ = other.expiresAtUnix_;
+      maxUses_ = other.maxUses_;
+      createdBy_ = other.createdBy_;
+      timestamp_ = other.timestamp_ != null ? other.timestamp_.Clone() : null;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public GuestPassCreated Clone() {
+      return new GuestPassCreated(this);
+    }
+
+    /// <summary>Field number for the "event_id" field.</summary>
+    public const int EventIdFieldNumber = 1;
+    private string eventId_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string EventId {
+      get { return eventId_; }
+      set {
+        eventId_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "guest_pass_id" field.</summary>
+    public const int GuestPassIdFieldNumber = 2;
+    private string guestPassId_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string GuestPassId {
+      get { return guestPassId_; }
+      set {
+        guestPassId_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "room_id" field.</summary>
+    public const int RoomIdFieldNumber = 3;
+    private string roomId_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string RoomId {
+      get { return roomId_; }
+      set {
+        roomId_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "tenant_id" field.</summary>
+    public const int TenantIdFieldNumber = 4;
+    private string tenantId_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string TenantId {
+      get { return tenantId_; }
+      set {
+        tenantId_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "expires_at_unix" field.</summary>
+    public const int ExpiresAtUnixFieldNumber = 5;
+    private long expiresAtUnix_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public long ExpiresAtUnix {
+      get { return expiresAtUnix_; }
+      set {
+        expiresAtUnix_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "max_uses" field.</summary>
+    public const int MaxUsesFieldNumber = 6;
+    private int maxUses_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int MaxUses {
+      get { return maxUses_; }
+      set {
+        maxUses_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "created_by" field.</summary>
+    public const int CreatedByFieldNumber = 7;
+    private string createdBy_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string CreatedBy {
+      get { return createdBy_; }
+      set {
+        createdBy_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "timestamp" field.</summary>
+    public const int TimestampFieldNumber = 8;
+    private global::Google.Protobuf.WellKnownTypes.Timestamp timestamp_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Google.Protobuf.WellKnownTypes.Timestamp Timestamp {
+      get { return timestamp_; }
+      set {
+        timestamp_ = value;
+      }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as GuestPassCreated);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(GuestPassCreated other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (EventId != other.EventId) return false;
+      if (GuestPassId != other.GuestPassId) return false;
+      if (RoomId != other.RoomId) return false;
+      if (TenantId != other.TenantId) return false;
+      if (ExpiresAtUnix != other.ExpiresAtUnix) return false;
+      if (MaxUses != other.MaxUses) return false;
+      if (CreatedBy != other.CreatedBy) return false;
+      if (!object.Equals(Timestamp, other.Timestamp)) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (EventId.Length != 0) hash ^= EventId.GetHashCode();
+      if (GuestPassId.Length != 0) hash ^= GuestPassId.GetHashCode();
+      if (RoomId.Length != 0) hash ^= RoomId.GetHashCode();
+      if (TenantId.Length != 0) hash ^= TenantId.GetHashCode();
+      if (ExpiresAtUnix != 0L) hash ^= ExpiresAtUnix.GetHashCode();
+      if (MaxUses != 0) hash ^= MaxUses.GetHashCode();
+      if (CreatedBy.Length != 0) hash ^= CreatedBy.GetHashCode();
+      if (timestamp_ != null) hash ^= Timestamp.GetHashCode();
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (EventId.Length != 0) {
+        output.WriteRawTag(10);
+        output.WriteString(EventId);
+      }
+      if (GuestPassId.Length != 0) {
+        output.WriteRawTag(18);
+        output.WriteString(GuestPassId);
+      }
+      if (RoomId.Length != 0) {
+        output.WriteRawTag(26);
+        output.WriteString(RoomId);
+      }
+      if (TenantId.Length != 0) {
+        output.WriteRawTag(34);
+        output.WriteString(TenantId);
+      }
+      if (ExpiresAtUnix != 0L) {
+        output.WriteRawTag(40);
+        output.WriteInt64(ExpiresAtUnix);
+      }
+      if (MaxUses != 0) {
+        output.WriteRawTag(48);
+        output.WriteInt32(MaxUses);
+      }
+      if (CreatedBy.Length != 0) {
+        output.WriteRawTag(58);
+        output.WriteString(CreatedBy);
+      }
+      if (timestamp_ != null) {
+        output.WriteRawTag(66);
+        output.WriteMessage(Timestamp);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (EventId.Length != 0) {
+        output.WriteRawTag(10);
+        output.WriteString(EventId);
+      }
+      if (GuestPassId.Length != 0) {
+        output.WriteRawTag(18);
+        output.WriteString(GuestPassId);
+      }
+      if (RoomId.Length != 0) {
+        output.WriteRawTag(26);
+        output.WriteString(RoomId);
+      }
+      if (TenantId.Length != 0) {
+        output.WriteRawTag(34);
+        output.WriteString(TenantId);
+      }
+      if (ExpiresAtUnix != 0L) {
+        output.WriteRawTag(40);
+        output.WriteInt64(ExpiresAtUnix);
+      }
+      if (MaxUses != 0) {
+        output.WriteRawTag(48);
+        output.WriteInt32(MaxUses);
+      }
+      if (CreatedBy.Length != 0) {
+        output.WriteRawTag(58);
+        output.WriteString(CreatedBy);
+      }
+      if (timestamp_ != null) {
+        output.WriteRawTag(66);
+        output.WriteMessage(Timestamp);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (EventId.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(EventId);
+      }
+      if (GuestPassId.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(GuestPassId);
+      }
+      if (RoomId.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(RoomId);
+      }
+      if (TenantId.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(TenantId);
+      }
+      if (ExpiresAtUnix != 0L) {
+        size += 1 + pb::CodedOutputStream.ComputeInt64Size(ExpiresAtUnix);
+      }
+      if (MaxUses != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeInt32Size(MaxUses);
+      }
+      if (CreatedBy.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(CreatedBy);
+      }
+      if (timestamp_ != null) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Timestamp);
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(GuestPassCreated other) {
+      if (other == null) {
+        return;
+      }
+      if (other.EventId.Length != 0) {
+        EventId = other.EventId;
+      }
+      if (other.GuestPassId.Length != 0) {
+        GuestPassId = other.GuestPassId;
+      }
+      if (other.RoomId.Length != 0) {
+        RoomId = other.RoomId;
+      }
+      if (other.TenantId.Length != 0) {
+        TenantId = other.TenantId;
+      }
+      if (other.ExpiresAtUnix != 0L) {
+        ExpiresAtUnix = other.ExpiresAtUnix;
+      }
+      if (other.MaxUses != 0) {
+        MaxUses = other.MaxUses;
+      }
+      if (other.CreatedBy.Length != 0) {
+        CreatedBy = other.CreatedBy;
+      }
+      if (other.timestamp_ != null) {
+        if (timestamp_ == null) {
+          Timestamp = new global::Google.Protobuf.WellKnownTypes.Timestamp();
+        }
+        Timestamp.MergeFrom(other.Timestamp);
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 10: {
+            EventId = input.ReadString();
+            break;
+          }
+          case 18: {
+            GuestPassId = input.ReadString();
+            break;
+          }
+          case 26: {
+            RoomId = input.ReadString();
+            break;
+          }
+          case 34: {
+            TenantId = input.ReadString();
+            break;
+          }
+          case 40: {
+            ExpiresAtUnix = input.ReadInt64();
+            break;
+          }
+          case 48: {
+            MaxUses = input.ReadInt32();
+            break;
+          }
+          case 58: {
+            CreatedBy = input.ReadString();
+            break;
+          }
+          case 66: {
+            if (timestamp_ == null) {
+              Timestamp = new global::Google.Protobuf.WellKnownTypes.Timestamp();
+            }
+            input.ReadMessage(Timestamp);
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 10: {
+            EventId = input.ReadString();
+            break;
+          }
+          case 18: {
+            GuestPassId = input.ReadString();
+            break;
+          }
+          case 26: {
+            RoomId = input.ReadString();
+            break;
+          }
+          case 34: {
+            TenantId = input.ReadString();
+            break;
+          }
+          case 40: {
+            ExpiresAtUnix = input.ReadInt64();
+            break;
+          }
+          case 48: {
+            MaxUses = input.ReadInt32();
+            break;
+          }
+          case 58: {
+            CreatedBy = input.ReadString();
+            break;
+          }
+          case 66: {
+            if (timestamp_ == null) {
+              Timestamp = new global::Google.Protobuf.WellKnownTypes.Timestamp();
+            }
+            input.ReadMessage(Timestamp);
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
+  /// <summary>
+  /// Emitted when a guest pass is ended.
+  /// </summary>
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class GuestPassRevoked : pb::IMessage<GuestPassRevoked>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<GuestPassRevoked> _parser = new pb::MessageParser<GuestPassRevoked>(() => new GuestPassRevoked());
+    private pb::UnknownFieldSet _unknownFields;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<GuestPassRevoked> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::Udb.Core.Webrtc.Events.V1.WebrtcEventsReflection.Descriptor.MessageTypes[11]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public GuestPassRevoked() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public GuestPassRevoked(GuestPassRevoked other) : this() {
+      eventId_ = other.eventId_;
+      guestPassId_ = other.guestPassId_;
+      roomId_ = other.roomId_;
+      tenantId_ = other.tenantId_;
+      expiresAtUnix_ = other.expiresAtUnix_;
+      maxUses_ = other.maxUses_;
+      revokedBy_ = other.revokedBy_;
+      removedPeerCount_ = other.removedPeerCount_;
+      timestamp_ = other.timestamp_ != null ? other.timestamp_.Clone() : null;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public GuestPassRevoked Clone() {
+      return new GuestPassRevoked(this);
+    }
+
+    /// <summary>Field number for the "event_id" field.</summary>
+    public const int EventIdFieldNumber = 1;
+    private string eventId_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string EventId {
+      get { return eventId_; }
+      set {
+        eventId_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "guest_pass_id" field.</summary>
+    public const int GuestPassIdFieldNumber = 2;
+    private string guestPassId_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string GuestPassId {
+      get { return guestPassId_; }
+      set {
+        guestPassId_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "room_id" field.</summary>
+    public const int RoomIdFieldNumber = 3;
+    private string roomId_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string RoomId {
+      get { return roomId_; }
+      set {
+        roomId_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "tenant_id" field.</summary>
+    public const int TenantIdFieldNumber = 4;
+    private string tenantId_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string TenantId {
+      get { return tenantId_; }
+      set {
+        tenantId_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "expires_at_unix" field.</summary>
+    public const int ExpiresAtUnixFieldNumber = 5;
+    private long expiresAtUnix_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public long ExpiresAtUnix {
+      get { return expiresAtUnix_; }
+      set {
+        expiresAtUnix_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "max_uses" field.</summary>
+    public const int MaxUsesFieldNumber = 6;
+    private int maxUses_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int MaxUses {
+      get { return maxUses_; }
+      set {
+        maxUses_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "revoked_by" field.</summary>
+    public const int RevokedByFieldNumber = 7;
+    private string revokedBy_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string RevokedBy {
+      get { return revokedBy_; }
+      set {
+        revokedBy_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "removed_peer_count" field.</summary>
+    public const int RemovedPeerCountFieldNumber = 8;
+    private long removedPeerCount_;
+    /// <summary>
+    /// How many people the end of the pass put out of the call.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public long RemovedPeerCount {
+      get { return removedPeerCount_; }
+      set {
+        removedPeerCount_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "timestamp" field.</summary>
+    public const int TimestampFieldNumber = 9;
+    private global::Google.Protobuf.WellKnownTypes.Timestamp timestamp_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Google.Protobuf.WellKnownTypes.Timestamp Timestamp {
+      get { return timestamp_; }
+      set {
+        timestamp_ = value;
+      }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as GuestPassRevoked);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(GuestPassRevoked other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (EventId != other.EventId) return false;
+      if (GuestPassId != other.GuestPassId) return false;
+      if (RoomId != other.RoomId) return false;
+      if (TenantId != other.TenantId) return false;
+      if (ExpiresAtUnix != other.ExpiresAtUnix) return false;
+      if (MaxUses != other.MaxUses) return false;
+      if (RevokedBy != other.RevokedBy) return false;
+      if (RemovedPeerCount != other.RemovedPeerCount) return false;
+      if (!object.Equals(Timestamp, other.Timestamp)) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (EventId.Length != 0) hash ^= EventId.GetHashCode();
+      if (GuestPassId.Length != 0) hash ^= GuestPassId.GetHashCode();
+      if (RoomId.Length != 0) hash ^= RoomId.GetHashCode();
+      if (TenantId.Length != 0) hash ^= TenantId.GetHashCode();
+      if (ExpiresAtUnix != 0L) hash ^= ExpiresAtUnix.GetHashCode();
+      if (MaxUses != 0) hash ^= MaxUses.GetHashCode();
+      if (RevokedBy.Length != 0) hash ^= RevokedBy.GetHashCode();
+      if (RemovedPeerCount != 0L) hash ^= RemovedPeerCount.GetHashCode();
+      if (timestamp_ != null) hash ^= Timestamp.GetHashCode();
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (EventId.Length != 0) {
+        output.WriteRawTag(10);
+        output.WriteString(EventId);
+      }
+      if (GuestPassId.Length != 0) {
+        output.WriteRawTag(18);
+        output.WriteString(GuestPassId);
+      }
+      if (RoomId.Length != 0) {
+        output.WriteRawTag(26);
+        output.WriteString(RoomId);
+      }
+      if (TenantId.Length != 0) {
+        output.WriteRawTag(34);
+        output.WriteString(TenantId);
+      }
+      if (ExpiresAtUnix != 0L) {
+        output.WriteRawTag(40);
+        output.WriteInt64(ExpiresAtUnix);
+      }
+      if (MaxUses != 0) {
+        output.WriteRawTag(48);
+        output.WriteInt32(MaxUses);
+      }
+      if (RevokedBy.Length != 0) {
+        output.WriteRawTag(58);
+        output.WriteString(RevokedBy);
+      }
+      if (RemovedPeerCount != 0L) {
+        output.WriteRawTag(64);
+        output.WriteInt64(RemovedPeerCount);
+      }
+      if (timestamp_ != null) {
+        output.WriteRawTag(74);
+        output.WriteMessage(Timestamp);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (EventId.Length != 0) {
+        output.WriteRawTag(10);
+        output.WriteString(EventId);
+      }
+      if (GuestPassId.Length != 0) {
+        output.WriteRawTag(18);
+        output.WriteString(GuestPassId);
+      }
+      if (RoomId.Length != 0) {
+        output.WriteRawTag(26);
+        output.WriteString(RoomId);
+      }
+      if (TenantId.Length != 0) {
+        output.WriteRawTag(34);
+        output.WriteString(TenantId);
+      }
+      if (ExpiresAtUnix != 0L) {
+        output.WriteRawTag(40);
+        output.WriteInt64(ExpiresAtUnix);
+      }
+      if (MaxUses != 0) {
+        output.WriteRawTag(48);
+        output.WriteInt32(MaxUses);
+      }
+      if (RevokedBy.Length != 0) {
+        output.WriteRawTag(58);
+        output.WriteString(RevokedBy);
+      }
+      if (RemovedPeerCount != 0L) {
+        output.WriteRawTag(64);
+        output.WriteInt64(RemovedPeerCount);
+      }
+      if (timestamp_ != null) {
+        output.WriteRawTag(74);
+        output.WriteMessage(Timestamp);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (EventId.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(EventId);
+      }
+      if (GuestPassId.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(GuestPassId);
+      }
+      if (RoomId.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(RoomId);
+      }
+      if (TenantId.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(TenantId);
+      }
+      if (ExpiresAtUnix != 0L) {
+        size += 1 + pb::CodedOutputStream.ComputeInt64Size(ExpiresAtUnix);
+      }
+      if (MaxUses != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeInt32Size(MaxUses);
+      }
+      if (RevokedBy.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(RevokedBy);
+      }
+      if (RemovedPeerCount != 0L) {
+        size += 1 + pb::CodedOutputStream.ComputeInt64Size(RemovedPeerCount);
+      }
+      if (timestamp_ != null) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Timestamp);
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(GuestPassRevoked other) {
+      if (other == null) {
+        return;
+      }
+      if (other.EventId.Length != 0) {
+        EventId = other.EventId;
+      }
+      if (other.GuestPassId.Length != 0) {
+        GuestPassId = other.GuestPassId;
+      }
+      if (other.RoomId.Length != 0) {
+        RoomId = other.RoomId;
+      }
+      if (other.TenantId.Length != 0) {
+        TenantId = other.TenantId;
+      }
+      if (other.ExpiresAtUnix != 0L) {
+        ExpiresAtUnix = other.ExpiresAtUnix;
+      }
+      if (other.MaxUses != 0) {
+        MaxUses = other.MaxUses;
+      }
+      if (other.RevokedBy.Length != 0) {
+        RevokedBy = other.RevokedBy;
+      }
+      if (other.RemovedPeerCount != 0L) {
+        RemovedPeerCount = other.RemovedPeerCount;
+      }
+      if (other.timestamp_ != null) {
+        if (timestamp_ == null) {
+          Timestamp = new global::Google.Protobuf.WellKnownTypes.Timestamp();
+        }
+        Timestamp.MergeFrom(other.Timestamp);
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 10: {
+            EventId = input.ReadString();
+            break;
+          }
+          case 18: {
+            GuestPassId = input.ReadString();
+            break;
+          }
+          case 26: {
+            RoomId = input.ReadString();
+            break;
+          }
+          case 34: {
+            TenantId = input.ReadString();
+            break;
+          }
+          case 40: {
+            ExpiresAtUnix = input.ReadInt64();
+            break;
+          }
+          case 48: {
+            MaxUses = input.ReadInt32();
+            break;
+          }
+          case 58: {
+            RevokedBy = input.ReadString();
+            break;
+          }
+          case 64: {
+            RemovedPeerCount = input.ReadInt64();
+            break;
+          }
+          case 74: {
+            if (timestamp_ == null) {
+              Timestamp = new global::Google.Protobuf.WellKnownTypes.Timestamp();
+            }
+            input.ReadMessage(Timestamp);
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 10: {
+            EventId = input.ReadString();
+            break;
+          }
+          case 18: {
+            GuestPassId = input.ReadString();
+            break;
+          }
+          case 26: {
+            RoomId = input.ReadString();
+            break;
+          }
+          case 34: {
+            TenantId = input.ReadString();
+            break;
+          }
+          case 40: {
+            ExpiresAtUnix = input.ReadInt64();
+            break;
+          }
+          case 48: {
+            MaxUses = input.ReadInt32();
+            break;
+          }
+          case 58: {
+            RevokedBy = input.ReadString();
+            break;
+          }
+          case 64: {
+            RemovedPeerCount = input.ReadInt64();
+            break;
+          }
+          case 74: {
             if (timestamp_ == null) {
               Timestamp = new global::Google.Protobuf.WellKnownTypes.Timestamp();
             }

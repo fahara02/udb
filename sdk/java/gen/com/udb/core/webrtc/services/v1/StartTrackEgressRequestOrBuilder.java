@@ -48,7 +48,7 @@ public interface StartTrackEgressRequestOrBuilder extends
 
   /**
    * <pre>
-   * Output container/format hint; backend-validated.
+   * Leave empty: a track is written as it was sent.
    * </pre>
    *
    * <code>string format = 4 [json_name = "format"];</code>
@@ -57,7 +57,7 @@ public interface StartTrackEgressRequestOrBuilder extends
   java.lang.String getFormat();
   /**
    * <pre>
-   * Output container/format hint; backend-validated.
+   * Leave empty: a track is written as it was sent.
    * </pre>
    *
    * <code>string format = 4 [json_name = "format"];</code>
@@ -68,7 +68,7 @@ public interface StartTrackEgressRequestOrBuilder extends
 
   /**
    * <pre>
-   * Output destination URI; backend-validated.
+   * File name under recordings/&lt;tenant&gt;/&lt;room&gt;/; empty: one is made from the time.
    * </pre>
    *
    * <code>string destination = 5 [json_name = "destination"];</code>
@@ -77,7 +77,7 @@ public interface StartTrackEgressRequestOrBuilder extends
   java.lang.String getDestination();
   /**
    * <pre>
-   * Output destination URI; backend-validated.
+   * File name under recordings/&lt;tenant&gt;/&lt;room&gt;/; empty: one is made from the time.
    * </pre>
    *
    * <code>string destination = 5 [json_name = "destination"];</code>
@@ -88,7 +88,7 @@ public interface StartTrackEgressRequestOrBuilder extends
 
   /**
    * <pre>
-   * Optional options as JSON.
+   * Not used.
    * </pre>
    *
    * <code>string options = 6 [json_name = "options"];</code>
@@ -97,7 +97,7 @@ public interface StartTrackEgressRequestOrBuilder extends
   java.lang.String getOptions();
   /**
    * <pre>
-   * Optional options as JSON.
+   * Not used.
    * </pre>
    *
    * <code>string options = 6 [json_name = "options"];</code>

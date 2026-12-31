@@ -6,7 +6,7 @@
 //   UDB version:      0.6.32
 //   Protocol version: 1.0.0
 //   Services:         29
-//   RPCs:             445
+//   RPCs:             446
 //
 // This file is RENDERED by `udb sdk generate` from
 //   sdk-templates/csharp/Udb.Client/GeneratedClient.cs.tmpl
@@ -389,6 +389,7 @@ public static class GeneratedRpcIdentities
         map["/udb.core.webhook.services.v1.WebhookService/ListDeliveries"] = new RpcIdentity("/udb.core.webhook.services.v1.WebhookService/ListDeliveries", "WebhookService", "ListDeliveries", "list_deliveries", "listWebhookDeliveries", "read_only", "get", "/v1/webhook/deliveries");
         map["/udb.core.webhook.services.v1.WebhookService/ListEndpoints"] = new RpcIdentity("/udb.core.webhook.services.v1.WebhookService/ListEndpoints", "WebhookService", "ListEndpoints", "list_endpoints", "listWebhookEndpoints", "read_only", "get", "/v1/webhook/endpoints");
         map["/udb.core.webhook.services.v1.WebhookService/UpdateEndpoint"] = new RpcIdentity("/udb.core.webhook.services.v1.WebhookService/UpdateEndpoint", "WebhookService", "UpdateEndpoint", "update_endpoint", "updateWebhookEndpoint", "mutation", "patch", "/v1/webhook/endpoints/{endpoint_id}");
+        map["/udb.core.webrtc.services.v1.PeerService/ControlCall"] = new RpcIdentity("/udb.core.webrtc.services.v1.PeerService/ControlCall", "PeerService", "ControlCall", "control_call", "controlCall", "mutation", "post", "/v1/webrtc/rooms/{room_id}:control");
         map["/udb.core.webrtc.services.v1.PeerService/GetPeer"] = new RpcIdentity("/udb.core.webrtc.services.v1.PeerService/GetPeer", "PeerService", "GetPeer", "get_peer", "getPeer", "read_only", "get", "/v1/webrtc/peers/{peer_id}");
         map["/udb.core.webrtc.services.v1.PeerService/JoinRoom"] = new RpcIdentity("/udb.core.webrtc.services.v1.PeerService/JoinRoom", "PeerService", "JoinRoom", "join_room", "joinRoom", "mutation", "post", "/v1/webrtc/rooms/{room_id}/peers");
         map["/udb.core.webrtc.services.v1.PeerService/JoinSession"] = new RpcIdentity("/udb.core.webrtc.services.v1.PeerService/JoinSession", "PeerService", "JoinSession", "join_session", "joinSession", "mutation", "", "");
@@ -1114,7 +1115,7 @@ public sealed partial class GeneratedWebhookServiceClient : GeneratedServiceBase
 }
 /// <summary>
 /// Robustness wrapper for the <c>udb.core.webrtc.services.v1.PeerService</c> service
-/// (7 RPCs). Forwards to the buf-generated
+/// (8 RPCs). Forwards to the buf-generated
 /// <c>PeerServiceClient</c> stub.
 /// </summary>
 public sealed partial class GeneratedPeerServiceClient : GeneratedServiceBase
@@ -8689,6 +8690,29 @@ public sealed partial class GeneratedWebhookServiceClient
 public sealed partial class GeneratedPeerServiceClient
 {
     /// <summary>
+    /// <c>control_call</c> (unary) — forwards to <c>PeerServiceClient.ControlCallAsync</c>.
+    /// gRPC path: <c>/udb.core.webrtc.services.v1.PeerService/ControlCall</c>. Retries DEADLINE_EXCEEDED only for read-only RPCs.
+    /// </summary>
+    public Task<dynamic> ControlCallAsync(
+        dynamic request,
+        TimeSpan? deadline = null,
+        CancellationToken cancellationToken = default)
+    {
+        // _stub.ControlCallAsync returns a concrete AsyncUnaryCall<TResp>; box it
+        // as object so no dynamic-to-closed-generic cast is ever attempted.
+        return InvokeUnaryAsync(
+            "/udb.core.webrtc.services.v1.PeerService/ControlCall",
+            co => (object)_stub.ControlCallAsync(request, co),
+            deadline,
+            cancellationToken,
+            "mutation" == "read_only",
+            "false" == "true",
+            (object)request);
+    }
+}
+public sealed partial class GeneratedPeerServiceClient
+{
+    /// <summary>
     /// <c>get_peer</c> (unary) — forwards to <c>PeerServiceClient.GetPeerAsync</c>.
     /// gRPC path: <c>/udb.core.webrtc.services.v1.PeerService/GetPeer</c>. Retries DEADLINE_EXCEEDED only for read-only RPCs.
     /// </summary>
@@ -12038,7 +12062,7 @@ public static class UdbIr
             "udb.core.webrtc.entity.v1.GuestPass",
             "guest_passes",
             new List<string> { "guest_pass_id" },
-            new List<string> { "guest_pass_id", "tenant_id", "room_id", "label", "token_hash", "max_uses", "use_count", "expires_at", "created_by", "revoked_by", "revoked_at", "last_used_at", "created_at", "updated_at", "wait_for_member" },
+            new List<string> { "guest_pass_id", "tenant_id", "room_id", "label", "token_hash", "max_uses", "use_count", "expires_at", "created_by", "revoked_by", "revoked_at", "last_used_at", "created_at", "updated_at", "wait_for_member", "needs_admission" },
             "[]",
             "",
             "tenant_id",
@@ -12048,7 +12072,7 @@ public static class UdbIr
             "udb.core.webrtc.entity.v1.Peer",
             "peers",
             new List<string> { "peer_id" },
-            new List<string> { "peer_id", "room_id", "tenant_id", "display_name", "state", "metadata", "user_agent", "joined_at", "left_at", "audit_info", "deleted_at", "deleted_by", "guest_pass_id", "created_at", "updated_at", "created_by" },
+            new List<string> { "peer_id", "room_id", "tenant_id", "display_name", "state", "metadata", "user_agent", "joined_at", "left_at", "audit_info", "deleted_at", "deleted_by", "guest_pass_id", "role", "person_id", "left_reason", "role_changed_at", "created_at", "updated_at", "created_by" },
             "[]",
             "",
             "tenant_id",

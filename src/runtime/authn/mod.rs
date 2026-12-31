@@ -93,6 +93,28 @@ pub fn hash_secret(secret: &str, key: &[u8]) -> String {
     out
 }
 
+const SESSION_JTI_PREFIX: &str = "sessh_";
+
+/// The `jti` of a token that belongs to a server-side session: the keyed hash
+/// the session is stored under. The session id itself is a credential, and
+/// anyone who holds a token can read its `jti`.
+pub fn session_jti(session_id_hash: &str) -> String {
+    let digest = session_id_hash
+        .strip_prefix("hmac-sha256:")
+        .unwrap_or(session_id_hash);
+    format!("{SESSION_JTI_PREFIX}{digest}")
+}
+
+/// The stored session hash a token's `jti` names; `None` for a token that
+/// belongs to no session. Tokens issued before 0.6.33 carry the session id.
+pub fn session_hash_from_jti(jti: &str, hash_key: &[u8]) -> Option<String> {
+    let jti = jti.trim();
+    match jti.strip_prefix(SESSION_JTI_PREFIX) {
+        Some(digest) => Some(format!("hmac-sha256:{digest}")),
+        None => jti.starts_with("sess_").then(|| hash_secret(jti, hash_key)),
+    }
+}
+
 /// A short, non-secret lookup prefix for an API key (the part before the dot in
 /// `udbk_<prefix>.<secret>`), used to index the row without exposing the secret.
 pub fn api_key_prefix(raw_key: &str) -> String {

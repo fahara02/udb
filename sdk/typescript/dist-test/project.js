@@ -599,6 +599,25 @@ class WebRtcRoomFacade {
     joinRoomAsGuest(request, call) {
         return this.core.unary(this.service, "JoinRoomAsGuest", request, call);
     }
+    /** Record the whole call. `options` is JSON such as `{"layout":"speaker"}`. */
+    startRoomComposite(request, call) {
+        const req = typeof request === "string" ? { room_id: request } : request;
+        return this.core.unary(this.service, "StartRoomComposite", withTenant(this.core, req), call);
+    }
+    /** Record one track of a call. */
+    startTrackEgress(request, call) {
+        return this.core.unary(this.service, "StartTrackEgress", withTenant(this.core, request), call);
+    }
+    /** Stop a recording, by its `egress_id`. */
+    stopEgress(request, call) {
+        const req = typeof request === "string" ? { egress_id: request } : request;
+        return this.core.unary(this.service, "StopEgress", withTenant(this.core, req), call);
+    }
+    /** The recordings of a room, or of all rooms. */
+    listEgress(request = {}, call) {
+        const req = typeof request === "string" ? { room_id: request } : request;
+        return this.core.unary(this.service, "ListEgress", withTenant(this.core, req), call);
+    }
 }
 exports.WebRtcRoomFacade = WebRtcRoomFacade;
 /** WebRTC peer sub-client (PeerService). */
@@ -616,6 +635,12 @@ class WebRtcPeerFacade {
      *  existing_peers, ice_servers, sfu_url, sfu_join_token, resume_token, … }`. */
     joinSession(request, call) {
         return this.core.unary(this.service, "JoinSession", withTenant(this.core, request), call);
+    }
+    /** List a call, let people in or turn them away, change a role, mute, remove or
+     *  end it. With `actor_resume_token` the holder must be a host of the room;
+     *  without it this client's own rights decide. */
+    controlCall(request, call) {
+        return this.core.unary(this.service, "ControlCall", withTenant(this.core, request), call);
     }
     /** Come back as the same peer with the `resume_token` of a join. */
     resumeSession(request, call) {

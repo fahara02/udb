@@ -332,7 +332,9 @@ fn signed_in_person() -> Result<VerifiedClaimContext, Status> {
     }
     let ctx = current_claim_context();
     let session_credential =
-        ctx.credential_id.starts_with("sess_") || ctx.credential_id.starts_with("rtf_");
+        // Only whether it names a session matters here, so any key will do.
+        ctx.credential_id.starts_with("rtf_")
+            || authn::session_hash_from_jti(&ctx.credential_id, b"").is_some();
     if !ctx.authenticated
         || !ctx.service_identity.trim().is_empty()
         || ctx.tenant_id.trim().is_empty()
@@ -350,7 +352,8 @@ fn session_reference(credential_id: &str, key: &[u8]) -> String {
     if credential_id.starts_with("rtf_") {
         credential_id.to_string()
     } else {
-        authn::hash_secret(credential_id, key)
+        authn::session_hash_from_jti(credential_id, key)
+            .unwrap_or_else(|| authn::hash_secret(credential_id, key))
     }
 }
 
@@ -1505,6 +1508,10 @@ mod tests {
         let stored = session_reference("sess_secret", b"key");
         assert!(!stored.contains("sess_secret"));
         assert_eq!(stored, authn::hash_secret("sess_secret", b"key"));
+        assert_eq!(
+            session_reference(&authn::session_jti(&stored), b"key"),
+            stored
+        );
         assert_eq!(session_reference("rtf_family", b"key"), "rtf_family");
     }
 

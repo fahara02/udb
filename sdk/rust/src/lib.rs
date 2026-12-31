@@ -48,6 +48,7 @@
 // every tonic user already handles, which is a worse trade than the move cost.
 #![allow(clippy::result_large_err)]
 
+pub mod api_key;
 pub mod auth;
 pub mod client;
 pub mod error;
@@ -82,6 +83,7 @@ pub mod proto {
 pub const FILE_DESCRIPTOR_SET: &[u8] =
     include_bytes!(concat!(env!("OUT_DIR"), "/udb_descriptor.bin"));
 
+pub use api_key::ApiKeySession;
 pub use auth::{
     exchange_token_for_job, DelegatedJobToken, ExchangeTokenForJobRequest, Token, TokenManager,
 };

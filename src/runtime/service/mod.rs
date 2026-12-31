@@ -104,9 +104,9 @@ pub use auth_service::{
     signing_key_admin,
 };
 pub use auth_service::{
-    PLATFORM_POLICY_DOMAIN, PolicyReconcileOptions, PolicyReconcileReport,
-    export_authz_policies_offline, normalize_declared_policies, reconcile_authz_policies_offline,
-    reconcile_authz_policies_offline_with,
+    PLATFORM_POLICY_DOMAIN, PolicyChangePreview, PolicyReconcileOptions, PolicyReconcileReport,
+    export_authz_policies_offline, normalize_declared_policies, preview_authz_policies_offline,
+    reconcile_authz_policies_offline, reconcile_authz_policies_offline_with,
 };
 /// Validate declarative CLI scopes through the same canonical service-account
 /// validator used by serving create/replace/key attenuation. This preflight does
@@ -2182,20 +2182,12 @@ impl NativeControlPlaneServices {
     }
 }
 
-pub async fn serve(
-    manifest: CatalogManifest,
-    schemas: Vec<ProtoSchema>,
-    addr: SocketAddr,
+/// Every refusal `serve` decides before it changes anything, apart from the schema
+/// lifecycle. `serve` and [`would_start`] both call it, so they cannot disagree.
+async fn startup_gates(
+    runtime: &DataBrokerRuntime,
+    runtime_config: &crate::runtime::config::UdbConfig,
 ) -> Result<(), Box<dyn std::error::Error>> {
-    crate::runtime::preflight::enforce_expected_version()?;
-    crate::runtime::transport_policy::enforce_at_startup(
-        &crate::runtime::config::UdbConfig::from_merged_env(),
-    )?;
-    let runtime = DataBrokerRuntime::try_from_env().await.map_err(|err| {
-        std::io::Error::other(format!("UDB startup config validation failed: {err}"))
-    })?;
-    let runtime_config = runtime.config().clone();
-    native_registry::install_native_service_runtime_config(&runtime_config);
     // Storage layout (C5): objects written before tenant-namespaced keys are
     // invisible to the object RPCs. Warn by default; UDB_STORAGE_LAYOUT_STRICT
     // refuses to start until `udb migrate storage` has copied them.
@@ -2217,19 +2209,11 @@ pub async fn serve(
         .map_err(|err| {
             std::io::Error::other(format!("storage layout startup gate failed: {err}"))
         })?;
-    // UDB_FRICTION §2: evaluate ALL enterprise prerequisites once, up front, and
-    // emit a single consolidated report — instead of the operator discovering
-    // them one-restart-at-a-time. Advisory only here (the per-capability guards
-    // still enforce at use); `udb doctor --enterprise` runs the identical set.
-    crate::runtime::preflight::log_findings(&crate::runtime::preflight::evaluate(
-        &runtime_config,
-        addr,
-    ));
     // Encryption-at-rest key gate: when the key is mandatory (fail-closed
     // posture, UDB_ENV=production, or explicitly required) and none LOADED —
     // missing, undecodable, or a failed Vault export — refuse to start here,
     // naming UDB_ENCRYPTION_KEY, instead of failing at the first secret write.
-    crate::runtime::preflight::enforce_encryption_key(&runtime_config, runtime.init_report())?;
+    crate::runtime::preflight::enforce_encryption_key(runtime_config, runtime.init_report())?;
     // Size password-KDF admission now so a memory-limited container's warning
     // (naming UDB_PASSWORD_KDF_MAX_CONCURRENCY) is in the boot log.
     crate::runtime::authn::password_cpu::init_admission();
@@ -2439,6 +2423,156 @@ pub async fn serve(
             ))
         })?;
     }
+    Ok(())
+}
+
+/// The answer of [`would_start`].
+#[derive(Debug, Clone, Default, serde::Serialize)]
+pub struct StartCheck {
+    /// Whether a start of this version would get past every check made here.
+    pub starts: bool,
+    /// Why it would be refused, in the words of the start itself.
+    pub reasons: Vec<String>,
+    /// The release that last started on the schema recorded as current.
+    pub ledger_version: Option<String>,
+    /// What a start would change in the schema.
+    pub pending: Vec<PendingStartChange>,
+    pub warnings: Vec<String>,
+    /// What only a real start can find out, because finding it out writes.
+    pub not_checked: Vec<String>,
+}
+
+/// One change a start would apply, or refuse.
+#[derive(Debug, Clone, serde::Serialize)]
+pub struct PendingStartChange {
+    pub kind: String,
+    pub object: String,
+    /// `SafeAuto`, `RequiresReview` or `Blocked`.
+    pub safety: String,
+    pub reason: String,
+}
+
+fn pending_start_change(change: &crate::migration::diff::ChangeOperation) -> PendingStartChange {
+    PendingStartChange {
+        kind: format!("{:?}", change.kind),
+        object: [&change.schema, &change.table, &change.column]
+            .into_iter()
+            .filter(|part| !part.is_empty())
+            .cloned()
+            .collect::<Vec<_>>()
+            .join("."),
+        safety: format!("{:?}", change.safety),
+        reason: change.blocked_reason.clone(),
+    }
+}
+
+/// The errors of the report a failed start carries, or the message as it is.
+fn start_refusal_reasons(err: String) -> Vec<String> {
+    match serde_json::from_str::<crate::lifecycle::StartupLifecycleReport>(&err) {
+        Ok(report) if !report.errors.is_empty() => report.errors,
+        _ => vec![err],
+    }
+}
+
+/// Whether `serve` with these protos and `config` would start, without changing
+/// anything in the database: the checks `serve` itself runs before its first
+/// change, then the schema lifecycle as a dry run that also refuses.
+pub async fn would_start(
+    config: crate::runtime::config::UdbConfig,
+    manifest: CatalogManifest,
+    schemas: Vec<ProtoSchema>,
+) -> StartCheck {
+    let mut check = StartCheck {
+        not_checked: vec![
+            "whether the database role may create and alter what the pending changes and the \
+             broker's own system tables need"
+                .to_string(),
+            "whether the pending changes apply to the database (only a real apply proves it), \
+             and the live verification that follows them"
+                .to_string(),
+            "the listener addresses and their TLS files, which are opened last".to_string(),
+        ],
+        ..StartCheck::default()
+    };
+    if let Err(err) = crate::runtime::preflight::enforce_expected_version() {
+        check.reasons.push(err.to_string());
+    }
+    if let Err(err) = crate::runtime::transport_policy::enforce_at_startup(&config) {
+        check.reasons.push(err.to_string());
+    }
+    let runtime = match DataBrokerRuntime::try_from_config_inspecting(config).await {
+        Ok(runtime) => runtime,
+        Err(err) => {
+            check
+                .reasons
+                .push(format!("UDB startup config validation failed: {err}"));
+            return check;
+        }
+    };
+    let runtime_config = runtime.config().clone();
+    native_registry::install_native_service_runtime_config(&runtime_config);
+    if let Err(err) = startup_gates(&runtime, &runtime_config).await {
+        check.reasons.push(err.to_string());
+    }
+    if runtime.postgres_configured() {
+        match runtime.ledger_broker_version().await {
+            Ok(version) => check.ledger_version = version,
+            Err(err) => check.warnings.push(format!(
+                "the schema ledger could not be read: {}",
+                err.message()
+            )),
+        }
+        match crate::control::lifecycle::pending_start_changes(&runtime, &manifest, &schemas).await
+        {
+            Ok(changes) => check.pending = changes.iter().map(pending_start_change).collect(),
+            Err(err) => check
+                .warnings
+                .push(format!("the pending changes could not be planned: {err}")),
+        }
+        match crate::control::lifecycle::check_startup_lifecycle(
+            &runtime,
+            &manifest,
+            &schemas,
+            startup_bool_env("UDB_STARTUP_FORCE_SYNC"),
+        )
+        .await
+        {
+            Ok(report) => {
+                check.warnings.extend(report.warnings);
+                if let Err(err) = runtime.establish_identity_pools().await {
+                    check.reasons.push(err);
+                }
+            }
+            Err(err) => check.reasons.extend(start_refusal_reasons(err)),
+        }
+    }
+    check.starts = check.reasons.is_empty();
+    check
+}
+
+pub async fn serve(
+    manifest: CatalogManifest,
+    schemas: Vec<ProtoSchema>,
+    addr: SocketAddr,
+) -> Result<(), Box<dyn std::error::Error>> {
+    crate::runtime::preflight::enforce_expected_version()?;
+    crate::runtime::transport_policy::enforce_at_startup(
+        &crate::runtime::config::UdbConfig::from_merged_env(),
+    )?;
+    let runtime = DataBrokerRuntime::try_from_env().await.map_err(|err| {
+        std::io::Error::other(format!("UDB startup config validation failed: {err}"))
+    })?;
+    let runtime_config = runtime.config().clone();
+    native_registry::install_native_service_runtime_config(&runtime_config);
+    // UDB_FRICTION §2: evaluate ALL enterprise prerequisites once, up front, and
+    // emit a single consolidated report — instead of the operator discovering
+    // them one-restart-at-a-time. Advisory only here (the per-capability guards
+    // still enforce at use); `udb doctor --enterprise` runs the identical set.
+    crate::runtime::preflight::log_findings(&crate::runtime::preflight::evaluate(
+        &runtime_config,
+        addr,
+    ));
+    startup_gates(&runtime, &runtime_config).await?;
     let system_report = runtime.ensure_system_catalog().await?;
     tracing::info!(
         schema = system_report.schema,

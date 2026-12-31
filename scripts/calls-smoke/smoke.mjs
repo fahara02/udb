@@ -40,8 +40,8 @@ const calls = nodeCallsHandler(
     authorize(request) {
       const person = /person=(\w+)/.exec(request.headers.get("cookie") ?? "")?.[1];
       if (!person) throw new CallRefusal("UNAUTHENTICATED");
-      // Hana is the host. Everyone is in a call on one device.
-      return { displayName: person, personId: person, role: person === "Hana" ? "host" : "member" };
+      // Hana and Hugo are hosts. Everyone is in a call on one device.
+      return { displayName: person, personId: person, role: /^H/.test(person) ? "host" : "member" };
     },
   }),
 );
@@ -55,14 +55,21 @@ const web = http.createServer((req, res) => {
 await new Promise((resolve) => web.listen(0, "127.0.0.1", resolve));
 const origin = `http://127.0.0.1:${web.address().port}`;
 
-const browser = await chromium.launch({
-  args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream", "--autoplay-policy=no-user-gesture-required"],
-});
+// A browser of their own for everyone: two pages of one browser share Chrome's
+// test camera, which can stop for both when they reopen it at the same moment.
+const browsers = [];
 
 async function open(name, query, signedIn = true) {
+  const browser = await chromium.launch({
+    args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream", "--autoplay-policy=no-user-gesture-required"],
+  });
+  browsers.push(browser);
   const context = await browser.newContext();
   if (signedIn) await context.addCookies([{ name: "person", value: name, url: origin }]);
-  const page = await context.newPage();
+  return tab(name, query, await context.newPage());
+}
+
+async function tab(name, query, page) {
   page.on("pageerror", (error) => console.log(`[${name}] page error: ${error.message}`));
   const load = async () => {
     await page.goto(`${origin}/?${new URLSearchParams({ name, ...query })}`);
@@ -119,6 +126,94 @@ const counted = (roomId, wanted) => until(`${wanted} counted`, async () => {
   const now = await count(roomId);
   return now === wanted || now;
 }, 90);
+
+/** Seconds until `check` holds, with the limit a person would still accept. */
+async function within(limit, what, check) {
+  const started = Date.now();
+  await until(what, check);
+  const seconds = (Date.now() - started) / 1000;
+  console.log(`  ${what}: ${seconds.toFixed(1)} s`);
+  assert.ok(seconds <= limit, `${what} took ${seconds} s, more than ${limit}`);
+}
+const LIMIT = Number(env("UDB_CALLS_LIMIT_SECONDS", "10"));
+/** A new picture of `from` is decoded at `who`. */
+async function picture(who, from) {
+  const frames = async () => (await who.received())[from.name]?.frames ?? 0;
+  const before = await frames();
+  return async () => (await frames()) > before;
+}
+
+/** What goes wrong in real calls: hosts who drop, copied tabs, old links. */
+async function edges() {
+  const { room_id: roomId } = await udb.webrtc.room.createRoom({ name: "edges", max_participants: 6 });
+  const pass = await udb.webrtc.room.createGuestPass({ room_id: roomId, label: "short", needs_admission: true, ttl_seconds: 90 });
+  const expires = Date.now() + 90000;
+  const is = (who, what, check) => until(`${who.name}: ${what}`, async () => {
+    const now = await who.now();
+    return check(now) === true || now;
+  });
+
+  step("with no host in the call a guest goes on waiting; members are in at once");
+  const guest = await open("Visitor", { guest: pass.guest_token }, false);
+  const rina = await open("Rina", { room: roomId });
+  people.push(guest, rina);
+  await guest.join();
+  await rina.join();
+  await state(rina, "connected");
+  await new Promise((resolve) => setTimeout(resolve, 3000));
+  assert.equal((await guest.now()).waitingFor, "host");
+
+  step("two hosts admit the same guest at the same moment");
+  const [hana, hugo] = [await open("Hana", { room: roomId }), await open("Hugo", { room: roomId })];
+  people.push(hana, hugo);
+  await Promise.all([hana.join(), hugo.join()]);
+  for (const host of [hana, hugo]) await is(host, "sees who waits", (now) => now.waitingPeople.length === 1);
+  const waiting = (await hana.now()).waitingPeople[0].id;
+  await Promise.all([hana, hugo].map((host) => host.page.evaluate((id) => call.admit(id), waiting)));
+  await state(guest, "connected");
+  await counted(roomId, 4);
+
+  step("a host drops out, the call goes on");
+  await hana.page.context().close();
+  await hears(rina, guest);
+  await counted(roomId, 3);
+  assert.equal((await guest.now()).state, "connected");
+
+  step("a copied tab takes the place over, the first tab ends");
+  const [page] = await Promise.all([rina.page.waitForEvent("popup"), rina.page.evaluate(() => void window.open(location.href))]);
+  const copy = await tab("Rina", { room: roomId }, page);
+  people.push(copy);
+  await copy.join();
+  await state(copy, "connected");
+  await is(rina, "ends", (now) => now.state === "ended" && now.endedReason === "replaced");
+  await hears(hugo, copy);
+  await counted(roomId, 3);
+
+  step("the network is gone for 5 seconds");
+  await copy.page.context().setOffline(true);
+  await new Promise((resolve) => setTimeout(resolve, 5000));
+  const again = await picture(hugo, copy);
+  await copy.page.context().setOffline(false);
+  await within(LIMIT, "back to a picture", again);
+  await state(copy, "connected");
+
+  step("the link runs out during the call: who is in stays, nobody new comes in");
+  await new Promise((resolve) => setTimeout(resolve, Math.max(0, expires - Date.now()) + 3000));
+  assert.equal((await guest.now()).state, "connected");
+  await hears(hugo, guest);
+  const late = await open("Late", { guest: pass.guest_token }, false);
+  people.push(late);
+  await late.join();
+  await is(late, "is told", (now) => now.state === "ended" && now.error === "GUEST_PASS_EXPIRED");
+
+  step("from joining to the first picture");
+  const omar = await open("Omar", { room: roomId });
+  people.push(omar);
+  const first = await picture(omar, hugo);
+  await omar.join();
+  await within(LIMIT, "first picture", first);
+  await udb.webrtc.room.closeRoom(roomId);
+}
 
 /** A call with a host: who gets in, on which device, and what the host decides. */
 async function hosted() {
@@ -179,7 +274,7 @@ async function hosted() {
 
   step("a program listens unseen and stays");
   const tap = await udb.webrtc.peer.joinSession({ room_id: roomId, display_name: "tap", role: "PEER_ROLE_LISTENER" });
-  const ear = await open("ear", {}, false);
+  const ear = await open("ear", { room: roomId }, false);
   people.push(ear);
   await ear.page.evaluate(([url, token]) => listen(url, token), [tap.sfu_url, tap.sfu_join_token]);
   await until("the listener hears", async () => (await ear.page.evaluate(() => listened())) > 0);
@@ -252,9 +347,9 @@ try {
   await rina.join();
   await state(rina, "connected");
   await state(guest, "connected");
-  assert.deepEqual((await rina.now()).others, [["Guest", true]]);
   await hears(rina, guest);
   await hears(guest, rina);
+  assert.deepEqual((await rina.now()).others, [["Guest", true]]);
   await counted(roomId, 2);
 
   step("a page without a sign-in is refused");
@@ -327,13 +422,16 @@ try {
   await nobody.page.context().close();
 
   await hosted();
+  await Promise.all(browsers.splice(0).map((browser) => browser.close()));
+  people.length = 0;
+  await edges();
   console.log("calls smoke passed");
 } catch (error) {
   failed = error;
   console.error(error);
   for (const who of people) console.error(who.name, await who.now().catch((cause) => cause.message));
 } finally {
-  await browser.close();
+  await Promise.all(browsers.map((browser) => browser.close()));
   web.close();
   udb.close();
 }

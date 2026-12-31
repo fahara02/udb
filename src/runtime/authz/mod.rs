@@ -28,6 +28,8 @@ pub mod bundle;
 pub mod native_access;
 /// C.4: pluggable policy-engine trait seam (Casbin stays the default impl).
 pub mod policy_engine;
+/// The decisions a policy change would alter (`udb policy diff`).
+pub(crate) mod preview;
 
 pub use policy_engine::PolicyEngine;
 
@@ -956,6 +958,18 @@ fn resource_match(pattern: &str, selectors: &[&str]) -> bool {
         return true;
     }
     selectors.iter().any(|sel| pattern_match(pattern, sel))
+}
+
+/// Whether an enabled ALLOW rule names this resource and one of `actions`
+/// (any action when empty), for whichever caller.
+pub(crate) fn allow_names(policy: &AuthzPolicy, selectors: &[&str], actions: &[&str]) -> bool {
+    policy.enabled
+        && policy.effect == Effect::Allow
+        && resource_match(&policy.resource, selectors)
+        && (actions.is_empty()
+            || actions
+                .iter()
+                .any(|action| pattern_match(&policy.action, action)))
 }
 
 fn conditions_match(

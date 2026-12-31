@@ -195,4 +195,10 @@ public interface GuestPassInfoOrBuilder extends
    * @return The waitForMember.
    */
   boolean getWaitForMember();
+
+  /**
+   * <code>bool needs_admission = 15 [json_name = "needsAdmission"];</code>
+   * @return The needsAdmission.
+   */
+  boolean getNeedsAdmission();
 }

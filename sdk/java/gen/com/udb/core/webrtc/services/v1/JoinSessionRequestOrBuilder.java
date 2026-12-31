@@ -83,4 +83,65 @@ public interface JoinSessionRequestOrBuilder extends
    * @return The ttlSeconds.
    */
   int getTtlSeconds();
+
+  /**
+   * <pre>
+   * What the person may do in the call; MEMBER when not given.
+   * </pre>
+   *
+   * <code>.udb.core.webrtc.entity.v1.PeerRole role = 7 [json_name = "role"];</code>
+   * @return The enum numeric value on the wire for role.
+   */
+  int getRoleValue();
+  /**
+   * <pre>
+   * What the person may do in the call; MEMBER when not given.
+   * </pre>
+   *
+   * <code>.udb.core.webrtc.entity.v1.PeerRole role = 7 [json_name = "role"];</code>
+   * @return The role.
+   */
+  com.udb.core.webrtc.entity.v1.PeerRole getRole();
+
+  /**
+   * <pre>
+   * Your id of the person. One person is in a room once: a second join is refused
+   * with ALREADY_IN_CALL unless take_over is set. Empty: any number of times.
+   * </pre>
+   *
+   * <code>string person_id = 8 [json_name = "personId"];</code>
+   * @return The personId.
+   */
+  java.lang.String getPersonId();
+  /**
+   * <pre>
+   * Your id of the person. One person is in a room once: a second join is refused
+   * with ALREADY_IN_CALL unless take_over is set. Empty: any number of times.
+   * </pre>
+   *
+   * <code>string person_id = 8 [json_name = "personId"];</code>
+   * @return The bytes for personId.
+   */
+  com.google.protobuf.ByteString
+      getPersonIdBytes();
+
+  /**
+   * <pre>
+   * Put the person's other device out of the call and take its place.
+   * </pre>
+   *
+   * <code>bool take_over = 9 [json_name = "takeOver"];</code>
+   * @return The takeOver.
+   */
+  boolean getTakeOver();
+
+  /**
+   * <pre>
+   * A host lets the person in first (PeerService/ControlCall).
+   * </pre>
+   *
+   * <code>bool needs_admission = 10 [json_name = "needsAdmission"];</code>
+   * @return The needsAdmission.
+   */
+  boolean getNeedsAdmission();
 }

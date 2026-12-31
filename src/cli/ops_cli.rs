@@ -30,6 +30,18 @@ pub(crate) fn run_ops_command(command: OpsCommand) -> i32 {
     {
         return runtime.block_on(super::schema_change::run_drop_copy(&copy_server, &database));
     }
+    // Their own text or JSON report and exit codes.
+    if let OpsCommand::DbBackupDrill { options, json } = command {
+        return runtime.block_on(super::db_cli::run_backup_drill(options, json));
+    }
+    if let OpsCommand::DbCheckIsolation {
+        options,
+        proto,
+        json,
+    } = command
+    {
+        return runtime.block_on(super::db_cli::run_check_isolation(options, &proto, json));
+    }
     // Prints SQL, not a JSON report.
     if let OpsCommand::DbPrepareSql {
         proto,
@@ -94,6 +106,17 @@ async fn run_ops_command_async(command: OpsCommand) -> Result<serde_json::Value,
             } else {
                 changed_by.trim().to_string()
             };
+            let preview = udb::runtime::service::preview_authz_policies_offline(
+                &dsn,
+                &tenant,
+                declared.clone(),
+                additive,
+                !apply,
+            )
+            .await?;
+            if let Some(warning) = &preview.warning {
+                eprintln!("warning[default_allow] {warning}");
+            }
             // An apply removes only the rules named one by one; any other
             // removal is refused, listing them.
             let report = udb::runtime::service::reconcile_authz_policies_offline_with(
@@ -108,7 +131,16 @@ async fn run_ops_command_async(command: OpsCommand) -> Result<serde_json::Value,
                 &changed_by,
             )
             .await?;
-            serde_json::to_value(&report).map_err(|err| format!("render report failed: {err}"))
+            let mut value = serde_json::to_value(&report)
+                .map_err(|err| format!("render report failed: {err}"))?;
+            if let Some(warning) = preview.warning {
+                value["warning"] = warning.into();
+            }
+            if let Some(decisions) = preview.decisions {
+                value["decision_changes"] = serde_json::to_value(decisions)
+                    .map_err(|err| format!("render decision changes failed: {err}"))?;
+            }
+            Ok(value)
         }
         OpsCommand::PolicyExport { tenant, dsn, out } => {
             let tenant = policy_target_tenant(tenant);
@@ -182,8 +214,10 @@ async fn run_ops_command_async(command: OpsCommand) -> Result<serde_json::Value,
         OpsCommand::SchemaChange(_) | OpsCommand::SchemaDropCopy { .. } => {
             unreachable!("udb schema is dispatched by run_ops_command")
         }
-        OpsCommand::DbPrepareSql { .. } => {
-            unreachable!("udb db prepare-sql is dispatched by run_ops_command")
+        OpsCommand::DbPrepareSql { .. }
+        | OpsCommand::DbBackupDrill { .. }
+        | OpsCommand::DbCheckIsolation { .. } => {
+            unreachable!("udb db is dispatched by run_ops_command")
         }
     }
 }
@@ -1320,6 +1354,16 @@ fn read_structured<T: serde::de::DeserializeOwned>(path: &str) -> Result<T, Stri
     } else {
         serde_yaml::from_str(&raw).map_err(|err| format!("parse {path} failed: {err}"))
     }
+}
+
+/// The roles the declared service accounts hold.
+pub(super) fn declared_service_roles(file: &str) -> Result<Vec<String>, String> {
+    let declared: IdentityFile = read_structured(file)?;
+    Ok(declared
+        .service_accounts
+        .iter()
+        .flat_map(DeclaredAccount::declared_roles)
+        .collect())
 }
 
 /// Read the same identity declaration used by `identity diff|apply`; the code

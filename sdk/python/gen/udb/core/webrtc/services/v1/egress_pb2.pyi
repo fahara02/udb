@@ -28,7 +28,7 @@ EGRESS_STATUS_STOPPED: EgressStatus
 EGRESS_STATUS_FAILED: EgressStatus
 
 class EgressInfo(_message.Message):
-    __slots__ = ("egress_id", "tenant_id", "room_id", "track_id", "kind", "status", "destination", "started_at", "stopped_at")
+    __slots__ = ("egress_id", "tenant_id", "room_id", "track_id", "kind", "status", "destination", "started_at", "stopped_at", "failure_reason")
     EGRESS_ID_FIELD_NUMBER: _ClassVar[int]
     TENANT_ID_FIELD_NUMBER: _ClassVar[int]
     ROOM_ID_FIELD_NUMBER: _ClassVar[int]
@@ -38,6 +38,7 @@ class EgressInfo(_message.Message):
     DESTINATION_FIELD_NUMBER: _ClassVar[int]
     STARTED_AT_FIELD_NUMBER: _ClassVar[int]
     STOPPED_AT_FIELD_NUMBER: _ClassVar[int]
+    FAILURE_REASON_FIELD_NUMBER: _ClassVar[int]
     egress_id: str
     tenant_id: str
     room_id: str
@@ -47,7 +48,8 @@ class EgressInfo(_message.Message):
     destination: str
     started_at: _timestamp_pb2.Timestamp
     stopped_at: _timestamp_pb2.Timestamp
-    def __init__(self, egress_id: _Optional[str] = ..., tenant_id: _Optional[str] = ..., room_id: _Optional[str] = ..., track_id: _Optional[str] = ..., kind: _Optional[str] = ..., status: _Optional[_Union[EgressStatus, str]] = ..., destination: _Optional[str] = ..., started_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., stopped_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ...) -> None: ...
+    failure_reason: str
+    def __init__(self, egress_id: _Optional[str] = ..., tenant_id: _Optional[str] = ..., room_id: _Optional[str] = ..., track_id: _Optional[str] = ..., kind: _Optional[str] = ..., status: _Optional[_Union[EgressStatus, str]] = ..., destination: _Optional[str] = ..., started_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., stopped_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., failure_reason: _Optional[str] = ...) -> None: ...
 
 class StartRoomCompositeRequest(_message.Message):
     __slots__ = ("tenant_id", "room_id", "format", "destination", "options")
@@ -64,16 +66,18 @@ class StartRoomCompositeRequest(_message.Message):
     def __init__(self, tenant_id: _Optional[str] = ..., room_id: _Optional[str] = ..., format: _Optional[str] = ..., destination: _Optional[str] = ..., options: _Optional[str] = ...) -> None: ...
 
 class StartRoomCompositeResponse(_message.Message):
-    __slots__ = ("egress_id", "status", "message", "error")
+    __slots__ = ("egress_id", "status", "message", "error", "destination")
     EGRESS_ID_FIELD_NUMBER: _ClassVar[int]
     STATUS_FIELD_NUMBER: _ClassVar[int]
     MESSAGE_FIELD_NUMBER: _ClassVar[int]
     ERROR_FIELD_NUMBER: _ClassVar[int]
+    DESTINATION_FIELD_NUMBER: _ClassVar[int]
     egress_id: str
     status: EgressStatus
     message: str
     error: _dto_pb2.ApiError
-    def __init__(self, egress_id: _Optional[str] = ..., status: _Optional[_Union[EgressStatus, str]] = ..., message: _Optional[str] = ..., error: _Optional[_Union[_dto_pb2.ApiError, _Mapping]] = ...) -> None: ...
+    destination: str
+    def __init__(self, egress_id: _Optional[str] = ..., status: _Optional[_Union[EgressStatus, str]] = ..., message: _Optional[str] = ..., error: _Optional[_Union[_dto_pb2.ApiError, _Mapping]] = ..., destination: _Optional[str] = ...) -> None: ...
 
 class StartTrackEgressRequest(_message.Message):
     __slots__ = ("tenant_id", "room_id", "track_id", "format", "destination", "options")
@@ -92,16 +96,18 @@ class StartTrackEgressRequest(_message.Message):
     def __init__(self, tenant_id: _Optional[str] = ..., room_id: _Optional[str] = ..., track_id: _Optional[str] = ..., format: _Optional[str] = ..., destination: _Optional[str] = ..., options: _Optional[str] = ...) -> None: ...
 
 class StartTrackEgressResponse(_message.Message):
-    __slots__ = ("egress_id", "status", "message", "error")
+    __slots__ = ("egress_id", "status", "message", "error", "destination")
     EGRESS_ID_FIELD_NUMBER: _ClassVar[int]
     STATUS_FIELD_NUMBER: _ClassVar[int]
     MESSAGE_FIELD_NUMBER: _ClassVar[int]
     ERROR_FIELD_NUMBER: _ClassVar[int]
+    DESTINATION_FIELD_NUMBER: _ClassVar[int]
     egress_id: str
     status: EgressStatus
     message: str
     error: _dto_pb2.ApiError
-    def __init__(self, egress_id: _Optional[str] = ..., status: _Optional[_Union[EgressStatus, str]] = ..., message: _Optional[str] = ..., error: _Optional[_Union[_dto_pb2.ApiError, _Mapping]] = ...) -> None: ...
+    destination: str
+    def __init__(self, egress_id: _Optional[str] = ..., status: _Optional[_Union[EgressStatus, str]] = ..., message: _Optional[str] = ..., error: _Optional[_Union[_dto_pb2.ApiError, _Mapping]] = ..., destination: _Optional[str] = ...) -> None: ...
 
 class StopEgressRequest(_message.Message):
     __slots__ = ("tenant_id", "egress_id")

@@ -11,7 +11,7 @@ from typing import ClassVar as _ClassVar, Optional as _Optional, Union as _Union
 DESCRIPTOR: _descriptor.FileDescriptor
 
 class GuestPass(_message.Message):
-    __slots__ = ("guest_pass_id", "tenant_id", "room_id", "label", "token_hash", "max_uses", "use_count", "expires_at", "created_by", "revoked_by", "revoked_at", "last_used_at", "created_at", "updated_at", "wait_for_member")
+    __slots__ = ("guest_pass_id", "tenant_id", "room_id", "label", "token_hash", "max_uses", "use_count", "expires_at", "created_by", "revoked_by", "revoked_at", "last_used_at", "created_at", "updated_at", "wait_for_member", "needs_admission")
     GUEST_PASS_ID_FIELD_NUMBER: _ClassVar[int]
     TENANT_ID_FIELD_NUMBER: _ClassVar[int]
     ROOM_ID_FIELD_NUMBER: _ClassVar[int]
@@ -27,6 +27,7 @@ class GuestPass(_message.Message):
     CREATED_AT_FIELD_NUMBER: _ClassVar[int]
     UPDATED_AT_FIELD_NUMBER: _ClassVar[int]
     WAIT_FOR_MEMBER_FIELD_NUMBER: _ClassVar[int]
+    NEEDS_ADMISSION_FIELD_NUMBER: _ClassVar[int]
     guest_pass_id: str
     tenant_id: str
     room_id: str
@@ -42,4 +43,5 @@ class GuestPass(_message.Message):
     created_at: _timestamp_pb2.Timestamp
     updated_at: _timestamp_pb2.Timestamp
     wait_for_member: bool
-    def __init__(self, guest_pass_id: _Optional[str] = ..., tenant_id: _Optional[str] = ..., room_id: _Optional[str] = ..., label: _Optional[str] = ..., token_hash: _Optional[str] = ..., max_uses: _Optional[int] = ..., use_count: _Optional[int] = ..., expires_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., created_by: _Optional[str] = ..., revoked_by: _Optional[str] = ..., revoked_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., last_used_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., created_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., updated_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., wait_for_member: bool = ...) -> None: ...
+    needs_admission: bool
+    def __init__(self, guest_pass_id: _Optional[str] = ..., tenant_id: _Optional[str] = ..., room_id: _Optional[str] = ..., label: _Optional[str] = ..., token_hash: _Optional[str] = ..., max_uses: _Optional[int] = ..., use_count: _Optional[int] = ..., expires_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., created_by: _Optional[str] = ..., revoked_by: _Optional[str] = ..., revoked_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., last_used_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., created_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., updated_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., wait_for_member: bool = ..., needs_admission: bool = ...) -> None: ...

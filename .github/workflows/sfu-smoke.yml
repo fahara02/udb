@@ -89,7 +89,7 @@ jobs:
           set -euo pipefail
           python scripts/livekit_sfu_smoke.py \
             --broker 127.0.0.1:50082 \
-            --auth-broker 127.0.0.1:50081 \
+            --auth-broker 127.0.0.1:50082 \
             --username "$UDB_SFU_OPERATOR_USERNAME" \
             --password "$UDB_SFU_OPERATOR_PASSWORD" \
             --livekit-http http://127.0.0.1:57880 \
@@ -123,9 +123,12 @@ jobs:
           export UDB_CALLS_RESTART_LIVEKIT="$COMPOSE restart livekit"
           export UDB_CALLS_RESTART_BROKER="$COMPOSE restart udb-livekit && $COMPOSE up -d --wait udb-livekit"
           # The bucket the recording goes to, and the file in it afterwards.
-          mc() { docker run --rm --network udb-sfu-smoke_default -e MC_HOST_s=http://minio:minio123@minio:9000 minio/mc "$@"; }
+          mc() { $COMPOSE exec -T -e MC_HOST_s=http://minio:minio123@127.0.0.1:9000 minio mc "$@"; }
           mc mb --ignore-existing s/calls
           export UDB_CALLS_RECORD=1
+          # The recorder gives its Chrome 20 seconds; the first start reads it from disk.
+          timeout 90 $COMPOSE --profile sfu-record exec -T livekit-egress \
+            timeout 80 google-chrome --headless=new --no-sandbox --dump-dom about:blank > /dev/null 2>&1 || true
           node smoke.mjs
           mc ls --recursive s/calls/recordings/ | tee /dev/stderr | grep -q '\.mp4$'
 

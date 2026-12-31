@@ -546,10 +546,47 @@ pub async fn run_startup_lifecycle(
     force_sync: bool,
     dry_run: bool,
 ) -> Result<StartupLifecycleReport, String> {
-    let result = run_startup_lifecycle_core(runtime, manifest, schemas, force_sync, dry_run).await;
+    let result =
+        run_startup_lifecycle_core(runtime, manifest, schemas, force_sync, dry_run, false).await;
     #[cfg(feature = "http-client")]
     send_lifecycle_webhook(runtime, &result).await;
     result
+}
+
+/// Whether a start on this database would be refused by the schema lifecycle, without
+/// changing anything: a dry run that also applies every refusal of a real start (blocked
+/// changes, the approval plan, migration turned off, existing rows, backends the manifest
+/// needs, and, when nothing is pending, the live verification). Takes no lock, writes
+/// nothing and posts no webhook. `Err` is the report a failed start would give.
+pub(crate) async fn check_startup_lifecycle(
+    runtime: &DataBrokerRuntime,
+    manifest: &CatalogManifest,
+    schemas: &[ProtoSchema],
+    force_sync: bool,
+) -> Result<StartupLifecycleReport, String> {
+    run_startup_lifecycle_core(runtime, manifest, schemas, force_sync, true, true).await
+}
+
+/// The changes a start would plan from the recorded schema to these protos, from the
+/// same [`canonical_migration_changes`] the start's approval gate reads.
+pub(crate) async fn pending_start_changes(
+    runtime: &DataBrokerRuntime,
+    manifest: &CatalogManifest,
+    schemas: &[ProtoSchema],
+) -> Result<Vec<ChangeOperation>, String> {
+    let (merged, _) = crate::runtime::native_catalog::merge_native(manifest, schemas);
+    let recorded = runtime
+        .load_last_manifest_checksum_if_exists()
+        .await
+        .map_err(|err| err.message().to_string())?;
+    let prior = match recorded {
+        Some(checksum) => runtime
+            .load_manifest_by_checksum(&checksum)
+            .await
+            .map_err(|err| err.message().to_string())?,
+        None => None,
+    };
+    Ok(canonical_migration_changes(prior.as_ref(), &merged))
 }
 
 /// Best-effort migration completion webhook: builds a [`NotificationConfig`]
@@ -771,6 +808,8 @@ async fn run_startup_lifecycle_core(
     // GAP 8: dry_run=true generates all SQL but does NOT execute it; safe for
     // pre-flight review in production environments.
     dry_run: bool,
+    // With `dry_run`: refuse whatever a real start would refuse, instead of only planning.
+    judge: bool,
 ) -> Result<StartupLifecycleReport, String> {
     // Native services (auth, …) migrate through this same diff/apply engine:
     // merge their proto-derived schemas into the catalog so their tables are
@@ -1224,7 +1263,7 @@ async fn run_startup_lifecycle_core(
     // the escape hatch.
     if runtime.config().migration.skip_if_unchanged
         && !force_sync
-        && !dry_run
+        && (!dry_run || judge)
         && !runtime.config().migration.force_reseed
         && !runtime.config().migration.emergency_auto_alter
         && replay_prior_checksum.is_none()
@@ -1255,7 +1294,9 @@ async fn run_startup_lifecycle_core(
                 }
                 report.verified_tables = manifest.tables.len();
                 report.completed = true;
-                note_broker_version(runtime, &mut report, &stored, false).await;
+                if !dry_run {
+                    note_broker_version(runtime, &mut report, &stored, false).await;
+                }
                 tracing::info!(
                     schema_checksum = %stored,
                     "UDB fast start: proto manifest checksum unchanged — skipped \
@@ -1302,7 +1343,7 @@ async fn run_startup_lifecycle_core(
                 missing.len(),
                 missing.join("\n  - ")
             );
-            if dry_run || allow_degraded_backend_startup(runtime) {
+            if (dry_run && !judge) || allow_degraded_backend_startup(runtime) {
                 report.warnings.push(summary);
             } else {
                 // category=backend_missing (NOT schema drift).
@@ -1316,7 +1357,7 @@ async fn run_startup_lifecycle_core(
     // this was loaded a second time after the apply block, which meant every run
     // unconditionally re-executed hundreds of idempotent CREATE TABLE/INDEX
     // statements even when nothing had changed.
-    let prior_selection = if dry_run {
+    let prior_selection = if dry_run && !judge {
         load_prior_manifest_for_dry_run(runtime, manifest, &mut report, replay_prior_checksum)
             .await?
     } else {
@@ -1443,7 +1484,7 @@ async fn run_startup_lifecycle_core(
     // already-recorded artifact is skipped rather than re-approved.
     let canonical_changes = canonical_migration_changes(prior_manifest.as_ref(), manifest);
     let mut migration_authorized_via_plan = false;
-    if !dry_run && !checksum_unchanged {
+    if (!dry_run || judge) && !checksum_unchanged {
         let blocked: Vec<String> = canonical_changes
             .iter()
             .filter(|c| c.safety == ChangeSafety::Blocked)
@@ -1611,8 +1652,9 @@ async fn run_startup_lifecycle_core(
         .pre_migrate_sql
         .trim()
         .to_string();
-    if !pre_hook.is_empty() && !dry_run {
+    if !pre_hook.is_empty() && (!dry_run || judge) {
         match fs::read_to_string(&pre_hook) {
+            Ok(_) if dry_run => {}
             Ok(sql) => {
                 runtime
                     .execute_raw_sql(&sql, "pre_migrate_sql hook")
@@ -1659,8 +1701,14 @@ async fn run_startup_lifecycle_core(
         );
         report.applied_sql_artifacts = 0;
     } else {
-        check_rows_before_change(runtime, &mut report, manifest, &canonical_changes, dry_run)
-            .await?;
+        check_rows_before_change(
+            runtime,
+            &mut report,
+            manifest,
+            &canonical_changes,
+            dry_run && !judge,
+        )
+        .await?;
         let sql_artifacts = generate_bootstrap_sql(schemas, &SqlGenerationConfig::default())
             .map_err(|err| fail(runtime, &mut report, "generate_sql", err.to_string()))?;
         report.pending_migration_files = if dry_run {
@@ -2185,7 +2233,9 @@ async fn run_startup_lifecycle_core(
     let emergency_auto_alter = runtime.config().migration.emergency_auto_alter;
     let skip_unchanged_verify = runtime.config().migration.skip_unchanged_verify;
     let mut pg_drift: Vec<crate::runtime::core::ManifestDrift> = Vec::new();
-    if dry_run {
+    // A start with nothing pending verifies the schema as it is, so a check can too.
+    let verifies_as_is = judge && checksum_unchanged && !force_reseed && !force_sync;
+    if dry_run && !verifies_as_is {
         report.step(
             FsmState::Verifying,
             "dry-run mode — skipping pg_catalog verification (SQL not applied)".to_string(),

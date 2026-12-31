@@ -157,6 +157,40 @@ public sealed class UdbProject : IAsyncDisposable, IDisposable
             new WebRtcV1.TurnService.TurnServiceClient(_webrtcChannel),
             new WebRtcV1.SignalingService.SignalingServiceClient(_webrtcChannel),
             Headers);
+
+        // A service-account key is exchanged, never sent: the bearer it buys is
+        // attached to every call and renewed before it expires. A refused key is
+        // thrown here, at once.
+        if (!string.IsNullOrWhiteSpace(config.ApiKey) && string.IsNullOrWhiteSpace(config.BearerToken))
+        {
+            var session = new UdbApiKeySession(_authChannel, _metadata, config.ApiKey, onExchange: Adopt);
+            try
+            {
+                session.AccessToken();
+            }
+            catch
+            {
+                Dispose();
+                throw;
+            }
+            _credentials.UseApiKeySession(session);
+        }
+    }
+
+    /// <summary>Take the identity of a verified service principal; request and audit fields stay.</summary>
+    private void Adopt(AuthnV1.Principal principal)
+    {
+        _metadata = _metadata with
+        {
+            TenantId = principal.TenantId,
+            ProjectId = principal.ProjectId,
+            UserId = principal.UserId,
+            ServiceIdentity = principal.ServiceIdentity,
+            Scopes = principal.Scopes.ToArray(),
+            BearerToken = "",
+            ApiKey = "",
+        };
+        Auth.UpdateMetadata(_metadata);
     }
 
     /// <summary>Constructs a project facade. Async for symmetry with the other SDKs.</summary>

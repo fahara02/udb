@@ -33,6 +33,8 @@ private static final long serialVersionUID = 0L;
     displayName_ = "";
     metadata_ = "";
     userAgent_ = "";
+    role_ = 0;
+    personId_ = "";
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -262,6 +264,111 @@ private static final long serialVersionUID = 0L;
     return ttlSeconds_;
   }
 
+  public static final int ROLE_FIELD_NUMBER = 7;
+  private int role_ = 0;
+  /**
+   * <pre>
+   * What the person may do in the call; MEMBER when not given.
+   * </pre>
+   *
+   * <code>.udb.core.webrtc.entity.v1.PeerRole role = 7 [json_name = "role"];</code>
+   * @return The enum numeric value on the wire for role.
+   */
+  @java.lang.Override public int getRoleValue() {
+    return role_;
+  }
+  /**
+   * <pre>
+   * What the person may do in the call; MEMBER when not given.
+   * </pre>
+   *
+   * <code>.udb.core.webrtc.entity.v1.PeerRole role = 7 [json_name = "role"];</code>
+   * @return The role.
+   */
+  @java.lang.Override public com.udb.core.webrtc.entity.v1.PeerRole getRole() {
+    com.udb.core.webrtc.entity.v1.PeerRole result = com.udb.core.webrtc.entity.v1.PeerRole.forNumber(role_);
+    return result == null ? com.udb.core.webrtc.entity.v1.PeerRole.UNRECOGNIZED : result;
+  }
+
+  public static final int PERSON_ID_FIELD_NUMBER = 8;
+  @SuppressWarnings("serial")
+  private volatile java.lang.Object personId_ = "";
+  /**
+   * <pre>
+   * Your id of the person. One person is in a room once: a second join is refused
+   * with ALREADY_IN_CALL unless take_over is set. Empty: any number of times.
+   * </pre>
+   *
+   * <code>string person_id = 8 [json_name = "personId"];</code>
+   * @return The personId.
+   */
+  @java.lang.Override
+  public java.lang.String getPersonId() {
+    java.lang.Object ref = personId_;
+    if (ref instanceof java.lang.String) {
+      return (java.lang.String) ref;
+    } else {
+      com.google.protobuf.ByteString bs =
+          (com.google.protobuf.ByteString) ref;
+      java.lang.String s = bs.toStringUtf8();
+      personId_ = s;
+      return s;
+    }
+  }
+  /**
+   * <pre>
+   * Your id of the person. One person is in a room once: a second join is refused
+   * with ALREADY_IN_CALL unless take_over is set. Empty: any number of times.
+   * </pre>
+   *
+   * <code>string person_id = 8 [json_name = "personId"];</code>
+   * @return The bytes for personId.
+   */
+  @java.lang.Override
+  public com.google.protobuf.ByteString
+      getPersonIdBytes() {
+    java.lang.Object ref = personId_;
+    if (ref instanceof java.lang.String) {
+      com.google.protobuf.ByteString b =
+          com.google.protobuf.ByteString.copyFromUtf8(
+              (java.lang.String) ref);
+      personId_ = b;
+      return b;
+    } else {
+      return (com.google.protobuf.ByteString) ref;
+    }
+  }
+
+  public static final int TAKE_OVER_FIELD_NUMBER = 9;
+  private boolean takeOver_ = false;
+  /**
+   * <pre>
+   * Put the person's other device out of the call and take its place.
+   * </pre>
+   *
+   * <code>bool take_over = 9 [json_name = "takeOver"];</code>
+   * @return The takeOver.
+   */
+  @java.lang.Override
+  public boolean getTakeOver() {
+    return takeOver_;
+  }
+
+  public static final int NEEDS_ADMISSION_FIELD_NUMBER = 10;
+  private boolean needsAdmission_ = false;
+  /**
+   * <pre>
+   * A host lets the person in first (PeerService/ControlCall).
+   * </pre>
+   *
+   * <code>bool needs_admission = 10 [json_name = "needsAdmission"];</code>
+   * @return The needsAdmission.
+   */
+  @java.lang.Override
+  public boolean getNeedsAdmission() {
+    return needsAdmission_;
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -294,6 +401,18 @@ private static final long serialVersionUID = 0L;
     if (ttlSeconds_ != 0) {
       output.writeInt32(6, ttlSeconds_);
     }
+    if (role_ != com.udb.core.webrtc.entity.v1.PeerRole.PEER_ROLE_UNSPECIFIED.getNumber()) {
+      output.writeEnum(7, role_);
+    }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(personId_)) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 8, personId_);
+    }
+    if (takeOver_ != false) {
+      output.writeBool(9, takeOver_);
+    }
+    if (needsAdmission_ != false) {
+      output.writeBool(10, needsAdmission_);
+    }
     getUnknownFields().writeTo(output);
   }
 
@@ -322,6 +441,21 @@ private static final long serialVersionUID = 0L;
       size += com.google.protobuf.CodedOutputStream
         .computeInt32Size(6, ttlSeconds_);
     }
+    if (role_ != com.udb.core.webrtc.entity.v1.PeerRole.PEER_ROLE_UNSPECIFIED.getNumber()) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeEnumSize(7, role_);
+    }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(personId_)) {
+      size += com.google.protobuf.GeneratedMessage.computeStringSize(8, personId_);
+    }
+    if (takeOver_ != false) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeBoolSize(9, takeOver_);
+    }
+    if (needsAdmission_ != false) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeBoolSize(10, needsAdmission_);
+    }
     size += getUnknownFields().getSerializedSize();
     memoizedSize = size;
     return size;
@@ -349,6 +483,13 @@ private static final long serialVersionUID = 0L;
         .equals(other.getUserAgent())) return false;
     if (getTtlSeconds()
         != other.getTtlSeconds()) return false;
+    if (role_ != other.role_) return false;
+    if (!getPersonId()
+        .equals(other.getPersonId())) return false;
+    if (getTakeOver()
+        != other.getTakeOver()) return false;
+    if (getNeedsAdmission()
+        != other.getNeedsAdmission()) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -372,6 +513,16 @@ private static final long serialVersionUID = 0L;
     hash = (53 * hash) + getUserAgent().hashCode();
     hash = (37 * hash) + TTL_SECONDS_FIELD_NUMBER;
     hash = (53 * hash) + getTtlSeconds();
+    hash = (37 * hash) + ROLE_FIELD_NUMBER;
+    hash = (53 * hash) + role_;
+    hash = (37 * hash) + PERSON_ID_FIELD_NUMBER;
+    hash = (53 * hash) + getPersonId().hashCode();
+    hash = (37 * hash) + TAKE_OVER_FIELD_NUMBER;
+    hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
+        getTakeOver());
+    hash = (37 * hash) + NEEDS_ADMISSION_FIELD_NUMBER;
+    hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
+        getNeedsAdmission());
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -509,6 +660,10 @@ private static final long serialVersionUID = 0L;
       metadata_ = "";
       userAgent_ = "";
       ttlSeconds_ = 0;
+      role_ = 0;
+      personId_ = "";
+      takeOver_ = false;
+      needsAdmission_ = false;
       return this;
     }
 
@@ -560,6 +715,18 @@ private static final long serialVersionUID = 0L;
       if (((from_bitField0_ & 0x00000020) != 0)) {
         result.ttlSeconds_ = ttlSeconds_;
       }
+      if (((from_bitField0_ & 0x00000040) != 0)) {
+        result.role_ = role_;
+      }
+      if (((from_bitField0_ & 0x00000080) != 0)) {
+        result.personId_ = personId_;
+      }
+      if (((from_bitField0_ & 0x00000100) != 0)) {
+        result.takeOver_ = takeOver_;
+      }
+      if (((from_bitField0_ & 0x00000200) != 0)) {
+        result.needsAdmission_ = needsAdmission_;
+      }
     }
 
     @java.lang.Override
@@ -601,6 +768,20 @@ private static final long serialVersionUID = 0L;
       }
       if (other.getTtlSeconds() != 0) {
         setTtlSeconds(other.getTtlSeconds());
+      }
+      if (other.role_ != 0) {
+        setRoleValue(other.getRoleValue());
+      }
+      if (!other.getPersonId().isEmpty()) {
+        personId_ = other.personId_;
+        bitField0_ |= 0x00000080;
+        onChanged();
+      }
+      if (other.getTakeOver() != false) {
+        setTakeOver(other.getTakeOver());
+      }
+      if (other.getNeedsAdmission() != false) {
+        setNeedsAdmission(other.getNeedsAdmission());
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -658,6 +839,26 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000020;
               break;
             } // case 48
+            case 56: {
+              role_ = input.readEnum();
+              bitField0_ |= 0x00000040;
+              break;
+            } // case 56
+            case 66: {
+              personId_ = input.readStringRequireUtf8();
+              bitField0_ |= 0x00000080;
+              break;
+            } // case 66
+            case 72: {
+              takeOver_ = input.readBool();
+              bitField0_ |= 0x00000100;
+              break;
+            } // case 72
+            case 80: {
+              needsAdmission_ = input.readBool();
+              bitField0_ |= 0x00000200;
+              break;
+            } // case 80
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -1083,6 +1284,262 @@ private static final long serialVersionUID = 0L;
     public Builder clearTtlSeconds() {
       bitField0_ = (bitField0_ & ~0x00000020);
       ttlSeconds_ = 0;
+      onChanged();
+      return this;
+    }
+
+    private int role_ = 0;
+    /**
+     * <pre>
+     * What the person may do in the call; MEMBER when not given.
+     * </pre>
+     *
+     * <code>.udb.core.webrtc.entity.v1.PeerRole role = 7 [json_name = "role"];</code>
+     * @return The enum numeric value on the wire for role.
+     */
+    @java.lang.Override public int getRoleValue() {
+      return role_;
+    }
+    /**
+     * <pre>
+     * What the person may do in the call; MEMBER when not given.
+     * </pre>
+     *
+     * <code>.udb.core.webrtc.entity.v1.PeerRole role = 7 [json_name = "role"];</code>
+     * @param value The enum numeric value on the wire for role to set.
+     * @return This builder for chaining.
+     */
+    public Builder setRoleValue(int value) {
+      role_ = value;
+      bitField0_ |= 0x00000040;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * What the person may do in the call; MEMBER when not given.
+     * </pre>
+     *
+     * <code>.udb.core.webrtc.entity.v1.PeerRole role = 7 [json_name = "role"];</code>
+     * @return The role.
+     */
+    @java.lang.Override
+    public com.udb.core.webrtc.entity.v1.PeerRole getRole() {
+      com.udb.core.webrtc.entity.v1.PeerRole result = com.udb.core.webrtc.entity.v1.PeerRole.forNumber(role_);
+      return result == null ? com.udb.core.webrtc.entity.v1.PeerRole.UNRECOGNIZED : result;
+    }
+    /**
+     * <pre>
+     * What the person may do in the call; MEMBER when not given.
+     * </pre>
+     *
+     * <code>.udb.core.webrtc.entity.v1.PeerRole role = 7 [json_name = "role"];</code>
+     * @param value The role to set.
+     * @return This builder for chaining.
+     */
+    public Builder setRole(com.udb.core.webrtc.entity.v1.PeerRole value) {
+      if (value == null) { throw new NullPointerException(); }
+      bitField0_ |= 0x00000040;
+      role_ = value.getNumber();
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * What the person may do in the call; MEMBER when not given.
+     * </pre>
+     *
+     * <code>.udb.core.webrtc.entity.v1.PeerRole role = 7 [json_name = "role"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearRole() {
+      bitField0_ = (bitField0_ & ~0x00000040);
+      role_ = 0;
+      onChanged();
+      return this;
+    }
+
+    private java.lang.Object personId_ = "";
+    /**
+     * <pre>
+     * Your id of the person. One person is in a room once: a second join is refused
+     * with ALREADY_IN_CALL unless take_over is set. Empty: any number of times.
+     * </pre>
+     *
+     * <code>string person_id = 8 [json_name = "personId"];</code>
+     * @return The personId.
+     */
+    public java.lang.String getPersonId() {
+      java.lang.Object ref = personId_;
+      if (!(ref instanceof java.lang.String)) {
+        com.google.protobuf.ByteString bs =
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        personId_ = s;
+        return s;
+      } else {
+        return (java.lang.String) ref;
+      }
+    }
+    /**
+     * <pre>
+     * Your id of the person. One person is in a room once: a second join is refused
+     * with ALREADY_IN_CALL unless take_over is set. Empty: any number of times.
+     * </pre>
+     *
+     * <code>string person_id = 8 [json_name = "personId"];</code>
+     * @return The bytes for personId.
+     */
+    public com.google.protobuf.ByteString
+        getPersonIdBytes() {
+      java.lang.Object ref = personId_;
+      if (ref instanceof String) {
+        com.google.protobuf.ByteString b =
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        personId_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+    /**
+     * <pre>
+     * Your id of the person. One person is in a room once: a second join is refused
+     * with ALREADY_IN_CALL unless take_over is set. Empty: any number of times.
+     * </pre>
+     *
+     * <code>string person_id = 8 [json_name = "personId"];</code>
+     * @param value The personId to set.
+     * @return This builder for chaining.
+     */
+    public Builder setPersonId(
+        java.lang.String value) {
+      if (value == null) { throw new NullPointerException(); }
+      personId_ = value;
+      bitField0_ |= 0x00000080;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Your id of the person. One person is in a room once: a second join is refused
+     * with ALREADY_IN_CALL unless take_over is set. Empty: any number of times.
+     * </pre>
+     *
+     * <code>string person_id = 8 [json_name = "personId"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearPersonId() {
+      personId_ = getDefaultInstance().getPersonId();
+      bitField0_ = (bitField0_ & ~0x00000080);
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Your id of the person. One person is in a room once: a second join is refused
+     * with ALREADY_IN_CALL unless take_over is set. Empty: any number of times.
+     * </pre>
+     *
+     * <code>string person_id = 8 [json_name = "personId"];</code>
+     * @param value The bytes for personId to set.
+     * @return This builder for chaining.
+     */
+    public Builder setPersonIdBytes(
+        com.google.protobuf.ByteString value) {
+      if (value == null) { throw new NullPointerException(); }
+      checkByteStringIsUtf8(value);
+      personId_ = value;
+      bitField0_ |= 0x00000080;
+      onChanged();
+      return this;
+    }
+
+    private boolean takeOver_ ;
+    /**
+     * <pre>
+     * Put the person's other device out of the call and take its place.
+     * </pre>
+     *
+     * <code>bool take_over = 9 [json_name = "takeOver"];</code>
+     * @return The takeOver.
+     */
+    @java.lang.Override
+    public boolean getTakeOver() {
+      return takeOver_;
+    }
+    /**
+     * <pre>
+     * Put the person's other device out of the call and take its place.
+     * </pre>
+     *
+     * <code>bool take_over = 9 [json_name = "takeOver"];</code>
+     * @param value The takeOver to set.
+     * @return This builder for chaining.
+     */
+    public Builder setTakeOver(boolean value) {
+
+      takeOver_ = value;
+      bitField0_ |= 0x00000100;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Put the person's other device out of the call and take its place.
+     * </pre>
+     *
+     * <code>bool take_over = 9 [json_name = "takeOver"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearTakeOver() {
+      bitField0_ = (bitField0_ & ~0x00000100);
+      takeOver_ = false;
+      onChanged();
+      return this;
+    }
+
+    private boolean needsAdmission_ ;
+    /**
+     * <pre>
+     * A host lets the person in first (PeerService/ControlCall).
+     * </pre>
+     *
+     * <code>bool needs_admission = 10 [json_name = "needsAdmission"];</code>
+     * @return The needsAdmission.
+     */
+    @java.lang.Override
+    public boolean getNeedsAdmission() {
+      return needsAdmission_;
+    }
+    /**
+     * <pre>
+     * A host lets the person in first (PeerService/ControlCall).
+     * </pre>
+     *
+     * <code>bool needs_admission = 10 [json_name = "needsAdmission"];</code>
+     * @param value The needsAdmission to set.
+     * @return This builder for chaining.
+     */
+    public Builder setNeedsAdmission(boolean value) {
+
+      needsAdmission_ = value;
+      bitField0_ |= 0x00000200;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * A host lets the person in first (PeerService/ControlCall).
+     * </pre>
+     *
+     * <code>bool needs_admission = 10 [json_name = "needsAdmission"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearNeedsAdmission() {
+      bitField0_ = (bitField0_ & ~0x00000200);
+      needsAdmission_ = false;
       onChanged();
       return this;
     }

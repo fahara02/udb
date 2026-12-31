@@ -89,6 +89,10 @@ private static final long serialVersionUID = 0L;
   @SuppressWarnings("serial")
   private volatile java.lang.Object roomId_ = "";
   /**
+   * <pre>
+   * The room the pass opens: the server-assigned room_id of CreateRoom, a UUID.
+   * </pre>
+   *
    * <code>string room_id = 2 [json_name = "roomId"];</code>
    * @return The roomId.
    */
@@ -106,6 +110,10 @@ private static final long serialVersionUID = 0L;
     }
   }
   /**
+   * <pre>
+   * The room the pass opens: the server-assigned room_id of CreateRoom, a UUID.
+   * </pre>
+   *
    * <code>string room_id = 2 [json_name = "roomId"];</code>
    * @return The bytes for roomId.
    */
@@ -219,6 +227,22 @@ private static final long serialVersionUID = 0L;
     return waitForMember_;
   }
 
+  public static final int NEEDS_ADMISSION_FIELD_NUMBER = 7;
+  private boolean needsAdmission_ = false;
+  /**
+   * <pre>
+   * A host lets each guest in (PeerService/ControlCall). Until then the join
+   * answers with waiting = true and without media.
+   * </pre>
+   *
+   * <code>bool needs_admission = 7 [json_name = "needsAdmission"];</code>
+   * @return The needsAdmission.
+   */
+  @java.lang.Override
+  public boolean getNeedsAdmission() {
+    return needsAdmission_;
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -251,6 +275,9 @@ private static final long serialVersionUID = 0L;
     if (waitForMember_ != false) {
       output.writeBool(6, waitForMember_);
     }
+    if (needsAdmission_ != false) {
+      output.writeBool(7, needsAdmission_);
+    }
     getUnknownFields().writeTo(output);
   }
 
@@ -281,6 +308,10 @@ private static final long serialVersionUID = 0L;
       size += com.google.protobuf.CodedOutputStream
         .computeBoolSize(6, waitForMember_);
     }
+    if (needsAdmission_ != false) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeBoolSize(7, needsAdmission_);
+    }
     size += getUnknownFields().getSerializedSize();
     memoizedSize = size;
     return size;
@@ -308,6 +339,8 @@ private static final long serialVersionUID = 0L;
         != other.getMaxUses()) return false;
     if (getWaitForMember()
         != other.getWaitForMember()) return false;
+    if (getNeedsAdmission()
+        != other.getNeedsAdmission()) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -333,6 +366,9 @@ private static final long serialVersionUID = 0L;
     hash = (37 * hash) + WAIT_FOR_MEMBER_FIELD_NUMBER;
     hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
         getWaitForMember());
+    hash = (37 * hash) + NEEDS_ADMISSION_FIELD_NUMBER;
+    hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
+        getNeedsAdmission());
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -470,6 +506,7 @@ private static final long serialVersionUID = 0L;
       ttlSeconds_ = 0L;
       maxUses_ = 0;
       waitForMember_ = false;
+      needsAdmission_ = false;
       return this;
     }
 
@@ -521,6 +558,9 @@ private static final long serialVersionUID = 0L;
       if (((from_bitField0_ & 0x00000020) != 0)) {
         result.waitForMember_ = waitForMember_;
       }
+      if (((from_bitField0_ & 0x00000040) != 0)) {
+        result.needsAdmission_ = needsAdmission_;
+      }
     }
 
     @java.lang.Override
@@ -558,6 +598,9 @@ private static final long serialVersionUID = 0L;
       }
       if (other.getWaitForMember() != false) {
         setWaitForMember(other.getWaitForMember());
+      }
+      if (other.getNeedsAdmission() != false) {
+        setNeedsAdmission(other.getNeedsAdmission());
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -615,6 +658,11 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000020;
               break;
             } // case 48
+            case 56: {
+              needsAdmission_ = input.readBool();
+              bitField0_ |= 0x00000040;
+              break;
+            } // case 56
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -706,6 +754,10 @@ private static final long serialVersionUID = 0L;
 
     private java.lang.Object roomId_ = "";
     /**
+     * <pre>
+     * The room the pass opens: the server-assigned room_id of CreateRoom, a UUID.
+     * </pre>
+     *
      * <code>string room_id = 2 [json_name = "roomId"];</code>
      * @return The roomId.
      */
@@ -722,6 +774,10 @@ private static final long serialVersionUID = 0L;
       }
     }
     /**
+     * <pre>
+     * The room the pass opens: the server-assigned room_id of CreateRoom, a UUID.
+     * </pre>
+     *
      * <code>string room_id = 2 [json_name = "roomId"];</code>
      * @return The bytes for roomId.
      */
@@ -739,6 +795,10 @@ private static final long serialVersionUID = 0L;
       }
     }
     /**
+     * <pre>
+     * The room the pass opens: the server-assigned room_id of CreateRoom, a UUID.
+     * </pre>
+     *
      * <code>string room_id = 2 [json_name = "roomId"];</code>
      * @param value The roomId to set.
      * @return This builder for chaining.
@@ -752,6 +812,10 @@ private static final long serialVersionUID = 0L;
       return this;
     }
     /**
+     * <pre>
+     * The room the pass opens: the server-assigned room_id of CreateRoom, a UUID.
+     * </pre>
+     *
      * <code>string room_id = 2 [json_name = "roomId"];</code>
      * @return This builder for chaining.
      */
@@ -762,6 +826,10 @@ private static final long serialVersionUID = 0L;
       return this;
     }
     /**
+     * <pre>
+     * The room the pass opens: the server-assigned room_id of CreateRoom, a UUID.
+     * </pre>
+     *
      * <code>string room_id = 2 [json_name = "roomId"];</code>
      * @param value The bytes for roomId to set.
      * @return This builder for chaining.
@@ -1005,6 +1073,53 @@ private static final long serialVersionUID = 0L;
     public Builder clearWaitForMember() {
       bitField0_ = (bitField0_ & ~0x00000020);
       waitForMember_ = false;
+      onChanged();
+      return this;
+    }
+
+    private boolean needsAdmission_ ;
+    /**
+     * <pre>
+     * A host lets each guest in (PeerService/ControlCall). Until then the join
+     * answers with waiting = true and without media.
+     * </pre>
+     *
+     * <code>bool needs_admission = 7 [json_name = "needsAdmission"];</code>
+     * @return The needsAdmission.
+     */
+    @java.lang.Override
+    public boolean getNeedsAdmission() {
+      return needsAdmission_;
+    }
+    /**
+     * <pre>
+     * A host lets each guest in (PeerService/ControlCall). Until then the join
+     * answers with waiting = true and without media.
+     * </pre>
+     *
+     * <code>bool needs_admission = 7 [json_name = "needsAdmission"];</code>
+     * @param value The needsAdmission to set.
+     * @return This builder for chaining.
+     */
+    public Builder setNeedsAdmission(boolean value) {
+
+      needsAdmission_ = value;
+      bitField0_ |= 0x00000040;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * A host lets each guest in (PeerService/ControlCall). Until then the join
+     * answers with waiting = true and without media.
+     * </pre>
+     *
+     * <code>bool needs_admission = 7 [json_name = "needsAdmission"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearNeedsAdmission() {
+      bitField0_ = (bitField0_ & ~0x00000040);
+      needsAdmission_ = false;
       onChanged();
       return this;
     }

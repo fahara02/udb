@@ -26,6 +26,77 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+type CallAction int32
+
+const (
+	CallAction_CALL_ACTION_UNSPECIFIED CallAction = 0
+	// Change nothing; the answer lists who is in the call and who waits.
+	CallAction_CALL_ACTION_LIST CallAction = 1
+	// Let a waiting person in. Letting them in twice is the same as once.
+	CallAction_CALL_ACTION_ADMIT CallAction = 2
+	// Turn a waiting person away.
+	CallAction_CALL_ACTION_DENY CallAction = 3
+	// Give peer_id the role in `role`; what the role may do applies at once.
+	CallAction_CALL_ACTION_SET_ROLE CallAction = 4
+	// Mute the microphone of peer_id, or of everyone but the host asking when
+	// peer_id is empty. A person can turn their own microphone on again.
+	CallAction_CALL_ACTION_MUTE   CallAction = 5
+	CallAction_CALL_ACTION_REMOVE CallAction = 6
+	// Close the room for everyone.
+	CallAction_CALL_ACTION_END CallAction = 7
+)
+
+// Enum value maps for CallAction.
+var (
+	CallAction_name = map[int32]string{
+		0: "CALL_ACTION_UNSPECIFIED",
+		1: "CALL_ACTION_LIST",
+		2: "CALL_ACTION_ADMIT",
+		3: "CALL_ACTION_DENY",
+		4: "CALL_ACTION_SET_ROLE",
+		5: "CALL_ACTION_MUTE",
+		6: "CALL_ACTION_REMOVE",
+		7: "CALL_ACTION_END",
+	}
+	CallAction_value = map[string]int32{
+		"CALL_ACTION_UNSPECIFIED": 0,
+		"CALL_ACTION_LIST":        1,
+		"CALL_ACTION_ADMIT":       2,
+		"CALL_ACTION_DENY":        3,
+		"CALL_ACTION_SET_ROLE":    4,
+		"CALL_ACTION_MUTE":        5,
+		"CALL_ACTION_REMOVE":      6,
+		"CALL_ACTION_END":         7,
+	}
+)
+
+func (x CallAction) Enum() *CallAction {
+	p := new(CallAction)
+	*p = x
+	return p
+}
+
+func (x CallAction) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (CallAction) Descriptor() protoreflect.EnumDescriptor {
+	return file_udb_core_webrtc_services_v1_webrtc_service_proto_enumTypes[0].Descriptor()
+}
+
+func (CallAction) Type() protoreflect.EnumType {
+	return &file_udb_core_webrtc_services_v1_webrtc_service_proto_enumTypes[0]
+}
+
+func (x CallAction) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use CallAction.Descriptor instead.
+func (CallAction) EnumDescriptor() ([]byte, []int) {
+	return file_udb_core_webrtc_services_v1_webrtc_service_proto_rawDescGZIP(), []int{0}
+}
+
 type CreateRoomRequest struct {
 	state           protoimpl.MessageState `protogen:"open.v1"`
 	TenantId        string                 `protobuf:"bytes,1,opt,name=tenant_id,json=tenantId,proto3" json:"tenant_id,omitempty"`
@@ -676,10 +747,11 @@ type GuestPassInfo struct {
 	RevokedBy  string                 `protobuf:"bytes,11,opt,name=revoked_by,json=revokedBy,proto3" json:"revoked_by,omitempty"`
 	LastUsedAt *timestamppb.Timestamp `protobuf:"bytes,12,opt,name=last_used_at,json=lastUsedAt,proto3" json:"last_used_at,omitempty"`
 	// ACTIVE | EXPIRED | REVOKED | USED_UP, at the time of the answer.
-	Status        string `protobuf:"bytes,13,opt,name=status,proto3" json:"status,omitempty"`
-	WaitForMember bool   `protobuf:"varint,14,opt,name=wait_for_member,json=waitForMember,proto3" json:"wait_for_member,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Status         string `protobuf:"bytes,13,opt,name=status,proto3" json:"status,omitempty"`
+	WaitForMember  bool   `protobuf:"varint,14,opt,name=wait_for_member,json=waitForMember,proto3" json:"wait_for_member,omitempty"`
+	NeedsAdmission bool   `protobuf:"varint,15,opt,name=needs_admission,json=needsAdmission,proto3" json:"needs_admission,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *GuestPassInfo) Reset() {
@@ -810,10 +882,18 @@ func (x *GuestPassInfo) GetWaitForMember() bool {
 	return false
 }
 
+func (x *GuestPassInfo) GetNeedsAdmission() bool {
+	if x != nil {
+		return x.NeedsAdmission
+	}
+	return false
+}
+
 type CreateGuestPassRequest struct {
 	state    protoimpl.MessageState `protogen:"open.v1"`
 	TenantId string                 `protobuf:"bytes,1,opt,name=tenant_id,json=tenantId,proto3" json:"tenant_id,omitempty"`
-	RoomId   string                 `protobuf:"bytes,2,opt,name=room_id,json=roomId,proto3" json:"room_id,omitempty"`
+	// The room the pass opens: the server-assigned room_id of CreateRoom, a UUID.
+	RoomId string `protobuf:"bytes,2,opt,name=room_id,json=roomId,proto3" json:"room_id,omitempty"`
 	// What the pass is for, at most 255 characters. Guests do not see it.
 	Label string `protobuf:"bytes,3,opt,name=label,proto3" json:"label,omitempty"`
 	// How long guests can join with it: 0 = 24 hours; at most 30 days.
@@ -825,8 +905,11 @@ type CreateGuestPassRequest struct {
 	// the call, and are put back outside when the last member leaves. The refusal
 	// while waiting is NO_MEMBER_PRESENT.
 	WaitForMember bool `protobuf:"varint,6,opt,name=wait_for_member,json=waitForMember,proto3" json:"wait_for_member,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	// A host lets each guest in (PeerService/ControlCall). Until then the join
+	// answers with waiting = true and without media.
+	NeedsAdmission bool `protobuf:"varint,7,opt,name=needs_admission,json=needsAdmission,proto3" json:"needs_admission,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *CreateGuestPassRequest) Reset() {
@@ -897,6 +980,13 @@ func (x *CreateGuestPassRequest) GetMaxUses() int32 {
 func (x *CreateGuestPassRequest) GetWaitForMember() bool {
 	if x != nil {
 		return x.WaitForMember
+	}
+	return false
+}
+
+func (x *CreateGuestPassRequest) GetNeedsAdmission() bool {
+	if x != nil {
+		return x.NeedsAdmission
 	}
 	return false
 }
@@ -1306,7 +1396,11 @@ type JoinRoomAsGuestResponse struct {
 	IceServers []*IceServer `protobuf:"bytes,8,rep,name=ice_servers,json=iceServers,proto3" json:"ice_servers,omitempty"`
 	// Proof that the holder is this guest: a later JoinRoomAsGuest and
 	// LeaveSession take it.
-	ResumeToken   string `protobuf:"bytes,9,opt,name=resume_token,json=resumeToken,proto3" json:"resume_token,omitempty"`
+	ResumeToken string `protobuf:"bytes,9,opt,name=resume_token,json=resumeToken,proto3" json:"resume_token,omitempty"`
+	// A host has not let the person in yet: there is no media in this answer. Ask
+	// again with the resume_token every few seconds; a person who does not is
+	// forgotten after a while.
+	Waiting       bool `protobuf:"varint,10,opt,name=waiting,proto3" json:"waiting,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1402,6 +1496,13 @@ func (x *JoinRoomAsGuestResponse) GetResumeToken() string {
 		return x.ResumeToken
 	}
 	return ""
+}
+
+func (x *JoinRoomAsGuestResponse) GetWaiting() bool {
+	if x != nil {
+		return x.Waiting
+	}
+	return false
 }
 
 type JoinRoomRequest struct {
@@ -1542,15 +1643,24 @@ func (x *JoinRoomResponse) GetError() *v1.ApiError {
 }
 
 type JoinSessionRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	TenantId      string                 `protobuf:"bytes,1,opt,name=tenant_id,json=tenantId,proto3" json:"tenant_id,omitempty"`
-	RoomId        string                 `protobuf:"bytes,2,opt,name=room_id,json=roomId,proto3" json:"room_id,omitempty"`
-	DisplayName   string                 `protobuf:"bytes,3,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
-	Metadata      string                 `protobuf:"bytes,4,opt,name=metadata,proto3" json:"metadata,omitempty"` // JSON
-	UserAgent     string                 `protobuf:"bytes,5,opt,name=user_agent,json=userAgent,proto3" json:"user_agent,omitempty"`
-	TtlSeconds    int32                  `protobuf:"varint,6,opt,name=ttl_seconds,json=ttlSeconds,proto3" json:"ttl_seconds,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state       protoimpl.MessageState `protogen:"open.v1"`
+	TenantId    string                 `protobuf:"bytes,1,opt,name=tenant_id,json=tenantId,proto3" json:"tenant_id,omitempty"`
+	RoomId      string                 `protobuf:"bytes,2,opt,name=room_id,json=roomId,proto3" json:"room_id,omitempty"`
+	DisplayName string                 `protobuf:"bytes,3,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
+	Metadata    string                 `protobuf:"bytes,4,opt,name=metadata,proto3" json:"metadata,omitempty"` // JSON
+	UserAgent   string                 `protobuf:"bytes,5,opt,name=user_agent,json=userAgent,proto3" json:"user_agent,omitempty"`
+	TtlSeconds  int32                  `protobuf:"varint,6,opt,name=ttl_seconds,json=ttlSeconds,proto3" json:"ttl_seconds,omitempty"`
+	// What the person may do in the call; MEMBER when not given.
+	Role v11.PeerRole `protobuf:"varint,7,opt,name=role,proto3,enum=udb.core.webrtc.entity.v1.PeerRole" json:"role,omitempty"`
+	// Your id of the person. One person is in a room once: a second join is refused
+	// with ALREADY_IN_CALL unless take_over is set. Empty: any number of times.
+	PersonId string `protobuf:"bytes,8,opt,name=person_id,json=personId,proto3" json:"person_id,omitempty"`
+	// Put the person's other device out of the call and take its place.
+	TakeOver bool `protobuf:"varint,9,opt,name=take_over,json=takeOver,proto3" json:"take_over,omitempty"`
+	// A host lets the person in first (PeerService/ControlCall).
+	NeedsAdmission bool `protobuf:"varint,10,opt,name=needs_admission,json=needsAdmission,proto3" json:"needs_admission,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *JoinSessionRequest) Reset() {
@@ -1625,6 +1735,34 @@ func (x *JoinSessionRequest) GetTtlSeconds() int32 {
 	return 0
 }
 
+func (x *JoinSessionRequest) GetRole() v11.PeerRole {
+	if x != nil {
+		return x.Role
+	}
+	return v11.PeerRole(0)
+}
+
+func (x *JoinSessionRequest) GetPersonId() string {
+	if x != nil {
+		return x.PersonId
+	}
+	return ""
+}
+
+func (x *JoinSessionRequest) GetTakeOver() bool {
+	if x != nil {
+		return x.TakeOver
+	}
+	return false
+}
+
+func (x *JoinSessionRequest) GetNeedsAdmission() bool {
+	if x != nil {
+		return x.NeedsAdmission
+	}
+	return false
+}
+
 type JoinSessionResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Peer          *v11.Peer              `protobuf:"bytes,1,opt,name=peer,proto3" json:"peer,omitempty"`
@@ -1643,7 +1781,11 @@ type JoinSessionResponse struct {
 	SfuTokenExpiresAt *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=sfu_token_expires_at,json=sfuTokenExpiresAt,proto3" json:"sfu_token_expires_at,omitempty"`
 	// Proof that the holder is this peer: ResumeSession and LeaveSession take it.
 	// Keep it as long as the call.
-	ResumeToken   string `protobuf:"bytes,9,opt,name=resume_token,json=resumeToken,proto3" json:"resume_token,omitempty"`
+	ResumeToken string `protobuf:"bytes,9,opt,name=resume_token,json=resumeToken,proto3" json:"resume_token,omitempty"`
+	// A host has not let the person in yet: there is no media in this answer. Ask
+	// again with the resume_token every few seconds; a person who does not is
+	// forgotten after a while.
+	Waiting       bool `protobuf:"varint,10,opt,name=waiting,proto3" json:"waiting,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1741,6 +1883,13 @@ func (x *JoinSessionResponse) GetResumeToken() string {
 	return ""
 }
 
+func (x *JoinSessionResponse) GetWaiting() bool {
+	if x != nil {
+		return x.Waiting
+	}
+	return false
+}
+
 type ResumeSessionRequest struct {
 	state    protoimpl.MessageState `protogen:"open.v1"`
 	TenantId string                 `protobuf:"bytes,1,opt,name=tenant_id,json=tenantId,proto3" json:"tenant_id,omitempty"`
@@ -1818,7 +1967,11 @@ type ResumeSessionResponse struct {
 	SfuTokenExpiresAt *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=sfu_token_expires_at,json=sfuTokenExpiresAt,proto3" json:"sfu_token_expires_at,omitempty"`
 	// Proof that the holder is this peer: ResumeSession and LeaveSession take it.
 	// Keep it as long as the call.
-	ResumeToken   string `protobuf:"bytes,9,opt,name=resume_token,json=resumeToken,proto3" json:"resume_token,omitempty"`
+	ResumeToken string `protobuf:"bytes,9,opt,name=resume_token,json=resumeToken,proto3" json:"resume_token,omitempty"`
+	// A host has not let the person in yet: there is no media in this answer. Ask
+	// again with the resume_token every few seconds; a person who does not is
+	// forgotten after a while.
+	Waiting       bool `protobuf:"varint,10,opt,name=waiting,proto3" json:"waiting,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1914,6 +2067,13 @@ func (x *ResumeSessionResponse) GetResumeToken() string {
 		return x.ResumeToken
 	}
 	return ""
+}
+
+func (x *ResumeSessionResponse) GetWaiting() bool {
+	if x != nil {
+		return x.Waiting
+	}
+	return false
 }
 
 type LeaveSessionRequest struct {
@@ -2128,6 +2288,156 @@ func (x *LeaveRoomResponse) GetError() *v1.ApiError {
 	return nil
 }
 
+type ControlCallRequest struct {
+	state    protoimpl.MessageState `protogen:"open.v1"`
+	TenantId string                 `protobuf:"bytes,1,opt,name=tenant_id,json=tenantId,proto3" json:"tenant_id,omitempty"`
+	RoomId   string                 `protobuf:"bytes,2,opt,name=room_id,json=roomId,proto3" json:"room_id,omitempty"`
+	Action   CallAction             `protobuf:"varint,3,opt,name=action,proto3,enum=udb.core.webrtc.services.v1.CallAction" json:"action,omitempty"`
+	// Whom the action is about; empty for LIST, END and muting everyone.
+	PeerId string `protobuf:"bytes,4,opt,name=peer_id,json=peerId,proto3" json:"peer_id,omitempty"`
+	// For SET_ROLE: HOST, MEMBER, GUEST or VIEWER. A guest cannot be made a host.
+	Role v11.PeerRole `protobuf:"varint,5,opt,name=role,proto3,enum=udb.core.webrtc.entity.v1.PeerRole" json:"role,omitempty"`
+	// The resume_token of the host who asks.
+	ActorResumeToken string `protobuf:"bytes,6,opt,name=actor_resume_token,json=actorResumeToken,proto3" json:"actor_resume_token,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *ControlCallRequest) Reset() {
+	*x = ControlCallRequest{}
+	mi := &file_udb_core_webrtc_services_v1_webrtc_service_proto_msgTypes[29]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ControlCallRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ControlCallRequest) ProtoMessage() {}
+
+func (x *ControlCallRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_udb_core_webrtc_services_v1_webrtc_service_proto_msgTypes[29]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ControlCallRequest.ProtoReflect.Descriptor instead.
+func (*ControlCallRequest) Descriptor() ([]byte, []int) {
+	return file_udb_core_webrtc_services_v1_webrtc_service_proto_rawDescGZIP(), []int{29}
+}
+
+func (x *ControlCallRequest) GetTenantId() string {
+	if x != nil {
+		return x.TenantId
+	}
+	return ""
+}
+
+func (x *ControlCallRequest) GetRoomId() string {
+	if x != nil {
+		return x.RoomId
+	}
+	return ""
+}
+
+func (x *ControlCallRequest) GetAction() CallAction {
+	if x != nil {
+		return x.Action
+	}
+	return CallAction_CALL_ACTION_UNSPECIFIED
+}
+
+func (x *ControlCallRequest) GetPeerId() string {
+	if x != nil {
+		return x.PeerId
+	}
+	return ""
+}
+
+func (x *ControlCallRequest) GetRole() v11.PeerRole {
+	if x != nil {
+		return x.Role
+	}
+	return v11.PeerRole(0)
+}
+
+func (x *ControlCallRequest) GetActorResumeToken() string {
+	if x != nil {
+		return x.ActorResumeToken
+	}
+	return ""
+}
+
+type ControlCallResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Who is in the call or waits outside (state WAITING), at most 500; empty after END.
+	Peers []*v11.Peer `protobuf:"bytes,1,rep,name=peers,proto3" json:"peers,omitempty"`
+	// A host is in the call. Without one, people who wait keep waiting.
+	HostPresent bool `protobuf:"varint,2,opt,name=host_present,json=hostPresent,proto3" json:"host_present,omitempty"`
+	// Error information if operation failed
+	Error         *v1.ApiError `protobuf:"bytes,3,opt,name=error,proto3" json:"error,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ControlCallResponse) Reset() {
+	*x = ControlCallResponse{}
+	mi := &file_udb_core_webrtc_services_v1_webrtc_service_proto_msgTypes[30]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ControlCallResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ControlCallResponse) ProtoMessage() {}
+
+func (x *ControlCallResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_udb_core_webrtc_services_v1_webrtc_service_proto_msgTypes[30]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ControlCallResponse.ProtoReflect.Descriptor instead.
+func (*ControlCallResponse) Descriptor() ([]byte, []int) {
+	return file_udb_core_webrtc_services_v1_webrtc_service_proto_rawDescGZIP(), []int{30}
+}
+
+func (x *ControlCallResponse) GetPeers() []*v11.Peer {
+	if x != nil {
+		return x.Peers
+	}
+	return nil
+}
+
+func (x *ControlCallResponse) GetHostPresent() bool {
+	if x != nil {
+		return x.HostPresent
+	}
+	return false
+}
+
+func (x *ControlCallResponse) GetError() *v1.ApiError {
+	if x != nil {
+		return x.Error
+	}
+	return nil
+}
+
 type GetPeerRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	TenantId      string                 `protobuf:"bytes,1,opt,name=tenant_id,json=tenantId,proto3" json:"tenant_id,omitempty"`
@@ -2138,7 +2448,7 @@ type GetPeerRequest struct {
 
 func (x *GetPeerRequest) Reset() {
 	*x = GetPeerRequest{}
-	mi := &file_udb_core_webrtc_services_v1_webrtc_service_proto_msgTypes[29]
+	mi := &file_udb_core_webrtc_services_v1_webrtc_service_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2150,7 +2460,7 @@ func (x *GetPeerRequest) String() string {
 func (*GetPeerRequest) ProtoMessage() {}
 
 func (x *GetPeerRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_udb_core_webrtc_services_v1_webrtc_service_proto_msgTypes[29]
+	mi := &file_udb_core_webrtc_services_v1_webrtc_service_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2163,7 +2473,7 @@ func (x *GetPeerRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetPeerRequest.ProtoReflect.Descriptor instead.
 func (*GetPeerRequest) Descriptor() ([]byte, []int) {
-	return file_udb_core_webrtc_services_v1_webrtc_service_proto_rawDescGZIP(), []int{29}
+	return file_udb_core_webrtc_services_v1_webrtc_service_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *GetPeerRequest) GetTenantId() string {
@@ -2191,7 +2501,7 @@ type GetPeerResponse struct {
 
 func (x *GetPeerResponse) Reset() {
 	*x = GetPeerResponse{}
-	mi := &file_udb_core_webrtc_services_v1_webrtc_service_proto_msgTypes[30]
+	mi := &file_udb_core_webrtc_services_v1_webrtc_service_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2203,7 +2513,7 @@ func (x *GetPeerResponse) String() string {
 func (*GetPeerResponse) ProtoMessage() {}
 
 func (x *GetPeerResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_udb_core_webrtc_services_v1_webrtc_service_proto_msgTypes[30]
+	mi := &file_udb_core_webrtc_services_v1_webrtc_service_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2216,7 +2526,7 @@ func (x *GetPeerResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetPeerResponse.ProtoReflect.Descriptor instead.
 func (*GetPeerResponse) Descriptor() ([]byte, []int) {
-	return file_udb_core_webrtc_services_v1_webrtc_service_proto_rawDescGZIP(), []int{30}
+	return file_udb_core_webrtc_services_v1_webrtc_service_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *GetPeerResponse) GetPeer() *v11.Peer {
@@ -2248,7 +2558,7 @@ type ListPeersRequest struct {
 
 func (x *ListPeersRequest) Reset() {
 	*x = ListPeersRequest{}
-	mi := &file_udb_core_webrtc_services_v1_webrtc_service_proto_msgTypes[31]
+	mi := &file_udb_core_webrtc_services_v1_webrtc_service_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2260,7 +2570,7 @@ func (x *ListPeersRequest) String() string {
 func (*ListPeersRequest) ProtoMessage() {}
 
 func (x *ListPeersRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_udb_core_webrtc_services_v1_webrtc_service_proto_msgTypes[31]
+	mi := &file_udb_core_webrtc_services_v1_webrtc_service_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2273,7 +2583,7 @@ func (x *ListPeersRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListPeersRequest.ProtoReflect.Descriptor instead.
 func (*ListPeersRequest) Descriptor() ([]byte, []int) {
-	return file_udb_core_webrtc_services_v1_webrtc_service_proto_rawDescGZIP(), []int{31}
+	return file_udb_core_webrtc_services_v1_webrtc_service_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *ListPeersRequest) GetTenantId() string {
@@ -2324,7 +2634,7 @@ type ListPeersResponse struct {
 
 func (x *ListPeersResponse) Reset() {
 	*x = ListPeersResponse{}
-	mi := &file_udb_core_webrtc_services_v1_webrtc_service_proto_msgTypes[32]
+	mi := &file_udb_core_webrtc_services_v1_webrtc_service_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2336,7 +2646,7 @@ func (x *ListPeersResponse) String() string {
 func (*ListPeersResponse) ProtoMessage() {}
 
 func (x *ListPeersResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_udb_core_webrtc_services_v1_webrtc_service_proto_msgTypes[32]
+	mi := &file_udb_core_webrtc_services_v1_webrtc_service_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2349,7 +2659,7 @@ func (x *ListPeersResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListPeersResponse.ProtoReflect.Descriptor instead.
 func (*ListPeersResponse) Descriptor() ([]byte, []int) {
-	return file_udb_core_webrtc_services_v1_webrtc_service_proto_rawDescGZIP(), []int{32}
+	return file_udb_core_webrtc_services_v1_webrtc_service_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *ListPeersResponse) GetPeers() []*v11.Peer {
@@ -2388,7 +2698,7 @@ type PublishTrackRequest struct {
 
 func (x *PublishTrackRequest) Reset() {
 	*x = PublishTrackRequest{}
-	mi := &file_udb_core_webrtc_services_v1_webrtc_service_proto_msgTypes[33]
+	mi := &file_udb_core_webrtc_services_v1_webrtc_service_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2400,7 +2710,7 @@ func (x *PublishTrackRequest) String() string {
 func (*PublishTrackRequest) ProtoMessage() {}
 
 func (x *PublishTrackRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_udb_core_webrtc_services_v1_webrtc_service_proto_msgTypes[33]
+	mi := &file_udb_core_webrtc_services_v1_webrtc_service_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2413,7 +2723,7 @@ func (x *PublishTrackRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PublishTrackRequest.ProtoReflect.Descriptor instead.
 func (*PublishTrackRequest) Descriptor() ([]byte, []int) {
-	return file_udb_core_webrtc_services_v1_webrtc_service_proto_rawDescGZIP(), []int{33}
+	return file_udb_core_webrtc_services_v1_webrtc_service_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *PublishTrackRequest) GetTenantId() string {
@@ -2477,7 +2787,7 @@ type PublishTrackResponse struct {
 
 func (x *PublishTrackResponse) Reset() {
 	*x = PublishTrackResponse{}
-	mi := &file_udb_core_webrtc_services_v1_webrtc_service_proto_msgTypes[34]
+	mi := &file_udb_core_webrtc_services_v1_webrtc_service_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2489,7 +2799,7 @@ func (x *PublishTrackResponse) String() string {
 func (*PublishTrackResponse) ProtoMessage() {}
 
 func (x *PublishTrackResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_udb_core_webrtc_services_v1_webrtc_service_proto_msgTypes[34]
+	mi := &file_udb_core_webrtc_services_v1_webrtc_service_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2502,7 +2812,7 @@ func (x *PublishTrackResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PublishTrackResponse.ProtoReflect.Descriptor instead.
 func (*PublishTrackResponse) Descriptor() ([]byte, []int) {
-	return file_udb_core_webrtc_services_v1_webrtc_service_proto_rawDescGZIP(), []int{34}
+	return file_udb_core_webrtc_services_v1_webrtc_service_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *PublishTrackResponse) GetTrackId() string {
@@ -2536,7 +2846,7 @@ type UnpublishTrackRequest struct {
 
 func (x *UnpublishTrackRequest) Reset() {
 	*x = UnpublishTrackRequest{}
-	mi := &file_udb_core_webrtc_services_v1_webrtc_service_proto_msgTypes[35]
+	mi := &file_udb_core_webrtc_services_v1_webrtc_service_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2548,7 +2858,7 @@ func (x *UnpublishTrackRequest) String() string {
 func (*UnpublishTrackRequest) ProtoMessage() {}
 
 func (x *UnpublishTrackRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_udb_core_webrtc_services_v1_webrtc_service_proto_msgTypes[35]
+	mi := &file_udb_core_webrtc_services_v1_webrtc_service_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2561,7 +2871,7 @@ func (x *UnpublishTrackRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UnpublishTrackRequest.ProtoReflect.Descriptor instead.
 func (*UnpublishTrackRequest) Descriptor() ([]byte, []int) {
-	return file_udb_core_webrtc_services_v1_webrtc_service_proto_rawDescGZIP(), []int{35}
+	return file_udb_core_webrtc_services_v1_webrtc_service_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *UnpublishTrackRequest) GetTenantId() string {
@@ -2589,7 +2899,7 @@ type UnpublishTrackResponse struct {
 
 func (x *UnpublishTrackResponse) Reset() {
 	*x = UnpublishTrackResponse{}
-	mi := &file_udb_core_webrtc_services_v1_webrtc_service_proto_msgTypes[36]
+	mi := &file_udb_core_webrtc_services_v1_webrtc_service_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2601,7 +2911,7 @@ func (x *UnpublishTrackResponse) String() string {
 func (*UnpublishTrackResponse) ProtoMessage() {}
 
 func (x *UnpublishTrackResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_udb_core_webrtc_services_v1_webrtc_service_proto_msgTypes[36]
+	mi := &file_udb_core_webrtc_services_v1_webrtc_service_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2614,7 +2924,7 @@ func (x *UnpublishTrackResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UnpublishTrackResponse.ProtoReflect.Descriptor instead.
 func (*UnpublishTrackResponse) Descriptor() ([]byte, []int) {
-	return file_udb_core_webrtc_services_v1_webrtc_service_proto_rawDescGZIP(), []int{36}
+	return file_udb_core_webrtc_services_v1_webrtc_service_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *UnpublishTrackResponse) GetSuccess() bool {
@@ -2642,7 +2952,7 @@ type MuteTrackRequest struct {
 
 func (x *MuteTrackRequest) Reset() {
 	*x = MuteTrackRequest{}
-	mi := &file_udb_core_webrtc_services_v1_webrtc_service_proto_msgTypes[37]
+	mi := &file_udb_core_webrtc_services_v1_webrtc_service_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2654,7 +2964,7 @@ func (x *MuteTrackRequest) String() string {
 func (*MuteTrackRequest) ProtoMessage() {}
 
 func (x *MuteTrackRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_udb_core_webrtc_services_v1_webrtc_service_proto_msgTypes[37]
+	mi := &file_udb_core_webrtc_services_v1_webrtc_service_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2667,7 +2977,7 @@ func (x *MuteTrackRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MuteTrackRequest.ProtoReflect.Descriptor instead.
 func (*MuteTrackRequest) Descriptor() ([]byte, []int) {
-	return file_udb_core_webrtc_services_v1_webrtc_service_proto_rawDescGZIP(), []int{37}
+	return file_udb_core_webrtc_services_v1_webrtc_service_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *MuteTrackRequest) GetTenantId() string {
@@ -2702,7 +3012,7 @@ type MuteTrackResponse struct {
 
 func (x *MuteTrackResponse) Reset() {
 	*x = MuteTrackResponse{}
-	mi := &file_udb_core_webrtc_services_v1_webrtc_service_proto_msgTypes[38]
+	mi := &file_udb_core_webrtc_services_v1_webrtc_service_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2714,7 +3024,7 @@ func (x *MuteTrackResponse) String() string {
 func (*MuteTrackResponse) ProtoMessage() {}
 
 func (x *MuteTrackResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_udb_core_webrtc_services_v1_webrtc_service_proto_msgTypes[38]
+	mi := &file_udb_core_webrtc_services_v1_webrtc_service_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2727,7 +3037,7 @@ func (x *MuteTrackResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MuteTrackResponse.ProtoReflect.Descriptor instead.
 func (*MuteTrackResponse) Descriptor() ([]byte, []int) {
-	return file_udb_core_webrtc_services_v1_webrtc_service_proto_rawDescGZIP(), []int{38}
+	return file_udb_core_webrtc_services_v1_webrtc_service_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *MuteTrackResponse) GetMessage() string {
@@ -2760,7 +3070,7 @@ type ListTracksRequest struct {
 
 func (x *ListTracksRequest) Reset() {
 	*x = ListTracksRequest{}
-	mi := &file_udb_core_webrtc_services_v1_webrtc_service_proto_msgTypes[39]
+	mi := &file_udb_core_webrtc_services_v1_webrtc_service_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2772,7 +3082,7 @@ func (x *ListTracksRequest) String() string {
 func (*ListTracksRequest) ProtoMessage() {}
 
 func (x *ListTracksRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_udb_core_webrtc_services_v1_webrtc_service_proto_msgTypes[39]
+	mi := &file_udb_core_webrtc_services_v1_webrtc_service_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2785,7 +3095,7 @@ func (x *ListTracksRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListTracksRequest.ProtoReflect.Descriptor instead.
 func (*ListTracksRequest) Descriptor() ([]byte, []int) {
-	return file_udb_core_webrtc_services_v1_webrtc_service_proto_rawDescGZIP(), []int{39}
+	return file_udb_core_webrtc_services_v1_webrtc_service_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *ListTracksRequest) GetTenantId() string {
@@ -2843,7 +3153,7 @@ type ListTracksResponse struct {
 
 func (x *ListTracksResponse) Reset() {
 	*x = ListTracksResponse{}
-	mi := &file_udb_core_webrtc_services_v1_webrtc_service_proto_msgTypes[40]
+	mi := &file_udb_core_webrtc_services_v1_webrtc_service_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2855,7 +3165,7 @@ func (x *ListTracksResponse) String() string {
 func (*ListTracksResponse) ProtoMessage() {}
 
 func (x *ListTracksResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_udb_core_webrtc_services_v1_webrtc_service_proto_msgTypes[40]
+	mi := &file_udb_core_webrtc_services_v1_webrtc_service_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2868,7 +3178,7 @@ func (x *ListTracksResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListTracksResponse.ProtoReflect.Descriptor instead.
 func (*ListTracksResponse) Descriptor() ([]byte, []int) {
-	return file_udb_core_webrtc_services_v1_webrtc_service_proto_rawDescGZIP(), []int{40}
+	return file_udb_core_webrtc_services_v1_webrtc_service_proto_rawDescGZIP(), []int{42}
 }
 
 func (x *ListTracksResponse) GetTracks() []*v11.Track {
@@ -2903,7 +3213,7 @@ type IceServer struct {
 
 func (x *IceServer) Reset() {
 	*x = IceServer{}
-	mi := &file_udb_core_webrtc_services_v1_webrtc_service_proto_msgTypes[41]
+	mi := &file_udb_core_webrtc_services_v1_webrtc_service_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2915,7 +3225,7 @@ func (x *IceServer) String() string {
 func (*IceServer) ProtoMessage() {}
 
 func (x *IceServer) ProtoReflect() protoreflect.Message {
-	mi := &file_udb_core_webrtc_services_v1_webrtc_service_proto_msgTypes[41]
+	mi := &file_udb_core_webrtc_services_v1_webrtc_service_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2928,7 +3238,7 @@ func (x *IceServer) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use IceServer.ProtoReflect.Descriptor instead.
 func (*IceServer) Descriptor() ([]byte, []int) {
-	return file_udb_core_webrtc_services_v1_webrtc_service_proto_rawDescGZIP(), []int{41}
+	return file_udb_core_webrtc_services_v1_webrtc_service_proto_rawDescGZIP(), []int{43}
 }
 
 func (x *IceServer) GetUrls() []string {
@@ -2964,7 +3274,7 @@ type IssueCredentialsRequest struct {
 
 func (x *IssueCredentialsRequest) Reset() {
 	*x = IssueCredentialsRequest{}
-	mi := &file_udb_core_webrtc_services_v1_webrtc_service_proto_msgTypes[42]
+	mi := &file_udb_core_webrtc_services_v1_webrtc_service_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2976,7 +3286,7 @@ func (x *IssueCredentialsRequest) String() string {
 func (*IssueCredentialsRequest) ProtoMessage() {}
 
 func (x *IssueCredentialsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_udb_core_webrtc_services_v1_webrtc_service_proto_msgTypes[42]
+	mi := &file_udb_core_webrtc_services_v1_webrtc_service_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2989,7 +3299,7 @@ func (x *IssueCredentialsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use IssueCredentialsRequest.ProtoReflect.Descriptor instead.
 func (*IssueCredentialsRequest) Descriptor() ([]byte, []int) {
-	return file_udb_core_webrtc_services_v1_webrtc_service_proto_rawDescGZIP(), []int{42}
+	return file_udb_core_webrtc_services_v1_webrtc_service_proto_rawDescGZIP(), []int{44}
 }
 
 func (x *IssueCredentialsRequest) GetTenantId() string {
@@ -3038,7 +3348,7 @@ type IssueCredentialsResponse struct {
 
 func (x *IssueCredentialsResponse) Reset() {
 	*x = IssueCredentialsResponse{}
-	mi := &file_udb_core_webrtc_services_v1_webrtc_service_proto_msgTypes[43]
+	mi := &file_udb_core_webrtc_services_v1_webrtc_service_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3050,7 +3360,7 @@ func (x *IssueCredentialsResponse) String() string {
 func (*IssueCredentialsResponse) ProtoMessage() {}
 
 func (x *IssueCredentialsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_udb_core_webrtc_services_v1_webrtc_service_proto_msgTypes[43]
+	mi := &file_udb_core_webrtc_services_v1_webrtc_service_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3063,7 +3373,7 @@ func (x *IssueCredentialsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use IssueCredentialsResponse.ProtoReflect.Descriptor instead.
 func (*IssueCredentialsResponse) Descriptor() ([]byte, []int) {
-	return file_udb_core_webrtc_services_v1_webrtc_service_proto_rawDescGZIP(), []int{43}
+	return file_udb_core_webrtc_services_v1_webrtc_service_proto_rawDescGZIP(), []int{45}
 }
 
 func (x *IssueCredentialsResponse) GetIceServers() []*IceServer {
@@ -3133,7 +3443,7 @@ type SignalRequest struct {
 
 func (x *SignalRequest) Reset() {
 	*x = SignalRequest{}
-	mi := &file_udb_core_webrtc_services_v1_webrtc_service_proto_msgTypes[44]
+	mi := &file_udb_core_webrtc_services_v1_webrtc_service_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3145,7 +3455,7 @@ func (x *SignalRequest) String() string {
 func (*SignalRequest) ProtoMessage() {}
 
 func (x *SignalRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_udb_core_webrtc_services_v1_webrtc_service_proto_msgTypes[44]
+	mi := &file_udb_core_webrtc_services_v1_webrtc_service_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3158,7 +3468,7 @@ func (x *SignalRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SignalRequest.ProtoReflect.Descriptor instead.
 func (*SignalRequest) Descriptor() ([]byte, []int) {
-	return file_udb_core_webrtc_services_v1_webrtc_service_proto_rawDescGZIP(), []int{44}
+	return file_udb_core_webrtc_services_v1_webrtc_service_proto_rawDescGZIP(), []int{46}
 }
 
 func (x *SignalRequest) GetRoomId() string {
@@ -3271,7 +3581,7 @@ type SignalResponse struct {
 
 func (x *SignalResponse) Reset() {
 	*x = SignalResponse{}
-	mi := &file_udb_core_webrtc_services_v1_webrtc_service_proto_msgTypes[45]
+	mi := &file_udb_core_webrtc_services_v1_webrtc_service_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3283,7 +3593,7 @@ func (x *SignalResponse) String() string {
 func (*SignalResponse) ProtoMessage() {}
 
 func (x *SignalResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_udb_core_webrtc_services_v1_webrtc_service_proto_msgTypes[45]
+	mi := &file_udb_core_webrtc_services_v1_webrtc_service_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3296,7 +3606,7 @@ func (x *SignalResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SignalResponse.ProtoReflect.Descriptor instead.
 func (*SignalResponse) Descriptor() ([]byte, []int) {
-	return file_udb_core_webrtc_services_v1_webrtc_service_proto_rawDescGZIP(), []int{45}
+	return file_udb_core_webrtc_services_v1_webrtc_service_proto_rawDescGZIP(), []int{47}
 }
 
 func (x *SignalResponse) GetPayload() isSignalResponse_Payload {
@@ -3419,7 +3729,7 @@ var File_udb_core_webrtc_services_v1_webrtc_service_proto protoreflect.FileDescr
 
 const file_udb_core_webrtc_services_v1_webrtc_service_proto_rawDesc = "" +
 	"\n" +
-	"0udb/core/webrtc/services/v1/webrtc_service.proto\x12\x1budb.core.webrtc.services.v1\x1a\x1cgoogle/api/annotations.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1cudb/core/common/v1/dto.proto\x1a!udb/core/common/v1/security.proto\x1a$udb/core/webrtc/entity/v1/room.proto\x1a$udb/core/webrtc/entity/v1/peer.proto\x1a%udb/core/webrtc/entity/v1/track.proto\x1a(udb/core/webrtc/services/v1/egress.proto\"\xc5\x01\n" +
+	"0udb/core/webrtc/services/v1/webrtc_service.proto\x12\x1budb.core.webrtc.services.v1\x1a\x1cgoogle/api/annotations.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1cudb/core/common/v1/dto.proto\x1a!udb/core/common/v1/security.proto\x1a$udb/core/webrtc/entity/v1/room.proto\x1a%udb/core/webrtc/entity/v1/enums.proto\x1a$udb/core/webrtc/entity/v1/peer.proto\x1a%udb/core/webrtc/entity/v1/track.proto\x1a(udb/core/webrtc/services/v1/egress.proto\"\xc5\x01\n" +
 	"\x11CreateRoomRequest\x12\x1b\n" +
 	"\ttenant_id\x18\x01 \x01(\tR\btenantId\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12)\n" +
@@ -3466,7 +3776,7 @@ const file_udb_core_webrtc_services_v1_webrtc_service_proto_rawDesc = "" +
 	"\vtotal_count\x18\x02 \x01(\x05R\n" +
 	"totalCount\x122\n" +
 	"\x05error\x18\x03 \x01(\v2\x1c.udb.core.common.v1.ApiErrorR\x05error\x12&\n" +
-	"\x0fnext_page_token\x18\x04 \x01(\tR\rnextPageToken:\x1d\x9a\xb2\x19\x19\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x06webrtcP\x01\"\xc3\x04\n" +
+	"\x0fnext_page_token\x18\x04 \x01(\tR\rnextPageToken:\x1d\x9a\xb2\x19\x19\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x06webrtcP\x01\"\xec\x04\n" +
 	"\rGuestPassInfo\x12\"\n" +
 	"\rguest_pass_id\x18\x01 \x01(\tR\vguestPassId\x12\x1b\n" +
 	"\ttenant_id\x18\x02 \x01(\tR\btenantId\x12\x17\n" +
@@ -3488,7 +3798,8 @@ const file_udb_core_webrtc_services_v1_webrtc_service_proto_rawDesc = "" +
 	"\flast_used_at\x18\f \x01(\v2\x1a.google.protobuf.TimestampR\n" +
 	"lastUsedAt\x12\x16\n" +
 	"\x06status\x18\r \x01(\tR\x06status\x12&\n" +
-	"\x0fwait_for_member\x18\x0e \x01(\bR\rwaitForMember:\x1d\x9a\xb2\x19\x19\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x06webrtcP\x01\"\xe7\x01\n" +
+	"\x0fwait_for_member\x18\x0e \x01(\bR\rwaitForMember\x12'\n" +
+	"\x0fneeds_admission\x18\x0f \x01(\bR\x0eneedsAdmission:\x1d\x9a\xb2\x19\x19\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x06webrtcP\x01\"\x90\x02\n" +
 	"\x16CreateGuestPassRequest\x12\x1b\n" +
 	"\ttenant_id\x18\x01 \x01(\tR\btenantId\x12\x17\n" +
 	"\aroom_id\x18\x02 \x01(\tR\x06roomId\x12\x14\n" +
@@ -3496,7 +3807,8 @@ const file_udb_core_webrtc_services_v1_webrtc_service_proto_rawDesc = "" +
 	"\vttl_seconds\x18\x04 \x01(\x03R\n" +
 	"ttlSeconds\x12\x19\n" +
 	"\bmax_uses\x18\x05 \x01(\x05R\amaxUses\x12&\n" +
-	"\x0fwait_for_member\x18\x06 \x01(\bR\rwaitForMember:\x1d\x9a\xb2\x19\x19\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x06webrtcP\x01\"\xe6\x01\n" +
+	"\x0fwait_for_member\x18\x06 \x01(\bR\rwaitForMember\x12'\n" +
+	"\x0fneeds_admission\x18\a \x01(\bR\x0eneedsAdmission:\x1d\x9a\xb2\x19\x19\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x06webrtcP\x01\"\xe6\x01\n" +
 	"\x17CreateGuestPassResponse\x12I\n" +
 	"\n" +
 	"guest_pass\x18\x01 \x01(\v2*.udb.core.webrtc.services.v1.GuestPassInfoR\tguestPass\x12-\n" +
@@ -3528,7 +3840,7 @@ const file_udb_core_webrtc_services_v1_webrtc_service_proto_rawDesc = "" +
 	"\fdisplay_name\x18\x02 \x01(\tR\vdisplayName\x12\x1d\n" +
 	"\n" +
 	"user_agent\x18\x03 \x01(\tR\tuserAgent\x12/\n" +
-	"\fresume_token\x18\x04 \x01(\tB\f\xe8\xb5\x18\x01\xf0\xb5\x18\x01\x98\xb6\x18\x04R\vresumeToken:\x1d\x9a\xb2\x19\x19\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x06webrtcP\x01\"\xd6\x03\n" +
+	"\fresume_token\x18\x04 \x01(\tB\f\xe8\xb5\x18\x01\xf0\xb5\x18\x01\x98\xb6\x18\x04R\vresumeToken:\x1d\x9a\xb2\x19\x19\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x06webrtcP\x01\"\xf0\x03\n" +
 	"\x17JoinRoomAsGuestResponse\x12\x17\n" +
 	"\aroom_id\x18\x01 \x01(\tR\x06roomId\x12\x17\n" +
 	"\apeer_id\x18\x02 \x01(\tR\x06peerId\x12\"\n" +
@@ -3539,7 +3851,9 @@ const file_udb_core_webrtc_services_v1_webrtc_service_proto_rawDesc = "" +
 	"\x05error\x18\a \x01(\v2\x1c.udb.core.common.v1.ApiErrorR\x05error\x12G\n" +
 	"\vice_servers\x18\b \x03(\v2&.udb.core.webrtc.services.v1.IceServerR\n" +
 	"iceServers\x12/\n" +
-	"\fresume_token\x18\t \x01(\tB\f\xe8\xb5\x18\x01\xf0\xb5\x18\x01\x98\xb6\x18\x04R\vresumeToken:\x1d\x9a\xb2\x19\x19\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x06webrtcP\x01\"\xc4\x01\n" +
+	"\fresume_token\x18\t \x01(\tB\f\xe8\xb5\x18\x01\xf0\xb5\x18\x01\x98\xb6\x18\x04R\vresumeToken\x12\x18\n" +
+	"\awaiting\x18\n" +
+	" \x01(\bR\awaiting:\x1d\x9a\xb2\x19\x19\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x06webrtcP\x01\"\xc4\x01\n" +
 	"\x0fJoinRoomRequest\x12\x1b\n" +
 	"\ttenant_id\x18\x01 \x01(\tR\btenantId\x12\x17\n" +
 	"\aroom_id\x18\x02 \x01(\tR\x06roomId\x12!\n" +
@@ -3550,7 +3864,7 @@ const file_udb_core_webrtc_services_v1_webrtc_service_proto_rawDesc = "" +
 	"\x10JoinRoomResponse\x123\n" +
 	"\x04peer\x18\x01 \x01(\v2\x1f.udb.core.webrtc.entity.v1.PeerR\x04peer\x12F\n" +
 	"\x0eexisting_peers\x18\x02 \x03(\v2\x1f.udb.core.webrtc.entity.v1.PeerR\rexistingPeers\x122\n" +
-	"\x05error\x18\x03 \x01(\v2\x1c.udb.core.common.v1.ApiErrorR\x05error:\x1d\x9a\xb2\x19\x19\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x06webrtcP\x01\"\xe8\x01\n" +
+	"\x05error\x18\x03 \x01(\v2\x1c.udb.core.common.v1.ApiErrorR\x05error:\x1d\x9a\xb2\x19\x19\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x06webrtcP\x01\"\x84\x03\n" +
 	"\x12JoinSessionRequest\x12\x1b\n" +
 	"\ttenant_id\x18\x01 \x01(\tR\btenantId\x12\x17\n" +
 	"\aroom_id\x18\x02 \x01(\tR\x06roomId\x12!\n" +
@@ -3559,7 +3873,12 @@ const file_udb_core_webrtc_services_v1_webrtc_service_proto_rawDesc = "" +
 	"\n" +
 	"user_agent\x18\x05 \x01(\tR\tuserAgent\x12\x1f\n" +
 	"\vttl_seconds\x18\x06 \x01(\x05R\n" +
-	"ttlSeconds:\x1d\x9a\xb2\x19\x19\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x06webrtcP\x01\"\xb4\x04\n" +
+	"ttlSeconds\x127\n" +
+	"\x04role\x18\a \x01(\x0e2#.udb.core.webrtc.entity.v1.PeerRoleR\x04role\x12\x1b\n" +
+	"\tperson_id\x18\b \x01(\tR\bpersonId\x12\x1b\n" +
+	"\ttake_over\x18\t \x01(\bR\btakeOver\x12'\n" +
+	"\x0fneeds_admission\x18\n" +
+	" \x01(\bR\x0eneedsAdmission:\x1d\x9a\xb2\x19\x19\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x06webrtcP\x01\"\xce\x04\n" +
 	"\x13JoinSessionResponse\x123\n" +
 	"\x04peer\x18\x01 \x01(\v2\x1f.udb.core.webrtc.entity.v1.PeerR\x04peer\x12F\n" +
 	"\x0eexisting_peers\x18\x02 \x03(\v2\x1f.udb.core.webrtc.entity.v1.PeerR\rexistingPeers\x12G\n" +
@@ -3571,12 +3890,14 @@ const file_udb_core_webrtc_services_v1_webrtc_service_proto_rawDesc = "" +
 	"\asfu_url\x18\x06 \x01(\tR\x06sfuUrl\x122\n" +
 	"\x0esfu_join_token\x18\a \x01(\tB\f\xe8\xb5\x18\x01\xf0\xb5\x18\x01\x98\xb6\x18\x04R\fsfuJoinToken\x12K\n" +
 	"\x14sfu_token_expires_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\x11sfuTokenExpiresAt\x12/\n" +
-	"\fresume_token\x18\t \x01(\tB\f\xe8\xb5\x18\x01\xf0\xb5\x18\x01\x98\xb6\x18\x04R\vresumeToken:\x1d\x9a\xb2\x19\x19\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x06webrtcP\x01\"\xa4\x01\n" +
+	"\fresume_token\x18\t \x01(\tB\f\xe8\xb5\x18\x01\xf0\xb5\x18\x01\x98\xb6\x18\x04R\vresumeToken\x12\x18\n" +
+	"\awaiting\x18\n" +
+	" \x01(\bR\awaiting:\x1d\x9a\xb2\x19\x19\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x06webrtcP\x01\"\xa4\x01\n" +
 	"\x14ResumeSessionRequest\x12\x1b\n" +
 	"\ttenant_id\x18\x01 \x01(\tR\btenantId\x12/\n" +
 	"\fresume_token\x18\x02 \x01(\tB\f\xe8\xb5\x18\x01\xf0\xb5\x18\x01\x98\xb6\x18\x04R\vresumeToken\x12\x1f\n" +
 	"\vttl_seconds\x18\x03 \x01(\x05R\n" +
-	"ttlSeconds:\x1d\x9a\xb2\x19\x19\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x06webrtcP\x01\"\xb6\x04\n" +
+	"ttlSeconds:\x1d\x9a\xb2\x19\x19\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x06webrtcP\x01\"\xd0\x04\n" +
 	"\x15ResumeSessionResponse\x123\n" +
 	"\x04peer\x18\x01 \x01(\v2\x1f.udb.core.webrtc.entity.v1.PeerR\x04peer\x12F\n" +
 	"\x0eexisting_peers\x18\x02 \x03(\v2\x1f.udb.core.webrtc.entity.v1.PeerR\rexistingPeers\x12G\n" +
@@ -3588,7 +3909,9 @@ const file_udb_core_webrtc_services_v1_webrtc_service_proto_rawDesc = "" +
 	"\asfu_url\x18\x06 \x01(\tR\x06sfuUrl\x122\n" +
 	"\x0esfu_join_token\x18\a \x01(\tB\f\xe8\xb5\x18\x01\xf0\xb5\x18\x01\x98\xb6\x18\x04R\fsfuJoinToken\x12K\n" +
 	"\x14sfu_token_expires_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\x11sfuTokenExpiresAt\x12/\n" +
-	"\fresume_token\x18\t \x01(\tB\f\xe8\xb5\x18\x01\xf0\xb5\x18\x01\x98\xb6\x18\x04R\vresumeToken:\x1d\x9a\xb2\x19\x19\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x06webrtcP\x01\"e\n" +
+	"\fresume_token\x18\t \x01(\tB\f\xe8\xb5\x18\x01\xf0\xb5\x18\x01\x98\xb6\x18\x04R\vresumeToken\x12\x18\n" +
+	"\awaiting\x18\n" +
+	" \x01(\bR\awaiting:\x1d\x9a\xb2\x19\x19\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x06webrtcP\x01\"e\n" +
 	"\x13LeaveSessionRequest\x12/\n" +
 	"\fresume_token\x18\x01 \x01(\tB\f\xe8\xb5\x18\x01\xf0\xb5\x18\x01\x98\xb6\x18\x04R\vresumeToken:\x1d\x9a\xb2\x19\x19\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x06webrtcP\x01\"\x83\x01\n" +
 	"\x14LeaveSessionResponse\x12\x18\n" +
@@ -3600,7 +3923,18 @@ const file_udb_core_webrtc_services_v1_webrtc_service_proto_rawDesc = "" +
 	"\apeer_id\x18\x03 \x01(\tR\x06peerId:\x1d\x9a\xb2\x19\x19\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x06webrtcP\x01\"\x80\x01\n" +
 	"\x11LeaveRoomResponse\x12\x18\n" +
 	"\asuccess\x18\x01 \x01(\bR\asuccess\x122\n" +
-	"\x05error\x18\x02 \x01(\v2\x1c.udb.core.common.v1.ApiErrorR\x05error:\x1d\x9a\xb2\x19\x19\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x06webrtcP\x01\"e\n" +
+	"\x05error\x18\x02 \x01(\v2\x1c.udb.core.common.v1.ApiErrorR\x05error:\x1d\x9a\xb2\x19\x19\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x06webrtcP\x01\"\xb8\x02\n" +
+	"\x12ControlCallRequest\x12\x1b\n" +
+	"\ttenant_id\x18\x01 \x01(\tR\btenantId\x12\x17\n" +
+	"\aroom_id\x18\x02 \x01(\tR\x06roomId\x12?\n" +
+	"\x06action\x18\x03 \x01(\x0e2'.udb.core.webrtc.services.v1.CallActionR\x06action\x12\x17\n" +
+	"\apeer_id\x18\x04 \x01(\tR\x06peerId\x127\n" +
+	"\x04role\x18\x05 \x01(\x0e2#.udb.core.webrtc.entity.v1.PeerRoleR\x04role\x12:\n" +
+	"\x12actor_resume_token\x18\x06 \x01(\tB\f\xe8\xb5\x18\x01\xf0\xb5\x18\x01\x98\xb6\x18\x04R\x10actorResumeToken:\x1d\x9a\xb2\x19\x19\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x06webrtcP\x01\"\xc2\x01\n" +
+	"\x13ControlCallResponse\x125\n" +
+	"\x05peers\x18\x01 \x03(\v2\x1f.udb.core.webrtc.entity.v1.PeerR\x05peers\x12!\n" +
+	"\fhost_present\x18\x02 \x01(\bR\vhostPresent\x122\n" +
+	"\x05error\x18\x03 \x01(\v2\x1c.udb.core.common.v1.ApiErrorR\x05error:\x1d\x9a\xb2\x19\x19\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x06webrtcP\x01\"e\n" +
 	"\x0eGetPeerRequest\x12\x1b\n" +
 	"\ttenant_id\x18\x01 \x01(\tR\btenantId\x12\x17\n" +
 	"\apeer_id\x18\x02 \x01(\tR\x06peerId:\x1d\x9a\xb2\x19\x19\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x06webrtcP\x01\"\x99\x01\n" +
@@ -3700,7 +4034,17 @@ const file_udb_core_webrtc_services_v1_webrtc_service_proto_rawDesc = "" +
 	"\tpeer_left\x18\x05 \x01(\tH\x00R\bpeerLeft\x12)\n" +
 	"\x0ftrack_published\x18\x06 \x01(\tH\x00R\x0etrackPublished\x12\x14\n" +
 	"\x04pong\x18\a \x01(\bH\x00R\x04pong:\x1d\x9a\xb2\x19\x19\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x06webrtcP\x01B\t\n" +
-	"\apayload2\xc5Q\n" +
+	"\apayload*\xc9\x01\n" +
+	"\n" +
+	"CallAction\x12\x1b\n" +
+	"\x17CALL_ACTION_UNSPECIFIED\x10\x00\x12\x14\n" +
+	"\x10CALL_ACTION_LIST\x10\x01\x12\x15\n" +
+	"\x11CALL_ACTION_ADMIT\x10\x02\x12\x14\n" +
+	"\x10CALL_ACTION_DENY\x10\x03\x12\x18\n" +
+	"\x14CALL_ACTION_SET_ROLE\x10\x04\x12\x14\n" +
+	"\x10CALL_ACTION_MUTE\x10\x05\x12\x16\n" +
+	"\x12CALL_ACTION_REMOVE\x10\x06\x12\x13\n" +
+	"\x0fCALL_ACTION_END\x10\a2\x87R\n" +
 	"\vRoomService\x12\xd9\x05\n" +
 	"\n" +
 	"CreateRoom\x12..udb.core.webrtc.services.v1.CreateRoomRequest\x1a/.udb.core.webrtc.services.v1.CreateRoomResponse\"\xe9\x04\xca\xf3\x18A\b\x02\x1a\x1budb:webrtc:room:create-room \x01J\x03\x01\x02\x04j\x16webrtc.room.CreateRoom\x90\x01\x01\xd2\xf3\x18\x06\b\x01\x10\x01 \x01\xda\xf3\x182\b\x01\x12\vcreate_room\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x06webrtcP\x01Z\n" +
@@ -3787,12 +4131,13 @@ const file_udb_core_webrtc_services_v1_webrtc_service_proto_rawDesc = "" +
 	"\x1bwebrtc.room.RevokeGuestPass\x12\x12webrtc.room.events\x1a\ttenant_id\"\bstandard*\rat_least_once2\x06stable:F\n" +
 	" udb.webrtc.guest_pass.revoked.v1\x12\aroom_id\x1a\rat_least_once\"\bstandard(\x01:=\n" +
 	"\x17udb.webrtc.peer.left.v1\x12\aroom_id\x1a\rat_least_once\"\bstandard(\x01\xf2\xf3\x18E\n" +
-	"\vwebrtc.room\x1a\bpostgres2\x1bUDB_NATIVE_SERVICES_ENABLED2\x0fUDB_GRPC_TARGET\xf8\xf3\x18\x02\x82\xd3\xe4\x93\x023:\x01*\"./v1/webrtc/guest-passes/{guest_pass_id}:revoke\x12\x94\t\n" +
-	"\x0fJoinRoomAsGuest\x123.udb.core.webrtc.services.v1.JoinRoomAsGuestRequest\x1a4.udb.core.webrtc.services.v1.JoinRoomAsGuestResponse\"\x95\b\xca\xf3\x18o\b\x01R\x1dwebrtc.guest_pass.join.publicZ\x17webrtc.guest_pass.abuseb\x13webrtc.guest_joinedj\x1bwebrtc.room.JoinRoomAsGuest\x90\x01\x01\xd2\xf3\x18\x06\b\x01\x10\x01 \x01\xda\xf3\x18>\b\x01\x12\x12join_room_as_guest\x1a\x03udb(\xb0\xea\x010\x01@\x01J\x06webrtcP\x01Z\x0fjoinRoomAsGuest\xe2\xf3\x18\xc7\x01\n" +
+	"\vwebrtc.room\x1a\bpostgres2\x1bUDB_NATIVE_SERVICES_ENABLED2\x0fUDB_GRPC_TARGET\xf8\xf3\x18\x02\x82\xd3\xe4\x93\x023:\x01*\"./v1/webrtc/guest-passes/{guest_pass_id}:revoke\x12\xd6\t\n" +
+	"\x0fJoinRoomAsGuest\x123.udb.core.webrtc.services.v1.JoinRoomAsGuestRequest\x1a4.udb.core.webrtc.services.v1.JoinRoomAsGuestResponse\"\xd7\b\xca\xf3\x18o\b\x01R\x1dwebrtc.guest_pass.join.publicZ\x17webrtc.guest_pass.abuseb\x13webrtc.guest_joinedj\x1bwebrtc.room.JoinRoomAsGuest\x90\x01\x01\xd2\xf3\x18\x06\b\x01\x10\x01 \x01\xda\xf3\x18>\b\x01\x12\x12join_room_as_guest\x1a\x03udb(\xb0\xea\x010\x01@\x01J\x06webrtcP\x01Z\x0fjoinRoomAsGuest\xe2\xf3\x18\xc7\x01\n" +
 	"\x06webrtc\x12\x11udb/native/webrtc\x1a\x1bUDB_NATIVE_SERVICES_ENABLED\x1a\x0fUDB_GRPC_TARGET\"0udb.native.webrtc.join_room_as_guest.boilerplate*\x12join_room_as_guest2\n" +
-	"udb_webrtc:\vwebrtc.roomJ\vUDB_API_KEYZ\x10udb native smoke\xea\xf3\x18\x9c\x01\n" +
+	"udb_webrtc:\vwebrtc.roomJ\vUDB_API_KEYZ\x10udb native smoke\xea\xf3\x18\xde\x01\n" +
 	"\x1bwebrtc.room.JoinRoomAsGuest\x12\x12webrtc.room.events\x1a\ttenant_id\"\bstandard*\rat_least_once2\x06stable:=\n" +
-	"\x19udb.webrtc.peer.joined.v1\x12\aroom_id\x1a\rat_least_once\"\bstandard\xf2\xf3\x18E\n" +
+	"\x19udb.webrtc.peer.joined.v1\x12\aroom_id\x1a\rat_least_once\"\bstandard:@\n" +
+	"\x1audb.webrtc.peer.changed.v1\x12\aroom_id\x1a\rat_least_once\"\bstandard(\x01\xf2\xf3\x18E\n" +
 	"\vwebrtc.room\x1a\bpostgres2\x1bUDB_NATIVE_SERVICES_ENABLED2\x0fUDB_GRPC_TARGET\xf8\xf3\x18\x02\xa2\xf4\x18\xf0\x02\n" +
 	"'\n" +
 	"\x12GUEST_PASS_INVALID\x12\x11PERMISSION_DENIED\n" +
@@ -3815,7 +4160,7 @@ const file_udb_core_webrtc_services_v1_webrtc_service_proto_rawDesc = "" +
 	"\x11SFU_NOT_AVAILABLE\x12\x13FAILED_PRECONDITION\x82\xd3\xe4\x93\x02!:\x01*\"\x1c/v1/webrtc/guest-passes:join\x1a\xf5\x02\xca\xf0\x19s\n" +
 	"\vwebrtc.room\x12\x06webrtc\x1a\x04room\"\fWebRTC Rooms*\brealtime0\x018\x01h\x01z\fwebrtc.rooms\x82\x01\x06webrtc\x8a\x01\vwebrtc.room\x92\x01\x12native.webrtc.room\xd2\xf0\x19\x19\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x06webrtcP\x01\xda\xf0\x19\x93\x01\n" +
 	"\x06webrtc\x12\x11udb/native/webrtc\x1a\x1bUDB_NATIVE_SERVICES_ENABLED\x1a\x0fUDB_GRPC_TARGET\"\x1dudb.native.webrtc.config.json:\vwebrtc.roomJ\vUDB_API_KEYZ\x0fudb native lint\xe2\xf0\x19E\n" +
-	"\vwebrtc.room\x1a\bpostgres2\x1bUDB_NATIVE_SERVICES_ENABLED2\x0fUDB_GRPC_TARGET2\xdc$\n" +
+	"\vwebrtc.room\x1a\bpostgres2\x1bUDB_NATIVE_SERVICES_ENABLED2\x0fUDB_GRPC_TARGET2\xf6+\n" +
 	"\vPeerService\x12\xf6\x05\n" +
 	"\bJoinRoom\x12,.udb.core.webrtc.services.v1.JoinRoomRequest\x1a-.udb.core.webrtc.services.v1.JoinRoomResponse\"\x8c\x05\xca\xf3\x18=\b\x02\x1a\x19udb:webrtc:peer:join-room \x01J\x03\x01\x02\x04j\x14webrtc.peer.JoinRoom\x90\x01\x01\xd2\xf3\x18\x06\b\x01\x10\x01 \x01\xda\xf3\x18.\b\x01\x12\tjoin_room\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x06webrtcP\x01Z\bjoinRoom\xe2\xf3\x18\xb5\x01\n" +
 	"\x06webrtc\x12\x11udb/native/webrtc\x1a\x1bUDB_NATIVE_SERVICES_ENABLED\x1a\x0fUDB_GRPC_TARGET\"'udb.native.webrtc.join_room.boilerplate*\tjoin_room2\n" +
@@ -3848,7 +4193,16 @@ const file_udb_core_webrtc_services_v1_webrtc_service_proto_rawDesc = "" +
 	"\x17udb.webrtc.peer.left.v1\x12\aroom_id\x1a\rat_least_once\"\bstandard\xf2\xf3\x18E\n" +
 	"\vwebrtc.peer\x1a\bpostgres2\x1bUDB_NATIVE_SERVICES_ENABLED2\x0fUDB_GRPC_TARGET\xf8\xf3\x18\x02\xa2\xf4\x18+\n" +
 	")\n" +
-	"\x14RESUME_TOKEN_INVALID\x12\x11PERMISSION_DENIED\x82\xd3\xe4\x93\x02\x1e:\x01*\"\x19/v1/webrtc/sessions:leave\x12\xcb\x05\n" +
+	"\x14RESUME_TOKEN_INVALID\x12\x11PERMISSION_DENIED\x82\xd3\xe4\x93\x02\x1e:\x01*\"\x19/v1/webrtc/sessions:leave\x12\x97\a\n" +
+	"\vControlCall\x12/.udb.core.webrtc.services.v1.ControlCallRequest\x1a0.udb.core.webrtc.services.v1.ControlCallResponse\"\xa4\x06\xca\xf3\x18C\b\x02\x1a\x1cudb:webrtc:peer:control-call \x01J\x03\x01\x02\x04j\x17webrtc.peer.ControlCall\x90\x01\x01\xd2\xf3\x18\x06\b\x01\x10\x01 \x01\xda\xf3\x184\b\x01\x12\fcontrol_call\x1a\x03udb(\xb0\xea\x010\x01@\x01J\x06webrtcP\x01Z\vcontrolCall\xe2\xf3\x18\xbb\x01\n" +
+	"\x06webrtc\x12\x11udb/native/webrtc\x1a\x1bUDB_NATIVE_SERVICES_ENABLED\x1a\x0fUDB_GRPC_TARGET\"*udb.native.webrtc.control_call.boilerplate*\fcontrol_call2\n" +
+	"udb_webrtc:\vwebrtc.peerJ\vUDB_API_KEYZ\x10udb native smoke\xea\xf3\x18\xdc\x02\n" +
+	"\x17webrtc.peer.ControlCall\x12\x12webrtc.peer.events\x1a\ttenant_id\"\bstandard*\rat_least_once2\x06stable:@\n" +
+	"\x1audb.webrtc.peer.changed.v1\x12\aroom_id\x1a\rat_least_once\"\bstandard(\x01:=\n" +
+	"\x17udb.webrtc.peer.left.v1\x12\aroom_id\x1a\rat_least_once\"\bstandard(\x01:?\n" +
+	"\x19udb.webrtc.room.closed.v1\x12\aroom_id\x1a\rat_least_once\"\bstandard(\x01:?\n" +
+	"\x19udb.webrtc.track.ended.v1\x12\aroom_id\x1a\rat_least_once\"\bstandard(\x01\xf2\xf3\x18E\n" +
+	"\vwebrtc.peer\x1a\bpostgres2\x1bUDB_NATIVE_SERVICES_ENABLED2\x0fUDB_GRPC_TARGET\xf8\xf3\x18\x02\x82\xd3\xe4\x93\x02':\x01*\"\"/v1/webrtc/rooms/{room_id}:control\x12\xcb\x05\n" +
 	"\tLeaveRoom\x12-.udb.core.webrtc.services.v1.LeaveRoomRequest\x1a..udb.core.webrtc.services.v1.LeaveRoomResponse\"\xde\x04\xca\xf3\x18?\b\x02\x1a\x1audb:webrtc:peer:leave-room \x01J\x03\x01\x02\x04j\x15webrtc.peer.LeaveRoom\x90\x01\x01\xd2\xf3\x18\x06\b\x01\x10\x01 \x01\xda\xf3\x180\b\x01\x12\n" +
 	"leave_room\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x06webrtcP\x01Z\tleaveRoom\xe2\xf3\x18\xb7\x01\n" +
 	"\x06webrtc\x12\x11udb/native/webrtc\x1a\x1bUDB_NATIVE_SERVICES_ENABLED\x1a\x0fUDB_GRPC_TARGET\"(udb.native.webrtc.leave_room.boilerplate*\n" +
@@ -3933,177 +4287,189 @@ func file_udb_core_webrtc_services_v1_webrtc_service_proto_rawDescGZIP() []byte 
 	return file_udb_core_webrtc_services_v1_webrtc_service_proto_rawDescData
 }
 
-var file_udb_core_webrtc_services_v1_webrtc_service_proto_msgTypes = make([]protoimpl.MessageInfo, 46)
+var file_udb_core_webrtc_services_v1_webrtc_service_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
+var file_udb_core_webrtc_services_v1_webrtc_service_proto_msgTypes = make([]protoimpl.MessageInfo, 48)
 var file_udb_core_webrtc_services_v1_webrtc_service_proto_goTypes = []any{
-	(*CreateRoomRequest)(nil),          // 0: udb.core.webrtc.services.v1.CreateRoomRequest
-	(*CreateRoomResponse)(nil),         // 1: udb.core.webrtc.services.v1.CreateRoomResponse
-	(*GetRoomRequest)(nil),             // 2: udb.core.webrtc.services.v1.GetRoomRequest
-	(*GetRoomResponse)(nil),            // 3: udb.core.webrtc.services.v1.GetRoomResponse
-	(*UpdateRoomRequest)(nil),          // 4: udb.core.webrtc.services.v1.UpdateRoomRequest
-	(*UpdateRoomResponse)(nil),         // 5: udb.core.webrtc.services.v1.UpdateRoomResponse
-	(*CloseRoomRequest)(nil),           // 6: udb.core.webrtc.services.v1.CloseRoomRequest
-	(*CloseRoomResponse)(nil),          // 7: udb.core.webrtc.services.v1.CloseRoomResponse
-	(*ListRoomsRequest)(nil),           // 8: udb.core.webrtc.services.v1.ListRoomsRequest
-	(*ListRoomsResponse)(nil),          // 9: udb.core.webrtc.services.v1.ListRoomsResponse
-	(*GuestPassInfo)(nil),              // 10: udb.core.webrtc.services.v1.GuestPassInfo
-	(*CreateGuestPassRequest)(nil),     // 11: udb.core.webrtc.services.v1.CreateGuestPassRequest
-	(*CreateGuestPassResponse)(nil),    // 12: udb.core.webrtc.services.v1.CreateGuestPassResponse
-	(*ListGuestPassesRequest)(nil),     // 13: udb.core.webrtc.services.v1.ListGuestPassesRequest
-	(*ListGuestPassesResponse)(nil),    // 14: udb.core.webrtc.services.v1.ListGuestPassesResponse
-	(*RevokeGuestPassRequest)(nil),     // 15: udb.core.webrtc.services.v1.RevokeGuestPassRequest
-	(*RevokeGuestPassResponse)(nil),    // 16: udb.core.webrtc.services.v1.RevokeGuestPassResponse
-	(*JoinRoomAsGuestRequest)(nil),     // 17: udb.core.webrtc.services.v1.JoinRoomAsGuestRequest
-	(*JoinRoomAsGuestResponse)(nil),    // 18: udb.core.webrtc.services.v1.JoinRoomAsGuestResponse
-	(*JoinRoomRequest)(nil),            // 19: udb.core.webrtc.services.v1.JoinRoomRequest
-	(*JoinRoomResponse)(nil),           // 20: udb.core.webrtc.services.v1.JoinRoomResponse
-	(*JoinSessionRequest)(nil),         // 21: udb.core.webrtc.services.v1.JoinSessionRequest
-	(*JoinSessionResponse)(nil),        // 22: udb.core.webrtc.services.v1.JoinSessionResponse
-	(*ResumeSessionRequest)(nil),       // 23: udb.core.webrtc.services.v1.ResumeSessionRequest
-	(*ResumeSessionResponse)(nil),      // 24: udb.core.webrtc.services.v1.ResumeSessionResponse
-	(*LeaveSessionRequest)(nil),        // 25: udb.core.webrtc.services.v1.LeaveSessionRequest
-	(*LeaveSessionResponse)(nil),       // 26: udb.core.webrtc.services.v1.LeaveSessionResponse
-	(*LeaveRoomRequest)(nil),           // 27: udb.core.webrtc.services.v1.LeaveRoomRequest
-	(*LeaveRoomResponse)(nil),          // 28: udb.core.webrtc.services.v1.LeaveRoomResponse
-	(*GetPeerRequest)(nil),             // 29: udb.core.webrtc.services.v1.GetPeerRequest
-	(*GetPeerResponse)(nil),            // 30: udb.core.webrtc.services.v1.GetPeerResponse
-	(*ListPeersRequest)(nil),           // 31: udb.core.webrtc.services.v1.ListPeersRequest
-	(*ListPeersResponse)(nil),          // 32: udb.core.webrtc.services.v1.ListPeersResponse
-	(*PublishTrackRequest)(nil),        // 33: udb.core.webrtc.services.v1.PublishTrackRequest
-	(*PublishTrackResponse)(nil),       // 34: udb.core.webrtc.services.v1.PublishTrackResponse
-	(*UnpublishTrackRequest)(nil),      // 35: udb.core.webrtc.services.v1.UnpublishTrackRequest
-	(*UnpublishTrackResponse)(nil),     // 36: udb.core.webrtc.services.v1.UnpublishTrackResponse
-	(*MuteTrackRequest)(nil),           // 37: udb.core.webrtc.services.v1.MuteTrackRequest
-	(*MuteTrackResponse)(nil),          // 38: udb.core.webrtc.services.v1.MuteTrackResponse
-	(*ListTracksRequest)(nil),          // 39: udb.core.webrtc.services.v1.ListTracksRequest
-	(*ListTracksResponse)(nil),         // 40: udb.core.webrtc.services.v1.ListTracksResponse
-	(*IceServer)(nil),                  // 41: udb.core.webrtc.services.v1.IceServer
-	(*IssueCredentialsRequest)(nil),    // 42: udb.core.webrtc.services.v1.IssueCredentialsRequest
-	(*IssueCredentialsResponse)(nil),   // 43: udb.core.webrtc.services.v1.IssueCredentialsResponse
-	(*SignalRequest)(nil),              // 44: udb.core.webrtc.services.v1.SignalRequest
-	(*SignalResponse)(nil),             // 45: udb.core.webrtc.services.v1.SignalResponse
-	(*v1.ApiError)(nil),                // 46: udb.core.common.v1.ApiError
-	(*v11.Room)(nil),                   // 47: udb.core.webrtc.entity.v1.Room
-	(*fieldmaskpb.FieldMask)(nil),      // 48: google.protobuf.FieldMask
-	(*timestamppb.Timestamp)(nil),      // 49: google.protobuf.Timestamp
-	(*v11.Peer)(nil),                   // 50: udb.core.webrtc.entity.v1.Peer
-	(*v11.Track)(nil),                  // 51: udb.core.webrtc.entity.v1.Track
-	(*StartRoomCompositeRequest)(nil),  // 52: udb.core.webrtc.services.v1.StartRoomCompositeRequest
-	(*StartTrackEgressRequest)(nil),    // 53: udb.core.webrtc.services.v1.StartTrackEgressRequest
-	(*StopEgressRequest)(nil),          // 54: udb.core.webrtc.services.v1.StopEgressRequest
-	(*ListEgressRequest)(nil),          // 55: udb.core.webrtc.services.v1.ListEgressRequest
-	(*StartRoomCompositeResponse)(nil), // 56: udb.core.webrtc.services.v1.StartRoomCompositeResponse
-	(*StartTrackEgressResponse)(nil),   // 57: udb.core.webrtc.services.v1.StartTrackEgressResponse
-	(*StopEgressResponse)(nil),         // 58: udb.core.webrtc.services.v1.StopEgressResponse
-	(*ListEgressResponse)(nil),         // 59: udb.core.webrtc.services.v1.ListEgressResponse
+	(CallAction)(0),                    // 0: udb.core.webrtc.services.v1.CallAction
+	(*CreateRoomRequest)(nil),          // 1: udb.core.webrtc.services.v1.CreateRoomRequest
+	(*CreateRoomResponse)(nil),         // 2: udb.core.webrtc.services.v1.CreateRoomResponse
+	(*GetRoomRequest)(nil),             // 3: udb.core.webrtc.services.v1.GetRoomRequest
+	(*GetRoomResponse)(nil),            // 4: udb.core.webrtc.services.v1.GetRoomResponse
+	(*UpdateRoomRequest)(nil),          // 5: udb.core.webrtc.services.v1.UpdateRoomRequest
+	(*UpdateRoomResponse)(nil),         // 6: udb.core.webrtc.services.v1.UpdateRoomResponse
+	(*CloseRoomRequest)(nil),           // 7: udb.core.webrtc.services.v1.CloseRoomRequest
+	(*CloseRoomResponse)(nil),          // 8: udb.core.webrtc.services.v1.CloseRoomResponse
+	(*ListRoomsRequest)(nil),           // 9: udb.core.webrtc.services.v1.ListRoomsRequest
+	(*ListRoomsResponse)(nil),          // 10: udb.core.webrtc.services.v1.ListRoomsResponse
+	(*GuestPassInfo)(nil),              // 11: udb.core.webrtc.services.v1.GuestPassInfo
+	(*CreateGuestPassRequest)(nil),     // 12: udb.core.webrtc.services.v1.CreateGuestPassRequest
+	(*CreateGuestPassResponse)(nil),    // 13: udb.core.webrtc.services.v1.CreateGuestPassResponse
+	(*ListGuestPassesRequest)(nil),     // 14: udb.core.webrtc.services.v1.ListGuestPassesRequest
+	(*ListGuestPassesResponse)(nil),    // 15: udb.core.webrtc.services.v1.ListGuestPassesResponse
+	(*RevokeGuestPassRequest)(nil),     // 16: udb.core.webrtc.services.v1.RevokeGuestPassRequest
+	(*RevokeGuestPassResponse)(nil),    // 17: udb.core.webrtc.services.v1.RevokeGuestPassResponse
+	(*JoinRoomAsGuestRequest)(nil),     // 18: udb.core.webrtc.services.v1.JoinRoomAsGuestRequest
+	(*JoinRoomAsGuestResponse)(nil),    // 19: udb.core.webrtc.services.v1.JoinRoomAsGuestResponse
+	(*JoinRoomRequest)(nil),            // 20: udb.core.webrtc.services.v1.JoinRoomRequest
+	(*JoinRoomResponse)(nil),           // 21: udb.core.webrtc.services.v1.JoinRoomResponse
+	(*JoinSessionRequest)(nil),         // 22: udb.core.webrtc.services.v1.JoinSessionRequest
+	(*JoinSessionResponse)(nil),        // 23: udb.core.webrtc.services.v1.JoinSessionResponse
+	(*ResumeSessionRequest)(nil),       // 24: udb.core.webrtc.services.v1.ResumeSessionRequest
+	(*ResumeSessionResponse)(nil),      // 25: udb.core.webrtc.services.v1.ResumeSessionResponse
+	(*LeaveSessionRequest)(nil),        // 26: udb.core.webrtc.services.v1.LeaveSessionRequest
+	(*LeaveSessionResponse)(nil),       // 27: udb.core.webrtc.services.v1.LeaveSessionResponse
+	(*LeaveRoomRequest)(nil),           // 28: udb.core.webrtc.services.v1.LeaveRoomRequest
+	(*LeaveRoomResponse)(nil),          // 29: udb.core.webrtc.services.v1.LeaveRoomResponse
+	(*ControlCallRequest)(nil),         // 30: udb.core.webrtc.services.v1.ControlCallRequest
+	(*ControlCallResponse)(nil),        // 31: udb.core.webrtc.services.v1.ControlCallResponse
+	(*GetPeerRequest)(nil),             // 32: udb.core.webrtc.services.v1.GetPeerRequest
+	(*GetPeerResponse)(nil),            // 33: udb.core.webrtc.services.v1.GetPeerResponse
+	(*ListPeersRequest)(nil),           // 34: udb.core.webrtc.services.v1.ListPeersRequest
+	(*ListPeersResponse)(nil),          // 35: udb.core.webrtc.services.v1.ListPeersResponse
+	(*PublishTrackRequest)(nil),        // 36: udb.core.webrtc.services.v1.PublishTrackRequest
+	(*PublishTrackResponse)(nil),       // 37: udb.core.webrtc.services.v1.PublishTrackResponse
+	(*UnpublishTrackRequest)(nil),      // 38: udb.core.webrtc.services.v1.UnpublishTrackRequest
+	(*UnpublishTrackResponse)(nil),     // 39: udb.core.webrtc.services.v1.UnpublishTrackResponse
+	(*MuteTrackRequest)(nil),           // 40: udb.core.webrtc.services.v1.MuteTrackRequest
+	(*MuteTrackResponse)(nil),          // 41: udb.core.webrtc.services.v1.MuteTrackResponse
+	(*ListTracksRequest)(nil),          // 42: udb.core.webrtc.services.v1.ListTracksRequest
+	(*ListTracksResponse)(nil),         // 43: udb.core.webrtc.services.v1.ListTracksResponse
+	(*IceServer)(nil),                  // 44: udb.core.webrtc.services.v1.IceServer
+	(*IssueCredentialsRequest)(nil),    // 45: udb.core.webrtc.services.v1.IssueCredentialsRequest
+	(*IssueCredentialsResponse)(nil),   // 46: udb.core.webrtc.services.v1.IssueCredentialsResponse
+	(*SignalRequest)(nil),              // 47: udb.core.webrtc.services.v1.SignalRequest
+	(*SignalResponse)(nil),             // 48: udb.core.webrtc.services.v1.SignalResponse
+	(*v1.ApiError)(nil),                // 49: udb.core.common.v1.ApiError
+	(*v11.Room)(nil),                   // 50: udb.core.webrtc.entity.v1.Room
+	(*fieldmaskpb.FieldMask)(nil),      // 51: google.protobuf.FieldMask
+	(*timestamppb.Timestamp)(nil),      // 52: google.protobuf.Timestamp
+	(*v11.Peer)(nil),                   // 53: udb.core.webrtc.entity.v1.Peer
+	(v11.PeerRole)(0),                  // 54: udb.core.webrtc.entity.v1.PeerRole
+	(*v11.Track)(nil),                  // 55: udb.core.webrtc.entity.v1.Track
+	(*StartRoomCompositeRequest)(nil),  // 56: udb.core.webrtc.services.v1.StartRoomCompositeRequest
+	(*StartTrackEgressRequest)(nil),    // 57: udb.core.webrtc.services.v1.StartTrackEgressRequest
+	(*StopEgressRequest)(nil),          // 58: udb.core.webrtc.services.v1.StopEgressRequest
+	(*ListEgressRequest)(nil),          // 59: udb.core.webrtc.services.v1.ListEgressRequest
+	(*StartRoomCompositeResponse)(nil), // 60: udb.core.webrtc.services.v1.StartRoomCompositeResponse
+	(*StartTrackEgressResponse)(nil),   // 61: udb.core.webrtc.services.v1.StartTrackEgressResponse
+	(*StopEgressResponse)(nil),         // 62: udb.core.webrtc.services.v1.StopEgressResponse
+	(*ListEgressResponse)(nil),         // 63: udb.core.webrtc.services.v1.ListEgressResponse
 }
 var file_udb_core_webrtc_services_v1_webrtc_service_proto_depIdxs = []int32{
-	46, // 0: udb.core.webrtc.services.v1.CreateRoomResponse.error:type_name -> udb.core.common.v1.ApiError
-	47, // 1: udb.core.webrtc.services.v1.GetRoomResponse.room:type_name -> udb.core.webrtc.entity.v1.Room
-	46, // 2: udb.core.webrtc.services.v1.GetRoomResponse.error:type_name -> udb.core.common.v1.ApiError
-	48, // 3: udb.core.webrtc.services.v1.UpdateRoomRequest.update_mask:type_name -> google.protobuf.FieldMask
-	46, // 4: udb.core.webrtc.services.v1.UpdateRoomResponse.error:type_name -> udb.core.common.v1.ApiError
-	46, // 5: udb.core.webrtc.services.v1.CloseRoomResponse.error:type_name -> udb.core.common.v1.ApiError
-	47, // 6: udb.core.webrtc.services.v1.ListRoomsResponse.rooms:type_name -> udb.core.webrtc.entity.v1.Room
-	46, // 7: udb.core.webrtc.services.v1.ListRoomsResponse.error:type_name -> udb.core.common.v1.ApiError
-	49, // 8: udb.core.webrtc.services.v1.GuestPassInfo.expires_at:type_name -> google.protobuf.Timestamp
-	49, // 9: udb.core.webrtc.services.v1.GuestPassInfo.created_at:type_name -> google.protobuf.Timestamp
-	49, // 10: udb.core.webrtc.services.v1.GuestPassInfo.revoked_at:type_name -> google.protobuf.Timestamp
-	49, // 11: udb.core.webrtc.services.v1.GuestPassInfo.last_used_at:type_name -> google.protobuf.Timestamp
-	10, // 12: udb.core.webrtc.services.v1.CreateGuestPassResponse.guest_pass:type_name -> udb.core.webrtc.services.v1.GuestPassInfo
-	46, // 13: udb.core.webrtc.services.v1.CreateGuestPassResponse.error:type_name -> udb.core.common.v1.ApiError
-	10, // 14: udb.core.webrtc.services.v1.ListGuestPassesResponse.guest_passes:type_name -> udb.core.webrtc.services.v1.GuestPassInfo
-	46, // 15: udb.core.webrtc.services.v1.ListGuestPassesResponse.error:type_name -> udb.core.common.v1.ApiError
-	10, // 16: udb.core.webrtc.services.v1.RevokeGuestPassResponse.guest_pass:type_name -> udb.core.webrtc.services.v1.GuestPassInfo
-	46, // 17: udb.core.webrtc.services.v1.RevokeGuestPassResponse.error:type_name -> udb.core.common.v1.ApiError
-	49, // 18: udb.core.webrtc.services.v1.JoinRoomAsGuestResponse.sfu_token_expires_at:type_name -> google.protobuf.Timestamp
-	46, // 19: udb.core.webrtc.services.v1.JoinRoomAsGuestResponse.error:type_name -> udb.core.common.v1.ApiError
-	41, // 20: udb.core.webrtc.services.v1.JoinRoomAsGuestResponse.ice_servers:type_name -> udb.core.webrtc.services.v1.IceServer
-	50, // 21: udb.core.webrtc.services.v1.JoinRoomResponse.peer:type_name -> udb.core.webrtc.entity.v1.Peer
-	50, // 22: udb.core.webrtc.services.v1.JoinRoomResponse.existing_peers:type_name -> udb.core.webrtc.entity.v1.Peer
-	46, // 23: udb.core.webrtc.services.v1.JoinRoomResponse.error:type_name -> udb.core.common.v1.ApiError
-	50, // 24: udb.core.webrtc.services.v1.JoinSessionResponse.peer:type_name -> udb.core.webrtc.entity.v1.Peer
-	50, // 25: udb.core.webrtc.services.v1.JoinSessionResponse.existing_peers:type_name -> udb.core.webrtc.entity.v1.Peer
-	41, // 26: udb.core.webrtc.services.v1.JoinSessionResponse.ice_servers:type_name -> udb.core.webrtc.services.v1.IceServer
-	49, // 27: udb.core.webrtc.services.v1.JoinSessionResponse.expires_at:type_name -> google.protobuf.Timestamp
-	46, // 28: udb.core.webrtc.services.v1.JoinSessionResponse.error:type_name -> udb.core.common.v1.ApiError
-	49, // 29: udb.core.webrtc.services.v1.JoinSessionResponse.sfu_token_expires_at:type_name -> google.protobuf.Timestamp
-	50, // 30: udb.core.webrtc.services.v1.ResumeSessionResponse.peer:type_name -> udb.core.webrtc.entity.v1.Peer
-	50, // 31: udb.core.webrtc.services.v1.ResumeSessionResponse.existing_peers:type_name -> udb.core.webrtc.entity.v1.Peer
-	41, // 32: udb.core.webrtc.services.v1.ResumeSessionResponse.ice_servers:type_name -> udb.core.webrtc.services.v1.IceServer
-	49, // 33: udb.core.webrtc.services.v1.ResumeSessionResponse.expires_at:type_name -> google.protobuf.Timestamp
-	46, // 34: udb.core.webrtc.services.v1.ResumeSessionResponse.error:type_name -> udb.core.common.v1.ApiError
-	49, // 35: udb.core.webrtc.services.v1.ResumeSessionResponse.sfu_token_expires_at:type_name -> google.protobuf.Timestamp
-	46, // 36: udb.core.webrtc.services.v1.LeaveSessionResponse.error:type_name -> udb.core.common.v1.ApiError
-	46, // 37: udb.core.webrtc.services.v1.LeaveRoomResponse.error:type_name -> udb.core.common.v1.ApiError
-	50, // 38: udb.core.webrtc.services.v1.GetPeerResponse.peer:type_name -> udb.core.webrtc.entity.v1.Peer
-	46, // 39: udb.core.webrtc.services.v1.GetPeerResponse.error:type_name -> udb.core.common.v1.ApiError
-	50, // 40: udb.core.webrtc.services.v1.ListPeersResponse.peers:type_name -> udb.core.webrtc.entity.v1.Peer
-	46, // 41: udb.core.webrtc.services.v1.ListPeersResponse.error:type_name -> udb.core.common.v1.ApiError
-	46, // 42: udb.core.webrtc.services.v1.PublishTrackResponse.error:type_name -> udb.core.common.v1.ApiError
-	46, // 43: udb.core.webrtc.services.v1.UnpublishTrackResponse.error:type_name -> udb.core.common.v1.ApiError
-	46, // 44: udb.core.webrtc.services.v1.MuteTrackResponse.error:type_name -> udb.core.common.v1.ApiError
-	51, // 45: udb.core.webrtc.services.v1.ListTracksResponse.tracks:type_name -> udb.core.webrtc.entity.v1.Track
-	46, // 46: udb.core.webrtc.services.v1.ListTracksResponse.error:type_name -> udb.core.common.v1.ApiError
-	41, // 47: udb.core.webrtc.services.v1.IssueCredentialsResponse.ice_servers:type_name -> udb.core.webrtc.services.v1.IceServer
-	49, // 48: udb.core.webrtc.services.v1.IssueCredentialsResponse.expires_at:type_name -> google.protobuf.Timestamp
-	46, // 49: udb.core.webrtc.services.v1.IssueCredentialsResponse.error:type_name -> udb.core.common.v1.ApiError
-	0,  // 50: udb.core.webrtc.services.v1.RoomService.CreateRoom:input_type -> udb.core.webrtc.services.v1.CreateRoomRequest
-	2,  // 51: udb.core.webrtc.services.v1.RoomService.GetRoom:input_type -> udb.core.webrtc.services.v1.GetRoomRequest
-	4,  // 52: udb.core.webrtc.services.v1.RoomService.UpdateRoom:input_type -> udb.core.webrtc.services.v1.UpdateRoomRequest
-	6,  // 53: udb.core.webrtc.services.v1.RoomService.CloseRoom:input_type -> udb.core.webrtc.services.v1.CloseRoomRequest
-	8,  // 54: udb.core.webrtc.services.v1.RoomService.ListRooms:input_type -> udb.core.webrtc.services.v1.ListRoomsRequest
-	52, // 55: udb.core.webrtc.services.v1.RoomService.StartRoomComposite:input_type -> udb.core.webrtc.services.v1.StartRoomCompositeRequest
-	53, // 56: udb.core.webrtc.services.v1.RoomService.StartTrackEgress:input_type -> udb.core.webrtc.services.v1.StartTrackEgressRequest
-	54, // 57: udb.core.webrtc.services.v1.RoomService.StopEgress:input_type -> udb.core.webrtc.services.v1.StopEgressRequest
-	55, // 58: udb.core.webrtc.services.v1.RoomService.ListEgress:input_type -> udb.core.webrtc.services.v1.ListEgressRequest
-	11, // 59: udb.core.webrtc.services.v1.RoomService.CreateGuestPass:input_type -> udb.core.webrtc.services.v1.CreateGuestPassRequest
-	13, // 60: udb.core.webrtc.services.v1.RoomService.ListGuestPasses:input_type -> udb.core.webrtc.services.v1.ListGuestPassesRequest
-	15, // 61: udb.core.webrtc.services.v1.RoomService.RevokeGuestPass:input_type -> udb.core.webrtc.services.v1.RevokeGuestPassRequest
-	17, // 62: udb.core.webrtc.services.v1.RoomService.JoinRoomAsGuest:input_type -> udb.core.webrtc.services.v1.JoinRoomAsGuestRequest
-	19, // 63: udb.core.webrtc.services.v1.PeerService.JoinRoom:input_type -> udb.core.webrtc.services.v1.JoinRoomRequest
-	21, // 64: udb.core.webrtc.services.v1.PeerService.JoinSession:input_type -> udb.core.webrtc.services.v1.JoinSessionRequest
-	23, // 65: udb.core.webrtc.services.v1.PeerService.ResumeSession:input_type -> udb.core.webrtc.services.v1.ResumeSessionRequest
-	25, // 66: udb.core.webrtc.services.v1.PeerService.LeaveSession:input_type -> udb.core.webrtc.services.v1.LeaveSessionRequest
-	27, // 67: udb.core.webrtc.services.v1.PeerService.LeaveRoom:input_type -> udb.core.webrtc.services.v1.LeaveRoomRequest
-	29, // 68: udb.core.webrtc.services.v1.PeerService.GetPeer:input_type -> udb.core.webrtc.services.v1.GetPeerRequest
-	31, // 69: udb.core.webrtc.services.v1.PeerService.ListPeers:input_type -> udb.core.webrtc.services.v1.ListPeersRequest
-	33, // 70: udb.core.webrtc.services.v1.TrackService.PublishTrack:input_type -> udb.core.webrtc.services.v1.PublishTrackRequest
-	35, // 71: udb.core.webrtc.services.v1.TrackService.UnpublishTrack:input_type -> udb.core.webrtc.services.v1.UnpublishTrackRequest
-	37, // 72: udb.core.webrtc.services.v1.TrackService.MuteTrack:input_type -> udb.core.webrtc.services.v1.MuteTrackRequest
-	39, // 73: udb.core.webrtc.services.v1.TrackService.ListTracks:input_type -> udb.core.webrtc.services.v1.ListTracksRequest
-	42, // 74: udb.core.webrtc.services.v1.TurnService.IssueCredentials:input_type -> udb.core.webrtc.services.v1.IssueCredentialsRequest
-	44, // 75: udb.core.webrtc.services.v1.SignalingService.Signal:input_type -> udb.core.webrtc.services.v1.SignalRequest
-	1,  // 76: udb.core.webrtc.services.v1.RoomService.CreateRoom:output_type -> udb.core.webrtc.services.v1.CreateRoomResponse
-	3,  // 77: udb.core.webrtc.services.v1.RoomService.GetRoom:output_type -> udb.core.webrtc.services.v1.GetRoomResponse
-	5,  // 78: udb.core.webrtc.services.v1.RoomService.UpdateRoom:output_type -> udb.core.webrtc.services.v1.UpdateRoomResponse
-	7,  // 79: udb.core.webrtc.services.v1.RoomService.CloseRoom:output_type -> udb.core.webrtc.services.v1.CloseRoomResponse
-	9,  // 80: udb.core.webrtc.services.v1.RoomService.ListRooms:output_type -> udb.core.webrtc.services.v1.ListRoomsResponse
-	56, // 81: udb.core.webrtc.services.v1.RoomService.StartRoomComposite:output_type -> udb.core.webrtc.services.v1.StartRoomCompositeResponse
-	57, // 82: udb.core.webrtc.services.v1.RoomService.StartTrackEgress:output_type -> udb.core.webrtc.services.v1.StartTrackEgressResponse
-	58, // 83: udb.core.webrtc.services.v1.RoomService.StopEgress:output_type -> udb.core.webrtc.services.v1.StopEgressResponse
-	59, // 84: udb.core.webrtc.services.v1.RoomService.ListEgress:output_type -> udb.core.webrtc.services.v1.ListEgressResponse
-	12, // 85: udb.core.webrtc.services.v1.RoomService.CreateGuestPass:output_type -> udb.core.webrtc.services.v1.CreateGuestPassResponse
-	14, // 86: udb.core.webrtc.services.v1.RoomService.ListGuestPasses:output_type -> udb.core.webrtc.services.v1.ListGuestPassesResponse
-	16, // 87: udb.core.webrtc.services.v1.RoomService.RevokeGuestPass:output_type -> udb.core.webrtc.services.v1.RevokeGuestPassResponse
-	18, // 88: udb.core.webrtc.services.v1.RoomService.JoinRoomAsGuest:output_type -> udb.core.webrtc.services.v1.JoinRoomAsGuestResponse
-	20, // 89: udb.core.webrtc.services.v1.PeerService.JoinRoom:output_type -> udb.core.webrtc.services.v1.JoinRoomResponse
-	22, // 90: udb.core.webrtc.services.v1.PeerService.JoinSession:output_type -> udb.core.webrtc.services.v1.JoinSessionResponse
-	24, // 91: udb.core.webrtc.services.v1.PeerService.ResumeSession:output_type -> udb.core.webrtc.services.v1.ResumeSessionResponse
-	26, // 92: udb.core.webrtc.services.v1.PeerService.LeaveSession:output_type -> udb.core.webrtc.services.v1.LeaveSessionResponse
-	28, // 93: udb.core.webrtc.services.v1.PeerService.LeaveRoom:output_type -> udb.core.webrtc.services.v1.LeaveRoomResponse
-	30, // 94: udb.core.webrtc.services.v1.PeerService.GetPeer:output_type -> udb.core.webrtc.services.v1.GetPeerResponse
-	32, // 95: udb.core.webrtc.services.v1.PeerService.ListPeers:output_type -> udb.core.webrtc.services.v1.ListPeersResponse
-	34, // 96: udb.core.webrtc.services.v1.TrackService.PublishTrack:output_type -> udb.core.webrtc.services.v1.PublishTrackResponse
-	36, // 97: udb.core.webrtc.services.v1.TrackService.UnpublishTrack:output_type -> udb.core.webrtc.services.v1.UnpublishTrackResponse
-	38, // 98: udb.core.webrtc.services.v1.TrackService.MuteTrack:output_type -> udb.core.webrtc.services.v1.MuteTrackResponse
-	40, // 99: udb.core.webrtc.services.v1.TrackService.ListTracks:output_type -> udb.core.webrtc.services.v1.ListTracksResponse
-	43, // 100: udb.core.webrtc.services.v1.TurnService.IssueCredentials:output_type -> udb.core.webrtc.services.v1.IssueCredentialsResponse
-	45, // 101: udb.core.webrtc.services.v1.SignalingService.Signal:output_type -> udb.core.webrtc.services.v1.SignalResponse
-	76, // [76:102] is the sub-list for method output_type
-	50, // [50:76] is the sub-list for method input_type
-	50, // [50:50] is the sub-list for extension type_name
-	50, // [50:50] is the sub-list for extension extendee
-	0,  // [0:50] is the sub-list for field type_name
+	49, // 0: udb.core.webrtc.services.v1.CreateRoomResponse.error:type_name -> udb.core.common.v1.ApiError
+	50, // 1: udb.core.webrtc.services.v1.GetRoomResponse.room:type_name -> udb.core.webrtc.entity.v1.Room
+	49, // 2: udb.core.webrtc.services.v1.GetRoomResponse.error:type_name -> udb.core.common.v1.ApiError
+	51, // 3: udb.core.webrtc.services.v1.UpdateRoomRequest.update_mask:type_name -> google.protobuf.FieldMask
+	49, // 4: udb.core.webrtc.services.v1.UpdateRoomResponse.error:type_name -> udb.core.common.v1.ApiError
+	49, // 5: udb.core.webrtc.services.v1.CloseRoomResponse.error:type_name -> udb.core.common.v1.ApiError
+	50, // 6: udb.core.webrtc.services.v1.ListRoomsResponse.rooms:type_name -> udb.core.webrtc.entity.v1.Room
+	49, // 7: udb.core.webrtc.services.v1.ListRoomsResponse.error:type_name -> udb.core.common.v1.ApiError
+	52, // 8: udb.core.webrtc.services.v1.GuestPassInfo.expires_at:type_name -> google.protobuf.Timestamp
+	52, // 9: udb.core.webrtc.services.v1.GuestPassInfo.created_at:type_name -> google.protobuf.Timestamp
+	52, // 10: udb.core.webrtc.services.v1.GuestPassInfo.revoked_at:type_name -> google.protobuf.Timestamp
+	52, // 11: udb.core.webrtc.services.v1.GuestPassInfo.last_used_at:type_name -> google.protobuf.Timestamp
+	11, // 12: udb.core.webrtc.services.v1.CreateGuestPassResponse.guest_pass:type_name -> udb.core.webrtc.services.v1.GuestPassInfo
+	49, // 13: udb.core.webrtc.services.v1.CreateGuestPassResponse.error:type_name -> udb.core.common.v1.ApiError
+	11, // 14: udb.core.webrtc.services.v1.ListGuestPassesResponse.guest_passes:type_name -> udb.core.webrtc.services.v1.GuestPassInfo
+	49, // 15: udb.core.webrtc.services.v1.ListGuestPassesResponse.error:type_name -> udb.core.common.v1.ApiError
+	11, // 16: udb.core.webrtc.services.v1.RevokeGuestPassResponse.guest_pass:type_name -> udb.core.webrtc.services.v1.GuestPassInfo
+	49, // 17: udb.core.webrtc.services.v1.RevokeGuestPassResponse.error:type_name -> udb.core.common.v1.ApiError
+	52, // 18: udb.core.webrtc.services.v1.JoinRoomAsGuestResponse.sfu_token_expires_at:type_name -> google.protobuf.Timestamp
+	49, // 19: udb.core.webrtc.services.v1.JoinRoomAsGuestResponse.error:type_name -> udb.core.common.v1.ApiError
+	44, // 20: udb.core.webrtc.services.v1.JoinRoomAsGuestResponse.ice_servers:type_name -> udb.core.webrtc.services.v1.IceServer
+	53, // 21: udb.core.webrtc.services.v1.JoinRoomResponse.peer:type_name -> udb.core.webrtc.entity.v1.Peer
+	53, // 22: udb.core.webrtc.services.v1.JoinRoomResponse.existing_peers:type_name -> udb.core.webrtc.entity.v1.Peer
+	49, // 23: udb.core.webrtc.services.v1.JoinRoomResponse.error:type_name -> udb.core.common.v1.ApiError
+	54, // 24: udb.core.webrtc.services.v1.JoinSessionRequest.role:type_name -> udb.core.webrtc.entity.v1.PeerRole
+	53, // 25: udb.core.webrtc.services.v1.JoinSessionResponse.peer:type_name -> udb.core.webrtc.entity.v1.Peer
+	53, // 26: udb.core.webrtc.services.v1.JoinSessionResponse.existing_peers:type_name -> udb.core.webrtc.entity.v1.Peer
+	44, // 27: udb.core.webrtc.services.v1.JoinSessionResponse.ice_servers:type_name -> udb.core.webrtc.services.v1.IceServer
+	52, // 28: udb.core.webrtc.services.v1.JoinSessionResponse.expires_at:type_name -> google.protobuf.Timestamp
+	49, // 29: udb.core.webrtc.services.v1.JoinSessionResponse.error:type_name -> udb.core.common.v1.ApiError
+	52, // 30: udb.core.webrtc.services.v1.JoinSessionResponse.sfu_token_expires_at:type_name -> google.protobuf.Timestamp
+	53, // 31: udb.core.webrtc.services.v1.ResumeSessionResponse.peer:type_name -> udb.core.webrtc.entity.v1.Peer
+	53, // 32: udb.core.webrtc.services.v1.ResumeSessionResponse.existing_peers:type_name -> udb.core.webrtc.entity.v1.Peer
+	44, // 33: udb.core.webrtc.services.v1.ResumeSessionResponse.ice_servers:type_name -> udb.core.webrtc.services.v1.IceServer
+	52, // 34: udb.core.webrtc.services.v1.ResumeSessionResponse.expires_at:type_name -> google.protobuf.Timestamp
+	49, // 35: udb.core.webrtc.services.v1.ResumeSessionResponse.error:type_name -> udb.core.common.v1.ApiError
+	52, // 36: udb.core.webrtc.services.v1.ResumeSessionResponse.sfu_token_expires_at:type_name -> google.protobuf.Timestamp
+	49, // 37: udb.core.webrtc.services.v1.LeaveSessionResponse.error:type_name -> udb.core.common.v1.ApiError
+	49, // 38: udb.core.webrtc.services.v1.LeaveRoomResponse.error:type_name -> udb.core.common.v1.ApiError
+	0,  // 39: udb.core.webrtc.services.v1.ControlCallRequest.action:type_name -> udb.core.webrtc.services.v1.CallAction
+	54, // 40: udb.core.webrtc.services.v1.ControlCallRequest.role:type_name -> udb.core.webrtc.entity.v1.PeerRole
+	53, // 41: udb.core.webrtc.services.v1.ControlCallResponse.peers:type_name -> udb.core.webrtc.entity.v1.Peer
+	49, // 42: udb.core.webrtc.services.v1.ControlCallResponse.error:type_name -> udb.core.common.v1.ApiError
+	53, // 43: udb.core.webrtc.services.v1.GetPeerResponse.peer:type_name -> udb.core.webrtc.entity.v1.Peer
+	49, // 44: udb.core.webrtc.services.v1.GetPeerResponse.error:type_name -> udb.core.common.v1.ApiError
+	53, // 45: udb.core.webrtc.services.v1.ListPeersResponse.peers:type_name -> udb.core.webrtc.entity.v1.Peer
+	49, // 46: udb.core.webrtc.services.v1.ListPeersResponse.error:type_name -> udb.core.common.v1.ApiError
+	49, // 47: udb.core.webrtc.services.v1.PublishTrackResponse.error:type_name -> udb.core.common.v1.ApiError
+	49, // 48: udb.core.webrtc.services.v1.UnpublishTrackResponse.error:type_name -> udb.core.common.v1.ApiError
+	49, // 49: udb.core.webrtc.services.v1.MuteTrackResponse.error:type_name -> udb.core.common.v1.ApiError
+	55, // 50: udb.core.webrtc.services.v1.ListTracksResponse.tracks:type_name -> udb.core.webrtc.entity.v1.Track
+	49, // 51: udb.core.webrtc.services.v1.ListTracksResponse.error:type_name -> udb.core.common.v1.ApiError
+	44, // 52: udb.core.webrtc.services.v1.IssueCredentialsResponse.ice_servers:type_name -> udb.core.webrtc.services.v1.IceServer
+	52, // 53: udb.core.webrtc.services.v1.IssueCredentialsResponse.expires_at:type_name -> google.protobuf.Timestamp
+	49, // 54: udb.core.webrtc.services.v1.IssueCredentialsResponse.error:type_name -> udb.core.common.v1.ApiError
+	1,  // 55: udb.core.webrtc.services.v1.RoomService.CreateRoom:input_type -> udb.core.webrtc.services.v1.CreateRoomRequest
+	3,  // 56: udb.core.webrtc.services.v1.RoomService.GetRoom:input_type -> udb.core.webrtc.services.v1.GetRoomRequest
+	5,  // 57: udb.core.webrtc.services.v1.RoomService.UpdateRoom:input_type -> udb.core.webrtc.services.v1.UpdateRoomRequest
+	7,  // 58: udb.core.webrtc.services.v1.RoomService.CloseRoom:input_type -> udb.core.webrtc.services.v1.CloseRoomRequest
+	9,  // 59: udb.core.webrtc.services.v1.RoomService.ListRooms:input_type -> udb.core.webrtc.services.v1.ListRoomsRequest
+	56, // 60: udb.core.webrtc.services.v1.RoomService.StartRoomComposite:input_type -> udb.core.webrtc.services.v1.StartRoomCompositeRequest
+	57, // 61: udb.core.webrtc.services.v1.RoomService.StartTrackEgress:input_type -> udb.core.webrtc.services.v1.StartTrackEgressRequest
+	58, // 62: udb.core.webrtc.services.v1.RoomService.StopEgress:input_type -> udb.core.webrtc.services.v1.StopEgressRequest
+	59, // 63: udb.core.webrtc.services.v1.RoomService.ListEgress:input_type -> udb.core.webrtc.services.v1.ListEgressRequest
+	12, // 64: udb.core.webrtc.services.v1.RoomService.CreateGuestPass:input_type -> udb.core.webrtc.services.v1.CreateGuestPassRequest
+	14, // 65: udb.core.webrtc.services.v1.RoomService.ListGuestPasses:input_type -> udb.core.webrtc.services.v1.ListGuestPassesRequest
+	16, // 66: udb.core.webrtc.services.v1.RoomService.RevokeGuestPass:input_type -> udb.core.webrtc.services.v1.RevokeGuestPassRequest
+	18, // 67: udb.core.webrtc.services.v1.RoomService.JoinRoomAsGuest:input_type -> udb.core.webrtc.services.v1.JoinRoomAsGuestRequest
+	20, // 68: udb.core.webrtc.services.v1.PeerService.JoinRoom:input_type -> udb.core.webrtc.services.v1.JoinRoomRequest
+	22, // 69: udb.core.webrtc.services.v1.PeerService.JoinSession:input_type -> udb.core.webrtc.services.v1.JoinSessionRequest
+	24, // 70: udb.core.webrtc.services.v1.PeerService.ResumeSession:input_type -> udb.core.webrtc.services.v1.ResumeSessionRequest
+	26, // 71: udb.core.webrtc.services.v1.PeerService.LeaveSession:input_type -> udb.core.webrtc.services.v1.LeaveSessionRequest
+	30, // 72: udb.core.webrtc.services.v1.PeerService.ControlCall:input_type -> udb.core.webrtc.services.v1.ControlCallRequest
+	28, // 73: udb.core.webrtc.services.v1.PeerService.LeaveRoom:input_type -> udb.core.webrtc.services.v1.LeaveRoomRequest
+	32, // 74: udb.core.webrtc.services.v1.PeerService.GetPeer:input_type -> udb.core.webrtc.services.v1.GetPeerRequest
+	34, // 75: udb.core.webrtc.services.v1.PeerService.ListPeers:input_type -> udb.core.webrtc.services.v1.ListPeersRequest
+	36, // 76: udb.core.webrtc.services.v1.TrackService.PublishTrack:input_type -> udb.core.webrtc.services.v1.PublishTrackRequest
+	38, // 77: udb.core.webrtc.services.v1.TrackService.UnpublishTrack:input_type -> udb.core.webrtc.services.v1.UnpublishTrackRequest
+	40, // 78: udb.core.webrtc.services.v1.TrackService.MuteTrack:input_type -> udb.core.webrtc.services.v1.MuteTrackRequest
+	42, // 79: udb.core.webrtc.services.v1.TrackService.ListTracks:input_type -> udb.core.webrtc.services.v1.ListTracksRequest
+	45, // 80: udb.core.webrtc.services.v1.TurnService.IssueCredentials:input_type -> udb.core.webrtc.services.v1.IssueCredentialsRequest
+	47, // 81: udb.core.webrtc.services.v1.SignalingService.Signal:input_type -> udb.core.webrtc.services.v1.SignalRequest
+	2,  // 82: udb.core.webrtc.services.v1.RoomService.CreateRoom:output_type -> udb.core.webrtc.services.v1.CreateRoomResponse
+	4,  // 83: udb.core.webrtc.services.v1.RoomService.GetRoom:output_type -> udb.core.webrtc.services.v1.GetRoomResponse
+	6,  // 84: udb.core.webrtc.services.v1.RoomService.UpdateRoom:output_type -> udb.core.webrtc.services.v1.UpdateRoomResponse
+	8,  // 85: udb.core.webrtc.services.v1.RoomService.CloseRoom:output_type -> udb.core.webrtc.services.v1.CloseRoomResponse
+	10, // 86: udb.core.webrtc.services.v1.RoomService.ListRooms:output_type -> udb.core.webrtc.services.v1.ListRoomsResponse
+	60, // 87: udb.core.webrtc.services.v1.RoomService.StartRoomComposite:output_type -> udb.core.webrtc.services.v1.StartRoomCompositeResponse
+	61, // 88: udb.core.webrtc.services.v1.RoomService.StartTrackEgress:output_type -> udb.core.webrtc.services.v1.StartTrackEgressResponse
+	62, // 89: udb.core.webrtc.services.v1.RoomService.StopEgress:output_type -> udb.core.webrtc.services.v1.StopEgressResponse
+	63, // 90: udb.core.webrtc.services.v1.RoomService.ListEgress:output_type -> udb.core.webrtc.services.v1.ListEgressResponse
+	13, // 91: udb.core.webrtc.services.v1.RoomService.CreateGuestPass:output_type -> udb.core.webrtc.services.v1.CreateGuestPassResponse
+	15, // 92: udb.core.webrtc.services.v1.RoomService.ListGuestPasses:output_type -> udb.core.webrtc.services.v1.ListGuestPassesResponse
+	17, // 93: udb.core.webrtc.services.v1.RoomService.RevokeGuestPass:output_type -> udb.core.webrtc.services.v1.RevokeGuestPassResponse
+	19, // 94: udb.core.webrtc.services.v1.RoomService.JoinRoomAsGuest:output_type -> udb.core.webrtc.services.v1.JoinRoomAsGuestResponse
+	21, // 95: udb.core.webrtc.services.v1.PeerService.JoinRoom:output_type -> udb.core.webrtc.services.v1.JoinRoomResponse
+	23, // 96: udb.core.webrtc.services.v1.PeerService.JoinSession:output_type -> udb.core.webrtc.services.v1.JoinSessionResponse
+	25, // 97: udb.core.webrtc.services.v1.PeerService.ResumeSession:output_type -> udb.core.webrtc.services.v1.ResumeSessionResponse
+	27, // 98: udb.core.webrtc.services.v1.PeerService.LeaveSession:output_type -> udb.core.webrtc.services.v1.LeaveSessionResponse
+	31, // 99: udb.core.webrtc.services.v1.PeerService.ControlCall:output_type -> udb.core.webrtc.services.v1.ControlCallResponse
+	29, // 100: udb.core.webrtc.services.v1.PeerService.LeaveRoom:output_type -> udb.core.webrtc.services.v1.LeaveRoomResponse
+	33, // 101: udb.core.webrtc.services.v1.PeerService.GetPeer:output_type -> udb.core.webrtc.services.v1.GetPeerResponse
+	35, // 102: udb.core.webrtc.services.v1.PeerService.ListPeers:output_type -> udb.core.webrtc.services.v1.ListPeersResponse
+	37, // 103: udb.core.webrtc.services.v1.TrackService.PublishTrack:output_type -> udb.core.webrtc.services.v1.PublishTrackResponse
+	39, // 104: udb.core.webrtc.services.v1.TrackService.UnpublishTrack:output_type -> udb.core.webrtc.services.v1.UnpublishTrackResponse
+	41, // 105: udb.core.webrtc.services.v1.TrackService.MuteTrack:output_type -> udb.core.webrtc.services.v1.MuteTrackResponse
+	43, // 106: udb.core.webrtc.services.v1.TrackService.ListTracks:output_type -> udb.core.webrtc.services.v1.ListTracksResponse
+	46, // 107: udb.core.webrtc.services.v1.TurnService.IssueCredentials:output_type -> udb.core.webrtc.services.v1.IssueCredentialsResponse
+	48, // 108: udb.core.webrtc.services.v1.SignalingService.Signal:output_type -> udb.core.webrtc.services.v1.SignalResponse
+	82, // [82:109] is the sub-list for method output_type
+	55, // [55:82] is the sub-list for method input_type
+	55, // [55:55] is the sub-list for extension type_name
+	55, // [55:55] is the sub-list for extension extendee
+	0,  // [0:55] is the sub-list for field type_name
 }
 
 func init() { file_udb_core_webrtc_services_v1_webrtc_service_proto_init() }
@@ -4112,13 +4478,13 @@ func file_udb_core_webrtc_services_v1_webrtc_service_proto_init() {
 		return
 	}
 	file_udb_core_webrtc_services_v1_egress_proto_init()
-	file_udb_core_webrtc_services_v1_webrtc_service_proto_msgTypes[44].OneofWrappers = []any{
+	file_udb_core_webrtc_services_v1_webrtc_service_proto_msgTypes[46].OneofWrappers = []any{
 		(*SignalRequest_OfferSdp)(nil),
 		(*SignalRequest_AnswerSdp)(nil),
 		(*SignalRequest_IceCandidate)(nil),
 		(*SignalRequest_Ping)(nil),
 	}
-	file_udb_core_webrtc_services_v1_webrtc_service_proto_msgTypes[45].OneofWrappers = []any{
+	file_udb_core_webrtc_services_v1_webrtc_service_proto_msgTypes[47].OneofWrappers = []any{
 		(*SignalResponse_OfferSdp)(nil),
 		(*SignalResponse_AnswerSdp)(nil),
 		(*SignalResponse_IceCandidate)(nil),
@@ -4132,13 +4498,14 @@ func file_udb_core_webrtc_services_v1_webrtc_service_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_udb_core_webrtc_services_v1_webrtc_service_proto_rawDesc), len(file_udb_core_webrtc_services_v1_webrtc_service_proto_rawDesc)),
-			NumEnums:      0,
-			NumMessages:   46,
+			NumEnums:      1,
+			NumMessages:   48,
 			NumExtensions: 0,
 			NumServices:   5,
 		},
 		GoTypes:           file_udb_core_webrtc_services_v1_webrtc_service_proto_goTypes,
 		DependencyIndexes: file_udb_core_webrtc_services_v1_webrtc_service_proto_depIdxs,
+		EnumInfos:         file_udb_core_webrtc_services_v1_webrtc_service_proto_enumTypes,
 		MessageInfos:      file_udb_core_webrtc_services_v1_webrtc_service_proto_msgTypes,
 	}.Build()
 	File_udb_core_webrtc_services_v1_webrtc_service_proto = out.File

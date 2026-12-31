@@ -81,6 +81,24 @@ class PeerServiceClient extends \Grpc\BaseStub {
     }
 
     /**
+     * Control a call: see who is in it and who waits, let a person in or turn them
+     * away, change a role, mute, remove, end it for everyone. With
+     * actor_resume_token the holder must be a host of the room; without it the
+     * caller's own scope decides.
+     * @param \Udb\Core\Webrtc\Services\V1\ControlCallRequest $argument input argument
+     * @param array $metadata metadata
+     * @param array $options call options
+     * @return \Grpc\UnaryCall<\Udb\Core\Webrtc\Services\V1\ControlCallResponse>
+     */
+    public function ControlCall(\Udb\Core\Webrtc\Services\V1\ControlCallRequest $argument,
+      $metadata = [], $options = []) {
+        return $this->_simpleRequest('/udb.core.webrtc.services.v1.PeerService/ControlCall',
+        $argument,
+        ['\Udb\Core\Webrtc\Services\V1\ControlCallResponse', 'decode'],
+        $metadata, $options);
+    }
+
+    /**
      * Leave a room
      * @param \Udb\Core\Webrtc\Services\V1\LeaveRoomRequest $argument input argument
      * @param array $metadata metadata

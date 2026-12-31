@@ -1,7 +1,7 @@
 //! LiveKit's part in roles, muting, notes to the pages, and recording.
 
 use super::sfu_livekit::LiveKitSfuBridge;
-use super::{SfuParticipant, SfuRecording, SfuRecordingState, controls};
+use super::{SfuParticipant, SfuRecording, SfuRecordingState};
 use crate::proto::udb::core::webrtc::entity::v1::PeerRole;
 use crate::proto::udb::core::webrtc::services::v1::EgressStatus;
 
@@ -139,6 +139,11 @@ fn recording_state(info: &serde_json::Value) -> SfuRecordingState {
         path: if written.is_empty() { asked } else { written },
         started_at: seconds(info, "started_at", "startedAt"),
         ended_at: seconds(info, "ended_at", "endedAt"),
+        failure: if status == EgressStatus::Failed {
+            text(info, "error", "error")
+        } else {
+            String::new()
+        },
     }
 }
 
@@ -364,7 +369,11 @@ mod tests {
             ("calls", "us-east-1")
         );
         let gap = EgressStore::read(|name| shared(name).filter(|_| !name.contains("SECRET")));
-        assert!(gap.err().unwrap().contains("UDB_WEBRTC_EGRESS_S3_SECRET_KEY"));
+        assert!(
+            gap.err()
+                .unwrap()
+                .contains("UDB_WEBRTC_EGRESS_S3_SECRET_KEY")
+        );
     }
 
     #[test]
@@ -383,11 +392,19 @@ mod tests {
         let state = recording_state(&snake);
         assert_eq!(state, recording_state(&camel));
         assert_eq!(state.status, EgressStatus::Stopped as i32);
-        assert_eq!((state.started_at, state.ended_at), (1_798_675_200, 1_798_675_260));
+        assert_eq!(
+            (state.started_at, state.ended_at),
+            (1_798_675_200, 1_798_675_260)
+        );
         assert_eq!(
             recording_state(&serde_json::json!({ "egress_id": "EG_2" })).status,
             EgressStatus::Starting as i32
         );
+        let failed = recording_state(&serde_json::json!({
+            "egress_id": "EG_3", "status": "EGRESS_FAILED", "error": "page load error",
+        }));
+        assert_eq!(failed.status, EgressStatus::Failed as i32);
+        assert_eq!(failed.failure, "page load error");
     }
 
     #[test]

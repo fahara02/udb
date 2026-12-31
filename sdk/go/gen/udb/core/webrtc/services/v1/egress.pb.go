@@ -100,9 +100,11 @@ type EgressInfo struct {
 	Kind   string       `protobuf:"bytes,5,opt,name=kind,proto3" json:"kind,omitempty"`
 	Status EgressStatus `protobuf:"varint,6,opt,name=status,proto3,enum=udb.core.webrtc.services.v1.EgressStatus" json:"status,omitempty"`
 	// Output destination URI (e.g. an object-store key / presigned target).
-	Destination   string                 `protobuf:"bytes,7,opt,name=destination,proto3" json:"destination,omitempty"`
-	StartedAt     *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=started_at,json=startedAt,proto3" json:"started_at,omitempty"`
-	StoppedAt     *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=stopped_at,json=stoppedAt,proto3" json:"stopped_at,omitempty"`
+	Destination string                 `protobuf:"bytes,7,opt,name=destination,proto3" json:"destination,omitempty"`
+	StartedAt   *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=started_at,json=startedAt,proto3" json:"started_at,omitempty"`
+	StoppedAt   *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=stopped_at,json=stoppedAt,proto3" json:"stopped_at,omitempty"`
+	// Why it failed, in the recorder's words; set with EGRESS_STATUS_FAILED.
+	FailureReason string `protobuf:"bytes,10,opt,name=failure_reason,json=failureReason,proto3" json:"failure_reason,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -200,16 +202,23 @@ func (x *EgressInfo) GetStoppedAt() *timestamppb.Timestamp {
 	return nil
 }
 
+func (x *EgressInfo) GetFailureReason() string {
+	if x != nil {
+		return x.FailureReason
+	}
+	return ""
+}
+
 // Start a composite (mixed) recording/egress of an entire room.
 type StartRoomCompositeRequest struct {
 	state    protoimpl.MessageState `protogen:"open.v1"`
 	TenantId string                 `protobuf:"bytes,1,opt,name=tenant_id,json=tenantId,proto3" json:"tenant_id,omitempty"`
 	RoomId   string                 `protobuf:"bytes,2,opt,name=room_id,json=roomId,proto3" json:"room_id,omitempty"`
-	// Output container/format hint (e.g. "mp4", "hls"); backend-validated.
+	// "mp4" (default), or "ogg" for sound only.
 	Format string `protobuf:"bytes,3,opt,name=format,proto3" json:"format,omitempty"`
-	// Output destination URI (e.g. object-store key); backend-validated.
+	// File name under recordings/<tenant>/<room>/; empty: one is made from the time.
 	Destination string `protobuf:"bytes,4,opt,name=destination,proto3" json:"destination,omitempty"`
-	// Optional layout/options as JSON.
+	// JSON: {"layout": "grid" | "speaker" | "single-speaker", "audio_only": true}
 	Options       string `protobuf:"bytes,5,opt,name=options,proto3" json:"options,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -287,7 +296,9 @@ type StartRoomCompositeResponse struct {
 	Status   EgressStatus `protobuf:"varint,2,opt,name=status,proto3,enum=udb.core.webrtc.services.v1.EgressStatus" json:"status,omitempty"`
 	Message  string       `protobuf:"bytes,3,opt,name=message,proto3" json:"message,omitempty"`
 	// Error information if operation failed.
-	Error         *v1.ApiError `protobuf:"bytes,4,opt,name=error,proto3" json:"error,omitempty"`
+	Error *v1.ApiError `protobuf:"bytes,4,opt,name=error,proto3" json:"error,omitempty"`
+	// Where the recording is written, in the bucket of the object store.
+	Destination   string `protobuf:"bytes,5,opt,name=destination,proto3" json:"destination,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -350,17 +361,24 @@ func (x *StartRoomCompositeResponse) GetError() *v1.ApiError {
 	return nil
 }
 
+func (x *StartRoomCompositeResponse) GetDestination() string {
+	if x != nil {
+		return x.Destination
+	}
+	return ""
+}
+
 // Start an egress of a single published track.
 type StartTrackEgressRequest struct {
 	state    protoimpl.MessageState `protogen:"open.v1"`
 	TenantId string                 `protobuf:"bytes,1,opt,name=tenant_id,json=tenantId,proto3" json:"tenant_id,omitempty"`
 	RoomId   string                 `protobuf:"bytes,2,opt,name=room_id,json=roomId,proto3" json:"room_id,omitempty"`
 	TrackId  string                 `protobuf:"bytes,3,opt,name=track_id,json=trackId,proto3" json:"track_id,omitempty"`
-	// Output container/format hint; backend-validated.
+	// Leave empty: a track is written as it was sent.
 	Format string `protobuf:"bytes,4,opt,name=format,proto3" json:"format,omitempty"`
-	// Output destination URI; backend-validated.
+	// File name under recordings/<tenant>/<room>/; empty: one is made from the time.
 	Destination string `protobuf:"bytes,5,opt,name=destination,proto3" json:"destination,omitempty"`
-	// Optional options as JSON.
+	// Not used.
 	Options       string `protobuf:"bytes,6,opt,name=options,proto3" json:"options,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -444,7 +462,9 @@ type StartTrackEgressResponse struct {
 	Status   EgressStatus           `protobuf:"varint,2,opt,name=status,proto3,enum=udb.core.webrtc.services.v1.EgressStatus" json:"status,omitempty"`
 	Message  string                 `protobuf:"bytes,3,opt,name=message,proto3" json:"message,omitempty"`
 	// Error information if operation failed.
-	Error         *v1.ApiError `protobuf:"bytes,4,opt,name=error,proto3" json:"error,omitempty"`
+	Error *v1.ApiError `protobuf:"bytes,4,opt,name=error,proto3" json:"error,omitempty"`
+	// Where the recording is written, in the bucket of the object store.
+	Destination   string `protobuf:"bytes,5,opt,name=destination,proto3" json:"destination,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -505,6 +525,13 @@ func (x *StartTrackEgressResponse) GetError() *v1.ApiError {
 		return x.Error
 	}
 	return nil
+}
+
+func (x *StartTrackEgressResponse) GetDestination() string {
+	if x != nil {
+		return x.Destination
+	}
+	return ""
 }
 
 // Stop a running egress. `egress_id` MUST be one returned to this tenant; the
@@ -785,7 +812,7 @@ var File_udb_core_webrtc_services_v1_egress_proto protoreflect.FileDescriptor
 
 const file_udb_core_webrtc_services_v1_egress_proto_rawDesc = "" +
 	"\n" +
-	"(udb/core/webrtc/services/v1/egress.proto\x12\x1budb.core.webrtc.services.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1cudb/core/common/v1/dto.proto\x1a!udb/core/common/v1/security.proto\"\x88\x03\n" +
+	"(udb/core/webrtc/services/v1/egress.proto\x12\x1budb.core.webrtc.services.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1cudb/core/common/v1/dto.proto\x1a!udb/core/common/v1/security.proto\"\xaf\x03\n" +
 	"\n" +
 	"EgressInfo\x12\x1b\n" +
 	"\tegress_id\x18\x01 \x01(\tR\begressId\x12\x1b\n" +
@@ -798,30 +825,34 @@ const file_udb_core_webrtc_services_v1_egress_proto_rawDesc = "" +
 	"\n" +
 	"started_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\tstartedAt\x129\n" +
 	"\n" +
-	"stopped_at\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\tstoppedAt:\x1d\x9a\xb2\x19\x19\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x06webrtcP\x01\"\xc4\x01\n" +
+	"stopped_at\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\tstoppedAt\x12%\n" +
+	"\x0efailure_reason\x18\n" +
+	" \x01(\tR\rfailureReason:\x1d\x9a\xb2\x19\x19\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x06webrtcP\x01\"\xc4\x01\n" +
 	"\x19StartRoomCompositeRequest\x12\x1b\n" +
 	"\ttenant_id\x18\x01 \x01(\tR\btenantId\x12\x17\n" +
 	"\aroom_id\x18\x02 \x01(\tR\x06roomId\x12\x16\n" +
 	"\x06format\x18\x03 \x01(\tR\x06format\x12 \n" +
 	"\vdestination\x18\x04 \x01(\tR\vdestination\x12\x18\n" +
-	"\aoptions\x18\x05 \x01(\tR\aoptions:\x1d\x9a\xb2\x19\x19\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x06webrtcP\x01\"\xe9\x01\n" +
+	"\aoptions\x18\x05 \x01(\tR\aoptions:\x1d\x9a\xb2\x19\x19\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x06webrtcP\x01\"\x8b\x02\n" +
 	"\x1aStartRoomCompositeResponse\x12\x1b\n" +
 	"\tegress_id\x18\x01 \x01(\tR\begressId\x12A\n" +
 	"\x06status\x18\x02 \x01(\x0e2).udb.core.webrtc.services.v1.EgressStatusR\x06status\x12\x18\n" +
 	"\amessage\x18\x03 \x01(\tR\amessage\x122\n" +
-	"\x05error\x18\x04 \x01(\v2\x1c.udb.core.common.v1.ApiErrorR\x05error:\x1d\x9a\xb2\x19\x19\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x06webrtcP\x01\"\xdd\x01\n" +
+	"\x05error\x18\x04 \x01(\v2\x1c.udb.core.common.v1.ApiErrorR\x05error\x12 \n" +
+	"\vdestination\x18\x05 \x01(\tR\vdestination:\x1d\x9a\xb2\x19\x19\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x06webrtcP\x01\"\xdd\x01\n" +
 	"\x17StartTrackEgressRequest\x12\x1b\n" +
 	"\ttenant_id\x18\x01 \x01(\tR\btenantId\x12\x17\n" +
 	"\aroom_id\x18\x02 \x01(\tR\x06roomId\x12\x19\n" +
 	"\btrack_id\x18\x03 \x01(\tR\atrackId\x12\x16\n" +
 	"\x06format\x18\x04 \x01(\tR\x06format\x12 \n" +
 	"\vdestination\x18\x05 \x01(\tR\vdestination\x12\x18\n" +
-	"\aoptions\x18\x06 \x01(\tR\aoptions:\x1d\x9a\xb2\x19\x19\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x06webrtcP\x01\"\xe7\x01\n" +
+	"\aoptions\x18\x06 \x01(\tR\aoptions:\x1d\x9a\xb2\x19\x19\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x06webrtcP\x01\"\x89\x02\n" +
 	"\x18StartTrackEgressResponse\x12\x1b\n" +
 	"\tegress_id\x18\x01 \x01(\tR\begressId\x12A\n" +
 	"\x06status\x18\x02 \x01(\x0e2).udb.core.webrtc.services.v1.EgressStatusR\x06status\x12\x18\n" +
 	"\amessage\x18\x03 \x01(\tR\amessage\x122\n" +
-	"\x05error\x18\x04 \x01(\v2\x1c.udb.core.common.v1.ApiErrorR\x05error:\x1d\x9a\xb2\x19\x19\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x06webrtcP\x01\"l\n" +
+	"\x05error\x18\x04 \x01(\v2\x1c.udb.core.common.v1.ApiErrorR\x05error\x12 \n" +
+	"\vdestination\x18\x05 \x01(\tR\vdestination:\x1d\x9a\xb2\x19\x19\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x06webrtcP\x01\"l\n" +
 	"\x11StopEgressRequest\x12\x1b\n" +
 	"\ttenant_id\x18\x01 \x01(\tR\btenantId\x12\x1b\n" +
 	"\tegress_id\x18\x02 \x01(\tR\begressId:\x1d\x9a\xb2\x19\x19\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x06webrtcP\x01\"\xe1\x01\n" +

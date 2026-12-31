@@ -115,7 +115,7 @@ public enum TrackState
   }
   public static com.google.protobuf.Descriptors.EnumDescriptor
       getDescriptor() {
-    return com.udb.core.webrtc.entity.v1.EnumsProto.getDescriptor().getEnumTypes().get(3);
+    return com.udb.core.webrtc.entity.v1.EnumsProto.getDescriptor().getEnumTypes().get(4);
   }
 
   private static final TrackState[] VALUES = values();

@@ -213,7 +213,10 @@ fn require_platform_claim_for_reserved_role(
 }
 
 /// Most token scopes one role may confer on a person.
-const ROLE_TOKEN_SCOPES_MAX: usize = 64;
+const ROLE_TOKEN_SCOPES_MAX: usize = 128;
+/// Most characters those scopes may have together. They travel in the access
+/// token on every call, and request headers are limited by servers and proxies.
+const ROLE_TOKEN_SCOPES_MAX_TOTAL_CHARS: usize = 7_680;
 /// Longest single role token scope, in characters.
 const ROLE_TOKEN_SCOPE_MAX_CHARS: usize = 120;
 
@@ -223,7 +226,7 @@ const ROLE_TOKEN_SCOPE_MAX_CHARS: usize = 120;
 /// validator forbids (wildcard / admin / owner / superuser / root segment,
 /// platform authority), never any `*`, and never the token-exchange scope.
 /// Deduplicated case-insensitively, first spelling kept, at most
-/// [`ROLE_TOKEN_SCOPES_MAX`]. A refusal is INVALID_ARGUMENT on `token_scopes`.
+/// [`ROLE_TOKEN_SCOPES_MAX`] and [`ROLE_TOKEN_SCOPES_MAX_TOTAL_CHARS`]. A refusal is INVALID_ARGUMENT on `token_scopes`.
 fn validated_role_token_scopes(raw: &[String]) -> Result<Vec<String>, Status> {
     let refuse = |message: String, description: &str| {
         authz_invalid_fields(message, [("token_scopes", description.to_string())])
@@ -259,7 +262,16 @@ fn validated_role_token_scopes(raw: &[String]) -> Result<Vec<String>, Status> {
     if scopes.len() > ROLE_TOKEN_SCOPES_MAX {
         return Err(refuse(
             format!("token_scopes must contain at most {ROLE_TOKEN_SCOPES_MAX} scopes"),
-            "must contain at most 64 distinct scopes",
+            "must contain at most 128 distinct scopes",
+        ));
+    }
+    let total: usize = scopes.iter().map(|scope| scope.chars().count()).sum();
+    if total > ROLE_TOKEN_SCOPES_MAX_TOTAL_CHARS {
+        return Err(refuse(
+            format!(
+                "token_scopes are {total} characters together; at most {ROLE_TOKEN_SCOPES_MAX_TOTAL_CHARS} fit in an access token"
+            ),
+            "must be at most 7680 characters together",
         ));
     }
     Ok(scopes)
@@ -6391,8 +6403,14 @@ mod validation_tests {
                 "every scope must be at most 120 characters with no whitespace or control characters",
             ),
             (
-                (0..65).map(|i| format!("app:scope{i}")).collect(),
-                "must contain at most 64 distinct scopes",
+                (0..129).map(|i| format!("app:scope{i}")).collect(),
+                "must contain at most 128 distinct scopes",
+            ),
+            (
+                (0..70)
+                    .map(|i| format!("app:{i:03}{}", "x".repeat(113)))
+                    .collect(),
+                "must be at most 7680 characters together",
             ),
         ] {
             let err = validated_role_token_scopes(&scopes).expect_err(description);

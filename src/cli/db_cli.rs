@@ -1,9 +1,13 @@
-//! `udb db prepare-sql`: the statements a database administrator runs once,
-//! before the first start. The broker's role is a plain owner (no superuser, no
+//! `udb db backup-drill` and `udb db check-isolation` run the checks in
+//! `udb::migration`. `udb db prepare-sql`: the statements a database administrator
+//! runs once, before the first start. The broker's role is a plain owner (no superuser, no
 //! BYPASSRLS); what only an administrator may do is done here. It prints SQL
 //! and connects to nothing.
 
 use std::collections::BTreeMap;
+
+use udb::migration::backup_drill::{BackupDrillOptions, backup_drill};
+use udb::migration::tenant_isolation::{IsolationOptions, check_tenant_isolation};
 
 use super::*;
 
@@ -27,6 +31,105 @@ pub(super) fn prepare_sql(proto: &str, role: &str, database: &str) -> Result<Str
         or_default(role, DEFAULT_ROLE),
         or_default(database, DEFAULT_DATABASE),
     )
+}
+
+/// `--dsn`, or the database the broker itself is configured for.
+fn database_dsn(flag: &str) -> Option<String> {
+    match flag.trim() {
+        "" => ["UDB_PG_DSN", "DATABASE_URL"]
+            .into_iter()
+            .find_map(|name| env::var(name).ok().filter(|value| !value.trim().is_empty())),
+        dsn => Some(dsn.to_string()),
+    }
+}
+
+/// `udb db backup-drill`: exit 0 the backup restores, 1 it does not, 2 inputs missing.
+pub(super) async fn run_backup_drill(mut options: BackupDrillOptions, json: bool) -> i32 {
+    let Some(source) = database_dsn(&options.source_dsn) else {
+        eprintln!(
+            "udb db backup-drill: pass --dsn <dsn> of the database to back up, or set UDB_PG_DSN"
+        );
+        return 2;
+    };
+    options.source_dsn = source;
+    if options.target_server_dsn.trim().is_empty() {
+        eprintln!(
+            "udb db backup-drill: pass --target-server <dsn>: the server to restore on, as a role \
+             that may create databases. The drill creates a new database there and drops it"
+        );
+        return 2;
+    }
+    let report = backup_drill(&options).await;
+    if json {
+        output_json(&report, "backup drill report");
+    } else {
+        println!("{}", report.render_text());
+    }
+    i32::from(!report.ok)
+}
+
+/// The manifest that says which columns hold the tenant: the protos under
+/// `--proto` (or the default root), else only UDB's own tables.
+fn isolation_manifest(proto: &str) -> Result<CatalogManifest, String> {
+    let named = pick_proto(proto);
+    let root = resolve_existing_project_path(named.as_deref().unwrap_or("proto"));
+    if named.is_none() && !root.is_dir() {
+        eprintln!(
+            "udb db check-isolation: no protos found (pass --proto <dir>); tables of the \
+             project are recognised by a tenant_id column only"
+        );
+        return Ok(udb::runtime::native_catalog::native_manifest().clone());
+    }
+    let namespace = env::var("UDB_PROTO_NAMESPACE").unwrap_or_default();
+    build_effective_manifest(&root, &namespace)
+        .map_err(|err| format!("cannot read the protos under {}: {err}", root.display()))
+}
+
+fn pick_proto(flag: &str) -> Option<String> {
+    match flag.trim() {
+        "" => env::var("UDB_PROTO_ROOT")
+            .ok()
+            .filter(|value| !value.trim().is_empty()),
+        proto => Some(proto.to_string()),
+    }
+}
+
+/// `udb db check-isolation`: exit 0 isolated, 1 a table leaks, 2 the check did not run
+/// or could check nothing.
+pub(super) async fn run_check_isolation(
+    mut options: IsolationOptions,
+    proto: &str,
+    json: bool,
+) -> i32 {
+    if options.blind_max_mb < 0 {
+        eprintln!("udb db check-isolation: --blind-max-mb takes a number of megabytes, 0 or more");
+        return 2;
+    }
+    let Some(dsn) = database_dsn(&options.dsn) else {
+        eprintln!(
+            "udb db check-isolation: pass --dsn <dsn> of the role to check, or set UDB_PG_DSN"
+        );
+        return 2;
+    };
+    options.dsn = dsn;
+    let report = match isolation_manifest(proto) {
+        Ok(manifest) => check_tenant_isolation(&options, &manifest).await,
+        Err(err) => Err(err),
+    };
+    match report {
+        Ok(report) => {
+            if json {
+                output_json(&report, "tenant isolation report");
+            } else {
+                println!("{}", report.render_text());
+            }
+            report.exit_code()
+        }
+        Err(err) => {
+            eprintln!("udb db check-isolation: {err}");
+            2
+        }
+    }
 }
 
 fn or_default<'a>(value: &'a str, default: &'a str) -> &'a str {

@@ -175,7 +175,7 @@ private static final long serialVersionUID = 0L;
   private volatile java.lang.Object format_ = "";
   /**
    * <pre>
-   * Output container/format hint; backend-validated.
+   * Leave empty: a track is written as it was sent.
    * </pre>
    *
    * <code>string format = 4 [json_name = "format"];</code>
@@ -196,7 +196,7 @@ private static final long serialVersionUID = 0L;
   }
   /**
    * <pre>
-   * Output container/format hint; backend-validated.
+   * Leave empty: a track is written as it was sent.
    * </pre>
    *
    * <code>string format = 4 [json_name = "format"];</code>
@@ -222,7 +222,7 @@ private static final long serialVersionUID = 0L;
   private volatile java.lang.Object destination_ = "";
   /**
    * <pre>
-   * Output destination URI; backend-validated.
+   * File name under recordings/&lt;tenant&gt;/&lt;room&gt;/; empty: one is made from the time.
    * </pre>
    *
    * <code>string destination = 5 [json_name = "destination"];</code>
@@ -243,7 +243,7 @@ private static final long serialVersionUID = 0L;
   }
   /**
    * <pre>
-   * Output destination URI; backend-validated.
+   * File name under recordings/&lt;tenant&gt;/&lt;room&gt;/; empty: one is made from the time.
    * </pre>
    *
    * <code>string destination = 5 [json_name = "destination"];</code>
@@ -269,7 +269,7 @@ private static final long serialVersionUID = 0L;
   private volatile java.lang.Object options_ = "";
   /**
    * <pre>
-   * Optional options as JSON.
+   * Not used.
    * </pre>
    *
    * <code>string options = 6 [json_name = "options"];</code>
@@ -290,7 +290,7 @@ private static final long serialVersionUID = 0L;
   }
   /**
    * <pre>
-   * Optional options as JSON.
+   * Not used.
    * </pre>
    *
    * <code>string options = 6 [json_name = "options"];</code>
@@ -948,7 +948,7 @@ private static final long serialVersionUID = 0L;
     private java.lang.Object format_ = "";
     /**
      * <pre>
-     * Output container/format hint; backend-validated.
+     * Leave empty: a track is written as it was sent.
      * </pre>
      *
      * <code>string format = 4 [json_name = "format"];</code>
@@ -968,7 +968,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * Output container/format hint; backend-validated.
+     * Leave empty: a track is written as it was sent.
      * </pre>
      *
      * <code>string format = 4 [json_name = "format"];</code>
@@ -989,7 +989,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * Output container/format hint; backend-validated.
+     * Leave empty: a track is written as it was sent.
      * </pre>
      *
      * <code>string format = 4 [json_name = "format"];</code>
@@ -1006,7 +1006,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * Output container/format hint; backend-validated.
+     * Leave empty: a track is written as it was sent.
      * </pre>
      *
      * <code>string format = 4 [json_name = "format"];</code>
@@ -1020,7 +1020,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * Output container/format hint; backend-validated.
+     * Leave empty: a track is written as it was sent.
      * </pre>
      *
      * <code>string format = 4 [json_name = "format"];</code>
@@ -1040,7 +1040,7 @@ private static final long serialVersionUID = 0L;
     private java.lang.Object destination_ = "";
     /**
      * <pre>
-     * Output destination URI; backend-validated.
+     * File name under recordings/&lt;tenant&gt;/&lt;room&gt;/; empty: one is made from the time.
      * </pre>
      *
      * <code>string destination = 5 [json_name = "destination"];</code>
@@ -1060,7 +1060,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * Output destination URI; backend-validated.
+     * File name under recordings/&lt;tenant&gt;/&lt;room&gt;/; empty: one is made from the time.
      * </pre>
      *
      * <code>string destination = 5 [json_name = "destination"];</code>
@@ -1081,7 +1081,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * Output destination URI; backend-validated.
+     * File name under recordings/&lt;tenant&gt;/&lt;room&gt;/; empty: one is made from the time.
      * </pre>
      *
      * <code>string destination = 5 [json_name = "destination"];</code>
@@ -1098,7 +1098,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * Output destination URI; backend-validated.
+     * File name under recordings/&lt;tenant&gt;/&lt;room&gt;/; empty: one is made from the time.
      * </pre>
      *
      * <code>string destination = 5 [json_name = "destination"];</code>
@@ -1112,7 +1112,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * Output destination URI; backend-validated.
+     * File name under recordings/&lt;tenant&gt;/&lt;room&gt;/; empty: one is made from the time.
      * </pre>
      *
      * <code>string destination = 5 [json_name = "destination"];</code>
@@ -1132,7 +1132,7 @@ private static final long serialVersionUID = 0L;
     private java.lang.Object options_ = "";
     /**
      * <pre>
-     * Optional options as JSON.
+     * Not used.
      * </pre>
      *
      * <code>string options = 6 [json_name = "options"];</code>
@@ -1152,7 +1152,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * Optional options as JSON.
+     * Not used.
      * </pre>
      *
      * <code>string options = 6 [json_name = "options"];</code>
@@ -1173,7 +1173,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * Optional options as JSON.
+     * Not used.
      * </pre>
      *
      * <code>string options = 6 [json_name = "options"];</code>
@@ -1190,7 +1190,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * Optional options as JSON.
+     * Not used.
      * </pre>
      *
      * <code>string options = 6 [json_name = "options"];</code>
@@ -1204,7 +1204,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * Optional options as JSON.
+     * Not used.
      * </pre>
      *
      * <code>string options = 6 [json_name = "options"];</code>

@@ -646,6 +646,11 @@ class PeerServiceStub(object):
                 request_serializer=udb_dot_core_dot_webrtc_dot_services_dot_v1_dot_webrtc__service__pb2.LeaveSessionRequest.SerializeToString,
                 response_deserializer=udb_dot_core_dot_webrtc_dot_services_dot_v1_dot_webrtc__service__pb2.LeaveSessionResponse.FromString,
                 _registered_method=True)
+        self.ControlCall = channel.unary_unary(
+                '/udb.core.webrtc.services.v1.PeerService/ControlCall',
+                request_serializer=udb_dot_core_dot_webrtc_dot_services_dot_v1_dot_webrtc__service__pb2.ControlCallRequest.SerializeToString,
+                response_deserializer=udb_dot_core_dot_webrtc_dot_services_dot_v1_dot_webrtc__service__pb2.ControlCallResponse.FromString,
+                _registered_method=True)
         self.LeaveRoom = channel.unary_unary(
                 '/udb.core.webrtc.services.v1.PeerService/LeaveRoom',
                 request_serializer=udb_dot_core_dot_webrtc_dot_services_dot_v1_dot_webrtc__service__pb2.LeaveRoomRequest.SerializeToString,
@@ -698,6 +703,16 @@ class PeerServiceServicer(object):
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
 
+    def ControlCall(self, request, context):
+        """Control a call: see who is in it and who waits, let a person in or turn them
+        away, change a role, mute, remove, end it for everyone. With
+        actor_resume_token the holder must be a host of the room; without it the
+        caller's own scope decides.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
     def LeaveRoom(self, request, context):
         """Leave a room
         """
@@ -741,6 +756,11 @@ def add_PeerServiceServicer_to_server(servicer, server):
                     servicer.LeaveSession,
                     request_deserializer=udb_dot_core_dot_webrtc_dot_services_dot_v1_dot_webrtc__service__pb2.LeaveSessionRequest.FromString,
                     response_serializer=udb_dot_core_dot_webrtc_dot_services_dot_v1_dot_webrtc__service__pb2.LeaveSessionResponse.SerializeToString,
+            ),
+            'ControlCall': grpc.unary_unary_rpc_method_handler(
+                    servicer.ControlCall,
+                    request_deserializer=udb_dot_core_dot_webrtc_dot_services_dot_v1_dot_webrtc__service__pb2.ControlCallRequest.FromString,
+                    response_serializer=udb_dot_core_dot_webrtc_dot_services_dot_v1_dot_webrtc__service__pb2.ControlCallResponse.SerializeToString,
             ),
             'LeaveRoom': grpc.unary_unary_rpc_method_handler(
                     servicer.LeaveRoom,
@@ -866,6 +886,33 @@ class PeerService(object):
             '/udb.core.webrtc.services.v1.PeerService/LeaveSession',
             udb_dot_core_dot_webrtc_dot_services_dot_v1_dot_webrtc__service__pb2.LeaveSessionRequest.SerializeToString,
             udb_dot_core_dot_webrtc_dot_services_dot_v1_dot_webrtc__service__pb2.LeaveSessionResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def ControlCall(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/udb.core.webrtc.services.v1.PeerService/ControlCall',
+            udb_dot_core_dot_webrtc_dot_services_dot_v1_dot_webrtc__service__pb2.ControlCallRequest.SerializeToString,
+            udb_dot_core_dot_webrtc_dot_services_dot_v1_dot_webrtc__service__pb2.ControlCallResponse.FromString,
             options,
             channel_credentials,
             insecure,

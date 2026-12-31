@@ -50,9 +50,10 @@ type GuestPass struct {
 	CreatedAt  *timestamppb.Timestamp `protobuf:"bytes,13,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	UpdatedAt  *timestamppb.Timestamp `protobuf:"bytes,14,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
 	// Guests wait until a member is in the call.
-	WaitForMember bool `protobuf:"varint,15,opt,name=wait_for_member,json=waitForMember,proto3" json:"wait_for_member,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	WaitForMember  bool `protobuf:"varint,15,opt,name=wait_for_member,json=waitForMember,proto3" json:"wait_for_member,omitempty"`
+	NeedsAdmission bool `protobuf:"varint,16,opt,name=needs_admission,json=needsAdmission,proto3" json:"needs_admission,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *GuestPass) Reset() {
@@ -190,11 +191,18 @@ func (x *GuestPass) GetWaitForMember() bool {
 	return false
 }
 
+func (x *GuestPass) GetNeedsAdmission() bool {
+	if x != nil {
+		return x.NeedsAdmission
+	}
+	return false
+}
+
 var File_udb_core_webrtc_entity_v1_guest_pass_proto protoreflect.FileDescriptor
 
 const file_udb_core_webrtc_entity_v1_guest_pass_proto_rawDesc = "" +
 	"\n" +
-	"*udb/core/webrtc/entity/v1/guest_pass.proto\x12\x19udb.core.webrtc.entity.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1budb/core/common/v1/db.proto\x1a!udb/core/common/v1/security.proto\"\xed\r\n" +
+	"*udb/core/webrtc/entity/v1/guest_pass.proto\x12\x19udb.core.webrtc.entity.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1budb/core/common/v1/db.proto\x1a!udb/core/common/v1/security.proto\"\xda\x0e\n" +
 	"\tGuestPass\x12T\n" +
 	"\rguest_pass_id\x18\x01 \x01(\tB0\x82\xb7\x18,\n" +
 	"\rguest_pass_id\x12\x04UUID\x18\x01(\x01:\x11gen_random_uuid()R\vguestPassId\x127\n" +
@@ -241,7 +249,9 @@ const file_udb_core_webrtc_entity_v1_guest_pass_proto_rawDesc = "" +
 	"\n" +
 	"updated_at\x12\vTIMESTAMPTZ\x18\x01:\x05now()R\tupdatedAt\x12O\n" +
 	"\x0fwait_for_member\x18\x0f \x01(\bB'\x82\xb7\x18#\n" +
-	"\x0fwait_for_member\x12\aBOOLEAN\x18\x01:\x05falseR\rwaitForMember:\xa3\x04\xfa\xb6\x18\x88\x03\n" +
+	"\x0fwait_for_member\x12\aBOOLEAN\x18\x01:\x05falseR\rwaitForMember\x12k\n" +
+	"\x0fneeds_admission\x18\x10 \x01(\bBB\x82\xb7\x18>\n" +
+	"\x0fneeds_admission\x12\aBOOLEAN\x18\x01:\x05falseZ\x19A host lets each guest inR\x0eneedsAdmission:\xa3\x04\xfa\xb6\x18\x88\x03\n" +
 	"\fguest_passes\x12\n" +
 	"udb_webrtc\x18\x04 \x01*7Passes that let guests without an account join one room8\x01@\x01b\xaa\x01\n" +
 	"\x1dguest_passes_tenant_isolation\x1a\x86\x01(tenant_id = NULLIF(current_setting('app.current_tenant_id', true), '')::uuid OR current_setting('app.platform_admin', true) = 'true')(\x01h\x01\x8a\x01E\n" +

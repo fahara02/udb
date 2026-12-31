@@ -15,8 +15,8 @@ option php_namespace = "Udb\\Core\\Webrtc\\Events\\V1";
 message RoomCreated {
   option (udb.core.common.v1.message_event_contract) = {
     event_type: "udb.core.webrtc.events.v1.RoomCreated"
-    outbox_topic: "udb.webrtc.room_created.v1"
-    partition_key_field: "tenant_id"
+    outbox_topic: "udb.webrtc.room.created.v1"
+    partition_key_field: "room_id"
     payload_redaction_profile: "standard"
     delivery_guarantee: "at_least_once"
     replay_compatibility: "stable"
@@ -31,8 +31,8 @@ message RoomCreated {
 message RoomClosed {
   option (udb.core.common.v1.message_event_contract) = {
     event_type: "udb.core.webrtc.events.v1.RoomClosed"
-    outbox_topic: "udb.webrtc.room_closed.v1"
-    partition_key_field: "tenant_id"
+    outbox_topic: "udb.webrtc.room.closed.v1"
+    partition_key_field: "room_id"
     payload_redaction_profile: "standard"
     delivery_guarantee: "at_least_once"
     replay_compatibility: "stable"
@@ -47,8 +47,8 @@ message RoomClosed {
 message PeerJoined {
   option (udb.core.common.v1.message_event_contract) = {
     event_type: "udb.core.webrtc.events.v1.PeerJoined"
-    outbox_topic: "udb.webrtc.peer_joined.v1"
-    partition_key_field: "tenant_id"
+    outbox_topic: "udb.webrtc.peer.joined.v1"
+    partition_key_field: "room_id"
     payload_redaction_profile: "standard"
     delivery_guarantee: "at_least_once"
     replay_compatibility: "stable"
@@ -64,8 +64,8 @@ message PeerJoined {
 message PeerLeft {
   option (udb.core.common.v1.message_event_contract) = {
     event_type: "udb.core.webrtc.events.v1.PeerLeft"
-    outbox_topic: "udb.webrtc.peer_left.v1"
-    partition_key_field: "tenant_id"
+    outbox_topic: "udb.webrtc.peer.left.v1"
+    partition_key_field: "room_id"
     payload_redaction_profile: "standard"
     delivery_guarantee: "at_least_once"
     replay_compatibility: "stable"
@@ -81,8 +81,8 @@ message PeerLeft {
 message EgressStarted {
   option (udb.core.common.v1.message_event_contract) = {
     event_type: "udb.core.webrtc.events.v1.EgressStarted"
-    outbox_topic: "udb.webrtc.egress_started.v1"
-    partition_key_field: "tenant_id"
+    outbox_topic: "udb.webrtc.egress.started.v1"
+    partition_key_field: "room_id"
     payload_redaction_profile: "standard"
     delivery_guarantee: "at_least_once"
     replay_compatibility: "stable"
@@ -102,8 +102,8 @@ message EgressStarted {
 message EgressStopped {
   option (udb.core.common.v1.message_event_contract) = {
     event_type: "udb.core.webrtc.events.v1.EgressStopped"
-    outbox_topic: "udb.webrtc.egress_stopped.v1"
-    partition_key_field: "tenant_id"
+    outbox_topic: "udb.webrtc.egress.stopped.v1"
+    partition_key_field: "room_id"
     payload_redaction_profile: "standard"
     delivery_guarantee: "at_least_once"
     replay_compatibility: "stable"
@@ -119,8 +119,8 @@ message EgressStopped {
 message EgressFailed {
   option (udb.core.common.v1.message_event_contract) = {
     event_type: "udb.core.webrtc.events.v1.EgressFailed"
-    outbox_topic: "udb.webrtc.egress_failed.v1"
-    partition_key_field: "tenant_id"
+    outbox_topic: "udb.webrtc.egress.failed.v1"
+    partition_key_field: "room_id"
     payload_redaction_profile: "standard"
     delivery_guarantee: "at_least_once"
     replay_compatibility: "stable"
@@ -138,8 +138,8 @@ message EgressFailed {
 message TrackPublished {
   option (udb.core.common.v1.message_event_contract) = {
     event_type: "udb.core.webrtc.events.v1.TrackPublished"
-    outbox_topic: "udb.webrtc.track_published.v1"
-    partition_key_field: "tenant_id"
+    outbox_topic: "udb.webrtc.track.published.v1"
+    partition_key_field: "room_id"
     payload_redaction_profile: "standard"
     delivery_guarantee: "at_least_once"
     replay_compatibility: "stable"
@@ -150,4 +150,91 @@ message TrackPublished {
   string track_id = 4;
   string tenant_id = 5;
   google.protobuf.Timestamp timestamp = 6;
+}
+
+// Emitted when a track ends with its room.
+message TrackEnded {
+  option (udb.core.common.v1.message_event_contract) = {
+    event_type: "udb.core.webrtc.events.v1.TrackEnded"
+    outbox_topic: "udb.webrtc.track.ended.v1"
+    partition_key_field: "room_id"
+    payload_redaction_profile: "standard"
+    delivery_guarantee: "at_least_once"
+    replay_compatibility: "stable"
+  };
+  string event_id = 1;
+  string room_id = 2;
+  string track_id = 3;
+  string tenant_id = 4;
+  // Such as "room_closed".
+  string reason = 5;
+  google.protobuf.Timestamp timestamp = 6;
+}
+
+// Emitted when a person waits to be let in, and when a host changes something
+// about someone in the call.
+message PeerChanged {
+  option (udb.core.common.v1.message_event_contract) = {
+    event_type: "udb.core.webrtc.events.v1.PeerChanged"
+    outbox_topic: "udb.webrtc.peer.changed.v1"
+    partition_key_field: "room_id"
+    payload_redaction_profile: "standard"
+    delivery_guarantee: "at_least_once"
+    replay_compatibility: "stable"
+  };
+  string event_id = 1;
+  string room_id = 2;
+  string peer_id = 3;
+  string tenant_id = 4;
+  // "waiting", "admitted", "denied", "role", "muted" or "removed".
+  string change = 5;
+  // Set with "waiting" and "role".
+  string role = 6;
+  // Set with "role".
+  string previous_role = 7;
+  // The host who did it; empty when it was no host in the call.
+  string actor_peer_id = 8;
+  google.protobuf.Timestamp timestamp = 9;
+}
+
+// Emitted when a guest pass is made. The token itself is in no event.
+message GuestPassCreated {
+  option (udb.core.common.v1.message_event_contract) = {
+    event_type: "udb.core.webrtc.events.v1.GuestPassCreated"
+    outbox_topic: "udb.webrtc.guest_pass.created.v1"
+    partition_key_field: "room_id"
+    payload_redaction_profile: "standard"
+    delivery_guarantee: "at_least_once"
+    replay_compatibility: "stable"
+  };
+  string event_id = 1;
+  string guest_pass_id = 2;
+  string room_id = 3;
+  string tenant_id = 4;
+  int64 expires_at_unix = 5;
+  int32 max_uses = 6;
+  string created_by = 7;
+  google.protobuf.Timestamp timestamp = 8;
+}
+
+// Emitted when a guest pass is ended.
+message GuestPassRevoked {
+  option (udb.core.common.v1.message_event_contract) = {
+    event_type: "udb.core.webrtc.events.v1.GuestPassRevoked"
+    outbox_topic: "udb.webrtc.guest_pass.revoked.v1"
+    partition_key_field: "room_id"
+    payload_redaction_profile: "standard"
+    delivery_guarantee: "at_least_once"
+    replay_compatibility: "stable"
+  };
+  string event_id = 1;
+  string guest_pass_id = 2;
+  string room_id = 3;
+  string tenant_id = 4;
+  int64 expires_at_unix = 5;
+  int32 max_uses = 6;
+  string revoked_by = 7;
+  // How many people the end of the pass put out of the call.
+  int64 removed_peer_count = 8;
+  google.protobuf.Timestamp timestamp = 9;
 }

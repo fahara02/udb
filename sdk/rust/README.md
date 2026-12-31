@@ -211,6 +211,28 @@ moments ago that is refused again fails `Unauthenticated`, and a credential the
 broker no longer accepts is refused locally with a backoff, never one sign-in per
 call. `login` retries a broker that is unreachable or restarting (3 attempts).
 
+## Service accounts: an API key that renews itself
+
+The key is never sent as a header. `ApiKeySession` exchanges it with
+`AuthnService.Authenticate` on the native listener for a short-lived bearer and
+exchanges it again before that bearer expires:
+
+```rust,no_run
+# use udb_client::{ApiKeySession, Metadata, UdbClient};
+# async fn f(native: tonic::transport::Channel) -> Result<(), Box<dyn std::error::Error>> {
+let session = ApiKeySession::connect(native, std::env::var("UDB_API_KEY")?, Metadata::new("tenant-1")).await?;
+let udb = UdbClient::connect("http://127.0.0.1:50051", Metadata::new("tenant-1")).await?;
+// Every call carries the current bearer and the identity verified for the key.
+let mut udb = udb.with_api_key_session(session.clone());
+# Ok(())
+# }
+```
+
+Concurrent calls share one exchange. A refused (revoked) key fails the call at
+once and is not tried again until a backoff (1s doubling to 60s) has passed. A
+temporary outage keeps the bearer that is still valid. For native clients use
+`session.authenticated_metadata()`.
+
 ## A job that acts for a user: delegated job tokens
 
 A durable job (an export, a report, a nightly sync) that must act for the user

@@ -3,9 +3,9 @@
 
 use super::*;
 use crate::proto::udb::core::webrtc::entity::v1::{PeerRole, PeerState};
-use webrtc_pb::CallAction;
 use std::collections::HashSet;
 use tonic::Code;
+use webrtc_pb::CallAction;
 
 const TENANTS: usize = 2;
 
@@ -573,7 +573,10 @@ async fn live_postgres_webrtc_nobody_gets_in_before_a_host_lets_them() {
         .expect("list");
     assert!(seen.host_present);
     assert_eq!(seen.peers.len(), 3);
-    assert_eq!(seen.peers[0].peer_id, guest.peer_id, "who waits comes first");
+    assert_eq!(
+        seen.peers[0].peer_id, guest.peer_id,
+        "who waits comes first"
+    );
     assert_eq!(seen.peers[0].state, PeerState::Waiting as i32);
     assert_eq!(seen.peers[0].role, PeerRole::Guest as i32);
 
@@ -776,7 +779,9 @@ async fn live_postgres_webrtc_a_host_controls_the_call() {
 
     // Mute one, mute all but the host who asks.
     call.sfu.told.lock().await.clear();
-    act(CallAction::Mute, &guest.peer_id, NONE).await.expect("mute");
+    act(CallAction::Mute, &guest.peer_id, NONE)
+        .await
+        .expect("mute");
     assert_eq!(
         *call.sfu.told.lock().await,
         [format!("mute {}", guest.peer_id)]

@@ -7,7 +7,7 @@ Inputs:
 - `sdk/go/udbclient/generated_client.go`
 - `docs/site/bench-results.json`
 
-Current generated RPC surface: 439 RPCs across 29 services.
+Current generated RPC surface: 446 RPCs across 29 services.
 
 The benchmark body manifest is checked against generated SDK metadata before this
 file is written. A missing row, extra row, alias drift, operationId drift, or
@@ -51,8 +51,8 @@ stack, with request bodies taken from the plan the shared Python seed exports.
 | MessagingService | 15 | 5 | 8 | 2 | 0 |
 | MeteringService | 6 | 4 | 2 | 0 | 0 |
 | NotificationService | 12 | 7 | 5 | 0 | 0 |
-| PeerService | 5 | 2 | 3 | 0 | 0 |
-| RoomService | 9 | 3 | 6 | 0 | 0 |
+| PeerService | 8 | 2 | 6 | 0 | 0 |
+| RoomService | 13 | 4 | 9 | 0 | 0 |
 | SchedulerService | 6 | 2 | 3 | 1 | 0 |
 | SearchService | 5 | 2 | 2 | 1 | 0 |
 | SignalingService | 1 | 0 | 1 | 0 | 0 |
@@ -425,16 +425,23 @@ benchmark harnesses.
 | NotificationService | `NotificationService/SendNotification` | `send_notification` | `sendNotification` | MUTATION | notification.md |
 | NotificationService | `NotificationService/SetPreference` | `set_preference` | `setPreference` | MUTATION | notification.md |
 | NotificationService | `NotificationService/UpsertTemplate` | `upsert_template` | `upsertTemplate` | MUTATION | notification.md |
+| PeerService | `PeerService/ControlCall` | `control_call` | `controlCall` | MUTATION | webrtc.md |
 | PeerService | `PeerService/GetPeer` | `get_peer` | `getPeer` | READ_ONLY | webrtc.md |
 | PeerService | `PeerService/JoinRoom` | `join_room` | `joinRoom` | MUTATION | webrtc.md |
 | PeerService | `PeerService/JoinSession` | `join_session` | `joinSession` | MUTATION | webrtc.md |
 | PeerService | `PeerService/LeaveRoom` | `leave_room` | `leaveRoom` | MUTATION | webrtc.md |
+| PeerService | `PeerService/LeaveSession` | `leave_session` | `leaveSession` | MUTATION | webrtc.md |
 | PeerService | `PeerService/ListPeers` | `list_peers` | `listPeers` | READ_ONLY | webrtc.md |
+| PeerService | `PeerService/ResumeSession` | `resume_session` | `resumeSession` | MUTATION | webrtc.md |
 | RoomService | `RoomService/CloseRoom` | `close_room` | `closeRoom` | MUTATION | webrtc.md |
+| RoomService | `RoomService/CreateGuestPass` | `create_guest_pass` | `createGuestPass` | MUTATION | webrtc.md |
 | RoomService | `RoomService/CreateRoom` | `create_room` | `createRoom` | MUTATION | webrtc.md |
 | RoomService | `RoomService/GetRoom` | `get_room` | `getRoom` | READ_ONLY | webrtc.md |
+| RoomService | `RoomService/JoinRoomAsGuest` | `join_room_as_guest` | `joinRoomAsGuest` | MUTATION | webrtc.md |
 | RoomService | `RoomService/ListEgress` | `list_egress` | `listEgress` | READ_ONLY | webrtc.md |
+| RoomService | `RoomService/ListGuestPasses` | `list_guest_passes` | `listGuestPasses` | READ_ONLY | webrtc.md |
 | RoomService | `RoomService/ListRooms` | `list_rooms` | `listRooms` | READ_ONLY | webrtc.md |
+| RoomService | `RoomService/RevokeGuestPass` | `revoke_guest_pass` | `revokeGuestPass` | MUTATION | webrtc.md |
 | RoomService | `RoomService/StartRoomComposite` | `start_room_composite` | `startRoomComposite` | MUTATION | webrtc.md |
 | RoomService | `RoomService/StartTrackEgress` | `start_track_egress` | `startTrackEgress` | MUTATION | webrtc.md |
 | RoomService | `RoomService/StopEgress` | `stop_egress` | `stopEgress` | MUTATION | webrtc.md |

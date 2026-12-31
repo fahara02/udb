@@ -15,7 +15,7 @@ option php_namespace = "Udb\\Core\\Asset\\Events\\V1";
 message AssetRegistered {
   option (udb.core.common.v1.message_event_contract) = {
     event_type: "udb.core.asset.events.v1.AssetRegistered"
-    outbox_topic: "udb.asset.asset_registered.v1"
+    outbox_topic: "udb.asset.asset.registered.v1"
     partition_key_field: "tenant_id"
     payload_redaction_profile: "standard"
     delivery_guarantee: "at_least_once"
@@ -31,7 +31,7 @@ message AssetRegistered {
 message PipelineStarted {
   option (udb.core.common.v1.message_event_contract) = {
     event_type: "udb.core.asset.events.v1.PipelineStarted"
-    outbox_topic: "udb.asset.pipeline_started.v1"
+    outbox_topic: "udb.asset.pipeline.started.v1"
     partition_key_field: "tenant_id"
     payload_redaction_profile: "standard"
     delivery_guarantee: "at_least_once"
@@ -48,7 +48,7 @@ message PipelineStarted {
 message StepCompleted {
   option (udb.core.common.v1.message_event_contract) = {
     event_type: "udb.core.asset.events.v1.StepCompleted"
-    outbox_topic: "udb.asset.step_completed.v1"
+    outbox_topic: "udb.asset.pipeline.step_completed.v1"
     partition_key_field: "tenant_id"
     payload_redaction_profile: "standard"
     delivery_guarantee: "at_least_once"
@@ -65,7 +65,7 @@ message StepCompleted {
 message PipelineCompleted {
   option (udb.core.common.v1.message_event_contract) = {
     event_type: "udb.core.asset.events.v1.PipelineCompleted"
-    outbox_topic: "udb.asset.pipeline_completed.v1"
+    outbox_topic: "udb.asset.pipeline.completed.v1"
     partition_key_field: "tenant_id"
     payload_redaction_profile: "standard"
     delivery_guarantee: "at_least_once"
@@ -82,7 +82,7 @@ message PipelineCompleted {
 message PipelineFailed {
   option (udb.core.common.v1.message_event_contract) = {
     event_type: "udb.core.asset.events.v1.PipelineFailed"
-    outbox_topic: "udb.asset.pipeline_failed.v1"
+    outbox_topic: "udb.asset.pipeline.failed.v1"
     partition_key_field: "tenant_id"
     payload_redaction_profile: "standard"
     delivery_guarantee: "at_least_once"

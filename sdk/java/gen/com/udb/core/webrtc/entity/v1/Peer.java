@@ -41,6 +41,9 @@ private static final long serialVersionUID = 0L;
     userAgent_ = "";
     deletedBy_ = "";
     guestPassId_ = "";
+    role_ = 0;
+    personId_ = "";
+    leftReason_ = "";
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -567,6 +570,152 @@ private static final long serialVersionUID = 0L;
     }
   }
 
+  public static final int ROLE_FIELD_NUMBER = 14;
+  private int role_ = 0;
+  /**
+   * <pre>
+   * NULL in rows from before roles: a member, or a guest when guest_pass_id is set.
+   * </pre>
+   *
+   * <code>.udb.core.webrtc.entity.v1.PeerRole role = 14 [json_name = "role", (.udb.core.common.v1.pg_column) = { ... }</code>
+   * @return The enum numeric value on the wire for role.
+   */
+  @java.lang.Override public int getRoleValue() {
+    return role_;
+  }
+  /**
+   * <pre>
+   * NULL in rows from before roles: a member, or a guest when guest_pass_id is set.
+   * </pre>
+   *
+   * <code>.udb.core.webrtc.entity.v1.PeerRole role = 14 [json_name = "role", (.udb.core.common.v1.pg_column) = { ... }</code>
+   * @return The role.
+   */
+  @java.lang.Override public com.udb.core.webrtc.entity.v1.PeerRole getRole() {
+    com.udb.core.webrtc.entity.v1.PeerRole result = com.udb.core.webrtc.entity.v1.PeerRole.forNumber(role_);
+    return result == null ? com.udb.core.webrtc.entity.v1.PeerRole.UNRECOGNIZED : result;
+  }
+
+  public static final int PERSON_ID_FIELD_NUMBER = 15;
+  @SuppressWarnings("serial")
+  private volatile java.lang.Object personId_ = "";
+  /**
+   * <pre>
+   * Who the person is to the application. At most one peer per person is in a room.
+   * </pre>
+   *
+   * <code>string person_id = 15 [json_name = "personId", (.udb.core.common.v1.pg_column) = { ... }</code>
+   * @return The personId.
+   */
+  @java.lang.Override
+  public java.lang.String getPersonId() {
+    java.lang.Object ref = personId_;
+    if (ref instanceof java.lang.String) {
+      return (java.lang.String) ref;
+    } else {
+      com.google.protobuf.ByteString bs =
+          (com.google.protobuf.ByteString) ref;
+      java.lang.String s = bs.toStringUtf8();
+      personId_ = s;
+      return s;
+    }
+  }
+  /**
+   * <pre>
+   * Who the person is to the application. At most one peer per person is in a room.
+   * </pre>
+   *
+   * <code>string person_id = 15 [json_name = "personId", (.udb.core.common.v1.pg_column) = { ... }</code>
+   * @return The bytes for personId.
+   */
+  @java.lang.Override
+  public com.google.protobuf.ByteString
+      getPersonIdBytes() {
+    java.lang.Object ref = personId_;
+    if (ref instanceof java.lang.String) {
+      com.google.protobuf.ByteString b =
+          com.google.protobuf.ByteString.copyFromUtf8(
+              (java.lang.String) ref);
+      personId_ = b;
+      return b;
+    } else {
+      return (com.google.protobuf.ByteString) ref;
+    }
+  }
+
+  public static final int LEFT_REASON_FIELD_NUMBER = 16;
+  @SuppressWarnings("serial")
+  private volatile java.lang.Object leftReason_ = "";
+  /**
+   * <pre>
+   * Why the peer is out: REMOVED, REPLACED, ADMISSION_DENIED; empty when the person left.
+   * </pre>
+   *
+   * <code>string left_reason = 16 [json_name = "leftReason", (.udb.core.common.v1.pg_column) = { ... }</code>
+   * @return The leftReason.
+   */
+  @java.lang.Override
+  public java.lang.String getLeftReason() {
+    java.lang.Object ref = leftReason_;
+    if (ref instanceof java.lang.String) {
+      return (java.lang.String) ref;
+    } else {
+      com.google.protobuf.ByteString bs =
+          (com.google.protobuf.ByteString) ref;
+      java.lang.String s = bs.toStringUtf8();
+      leftReason_ = s;
+      return s;
+    }
+  }
+  /**
+   * <pre>
+   * Why the peer is out: REMOVED, REPLACED, ADMISSION_DENIED; empty when the person left.
+   * </pre>
+   *
+   * <code>string left_reason = 16 [json_name = "leftReason", (.udb.core.common.v1.pg_column) = { ... }</code>
+   * @return The bytes for leftReason.
+   */
+  @java.lang.Override
+  public com.google.protobuf.ByteString
+      getLeftReasonBytes() {
+    java.lang.Object ref = leftReason_;
+    if (ref instanceof java.lang.String) {
+      com.google.protobuf.ByteString b =
+          com.google.protobuf.ByteString.copyFromUtf8(
+              (java.lang.String) ref);
+      leftReason_ = b;
+      return b;
+    } else {
+      return (com.google.protobuf.ByteString) ref;
+    }
+  }
+
+  public static final int ROLE_CHANGED_AT_FIELD_NUMBER = 17;
+  private com.google.protobuf.Timestamp roleChangedAt_;
+  /**
+   * <code>.google.protobuf.Timestamp role_changed_at = 17 [json_name = "roleChangedAt", (.udb.core.common.v1.pg_column) = { ... }</code>
+   * @return Whether the roleChangedAt field is set.
+   */
+  @java.lang.Override
+  public boolean hasRoleChangedAt() {
+    return ((bitField0_ & 0x00000010) != 0);
+  }
+  /**
+   * <code>.google.protobuf.Timestamp role_changed_at = 17 [json_name = "roleChangedAt", (.udb.core.common.v1.pg_column) = { ... }</code>
+   * @return The roleChangedAt.
+   */
+  @java.lang.Override
+  public com.google.protobuf.Timestamp getRoleChangedAt() {
+    return roleChangedAt_ == null ? com.google.protobuf.Timestamp.getDefaultInstance() : roleChangedAt_;
+  }
+  /**
+   * <code>.google.protobuf.Timestamp role_changed_at = 17 [json_name = "roleChangedAt", (.udb.core.common.v1.pg_column) = { ... }</code>
+   */
+  @java.lang.Override
+  public com.google.protobuf.TimestampOrBuilder getRoleChangedAtOrBuilder() {
+    return roleChangedAt_ == null ? com.google.protobuf.Timestamp.getDefaultInstance() : roleChangedAt_;
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -619,6 +768,18 @@ private static final long serialVersionUID = 0L;
     }
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(guestPassId_)) {
       com.google.protobuf.GeneratedMessage.writeString(output, 13, guestPassId_);
+    }
+    if (role_ != com.udb.core.webrtc.entity.v1.PeerRole.PEER_ROLE_UNSPECIFIED.getNumber()) {
+      output.writeEnum(14, role_);
+    }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(personId_)) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 15, personId_);
+    }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(leftReason_)) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 16, leftReason_);
+    }
+    if (((bitField0_ & 0x00000010) != 0)) {
+      output.writeMessage(17, getRoleChangedAt());
     }
     getUnknownFields().writeTo(output);
   }
@@ -673,6 +834,20 @@ private static final long serialVersionUID = 0L;
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(guestPassId_)) {
       size += com.google.protobuf.GeneratedMessage.computeStringSize(13, guestPassId_);
     }
+    if (role_ != com.udb.core.webrtc.entity.v1.PeerRole.PEER_ROLE_UNSPECIFIED.getNumber()) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeEnumSize(14, role_);
+    }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(personId_)) {
+      size += com.google.protobuf.GeneratedMessage.computeStringSize(15, personId_);
+    }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(leftReason_)) {
+      size += com.google.protobuf.GeneratedMessage.computeStringSize(16, leftReason_);
+    }
+    if (((bitField0_ & 0x00000010) != 0)) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeMessageSize(17, getRoleChangedAt());
+    }
     size += getUnknownFields().getSerializedSize();
     memoizedSize = size;
     return size;
@@ -725,6 +900,16 @@ private static final long serialVersionUID = 0L;
         .equals(other.getDeletedBy())) return false;
     if (!getGuestPassId()
         .equals(other.getGuestPassId())) return false;
+    if (role_ != other.role_) return false;
+    if (!getPersonId()
+        .equals(other.getPersonId())) return false;
+    if (!getLeftReason()
+        .equals(other.getLeftReason())) return false;
+    if (hasRoleChangedAt() != other.hasRoleChangedAt()) return false;
+    if (hasRoleChangedAt()) {
+      if (!getRoleChangedAt()
+          .equals(other.getRoleChangedAt())) return false;
+    }
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -770,6 +955,16 @@ private static final long serialVersionUID = 0L;
     hash = (53 * hash) + getDeletedBy().hashCode();
     hash = (37 * hash) + GUEST_PASS_ID_FIELD_NUMBER;
     hash = (53 * hash) + getGuestPassId().hashCode();
+    hash = (37 * hash) + ROLE_FIELD_NUMBER;
+    hash = (53 * hash) + role_;
+    hash = (37 * hash) + PERSON_ID_FIELD_NUMBER;
+    hash = (53 * hash) + getPersonId().hashCode();
+    hash = (37 * hash) + LEFT_REASON_FIELD_NUMBER;
+    hash = (53 * hash) + getLeftReason().hashCode();
+    if (hasRoleChangedAt()) {
+      hash = (37 * hash) + ROLE_CHANGED_AT_FIELD_NUMBER;
+      hash = (53 * hash) + getRoleChangedAt().hashCode();
+    }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -908,6 +1103,7 @@ private static final long serialVersionUID = 0L;
         internalGetLeftAtFieldBuilder();
         internalGetAuditInfoFieldBuilder();
         internalGetDeletedAtFieldBuilder();
+        internalGetRoleChangedAtFieldBuilder();
       }
     }
     @java.lang.Override
@@ -943,6 +1139,14 @@ private static final long serialVersionUID = 0L;
       }
       deletedBy_ = "";
       guestPassId_ = "";
+      role_ = 0;
+      personId_ = "";
+      leftReason_ = "";
+      roleChangedAt_ = null;
+      if (roleChangedAtBuilder_ != null) {
+        roleChangedAtBuilder_.dispose();
+        roleChangedAtBuilder_ = null;
+      }
       return this;
     }
 
@@ -1028,6 +1232,21 @@ private static final long serialVersionUID = 0L;
       if (((from_bitField0_ & 0x00001000) != 0)) {
         result.guestPassId_ = guestPassId_;
       }
+      if (((from_bitField0_ & 0x00002000) != 0)) {
+        result.role_ = role_;
+      }
+      if (((from_bitField0_ & 0x00004000) != 0)) {
+        result.personId_ = personId_;
+      }
+      if (((from_bitField0_ & 0x00008000) != 0)) {
+        result.leftReason_ = leftReason_;
+      }
+      if (((from_bitField0_ & 0x00010000) != 0)) {
+        result.roleChangedAt_ = roleChangedAtBuilder_ == null
+            ? roleChangedAt_
+            : roleChangedAtBuilder_.build();
+        to_bitField0_ |= 0x00000010;
+      }
       result.bitField0_ |= to_bitField0_;
     }
 
@@ -1097,6 +1316,22 @@ private static final long serialVersionUID = 0L;
         guestPassId_ = other.guestPassId_;
         bitField0_ |= 0x00001000;
         onChanged();
+      }
+      if (other.role_ != 0) {
+        setRoleValue(other.getRoleValue());
+      }
+      if (!other.getPersonId().isEmpty()) {
+        personId_ = other.personId_;
+        bitField0_ |= 0x00004000;
+        onChanged();
+      }
+      if (!other.getLeftReason().isEmpty()) {
+        leftReason_ = other.leftReason_;
+        bitField0_ |= 0x00008000;
+        onChanged();
+      }
+      if (other.hasRoleChangedAt()) {
+        mergeRoleChangedAt(other.getRoleChangedAt());
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -1197,6 +1432,28 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00001000;
               break;
             } // case 106
+            case 112: {
+              role_ = input.readEnum();
+              bitField0_ |= 0x00002000;
+              break;
+            } // case 112
+            case 122: {
+              personId_ = input.readStringRequireUtf8();
+              bitField0_ |= 0x00004000;
+              break;
+            } // case 122
+            case 130: {
+              leftReason_ = input.readStringRequireUtf8();
+              bitField0_ |= 0x00008000;
+              break;
+            } // case 130
+            case 138: {
+              input.readMessage(
+                  internalGetRoleChangedAtFieldBuilder().getBuilder(),
+                  extensionRegistry);
+              bitField0_ |= 0x00010000;
+              break;
+            } // case 138
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -2519,6 +2776,382 @@ private static final long serialVersionUID = 0L;
       bitField0_ |= 0x00001000;
       onChanged();
       return this;
+    }
+
+    private int role_ = 0;
+    /**
+     * <pre>
+     * NULL in rows from before roles: a member, or a guest when guest_pass_id is set.
+     * </pre>
+     *
+     * <code>.udb.core.webrtc.entity.v1.PeerRole role = 14 [json_name = "role", (.udb.core.common.v1.pg_column) = { ... }</code>
+     * @return The enum numeric value on the wire for role.
+     */
+    @java.lang.Override public int getRoleValue() {
+      return role_;
+    }
+    /**
+     * <pre>
+     * NULL in rows from before roles: a member, or a guest when guest_pass_id is set.
+     * </pre>
+     *
+     * <code>.udb.core.webrtc.entity.v1.PeerRole role = 14 [json_name = "role", (.udb.core.common.v1.pg_column) = { ... }</code>
+     * @param value The enum numeric value on the wire for role to set.
+     * @return This builder for chaining.
+     */
+    public Builder setRoleValue(int value) {
+      role_ = value;
+      bitField0_ |= 0x00002000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * NULL in rows from before roles: a member, or a guest when guest_pass_id is set.
+     * </pre>
+     *
+     * <code>.udb.core.webrtc.entity.v1.PeerRole role = 14 [json_name = "role", (.udb.core.common.v1.pg_column) = { ... }</code>
+     * @return The role.
+     */
+    @java.lang.Override
+    public com.udb.core.webrtc.entity.v1.PeerRole getRole() {
+      com.udb.core.webrtc.entity.v1.PeerRole result = com.udb.core.webrtc.entity.v1.PeerRole.forNumber(role_);
+      return result == null ? com.udb.core.webrtc.entity.v1.PeerRole.UNRECOGNIZED : result;
+    }
+    /**
+     * <pre>
+     * NULL in rows from before roles: a member, or a guest when guest_pass_id is set.
+     * </pre>
+     *
+     * <code>.udb.core.webrtc.entity.v1.PeerRole role = 14 [json_name = "role", (.udb.core.common.v1.pg_column) = { ... }</code>
+     * @param value The role to set.
+     * @return This builder for chaining.
+     */
+    public Builder setRole(com.udb.core.webrtc.entity.v1.PeerRole value) {
+      if (value == null) { throw new NullPointerException(); }
+      bitField0_ |= 0x00002000;
+      role_ = value.getNumber();
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * NULL in rows from before roles: a member, or a guest when guest_pass_id is set.
+     * </pre>
+     *
+     * <code>.udb.core.webrtc.entity.v1.PeerRole role = 14 [json_name = "role", (.udb.core.common.v1.pg_column) = { ... }</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearRole() {
+      bitField0_ = (bitField0_ & ~0x00002000);
+      role_ = 0;
+      onChanged();
+      return this;
+    }
+
+    private java.lang.Object personId_ = "";
+    /**
+     * <pre>
+     * Who the person is to the application. At most one peer per person is in a room.
+     * </pre>
+     *
+     * <code>string person_id = 15 [json_name = "personId", (.udb.core.common.v1.pg_column) = { ... }</code>
+     * @return The personId.
+     */
+    public java.lang.String getPersonId() {
+      java.lang.Object ref = personId_;
+      if (!(ref instanceof java.lang.String)) {
+        com.google.protobuf.ByteString bs =
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        personId_ = s;
+        return s;
+      } else {
+        return (java.lang.String) ref;
+      }
+    }
+    /**
+     * <pre>
+     * Who the person is to the application. At most one peer per person is in a room.
+     * </pre>
+     *
+     * <code>string person_id = 15 [json_name = "personId", (.udb.core.common.v1.pg_column) = { ... }</code>
+     * @return The bytes for personId.
+     */
+    public com.google.protobuf.ByteString
+        getPersonIdBytes() {
+      java.lang.Object ref = personId_;
+      if (ref instanceof String) {
+        com.google.protobuf.ByteString b =
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        personId_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+    /**
+     * <pre>
+     * Who the person is to the application. At most one peer per person is in a room.
+     * </pre>
+     *
+     * <code>string person_id = 15 [json_name = "personId", (.udb.core.common.v1.pg_column) = { ... }</code>
+     * @param value The personId to set.
+     * @return This builder for chaining.
+     */
+    public Builder setPersonId(
+        java.lang.String value) {
+      if (value == null) { throw new NullPointerException(); }
+      personId_ = value;
+      bitField0_ |= 0x00004000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Who the person is to the application. At most one peer per person is in a room.
+     * </pre>
+     *
+     * <code>string person_id = 15 [json_name = "personId", (.udb.core.common.v1.pg_column) = { ... }</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearPersonId() {
+      personId_ = getDefaultInstance().getPersonId();
+      bitField0_ = (bitField0_ & ~0x00004000);
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Who the person is to the application. At most one peer per person is in a room.
+     * </pre>
+     *
+     * <code>string person_id = 15 [json_name = "personId", (.udb.core.common.v1.pg_column) = { ... }</code>
+     * @param value The bytes for personId to set.
+     * @return This builder for chaining.
+     */
+    public Builder setPersonIdBytes(
+        com.google.protobuf.ByteString value) {
+      if (value == null) { throw new NullPointerException(); }
+      checkByteStringIsUtf8(value);
+      personId_ = value;
+      bitField0_ |= 0x00004000;
+      onChanged();
+      return this;
+    }
+
+    private java.lang.Object leftReason_ = "";
+    /**
+     * <pre>
+     * Why the peer is out: REMOVED, REPLACED, ADMISSION_DENIED; empty when the person left.
+     * </pre>
+     *
+     * <code>string left_reason = 16 [json_name = "leftReason", (.udb.core.common.v1.pg_column) = { ... }</code>
+     * @return The leftReason.
+     */
+    public java.lang.String getLeftReason() {
+      java.lang.Object ref = leftReason_;
+      if (!(ref instanceof java.lang.String)) {
+        com.google.protobuf.ByteString bs =
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        leftReason_ = s;
+        return s;
+      } else {
+        return (java.lang.String) ref;
+      }
+    }
+    /**
+     * <pre>
+     * Why the peer is out: REMOVED, REPLACED, ADMISSION_DENIED; empty when the person left.
+     * </pre>
+     *
+     * <code>string left_reason = 16 [json_name = "leftReason", (.udb.core.common.v1.pg_column) = { ... }</code>
+     * @return The bytes for leftReason.
+     */
+    public com.google.protobuf.ByteString
+        getLeftReasonBytes() {
+      java.lang.Object ref = leftReason_;
+      if (ref instanceof String) {
+        com.google.protobuf.ByteString b =
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        leftReason_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+    /**
+     * <pre>
+     * Why the peer is out: REMOVED, REPLACED, ADMISSION_DENIED; empty when the person left.
+     * </pre>
+     *
+     * <code>string left_reason = 16 [json_name = "leftReason", (.udb.core.common.v1.pg_column) = { ... }</code>
+     * @param value The leftReason to set.
+     * @return This builder for chaining.
+     */
+    public Builder setLeftReason(
+        java.lang.String value) {
+      if (value == null) { throw new NullPointerException(); }
+      leftReason_ = value;
+      bitField0_ |= 0x00008000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Why the peer is out: REMOVED, REPLACED, ADMISSION_DENIED; empty when the person left.
+     * </pre>
+     *
+     * <code>string left_reason = 16 [json_name = "leftReason", (.udb.core.common.v1.pg_column) = { ... }</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearLeftReason() {
+      leftReason_ = getDefaultInstance().getLeftReason();
+      bitField0_ = (bitField0_ & ~0x00008000);
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Why the peer is out: REMOVED, REPLACED, ADMISSION_DENIED; empty when the person left.
+     * </pre>
+     *
+     * <code>string left_reason = 16 [json_name = "leftReason", (.udb.core.common.v1.pg_column) = { ... }</code>
+     * @param value The bytes for leftReason to set.
+     * @return This builder for chaining.
+     */
+    public Builder setLeftReasonBytes(
+        com.google.protobuf.ByteString value) {
+      if (value == null) { throw new NullPointerException(); }
+      checkByteStringIsUtf8(value);
+      leftReason_ = value;
+      bitField0_ |= 0x00008000;
+      onChanged();
+      return this;
+    }
+
+    private com.google.protobuf.Timestamp roleChangedAt_;
+    private com.google.protobuf.SingleFieldBuilder<
+        com.google.protobuf.Timestamp, com.google.protobuf.Timestamp.Builder, com.google.protobuf.TimestampOrBuilder> roleChangedAtBuilder_;
+    /**
+     * <code>.google.protobuf.Timestamp role_changed_at = 17 [json_name = "roleChangedAt", (.udb.core.common.v1.pg_column) = { ... }</code>
+     * @return Whether the roleChangedAt field is set.
+     */
+    public boolean hasRoleChangedAt() {
+      return ((bitField0_ & 0x00010000) != 0);
+    }
+    /**
+     * <code>.google.protobuf.Timestamp role_changed_at = 17 [json_name = "roleChangedAt", (.udb.core.common.v1.pg_column) = { ... }</code>
+     * @return The roleChangedAt.
+     */
+    public com.google.protobuf.Timestamp getRoleChangedAt() {
+      if (roleChangedAtBuilder_ == null) {
+        return roleChangedAt_ == null ? com.google.protobuf.Timestamp.getDefaultInstance() : roleChangedAt_;
+      } else {
+        return roleChangedAtBuilder_.getMessage();
+      }
+    }
+    /**
+     * <code>.google.protobuf.Timestamp role_changed_at = 17 [json_name = "roleChangedAt", (.udb.core.common.v1.pg_column) = { ... }</code>
+     */
+    public Builder setRoleChangedAt(com.google.protobuf.Timestamp value) {
+      if (roleChangedAtBuilder_ == null) {
+        if (value == null) {
+          throw new NullPointerException();
+        }
+        roleChangedAt_ = value;
+      } else {
+        roleChangedAtBuilder_.setMessage(value);
+      }
+      bitField0_ |= 0x00010000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <code>.google.protobuf.Timestamp role_changed_at = 17 [json_name = "roleChangedAt", (.udb.core.common.v1.pg_column) = { ... }</code>
+     */
+    public Builder setRoleChangedAt(
+        com.google.protobuf.Timestamp.Builder builderForValue) {
+      if (roleChangedAtBuilder_ == null) {
+        roleChangedAt_ = builderForValue.build();
+      } else {
+        roleChangedAtBuilder_.setMessage(builderForValue.build());
+      }
+      bitField0_ |= 0x00010000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <code>.google.protobuf.Timestamp role_changed_at = 17 [json_name = "roleChangedAt", (.udb.core.common.v1.pg_column) = { ... }</code>
+     */
+    public Builder mergeRoleChangedAt(com.google.protobuf.Timestamp value) {
+      if (roleChangedAtBuilder_ == null) {
+        if (((bitField0_ & 0x00010000) != 0) &&
+          roleChangedAt_ != null &&
+          roleChangedAt_ != com.google.protobuf.Timestamp.getDefaultInstance()) {
+          getRoleChangedAtBuilder().mergeFrom(value);
+        } else {
+          roleChangedAt_ = value;
+        }
+      } else {
+        roleChangedAtBuilder_.mergeFrom(value);
+      }
+      if (roleChangedAt_ != null) {
+        bitField0_ |= 0x00010000;
+        onChanged();
+      }
+      return this;
+    }
+    /**
+     * <code>.google.protobuf.Timestamp role_changed_at = 17 [json_name = "roleChangedAt", (.udb.core.common.v1.pg_column) = { ... }</code>
+     */
+    public Builder clearRoleChangedAt() {
+      bitField0_ = (bitField0_ & ~0x00010000);
+      roleChangedAt_ = null;
+      if (roleChangedAtBuilder_ != null) {
+        roleChangedAtBuilder_.dispose();
+        roleChangedAtBuilder_ = null;
+      }
+      onChanged();
+      return this;
+    }
+    /**
+     * <code>.google.protobuf.Timestamp role_changed_at = 17 [json_name = "roleChangedAt", (.udb.core.common.v1.pg_column) = { ... }</code>
+     */
+    public com.google.protobuf.Timestamp.Builder getRoleChangedAtBuilder() {
+      bitField0_ |= 0x00010000;
+      onChanged();
+      return internalGetRoleChangedAtFieldBuilder().getBuilder();
+    }
+    /**
+     * <code>.google.protobuf.Timestamp role_changed_at = 17 [json_name = "roleChangedAt", (.udb.core.common.v1.pg_column) = { ... }</code>
+     */
+    public com.google.protobuf.TimestampOrBuilder getRoleChangedAtOrBuilder() {
+      if (roleChangedAtBuilder_ != null) {
+        return roleChangedAtBuilder_.getMessageOrBuilder();
+      } else {
+        return roleChangedAt_ == null ?
+            com.google.protobuf.Timestamp.getDefaultInstance() : roleChangedAt_;
+      }
+    }
+    /**
+     * <code>.google.protobuf.Timestamp role_changed_at = 17 [json_name = "roleChangedAt", (.udb.core.common.v1.pg_column) = { ... }</code>
+     */
+    private com.google.protobuf.SingleFieldBuilder<
+        com.google.protobuf.Timestamp, com.google.protobuf.Timestamp.Builder, com.google.protobuf.TimestampOrBuilder>
+        internalGetRoleChangedAtFieldBuilder() {
+      if (roleChangedAtBuilder_ == null) {
+        roleChangedAtBuilder_ = new com.google.protobuf.SingleFieldBuilder<
+            com.google.protobuf.Timestamp, com.google.protobuf.Timestamp.Builder, com.google.protobuf.TimestampOrBuilder>(
+                getRoleChangedAt(),
+                getParentForChildren(),
+                isClean());
+        roleChangedAt_ = null;
+      }
+      return roleChangedAtBuilder_;
     }
 
     // @@protoc_insertion_point(builder_scope:udb.core.webrtc.entity.v1.Peer)

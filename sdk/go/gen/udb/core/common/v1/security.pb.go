@@ -138,11 +138,21 @@ func (AuthMode) EnumDescriptor() ([]byte, []int) {
 	return file_udb_core_common_v1_security_proto_rawDescGZIP(), []int{1}
 }
 
+// The kind of credential the broker classifies a request as, matched against
+// the RPC's `endpoint_security.allowed_credential_types`. A kind listed there
+// does not say which header carries it.
 type CredentialType int32
 
 const (
-	CredentialType_CREDENTIAL_TYPE_UNSPECIFIED     CredentialType = 0
-	CredentialType_CREDENTIAL_TYPE_BEARER_JWT      CredentialType = 1
+	CredentialType_CREDENTIAL_TYPE_UNSPECIFIED CredentialType = 0
+	CredentialType_CREDENTIAL_TYPE_BEARER_JWT  CredentialType = 1
+	// A bearer JWT whose `auth_method` claim is "session". It is NOT a raw
+	// session token: a session header (`x-udb-session`, `x-udb-session-id`,
+	// `x-session-id` or `Authorization: Session ...`) is refused on every RPC,
+	// whether or not the RPC lists SESSION. Send `authorization: Bearer <token>`.
+	// The bearer a sign-in returns names its sign-in method (password, OTP, MFA,
+	// ...) and counts as BEARER_JWT, so an RPC open to signed-in people must list
+	// BEARER_JWT; listing SESSION alone does not admit them.
 	CredentialType_CREDENTIAL_TYPE_SESSION         CredentialType = 2
 	CredentialType_CREDENTIAL_TYPE_API_KEY         CredentialType = 3
 	CredentialType_CREDENTIAL_TYPE_SERVICE_ACCOUNT CredentialType = 4

@@ -11,6 +11,10 @@
 //   POST …/guest/join    { guest_token, display_name }
 //   POST …/guest/resume  { guest_token, resume_token }
 //   POST …/leave         { resume_token }
+//   POST …/control       { room_id, resume_token, action, peer_id?, role? }
+//
+// A join of someone a host has to let in answers { waiting: true, resume_token };
+// the page asks again with /resume.
 var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
     if (k2 === undefined) k2 = k;
     var desc = Object.getOwnPropertyDescriptor(m, k);
@@ -77,6 +81,15 @@ const CALL_STATUS = {
     GUEST_PASS_REVOKED: 410,
     GUEST_PASS_USED_UP: 410,
     RATE_LIMITED: 429,
+    ALREADY_IN_CALL: 409,
+    WAITING_ROOM_FULL: 409,
+    LAST_HOST: 409,
+    NOT_WAITING: 409,
+    NOT_A_HOST: 403,
+    ADMISSION_DENIED: 403,
+    ADMISSION_TIMEOUT: 410,
+    REPLACED: 410,
+    REMOVED: 410,
     INTERNAL: 500,
     SFU_NOT_AVAILABLE: 501,
     TURN_NOT_CONFIGURED: 501,
@@ -96,6 +109,15 @@ const CALL_MESSAGE = {
     GUEST_PASS_REVOKED: "the link was turned off",
     GUEST_PASS_USED_UP: "the link has been used as often as it allows",
     RATE_LIMITED: "too many tries, wait a moment",
+    ALREADY_IN_CALL: "you are in this call on another device",
+    WAITING_ROOM_FULL: "too many people wait for this call",
+    LAST_HOST: "make someone else a host first",
+    NOT_WAITING: "this person is in the call already",
+    NOT_A_HOST: "only a host can do this",
+    ADMISSION_DENIED: "you were not let in",
+    ADMISSION_TIMEOUT: "nobody let you in",
+    REPLACED: "the call continues on your other device",
+    REMOVED: "you were removed from the call",
     INTERNAL: "the call could not be started",
     SFU_NOT_AVAILABLE: "calls are not set up on this server",
     TURN_NOT_CONFIGURED: "calls are not set up on this server",
@@ -111,6 +133,15 @@ const DECISIONS = {
     guest_pass_expired: "GUEST_PASS_EXPIRED",
     guest_pass_revoked: "GUEST_PASS_REVOKED",
     guest_pass_used_up: "GUEST_PASS_USED_UP",
+    already_in_call: "ALREADY_IN_CALL",
+    waiting_room_full: "WAITING_ROOM_FULL",
+    last_host: "LAST_HOST",
+    not_waiting: "NOT_WAITING",
+    not_a_host: "NOT_A_HOST",
+    admission_denied: "ADMISSION_DENIED",
+    admission_timeout: "ADMISSION_TIMEOUT",
+    replaced: "REPLACED",
+    removed: "REMOVED",
     webrtc_sfu: "SFU_NOT_AVAILABLE",
     turn_secret: "TURN_NOT_CONFIGURED",
 };
@@ -150,6 +181,8 @@ function unixSeconds(time) {
     return typeof time === "string" ? Math.floor(Date.parse(time) / 1000) : Number(time.seconds ?? 0);
 }
 function grant(joined, roomId, peerId) {
+    if (joined.waiting)
+        return { room_id: roomId, peer_id: peerId, waiting: true, resume_token: joined.resume_token ?? "" };
     if (!joined.sfu_join_token)
         throw new CallRefusal("SFU_NOT_AVAILABLE");
     return {
@@ -165,6 +198,26 @@ function grant(joined, roomId, peerId) {
         })),
         resume_token: joined.resume_token ?? "",
     };
+}
+const ACTIONS = {
+    list: "CALL_ACTION_LIST",
+    admit: "CALL_ACTION_ADMIT",
+    deny: "CALL_ACTION_DENY",
+    role: "CALL_ACTION_SET_ROLE",
+    mute: "CALL_ACTION_MUTE",
+    remove: "CALL_ACTION_REMOVE",
+    end: "CALL_ACTION_END",
+};
+const ROLES = {
+    host: "PEER_ROLE_HOST",
+    member: "PEER_ROLE_MEMBER",
+    guest: "PEER_ROLE_GUEST",
+    viewer: "PEER_ROLE_VIEWER",
+    listener: "PEER_ROLE_LISTENER",
+};
+/** `HOST`, `PEER_ROLE_HOST` → `host`. */
+function short(name, prefix) {
+    return String(name ?? "").replace(prefix, "").toLowerCase();
 }
 /** Answers the browser's call client. Mount it so that its `endpoint` leads
  *  here; only the end of the path is looked at. */
@@ -187,7 +240,9 @@ function createCallsHandler(config) {
         catch {
             return refuse("INVALID");
         }
-        const text = (name) => (typeof body?.[name] === "string" ? body[name].trim() : "");
+        if (typeof body !== "object" || body === null || Array.isArray(body))
+            return refuse("INVALID");
+        const text = (name) => (typeof body[name] === "string" ? body[name].trim() : "");
         const required = (name) => {
             const value = text(name);
             if (!value)
@@ -212,7 +267,7 @@ function createCallsHandler(config) {
                 });
                 return answer(200, grant(joined, joined.room_id, joined.peer_id));
             }
-            if (step !== "join" && step !== "resume")
+            if (guest || !["join", "resume", "control"].includes(step))
                 return refuse("NOT_FOUND");
             const roomId = required("room_id");
             const person = await config.authorize(request, roomId);
@@ -223,8 +278,37 @@ function createCallsHandler(config) {
                     display_name: person.displayName ?? text("display_name"),
                     metadata: person.metadata ?? "",
                     user_agent: userAgent,
+                    role: ROLES[person.role ?? "member"],
+                    person_id: person.personId ?? "",
+                    needs_admission: person.needsAdmission ?? false,
+                    take_over: body.take_over === true,
                 });
                 return answer(200, grant(joined, joined.peer.room_id, joined.peer.peer_id));
+            }
+            if (step === "control") {
+                const action = ACTIONS[required("action")];
+                if (!action)
+                    throw new CallRefusal("INVALID", "action is not known");
+                const role = action === "CALL_ACTION_SET_ROLE" ? ROLES[required("role")] : "PEER_ROLE_UNSPECIFIED";
+                if (!role)
+                    throw new CallRefusal("INVALID", "role is not known");
+                const call = await webrtc.peer.controlCall({
+                    room_id: roomId,
+                    action,
+                    peer_id: text("peer_id"),
+                    role,
+                    // Never without it: the broker would then ask only for the server's own rights.
+                    actor_resume_token: required("resume_token"),
+                });
+                return answer(200, {
+                    host_present: call.host_present === true,
+                    people: (call.peers ?? []).map((peer) => ({
+                        id: peer.peer_id,
+                        name: peer.display_name ?? "",
+                        role: short(peer.role, "PEER_ROLE_"),
+                        state: short(peer.state, "PEER_STATE_"),
+                    })),
+                });
             }
             const back = await webrtc.peer.resumeSession({ resume_token: required("resume_token") });
             // The person was checked for the room they named, not for another one.

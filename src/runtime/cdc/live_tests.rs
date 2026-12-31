@@ -207,6 +207,71 @@ fn live_engine(pool: PgPool, dsn: String, config: CdcConfig) -> CdcEngine {
     }
 }
 
+/// A stopping broker lets go of the delivery lock, so the next one delivers at once
+/// instead of waiting until the lock is stale.
+#[tokio::test]
+#[ignore = "requires live Postgres; CI runs every ignored lib test"]
+async fn live_a_stopped_tailer_hands_its_lock_over_at_once() {
+    let _guard = live_cdc_db_lock().lock().await;
+    let Some(pool) = live_cdc_pool().await else {
+        if crate::runtime::service::live_tests::support::live_lane_active() {
+            panic!("the lock hand-over proof requires the CI Postgres DSN");
+        }
+        return;
+    };
+    let config = CdcConfig {
+        journal_only: true,
+        poll_interval_ms: 25,
+        // A lock of its own: another tailer of this database is not disturbed.
+        advisory_lock_key: i64::from(Uuid::new_v4().as_fields().0),
+        ..CdcConfig::default()
+    };
+    let holder = async || {
+        sqlx::query_scalar::<_, String>(&format!(
+            "SELECT holder_host FROM {} \
+             WHERE lock_key = $1 AND acquired_at > NOW() - INTERVAL '30 seconds'",
+            config.lock_log_relation()
+        ))
+        .bind(config.advisory_lock_key)
+        .fetch_optional(&pool)
+        .await
+        .expect("read the delivery lock")
+    };
+    for round in 0..3 {
+        let engine = Arc::new(live_engine(
+            pool.clone(),
+            live_pg_dsn().unwrap(),
+            config.clone(),
+        ));
+        let running = tokio::spawn({
+            let engine = engine.clone();
+            async move { engine.run_advisory_lock_loop().await }
+        });
+        // Far less than the 30 seconds after which a lock counts as stale.
+        tokio::time::timeout(Duration::from_secs(10), async {
+            while holder().await.is_none() {
+                tokio::time::sleep(Duration::from_millis(50)).await;
+            }
+        })
+        .await
+        .unwrap_or_else(|_| panic!("round {round}: the next tailer takes the lock at once"));
+        engine.stop_tailer().await;
+        assert_eq!(holder().await, None, "round {round}: the lock is free");
+        tokio::time::timeout(Duration::from_secs(5), running)
+            .await
+            .expect("the lock loop ends")
+            .expect("without a panic");
+    }
+    sqlx::query(&format!(
+        "DELETE FROM {} WHERE lock_key = $1",
+        config.lock_log_relation()
+    ))
+    .bind(config.advisory_lock_key)
+    .execute(&pool)
+    .await
+    .expect("remove the test's lock");
+}
+
 /// Embedded delivery uses the real relay and durable replay journal without a
 /// Kafka producer. A journal failure cannot broadcast or discard the outbox row.
 #[tokio::test]

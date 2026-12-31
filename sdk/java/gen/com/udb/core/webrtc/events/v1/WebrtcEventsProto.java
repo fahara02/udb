@@ -66,6 +66,26 @@ public final class WebrtcEventsProto {
   static final
     com.google.protobuf.GeneratedMessage.FieldAccessorTable
       internal_static_udb_core_webrtc_events_v1_TrackPublished_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_udb_core_webrtc_events_v1_TrackEnded_descriptor;
+  static final
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_udb_core_webrtc_events_v1_TrackEnded_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_udb_core_webrtc_events_v1_PeerChanged_descriptor;
+  static final
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_udb_core_webrtc_events_v1_PeerChanged_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_udb_core_webrtc_events_v1_GuestPassCreated_descriptor;
+  static final
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_udb_core_webrtc_events_v1_GuestPassCreated_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_udb_core_webrtc_events_v1_GuestPassRevoked_descriptor;
+  static final
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_udb_core_webrtc_events_v1_GuestPassRevoked_fieldAccessorTable;
 
   public static com.google.protobuf.Descriptors.FileDescriptor
       getDescriptor() {
@@ -78,67 +98,107 @@ public final class WebrtcEventsProto {
       "\n-udb/core/webrtc/events/v1/webrtc_event" +
       "s.proto\022\031udb.core.webrtc.events.v1\032\037goog" +
       "le/protobuf/timestamp.proto\032!udb/core/co" +
-      "mmon/v1/security.proto\"\215\002\n\013RoomCreated\022\031" +
+      "mmon/v1/security.proto\"\213\002\n\013RoomCreated\022\031" +
       "\n\010event_id\030\001 \001(\tR\007eventId\022\027\n\007room_id\030\002 \001" +
       "(\tR\006roomId\022\033\n\ttenant_id\030\003 \001(\tR\010tenantId\022" +
       "8\n\ttimestamp\030\004 \001(\0132\032.google.protobuf.Tim" +
-      "estampR\ttimestamp:s\222\262\031o\n%udb.core.webrtc" +
-      ".events.v1.RoomCreated\022\032udb.webrtc.room_" +
-      "created.v1\032\ttenant_id\"\010standard*\rat_leas" +
-      "t_once2\006stable\"\212\002\n\nRoomClosed\022\031\n\010event_i" +
-      "d\030\001 \001(\tR\007eventId\022\027\n\007room_id\030\002 \001(\tR\006roomI" +
-      "d\022\033\n\ttenant_id\030\003 \001(\tR\010tenantId\0228\n\ttimest" +
-      "amp\030\004 \001(\0132\032.google.protobuf.TimestampR\tt" +
-      "imestamp:q\222\262\031m\n$udb.core.webrtc.events.v" +
-      "1.RoomClosed\022\031udb.webrtc.room_closed.v1\032" +
-      "\ttenant_id\"\010standard*\rat_least_once2\006sta" +
-      "ble\"\243\002\n\nPeerJoined\022\031\n\010event_id\030\001 \001(\tR\007ev" +
-      "entId\022\027\n\007room_id\030\002 \001(\tR\006roomId\022\027\n\007peer_i" +
-      "d\030\003 \001(\tR\006peerId\022\033\n\ttenant_id\030\004 \001(\tR\010tena" +
-      "ntId\0228\n\ttimestamp\030\005 \001(\0132\032.google.protobu" +
-      "f.TimestampR\ttimestamp:q\222\262\031m\n$udb.core.w" +
-      "ebrtc.events.v1.PeerJoined\022\031udb.webrtc.p" +
-      "eer_joined.v1\032\ttenant_id\"\010standard*\rat_l" +
-      "east_once2\006stable\"\235\002\n\010PeerLeft\022\031\n\010event_" +
-      "id\030\001 \001(\tR\007eventId\022\027\n\007room_id\030\002 \001(\tR\006room" +
-      "Id\022\027\n\007peer_id\030\003 \001(\tR\006peerId\022\033\n\ttenant_id" +
-      "\030\004 \001(\tR\010tenantId\0228\n\ttimestamp\030\005 \001(\0132\032.go" +
-      "ogle.protobuf.TimestampR\ttimestamp:m\222\262\031i" +
-      "\n\"udb.core.webrtc.events.v1.PeerLeft\022\027ud" +
-      "b.webrtc.peer_left.v1\032\ttenant_id\"\010standa" +
-      "rd*\rat_least_once2\006stable\"\337\002\n\rEgressStar" +
-      "ted\022\031\n\010event_id\030\001 \001(\tR\007eventId\022\033\n\tegress" +
-      "_id\030\002 \001(\tR\010egressId\022\027\n\007room_id\030\003 \001(\tR\006ro" +
-      "omId\022\031\n\010track_id\030\004 \001(\tR\007trackId\022\033\n\ttenan" +
-      "t_id\030\005 \001(\tR\010tenantId\022\022\n\004kind\030\006 \001(\tR\004kind" +
-      "\0228\n\ttimestamp\030\007 \001(\0132\032.google.protobuf.Ti" +
-      "mestampR\ttimestamp:w\222\262\031s\n\'udb.core.webrt" +
-      "c.events.v1.EgressStarted\022\034udb.webrtc.eg" +
-      "ress_started.v1\032\ttenant_id\"\010standard*\rat" +
-      "_least_once2\006stable\"\260\002\n\rEgressStopped\022\031\n" +
-      "\010event_id\030\001 \001(\tR\007eventId\022\033\n\tegress_id\030\002 " +
-      "\001(\tR\010egressId\022\027\n\007room_id\030\003 \001(\tR\006roomId\022\033" +
-      "\n\ttenant_id\030\004 \001(\tR\010tenantId\0228\n\ttimestamp" +
-      "\030\005 \001(\0132\032.google.protobuf.TimestampR\ttime" +
-      "stamp:w\222\262\031s\n\'udb.core.webrtc.events.v1.E" +
-      "gressStopped\022\034udb.webrtc.egress_stopped." +
-      "v1\032\ttenant_id\"\010standard*\rat_least_once2\006" +
-      "stable\"\305\002\n\014EgressFailed\022\031\n\010event_id\030\001 \001(" +
-      "\tR\007eventId\022\033\n\tegress_id\030\002 \001(\tR\010egressId\022" +
-      "\027\n\007room_id\030\003 \001(\tR\006roomId\022\033\n\ttenant_id\030\004 " +
-      "\001(\tR\010tenantId\022\026\n\006reason\030\005 \001(\tR\006reason\0228\n" +
-      "\ttimestamp\030\006 \001(\0132\032.google.protobuf.Times" +
-      "tampR\ttimestamp:u\222\262\031q\n&udb.core.webrtc.e" +
-      "vents.v1.EgressFailed\022\033udb.webrtc.egress" +
-      "_failed.v1\032\ttenant_id\"\010standard*\rat_leas" +
-      "t_once2\006stable\"\312\002\n\016TrackPublished\022\031\n\010eve" +
-      "nt_id\030\001 \001(\tR\007eventId\022\027\n\007room_id\030\002 \001(\tR\006r" +
-      "oomId\022\027\n\007peer_id\030\003 \001(\tR\006peerId\022\031\n\010track_" +
-      "id\030\004 \001(\tR\007trackId\022\033\n\ttenant_id\030\005 \001(\tR\010te" +
-      "nantId\0228\n\ttimestamp\030\006 \001(\0132\032.google.proto" +
-      "buf.TimestampR\ttimestamp:y\222\262\031u\n(udb.core" +
-      ".webrtc.events.v1.TrackPublished\022\035udb.we" +
-      "brtc.track_published.v1\032\ttenant_id\"\010stan" +
+      "estampR\ttimestamp:q\222\262\031m\n%udb.core.webrtc" +
+      ".events.v1.RoomCreated\022\032udb.webrtc.room." +
+      "created.v1\032\007room_id\"\010standard*\rat_least_" +
+      "once2\006stable\"\210\002\n\nRoomClosed\022\031\n\010event_id\030" +
+      "\001 \001(\tR\007eventId\022\027\n\007room_id\030\002 \001(\tR\006roomId\022" +
+      "\033\n\ttenant_id\030\003 \001(\tR\010tenantId\0228\n\ttimestam" +
+      "p\030\004 \001(\0132\032.google.protobuf.TimestampR\ttim" +
+      "estamp:o\222\262\031k\n$udb.core.webrtc.events.v1." +
+      "RoomClosed\022\031udb.webrtc.room.closed.v1\032\007r" +
+      "oom_id\"\010standard*\rat_least_once2\006stable\"" +
+      "\241\002\n\nPeerJoined\022\031\n\010event_id\030\001 \001(\tR\007eventI" +
+      "d\022\027\n\007room_id\030\002 \001(\tR\006roomId\022\027\n\007peer_id\030\003 " +
+      "\001(\tR\006peerId\022\033\n\ttenant_id\030\004 \001(\tR\010tenantId" +
+      "\0228\n\ttimestamp\030\005 \001(\0132\032.google.protobuf.Ti" +
+      "mestampR\ttimestamp:o\222\262\031k\n$udb.core.webrt" +
+      "c.events.v1.PeerJoined\022\031udb.webrtc.peer." +
+      "joined.v1\032\007room_id\"\010standard*\rat_least_o" +
+      "nce2\006stable\"\233\002\n\010PeerLeft\022\031\n\010event_id\030\001 \001" +
+      "(\tR\007eventId\022\027\n\007room_id\030\002 \001(\tR\006roomId\022\027\n\007" +
+      "peer_id\030\003 \001(\tR\006peerId\022\033\n\ttenant_id\030\004 \001(\t" +
+      "R\010tenantId\0228\n\ttimestamp\030\005 \001(\0132\032.google.p" +
+      "rotobuf.TimestampR\ttimestamp:k\222\262\031g\n\"udb." +
+      "core.webrtc.events.v1.PeerLeft\022\027udb.webr" +
+      "tc.peer.left.v1\032\007room_id\"\010standard*\rat_l" +
+      "east_once2\006stable\"\335\002\n\rEgressStarted\022\031\n\010e" +
+      "vent_id\030\001 \001(\tR\007eventId\022\033\n\tegress_id\030\002 \001(" +
+      "\tR\010egressId\022\027\n\007room_id\030\003 \001(\tR\006roomId\022\031\n\010" +
+      "track_id\030\004 \001(\tR\007trackId\022\033\n\ttenant_id\030\005 \001" +
+      "(\tR\010tenantId\022\022\n\004kind\030\006 \001(\tR\004kind\0228\n\ttime" +
+      "stamp\030\007 \001(\0132\032.google.protobuf.TimestampR" +
+      "\ttimestamp:u\222\262\031q\n\'udb.core.webrtc.events" +
+      ".v1.EgressStarted\022\034udb.webrtc.egress.sta" +
+      "rted.v1\032\007room_id\"\010standard*\rat_least_onc" +
+      "e2\006stable\"\256\002\n\rEgressStopped\022\031\n\010event_id\030" +
+      "\001 \001(\tR\007eventId\022\033\n\tegress_id\030\002 \001(\tR\010egres" +
+      "sId\022\027\n\007room_id\030\003 \001(\tR\006roomId\022\033\n\ttenant_i" +
+      "d\030\004 \001(\tR\010tenantId\0228\n\ttimestamp\030\005 \001(\0132\032.g" +
+      "oogle.protobuf.TimestampR\ttimestamp:u\222\262\031" +
+      "q\n\'udb.core.webrtc.events.v1.EgressStopp" +
+      "ed\022\034udb.webrtc.egress.stopped.v1\032\007room_i" +
+      "d\"\010standard*\rat_least_once2\006stable\"\303\002\n\014E" +
+      "gressFailed\022\031\n\010event_id\030\001 \001(\tR\007eventId\022\033" +
+      "\n\tegress_id\030\002 \001(\tR\010egressId\022\027\n\007room_id\030\003" +
+      " \001(\tR\006roomId\022\033\n\ttenant_id\030\004 \001(\tR\010tenantI" +
+      "d\022\026\n\006reason\030\005 \001(\tR\006reason\0228\n\ttimestamp\030\006" +
+      " \001(\0132\032.google.protobuf.TimestampR\ttimest" +
+      "amp:s\222\262\031o\n&udb.core.webrtc.events.v1.Egr" +
+      "essFailed\022\033udb.webrtc.egress.failed.v1\032\007" +
+      "room_id\"\010standard*\rat_least_once2\006stable" +
+      "\"\310\002\n\016TrackPublished\022\031\n\010event_id\030\001 \001(\tR\007e" +
+      "ventId\022\027\n\007room_id\030\002 \001(\tR\006roomId\022\027\n\007peer_" +
+      "id\030\003 \001(\tR\006peerId\022\031\n\010track_id\030\004 \001(\tR\007trac" +
+      "kId\022\033\n\ttenant_id\030\005 \001(\tR\010tenantId\0228\n\ttime" +
+      "stamp\030\006 \001(\0132\032.google.protobuf.TimestampR" +
+      "\ttimestamp:w\222\262\031s\n(udb.core.webrtc.events" +
+      ".v1.TrackPublished\022\035udb.webrtc.track.pub" +
+      "lished.v1\032\007room_id\"\010standard*\rat_least_o" +
+      "nce2\006stable\"\273\002\n\nTrackEnded\022\031\n\010event_id\030\001" +
+      " \001(\tR\007eventId\022\027\n\007room_id\030\002 \001(\tR\006roomId\022\031" +
+      "\n\010track_id\030\003 \001(\tR\007trackId\022\033\n\ttenant_id\030\004" +
+      " \001(\tR\010tenantId\022\026\n\006reason\030\005 \001(\tR\006reason\0228" +
+      "\n\ttimestamp\030\006 \001(\0132\032.google.protobuf.Time" +
+      "stampR\ttimestamp:o\222\262\031k\n$udb.core.webrtc." +
+      "events.v1.TrackEnded\022\031udb.webrtc.track.e" +
+      "nded.v1\032\007room_id\"\010standard*\rat_least_onc" +
+      "e2\006stable\"\231\003\n\013PeerChanged\022\031\n\010event_id\030\001 " +
+      "\001(\tR\007eventId\022\027\n\007room_id\030\002 \001(\tR\006roomId\022\027\n" +
+      "\007peer_id\030\003 \001(\tR\006peerId\022\033\n\ttenant_id\030\004 \001(" +
+      "\tR\010tenantId\022\026\n\006change\030\005 \001(\tR\006change\022\022\n\004r" +
+      "ole\030\006 \001(\tR\004role\022#\n\rprevious_role\030\007 \001(\tR\014" +
+      "previousRole\022\"\n\ractor_peer_id\030\010 \001(\tR\013act" +
+      "orPeerId\0228\n\ttimestamp\030\t \001(\0132\032.google.pro" +
+      "tobuf.TimestampR\ttimestamp:q\222\262\031m\n%udb.co" +
+      "re.webrtc.events.v1.PeerChanged\022\032udb.web" +
+      "rtc.peer.changed.v1\032\007room_id\"\010standard*\r" +
+      "at_least_once2\006stable\"\241\003\n\020GuestPassCreat" +
+      "ed\022\031\n\010event_id\030\001 \001(\tR\007eventId\022\"\n\rguest_p" +
+      "ass_id\030\002 \001(\tR\013guestPassId\022\027\n\007room_id\030\003 \001" +
+      "(\tR\006roomId\022\033\n\ttenant_id\030\004 \001(\tR\010tenantId\022" +
+      "&\n\017expires_at_unix\030\005 \001(\003R\rexpiresAtUnix\022" +
+      "\031\n\010max_uses\030\006 \001(\005R\007maxUses\022\035\n\ncreated_by" +
+      "\030\007 \001(\tR\tcreatedBy\0228\n\ttimestamp\030\010 \001(\0132\032.g" +
+      "oogle.protobuf.TimestampR\ttimestamp:|\222\262\031" +
+      "x\n*udb.core.webrtc.events.v1.GuestPassCr" +
+      "eated\022 udb.webrtc.guest_pass.created.v1\032" +
+      "\007room_id\"\010standard*\rat_least_once2\006stabl" +
+      "e\"\317\003\n\020GuestPassRevoked\022\031\n\010event_id\030\001 \001(\t" +
+      "R\007eventId\022\"\n\rguest_pass_id\030\002 \001(\tR\013guestP" +
+      "assId\022\027\n\007room_id\030\003 \001(\tR\006roomId\022\033\n\ttenant" +
+      "_id\030\004 \001(\tR\010tenantId\022&\n\017expires_at_unix\030\005" +
+      " \001(\003R\rexpiresAtUnix\022\031\n\010max_uses\030\006 \001(\005R\007m" +
+      "axUses\022\035\n\nrevoked_by\030\007 \001(\tR\trevokedBy\022,\n" +
+      "\022removed_peer_count\030\010 \001(\003R\020removedPeerCo" +
+      "unt\0228\n\ttimestamp\030\t \001(\0132\032.google.protobuf" +
+      ".TimestampR\ttimestamp:|\222\262\031x\n*udb.core.we" +
+      "brtc.events.v1.GuestPassRevoked\022 udb.web" +
+      "rtc.guest_pass.revoked.v1\032\007room_id\"\010stan" +
       "dard*\rat_least_once2\006stableB\202\002\n\035com.udb." +
       "core.webrtc.events.v1B\021WebrtcEventsProto" +
       "P\001ZEgithub.com/fahara02/udb/sdk/go/gen/u" +
@@ -202,6 +262,30 @@ public final class WebrtcEventsProto {
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_udb_core_webrtc_events_v1_TrackPublished_descriptor,
         new java.lang.String[] { "EventId", "RoomId", "PeerId", "TrackId", "TenantId", "Timestamp", });
+    internal_static_udb_core_webrtc_events_v1_TrackEnded_descriptor =
+      getDescriptor().getMessageTypes().get(8);
+    internal_static_udb_core_webrtc_events_v1_TrackEnded_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_udb_core_webrtc_events_v1_TrackEnded_descriptor,
+        new java.lang.String[] { "EventId", "RoomId", "TrackId", "TenantId", "Reason", "Timestamp", });
+    internal_static_udb_core_webrtc_events_v1_PeerChanged_descriptor =
+      getDescriptor().getMessageTypes().get(9);
+    internal_static_udb_core_webrtc_events_v1_PeerChanged_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_udb_core_webrtc_events_v1_PeerChanged_descriptor,
+        new java.lang.String[] { "EventId", "RoomId", "PeerId", "TenantId", "Change", "Role", "PreviousRole", "ActorPeerId", "Timestamp", });
+    internal_static_udb_core_webrtc_events_v1_GuestPassCreated_descriptor =
+      getDescriptor().getMessageTypes().get(10);
+    internal_static_udb_core_webrtc_events_v1_GuestPassCreated_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_udb_core_webrtc_events_v1_GuestPassCreated_descriptor,
+        new java.lang.String[] { "EventId", "GuestPassId", "RoomId", "TenantId", "ExpiresAtUnix", "MaxUses", "CreatedBy", "Timestamp", });
+    internal_static_udb_core_webrtc_events_v1_GuestPassRevoked_descriptor =
+      getDescriptor().getMessageTypes().get(11);
+    internal_static_udb_core_webrtc_events_v1_GuestPassRevoked_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_udb_core_webrtc_events_v1_GuestPassRevoked_descriptor,
+        new java.lang.String[] { "EventId", "GuestPassId", "RoomId", "TenantId", "ExpiresAtUnix", "MaxUses", "RevokedBy", "RemovedPeerCount", "Timestamp", });
     descriptor.resolveAllFeaturesImmutable();
     com.google.protobuf.TimestampProto.getDescriptor();
     com.udb.core.common.v1.SecurityProto.getDescriptor();

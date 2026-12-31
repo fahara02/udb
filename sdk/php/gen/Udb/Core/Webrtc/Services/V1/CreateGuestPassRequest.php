@@ -19,6 +19,8 @@ class CreateGuestPassRequest extends \Google\Protobuf\Internal\Message
      */
     protected $tenant_id = '';
     /**
+     * The room the pass opens: the server-assigned room_id of CreateRoom, a UUID.
+     *
      * Generated from protobuf field <code>string room_id = 2 [json_name = "roomId"];</code>
      */
     protected $room_id = '';
@@ -49,6 +51,13 @@ class CreateGuestPassRequest extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>bool wait_for_member = 6 [json_name = "waitForMember"];</code>
      */
     protected $wait_for_member = false;
+    /**
+     * A host lets each guest in (PeerService/ControlCall). Until then the join
+     * answers with waiting = true and without media.
+     *
+     * Generated from protobuf field <code>bool needs_admission = 7 [json_name = "needsAdmission"];</code>
+     */
+    protected $needs_admission = false;
 
     /**
      * Constructor.
@@ -58,6 +67,7 @@ class CreateGuestPassRequest extends \Google\Protobuf\Internal\Message
      *
      *     @type string $tenant_id
      *     @type string $room_id
+     *           The room the pass opens: the server-assigned room_id of CreateRoom, a UUID.
      *     @type string $label
      *           What the pass is for, at most 255 characters. Guests do not see it.
      *     @type int|string $ttl_seconds
@@ -69,6 +79,9 @@ class CreateGuestPassRequest extends \Google\Protobuf\Internal\Message
      *           Guests wait outside until a member (someone who joined without a pass) is in
      *           the call, and are put back outside when the last member leaves. The refusal
      *           while waiting is NO_MEMBER_PRESENT.
+     *     @type bool $needs_admission
+     *           A host lets each guest in (PeerService/ControlCall). Until then the join
+     *           answers with waiting = true and without media.
      * }
      */
     public function __construct($data = NULL) {
@@ -99,6 +112,8 @@ class CreateGuestPassRequest extends \Google\Protobuf\Internal\Message
     }
 
     /**
+     * The room the pass opens: the server-assigned room_id of CreateRoom, a UUID.
+     *
      * Generated from protobuf field <code>string room_id = 2 [json_name = "roomId"];</code>
      * @return string
      */
@@ -108,6 +123,8 @@ class CreateGuestPassRequest extends \Google\Protobuf\Internal\Message
     }
 
     /**
+     * The room the pass opens: the server-assigned room_id of CreateRoom, a UUID.
+     *
      * Generated from protobuf field <code>string room_id = 2 [json_name = "roomId"];</code>
      * @param string $var
      * @return $this
@@ -226,6 +243,34 @@ class CreateGuestPassRequest extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkBool($var);
         $this->wait_for_member = $var;
+
+        return $this;
+    }
+
+    /**
+     * A host lets each guest in (PeerService/ControlCall). Until then the join
+     * answers with waiting = true and without media.
+     *
+     * Generated from protobuf field <code>bool needs_admission = 7 [json_name = "needsAdmission"];</code>
+     * @return bool
+     */
+    public function getNeedsAdmission()
+    {
+        return $this->needs_admission;
+    }
+
+    /**
+     * A host lets each guest in (PeerService/ControlCall). Until then the join
+     * answers with waiting = true and without media.
+     *
+     * Generated from protobuf field <code>bool needs_admission = 7 [json_name = "needsAdmission"];</code>
+     * @param bool $var
+     * @return $this
+     */
+    public function setNeedsAdmission($var)
+    {
+        GPBUtil::checkBool($var);
+        $this->needs_admission = $var;
 
         return $this;
     }

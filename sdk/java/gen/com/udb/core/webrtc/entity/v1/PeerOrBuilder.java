@@ -252,4 +252,78 @@ public interface PeerOrBuilder extends
    */
   com.google.protobuf.ByteString
       getGuestPassIdBytes();
+
+  /**
+   * <pre>
+   * NULL in rows from before roles: a member, or a guest when guest_pass_id is set.
+   * </pre>
+   *
+   * <code>.udb.core.webrtc.entity.v1.PeerRole role = 14 [json_name = "role", (.udb.core.common.v1.pg_column) = { ... }</code>
+   * @return The enum numeric value on the wire for role.
+   */
+  int getRoleValue();
+  /**
+   * <pre>
+   * NULL in rows from before roles: a member, or a guest when guest_pass_id is set.
+   * </pre>
+   *
+   * <code>.udb.core.webrtc.entity.v1.PeerRole role = 14 [json_name = "role", (.udb.core.common.v1.pg_column) = { ... }</code>
+   * @return The role.
+   */
+  com.udb.core.webrtc.entity.v1.PeerRole getRole();
+
+  /**
+   * <pre>
+   * Who the person is to the application. At most one peer per person is in a room.
+   * </pre>
+   *
+   * <code>string person_id = 15 [json_name = "personId", (.udb.core.common.v1.pg_column) = { ... }</code>
+   * @return The personId.
+   */
+  java.lang.String getPersonId();
+  /**
+   * <pre>
+   * Who the person is to the application. At most one peer per person is in a room.
+   * </pre>
+   *
+   * <code>string person_id = 15 [json_name = "personId", (.udb.core.common.v1.pg_column) = { ... }</code>
+   * @return The bytes for personId.
+   */
+  com.google.protobuf.ByteString
+      getPersonIdBytes();
+
+  /**
+   * <pre>
+   * Why the peer is out: REMOVED, REPLACED, ADMISSION_DENIED; empty when the person left.
+   * </pre>
+   *
+   * <code>string left_reason = 16 [json_name = "leftReason", (.udb.core.common.v1.pg_column) = { ... }</code>
+   * @return The leftReason.
+   */
+  java.lang.String getLeftReason();
+  /**
+   * <pre>
+   * Why the peer is out: REMOVED, REPLACED, ADMISSION_DENIED; empty when the person left.
+   * </pre>
+   *
+   * <code>string left_reason = 16 [json_name = "leftReason", (.udb.core.common.v1.pg_column) = { ... }</code>
+   * @return The bytes for leftReason.
+   */
+  com.google.protobuf.ByteString
+      getLeftReasonBytes();
+
+  /**
+   * <code>.google.protobuf.Timestamp role_changed_at = 17 [json_name = "roleChangedAt", (.udb.core.common.v1.pg_column) = { ... }</code>
+   * @return Whether the roleChangedAt field is set.
+   */
+  boolean hasRoleChangedAt();
+  /**
+   * <code>.google.protobuf.Timestamp role_changed_at = 17 [json_name = "roleChangedAt", (.udb.core.common.v1.pg_column) = { ... }</code>
+   * @return The roleChangedAt.
+   */
+  com.google.protobuf.Timestamp getRoleChangedAt();
+  /**
+   * <code>.google.protobuf.Timestamp role_changed_at = 17 [json_name = "roleChangedAt", (.udb.core.common.v1.pg_column) = { ... }</code>
+   */
+  com.google.protobuf.TimestampOrBuilder getRoleChangedAtOrBuilder();
 }

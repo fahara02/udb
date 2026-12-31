@@ -9,7 +9,7 @@ import { enumDesc, fileDesc } from "@bufbuild/protobuf/codegenv2";
  * Describes the file udb/core/webrtc/entity/v1/enums.proto.
  */
 export const file_udb_core_webrtc_entity_v1_enums: GenFile = /*@__PURE__*/
-  fileDesc("CiV1ZGIvY29yZS93ZWJydGMvZW50aXR5L3YxL2VudW1zLnByb3RvEhl1ZGIuY29yZS53ZWJydGMuZW50aXR5LnYxKmoKCVJvb21TdGF0ZRIaChZST09NX1NUQVRFX1VOU1BFQ0lGSUVEEAASFQoRUk9PTV9TVEFURV9BQ1RJVkUQARITCg9ST09NX1NUQVRFX0lETEUQAhIVChFST09NX1NUQVRFX0NMT1NFRBADKrsBCglQZWVyU3RhdGUSGgoWUEVFUl9TVEFURV9VTlNQRUNJRklFRBAAEhIKDlBFRVJfU1RBVEVfTkVXEAESGQoVUEVFUl9TVEFURV9DT05ORUNUSU5HEAISGAoUUEVFUl9TVEFURV9DT05ORUNURUQQAxIbChdQRUVSX1NUQVRFX0RJU0NPTk5FQ1RFRBAEEhUKEVBFRVJfU1RBVEVfRkFJTEVEEAUSFQoRUEVFUl9TVEFURV9DTE9TRUQQBip/CglUcmFja0tpbmQSGgoWVFJBQ0tfS0lORF9VTlNQRUNJRklFRBAAEhQKEFRSQUNLX0tJTkRfQVVESU8QARIUChBUUkFDS19LSU5EX1ZJREVPEAISFQoRVFJBQ0tfS0lORF9TQ1JFRU4QAxITCg9UUkFDS19LSU5EX0RBVEEQBCpvCgpUcmFja1N0YXRlEhsKF1RSQUNLX1NUQVRFX1VOU1BFQ0lGSUVEEAASFgoSVFJBQ0tfU1RBVEVfQUNUSVZFEAESFQoRVFJBQ0tfU1RBVEVfTVVURUQQAhIVChFUUkFDS19TVEFURV9FTkRFRBADQvsBCh1jb20udWRiLmNvcmUud2VicnRjLmVudGl0eS52MUIKRW51bXNQcm90b1ABWkVnaXRodWIuY29tL2ZhaGFyYTAyL3VkYi9zZGsvZ28vZ2VuL3VkYi9jb3JlL3dlYnJ0Yy9lbnRpdHkvdjE7ZW50aXR5djGiAgRVQ1dFqgIZVWRiLkNvcmUuV2VicnRjLkVudGl0eS5WMcoCGVVkYlxDb3JlXFdlYnJ0Y1xFbnRpdHlcVjHiAiVVZGJcR1BCTWV0YWRhdGFcQ29yZVxXZWJydGNcRW50aXR5XFYx6gIdVWRiOjpDb3JlOjpXZWJydGM6OkVudGl0eTo6VjFiBnByb3RvMw");
+  fileDesc("CiV1ZGIvY29yZS93ZWJydGMvZW50aXR5L3YxL2VudW1zLnByb3RvEhl1ZGIuY29yZS53ZWJydGMuZW50aXR5LnYxKmoKCVJvb21TdGF0ZRIaChZST09NX1NUQVRFX1VOU1BFQ0lGSUVEEAASFQoRUk9PTV9TVEFURV9BQ1RJVkUQARITCg9ST09NX1NUQVRFX0lETEUQAhIVChFST09NX1NUQVRFX0NMT1NFRBADKtMBCglQZWVyU3RhdGUSGgoWUEVFUl9TVEFURV9VTlNQRUNJRklFRBAAEhIKDlBFRVJfU1RBVEVfTkVXEAESGQoVUEVFUl9TVEFURV9DT05ORUNUSU5HEAISGAoUUEVFUl9TVEFURV9DT05ORUNURUQQAxIbChdQRUVSX1NUQVRFX0RJU0NPTk5FQ1RFRBAEEhUKEVBFRVJfU1RBVEVfRkFJTEVEEAUSFQoRUEVFUl9TVEFURV9DTE9TRUQQBhIWChJQRUVSX1NUQVRFX1dBSVRJTkcQByqSAQoIUGVlclJvbGUSGQoVUEVFUl9ST0xFX1VOU1BFQ0lGSUVEEAASEgoOUEVFUl9ST0xFX0hPU1QQARIUChBQRUVSX1JPTEVfTUVNQkVSEAISEwoPUEVFUl9ST0xFX0dVRVNUEAMSFAoQUEVFUl9ST0xFX1ZJRVdFUhAEEhYKElBFRVJfUk9MRV9MSVNURU5FUhAFKn8KCVRyYWNrS2luZBIaChZUUkFDS19LSU5EX1VOU1BFQ0lGSUVEEAASFAoQVFJBQ0tfS0lORF9BVURJTxABEhQKEFRSQUNLX0tJTkRfVklERU8QAhIVChFUUkFDS19LSU5EX1NDUkVFThADEhMKD1RSQUNLX0tJTkRfREFUQRAEKm8KClRyYWNrU3RhdGUSGwoXVFJBQ0tfU1RBVEVfVU5TUEVDSUZJRUQQABIWChJUUkFDS19TVEFURV9BQ1RJVkUQARIVChFUUkFDS19TVEFURV9NVVRFRBACEhUKEVRSQUNLX1NUQVRFX0VOREVEEANC+wEKHWNvbS51ZGIuY29yZS53ZWJydGMuZW50aXR5LnYxQgpFbnVtc1Byb3RvUAFaRWdpdGh1Yi5jb20vZmFoYXJhMDIvdWRiL3Nkay9nby9nZW4vdWRiL2NvcmUvd2VicnRjL2VudGl0eS92MTtlbnRpdHl2MaICBFVDV0WqAhlVZGIuQ29yZS5XZWJydGMuRW50aXR5LlYxygIZVWRiXENvcmVcV2VicnRjXEVudGl0eVxWMeICJVVkYlxHUEJNZXRhZGF0YVxDb3JlXFdlYnJ0Y1xFbnRpdHlcVjHqAh1VZGI6OkNvcmU6OldlYnJ0Yzo6RW50aXR5OjpWMWIGcHJvdG8z");
 
 /**
  * @generated from enum udb.core.webrtc.entity.v1.RoomState
@@ -80,6 +80,13 @@ export enum PeerState {
    * @generated from enum value: PEER_STATE_CLOSED = 6;
    */
   CLOSED = 6,
+
+  /**
+   * Outside, until a host lets the person in or turns them away.
+   *
+   * @generated from enum value: PEER_STATE_WAITING = 7;
+   */
+  WAITING = 7,
 }
 
 /**
@@ -87,6 +94,61 @@ export enum PeerState {
  */
 export const PeerStateSchema: GenEnum<PeerState> = /*@__PURE__*/
   enumDesc(file_udb_core_webrtc_entity_v1_enums, 1);
+
+/**
+ * What a person may do in the call.
+ *
+ * @generated from enum udb.core.webrtc.entity.v1.PeerRole
+ */
+export enum PeerRole {
+  /**
+   * @generated from enum value: PEER_ROLE_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * Speaks and shows, and controls the call: lets people in, changes roles, mutes,
+   * removes, ends it.
+   *
+   * @generated from enum value: PEER_ROLE_HOST = 1;
+   */
+  HOST = 1,
+
+  /**
+   * Speaks and shows.
+   *
+   * @generated from enum value: PEER_ROLE_MEMBER = 2;
+   */
+  MEMBER = 2,
+
+  /**
+   * Joined with a guest pass. Speaks and shows; never controls the call.
+   *
+   * @generated from enum value: PEER_ROLE_GUEST = 3;
+   */
+  GUEST = 3,
+
+  /**
+   * Sees and hears, and may write messages.
+   *
+   * @generated from enum value: PEER_ROLE_VIEWER = 4;
+   */
+  VIEWER = 4,
+
+  /**
+   * A program that only receives, for example to transcribe the call. The media
+   * server does not show it to the others, so tell the people in the call about it.
+   *
+   * @generated from enum value: PEER_ROLE_LISTENER = 5;
+   */
+  LISTENER = 5,
+}
+
+/**
+ * Describes the enum udb.core.webrtc.entity.v1.PeerRole.
+ */
+export const PeerRoleSchema: GenEnum<PeerRole> = /*@__PURE__*/
+  enumDesc(file_udb_core_webrtc_entity_v1_enums, 2);
 
 /**
  * @generated from enum udb.core.webrtc.entity.v1.TrackKind
@@ -122,7 +184,7 @@ export enum TrackKind {
  * Describes the enum udb.core.webrtc.entity.v1.TrackKind.
  */
 export const TrackKindSchema: GenEnum<TrackKind> = /*@__PURE__*/
-  enumDesc(file_udb_core_webrtc_entity_v1_enums, 2);
+  enumDesc(file_udb_core_webrtc_entity_v1_enums, 3);
 
 /**
  * @generated from enum udb.core.webrtc.entity.v1.TrackState
@@ -153,4 +215,4 @@ export enum TrackState {
  * Describes the enum udb.core.webrtc.entity.v1.TrackState.
  */
 export const TrackStateSchema: GenEnum<TrackState> = /*@__PURE__*/
-  enumDesc(file_udb_core_webrtc_entity_v1_enums, 3);
+  enumDesc(file_udb_core_webrtc_entity_v1_enums, 4);

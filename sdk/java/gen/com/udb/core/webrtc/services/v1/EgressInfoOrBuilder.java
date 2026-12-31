@@ -154,4 +154,24 @@ public interface EgressInfoOrBuilder extends
    * <code>.google.protobuf.Timestamp stopped_at = 9 [json_name = "stoppedAt"];</code>
    */
   com.google.protobuf.TimestampOrBuilder getStoppedAtOrBuilder();
+
+  /**
+   * <pre>
+   * Why it failed, in the recorder's words; set with EGRESS_STATUS_FAILED.
+   * </pre>
+   *
+   * <code>string failure_reason = 10 [json_name = "failureReason"];</code>
+   * @return The failureReason.
+   */
+  java.lang.String getFailureReason();
+  /**
+   * <pre>
+   * Why it failed, in the recorder's words; set with EGRESS_STATUS_FAILED.
+   * </pre>
+   *
+   * <code>string failure_reason = 10 [json_name = "failureReason"];</code>
+   * @return The bytes for failureReason.
+   */
+  com.google.protobuf.ByteString
+      getFailureReasonBytes();
 }

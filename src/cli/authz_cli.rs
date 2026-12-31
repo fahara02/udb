@@ -753,8 +753,9 @@ pub(super) fn client_target_addr(addr: &str) -> String {
 }
 
 /// Give one CLI request its own correlation id. Most native RPCs declare
-/// `request_context_required`, and the broker refuses them without
-/// `x-correlation-id`, `x-request-id` or `traceparent`.
+/// `request_context_required`; an older broker refuses them without
+/// `x-correlation-id`, `x-request-id` or `traceparent`, and a current one would
+/// make an id the CLI never sees.
 pub(super) fn attach_correlation_id<T>(request: &mut Request<T>) {
     request.metadata_mut().insert(
         "x-correlation-id",

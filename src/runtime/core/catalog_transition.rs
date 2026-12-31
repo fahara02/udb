@@ -2577,8 +2577,8 @@ impl DataBrokerRuntime {
             catalog_admin_internal_status("catalogs_without_baseline", err.to_string())
         };
         let pool = self.pg_pool()?;
-        let versions = crate::runtime::system::SystemCatalogConfig::default()
-            .catalog_versions_relation();
+        let versions =
+            crate::runtime::system::SystemCatalogConfig::default().catalog_versions_relation();
         let present: bool = sqlx::query_scalar("SELECT to_regclass($1) IS NOT NULL")
             .bind(&versions)
             .fetch_one(pool)

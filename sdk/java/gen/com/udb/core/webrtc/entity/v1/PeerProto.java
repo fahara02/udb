@@ -45,7 +45,7 @@ public final class PeerProto {
       "uf/timestamp.proto\032\033udb/core/common/v1/d" +
       "b.proto\032!udb/core/common/v1/security.pro" +
       "to\032\036udb/core/common/v1/types.proto\032%udb/" +
-      "core/webrtc/entity/v1/enums.proto\"\223\r\n\004Pe" +
+      "core/webrtc/entity/v1/enums.proto\"\361\020\n\004Pe" +
       "er\022C\n\007peer_id\030\001 \001(\tB*\202\267\030&\n\007peer_id\022\004UUID" +
       "\030\001(\001:\021gen_random_uuid()R\006peerId\022.\n\007room_" +
       "id\030\002 \001(\tB\025\202\267\030\021\n\007room_id\022\004UUID\030\001R\006roomId\022" +
@@ -75,26 +75,38 @@ public final class PeerProto {
       "x\n\rguest_pass_id\030\r \001(\tBT\202\267\030P\n\rguest_pass" +
       "_id\022\004UUIDZ9Guest pass the peer joined wi" +
       "th (NULL = signed-in person)R\013guestPassI" +
-      "d:\203\004\372\266\030\341\002\n\005peers\022\nudb_webrtc\030\002 \001*+WebRTC" +
-      " peer connections (room participants)0\0018" +
-      "\001@\001b\243\001\n\026peers_tenant_isolation\032\206\001(tenant" +
-      "_id = NULLIF(current_setting(\'app.curren" +
-      "t_tenant_id\', true), \'\')::uuid OR curren" +
-      "t_setting(\'app.platform_admin\', true) = " +
-      "\'true\')(\001h\001\212\001 \n\016idx_peers_room\022\005BTREEZ\007r" +
-      "oom_id\212\001$\n\020idx_peers_tenant\022\005BTREEZ\ttena" +
-      "nt_id\362\001\024udb.webrtc.peers.cdc\372\001\013webrtc:re" +
-      "ad\212\262\031\230\001\n\006tenant\032\ttenant_id*4tenant_id = " +
-      "current_setting(\'app.current_tenant_id\')" +
-      "2\013soft_delete:\022webrtc.operational@\373\023H\002R\006" +
-      "tenantZ\010standardr\025tenant.data_residencyB" +
-      "\372\001\n\035com.udb.core.webrtc.entity.v1B\tPeerP" +
-      "rotoP\001ZEgithub.com/fahara02/udb/sdk/go/g" +
-      "en/udb/core/webrtc/entity/v1;entityv1\242\002\004" +
-      "UCWE\252\002\031Udb.Core.Webrtc.Entity.V1\312\002\031Udb\\C" +
-      "ore\\Webrtc\\Entity\\V1\342\002%Udb\\GPBMetadata\\C" +
-      "ore\\Webrtc\\Entity\\V1\352\002\035Udb::Core::Webrtc" +
-      "::Entity::V1b\006proto3"
+      "d\022t\n\004role\030\016 \001(\0162#.udb.core.webrtc.entity" +
+      ".v1.PeerRoleB;\202\267\0307\n\004role\022\013VARCHAR(20)Z\"W" +
+      "hat the person may do in the callR\004role\022" +
+      "q\n\tperson_id\030\017 \001(\tBT\202\267\030P\n\tperson_id\022\014VAR" +
+      "CHAR(255)Z5The application\'s id of the p" +
+      "erson (NULL = not given)R\010personId\022g\n\013le" +
+      "ft_reason\030\020 \001(\tBF\202\267\030B\n\013left_reason\022\013VARC" +
+      "HAR(40)Z&Why the peer was put out (NULL " +
+      "= left)R\nleftReason\022\211\001\n\017role_changed_at\030" +
+      "\021 \001(\0132\032.google.protobuf.TimestampBE\202\267\030A\n" +
+      "\017role_changed_at\022\013TIMESTAMPTZZ!When a ho" +
+      "st last changed the roleR\rroleChangedAt:" +
+      "\203\004\372\266\030\341\002\n\005peers\022\nudb_webrtc\030\002 \001*+WebRTC p" +
+      "eer connections (room participants)0\0018\001@" +
+      "\001b\243\001\n\026peers_tenant_isolation\032\206\001(tenant_i" +
+      "d = NULLIF(current_setting(\'app.current_" +
+      "tenant_id\', true), \'\')::uuid OR current_" +
+      "setting(\'app.platform_admin\', true) = \'t" +
+      "rue\')(\001h\001\212\001 \n\016idx_peers_room\022\005BTREEZ\007roo" +
+      "m_id\212\001$\n\020idx_peers_tenant\022\005BTREEZ\ttenant" +
+      "_id\362\001\024udb.webrtc.peers.cdc\372\001\013webrtc:read" +
+      "\212\262\031\230\001\n\006tenant\032\ttenant_id*4tenant_id = cu" +
+      "rrent_setting(\'app.current_tenant_id\')2\013" +
+      "soft_delete:\022webrtc.operational@\373\023H\002R\006te" +
+      "nantZ\010standardr\025tenant.data_residencyB\372\001" +
+      "\n\035com.udb.core.webrtc.entity.v1B\tPeerPro" +
+      "toP\001ZEgithub.com/fahara02/udb/sdk/go/gen" +
+      "/udb/core/webrtc/entity/v1;entityv1\242\002\004UC" +
+      "WE\252\002\031Udb.Core.Webrtc.Entity.V1\312\002\031Udb\\Cor" +
+      "e\\Webrtc\\Entity\\V1\342\002%Udb\\GPBMetadata\\Cor" +
+      "e\\Webrtc\\Entity\\V1\352\002\035Udb::Core::Webrtc::" +
+      "Entity::V1b\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -110,7 +122,7 @@ public final class PeerProto {
     internal_static_udb_core_webrtc_entity_v1_Peer_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_udb_core_webrtc_entity_v1_Peer_descriptor,
-        new java.lang.String[] { "PeerId", "RoomId", "TenantId", "DisplayName", "State", "Metadata", "UserAgent", "JoinedAt", "LeftAt", "AuditInfo", "DeletedAt", "DeletedBy", "GuestPassId", });
+        new java.lang.String[] { "PeerId", "RoomId", "TenantId", "DisplayName", "State", "Metadata", "UserAgent", "JoinedAt", "LeftAt", "AuditInfo", "DeletedAt", "DeletedBy", "GuestPassId", "Role", "PersonId", "LeftReason", "RoleChangedAt", });
     descriptor.resolveAllFeaturesImmutable();
     com.google.protobuf.TimestampProto.getDescriptor();
     com.udb.core.common.v1.DbProto.getDescriptor();

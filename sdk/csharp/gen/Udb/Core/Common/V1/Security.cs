@@ -436,9 +436,23 @@ namespace Udb.Core.Common.V1 {
     [pbr::OriginalName("AUTH_MODE_SERVICE_ACCOUNT")] ServiceAccount = 4,
   }
 
+  /// <summary>
+  /// The kind of credential the broker classifies a request as, matched against
+  /// the RPC's `endpoint_security.allowed_credential_types`. A kind listed there
+  /// does not say which header carries it.
+  /// </summary>
   public enum CredentialType {
     [pbr::OriginalName("CREDENTIAL_TYPE_UNSPECIFIED")] Unspecified = 0,
     [pbr::OriginalName("CREDENTIAL_TYPE_BEARER_JWT")] BearerJwt = 1,
+    /// <summary>
+    /// A bearer JWT whose `auth_method` claim is "session". It is NOT a raw
+    /// session token: a session header (`x-udb-session`, `x-udb-session-id`,
+    /// `x-session-id` or `Authorization: Session ...`) is refused on every RPC,
+    /// whether or not the RPC lists SESSION. Send `authorization: Bearer &lt;token>`.
+    /// The bearer a sign-in returns names its sign-in method (password, OTP, MFA,
+    /// ...) and counts as BEARER_JWT, so an RPC open to signed-in people must list
+    /// BEARER_JWT; listing SESSION alone does not admit them.
+    /// </summary>
     [pbr::OriginalName("CREDENTIAL_TYPE_SESSION")] Session = 2,
     [pbr::OriginalName("CREDENTIAL_TYPE_API_KEY")] ApiKey = 3,
     [pbr::OriginalName("CREDENTIAL_TYPE_SERVICE_ACCOUNT")] ServiceAccount = 4,

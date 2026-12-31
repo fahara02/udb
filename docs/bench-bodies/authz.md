@@ -2,7 +2,7 @@
 
 _proto: core/authz/services/v1/authz_service.proto · 41 RPCs_
 
-All RPCs require `mode: AUTH_MODE_BEARER`, `request_context_required: true`, `tenant_required: true`, and credential type `CREDENTIAL_TYPE_BEARER_JWT` or `CREDENTIAL_TYPE_SESSION`. Each RPC also carries its own `scopes:` (the "scope" column below) — the calling principal's JWT/session must carry that scope or the call fails with PERMISSION_DENIED. Governance RPCs additionally pass a `GovernanceActor actor` whose `scopes`/`roles` are re-checked under `native.authz.governance` (and `break_glass` is the emergency bypass), so the actor must carry `authz:admin` / `authz:policy:write` / `authz:policy:approve` / `authz:policy:read` matching the RPC.
+All RPCs require `mode: AUTH_MODE_BEARER`, `request_context_required: true`, `tenant_required: true`, and credential type `CREDENTIAL_TYPE_BEARER_JWT` or `CREDENTIAL_TYPE_SESSION` (both are bearer JWTs; a raw session header is refused). Each RPC also carries its own `scopes:` (the "scope" column below) — the calling principal's JWT must carry that scope or the call fails with PERMISSION_DENIED. Governance RPCs additionally pass a `GovernanceActor actor` whose `scopes`/`roles` are re-checked under `native.authz.governance` (and `break_glass` is the emergency bypass), so the actor must carry `authz:admin` / `authz:policy:write` / `authz:policy:approve` / `authz:policy:read` matching the RPC.
 
 Enum valid NAMEs:
 - `PolicyEffect`: `POLICY_EFFECT_ALLOW`, `POLICY_EFFECT_DENY` (avoid `*_UNSPECIFIED`).

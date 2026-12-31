@@ -1202,7 +1202,7 @@ impl AuthnServiceImpl {
             // refresh family already refuse every bearer issued under it.
             if !by_handle {
                 self.revoke_token_jti(
-                    &req.session_id,
+                    &authn::session_jti(&hash),
                     "session",
                     &claim_tenant,
                     0,
@@ -1473,7 +1473,7 @@ impl AuthnServiceImpl {
                     .await;
                 } else {
                     self.revoke_token_jti(
-                        &req.session_id,
+                        &authn::session_jti(&hash),
                         "session",
                         &claim_tenant,
                         0,
@@ -1632,25 +1632,14 @@ impl AuthnServiceImpl {
                 // service account (UNSPECIFIED on legacy tokens minted before the
                 // claim existed).
                 let token_account_kind = claims.account_kind.unwrap_or(0);
-                // A login-minted access token's `jti` IS its session handle
-                // (`sess_…`): report it, as IntrospectToken does, so a caller can
-                // tie the token to the session login returned. Other tokens
-                // (refresh-family, API-key exchange) carry no session handle.
                 let jti = claims.jti.clone().unwrap_or_default();
-                let session_id = if jti.starts_with("sess_") {
-                    jti.clone()
-                } else {
-                    String::new()
-                };
+                let session_hash = authn::session_hash_from_jti(&jti, &self.hash_key());
                 // The session's stable public id: derived from the login token's
                 // own handle, or — for a token refreshed from a family — from the
                 // session hash that family was minted with. Equal to
                 // LoginResponse.session_public_id for every token of the session.
-                let session_public_id = if !session_id.is_empty() {
-                    public_session_handle_from_hash(&authn::hash_secret(
-                        &session_id,
-                        &self.hash_key(),
-                    ))
+                let session_public_id = if let Some(hash) = session_hash.as_deref() {
+                    public_session_handle_from_hash(hash)
                 } else if let Some(family_id) = jti.strip_prefix("rtf_") {
                     self.family_session_public_id(
                         family_id,
@@ -1663,7 +1652,14 @@ impl AuthnServiceImpl {
                 authn_pb::ValidateTokenResponse {
                     valid: true,
                     user_id: subject,
-                    session_id,
+                    // A login token names its session here, as IntrospectToken
+                    // does: by the public id, never by the session id, which is
+                    // a credential of its own.
+                    session_id: if session_hash.is_some() {
+                        session_public_id.clone()
+                    } else {
+                        String::new()
+                    },
                     session_public_id,
                     account_kind: token_account_kind,
                     tenant_id: principal.tenant_id.clone(),
@@ -1674,7 +1670,7 @@ impl AuthnServiceImpl {
                         .and_then(|exp| super::super::mappings::timestamp_from_unix(exp as u64)),
                     access_surface: if is_step_up { "step_up" } else { "jwt" }.to_string(),
                     device_id: String::new(),
-                    token_id: claims.jti.clone().unwrap_or_default(),
+                    token_id: self.public_jti(&jti),
                     session_type: authn_entity_pb::SessionType::Jwt as i32,
                     principal: Some(authn_principal_to_pb_for_user(
                         &principal,

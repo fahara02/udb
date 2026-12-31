@@ -52228,6 +52228,7 @@
         "parameters": [
           {
             "name": "roomId",
+            "description": "The room the pass opens: the server-assigned room_id of CreateRoom, a UUID.",
             "in": "path",
             "required": true,
             "type": "string"
@@ -53040,6 +53041,155 @@
         "x-udb-sdk-alias": "close_room",
         "x-udb-scope": [
           "udb:webrtc:room:close-room"
+        ],
+        "x-udb-retry-safe": false,
+        "x-udb-idempotency": {
+          "request_key_field": "",
+          "server_generated_key": false,
+          "duplicate_response_field": "",
+          "replay_safe": false
+        },
+        "x-udb-resource": "webrtc",
+        "x-udb-operation-kind": "mutation"
+      }
+    },
+    "/v1/webrtc/rooms/{roomId}:control": {
+      "post": {
+        "summary": "Control a call: see who is in it and who waits, let a person in or turn them\naway, change a role, mute, remove, end it for everyone. With\nactor_resume_token the holder must be a host of the room; without it the\ncaller's own scope decides.",
+        "operationId": "controlCall",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ControlCallResponse"
+            }
+          },
+          "400": {
+            "description": "gRPC INVALID_ARGUMENT/FAILED_PRECONDITION mapped to HTTP 400. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "INVALID_ARGUMENT",
+              "FAILED_PRECONDITION"
+            ]
+          },
+          "401": {
+            "description": "gRPC UNAUTHENTICATED mapped to HTTP 401. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "UNAUTHENTICATED"
+            ]
+          },
+          "403": {
+            "description": "gRPC PERMISSION_DENIED mapped to HTTP 403. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "PERMISSION_DENIED"
+            ]
+          },
+          "404": {
+            "description": "gRPC NOT_FOUND mapped to HTTP 404. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "NOT_FOUND"
+            ]
+          },
+          "409": {
+            "description": "gRPC ALREADY_EXISTS/ABORTED mapped to HTTP 409. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "ALREADY_EXISTS",
+              "ABORTED"
+            ]
+          },
+          "429": {
+            "description": "gRPC RESOURCE_EXHAUSTED mapped to HTTP 429. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "RESOURCE_EXHAUSTED"
+            ]
+          },
+          "500": {
+            "description": "gRPC UNKNOWN/INTERNAL/DATA_LOSS mapped to HTTP 500. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "UNKNOWN",
+              "INTERNAL",
+              "DATA_LOSS"
+            ]
+          },
+          "501": {
+            "description": "gRPC UNIMPLEMENTED mapped to HTTP 501. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "UNIMPLEMENTED"
+            ]
+          },
+          "503": {
+            "description": "gRPC UNAVAILABLE mapped to HTTP 503. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "UNAVAILABLE"
+            ]
+          },
+          "504": {
+            "description": "gRPC DEADLINE_EXCEEDED mapped to HTTP 504. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "DEADLINE_EXCEEDED"
+            ]
+          },
+          "default": {
+            "description": "Unexpected gRPC error response. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "UNKNOWN"
+            ]
+          }
+        },
+        "parameters": [
+          {
+            "name": "roomId",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/PeerServiceControlCallBody"
+            }
+          }
+        ],
+        "tags": [
+          "PeerService"
+        ],
+        "x-udb-sdk-alias": "control_call",
+        "x-udb-scope": [
+          "udb:webrtc:peer:control-call"
         ],
         "x-udb-retry-safe": false,
         "x-udb-idempotency": {
@@ -56110,6 +56260,29 @@
         }
       }
     },
+    "PeerServiceControlCallBody": {
+      "type": "object",
+      "properties": {
+        "tenantId": {
+          "type": "string"
+        },
+        "action": {
+          "$ref": "#/definitions/v1CallAction"
+        },
+        "peerId": {
+          "type": "string",
+          "description": "Whom the action is about; empty for LIST, END and muting everyone."
+        },
+        "role": {
+          "$ref": "#/definitions/v1PeerRole",
+          "description": "For SET_ROLE: HOST, MEMBER, GUEST or VIEWER. A guest cannot be made a host."
+        },
+        "actorResumeToken": {
+          "type": "string",
+          "description": "The resume_token of the host who asks."
+        }
+      }
+    },
     "PeerServiceJoinRoomBody": {
       "type": "object",
       "properties": {
@@ -56167,6 +56340,10 @@
         "waitForMember": {
           "type": "boolean",
           "description": "Guests wait outside until a member (someone who joined without a pass) is in\nthe call, and are put back outside when the last member leaves. The refusal\nwhile waiting is NO_MEMBER_PRESENT."
+        },
+        "needsAdmission": {
+          "type": "boolean",
+          "description": "A host lets each guest in (PeerService/ControlCall). Until then the join\nanswers with waiting = true and without media."
         }
       }
     },
@@ -56190,15 +56367,15 @@
         },
         "format": {
           "type": "string",
-          "description": "Output container/format hint (e.g. \"mp4\", \"hls\"); backend-validated."
+          "description": "\"mp4\" (default), or \"ogg\" for sound only."
         },
         "destination": {
           "type": "string",
-          "description": "Output destination URI (e.g. object-store key); backend-validated."
+          "description": "File name under recordings/<tenant>/<room>/; empty: one is made from the time."
         },
         "options": {
           "type": "string",
-          "description": "Optional layout/options as JSON."
+          "title": "JSON: {\"layout\": \"grid\" | \"speaker\" | \"single-speaker\", \"audio_only\": true}"
         }
       },
       "description": "Start a composite (mixed) recording/egress of an entire room."
@@ -56214,15 +56391,15 @@
         },
         "format": {
           "type": "string",
-          "description": "Output container/format hint; backend-validated."
+          "description": "Leave empty: a track is written as it was sent."
         },
         "destination": {
           "type": "string",
-          "description": "Output destination URI; backend-validated."
+          "description": "File name under recordings/<tenant>/<room>/; empty: one is made from the time."
         },
         "options": {
           "type": "string",
-          "description": "Optional options as JSON."
+          "description": "Not used."
         }
       },
       "description": "Start an egress of a single published track."
@@ -58264,6 +58441,21 @@
         }
       }
     },
+    "v1CallAction": {
+      "type": "string",
+      "enum": [
+        "CALL_ACTION_UNSPECIFIED",
+        "CALL_ACTION_LIST",
+        "CALL_ACTION_ADMIT",
+        "CALL_ACTION_DENY",
+        "CALL_ACTION_SET_ROLE",
+        "CALL_ACTION_MUTE",
+        "CALL_ACTION_REMOVE",
+        "CALL_ACTION_END"
+      ],
+      "default": "CALL_ACTION_UNSPECIFIED",
+      "description": " - CALL_ACTION_LIST: Change nothing; the answer lists who is in the call and who waits.\n - CALL_ACTION_ADMIT: Let a waiting person in. Letting them in twice is the same as once.\n - CALL_ACTION_DENY: Turn a waiting person away.\n - CALL_ACTION_SET_ROLE: Give peer_id the role in `role`; what the role may do applies at once.\n - CALL_ACTION_MUTE: Mute the microphone of peer_id, or of everyone but the host asking when\npeer_id is empty. A person can turn their own microphone on again.\n - CALL_ACTION_END: Close the room for everyone."
+    },
     "v1CanaryResponse": {
       "type": "object",
       "properties": {
@@ -58774,6 +58966,27 @@
       "properties": {
         "enrolled": {
           "type": "boolean"
+        }
+      }
+    },
+    "v1ControlCallResponse": {
+      "type": "object",
+      "properties": {
+        "peers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1Peer"
+          },
+          "description": "Who is in the call or waits outside (state WAITING), at most 500; empty after END."
+        },
+        "hostPresent": {
+          "type": "boolean",
+          "description": "A host is in the call. Without one, people who wait keep waiting."
+        },
+        "error": {
+          "$ref": "#/definitions/v1ApiError",
+          "title": "Error information if operation failed"
         }
       }
     },
@@ -59487,7 +59700,7 @@
           "items": {
             "type": "string"
           },
-          "description": "Scopes a PERSON's access token carries while bound to this role in its\ntenant/project (e.g. \"udb:authn:manage-grants\"), projected at login and\nrefresh. Service accounts never get them: their scopes come only from\ntheir typed grant. Refused: empty, wildcard, admin, owner, platform and\nthe token-exchange scope; at most 64 scopes of at most 120 characters.\nReturned as `Role.token_scopes_json`."
+          "description": "Scopes a PERSON's access token carries while bound to this role in its\ntenant/project (e.g. \"udb:authn:manage-grants\"), projected at login and\nrefresh. Service accounts never get them: their scopes come only from\ntheir typed grant. Refused: empty, wildcard, admin, owner, platform and\nthe token-exchange scope; at most 128 scopes of at most 120\ncharacters, 7680 characters together.\nReturned as `Role.token_scopes_json`."
         }
       },
       "required": [
@@ -60444,6 +60657,10 @@
         "stoppedAt": {
           "type": "string",
           "format": "date-time"
+        },
+        "failureReason": {
+          "type": "string",
+          "description": "Why it failed, in the recorder's words; set with EGRESS_STATUS_FAILED."
         }
       },
       "description": "Snapshot of one egress job, returned by ListEgress."
@@ -62787,6 +63004,9 @@
         },
         "waitForMember": {
           "type": "boolean"
+        },
+        "needsAdmission": {
+          "type": "boolean"
         }
       }
     },
@@ -63484,6 +63704,10 @@
         "resumeToken": {
           "type": "string",
           "description": "Proof that the holder is this guest: a later JoinRoomAsGuest and\nLeaveSession take it."
+        },
+        "waiting": {
+          "type": "boolean",
+          "description": "A host has not let the person in yet: there is no media in this answer. Ask\nagain with the resume_token every few seconds; a person who does not is\nforgotten after a while."
         }
       }
     },
@@ -65579,9 +65803,38 @@
         "guestPassId": {
           "type": "string",
           "description": "The guest pass this peer joined with; empty for a signed-in person."
+        },
+        "role": {
+          "$ref": "#/definitions/v1PeerRole",
+          "description": "NULL in rows from before roles: a member, or a guest when guest_pass_id is set.\n\n@inject_tag: gorm:\"column:role;serializer:proto_enum\""
+        },
+        "personId": {
+          "type": "string",
+          "description": "Who the person is to the application. At most one peer per person is in a room."
+        },
+        "leftReason": {
+          "type": "string",
+          "description": "Why the peer is out: REMOVED, REPLACED, ADMISSION_DENIED; empty when the person left."
+        },
+        "roleChangedAt": {
+          "type": "string",
+          "format": "date-time"
         }
       },
       "description": "Peer: a participant connection within a room."
+    },
+    "v1PeerRole": {
+      "type": "string",
+      "enum": [
+        "PEER_ROLE_UNSPECIFIED",
+        "PEER_ROLE_HOST",
+        "PEER_ROLE_MEMBER",
+        "PEER_ROLE_GUEST",
+        "PEER_ROLE_VIEWER",
+        "PEER_ROLE_LISTENER"
+      ],
+      "default": "PEER_ROLE_UNSPECIFIED",
+      "description": "What a person may do in the call.\n\n - PEER_ROLE_HOST: Speaks and shows, and controls the call: lets people in, changes roles, mutes,\nremoves, ends it.\n - PEER_ROLE_MEMBER: Speaks and shows.\n - PEER_ROLE_GUEST: Joined with a guest pass. Speaks and shows; never controls the call.\n - PEER_ROLE_VIEWER: Sees and hears, and may write messages.\n - PEER_ROLE_LISTENER: A program that only receives, for example to transcribe the call. The media\nserver does not show it to the others, so tell the people in the call about it."
     },
     "v1PeerState": {
       "type": "string",
@@ -65592,9 +65845,11 @@
         "PEER_STATE_CONNECTED",
         "PEER_STATE_DISCONNECTED",
         "PEER_STATE_FAILED",
-        "PEER_STATE_CLOSED"
+        "PEER_STATE_CLOSED",
+        "PEER_STATE_WAITING"
       ],
-      "default": "PEER_STATE_UNSPECIFIED"
+      "default": "PEER_STATE_UNSPECIFIED",
+      "description": " - PEER_STATE_WAITING: Outside, until a host lets the person in or turns them away."
     },
     "v1PermissionCheck": {
       "type": "object",
@@ -70009,6 +70264,10 @@
         "error": {
           "$ref": "#/definitions/v1ApiError",
           "description": "Error information if operation failed."
+        },
+        "destination": {
+          "type": "string",
+          "description": "Where the recording is written, in the bucket of the object store."
         }
       }
     },
@@ -70119,6 +70378,10 @@
         "error": {
           "$ref": "#/definitions/v1ApiError",
           "description": "Error information if operation failed."
+        },
+        "destination": {
+          "type": "string",
+          "description": "Where the recording is written, in the bucket of the object store."
         }
       }
     },

@@ -14,6 +14,7 @@ use Fahara02\UdbLaravel\Services\NotificationService;
 use Fahara02\UdbLaravel\Services\StorageService;
 use Fahara02\UdbLaravel\Services\TenantService;
 use Fahara02\UdbLaravel\Services\WebRtcService;
+use Fahara02\UdbLaravel\Support\ApiKeySession;
 use Fahara02\UdbLaravel\Support\ScopeJoiner;
 use Fahara02\UdbLaravel\Support\SignInRetry;
 use Fahara02\UdbLaravel\Support\ReconnectBackoff;
@@ -21,6 +22,7 @@ use Fahara02\UdbLaravel\Support\TlsCredentials;
 use Udb\Core\Analytics\Services\V1\AnalyticsServiceClient;
 use Udb\Core\Apikey\Services\V1\ApiKeyServiceClient;
 use Udb\Core\Asset\Services\V1\AssetServiceClient;
+use Udb\Core\Authn\Services\V1\AuthnRequest;
 use Udb\Core\Notification\Services\V1\NotificationServiceClient;
 use Udb\Core\Storage\Services\V1\StorageServiceClient;
 use Udb\Core\Tenant\Services\V1\TenantServiceClient;
@@ -98,6 +100,7 @@ final class UdbProject
     private ?NotificationServiceClient $notificationStub = null;
     private ?ApiKeyServiceClient $apiKeyStub = null;
     private ?TenantServiceClient $tenantStub = null;
+    private ?ApiKeySession $apiKeySession = null;
     private ?AnalyticsServiceClient $analyticsStub = null;
     private ?StorageServiceClient $storageStub = null;
     private ?AssetServiceClient $assetStub = null;
@@ -160,10 +163,20 @@ final class UdbProject
      */
     public function metadata(?UdbMetadata $override = null): UdbMetadata
     {
-        if ($override !== null) {
-            return $override;
+        return $this->withSessionBearer($override ?? ($this->boundContext ??= $this->defaultMetadata()));
+    }
+
+    /**
+     * `$metadata` with the API key session's current bearer, when it carries one
+     * the session installed; renewing it first if due. Any other credential is
+     * left as it is.
+     */
+    private function withSessionBearer(UdbMetadata $metadata): UdbMetadata
+    {
+        if ($this->apiKeySession === null || ! $this->apiKeySession->issued($metadata->bearerToken)) {
+            return $metadata;
         }
-        return $this->boundContext ??= $this->defaultMetadata();
+        return $metadata->withCredentials($this->apiKeySession->bearer(), '');
     }
 
     /**
@@ -185,6 +198,11 @@ final class UdbProject
         return $this->bindContext($updated);
     }
 
+    /**
+     * Exchange an API key for a bearer, adopt the verified identity and keep the
+     * bearer fresh: it is exchanged again before it expires (see
+     * {@see ApiKeySession}). The constructor does this for a configured key.
+     */
     public function authenticateApiKeyAndAdopt(string $apiKey = '', ?UdbMetadata $metadata = null): \Udb\Core\Authn\Services\V1\AuthnResponse
     {
         $key = trim($apiKey) !== '' ? $apiKey : $this->metadata()->apiKey;
@@ -192,15 +210,31 @@ final class UdbProject
             throw new UdbConfigurationException('api key is required');
         }
 
-        $authn = $this->auth()->authenticateApiKey($key, $metadata);
-        $token = $authn->getAccessToken();
-        if ($token === '') {
-            throw new UdbConfigurationException('authenticateApiKey returned no access token');
-        }
+        // The key is in the request body; no credential header goes with it.
+        $configured = ($metadata ?? $this->metadata())->withCredentials('', '');
+        $authn = null;
+        $session = new ApiKeySession(function () use ($key, $configured, &$authn): array {
+            $request = (new AuthnRequest())
+                ->setApiKey($key)
+                ->setTenantHint($configured->tenantId)
+                ->setProjectHint($configured->projectId ?? '')
+                ->setRequestedScopes($configured->scopes);
+            $reply = $this->auth()->authenticate($request, $configured);
+            $principal = $reply->getPrincipal();
+            if ($principal === null) {
+                throw new UdbRpcException(status: 16, details: 'udb: exchange API key: the broker returned no principal', rpcName: 'Authenticate');
+            }
+            $authn = $reply;
+
+            return [
+                'token' => $reply->getAccessToken(),
+                'expiresAtUnix' => (int) $reply->getExpiresAtUnix(),
+                'account' => implode('|', [$principal->getPrincipalId(), $principal->getSubject(), $principal->getAccountKind()]),
+            ];
+        });
+        $token = $session->bearer();
         $principal = $authn->getPrincipal();
-        if ($principal === null) {
-            throw new UdbConfigurationException('authenticateApiKey returned no principal');
-        }
+        $this->apiKeySession = $session;
 
         $current = $this->metadata();
         $scopes = [];
@@ -310,6 +344,7 @@ final class UdbProject
     {
         if ($this->data === null) {
             $this->data = new UdbClient($this->dataClientConfig());
+            $this->data->resolveCredentialWith(fn (UdbMetadata $m): UdbMetadata => $this->withSessionBearer($m));
             $this->data->bindContext($this->metadata());
         }
         return $this->data;
@@ -320,6 +355,7 @@ final class UdbProject
     {
         if ($this->auth === null) {
             $this->auth = new UdbAuthClient($this->authClientConfig());
+            $this->auth->resolveCredentialWith(fn (UdbMetadata $m): UdbMetadata => $this->withSessionBearer($m));
             $this->auth->bindContext($this->metadata());
         }
         return $this->auth;

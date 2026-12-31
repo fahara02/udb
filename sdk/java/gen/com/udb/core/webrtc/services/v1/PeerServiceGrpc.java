@@ -136,6 +136,37 @@ public final class PeerServiceGrpc {
     return getLeaveSessionMethod;
   }
 
+  private static volatile io.grpc.MethodDescriptor<com.udb.core.webrtc.services.v1.ControlCallRequest,
+      com.udb.core.webrtc.services.v1.ControlCallResponse> getControlCallMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "ControlCall",
+      requestType = com.udb.core.webrtc.services.v1.ControlCallRequest.class,
+      responseType = com.udb.core.webrtc.services.v1.ControlCallResponse.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<com.udb.core.webrtc.services.v1.ControlCallRequest,
+      com.udb.core.webrtc.services.v1.ControlCallResponse> getControlCallMethod() {
+    io.grpc.MethodDescriptor<com.udb.core.webrtc.services.v1.ControlCallRequest, com.udb.core.webrtc.services.v1.ControlCallResponse> getControlCallMethod;
+    if ((getControlCallMethod = PeerServiceGrpc.getControlCallMethod) == null) {
+      synchronized (PeerServiceGrpc.class) {
+        if ((getControlCallMethod = PeerServiceGrpc.getControlCallMethod) == null) {
+          PeerServiceGrpc.getControlCallMethod = getControlCallMethod =
+              io.grpc.MethodDescriptor.<com.udb.core.webrtc.services.v1.ControlCallRequest, com.udb.core.webrtc.services.v1.ControlCallResponse>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "ControlCall"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  com.udb.core.webrtc.services.v1.ControlCallRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  com.udb.core.webrtc.services.v1.ControlCallResponse.getDefaultInstance()))
+              .setSchemaDescriptor(new PeerServiceMethodDescriptorSupplier("ControlCall"))
+              .build();
+        }
+      }
+    }
+    return getControlCallMethod;
+  }
+
   private static volatile io.grpc.MethodDescriptor<com.udb.core.webrtc.services.v1.LeaveRoomRequest,
       com.udb.core.webrtc.services.v1.LeaveRoomResponse> getLeaveRoomMethod;
 
@@ -338,6 +369,19 @@ public final class PeerServiceGrpc {
 
     /**
      * <pre>
+     * Control a call: see who is in it and who waits, let a person in or turn them
+     * away, change a role, mute, remove, end it for everyone. With
+     * actor_resume_token the holder must be a host of the room; without it the
+     * caller's own scope decides.
+     * </pre>
+     */
+    default void controlCall(com.udb.core.webrtc.services.v1.ControlCallRequest request,
+        io.grpc.stub.StreamObserver<com.udb.core.webrtc.services.v1.ControlCallResponse> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getControlCallMethod(), responseObserver);
+    }
+
+    /**
+     * <pre>
      * Leave a room
      * </pre>
      */
@@ -444,6 +488,20 @@ public final class PeerServiceGrpc {
 
     /**
      * <pre>
+     * Control a call: see who is in it and who waits, let a person in or turn them
+     * away, change a role, mute, remove, end it for everyone. With
+     * actor_resume_token the holder must be a host of the room; without it the
+     * caller's own scope decides.
+     * </pre>
+     */
+    public void controlCall(com.udb.core.webrtc.services.v1.ControlCallRequest request,
+        io.grpc.stub.StreamObserver<com.udb.core.webrtc.services.v1.ControlCallResponse> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getControlCallMethod(), getCallOptions()), request, responseObserver);
+    }
+
+    /**
+     * <pre>
      * Leave a room
      * </pre>
      */
@@ -538,6 +596,19 @@ public final class PeerServiceGrpc {
 
     /**
      * <pre>
+     * Control a call: see who is in it and who waits, let a person in or turn them
+     * away, change a role, mute, remove, end it for everyone. With
+     * actor_resume_token the holder must be a host of the room; without it the
+     * caller's own scope decides.
+     * </pre>
+     */
+    public com.udb.core.webrtc.services.v1.ControlCallResponse controlCall(com.udb.core.webrtc.services.v1.ControlCallRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getControlCallMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
      * Leave a room
      * </pre>
      */
@@ -625,6 +696,19 @@ public final class PeerServiceGrpc {
     public com.udb.core.webrtc.services.v1.LeaveSessionResponse leaveSession(com.udb.core.webrtc.services.v1.LeaveSessionRequest request) {
       return io.grpc.stub.ClientCalls.blockingUnaryCall(
           getChannel(), getLeaveSessionMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * Control a call: see who is in it and who waits, let a person in or turn them
+     * away, change a role, mute, remove, end it for everyone. With
+     * actor_resume_token the holder must be a host of the room; without it the
+     * caller's own scope decides.
+     * </pre>
+     */
+    public com.udb.core.webrtc.services.v1.ControlCallResponse controlCall(com.udb.core.webrtc.services.v1.ControlCallRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getControlCallMethod(), getCallOptions(), request);
     }
 
     /**
@@ -724,6 +808,20 @@ public final class PeerServiceGrpc {
 
     /**
      * <pre>
+     * Control a call: see who is in it and who waits, let a person in or turn them
+     * away, change a role, mute, remove, end it for everyone. With
+     * actor_resume_token the holder must be a host of the room; without it the
+     * caller's own scope decides.
+     * </pre>
+     */
+    public com.google.common.util.concurrent.ListenableFuture<com.udb.core.webrtc.services.v1.ControlCallResponse> controlCall(
+        com.udb.core.webrtc.services.v1.ControlCallRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getControlCallMethod(), getCallOptions()), request);
+    }
+
+    /**
+     * <pre>
      * Leave a room
      * </pre>
      */
@@ -760,9 +858,10 @@ public final class PeerServiceGrpc {
   private static final int METHODID_JOIN_SESSION = 1;
   private static final int METHODID_RESUME_SESSION = 2;
   private static final int METHODID_LEAVE_SESSION = 3;
-  private static final int METHODID_LEAVE_ROOM = 4;
-  private static final int METHODID_GET_PEER = 5;
-  private static final int METHODID_LIST_PEERS = 6;
+  private static final int METHODID_CONTROL_CALL = 4;
+  private static final int METHODID_LEAVE_ROOM = 5;
+  private static final int METHODID_GET_PEER = 6;
+  private static final int METHODID_LIST_PEERS = 7;
 
   private static final class MethodHandlers<Req, Resp> implements
       io.grpc.stub.ServerCalls.UnaryMethod<Req, Resp>,
@@ -796,6 +895,10 @@ public final class PeerServiceGrpc {
         case METHODID_LEAVE_SESSION:
           serviceImpl.leaveSession((com.udb.core.webrtc.services.v1.LeaveSessionRequest) request,
               (io.grpc.stub.StreamObserver<com.udb.core.webrtc.services.v1.LeaveSessionResponse>) responseObserver);
+          break;
+        case METHODID_CONTROL_CALL:
+          serviceImpl.controlCall((com.udb.core.webrtc.services.v1.ControlCallRequest) request,
+              (io.grpc.stub.StreamObserver<com.udb.core.webrtc.services.v1.ControlCallResponse>) responseObserver);
           break;
         case METHODID_LEAVE_ROOM:
           serviceImpl.leaveRoom((com.udb.core.webrtc.services.v1.LeaveRoomRequest) request,
@@ -855,6 +958,13 @@ public final class PeerServiceGrpc {
               com.udb.core.webrtc.services.v1.LeaveSessionRequest,
               com.udb.core.webrtc.services.v1.LeaveSessionResponse>(
                 service, METHODID_LEAVE_SESSION)))
+        .<com.udb.core.webrtc.services.v1.ControlCallRequest, com.udb.core.webrtc.services.v1.ControlCallResponse>addMethod(
+          getControlCallMethod(),
+          io.grpc.stub.ServerCalls.<com.udb.core.webrtc.services.v1.ControlCallRequest, com.udb.core.webrtc.services.v1.ControlCallResponse>asyncUnaryCall(
+            new MethodHandlers<
+              com.udb.core.webrtc.services.v1.ControlCallRequest,
+              com.udb.core.webrtc.services.v1.ControlCallResponse>(
+                service, METHODID_CONTROL_CALL)))
         .<com.udb.core.webrtc.services.v1.LeaveRoomRequest, com.udb.core.webrtc.services.v1.LeaveRoomResponse>addMethod(
           getLeaveRoomMethod(),
           io.grpc.stub.ServerCalls.<com.udb.core.webrtc.services.v1.LeaveRoomRequest, com.udb.core.webrtc.services.v1.LeaveRoomResponse>asyncUnaryCall(
@@ -928,6 +1038,7 @@ public final class PeerServiceGrpc {
               .addMethod(getJoinSessionMethod())
               .addMethod(getResumeSessionMethod())
               .addMethod(getLeaveSessionMethod())
+              .addMethod(getControlCallMethod())
               .addMethod(getLeaveRoomMethod())
               .addMethod(getGetPeerMethod())
               .addMethod(getListPeersMethod())

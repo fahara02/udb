@@ -59,7 +59,8 @@ class CreateRoleRequest extends \Google\Protobuf\Internal\Message
      * tenant/project (e.g. "udb:authn:manage-grants"), projected at login and
      * refresh. Service accounts never get them: their scopes come only from
      * their typed grant. Refused: empty, wildcard, admin, owner, platform and
-     * the token-exchange scope; at most 64 scopes of at most 120 characters.
+     * the token-exchange scope; at most 128 scopes of at most 120
+     * characters, 7680 characters together.
      * Returned as `Role.token_scopes_json`.
      *
      * Generated from protobuf field <code>repeated string token_scopes = 11 [json_name = "tokenScopes", (.google.api.field_behavior) = OPTIONAL];</code>
@@ -87,7 +88,8 @@ class CreateRoleRequest extends \Google\Protobuf\Internal\Message
      *           tenant/project (e.g. "udb:authn:manage-grants"), projected at login and
      *           refresh. Service accounts never get them: their scopes come only from
      *           their typed grant. Refused: empty, wildcard, admin, owner, platform and
-     *           the token-exchange scope; at most 64 scopes of at most 120 characters.
+     *           the token-exchange scope; at most 128 scopes of at most 120
+     *           characters, 7680 characters together.
      *           Returned as `Role.token_scopes_json`.
      * }
      */
@@ -321,7 +323,8 @@ class CreateRoleRequest extends \Google\Protobuf\Internal\Message
      * tenant/project (e.g. "udb:authn:manage-grants"), projected at login and
      * refresh. Service accounts never get them: their scopes come only from
      * their typed grant. Refused: empty, wildcard, admin, owner, platform and
-     * the token-exchange scope; at most 64 scopes of at most 120 characters.
+     * the token-exchange scope; at most 128 scopes of at most 120
+     * characters, 7680 characters together.
      * Returned as `Role.token_scopes_json`.
      *
      * Generated from protobuf field <code>repeated string token_scopes = 11 [json_name = "tokenScopes", (.google.api.field_behavior) = OPTIONAL];</code>
@@ -337,7 +340,8 @@ class CreateRoleRequest extends \Google\Protobuf\Internal\Message
      * tenant/project (e.g. "udb:authn:manage-grants"), projected at login and
      * refresh. Service accounts never get them: their scopes come only from
      * their typed grant. Refused: empty, wildcard, admin, owner, platform and
-     * the token-exchange scope; at most 64 scopes of at most 120 characters.
+     * the token-exchange scope; at most 128 scopes of at most 120
+     * characters, 7680 characters together.
      * Returned as `Role.token_scopes_json`.
      *
      * Generated from protobuf field <code>repeated string token_scopes = 11 [json_name = "tokenScopes", (.google.api.field_behavior) = OPTIONAL];</code>

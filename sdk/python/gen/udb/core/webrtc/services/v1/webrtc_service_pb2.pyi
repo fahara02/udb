@@ -6,16 +6,37 @@ from google.protobuf import timestamp_pb2 as _timestamp_pb2
 from udb.core.common.v1 import dto_pb2 as _dto_pb2
 from udb.core.common.v1 import security_pb2 as _security_pb2
 from udb.core.webrtc.entity.v1 import room_pb2 as _room_pb2
+from udb.core.webrtc.entity.v1 import enums_pb2 as _enums_pb2
 from udb.core.webrtc.entity.v1 import peer_pb2 as _peer_pb2
 from udb.core.webrtc.entity.v1 import track_pb2 as _track_pb2
 from udb.core.webrtc.services.v1 import egress_pb2 as _egress_pb2
 from google.protobuf.internal import containers as _containers
+from google.protobuf.internal import enum_type_wrapper as _enum_type_wrapper
 from google.protobuf import descriptor as _descriptor
 from google.protobuf import message as _message
 from collections.abc import Iterable as _Iterable, Mapping as _Mapping
 from typing import ClassVar as _ClassVar, Optional as _Optional, Union as _Union
 
 DESCRIPTOR: _descriptor.FileDescriptor
+
+class CallAction(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    CALL_ACTION_UNSPECIFIED: _ClassVar[CallAction]
+    CALL_ACTION_LIST: _ClassVar[CallAction]
+    CALL_ACTION_ADMIT: _ClassVar[CallAction]
+    CALL_ACTION_DENY: _ClassVar[CallAction]
+    CALL_ACTION_SET_ROLE: _ClassVar[CallAction]
+    CALL_ACTION_MUTE: _ClassVar[CallAction]
+    CALL_ACTION_REMOVE: _ClassVar[CallAction]
+    CALL_ACTION_END: _ClassVar[CallAction]
+CALL_ACTION_UNSPECIFIED: CallAction
+CALL_ACTION_LIST: CallAction
+CALL_ACTION_ADMIT: CallAction
+CALL_ACTION_DENY: CallAction
+CALL_ACTION_SET_ROLE: CallAction
+CALL_ACTION_MUTE: CallAction
+CALL_ACTION_REMOVE: CallAction
+CALL_ACTION_END: CallAction
 
 class CreateRoomRequest(_message.Message):
     __slots__ = ("tenant_id", "name", "max_participants", "config", "created_by")
@@ -124,7 +145,7 @@ class ListRoomsResponse(_message.Message):
     def __init__(self, rooms: _Optional[_Iterable[_Union[_room_pb2.Room, _Mapping]]] = ..., total_count: _Optional[int] = ..., error: _Optional[_Union[_dto_pb2.ApiError, _Mapping]] = ..., next_page_token: _Optional[str] = ...) -> None: ...
 
 class GuestPassInfo(_message.Message):
-    __slots__ = ("guest_pass_id", "tenant_id", "room_id", "label", "max_uses", "use_count", "expires_at", "created_at", "created_by", "revoked_at", "revoked_by", "last_used_at", "status", "wait_for_member")
+    __slots__ = ("guest_pass_id", "tenant_id", "room_id", "label", "max_uses", "use_count", "expires_at", "created_at", "created_by", "revoked_at", "revoked_by", "last_used_at", "status", "wait_for_member", "needs_admission")
     GUEST_PASS_ID_FIELD_NUMBER: _ClassVar[int]
     TENANT_ID_FIELD_NUMBER: _ClassVar[int]
     ROOM_ID_FIELD_NUMBER: _ClassVar[int]
@@ -139,6 +160,7 @@ class GuestPassInfo(_message.Message):
     LAST_USED_AT_FIELD_NUMBER: _ClassVar[int]
     STATUS_FIELD_NUMBER: _ClassVar[int]
     WAIT_FOR_MEMBER_FIELD_NUMBER: _ClassVar[int]
+    NEEDS_ADMISSION_FIELD_NUMBER: _ClassVar[int]
     guest_pass_id: str
     tenant_id: str
     room_id: str
@@ -153,23 +175,26 @@ class GuestPassInfo(_message.Message):
     last_used_at: _timestamp_pb2.Timestamp
     status: str
     wait_for_member: bool
-    def __init__(self, guest_pass_id: _Optional[str] = ..., tenant_id: _Optional[str] = ..., room_id: _Optional[str] = ..., label: _Optional[str] = ..., max_uses: _Optional[int] = ..., use_count: _Optional[int] = ..., expires_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., created_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., created_by: _Optional[str] = ..., revoked_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., revoked_by: _Optional[str] = ..., last_used_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., status: _Optional[str] = ..., wait_for_member: bool = ...) -> None: ...
+    needs_admission: bool
+    def __init__(self, guest_pass_id: _Optional[str] = ..., tenant_id: _Optional[str] = ..., room_id: _Optional[str] = ..., label: _Optional[str] = ..., max_uses: _Optional[int] = ..., use_count: _Optional[int] = ..., expires_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., created_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., created_by: _Optional[str] = ..., revoked_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., revoked_by: _Optional[str] = ..., last_used_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., status: _Optional[str] = ..., wait_for_member: bool = ..., needs_admission: bool = ...) -> None: ...
 
 class CreateGuestPassRequest(_message.Message):
-    __slots__ = ("tenant_id", "room_id", "label", "ttl_seconds", "max_uses", "wait_for_member")
+    __slots__ = ("tenant_id", "room_id", "label", "ttl_seconds", "max_uses", "wait_for_member", "needs_admission")
     TENANT_ID_FIELD_NUMBER: _ClassVar[int]
     ROOM_ID_FIELD_NUMBER: _ClassVar[int]
     LABEL_FIELD_NUMBER: _ClassVar[int]
     TTL_SECONDS_FIELD_NUMBER: _ClassVar[int]
     MAX_USES_FIELD_NUMBER: _ClassVar[int]
     WAIT_FOR_MEMBER_FIELD_NUMBER: _ClassVar[int]
+    NEEDS_ADMISSION_FIELD_NUMBER: _ClassVar[int]
     tenant_id: str
     room_id: str
     label: str
     ttl_seconds: int
     max_uses: int
     wait_for_member: bool
-    def __init__(self, tenant_id: _Optional[str] = ..., room_id: _Optional[str] = ..., label: _Optional[str] = ..., ttl_seconds: _Optional[int] = ..., max_uses: _Optional[int] = ..., wait_for_member: bool = ...) -> None: ...
+    needs_admission: bool
+    def __init__(self, tenant_id: _Optional[str] = ..., room_id: _Optional[str] = ..., label: _Optional[str] = ..., ttl_seconds: _Optional[int] = ..., max_uses: _Optional[int] = ..., wait_for_member: bool = ..., needs_admission: bool = ...) -> None: ...
 
 class CreateGuestPassResponse(_message.Message):
     __slots__ = ("guest_pass", "guest_token", "error")
@@ -236,7 +261,7 @@ class JoinRoomAsGuestRequest(_message.Message):
     def __init__(self, guest_token: _Optional[str] = ..., display_name: _Optional[str] = ..., user_agent: _Optional[str] = ..., resume_token: _Optional[str] = ...) -> None: ...
 
 class JoinRoomAsGuestResponse(_message.Message):
-    __slots__ = ("room_id", "peer_id", "guest_pass_id", "sfu_url", "sfu_join_token", "sfu_token_expires_at", "error", "ice_servers", "resume_token")
+    __slots__ = ("room_id", "peer_id", "guest_pass_id", "sfu_url", "sfu_join_token", "sfu_token_expires_at", "error", "ice_servers", "resume_token", "waiting")
     ROOM_ID_FIELD_NUMBER: _ClassVar[int]
     PEER_ID_FIELD_NUMBER: _ClassVar[int]
     GUEST_PASS_ID_FIELD_NUMBER: _ClassVar[int]
@@ -246,6 +271,7 @@ class JoinRoomAsGuestResponse(_message.Message):
     ERROR_FIELD_NUMBER: _ClassVar[int]
     ICE_SERVERS_FIELD_NUMBER: _ClassVar[int]
     RESUME_TOKEN_FIELD_NUMBER: _ClassVar[int]
+    WAITING_FIELD_NUMBER: _ClassVar[int]
     room_id: str
     peer_id: str
     guest_pass_id: str
@@ -255,7 +281,8 @@ class JoinRoomAsGuestResponse(_message.Message):
     error: _dto_pb2.ApiError
     ice_servers: _containers.RepeatedCompositeFieldContainer[IceServer]
     resume_token: str
-    def __init__(self, room_id: _Optional[str] = ..., peer_id: _Optional[str] = ..., guest_pass_id: _Optional[str] = ..., sfu_url: _Optional[str] = ..., sfu_join_token: _Optional[str] = ..., sfu_token_expires_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., error: _Optional[_Union[_dto_pb2.ApiError, _Mapping]] = ..., ice_servers: _Optional[_Iterable[_Union[IceServer, _Mapping]]] = ..., resume_token: _Optional[str] = ...) -> None: ...
+    waiting: bool
+    def __init__(self, room_id: _Optional[str] = ..., peer_id: _Optional[str] = ..., guest_pass_id: _Optional[str] = ..., sfu_url: _Optional[str] = ..., sfu_join_token: _Optional[str] = ..., sfu_token_expires_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., error: _Optional[_Union[_dto_pb2.ApiError, _Mapping]] = ..., ice_servers: _Optional[_Iterable[_Union[IceServer, _Mapping]]] = ..., resume_token: _Optional[str] = ..., waiting: bool = ...) -> None: ...
 
 class JoinRoomRequest(_message.Message):
     __slots__ = ("tenant_id", "room_id", "display_name", "metadata", "user_agent")
@@ -282,23 +309,31 @@ class JoinRoomResponse(_message.Message):
     def __init__(self, peer: _Optional[_Union[_peer_pb2.Peer, _Mapping]] = ..., existing_peers: _Optional[_Iterable[_Union[_peer_pb2.Peer, _Mapping]]] = ..., error: _Optional[_Union[_dto_pb2.ApiError, _Mapping]] = ...) -> None: ...
 
 class JoinSessionRequest(_message.Message):
-    __slots__ = ("tenant_id", "room_id", "display_name", "metadata", "user_agent", "ttl_seconds")
+    __slots__ = ("tenant_id", "room_id", "display_name", "metadata", "user_agent", "ttl_seconds", "role", "person_id", "take_over", "needs_admission")
     TENANT_ID_FIELD_NUMBER: _ClassVar[int]
     ROOM_ID_FIELD_NUMBER: _ClassVar[int]
     DISPLAY_NAME_FIELD_NUMBER: _ClassVar[int]
     METADATA_FIELD_NUMBER: _ClassVar[int]
     USER_AGENT_FIELD_NUMBER: _ClassVar[int]
     TTL_SECONDS_FIELD_NUMBER: _ClassVar[int]
+    ROLE_FIELD_NUMBER: _ClassVar[int]
+    PERSON_ID_FIELD_NUMBER: _ClassVar[int]
+    TAKE_OVER_FIELD_NUMBER: _ClassVar[int]
+    NEEDS_ADMISSION_FIELD_NUMBER: _ClassVar[int]
     tenant_id: str
     room_id: str
     display_name: str
     metadata: str
     user_agent: str
     ttl_seconds: int
-    def __init__(self, tenant_id: _Optional[str] = ..., room_id: _Optional[str] = ..., display_name: _Optional[str] = ..., metadata: _Optional[str] = ..., user_agent: _Optional[str] = ..., ttl_seconds: _Optional[int] = ...) -> None: ...
+    role: _enums_pb2.PeerRole
+    person_id: str
+    take_over: bool
+    needs_admission: bool
+    def __init__(self, tenant_id: _Optional[str] = ..., room_id: _Optional[str] = ..., display_name: _Optional[str] = ..., metadata: _Optional[str] = ..., user_agent: _Optional[str] = ..., ttl_seconds: _Optional[int] = ..., role: _Optional[_Union[_enums_pb2.PeerRole, str]] = ..., person_id: _Optional[str] = ..., take_over: bool = ..., needs_admission: bool = ...) -> None: ...
 
 class JoinSessionResponse(_message.Message):
-    __slots__ = ("peer", "existing_peers", "ice_servers", "expires_at", "error", "sfu_url", "sfu_join_token", "sfu_token_expires_at", "resume_token")
+    __slots__ = ("peer", "existing_peers", "ice_servers", "expires_at", "error", "sfu_url", "sfu_join_token", "sfu_token_expires_at", "resume_token", "waiting")
     PEER_FIELD_NUMBER: _ClassVar[int]
     EXISTING_PEERS_FIELD_NUMBER: _ClassVar[int]
     ICE_SERVERS_FIELD_NUMBER: _ClassVar[int]
@@ -308,6 +343,7 @@ class JoinSessionResponse(_message.Message):
     SFU_JOIN_TOKEN_FIELD_NUMBER: _ClassVar[int]
     SFU_TOKEN_EXPIRES_AT_FIELD_NUMBER: _ClassVar[int]
     RESUME_TOKEN_FIELD_NUMBER: _ClassVar[int]
+    WAITING_FIELD_NUMBER: _ClassVar[int]
     peer: _peer_pb2.Peer
     existing_peers: _containers.RepeatedCompositeFieldContainer[_peer_pb2.Peer]
     ice_servers: _containers.RepeatedCompositeFieldContainer[IceServer]
@@ -317,7 +353,8 @@ class JoinSessionResponse(_message.Message):
     sfu_join_token: str
     sfu_token_expires_at: _timestamp_pb2.Timestamp
     resume_token: str
-    def __init__(self, peer: _Optional[_Union[_peer_pb2.Peer, _Mapping]] = ..., existing_peers: _Optional[_Iterable[_Union[_peer_pb2.Peer, _Mapping]]] = ..., ice_servers: _Optional[_Iterable[_Union[IceServer, _Mapping]]] = ..., expires_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., error: _Optional[_Union[_dto_pb2.ApiError, _Mapping]] = ..., sfu_url: _Optional[str] = ..., sfu_join_token: _Optional[str] = ..., sfu_token_expires_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., resume_token: _Optional[str] = ...) -> None: ...
+    waiting: bool
+    def __init__(self, peer: _Optional[_Union[_peer_pb2.Peer, _Mapping]] = ..., existing_peers: _Optional[_Iterable[_Union[_peer_pb2.Peer, _Mapping]]] = ..., ice_servers: _Optional[_Iterable[_Union[IceServer, _Mapping]]] = ..., expires_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., error: _Optional[_Union[_dto_pb2.ApiError, _Mapping]] = ..., sfu_url: _Optional[str] = ..., sfu_join_token: _Optional[str] = ..., sfu_token_expires_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., resume_token: _Optional[str] = ..., waiting: bool = ...) -> None: ...
 
 class ResumeSessionRequest(_message.Message):
     __slots__ = ("tenant_id", "resume_token", "ttl_seconds")
@@ -330,7 +367,7 @@ class ResumeSessionRequest(_message.Message):
     def __init__(self, tenant_id: _Optional[str] = ..., resume_token: _Optional[str] = ..., ttl_seconds: _Optional[int] = ...) -> None: ...
 
 class ResumeSessionResponse(_message.Message):
-    __slots__ = ("peer", "existing_peers", "ice_servers", "expires_at", "error", "sfu_url", "sfu_join_token", "sfu_token_expires_at", "resume_token")
+    __slots__ = ("peer", "existing_peers", "ice_servers", "expires_at", "error", "sfu_url", "sfu_join_token", "sfu_token_expires_at", "resume_token", "waiting")
     PEER_FIELD_NUMBER: _ClassVar[int]
     EXISTING_PEERS_FIELD_NUMBER: _ClassVar[int]
     ICE_SERVERS_FIELD_NUMBER: _ClassVar[int]
@@ -340,6 +377,7 @@ class ResumeSessionResponse(_message.Message):
     SFU_JOIN_TOKEN_FIELD_NUMBER: _ClassVar[int]
     SFU_TOKEN_EXPIRES_AT_FIELD_NUMBER: _ClassVar[int]
     RESUME_TOKEN_FIELD_NUMBER: _ClassVar[int]
+    WAITING_FIELD_NUMBER: _ClassVar[int]
     peer: _peer_pb2.Peer
     existing_peers: _containers.RepeatedCompositeFieldContainer[_peer_pb2.Peer]
     ice_servers: _containers.RepeatedCompositeFieldContainer[IceServer]
@@ -349,7 +387,8 @@ class ResumeSessionResponse(_message.Message):
     sfu_join_token: str
     sfu_token_expires_at: _timestamp_pb2.Timestamp
     resume_token: str
-    def __init__(self, peer: _Optional[_Union[_peer_pb2.Peer, _Mapping]] = ..., existing_peers: _Optional[_Iterable[_Union[_peer_pb2.Peer, _Mapping]]] = ..., ice_servers: _Optional[_Iterable[_Union[IceServer, _Mapping]]] = ..., expires_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., error: _Optional[_Union[_dto_pb2.ApiError, _Mapping]] = ..., sfu_url: _Optional[str] = ..., sfu_join_token: _Optional[str] = ..., sfu_token_expires_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., resume_token: _Optional[str] = ...) -> None: ...
+    waiting: bool
+    def __init__(self, peer: _Optional[_Union[_peer_pb2.Peer, _Mapping]] = ..., existing_peers: _Optional[_Iterable[_Union[_peer_pb2.Peer, _Mapping]]] = ..., ice_servers: _Optional[_Iterable[_Union[IceServer, _Mapping]]] = ..., expires_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., error: _Optional[_Union[_dto_pb2.ApiError, _Mapping]] = ..., sfu_url: _Optional[str] = ..., sfu_join_token: _Optional[str] = ..., sfu_token_expires_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., resume_token: _Optional[str] = ..., waiting: bool = ...) -> None: ...
 
 class LeaveSessionRequest(_message.Message):
     __slots__ = ("resume_token",)
@@ -382,6 +421,32 @@ class LeaveRoomResponse(_message.Message):
     success: bool
     error: _dto_pb2.ApiError
     def __init__(self, success: bool = ..., error: _Optional[_Union[_dto_pb2.ApiError, _Mapping]] = ...) -> None: ...
+
+class ControlCallRequest(_message.Message):
+    __slots__ = ("tenant_id", "room_id", "action", "peer_id", "role", "actor_resume_token")
+    TENANT_ID_FIELD_NUMBER: _ClassVar[int]
+    ROOM_ID_FIELD_NUMBER: _ClassVar[int]
+    ACTION_FIELD_NUMBER: _ClassVar[int]
+    PEER_ID_FIELD_NUMBER: _ClassVar[int]
+    ROLE_FIELD_NUMBER: _ClassVar[int]
+    ACTOR_RESUME_TOKEN_FIELD_NUMBER: _ClassVar[int]
+    tenant_id: str
+    room_id: str
+    action: CallAction
+    peer_id: str
+    role: _enums_pb2.PeerRole
+    actor_resume_token: str
+    def __init__(self, tenant_id: _Optional[str] = ..., room_id: _Optional[str] = ..., action: _Optional[_Union[CallAction, str]] = ..., peer_id: _Optional[str] = ..., role: _Optional[_Union[_enums_pb2.PeerRole, str]] = ..., actor_resume_token: _Optional[str] = ...) -> None: ...
+
+class ControlCallResponse(_message.Message):
+    __slots__ = ("peers", "host_present", "error")
+    PEERS_FIELD_NUMBER: _ClassVar[int]
+    HOST_PRESENT_FIELD_NUMBER: _ClassVar[int]
+    ERROR_FIELD_NUMBER: _ClassVar[int]
+    peers: _containers.RepeatedCompositeFieldContainer[_peer_pb2.Peer]
+    host_present: bool
+    error: _dto_pb2.ApiError
+    def __init__(self, peers: _Optional[_Iterable[_Union[_peer_pb2.Peer, _Mapping]]] = ..., host_present: bool = ..., error: _Optional[_Union[_dto_pb2.ApiError, _Mapping]] = ...) -> None: ...
 
 class GetPeerRequest(_message.Message):
     __slots__ = ("tenant_id", "peer_id")

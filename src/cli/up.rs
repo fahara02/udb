@@ -1188,6 +1188,9 @@ async fn policy_step<B: UpBackend>(
     }
 }
 
+/// How many policy gaps `udb up` prints.
+const COVERAGE_LINES: usize = 20;
+
 /// The project check `udb check` runs: catalog lint plus, when policies are
 /// declared, entity coverage. Report-only.
 fn check_step(
@@ -1195,26 +1198,43 @@ fn check_step(
     manifest: &CatalogManifest,
     policies: &[AuthzPolicy],
     policies_path: Option<&str>,
+    service_roles: &[String],
 ) -> StepOutcome {
     let lint = lint_catalog(manifest);
     let uncovered = if policies.is_empty() {
-        0
+        Vec::new()
     } else {
-        udb::lint_policy_entity_coverage(policies, &manifest_entities(manifest))
-            .iter()
-            .filter(|finding| finding.severity == "error")
-            .count()
+        super::policy_coverage(
+            policies,
+            manifest,
+            &resolve_existing_project_path(&ctx.proto_root),
+            service_roles,
+        )
     };
-    if lint.passed && uncovered == 0 {
+    // Warnings: a table or topic may be left closed on purpose.
+    if lint.passed {
         return StepOutcome::ok(
             "check",
             format!(
                 "catalog lint passed ({} warning(s)){}",
                 lint.warning_count,
                 if policies.is_empty() {
-                    "; no policies declared, coverage not checked"
+                    "; no policies declared, coverage not checked".to_string()
+                } else if uncovered.is_empty() {
+                    "; every entity and event topic has a policy".to_string()
                 } else {
-                    "; every entity has a policy"
+                    let mut lines: Vec<String> = uncovered
+                        .iter()
+                        .take(COVERAGE_LINES)
+                        .map(|finding| format!("\n  {}", finding.message))
+                        .collect();
+                    if uncovered.len() > COVERAGE_LINES {
+                        lines.push(format!(
+                            "\n  and {} more (`udb check` lists all)",
+                            uncovered.len() - COVERAGE_LINES
+                        ));
+                    }
+                    format!("; {} policy gap(s):{}", uncovered.len(), lines.concat())
                 }
             ),
         );
@@ -1226,8 +1246,9 @@ fn check_step(
     StepOutcome::next(
         "check",
         format!(
-            "the project check found {} catalog error(s) and {} policy coverage error(s)",
-            lint.error_count, uncovered
+            "the project check found {} catalog error(s) and {} policy gap(s)",
+            lint.error_count,
+            uncovered.len()
         ),
         command,
         None,
@@ -1480,6 +1501,19 @@ impl UpBackend for LiveBackend {
         apply: bool,
         removals: &[String],
     ) -> Result<udb::runtime::service::PolicyReconcileReport, String> {
+        if !apply {
+            let preview = udb::runtime::service::preview_authz_policies_offline(
+                &self.dsn,
+                tenant,
+                declared.clone(),
+                false,
+                false,
+            )
+            .await?;
+            if let Some(warning) = preview.warning {
+                eprintln!("warning[default_allow] {warning}");
+            }
+        }
         udb::runtime::service::reconcile_authz_policies_offline_with(
             &self.dsn,
             tenant,
@@ -2303,7 +2337,10 @@ pub(crate) async fn run(options: UpOptions) -> i32 {
         return finish(&steps, report);
     }
 
-    finish_after_report(&ctx, &manifest, &policies, &declared, &file, steps, report)
+    // Platform rules reach the project's tables and topics too.
+    let mut rules = policies;
+    rules.extend(platform_policies);
+    finish_after_report(&ctx, &manifest, &rules, &declared, &file, steps, report)
 }
 
 /// The report-only steps, then the report.
@@ -2317,11 +2354,18 @@ fn finish_after_report(
     report: serde_json::Map<String, Value>,
 ) -> i32 {
     let policies_path = declared.policies_path(file);
+    let service_roles: Vec<String> = declared
+        .declared_accounts(file, &ctx.tenant)
+        .unwrap_or_default()
+        .iter()
+        .flat_map(super::identity_ops::DeclaredAccount::declared_roles)
+        .collect();
     steps.record(check_step(
         ctx,
         manifest,
         policies,
         policies_path.as_deref(),
+        &service_roles,
     ));
     steps.record(runtime_flags_step());
     finish(&steps, report)

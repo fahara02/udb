@@ -1398,6 +1398,71 @@ fn lint_policy_entity_coverage_flags_an_entity_no_rule_reaches() {
 }
 
 #[test]
+fn policy_coverage_follows_patterns_service_roles_and_topics() {
+    use udb::{
+        AuthzEffect, AuthzPolicy, lint_policy_entity_coverage, lint_policy_service_role_coverage,
+        lint_policy_topic_coverage,
+    };
+    let rule = |role: &str, action: &str, resource: &str| AuthzPolicy {
+        role: role.into(),
+        action: action.into(),
+        resource: resource.into(),
+        ..AuthzPolicy::default()
+    };
+    let entities = vec![
+        ("acme.v1.Note".to_string(), "acme.notes".to_string()),
+        ("acme.v1.Bill".to_string(), "acme.bills".to_string()),
+    ];
+    // A pattern covers; a DENY does not.
+    assert!(
+        lint_policy_entity_coverage(&[rule("app", "Select", "acme.v1.*")], &entities).is_empty()
+    );
+    let deny = AuthzPolicy {
+        effect: AuthzEffect::Deny,
+        ..rule("app", "Select", "*")
+    };
+    assert_eq!(lint_policy_entity_coverage(&[deny], &entities).len(), 2);
+
+    let rules = [
+        rule("doctor", "*", "acme.v1.Note"),
+        rule("svc_billing", "*", "acme.v1.Bill"),
+        rule("svc_billing", "EnqueueOutboxEvent", "acme.note.changed.v1"),
+        rule("app", "PublishCDC", "acme.bill.*"),
+    ];
+    let service = ["svc_billing".to_string()];
+    let findings = lint_policy_service_role_coverage(&rules, &entities, &service);
+    assert_eq!(findings.len(), 1, "{findings:?}");
+    assert_eq!(findings[0].category, "entity_without_service_policy");
+    assert!(findings[0].message.contains("acme.v1.Note"));
+    assert!(lint_policy_service_role_coverage(&rules, &entities, &[]).is_empty());
+
+    let findings = lint_policy_topic_coverage(
+        &rules,
+        &["acme.note.changed.v1".to_string()],
+        &["acme.bill.cdc.v1".to_string(), String::new()],
+    );
+    assert_eq!(findings.len(), 1, "{findings:?}");
+    assert!(
+        findings[0]
+            .message
+            .contains("PublishCDC on event topic acme.note.changed.v1")
+    );
+}
+
+#[test]
+fn event_topics_are_read_from_sources_without_comments() {
+    let source = r#"
+        // outbox_topic: "acme.commented.v1"
+        /* outbox_topic: "acme.blocked.v1" */
+        option (udb.core.common.v1.event_contract) = {
+            event_type: "see // outbox_topic: 'x'"
+            outbox_topic: "acme.note.changed.v1" // the topic
+        };
+    "#;
+    assert_eq!(event_topics_in(source), vec!["acme.note.changed.v1"]);
+}
+
+#[test]
 fn lint_policies_empty_set_returns_deny_by_default_warning() {
     use udb::lint_policies;
     let findings = lint_policies(&[]);
@@ -2123,4 +2188,185 @@ fn catalog_diff_text_names_operations_counts_and_the_activation_answer() {
         text.ends_with("activation: accepted at compatibility level 'backward'"),
         "{text}"
     );
+}
+
+#[test]
+fn upgrade_can_start_reads_its_flags_and_its_proto_root() {
+    let args = [
+        "upgrade",
+        "can-start",
+        "schemas",
+        "acme.v1",
+        "--dsn",
+        "postgres://u@h/db",
+        "--json",
+    ]
+    .map(str::to_string);
+    let (command, proto_root, namespace, _) = parse_args(&args);
+    assert!(matches!(
+        command,
+        Command::UpgradeCanStart { dsn, json: true } if dsn == "postgres://u@h/db"
+    ));
+    assert_eq!(proto_root, "schemas");
+    assert_eq!(namespace, "acme.v1");
+    let args = ["upgrade", "can-start", "--proto", "p"].map(str::to_string);
+    let (command, proto_root, _, _) = parse_args(&args);
+    assert!(matches!(
+        command,
+        Command::UpgradeCanStart { json: false, .. }
+    ));
+    assert_eq!(proto_root, "p");
+}
+
+#[test]
+fn db_backup_drill_and_check_isolation_read_their_flags() {
+    let args = [
+        "db",
+        "backup-drill",
+        "--dsn",
+        "postgres://a@h/live",
+        "--target-server",
+        "postgres://a@h/postgres",
+        "--database",
+        "drill_1",
+        "--json",
+    ]
+    .map(str::to_string);
+    let Command::Ops(OpsCommand::DbBackupDrill {
+        options,
+        json: true,
+    }) = parse_args(&args).0
+    else {
+        panic!("backup-drill");
+    };
+    assert_eq!(options.source_dsn, "postgres://a@h/live");
+    assert_eq!(options.target_server_dsn, "postgres://a@h/postgres");
+    assert_eq!(options.database, "drill_1");
+
+    let args = [
+        "db",
+        "check-isolation",
+        "--tenant-b",
+        "t-2",
+        "--project-b",
+        "p-2",
+        "--blind-max-mb",
+        "0",
+    ]
+    .map(str::to_string);
+    let Command::Ops(OpsCommand::DbCheckIsolation {
+        options,
+        json: false,
+        ..
+    }) = parse_args(&args).0
+    else {
+        panic!("check-isolation");
+    };
+    assert_eq!(options.tenant_b, "t-2");
+    assert_eq!(options.project_b, "p-2");
+    assert_eq!(options.blind_max_mb, 0);
+
+    for bad in ["lots", "-3"] {
+        let args = ["db", "check-isolation", "--blind-max-mb", bad].map(str::to_string);
+        let Command::Ops(OpsCommand::DbCheckIsolation { options, .. }) = parse_args(&args).0 else {
+            panic!("check-isolation");
+        };
+        assert_eq!(options.blind_max_mb, -1, "{bad} is refused when it runs");
+    }
+}
+
+#[test]
+fn a_backup_drill_compares_rows_and_checksums_of_both_sides() {
+    use udb::migration::backup_drill::{BackupDrillReport, TableSum, compare_tables};
+    let sum = |table: &str, rows: i64, checksum: &str| TableSum {
+        table: table.to_string(),
+        rows,
+        checksum: checksum.to_string(),
+    };
+    let source = [
+        sum("a.same", 2, "1:2"),
+        sum("a.changed", 2, "1:2"),
+        sum("a.lost", 1, "3:4"),
+    ];
+    let restored = [
+        sum("a.same", 2, "1:2"),
+        sum("a.changed", 2, "9:9"),
+        sum("a.extra", 0, "0:0"),
+    ];
+    let checks = compare_tables(&source, &restored);
+    let differing: Vec<&str> = checks
+        .iter()
+        .filter(|check| !check.matches)
+        .map(|check| check.table.as_str())
+        .collect();
+    assert_eq!(differing, ["a.changed", "a.extra", "a.lost"]);
+    let text = BackupDrillReport {
+        tables: checks,
+        ..BackupDrillReport::default()
+    }
+    .render_text();
+    assert!(
+        text.contains("DIFFERS a.lost: 1 row(s) in the source, - restored"),
+        "{text}"
+    );
+    assert!(
+        text.contains("backup drill FAILED: 4 table(s) compared, 3 differ"),
+        "{text}"
+    );
+}
+
+#[test]
+fn an_isolation_check_refuses_an_unfiltered_role_and_exits_by_its_findings() {
+    use udb::migration::tenant_isolation::{IsolationLeak, IsolationReport, role_refusal};
+    for (superuser, bypass) in [(true, false), (false, true)] {
+        let refusal = role_refusal("r", superuser, bypass, false).expect("refused");
+        assert!(refusal.contains("no row security"), "{refusal}");
+    }
+    assert!(role_refusal("r", false, false, true).is_some());
+    assert!(role_refusal("r", false, false, false).is_none());
+
+    let mut report = IsolationReport::default();
+    assert_eq!(report.exit_code(), 2, "nothing checked is not a pass");
+    report.checked.push("app.ok".to_string());
+    assert_eq!(report.exit_code(), 0);
+    report.leaks.push(IsolationLeak {
+        table: "app.open".to_string(),
+        operations: vec!["read".to_string()],
+        why: "x".to_string(),
+    });
+    assert_eq!(report.exit_code(), 1);
+    assert!(
+        report
+            .render_text()
+            .contains("LEAK app.open: another tenant can read its rows")
+    );
+}
+
+#[test]
+fn the_start_check_text_says_what_would_refuse() {
+    use udb::runtime::service::{PendingStartChange, StartCheck};
+    let mut check = StartCheck {
+        starts: true,
+        ..StartCheck::default()
+    };
+    let text = upgrade_cli::render_start_check(&check);
+    assert!(text.contains("would start on this database"), "{text}");
+    check.starts = false;
+    check.ledger_version = Some("999.0.0".to_string());
+    check.pending.push(PendingStartChange {
+        kind: "DropColumn".to_string(),
+        object: "app.t.c".to_string(),
+        safety: "Blocked".to_string(),
+        reason: "needs allow_drop".to_string(),
+    });
+    check.reasons.push("blocked".to_string());
+    let text = upgrade_cli::render_start_check(&check);
+    for line in [
+        "  [Blocked] DropColumn app.t.c: needs allow_drop",
+        "refused: blocked",
+    ] {
+        assert!(text.lines().any(|found| found == line), "{line}\n{text}");
+    }
+    assert!(text.contains("999.0.0 is newer than this"), "{text}");
+    assert!(text.contains("would NOT start"), "{text}");
 }

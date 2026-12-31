@@ -546,6 +546,17 @@ private static final long serialVersionUID = 0L;
     return waitForMember_;
   }
 
+  public static final int NEEDS_ADMISSION_FIELD_NUMBER = 16;
+  private boolean needsAdmission_ = false;
+  /**
+   * <code>bool needs_admission = 16 [json_name = "needsAdmission", (.udb.core.common.v1.pg_column) = { ... }</code>
+   * @return The needsAdmission.
+   */
+  @java.lang.Override
+  public boolean getNeedsAdmission() {
+    return needsAdmission_;
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -604,6 +615,9 @@ private static final long serialVersionUID = 0L;
     }
     if (waitForMember_ != false) {
       output.writeBool(15, waitForMember_);
+    }
+    if (needsAdmission_ != false) {
+      output.writeBool(16, needsAdmission_);
     }
     getUnknownFields().writeTo(output);
   }
@@ -667,6 +681,10 @@ private static final long serialVersionUID = 0L;
       size += com.google.protobuf.CodedOutputStream
         .computeBoolSize(15, waitForMember_);
     }
+    if (needsAdmission_ != false) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeBoolSize(16, needsAdmission_);
+    }
     size += getUnknownFields().getSerializedSize();
     memoizedSize = size;
     return size;
@@ -727,6 +745,8 @@ private static final long serialVersionUID = 0L;
     }
     if (getWaitForMember()
         != other.getWaitForMember()) return false;
+    if (getNeedsAdmission()
+        != other.getNeedsAdmission()) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -779,6 +799,9 @@ private static final long serialVersionUID = 0L;
     hash = (37 * hash) + WAIT_FOR_MEMBER_FIELD_NUMBER;
     hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
         getWaitForMember());
+    hash = (37 * hash) + NEEDS_ADMISSION_FIELD_NUMBER;
+    hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
+        getNeedsAdmission());
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -961,6 +984,7 @@ private static final long serialVersionUID = 0L;
         updatedAtBuilder_ = null;
       }
       waitForMember_ = false;
+      needsAdmission_ = false;
       return this;
     }
 
@@ -1055,6 +1079,9 @@ private static final long serialVersionUID = 0L;
       if (((from_bitField0_ & 0x00004000) != 0)) {
         result.waitForMember_ = waitForMember_;
       }
+      if (((from_bitField0_ & 0x00008000) != 0)) {
+        result.needsAdmission_ = needsAdmission_;
+      }
       result.bitField0_ |= to_bitField0_;
     }
 
@@ -1128,6 +1155,9 @@ private static final long serialVersionUID = 0L;
       }
       if (other.getWaitForMember() != false) {
         setWaitForMember(other.getWaitForMember());
+      }
+      if (other.getNeedsAdmission() != false) {
+        setNeedsAdmission(other.getNeedsAdmission());
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -1240,6 +1270,11 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00004000;
               break;
             } // case 120
+            case 128: {
+              needsAdmission_ = input.readBool();
+              bitField0_ |= 0x00008000;
+              break;
+            } // case 128
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -2601,6 +2636,38 @@ private static final long serialVersionUID = 0L;
     public Builder clearWaitForMember() {
       bitField0_ = (bitField0_ & ~0x00004000);
       waitForMember_ = false;
+      onChanged();
+      return this;
+    }
+
+    private boolean needsAdmission_ ;
+    /**
+     * <code>bool needs_admission = 16 [json_name = "needsAdmission", (.udb.core.common.v1.pg_column) = { ... }</code>
+     * @return The needsAdmission.
+     */
+    @java.lang.Override
+    public boolean getNeedsAdmission() {
+      return needsAdmission_;
+    }
+    /**
+     * <code>bool needs_admission = 16 [json_name = "needsAdmission", (.udb.core.common.v1.pg_column) = { ... }</code>
+     * @param value The needsAdmission to set.
+     * @return This builder for chaining.
+     */
+    public Builder setNeedsAdmission(boolean value) {
+
+      needsAdmission_ = value;
+      bitField0_ |= 0x00008000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <code>bool needs_admission = 16 [json_name = "needsAdmission", (.udb.core.common.v1.pg_column) = { ... }</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearNeedsAdmission() {
+      bitField0_ = (bitField0_ & ~0x00008000);
+      needsAdmission_ = false;
       onChanged();
       return this;
     }

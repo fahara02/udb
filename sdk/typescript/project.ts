@@ -810,6 +810,25 @@ export class WebRtcRoomFacade {
   joinRoomAsGuest(request: any, call?: CallOptions): Promise<any> {
     return this.core.unary(this.service, "JoinRoomAsGuest", request, call);
   }
+  /** Record the whole call. `options` is JSON such as `{"layout":"speaker"}`. */
+  startRoomComposite(request: any, call?: CallOptions): Promise<any> {
+    const req = typeof request === "string" ? { room_id: request } : request;
+    return this.core.unary(this.service, "StartRoomComposite", withTenant(this.core, req), call);
+  }
+  /** Record one track of a call. */
+  startTrackEgress(request: any, call?: CallOptions): Promise<any> {
+    return this.core.unary(this.service, "StartTrackEgress", withTenant(this.core, request), call);
+  }
+  /** Stop a recording, by its `egress_id`. */
+  stopEgress(request: any, call?: CallOptions): Promise<any> {
+    const req = typeof request === "string" ? { egress_id: request } : request;
+    return this.core.unary(this.service, "StopEgress", withTenant(this.core, req), call);
+  }
+  /** The recordings of a room, or of all rooms. */
+  listEgress(request: any = {}, call?: CallOptions): Promise<any> {
+    const req = typeof request === "string" ? { room_id: request } : request;
+    return this.core.unary(this.service, "ListEgress", withTenant(this.core, req), call);
+  }
 }
 
 /** WebRTC peer sub-client (PeerService). */

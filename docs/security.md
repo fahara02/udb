@@ -55,6 +55,20 @@ read-your-writes behavior instead of eventual reads. For the details, see
 You rarely set these headers by hand: each SDK fills them in from a
 language-native metadata object.
 
+A native method that requires a request context accepts `x-correlation-id`,
+`x-request-id` or `traceparent`. When a caller sends none of them (a plain
+generated stub), the broker makes a correlation id, uses it for the handler and
+the audit trail, and returns it in the `x-correlation-id` response header. An id
+the caller sent is never replaced.
+
+Each RPC's `endpoint_security.allowed_credential_types` names the kinds of
+credential it admits. `CREDENTIAL_TYPE_SESSION` there means a bearer JWT whose
+`auth_method` claim is `session`, not a raw session token: a session header
+(`x-udb-session`, `x-udb-session-id`, `x-session-id` or
+`Authorization: Session ...`) is refused on every RPC. Send the bearer that
+sign-in returns as `authorization: Bearer <token>`; it counts as
+`CREDENTIAL_TYPE_BEARER_JWT`.
+
 Two of these fields anchor everything else. The project id picks the active
 application catalog, and the tenant id is the security and isolation boundary
 inside that catalog.

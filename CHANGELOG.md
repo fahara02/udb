@@ -13,14 +13,59 @@ release line was tagged.
   session that was idle for longer than `UDB_SESSION_IDLE_TTL_SECONDS`, as every other call
   does. Refresh tokens are not affected.
   - fix: call `RefreshSession` to keep a session longer, or use the refresh token.
+- **`ValidateToken` and `IntrospectToken` answer `session_id` with the session's public id**
+  (`sesspub_…`), no longer with the session id. `RevokeSession` and `Logout` take the public
+  id; calls that prove a session do not.
+  - fix: keep the `session_id` of the sign-in answer when you need it.
+- **Java and C#: `UdbProject` exchanges an API key when it opens** and fails there when the key
+  is refused, instead of on the first call.
 
 ### Security
+
+- **An access token no longer carries its session's id.** Whoever held a token could use the
+  id in it to keep the session going. Tokens issued before the upgrade work until they expire.
+  - fix: upgrade all brokers of a deployment together. An older broker does not notice for a
+    new token that its session was ended, until the token expires.
 
 - **A session that was ended stays ended.** A `RefreshSession` at the same moment as a logout
   could make the session active again; with sessions in Redis any call could.
 
+- **A platform admin whose role is revoked loses it at the next call.** The tokens they had
+  kept it until they expired. They stay signed in and go on without the role.
+
 ### Added
 
+- **Audio and video calls from end to end.** `udb gen calls` writes the browser client, a React
+  view and your server's side in TypeScript, Go or Python; the SDKs have the handler behind it.
+  See `docs/calls.md`.
+  - A person comes back as the same participant after a reload, a lost network or a restarted
+    media server (`ResumeSession`, `LeaveSession`).
+  - Hosts, members, viewers and listeners; a waiting room; one device per person with
+    takeover; mute, remove, change a role and end the call (`PeerService.ControlCall`).
+  - Messages and files between the people in a call.
+  - Recording to your own bucket through LiveKit Egress. Off by default. The Go, TypeScript
+    and Python room clients start, stop and list recordings; a failed one says why
+    (`failure_reason`).
+  - A service account can bring people into a call, and browsers can get another LiveKit
+    address than the broker (`UDB_LIVEKIT_PUBLIC_URL`).
+- **`udb db backup-drill`** backs a database up, restores it next to it and compares every table.
+- **`udb db check-isolation`** proves that one tenant cannot read or change another one's rows.
+- **`udb upgrade can-start`** says whether this version would start on a database, and changes
+  nothing.
+- **`udb policy diff` lists the decisions that change**, and warns when applying the file ends
+  default-allow (`udb policy apply` and `udb up` warn too).
+- **A role may give 128 token scopes** (was 64), at most 7680 characters together, as before.
+  They travel in the access token: 4000 characters of scopes make a token of about 6 KB. Many
+  web servers refuse a header line over 8 KB.
+- **`udb lint`, `udb check` and `udb up` name event topics no rule lets anyone publish to or
+  subscribe to**, and `udb check --service-role <role>` (and `udb up`, from the declared accounts)
+  names tables that only people's roles may use. The coverage check now follows patterns such as
+  `acme.v1.*`, no longer counts a DENY rule as access, leaves out UDB's own tables, and `udb up`
+  no longer reports full coverage when a table has no rule.
+- **Rust, Java, C# and PHP clients renew an API key's token by themselves**, as Go, Python and
+  TypeScript do.
+- **How to move a live database off a superuser**, with the SQL and the way back, in
+  `docs/operations.md`.
 - **Guests can join a call without an account.** `RoomService` has `CreateGuestPass`,
   `ListGuestPasses`, `RevokeGuestPass` and `JoinRoomAsGuest`. See "Guests without an account"
   in `docs/native-services.md`.
@@ -30,6 +75,19 @@ release line was tagged.
 
 ### Fixed
 
+- **Event messages name the topic their event is really sent on.** The call, storage, asset,
+  tenant and password-reset events were declared as `udb.webrtc.peer_joined.v1` and sent as
+  `udb.webrtc.peer.joined.v1`; a consumer that took the topic from the proto heard nothing.
+  The topics on the wire did not change.
+- **Closing a room ends the call on the media server.** LiveKit refused UDB's request, so the
+  people in the room stayed connected to each other until they left.
+- **A call without a correlation id is served.** The broker makes one and returns it; plain
+  generated stubs were refused.
+- **A stopping broker lets go of the event lock at once**, so the next one delivers events
+  without a pause.
+- **A start is no longer stopped by an old catalog step** that another release has proved.
+- **`udb upgrade step-back` refuses when the older broker would miss a catalog row.**
+- **TypeScript: the project client sends its tenant** in the calls that need one.
 - **`udb up` activates proto changes that alter no table.** A message moved to another package,
   a renamed field over the same column, a new `cdc_topic`, scope or privacy mark was reported
   as "unchanged", and the broker went on serving the old catalog. `udb catalog bootstrap` said

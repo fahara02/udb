@@ -84,7 +84,7 @@ public final class EgressProto {
       "to\022\033udb.core.webrtc.services.v1\032\037google/" +
       "protobuf/timestamp.proto\032\034udb/core/commo" +
       "n/v1/dto.proto\032!udb/core/common/v1/secur" +
-      "ity.proto\"\210\003\n\nEgressInfo\022\033\n\tegress_id\030\001 " +
+      "ity.proto\"\257\003\n\nEgressInfo\022\033\n\tegress_id\030\001 " +
       "\001(\tR\010egressId\022\033\n\ttenant_id\030\002 \001(\tR\010tenant" +
       "Id\022\027\n\007room_id\030\003 \001(\tR\006roomId\022\031\n\010track_id\030" +
       "\004 \001(\tR\007trackId\022\022\n\004kind\030\005 \001(\tR\004kind\022A\n\006st" +
@@ -93,62 +93,65 @@ public final class EgressProto {
       "(\tR\013destination\0229\n\nstarted_at\030\010 \001(\0132\032.go" +
       "ogle.protobuf.TimestampR\tstartedAt\0229\n\nst" +
       "opped_at\030\t \001(\0132\032.google.protobuf.Timesta" +
-      "mpR\tstoppedAt:\035\232\262\031\031\010\001\032\003udb(\260\352\0010\003@\001J\006webr" +
-      "tcP\001\"\304\001\n\031StartRoomCompositeRequest\022\033\n\tte" +
-      "nant_id\030\001 \001(\tR\010tenantId\022\027\n\007room_id\030\002 \001(\t" +
-      "R\006roomId\022\026\n\006format\030\003 \001(\tR\006format\022 \n\013dest" +
-      "ination\030\004 \001(\tR\013destination\022\030\n\007options\030\005 " +
-      "\001(\tR\007options:\035\232\262\031\031\010\001\032\003udb(\260\352\0010\003@\001J\006webrt" +
-      "cP\001\"\351\001\n\032StartRoomCompositeResponse\022\033\n\teg" +
-      "ress_id\030\001 \001(\tR\010egressId\022A\n\006status\030\002 \001(\0162" +
-      ").udb.core.webrtc.services.v1.EgressStat" +
-      "usR\006status\022\030\n\007message\030\003 \001(\tR\007message\0222\n\005" +
-      "error\030\004 \001(\0132\034.udb.core.common.v1.ApiErro" +
-      "rR\005error:\035\232\262\031\031\010\001\032\003udb(\260\352\0010\003@\001J\006webrtcP\001\"" +
-      "\335\001\n\027StartTrackEgressRequest\022\033\n\ttenant_id" +
-      "\030\001 \001(\tR\010tenantId\022\027\n\007room_id\030\002 \001(\tR\006roomI" +
-      "d\022\031\n\010track_id\030\003 \001(\tR\007trackId\022\026\n\006format\030\004" +
-      " \001(\tR\006format\022 \n\013destination\030\005 \001(\tR\013desti" +
-      "nation\022\030\n\007options\030\006 \001(\tR\007options:\035\232\262\031\031\010\001" +
-      "\032\003udb(\260\352\0010\003@\001J\006webrtcP\001\"\347\001\n\030StartTrackEg" +
-      "ressResponse\022\033\n\tegress_id\030\001 \001(\tR\010egressI" +
-      "d\022A\n\006status\030\002 \001(\0162).udb.core.webrtc.serv" +
-      "ices.v1.EgressStatusR\006status\022\030\n\007message\030" +
-      "\003 \001(\tR\007message\0222\n\005error\030\004 \001(\0132\034.udb.core" +
-      ".common.v1.ApiErrorR\005error:\035\232\262\031\031\010\001\032\003udb(" +
-      "\260\352\0010\003@\001J\006webrtcP\001\"l\n\021StopEgressRequest\022\033" +
-      "\n\ttenant_id\030\001 \001(\tR\010tenantId\022\033\n\tegress_id" +
-      "\030\002 \001(\tR\010egressId:\035\232\262\031\031\010\001\032\003udb(\260\352\0010\003@\001J\006w" +
-      "ebrtcP\001\"\341\001\n\022StopEgressResponse\022\033\n\tegress" +
-      "_id\030\001 \001(\tR\010egressId\022A\n\006status\030\002 \001(\0162).ud" +
-      "b.core.webrtc.services.v1.EgressStatusR\006" +
-      "status\022\030\n\007message\030\003 \001(\tR\007message\0222\n\005erro" +
-      "r\030\004 \001(\0132\034.udb.core.common.v1.ApiErrorR\005e" +
-      "rror:\035\232\262\031\031\010\001\032\003udb(\260\352\0010\003@\001J\006webrtcP\001\"\347\001\n\021" +
-      "ListEgressRequest\022\033\n\ttenant_id\030\001 \001(\tR\010te" +
-      "nantId\022\027\n\007room_id\030\002 \001(\tR\006roomId\022A\n\006statu" +
-      "s\030\003 \001(\0162).udb.core.webrtc.services.v1.Eg" +
-      "ressStatusR\006status\022\033\n\tpage_size\030\004 \001(\005R\010p" +
-      "ageSize\022\035\n\npage_token\030\005 \001(\tR\tpageToken:\035" +
-      "\232\262\031\031\010\001\032\003udb(\260\352\0010\003@\001J\006webrtcP\001\"\365\001\n\022ListEg" +
-      "ressResponse\022C\n\010egresses\030\001 \003(\0132\'.udb.cor" +
-      "e.webrtc.services.v1.EgressInfoR\010egresse" +
-      "s\022\037\n\013total_count\030\002 \001(\005R\ntotalCount\0222\n\005er" +
-      "ror\030\003 \001(\0132\034.udb.core.common.v1.ApiErrorR" +
-      "\005error\022&\n\017next_page_token\030\004 \001(\tR\rnextPag" +
-      "eToken:\035\232\262\031\031\010\001\032\003udb(\260\352\0010\003@\001J\006webrtcP\001*\264\001" +
-      "\n\014EgressStatus\022\035\n\031EGRESS_STATUS_UNSPECIF" +
-      "IED\020\000\022\032\n\026EGRESS_STATUS_STARTING\020\001\022\030\n\024EGR" +
-      "ESS_STATUS_ACTIVE\020\002\022\032\n\026EGRESS_STATUS_STO" +
-      "PPING\020\003\022\031\n\025EGRESS_STATUS_STOPPED\020\004\022\030\n\024EG" +
-      "RESS_STATUS_FAILED\020\005B\212\002\n\037com.udb.core.we" +
-      "brtc.services.v1B\013EgressProtoP\001ZIgithub." +
-      "com/fahara02/udb/sdk/go/gen/udb/core/web" +
-      "rtc/services/v1;servicesv1\242\002\004UCWS\252\002\033Udb." +
-      "Core.Webrtc.Services.V1\312\002\033Udb\\Core\\Webrt" +
-      "c\\Services\\V1\342\002\'Udb\\GPBMetadata\\Core\\Web" +
-      "rtc\\Services\\V1\352\002\037Udb::Core::Webrtc::Ser" +
-      "vices::V1b\006proto3"
+      "mpR\tstoppedAt\022%\n\016failure_reason\030\n \001(\tR\rf" +
+      "ailureReason:\035\232\262\031\031\010\001\032\003udb(\260\352\0010\003@\001J\006webrt" +
+      "cP\001\"\304\001\n\031StartRoomCompositeRequest\022\033\n\tten" +
+      "ant_id\030\001 \001(\tR\010tenantId\022\027\n\007room_id\030\002 \001(\tR" +
+      "\006roomId\022\026\n\006format\030\003 \001(\tR\006format\022 \n\013desti" +
+      "nation\030\004 \001(\tR\013destination\022\030\n\007options\030\005 \001" +
+      "(\tR\007options:\035\232\262\031\031\010\001\032\003udb(\260\352\0010\003@\001J\006webrtc" +
+      "P\001\"\213\002\n\032StartRoomCompositeResponse\022\033\n\tegr" +
+      "ess_id\030\001 \001(\tR\010egressId\022A\n\006status\030\002 \001(\0162)" +
+      ".udb.core.webrtc.services.v1.EgressStatu" +
+      "sR\006status\022\030\n\007message\030\003 \001(\tR\007message\0222\n\005e" +
+      "rror\030\004 \001(\0132\034.udb.core.common.v1.ApiError" +
+      "R\005error\022 \n\013destination\030\005 \001(\tR\013destinatio" +
+      "n:\035\232\262\031\031\010\001\032\003udb(\260\352\0010\003@\001J\006webrtcP\001\"\335\001\n\027Sta" +
+      "rtTrackEgressRequest\022\033\n\ttenant_id\030\001 \001(\tR" +
+      "\010tenantId\022\027\n\007room_id\030\002 \001(\tR\006roomId\022\031\n\010tr" +
+      "ack_id\030\003 \001(\tR\007trackId\022\026\n\006format\030\004 \001(\tR\006f" +
+      "ormat\022 \n\013destination\030\005 \001(\tR\013destination\022" +
+      "\030\n\007options\030\006 \001(\tR\007options:\035\232\262\031\031\010\001\032\003udb(\260" +
+      "\352\0010\003@\001J\006webrtcP\001\"\211\002\n\030StartTrackEgressRes" +
+      "ponse\022\033\n\tegress_id\030\001 \001(\tR\010egressId\022A\n\006st" +
+      "atus\030\002 \001(\0162).udb.core.webrtc.services.v1" +
+      ".EgressStatusR\006status\022\030\n\007message\030\003 \001(\tR\007" +
+      "message\0222\n\005error\030\004 \001(\0132\034.udb.core.common" +
+      ".v1.ApiErrorR\005error\022 \n\013destination\030\005 \001(\t" +
+      "R\013destination:\035\232\262\031\031\010\001\032\003udb(\260\352\0010\003@\001J\006webr" +
+      "tcP\001\"l\n\021StopEgressRequest\022\033\n\ttenant_id\030\001" +
+      " \001(\tR\010tenantId\022\033\n\tegress_id\030\002 \001(\tR\010egres" +
+      "sId:\035\232\262\031\031\010\001\032\003udb(\260\352\0010\003@\001J\006webrtcP\001\"\341\001\n\022S" +
+      "topEgressResponse\022\033\n\tegress_id\030\001 \001(\tR\010eg" +
+      "ressId\022A\n\006status\030\002 \001(\0162).udb.core.webrtc" +
+      ".services.v1.EgressStatusR\006status\022\030\n\007mes" +
+      "sage\030\003 \001(\tR\007message\0222\n\005error\030\004 \001(\0132\034.udb" +
+      ".core.common.v1.ApiErrorR\005error:\035\232\262\031\031\010\001\032" +
+      "\003udb(\260\352\0010\003@\001J\006webrtcP\001\"\347\001\n\021ListEgressReq" +
+      "uest\022\033\n\ttenant_id\030\001 \001(\tR\010tenantId\022\027\n\007roo" +
+      "m_id\030\002 \001(\tR\006roomId\022A\n\006status\030\003 \001(\0162).udb" +
+      ".core.webrtc.services.v1.EgressStatusR\006s" +
+      "tatus\022\033\n\tpage_size\030\004 \001(\005R\010pageSize\022\035\n\npa" +
+      "ge_token\030\005 \001(\tR\tpageToken:\035\232\262\031\031\010\001\032\003udb(\260" +
+      "\352\0010\003@\001J\006webrtcP\001\"\365\001\n\022ListEgressResponse\022" +
+      "C\n\010egresses\030\001 \003(\0132\'.udb.core.webrtc.serv" +
+      "ices.v1.EgressInfoR\010egresses\022\037\n\013total_co" +
+      "unt\030\002 \001(\005R\ntotalCount\0222\n\005error\030\003 \001(\0132\034.u" +
+      "db.core.common.v1.ApiErrorR\005error\022&\n\017nex" +
+      "t_page_token\030\004 \001(\tR\rnextPageToken:\035\232\262\031\031\010" +
+      "\001\032\003udb(\260\352\0010\003@\001J\006webrtcP\001*\264\001\n\014EgressStatu" +
+      "s\022\035\n\031EGRESS_STATUS_UNSPECIFIED\020\000\022\032\n\026EGRE" +
+      "SS_STATUS_STARTING\020\001\022\030\n\024EGRESS_STATUS_AC" +
+      "TIVE\020\002\022\032\n\026EGRESS_STATUS_STOPPING\020\003\022\031\n\025EG" +
+      "RESS_STATUS_STOPPED\020\004\022\030\n\024EGRESS_STATUS_F" +
+      "AILED\020\005B\212\002\n\037com.udb.core.webrtc.services" +
+      ".v1B\013EgressProtoP\001ZIgithub.com/fahara02/" +
+      "udb/sdk/go/gen/udb/core/webrtc/services/" +
+      "v1;servicesv1\242\002\004UCWS\252\002\033Udb.Core.Webrtc.S" +
+      "ervices.V1\312\002\033Udb\\Core\\Webrtc\\Services\\V1" +
+      "\342\002\'Udb\\GPBMetadata\\Core\\Webrtc\\Services\\" +
+      "V1\352\002\037Udb::Core::Webrtc::Services::V1b\006pr" +
+      "oto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -162,7 +165,7 @@ public final class EgressProto {
     internal_static_udb_core_webrtc_services_v1_EgressInfo_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_udb_core_webrtc_services_v1_EgressInfo_descriptor,
-        new java.lang.String[] { "EgressId", "TenantId", "RoomId", "TrackId", "Kind", "Status", "Destination", "StartedAt", "StoppedAt", });
+        new java.lang.String[] { "EgressId", "TenantId", "RoomId", "TrackId", "Kind", "Status", "Destination", "StartedAt", "StoppedAt", "FailureReason", });
     internal_static_udb_core_webrtc_services_v1_StartRoomCompositeRequest_descriptor =
       getDescriptor().getMessageTypes().get(1);
     internal_static_udb_core_webrtc_services_v1_StartRoomCompositeRequest_fieldAccessorTable = new
@@ -174,7 +177,7 @@ public final class EgressProto {
     internal_static_udb_core_webrtc_services_v1_StartRoomCompositeResponse_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_udb_core_webrtc_services_v1_StartRoomCompositeResponse_descriptor,
-        new java.lang.String[] { "EgressId", "Status", "Message", "Error", });
+        new java.lang.String[] { "EgressId", "Status", "Message", "Error", "Destination", });
     internal_static_udb_core_webrtc_services_v1_StartTrackEgressRequest_descriptor =
       getDescriptor().getMessageTypes().get(3);
     internal_static_udb_core_webrtc_services_v1_StartTrackEgressRequest_fieldAccessorTable = new
@@ -186,7 +189,7 @@ public final class EgressProto {
     internal_static_udb_core_webrtc_services_v1_StartTrackEgressResponse_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_udb_core_webrtc_services_v1_StartTrackEgressResponse_descriptor,
-        new java.lang.String[] { "EgressId", "Status", "Message", "Error", });
+        new java.lang.String[] { "EgressId", "Status", "Message", "Error", "Destination", });
     internal_static_udb_core_webrtc_services_v1_StopEgressRequest_descriptor =
       getDescriptor().getMessageTypes().get(5);
     internal_static_udb_core_webrtc_services_v1_StopEgressRequest_fieldAccessorTable = new

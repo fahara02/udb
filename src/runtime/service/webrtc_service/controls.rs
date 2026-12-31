@@ -586,9 +586,7 @@ impl WebrtcServiceImpl {
                     .await?;
             }
         }
-        let host_present = self
-            .host_present(&mut tx, tenant_id, room_id, None)
-            .await?;
+        let host_present = self.host_present(&mut tx, tenant_id, room_id, None).await?;
         let peers = self.call_peers(&mut tx, tenant_id, room_id).await?;
         tx.commit().await.map_err(|err| fail("commit", err))?;
 

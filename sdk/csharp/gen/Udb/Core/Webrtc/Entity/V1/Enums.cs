@@ -27,26 +27,30 @@ namespace Udb.Core.Webrtc.Entity.V1 {
             "CiV1ZGIvY29yZS93ZWJydGMvZW50aXR5L3YxL2VudW1zLnByb3RvEhl1ZGIu",
             "Y29yZS53ZWJydGMuZW50aXR5LnYxKmoKCVJvb21TdGF0ZRIaChZST09NX1NU",
             "QVRFX1VOU1BFQ0lGSUVEEAASFQoRUk9PTV9TVEFURV9BQ1RJVkUQARITCg9S",
-            "T09NX1NUQVRFX0lETEUQAhIVChFST09NX1NUQVRFX0NMT1NFRBADKrsBCglQ",
+            "T09NX1NUQVRFX0lETEUQAhIVChFST09NX1NUQVRFX0NMT1NFRBADKtMBCglQ",
             "ZWVyU3RhdGUSGgoWUEVFUl9TVEFURV9VTlNQRUNJRklFRBAAEhIKDlBFRVJf",
             "U1RBVEVfTkVXEAESGQoVUEVFUl9TVEFURV9DT05ORUNUSU5HEAISGAoUUEVF",
             "Ul9TVEFURV9DT05ORUNURUQQAxIbChdQRUVSX1NUQVRFX0RJU0NPTk5FQ1RF",
             "RBAEEhUKEVBFRVJfU1RBVEVfRkFJTEVEEAUSFQoRUEVFUl9TVEFURV9DTE9T",
-            "RUQQBip/CglUcmFja0tpbmQSGgoWVFJBQ0tfS0lORF9VTlNQRUNJRklFRBAA",
-            "EhQKEFRSQUNLX0tJTkRfQVVESU8QARIUChBUUkFDS19LSU5EX1ZJREVPEAIS",
-            "FQoRVFJBQ0tfS0lORF9TQ1JFRU4QAxITCg9UUkFDS19LSU5EX0RBVEEQBCpv",
-            "CgpUcmFja1N0YXRlEhsKF1RSQUNLX1NUQVRFX1VOU1BFQ0lGSUVEEAASFgoS",
-            "VFJBQ0tfU1RBVEVfQUNUSVZFEAESFQoRVFJBQ0tfU1RBVEVfTVVURUQQAhIV",
-            "ChFUUkFDS19TVEFURV9FTkRFRBADQvsBCh1jb20udWRiLmNvcmUud2VicnRj",
-            "LmVudGl0eS52MUIKRW51bXNQcm90b1ABWkVnaXRodWIuY29tL2ZhaGFyYTAy",
-            "L3VkYi9zZGsvZ28vZ2VuL3VkYi9jb3JlL3dlYnJ0Yy9lbnRpdHkvdjE7ZW50",
-            "aXR5djGiAgRVQ1dFqgIZVWRiLkNvcmUuV2VicnRjLkVudGl0eS5WMcoCGVVk",
-            "YlxDb3JlXFdlYnJ0Y1xFbnRpdHlcVjHiAiVVZGJcR1BCTWV0YWRhdGFcQ29y",
-            "ZVxXZWJydGNcRW50aXR5XFYx6gIdVWRiOjpDb3JlOjpXZWJydGM6OkVudGl0",
-            "eTo6VjFiBnByb3RvMw=="));
+            "RUQQBhIWChJQRUVSX1NUQVRFX1dBSVRJTkcQByqSAQoIUGVlclJvbGUSGQoV",
+            "UEVFUl9ST0xFX1VOU1BFQ0lGSUVEEAASEgoOUEVFUl9ST0xFX0hPU1QQARIU",
+            "ChBQRUVSX1JPTEVfTUVNQkVSEAISEwoPUEVFUl9ST0xFX0dVRVNUEAMSFAoQ",
+            "UEVFUl9ST0xFX1ZJRVdFUhAEEhYKElBFRVJfUk9MRV9MSVNURU5FUhAFKn8K",
+            "CVRyYWNrS2luZBIaChZUUkFDS19LSU5EX1VOU1BFQ0lGSUVEEAASFAoQVFJB",
+            "Q0tfS0lORF9BVURJTxABEhQKEFRSQUNLX0tJTkRfVklERU8QAhIVChFUUkFD",
+            "S19LSU5EX1NDUkVFThADEhMKD1RSQUNLX0tJTkRfREFUQRAEKm8KClRyYWNr",
+            "U3RhdGUSGwoXVFJBQ0tfU1RBVEVfVU5TUEVDSUZJRUQQABIWChJUUkFDS19T",
+            "VEFURV9BQ1RJVkUQARIVChFUUkFDS19TVEFURV9NVVRFRBACEhUKEVRSQUNL",
+            "X1NUQVRFX0VOREVEEANC+wEKHWNvbS51ZGIuY29yZS53ZWJydGMuZW50aXR5",
+            "LnYxQgpFbnVtc1Byb3RvUAFaRWdpdGh1Yi5jb20vZmFoYXJhMDIvdWRiL3Nk",
+            "ay9nby9nZW4vdWRiL2NvcmUvd2VicnRjL2VudGl0eS92MTtlbnRpdHl2MaIC",
+            "BFVDV0WqAhlVZGIuQ29yZS5XZWJydGMuRW50aXR5LlYxygIZVWRiXENvcmVc",
+            "V2VicnRjXEVudGl0eVxWMeICJVVkYlxHUEJNZXRhZGF0YVxDb3JlXFdlYnJ0",
+            "Y1xFbnRpdHlcVjHqAh1VZGI6OkNvcmU6OldlYnJ0Yzo6RW50aXR5OjpWMWIG",
+            "cHJvdG8z"));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
-          new pbr::GeneratedClrTypeInfo(new[] {typeof(global::Udb.Core.Webrtc.Entity.V1.RoomState), typeof(global::Udb.Core.Webrtc.Entity.V1.PeerState), typeof(global::Udb.Core.Webrtc.Entity.V1.TrackKind), typeof(global::Udb.Core.Webrtc.Entity.V1.TrackState), }, null, null));
+          new pbr::GeneratedClrTypeInfo(new[] {typeof(global::Udb.Core.Webrtc.Entity.V1.RoomState), typeof(global::Udb.Core.Webrtc.Entity.V1.PeerState), typeof(global::Udb.Core.Webrtc.Entity.V1.PeerRole), typeof(global::Udb.Core.Webrtc.Entity.V1.TrackKind), typeof(global::Udb.Core.Webrtc.Entity.V1.TrackState), }, null, null));
     }
     #endregion
 
@@ -67,6 +71,39 @@ namespace Udb.Core.Webrtc.Entity.V1 {
     [pbr::OriginalName("PEER_STATE_DISCONNECTED")] Disconnected = 4,
     [pbr::OriginalName("PEER_STATE_FAILED")] Failed = 5,
     [pbr::OriginalName("PEER_STATE_CLOSED")] Closed = 6,
+    /// <summary>
+    /// Outside, until a host lets the person in or turns them away.
+    /// </summary>
+    [pbr::OriginalName("PEER_STATE_WAITING")] Waiting = 7,
+  }
+
+  /// <summary>
+  /// What a person may do in the call.
+  /// </summary>
+  public enum PeerRole {
+    [pbr::OriginalName("PEER_ROLE_UNSPECIFIED")] Unspecified = 0,
+    /// <summary>
+    /// Speaks and shows, and controls the call: lets people in, changes roles, mutes,
+    /// removes, ends it.
+    /// </summary>
+    [pbr::OriginalName("PEER_ROLE_HOST")] Host = 1,
+    /// <summary>
+    /// Speaks and shows.
+    /// </summary>
+    [pbr::OriginalName("PEER_ROLE_MEMBER")] Member = 2,
+    /// <summary>
+    /// Joined with a guest pass. Speaks and shows; never controls the call.
+    /// </summary>
+    [pbr::OriginalName("PEER_ROLE_GUEST")] Guest = 3,
+    /// <summary>
+    /// Sees and hears, and may write messages.
+    /// </summary>
+    [pbr::OriginalName("PEER_ROLE_VIEWER")] Viewer = 4,
+    /// <summary>
+    /// A program that only receives, for example to transcribe the call. The media
+    /// server does not show it to the others, so tell the people in the call about it.
+    /// </summary>
+    [pbr::OriginalName("PEER_ROLE_LISTENER")] Listener = 5,
   }
 
   public enum TrackKind {

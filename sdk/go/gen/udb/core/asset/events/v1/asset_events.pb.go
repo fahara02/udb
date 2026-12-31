@@ -410,7 +410,7 @@ const file_udb_core_asset_events_v1_asset_events_proto_rawDesc = "" +
 	"\basset_id\x18\x02 \x01(\tR\aassetId\x12\x1b\n" +
 	"\ttenant_id\x18\x03 \x01(\tR\btenantId\x128\n" +
 	"\ttimestamp\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\ttimestamp:y\x92\xb2\x19u\n" +
-	"(udb.core.asset.events.v1.AssetRegistered\x12\x1dudb.asset.asset_registered.v1\x1a\ttenant_id\"\bstandard*\rat_least_once2\x06stable\"\xba\x02\n" +
+	"(udb.core.asset.events.v1.AssetRegistered\x12\x1dudb.asset.asset.registered.v1\x1a\ttenant_id\"\bstandard*\rat_least_once2\x06stable\"\xba\x02\n" +
 	"\x0fPipelineStarted\x12\x19\n" +
 	"\bevent_id\x18\x01 \x01(\tR\aeventId\x12\x1f\n" +
 	"\vinstance_id\x18\x02 \x01(\tR\n" +
@@ -418,15 +418,15 @@ const file_udb_core_asset_events_v1_asset_events_proto_rawDesc = "" +
 	"\basset_id\x18\x03 \x01(\tR\aassetId\x12\x1b\n" +
 	"\ttenant_id\x18\x04 \x01(\tR\btenantId\x128\n" +
 	"\ttimestamp\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\ttimestamp:y\x92\xb2\x19u\n" +
-	"(udb.core.asset.events.v1.PipelineStarted\x12\x1dudb.asset.pipeline_started.v1\x1a\ttenant_id\"\bstandard*\rat_least_once2\x06stable\"\xb2\x02\n" +
+	"(udb.core.asset.events.v1.PipelineStarted\x12\x1dudb.asset.pipeline.started.v1\x1a\ttenant_id\"\bstandard*\rat_least_once2\x06stable\"\xbb\x02\n" +
 	"\rStepCompleted\x12\x19\n" +
 	"\bevent_id\x18\x01 \x01(\tR\aeventId\x12\x17\n" +
 	"\astep_id\x18\x02 \x01(\tR\x06stepId\x12\x1f\n" +
 	"\vinstance_id\x18\x03 \x01(\tR\n" +
 	"instanceId\x12\x1b\n" +
 	"\ttenant_id\x18\x04 \x01(\tR\btenantId\x128\n" +
-	"\ttimestamp\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\ttimestamp:u\x92\xb2\x19q\n" +
-	"&udb.core.asset.events.v1.StepCompleted\x12\x1budb.asset.step_completed.v1\x1a\ttenant_id\"\bstandard*\rat_least_once2\x06stable\"\xc0\x02\n" +
+	"\ttimestamp\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\ttimestamp:~\x92\xb2\x19z\n" +
+	"&udb.core.asset.events.v1.StepCompleted\x12$udb.asset.pipeline.step_completed.v1\x1a\ttenant_id\"\bstandard*\rat_least_once2\x06stable\"\xc0\x02\n" +
 	"\x11PipelineCompleted\x12\x19\n" +
 	"\bevent_id\x18\x01 \x01(\tR\aeventId\x12\x1f\n" +
 	"\vinstance_id\x18\x02 \x01(\tR\n" +
@@ -434,7 +434,7 @@ const file_udb_core_asset_events_v1_asset_events_proto_rawDesc = "" +
 	"\basset_id\x18\x03 \x01(\tR\aassetId\x12\x1b\n" +
 	"\ttenant_id\x18\x04 \x01(\tR\btenantId\x128\n" +
 	"\ttimestamp\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\ttimestamp:}\x92\xb2\x19y\n" +
-	"*udb.core.asset.events.v1.PipelineCompleted\x12\x1fudb.asset.pipeline_completed.v1\x1a\ttenant_id\"\bstandard*\rat_least_once2\x06stable\"\xb7\x02\n" +
+	"*udb.core.asset.events.v1.PipelineCompleted\x12\x1fudb.asset.pipeline.completed.v1\x1a\ttenant_id\"\bstandard*\rat_least_once2\x06stable\"\xb7\x02\n" +
 	"\x0ePipelineFailed\x12\x19\n" +
 	"\bevent_id\x18\x01 \x01(\tR\aeventId\x12\x1f\n" +
 	"\vinstance_id\x18\x02 \x01(\tR\n" +
@@ -442,7 +442,7 @@ const file_udb_core_asset_events_v1_asset_events_proto_rawDesc = "" +
 	"\basset_id\x18\x03 \x01(\tR\aassetId\x12\x1b\n" +
 	"\ttenant_id\x18\x04 \x01(\tR\btenantId\x128\n" +
 	"\ttimestamp\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\ttimestamp:w\x92\xb2\x19s\n" +
-	"'udb.core.asset.events.v1.PipelineFailed\x12\x1cudb.asset.pipeline_failed.v1\x1a\ttenant_id\"\bstandard*\rat_least_once2\x06stableB\xfb\x01\n" +
+	"'udb.core.asset.events.v1.PipelineFailed\x12\x1cudb.asset.pipeline.failed.v1\x1a\ttenant_id\"\bstandard*\rat_least_once2\x06stableB\xfb\x01\n" +
 	"\x1ccom.udb.core.asset.events.v1B\x10AssetEventsProtoP\x01ZDgithub.com/fahara02/udb/sdk/go/gen/udb/core/asset/events/v1;eventsv1\xa2\x02\x04UCAE\xaa\x02\x18Udb.Core.Asset.Events.V1\xca\x02\x18Udb\\Core\\Asset\\Events\\V1\xe2\x02$Udb\\GPBMetadata\\Core\\Asset\\Events\\V1\xea\x02\x1cUdb::Core::Asset::Events::V1b\x06proto3"
 
 var (

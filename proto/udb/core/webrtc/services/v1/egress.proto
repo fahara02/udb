@@ -65,6 +65,8 @@ message EgressInfo {
   string destination = 7;
   google.protobuf.Timestamp started_at = 8;
   google.protobuf.Timestamp stopped_at = 9;
+  // Why it failed, in the recorder's words; set with EGRESS_STATUS_FAILED.
+  string failure_reason = 10;
 }
 
 // Start a composite (mixed) recording/egress of an entire room.

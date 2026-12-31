@@ -6,6 +6,12 @@
 package com.udb.core.common.v1;
 
 /**
+ * <pre>
+ * The kind of credential the broker classifies a request as, matched against
+ * the RPC's `endpoint_security.allowed_credential_types`. A kind listed there
+ * does not say which header carries it.
+ * </pre>
+ *
  * Protobuf enum {@code udb.core.common.v1.CredentialType}
  */
 @com.google.protobuf.Generated
@@ -20,6 +26,16 @@ public enum CredentialType
    */
   CREDENTIAL_TYPE_BEARER_JWT(1),
   /**
+   * <pre>
+   * A bearer JWT whose `auth_method` claim is "session". It is NOT a raw
+   * session token: a session header (`x-udb-session`, `x-udb-session-id`,
+   * `x-session-id` or `Authorization: Session ...`) is refused on every RPC,
+   * whether or not the RPC lists SESSION. Send `authorization: Bearer &lt;token&gt;`.
+   * The bearer a sign-in returns names its sign-in method (password, OTP, MFA,
+   * ...) and counts as BEARER_JWT, so an RPC open to signed-in people must list
+   * BEARER_JWT; listing SESSION alone does not admit them.
+   * </pre>
+   *
    * <code>CREDENTIAL_TYPE_SESSION = 2;</code>
    */
   CREDENTIAL_TYPE_SESSION(2),
@@ -72,6 +88,16 @@ public enum CredentialType
    */
   public static final int CREDENTIAL_TYPE_BEARER_JWT_VALUE = 1;
   /**
+   * <pre>
+   * A bearer JWT whose `auth_method` claim is "session". It is NOT a raw
+   * session token: a session header (`x-udb-session`, `x-udb-session-id`,
+   * `x-session-id` or `Authorization: Session ...`) is refused on every RPC,
+   * whether or not the RPC lists SESSION. Send `authorization: Bearer &lt;token&gt;`.
+   * The bearer a sign-in returns names its sign-in method (password, OTP, MFA,
+   * ...) and counts as BEARER_JWT, so an RPC open to signed-in people must list
+   * BEARER_JWT; listing SESSION alone does not admit them.
+   * </pre>
+   *
    * <code>CREDENTIAL_TYPE_SESSION = 2;</code>
    */
   public static final int CREDENTIAL_TYPE_SESSION_VALUE = 2;

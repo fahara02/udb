@@ -2063,6 +2063,7 @@ message CreateGuestPassRequest {
     generate_minimal_example: true
   };
   string tenant_id = 1;
+  // The room the pass opens: the server-assigned room_id of CreateRoom, a UUID.
   string room_id = 2;
   // What the pass is for, at most 255 characters. Guests do not see it.
   string label = 3;

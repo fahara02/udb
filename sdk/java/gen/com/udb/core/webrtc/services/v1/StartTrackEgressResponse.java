@@ -31,6 +31,7 @@ private static final long serialVersionUID = 0L;
     egressId_ = "";
     status_ = 0;
     message_ = "";
+    destination_ = "";
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -181,6 +182,53 @@ private static final long serialVersionUID = 0L;
     return error_ == null ? com.udb.core.common.v1.ApiError.getDefaultInstance() : error_;
   }
 
+  public static final int DESTINATION_FIELD_NUMBER = 5;
+  @SuppressWarnings("serial")
+  private volatile java.lang.Object destination_ = "";
+  /**
+   * <pre>
+   * Where the recording is written, in the bucket of the object store.
+   * </pre>
+   *
+   * <code>string destination = 5 [json_name = "destination"];</code>
+   * @return The destination.
+   */
+  @java.lang.Override
+  public java.lang.String getDestination() {
+    java.lang.Object ref = destination_;
+    if (ref instanceof java.lang.String) {
+      return (java.lang.String) ref;
+    } else {
+      com.google.protobuf.ByteString bs =
+          (com.google.protobuf.ByteString) ref;
+      java.lang.String s = bs.toStringUtf8();
+      destination_ = s;
+      return s;
+    }
+  }
+  /**
+   * <pre>
+   * Where the recording is written, in the bucket of the object store.
+   * </pre>
+   *
+   * <code>string destination = 5 [json_name = "destination"];</code>
+   * @return The bytes for destination.
+   */
+  @java.lang.Override
+  public com.google.protobuf.ByteString
+      getDestinationBytes() {
+    java.lang.Object ref = destination_;
+    if (ref instanceof java.lang.String) {
+      com.google.protobuf.ByteString b =
+          com.google.protobuf.ByteString.copyFromUtf8(
+              (java.lang.String) ref);
+      destination_ = b;
+      return b;
+    } else {
+      return (com.google.protobuf.ByteString) ref;
+    }
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -207,6 +255,9 @@ private static final long serialVersionUID = 0L;
     if (((bitField0_ & 0x00000001) != 0)) {
       output.writeMessage(4, getError());
     }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(destination_)) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 5, destination_);
+    }
     getUnknownFields().writeTo(output);
   }
 
@@ -229,6 +280,9 @@ private static final long serialVersionUID = 0L;
     if (((bitField0_ & 0x00000001) != 0)) {
       size += com.google.protobuf.CodedOutputStream
         .computeMessageSize(4, getError());
+    }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(destination_)) {
+      size += com.google.protobuf.GeneratedMessage.computeStringSize(5, destination_);
     }
     size += getUnknownFields().getSerializedSize();
     memoizedSize = size;
@@ -255,6 +309,8 @@ private static final long serialVersionUID = 0L;
       if (!getError()
           .equals(other.getError())) return false;
     }
+    if (!getDestination()
+        .equals(other.getDestination())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -276,6 +332,8 @@ private static final long serialVersionUID = 0L;
       hash = (37 * hash) + ERROR_FIELD_NUMBER;
       hash = (53 * hash) + getError().hashCode();
     }
+    hash = (37 * hash) + DESTINATION_FIELD_NUMBER;
+    hash = (53 * hash) + getDestination().hashCode();
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -421,6 +479,7 @@ private static final long serialVersionUID = 0L;
         errorBuilder_.dispose();
         errorBuilder_ = null;
       }
+      destination_ = "";
       return this;
     }
 
@@ -470,6 +529,9 @@ private static final long serialVersionUID = 0L;
             : errorBuilder_.build();
         to_bitField0_ |= 0x00000001;
       }
+      if (((from_bitField0_ & 0x00000010) != 0)) {
+        result.destination_ = destination_;
+      }
       result.bitField0_ |= to_bitField0_;
     }
 
@@ -500,6 +562,11 @@ private static final long serialVersionUID = 0L;
       }
       if (other.hasError()) {
         mergeError(other.getError());
+      }
+      if (!other.getDestination().isEmpty()) {
+        destination_ = other.destination_;
+        bitField0_ |= 0x00000010;
+        onChanged();
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -549,6 +616,11 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000008;
               break;
             } // case 34
+            case 42: {
+              destination_ = input.readStringRequireUtf8();
+              bitField0_ |= 0x00000010;
+              break;
+            } // case 42
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -916,6 +988,98 @@ private static final long serialVersionUID = 0L;
         error_ = null;
       }
       return errorBuilder_;
+    }
+
+    private java.lang.Object destination_ = "";
+    /**
+     * <pre>
+     * Where the recording is written, in the bucket of the object store.
+     * </pre>
+     *
+     * <code>string destination = 5 [json_name = "destination"];</code>
+     * @return The destination.
+     */
+    public java.lang.String getDestination() {
+      java.lang.Object ref = destination_;
+      if (!(ref instanceof java.lang.String)) {
+        com.google.protobuf.ByteString bs =
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        destination_ = s;
+        return s;
+      } else {
+        return (java.lang.String) ref;
+      }
+    }
+    /**
+     * <pre>
+     * Where the recording is written, in the bucket of the object store.
+     * </pre>
+     *
+     * <code>string destination = 5 [json_name = "destination"];</code>
+     * @return The bytes for destination.
+     */
+    public com.google.protobuf.ByteString
+        getDestinationBytes() {
+      java.lang.Object ref = destination_;
+      if (ref instanceof String) {
+        com.google.protobuf.ByteString b =
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        destination_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+    /**
+     * <pre>
+     * Where the recording is written, in the bucket of the object store.
+     * </pre>
+     *
+     * <code>string destination = 5 [json_name = "destination"];</code>
+     * @param value The destination to set.
+     * @return This builder for chaining.
+     */
+    public Builder setDestination(
+        java.lang.String value) {
+      if (value == null) { throw new NullPointerException(); }
+      destination_ = value;
+      bitField0_ |= 0x00000010;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Where the recording is written, in the bucket of the object store.
+     * </pre>
+     *
+     * <code>string destination = 5 [json_name = "destination"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearDestination() {
+      destination_ = getDefaultInstance().getDestination();
+      bitField0_ = (bitField0_ & ~0x00000010);
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Where the recording is written, in the bucket of the object store.
+     * </pre>
+     *
+     * <code>string destination = 5 [json_name = "destination"];</code>
+     * @param value The bytes for destination to set.
+     * @return This builder for chaining.
+     */
+    public Builder setDestinationBytes(
+        com.google.protobuf.ByteString value) {
+      if (value == null) { throw new NullPointerException(); }
+      checkByteStringIsUtf8(value);
+      destination_ = value;
+      bitField0_ |= 0x00000010;
+      onChanged();
+      return this;
     }
 
     // @@protoc_insertion_point(builder_scope:udb.core.webrtc.services.v1.StartTrackEgressResponse)

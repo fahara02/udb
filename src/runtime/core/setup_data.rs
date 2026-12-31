@@ -729,15 +729,29 @@ impl DataBrokerRuntime {
                 validation.errors.join("; ")
             ));
         }
-        Ok(Self::from_config_unchecked(config).await)
+        Ok(Self::from_config_unchecked(config, false).await)
+    }
+
+    /// [`Self::try_from_config`] for a command that only looks: it connects like a
+    /// broker and creates no system table anywhere.
+    pub(crate) async fn try_from_config_inspecting(config: UdbConfig) -> Result<Self, String> {
+        let validation = config.validate();
+        if !validation.passed {
+            return Err(format!(
+                "UDB config validation failed: {}",
+                validation.errors.join("; ")
+            ));
+        }
+        Ok(Self::from_config_unchecked(config, true).await)
     }
 
     pub async fn from_config(config: UdbConfig) -> Self {
-        Self::from_config_unchecked(config).await
+        Self::from_config_unchecked(config, false).await
     }
 
-    async fn from_config_unchecked(config: UdbConfig) -> Self {
+    async fn from_config_unchecked(config: UdbConfig, inspect_only: bool) -> Self {
         let mut runtime = Self {
+            inspect_only,
             channels: crate::runtime::channels::ChannelManager::from_settings(&config.channels),
             config: config.clone(),
             ..Self::default()
@@ -11863,10 +11877,12 @@ async fn register_postgres_canonical_store(
     // the same cold database cannot race this DDL (`relation "outbox_events"
     // already exists`), leave the canonical store unregistered and then trip the
     // production outbox consistency assertion.
-    crate::runtime::system::with_startup_ddl_lock(pool, "system_store", || {
-        ensure_full_system_store_tables(&store)
-    })
-    .await?;
+    if !runtime.inspect_only {
+        crate::runtime::system::with_startup_ddl_lock(pool, "system_store", || {
+            ensure_full_system_store_tables(&store)
+        })
+        .await?;
+    }
     let store: std::sync::Arc<dyn SystemStores> = std::sync::Arc::new(store);
     runtime.register_full_canonical_store(store);
     Ok(())
@@ -12155,7 +12171,11 @@ pub(crate) async fn register_mysql(ctx: &mut RegisterCtx<'_>) {
                 // database — not the Postgres double-quoted `schema.table`.
                 let outbox_relation = CdcConfig::current().outbox_relation_mysql();
                 let store = MysqlCanonicalStore::new(pool.clone(), "primary", outbox_relation);
-                match ensure_full_system_store_tables(&store).await {
+                match if runtime.inspect_only {
+                    Ok(())
+                } else {
+                    ensure_full_system_store_tables(&store).await
+                } {
                     Ok(()) => {
                         let store: std::sync::Arc<dyn SystemStores> = std::sync::Arc::new(store);
                         runtime.register_full_canonical_store(store);
@@ -12231,7 +12251,11 @@ pub(crate) async fn register_sqlite(ctx: &mut RegisterCtx<'_>) {
                 // `[A-Za-z0-9_]+` table name — pass the unquoted table.
                 let outbox_table = CdcConfig::current().outbox_table_bare();
                 let store = SqliteCanonicalStore::new(pool.clone(), "primary", outbox_table);
-                match ensure_full_system_store_tables(&store).await {
+                match if runtime.inspect_only {
+                    Ok(())
+                } else {
+                    ensure_full_system_store_tables(&store).await
+                } {
                     Ok(()) => {
                         let store: std::sync::Arc<dyn SystemStores> = std::sync::Arc::new(store);
                         runtime.register_full_canonical_store(store);
@@ -12296,7 +12320,7 @@ pub(crate) async fn register_elasticsearch(ctx: &mut RegisterCtx<'_>) {
         use crate::runtime::canonical_store::vector_system::VectorSystemCanonicalStore;
 
         let store = VectorSystemCanonicalStore::new_elasticsearch(client.clone(), "primary");
-        match CanonicalStore::ensure_system_tables(&store).await {
+        match if runtime.inspect_only { Ok(()) } else { CanonicalStore::ensure_system_tables(&store).await } {
             Ok(()) => {
                 let store: std::sync::Arc<dyn SystemStores> = std::sync::Arc::new(store);
                 runtime.register_full_canonical_store(store);
@@ -12512,7 +12536,11 @@ pub(crate) async fn register_mssql(ctx: &mut RegisterCtx<'_>) {
                 use crate::runtime::cdc::CdcConfig;
                 let outbox_relation = CdcConfig::current().outbox_relation_mssql();
                 let store = MssqlCanonicalStore::new(client.clone(), "primary", outbox_relation);
-                match ensure_full_system_store_tables(&store).await {
+                match if runtime.inspect_only {
+                    Ok(())
+                } else {
+                    ensure_full_system_store_tables(&store).await
+                } {
                     Ok(()) => {
                         let store: std::sync::Arc<dyn SystemStores> = std::sync::Arc::new(store);
                         runtime.register_full_canonical_store(store);
@@ -12566,7 +12594,11 @@ pub(crate) async fn register_weaviate(ctx: &mut RegisterCtx<'_>) {
         use crate::runtime::canonical_store::vector_system::VectorSystemCanonicalStore;
 
         let store = VectorSystemCanonicalStore::new_weaviate(client.clone(), "primary");
-        match CanonicalStore::ensure_system_tables(&store).await {
+        match if runtime.inspect_only {
+            Ok(())
+        } else {
+            CanonicalStore::ensure_system_tables(&store).await
+        } {
             Ok(()) => {
                 let store: std::sync::Arc<dyn SystemStores> = std::sync::Arc::new(store);
                 runtime.register_full_canonical_store(store);
@@ -12631,7 +12663,11 @@ pub(crate) async fn register_pinecone(ctx: &mut RegisterCtx<'_>) {
         use crate::runtime::canonical_store::vector_system::VectorSystemCanonicalStore;
 
         let store = VectorSystemCanonicalStore::new_pinecone(client.clone(), "primary");
-        match CanonicalStore::ensure_system_tables(&store).await {
+        match if runtime.inspect_only {
+            Ok(())
+        } else {
+            CanonicalStore::ensure_system_tables(&store).await
+        } {
             Ok(()) => {
                 let store: std::sync::Arc<dyn SystemStores> = std::sync::Arc::new(store);
                 runtime.register_full_canonical_store(store);
@@ -12682,7 +12718,11 @@ pub(crate) async fn register_cassandra(ctx: &mut RegisterCtx<'_>) {
                         "udb",
                         "udb_outbox_events",
                     );
-                    match CanonicalStore::ensure_system_tables(&store).await {
+                    match if runtime.inspect_only {
+                        Ok(())
+                    } else {
+                        CanonicalStore::ensure_system_tables(&store).await
+                    } {
                         Ok(()) => {
                             let store: std::sync::Arc<dyn SystemStores> =
                                 std::sync::Arc::new(store);
@@ -12819,7 +12859,7 @@ pub(crate) async fn register_redis(ctx: &mut RegisterCtx<'_>) {
                     use crate::runtime::canonical_store::SystemStores;
                     use crate::runtime::canonical_store::redis::RedisCanonicalStore;
                     let store = RedisCanonicalStore::new(client.clone(), "default");
-                    match CanonicalStore::ensure_system_tables(&store).await {
+                    match if runtime.inspect_only { Ok(()) } else { CanonicalStore::ensure_system_tables(&store).await } {
                         Ok(()) => {
                             let store: std::sync::Arc<dyn SystemStores> =
                                 std::sync::Arc::new(store);
@@ -12866,7 +12906,7 @@ pub(crate) async fn register_redis(ctx: &mut RegisterCtx<'_>) {
                     use crate::runtime::canonical_store::SystemStores;
                     use crate::runtime::canonical_store::redis::RedisCanonicalStore;
                     let store = RedisCanonicalStore::new(client.clone(), instance.name.clone());
-                    match CanonicalStore::ensure_system_tables(&store).await {
+                    match if runtime.inspect_only { Ok(()) } else { CanonicalStore::ensure_system_tables(&store).await } {
                         Ok(()) => {
                             let store: std::sync::Arc<dyn SystemStores> =
                                 std::sync::Arc::new(store);
@@ -12942,7 +12982,7 @@ pub(crate) async fn register_qdrant(ctx: &mut RegisterCtx<'_>) {
             use crate::runtime::canonical_store::qdrant::QdrantCanonicalStore;
 
             let store = QdrantCanonicalStore::new(client.clone(), "default");
-            match CanonicalStore::ensure_system_tables(&store).await {
+            match if runtime.inspect_only { Ok(()) } else { CanonicalStore::ensure_system_tables(&store).await } {
                 Ok(()) => {
                     let store: std::sync::Arc<dyn SystemStores> = std::sync::Arc::new(store);
                     runtime.register_full_canonical_store(store);
@@ -12988,7 +13028,7 @@ pub(crate) async fn register_qdrant(ctx: &mut RegisterCtx<'_>) {
                 use crate::runtime::canonical_store::qdrant::QdrantCanonicalStore;
 
                 let store = QdrantCanonicalStore::new(client.clone(), instance.name.clone());
-                match CanonicalStore::ensure_system_tables(&store).await {
+                match if runtime.inspect_only { Ok(()) } else { CanonicalStore::ensure_system_tables(&store).await } {
                     Ok(()) => {
                         let store: std::sync::Arc<dyn SystemStores> = std::sync::Arc::new(store);
                         runtime.register_full_canonical_store(store);
@@ -13148,7 +13188,11 @@ pub(crate) async fn register_mongodb(ctx: &mut RegisterCtx<'_>) {
                         "primary",
                         "udb_outbox_events",
                     ) {
-                        match CanonicalStore::ensure_system_tables(&store).await {
+                        match if runtime.inspect_only {
+                            Ok(())
+                        } else {
+                            CanonicalStore::ensure_system_tables(&store).await
+                        } {
                             Ok(()) => {
                                 let store: std::sync::Arc<dyn SystemStores> =
                                     std::sync::Arc::new(store);
@@ -13212,7 +13256,11 @@ pub(crate) async fn register_neo4j(ctx: &mut RegisterCtx<'_>) {
                 use crate::runtime::canonical_store::SystemStores;
                 use crate::runtime::canonical_store::neo4j::Neo4jCanonicalStore;
                 let store = Neo4jCanonicalStore::new(executor.clone(), "primary");
-                match CanonicalStore::ensure_system_tables(&store).await {
+                match if runtime.inspect_only {
+                    Ok(())
+                } else {
+                    CanonicalStore::ensure_system_tables(&store).await
+                } {
                     Ok(()) => {
                         let store: std::sync::Arc<dyn SystemStores> = std::sync::Arc::new(store);
                         runtime.register_full_canonical_store(store);
@@ -13277,7 +13325,11 @@ pub(crate) async fn register_clickhouse(ctx: &mut RegisterCtx<'_>) {
                     use crate::runtime::canonical_store::clickhouse::ClickHouseCanonicalStore;
                     let db = executor.database().to_string();
                     let store = ClickHouseCanonicalStore::new(executor.clone(), "primary", db);
-                    match CanonicalStore::ensure_system_tables(&store).await {
+                    match if runtime.inspect_only {
+                        Ok(())
+                    } else {
+                        CanonicalStore::ensure_system_tables(&store).await
+                    } {
                         Ok(()) => {
                             let store: std::sync::Arc<dyn SystemStores> =
                                 std::sync::Arc::new(store);

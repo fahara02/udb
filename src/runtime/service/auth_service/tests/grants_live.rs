@@ -2204,6 +2204,106 @@ async fn live_postgres_service_bearers_carry_filtered_bound_roles() {
     cleanup_native_auth_db(&pool).await;
 }
 
+/// The platform role is taken away: tokens issued with it end at the next call, and
+/// the person's own refresh goes on without it. Another role stays until its token ends.
+#[tokio::test]
+#[ignore = "requires live Postgres"]
+async fn live_postgres_a_revoked_platform_admin_loses_it_at_the_next_call() {
+    use crate::proto::udb::core::authz::services::v1 as authz_pb;
+    use crate::proto::udb::core::authz::services::v1::authz_service_server::AuthzService;
+
+    let _guard = live_auth_db_lock().lock().await;
+    let pool = live_pg_pool().await;
+    migrate_native_auth_db(&pool).await;
+    let broker = native_broker_service().await;
+    let (_, authz, _) = broker.build_auth_services();
+    let svc =
+        authn_service_with_jwt(pool.clone()).with_authz_snapshot(Some(broker.authz_snapshot()));
+    let password = "CorrectHorse1!";
+    let code = crate::runtime::service::auth_service::PLATFORM_ADMIN_ROLE_CODE;
+    let name = format!("platform_revoked_{}", uuid::Uuid::new_v4().simple());
+    let email = format!("{name}@example.com");
+    // Another platform admin, who takes the role away.
+    let actor = test_claim_context(
+        &uuid::Uuid::new_v4().to_string(),
+        "acme",
+        "billing",
+        &["udb:admin", "udb:platform_admin"],
+        &[code],
+    );
+    for round in 0..2 {
+        // The only way to the role: offline, beside the database.
+        let user = crate::runtime::service::bootstrap_platform_admin_user(
+            &live_pg_dsn(),
+            &name,
+            &email,
+            password,
+            "acme",
+            "billing",
+        )
+        .await
+        .expect("give the role");
+        authz.warm_shared_snapshot().await;
+        let login = svc
+            .login(Request::new(login_request(&email, password)))
+            .await
+            .expect("login")
+            .into_inner();
+        let before = validate_access_token(&svc, login.access_token.clone()).await;
+        assert!(before.valid && before.roles.iter().any(|held| held == code));
+
+        let held = scope_claim_context_for_test(
+            actor.clone(),
+            authz.list_user_roles(Request::new(authz_pb::ListUserRolesRequest {
+                user_id: user.user_id.clone(),
+                ..Default::default()
+            })),
+        )
+        .await
+        .expect("list the roles")
+        .into_inner()
+        .user_roles;
+        let assignment = held
+            .iter()
+            .find(|held| {
+                held.role_id == crate::runtime::service::auth_service::SYSTEM_PLATFORM_ADMIN_ROLE_ID
+            })
+            .expect("a platform admin sees the platform assignment");
+        let mut request = Request::new(authz_pb::RevokeRoleRequest {
+            user_role_id: assignment.user_role_id.clone(),
+            reason: "left".to_string(),
+            ..Default::default()
+        });
+        request
+            .metadata_mut()
+            .insert("x-tenant-id", "acme".parse().unwrap());
+        assert!(
+            scope_claim_context_for_test(actor.clone(), authz.revoke_role(request))
+                .await
+                .expect("revoke the role")
+                .into_inner()
+                .revoked
+        );
+        let after = validate_access_token(&svc, login.access_token.clone()).await;
+        assert!(!after.valid, "round {round}: the live token ends");
+        let refreshed = svc
+            .refresh_token(Request::new(authn_pb::RefreshTokenRequest {
+                refresh_token: login.refresh_token.clone(),
+                ..Default::default()
+            }))
+            .await
+            .expect("the person stays signed in")
+            .into_inner();
+        let now = validate_access_token(&svc, refreshed.access_token).await;
+        assert!(
+            now.valid && !now.roles.iter().any(|held| held == code),
+            "round {round}: without the role, got {:?}",
+            now.roles
+        );
+    }
+    cleanup_native_auth_db(&pool).await;
+}
+
 #[tokio::test]
 #[ignore = "requires live Postgres; run with UDB_LIVE_AUTH_TESTS=1 cargo test --lib live_postgres_role_token_scopes_ride_person_bearers_only -- --ignored --nocapture"]
 async fn live_postgres_role_token_scopes_ride_person_bearers_only() {
@@ -2416,5 +2516,98 @@ async fn live_postgres_sign_in_after_offline_bootstrap_carries_the_new_role() {
         validated.scopes
     );
 
+    cleanup_native_auth_db(&pool).await;
+}
+
+/// `udb policy diff|apply` against a real policy table: the preview names the
+/// decisions that change, the apply makes them, and an unnamed removal stops.
+#[tokio::test]
+#[ignore = "requires live Postgres with the native authz schema"]
+async fn live_postgres_a_policy_file_previews_what_it_then_changes() {
+    use crate::runtime::authz::AuthzPolicy;
+    use crate::runtime::service::{
+        PolicyReconcileOptions, normalize_declared_policies, preview_authz_policies_offline,
+        reconcile_authz_policies_offline_with,
+    };
+    let _guard = live_auth_db_lock().lock().await;
+    let pool = live_pg_pool().await;
+    migrate_native_auth_db(&pool).await;
+    let dsn = live_pg_dsn();
+    let tenant = uuid::Uuid::new_v4().to_string();
+    let rule = |action: &str| AuthzPolicy {
+        role: "app".to_string(),
+        action: action.to_string(),
+        resource: "acme.v1.Note".to_string(),
+        ..Default::default()
+    };
+    let file = |actions: &[&str]| {
+        normalize_declared_policies(&tenant, actions.iter().map(|action| rule(action)).collect())
+            .expect("valid policies")
+    };
+    let apply = |removals: Vec<String>| PolicyReconcileOptions {
+        apply: true,
+        additive: false,
+        allowed_removals: removals,
+    };
+
+    let first = file(&["Select", "Delete"]);
+    let preview = preview_authz_policies_offline(&dsn, &tenant, first.clone(), false, true)
+        .await
+        .expect("preview on an empty tenant")
+        .decisions
+        .expect("decisions");
+    assert_eq!(preview.engine_errors, 0);
+    assert_eq!(preview.deny_to_allow.len(), 2, "{preview:?}");
+    assert!(preview.allow_to_deny.is_empty());
+    let done = reconcile_authz_policies_offline_with(&dsn, &tenant, first, apply(vec![]), "test")
+        .await
+        .expect("apply");
+    assert_eq!(done.added.len(), 2);
+
+    let second = file(&["Select", "Upsert"]);
+    let preview = preview_authz_policies_offline(&dsn, &tenant, second.clone(), false, true)
+        .await
+        .expect("preview a change")
+        .decisions
+        .expect("decisions");
+    let actions = |cases: &[crate::runtime::authz::preview::DecisionCase]| {
+        cases
+            .iter()
+            .map(|case| case.action.clone())
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(actions(&preview.allow_to_deny), vec!["Delete"]);
+    assert_eq!(actions(&preview.deny_to_allow), vec!["Upsert"]);
+
+    let refused =
+        reconcile_authz_policies_offline_with(&dsn, &tenant, second.clone(), apply(vec![]), "test")
+            .await
+            .expect_err("a removal must be named");
+    let removed = reconcile_authz_policies_offline_with(
+        &dsn,
+        &tenant,
+        second.clone(),
+        PolicyReconcileOptions::default(),
+        "test",
+    )
+    .await
+    .expect("diff")
+    .removed;
+    assert!(refused.contains(&removed[0].id), "{refused}");
+    reconcile_authz_policies_offline_with(
+        &dsn,
+        &tenant,
+        second.clone(),
+        apply(vec![removed[0].id.clone()]),
+        "test",
+    )
+    .await
+    .expect("apply with the removal named");
+    let preview = preview_authz_policies_offline(&dsn, &tenant, second, false, true)
+        .await
+        .expect("preview after the apply")
+        .decisions
+        .expect("decisions");
+    assert_eq!(preview.combinations, 0, "nothing is left to change");
     cleanup_native_auth_db(&pool).await;
 }

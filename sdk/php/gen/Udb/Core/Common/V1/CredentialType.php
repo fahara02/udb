@@ -8,6 +8,10 @@ namespace Udb\Core\Common\V1;
 use UnexpectedValueException;
 
 /**
+ * The kind of credential the broker classifies a request as, matched against
+ * the RPC's `endpoint_security.allowed_credential_types`. A kind listed there
+ * does not say which header carries it.
+ *
  * Protobuf type <code>udb.core.common.v1.CredentialType</code>
  */
 class CredentialType
@@ -21,6 +25,14 @@ class CredentialType
      */
     const CREDENTIAL_TYPE_BEARER_JWT = 1;
     /**
+     * A bearer JWT whose `auth_method` claim is "session". It is NOT a raw
+     * session token: a session header (`x-udb-session`, `x-udb-session-id`,
+     * `x-session-id` or `Authorization: Session ...`) is refused on every RPC,
+     * whether or not the RPC lists SESSION. Send `authorization: Bearer <token>`.
+     * The bearer a sign-in returns names its sign-in method (password, OTP, MFA,
+     * ...) and counts as BEARER_JWT, so an RPC open to signed-in people must list
+     * BEARER_JWT; listing SESSION alone does not admit them.
+     *
      * Generated from protobuf enum <code>CREDENTIAL_TYPE_SESSION = 2;</code>
      */
     const CREDENTIAL_TYPE_SESSION = 2;

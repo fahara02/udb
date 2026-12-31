@@ -239,4 +239,10 @@ public interface GuestPassOrBuilder extends
    * @return The waitForMember.
    */
   boolean getWaitForMember();
+
+  /**
+   * <code>bool needs_admission = 16 [json_name = "needsAdmission", (.udb.core.common.v1.pg_column) = { ... }</code>
+   * @return The needsAdmission.
+   */
+  boolean getNeedsAdmission();
 }

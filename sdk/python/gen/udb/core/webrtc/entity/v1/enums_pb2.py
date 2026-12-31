@@ -24,7 +24,7 @@ _sym_db = _symbol_database.Default()
 
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n%udb/core/webrtc/entity/v1/enums.proto\x12\x19udb.core.webrtc.entity.v1*j\n\tRoomState\x12\x1a\n\x16ROOM_STATE_UNSPECIFIED\x10\x00\x12\x15\n\x11ROOM_STATE_ACTIVE\x10\x01\x12\x13\n\x0fROOM_STATE_IDLE\x10\x02\x12\x15\n\x11ROOM_STATE_CLOSED\x10\x03*\xbb\x01\n\tPeerState\x12\x1a\n\x16PEER_STATE_UNSPECIFIED\x10\x00\x12\x12\n\x0ePEER_STATE_NEW\x10\x01\x12\x19\n\x15PEER_STATE_CONNECTING\x10\x02\x12\x18\n\x14PEER_STATE_CONNECTED\x10\x03\x12\x1b\n\x17PEER_STATE_DISCONNECTED\x10\x04\x12\x15\n\x11PEER_STATE_FAILED\x10\x05\x12\x15\n\x11PEER_STATE_CLOSED\x10\x06*\x7f\n\tTrackKind\x12\x1a\n\x16TRACK_KIND_UNSPECIFIED\x10\x00\x12\x14\n\x10TRACK_KIND_AUDIO\x10\x01\x12\x14\n\x10TRACK_KIND_VIDEO\x10\x02\x12\x15\n\x11TRACK_KIND_SCREEN\x10\x03\x12\x13\n\x0fTRACK_KIND_DATA\x10\x04*o\n\nTrackState\x12\x1b\n\x17TRACK_STATE_UNSPECIFIED\x10\x00\x12\x16\n\x12TRACK_STATE_ACTIVE\x10\x01\x12\x15\n\x11TRACK_STATE_MUTED\x10\x02\x12\x15\n\x11TRACK_STATE_ENDED\x10\x03\x42\xfb\x01\n\x1d\x63om.udb.core.webrtc.entity.v1B\nEnumsProtoP\x01ZEgithub.com/fahara02/udb/sdk/go/gen/udb/core/webrtc/entity/v1;entityv1\xa2\x02\x04UCWE\xaa\x02\x19Udb.Core.Webrtc.Entity.V1\xca\x02\x19Udb\\Core\\Webrtc\\Entity\\V1\xe2\x02%Udb\\GPBMetadata\\Core\\Webrtc\\Entity\\V1\xea\x02\x1dUdb::Core::Webrtc::Entity::V1b\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n%udb/core/webrtc/entity/v1/enums.proto\x12\x19udb.core.webrtc.entity.v1*j\n\tRoomState\x12\x1a\n\x16ROOM_STATE_UNSPECIFIED\x10\x00\x12\x15\n\x11ROOM_STATE_ACTIVE\x10\x01\x12\x13\n\x0fROOM_STATE_IDLE\x10\x02\x12\x15\n\x11ROOM_STATE_CLOSED\x10\x03*\xd3\x01\n\tPeerState\x12\x1a\n\x16PEER_STATE_UNSPECIFIED\x10\x00\x12\x12\n\x0ePEER_STATE_NEW\x10\x01\x12\x19\n\x15PEER_STATE_CONNECTING\x10\x02\x12\x18\n\x14PEER_STATE_CONNECTED\x10\x03\x12\x1b\n\x17PEER_STATE_DISCONNECTED\x10\x04\x12\x15\n\x11PEER_STATE_FAILED\x10\x05\x12\x15\n\x11PEER_STATE_CLOSED\x10\x06\x12\x16\n\x12PEER_STATE_WAITING\x10\x07*\x92\x01\n\x08PeerRole\x12\x19\n\x15PEER_ROLE_UNSPECIFIED\x10\x00\x12\x12\n\x0ePEER_ROLE_HOST\x10\x01\x12\x14\n\x10PEER_ROLE_MEMBER\x10\x02\x12\x13\n\x0fPEER_ROLE_GUEST\x10\x03\x12\x14\n\x10PEER_ROLE_VIEWER\x10\x04\x12\x16\n\x12PEER_ROLE_LISTENER\x10\x05*\x7f\n\tTrackKind\x12\x1a\n\x16TRACK_KIND_UNSPECIFIED\x10\x00\x12\x14\n\x10TRACK_KIND_AUDIO\x10\x01\x12\x14\n\x10TRACK_KIND_VIDEO\x10\x02\x12\x15\n\x11TRACK_KIND_SCREEN\x10\x03\x12\x13\n\x0fTRACK_KIND_DATA\x10\x04*o\n\nTrackState\x12\x1b\n\x17TRACK_STATE_UNSPECIFIED\x10\x00\x12\x16\n\x12TRACK_STATE_ACTIVE\x10\x01\x12\x15\n\x11TRACK_STATE_MUTED\x10\x02\x12\x15\n\x11TRACK_STATE_ENDED\x10\x03\x42\xfb\x01\n\x1d\x63om.udb.core.webrtc.entity.v1B\nEnumsProtoP\x01ZEgithub.com/fahara02/udb/sdk/go/gen/udb/core/webrtc/entity/v1;entityv1\xa2\x02\x04UCWE\xaa\x02\x19Udb.Core.Webrtc.Entity.V1\xca\x02\x19Udb\\Core\\Webrtc\\Entity\\V1\xe2\x02%Udb\\GPBMetadata\\Core\\Webrtc\\Entity\\V1\xea\x02\x1dUdb::Core::Webrtc::Entity::V1b\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -35,9 +35,11 @@ if not _descriptor._USE_C_DESCRIPTORS:
   _globals['_ROOMSTATE']._serialized_start=68
   _globals['_ROOMSTATE']._serialized_end=174
   _globals['_PEERSTATE']._serialized_start=177
-  _globals['_PEERSTATE']._serialized_end=364
-  _globals['_TRACKKIND']._serialized_start=366
-  _globals['_TRACKKIND']._serialized_end=493
-  _globals['_TRACKSTATE']._serialized_start=495
-  _globals['_TRACKSTATE']._serialized_end=606
+  _globals['_PEERSTATE']._serialized_end=388
+  _globals['_PEERROLE']._serialized_start=391
+  _globals['_PEERROLE']._serialized_end=537
+  _globals['_TRACKKIND']._serialized_start=539
+  _globals['_TRACKKIND']._serialized_end=666
+  _globals['_TRACKSTATE']._serialized_start=668
+  _globals['_TRACKSTATE']._serialized_end=779
 # @@protoc_insertion_point(module_scope)

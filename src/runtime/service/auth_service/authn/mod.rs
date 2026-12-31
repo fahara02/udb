@@ -2203,7 +2203,7 @@ impl AuthnServiceImpl {
 
     /// Phase 3: is a UDB-issued JWT still backed by live persisted auth state?
     /// Returns `Ok(false)` when the subject user is no longer Active, or when the
-    /// issuing session (carried as the JWT `jti`, prefix `sess_`) has been
+    /// issuing session (named by the JWT `jti`, see [`authn::session_jti`]) has been
     /// revoked/expired — so a signature-valid, unexpired token stops being
     /// honored the moment the user is suspended or the session is revoked
     /// (revocation before natural expiry). Service-identity tokens and subjects
@@ -2568,6 +2568,9 @@ impl AuthnServiceImpl {
                     }
                     _ => return Ok(JwtPersistedState::Rejected),
                 }
+                if !self.platform_admin_still_bound(claims).await {
+                    return Ok(JwtPersistedState::Rejected);
+                }
             }
         }
         // Phase 3 (I2.3): reject any token whose jti is on the durable cluster-wide
@@ -2612,22 +2615,26 @@ impl AuthnServiceImpl {
             }
             self.emit_delegated_use_event(claims, delegation).await;
         }
-        if let Some(jti) = claims.jti.as_deref().filter(|j| j.starts_with("sess_")) {
+        if let Some(session_hash) = claims
+            .jti
+            .as_deref()
+            .and_then(|jti| authn::session_hash_from_jti(jti, &self.hash_key()))
+        {
             let expected = authn::SessionValidationScope {
                 principal_id: claims.sub.clone().unwrap_or_default(),
                 tenant_id: claims.tenant_id.clone().unwrap_or_default(),
                 project_id: claims.project_id.clone().unwrap_or_default(),
                 service_identity: claims.service_identity.clone().unwrap_or_default(),
             };
-            match authn::validate_session_for_scope(
-                self.sessions.as_ref(),
-                jti,
-                &self.hash_key(),
-                now,
-                self.config.session_idle_ttl_secs,
-                &expected,
-            )
-            .await
+            match self
+                .sessions
+                .validate_and_touch(
+                    &session_hash,
+                    now,
+                    self.config.session_idle_ttl_secs,
+                    Some(&expected),
+                )
+                .await
             {
                 Ok(Some(_)) => {}
                 Ok(None) => return Ok(JwtPersistedState::Rejected),

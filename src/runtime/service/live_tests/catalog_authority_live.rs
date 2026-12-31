@@ -991,7 +991,23 @@ async fn live_postgres_a_broker_starts_after_cleanup_of_old_catalogs() {
         }
     };
     // What an earlier release left behind: the second names a catalog that is gone.
+    let mine = async || {
+        runtime
+            .catalogs_without_baseline()
+            .await
+            .expect("list the catalogs whose baseline is gone")
+            .into_iter()
+            .filter(|catalog| catalog.contains(&project))
+            .collect::<Vec<_>>()
+    };
+    assert!(mine().await.is_empty(), "nothing holds a step back up");
     lose(chain[0].clone()).await;
+    // A step back to a broker before 0.6.33 is refused, and names both catalogs.
+    let named = mine().await;
+    assert!(
+        named.len() == 1 && named[0].contains(&chain[1]) && named[0].contains(&chain[0]),
+        "{named:?}"
+    );
     for _ in 0..2 {
         runtime
             .upgrade_and_validate_catalog_provenance()

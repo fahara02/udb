@@ -593,6 +593,119 @@ pub(crate) async fn check_ledger_version(
     }
 }
 
+/// The readable form of `udb upgrade can-start`.
+pub(crate) fn render_start_check(check: &udb::runtime::service::StartCheck) -> String {
+    let own = env!("CARGO_PKG_VERSION");
+    let mut out = String::new();
+    match compare_ledger_version(own, check.ledger_version.as_deref()) {
+        LedgerVersion::Fits => out.push_str(&format!(
+            "ledger version: {}\n",
+            check.ledger_version.as_deref().unwrap_or("not recorded")
+        )),
+        LedgerVersion::Newer(_) => out.push_str(&format!(
+            "ledger version: {} (this is the upgrade to {own})\n",
+            check.ledger_version.as_deref().unwrap_or_default()
+        )),
+        LedgerVersion::Older(_) => out.push_str(&format!(
+            "ledger version: {} is newer than this {own}\n",
+            check.ledger_version.as_deref().unwrap_or_default()
+        )),
+    }
+    out.push_str(&format!("pending changes: {}\n", check.pending.len()));
+    for change in &check.pending {
+        out.push_str(&format!(
+            "  [{}] {} {}",
+            change.safety, change.kind, change.object
+        ));
+        if !change.reason.is_empty() {
+            out.push_str(&format!(": {}", change.reason));
+        }
+        out.push('\n');
+    }
+    for warning in &check.warnings {
+        out.push_str(&format!("warning: {warning}\n"));
+    }
+    for reason in &check.reasons {
+        out.push_str(&format!("refused: {reason}\n"));
+    }
+    for item in &check.not_checked {
+        out.push_str(&format!("not checked: {item}\n"));
+    }
+    out.push_str(&format!(
+        "udb {own} {} on this database. Nothing was changed.",
+        if check.starts {
+            "would start"
+        } else {
+            "would NOT start"
+        }
+    ));
+    out
+}
+
+/// `udb upgrade can-start`: exit 0 would start, 1 would refuse.
+pub(crate) fn run_can_start_command(
+    proto_root: &std::path::Path,
+    namespace: &str,
+    dsn: &str,
+    json: bool,
+) -> i32 {
+    if !dsn.trim().is_empty() {
+        #[allow(unused_unsafe)]
+        unsafe {
+            env::set_var("UDB_PG_DSN", dsn);
+        }
+    }
+    // Parsed and built as `udb serve` does; the start adds the native tables.
+    let (schemas, manifest) =
+        match parse_project_schemas(proto_root, namespace).and_then(|(schemas, _)| {
+            CatalogManifest::from_schemas(&schemas)
+                .map(|manifest| (schemas, manifest))
+                .map_err(|err| format!("failed to build catalog manifest: {err}"))
+        }) {
+            Ok(parsed) => parsed,
+            Err(err) => {
+                eprintln!("upgrade can-start: refused: {err}");
+                return 1;
+            }
+        };
+    // The same stack as `serve`: the lifecycle is deep.
+    let stack_size = serve_thread_stack_size();
+    let checking = std::thread::Builder::new()
+        .name("udb-can-start".to_string())
+        .stack_size(stack_size)
+        .spawn(move || {
+            let runtime = tokio::runtime::Builder::new_multi_thread()
+                .enable_all()
+                .thread_stack_size(stack_size)
+                .build()
+                .map_err(|err| format!("failed to create tokio runtime: {err}"))?;
+            Ok::<_, String>(runtime.block_on(udb::runtime::service::would_start(
+                udb::runtime::config::UdbConfig::from_merged_env(),
+                manifest,
+                schemas,
+            )))
+        })
+        .map_err(|err| format!("failed to spawn the check thread: {err}"))
+        .and_then(|thread| {
+            thread
+                .join()
+                .unwrap_or_else(|_| Err("the check panicked".to_string()))
+        });
+    let check = match checking {
+        Ok(check) => check,
+        Err(err) => {
+            eprintln!("upgrade can-start: {err}");
+            return 1;
+        }
+    };
+    if json {
+        output_json(&check, "start check");
+    } else {
+        println!("{}", render_start_check(&check));
+    }
+    i32::from(!check.starts)
+}
+
 /// Whether the broker to go back to derives stored reviewed plans anew at its start: every
 /// release before 0.6.32, and one that was not named.
 fn rederives_reviewed_plans(older_version: &str) -> Result<bool, String> {

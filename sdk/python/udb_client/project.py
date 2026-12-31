@@ -962,6 +962,60 @@ class _WebRtcRoomFacade:
         )
         return self._call("ListGuestPasses", request, metadata)
 
+    def start_room_composite(
+        self,
+        room_id: str,
+        *,
+        options: str = "",
+        metadata: Metadata | None = None,
+    ) -> Any:
+        """``RoomService.StartRoomComposite``: record the whole call. ``options``
+        is JSON such as ``{"layout":"speaker"}``."""
+        meta = metadata or self._owner._metadata
+        request = _webrtc.StartRoomCompositeRequest(
+            tenant_id=meta.tenant_id, room_id=room_id, options=options
+        )
+        return self._call("StartRoomComposite", request, metadata)
+
+    def start_track_egress(
+        self,
+        room_id: str,
+        track_id: str,
+        *,
+        options: str = "",
+        metadata: Metadata | None = None,
+    ) -> Any:
+        """``RoomService.StartTrackEgress``: record one track of a call."""
+        meta = metadata or self._owner._metadata
+        request = _webrtc.StartTrackEgressRequest(
+            tenant_id=meta.tenant_id, room_id=room_id, track_id=track_id, options=options
+        )
+        return self._call("StartTrackEgress", request, metadata)
+
+    def stop_egress(self, egress_id: str, *, metadata: Metadata | None = None) -> Any:
+        """``RoomService.StopEgress``: stop a recording."""
+        meta = metadata or self._owner._metadata
+        request = _webrtc.StopEgressRequest(tenant_id=meta.tenant_id, egress_id=egress_id)
+        return self._call("StopEgress", request, metadata)
+
+    def list_egress(
+        self,
+        room_id: str = "",
+        *,
+        page_size: int = 0,
+        page_token: str = "",
+        metadata: Metadata | None = None,
+    ) -> Any:
+        """``RoomService.ListEgress``: the recordings of a room, or of all rooms."""
+        meta = metadata or self._owner._metadata
+        request = _webrtc.ListEgressRequest(
+            tenant_id=meta.tenant_id,
+            room_id=room_id,
+            page_size=page_size,
+            page_token=page_token,
+        )
+        return self._call("ListEgress", request, metadata)
+
     def revoke_guest_pass(
         self,
         guest_pass_id: str,

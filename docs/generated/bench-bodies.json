@@ -4957,6 +4957,18 @@
   },
   {
     "file": "webrtc.md",
+    "rpc": "PeerService.ControlCall",
+    "service": "PeerService",
+    "wire_rpc": "PeerService/ControlCall",
+    "api_alias": "control_call",
+    "operation_id": "controlCall",
+    "op_kind": "MUTATION",
+    "request_msg": "ControlCallRequest",
+    "body": "`{ \"tenant_id\": \"<seed:tenant_id>\", \"room_id\": \"<seed:room_id>\", \"action\": 1, \"actor_resume_token\": \"<seed:resume_token>\" }`",
+    "notes": "host control: `actor_resume_token` is the token of a peer that is a host. Action 1 lists everyone in the call and outside."
+  },
+  {
+    "file": "webrtc.md",
     "rpc": "PeerService.GetPeer",
     "service": "PeerService",
     "wire_rpc": "PeerService/GetPeer",

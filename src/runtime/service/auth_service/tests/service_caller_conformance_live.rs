@@ -412,7 +412,12 @@ async fn live_service_account_reaches_every_service_callable_native_method() {
     let (shutdown_tx, shutdown_rx) = tokio::sync::oneshot::channel::<()>();
     let server = tokio::spawn(async move {
         tonic::transport::Server::builder()
-            .layer(crate::runtime::credential_layer::CredentialResolveLayer::new())
+            .layer(
+                tower::ServiceBuilder::new()
+                    .layer(crate::runtime::otel::TraceExtractLayer::new())
+                    .layer(crate::runtime::credential_layer::CredentialResolveLayer::new())
+                    .into_inner(),
+            )
             .add_routes(routes)
             .serve_with_incoming_shutdown(incoming, async move {
                 let _ = shutdown_rx.await;
@@ -502,13 +507,13 @@ async fn live_service_account_reaches_every_service_callable_native_method() {
          the gates were never exercised"
     );
 
-    // Negative half 1: without any request-context header, a method that
-    // requires one is refused and the refusal names the request context.
+    // Without any request-context header, a method that requires one is served:
+    // the broker supplies the correlation id (a plain generated stub works).
     let (context_path, _) = callable
         .iter()
         .find(|(_, security)| security.request_context_required)
         .expect("at least one service-callable method requires request context");
-    match call_native(
+    if let CallOutcome::Failed(status) = call_native(
         channel.clone(),
         context_path,
         Credential::Bearer(&bearer),
@@ -518,26 +523,14 @@ async fn live_service_account_reaches_every_service_callable_native_method() {
     )
     .await
     {
-        CallOutcome::Failed(status) => {
-            assert!(
-                matches!(
-                    status.code(),
-                    tonic::Code::InvalidArgument | tonic::Code::PermissionDenied
-                ),
-                "{context_path} without request context: unexpected code {:?}: {}",
-                status.code(),
-                status.message()
-            );
-            assert!(
-                status
-                    .message()
-                    .to_ascii_lowercase()
-                    .contains("request context"),
-                "{context_path} without request context must name it: {}",
-                status.message()
-            );
-        }
-        _ => panic!("{context_path} without request context must be refused"),
+        assert!(
+            !status
+                .message()
+                .to_ascii_lowercase()
+                .contains("request context"),
+            "{context_path} without a correlation id must not be refused for it: {}",
+            status.message()
+        );
     }
 
     // Negative half 2: a key whose grant-attenuated scopes lack one method's

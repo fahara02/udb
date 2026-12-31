@@ -27,6 +27,9 @@ PAIRS = {
     REPO_ROOT / "docs" / "service-accounts.md": (
         SKILL_ROOT / "plugins" / "udb" / "skills" / "using-udb" / "references" / "service-accounts.md"
     ),
+    REPO_ROOT / "docs" / "calls.md": (
+        SKILL_ROOT / "plugins" / "udb" / "skills" / "using-udb" / "references" / "calls.md"
+    ),
     REPO_ROOT / "docs" / "generated" / "native-services.md": (
         SKILL_ROOT / "plugins" / "udb" / "skills" / "using-udb" / "references" / "native-services.md"
     ),

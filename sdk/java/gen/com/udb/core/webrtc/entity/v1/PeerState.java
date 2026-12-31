@@ -39,6 +39,14 @@ public enum PeerState
    * <code>PEER_STATE_CLOSED = 6;</code>
    */
   PEER_STATE_CLOSED(6),
+  /**
+   * <pre>
+   * Outside, until a host lets the person in or turns them away.
+   * </pre>
+   *
+   * <code>PEER_STATE_WAITING = 7;</code>
+   */
+  PEER_STATE_WAITING(7),
   UNRECOGNIZED(-1),
   ;
 
@@ -79,6 +87,14 @@ public enum PeerState
    * <code>PEER_STATE_CLOSED = 6;</code>
    */
   public static final int PEER_STATE_CLOSED_VALUE = 6;
+  /**
+   * <pre>
+   * Outside, until a host lets the person in or turns them away.
+   * </pre>
+   *
+   * <code>PEER_STATE_WAITING = 7;</code>
+   */
+  public static final int PEER_STATE_WAITING_VALUE = 7;
 
 
   public final int getNumber() {
@@ -112,6 +128,7 @@ public enum PeerState
       case 4: return PEER_STATE_DISCONNECTED;
       case 5: return PEER_STATE_FAILED;
       case 6: return PEER_STATE_CLOSED;
+      case 7: return PEER_STATE_WAITING;
       default: return null;
     }
   }

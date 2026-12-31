@@ -418,6 +418,23 @@ private static final long serialVersionUID = 0L;
     }
   }
 
+  public static final int WAITING_FIELD_NUMBER = 10;
+  private boolean waiting_ = false;
+  /**
+   * <pre>
+   * A host has not let the person in yet: there is no media in this answer. Ask
+   * again with the resume_token every few seconds; a person who does not is
+   * forgotten after a while.
+   * </pre>
+   *
+   * <code>bool waiting = 10 [json_name = "waiting"];</code>
+   * @return The waiting.
+   */
+  @java.lang.Override
+  public boolean getWaiting() {
+    return waiting_;
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -459,6 +476,9 @@ private static final long serialVersionUID = 0L;
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(resumeToken_)) {
       com.google.protobuf.GeneratedMessage.writeString(output, 9, resumeToken_);
     }
+    if (waiting_ != false) {
+      output.writeBool(10, waiting_);
+    }
     getUnknownFields().writeTo(output);
   }
 
@@ -497,6 +517,10 @@ private static final long serialVersionUID = 0L;
     }
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(resumeToken_)) {
       size += com.google.protobuf.GeneratedMessage.computeStringSize(9, resumeToken_);
+    }
+    if (waiting_ != false) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeBoolSize(10, waiting_);
     }
     size += getUnknownFields().getSerializedSize();
     memoizedSize = size;
@@ -537,6 +561,8 @@ private static final long serialVersionUID = 0L;
         .equals(other.getIceServersList())) return false;
     if (!getResumeToken()
         .equals(other.getResumeToken())) return false;
+    if (getWaiting()
+        != other.getWaiting()) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -572,6 +598,9 @@ private static final long serialVersionUID = 0L;
     }
     hash = (37 * hash) + RESUME_TOKEN_FIELD_NUMBER;
     hash = (53 * hash) + getResumeToken().hashCode();
+    hash = (37 * hash) + WAITING_FIELD_NUMBER;
+    hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
+        getWaiting());
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -734,6 +763,7 @@ private static final long serialVersionUID = 0L;
       }
       bitField0_ = (bitField0_ & ~0x00000080);
       resumeToken_ = "";
+      waiting_ = false;
       return this;
     }
 
@@ -811,6 +841,9 @@ private static final long serialVersionUID = 0L;
       if (((from_bitField0_ & 0x00000100) != 0)) {
         result.resumeToken_ = resumeToken_;
       }
+      if (((from_bitField0_ & 0x00000200) != 0)) {
+        result.waiting_ = waiting_;
+      }
       result.bitField0_ |= to_bitField0_;
     }
 
@@ -887,6 +920,9 @@ private static final long serialVersionUID = 0L;
         resumeToken_ = other.resumeToken_;
         bitField0_ |= 0x00000100;
         onChanged();
+      }
+      if (other.getWaiting() != false) {
+        setWaiting(other.getWaiting());
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -971,6 +1007,11 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000100;
               break;
             } // case 74
+            case 80: {
+              waiting_ = input.readBool();
+              bitField0_ |= 0x00000200;
+              break;
+            } // case 80
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -2004,6 +2045,56 @@ private static final long serialVersionUID = 0L;
       checkByteStringIsUtf8(value);
       resumeToken_ = value;
       bitField0_ |= 0x00000100;
+      onChanged();
+      return this;
+    }
+
+    private boolean waiting_ ;
+    /**
+     * <pre>
+     * A host has not let the person in yet: there is no media in this answer. Ask
+     * again with the resume_token every few seconds; a person who does not is
+     * forgotten after a while.
+     * </pre>
+     *
+     * <code>bool waiting = 10 [json_name = "waiting"];</code>
+     * @return The waiting.
+     */
+    @java.lang.Override
+    public boolean getWaiting() {
+      return waiting_;
+    }
+    /**
+     * <pre>
+     * A host has not let the person in yet: there is no media in this answer. Ask
+     * again with the resume_token every few seconds; a person who does not is
+     * forgotten after a while.
+     * </pre>
+     *
+     * <code>bool waiting = 10 [json_name = "waiting"];</code>
+     * @param value The waiting to set.
+     * @return This builder for chaining.
+     */
+    public Builder setWaiting(boolean value) {
+
+      waiting_ = value;
+      bitField0_ |= 0x00000200;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * A host has not let the person in yet: there is no media in this answer. Ask
+     * again with the resume_token every few seconds; a person who does not is
+     * forgotten after a while.
+     * </pre>
+     *
+     * <code>bool waiting = 10 [json_name = "waiting"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearWaiting() {
+      bitField0_ = (bitField0_ & ~0x00000200);
+      waiting_ = false;
       onChanged();
       return this;
     }

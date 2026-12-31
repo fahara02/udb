@@ -44,7 +44,7 @@ public final class GuestPassProto {
       "roto\022\031udb.core.webrtc.entity.v1\032\037google/" +
       "protobuf/timestamp.proto\032\033udb/core/commo" +
       "n/v1/db.proto\032!udb/core/common/v1/securi" +
-      "ty.proto\"\355\r\n\tGuestPass\022T\n\rguest_pass_id\030" +
+      "ty.proto\"\332\016\n\tGuestPass\022T\n\rguest_pass_id\030" +
       "\001 \001(\tB0\202\267\030,\n\rguest_pass_id\022\004UUID\030\001(\001:\021ge" +
       "n_random_uuid()R\013guestPassId\0227\n\ttenant_i" +
       "d\030\002 \001(\tB\032\202\267\030\026\n\ttenant_id\022\004UUID\030\001\230\002\001R\010ten" +
@@ -74,28 +74,30 @@ public final class GuestPassProto {
       "gle.protobuf.TimestampB&\202\267\030\"\n\nupdated_at" +
       "\022\013TIMESTAMPTZ\030\001:\005now()R\tupdatedAt\022O\n\017wai" +
       "t_for_member\030\017 \001(\010B\'\202\267\030#\n\017wait_for_membe" +
-      "r\022\007BOOLEAN\030\001:\005falseR\rwaitForMember:\243\004\372\266\030" +
-      "\210\003\n\014guest_passes\022\nudb_webrtc\030\004 \001*7Passes" +
-      " that let guests without an account join" +
-      " one room8\001@\001b\252\001\n\035guest_passes_tenant_is" +
-      "olation\032\206\001(tenant_id = NULLIF(current_se" +
-      "tting(\'app.current_tenant_id\', true), \'\'" +
-      ")::uuid OR current_setting(\'app.platform" +
-      "_admin\', true) = \'true\')(\001h\001\212\001E\n\034idx_gue" +
-      "st_passes_tenant_room\022\005BTREEZ\ttenant_idZ" +
-      "\007room_idZ\ncreated_at\352\001\007primary\362\001\033udb.web" +
-      "rtc.guest_passes.cdc\372\001\013webrtc:read\212\262\031\221\001\n" +
-      "\006tenant\032\ttenant_id*4tenant_id = current_" +
-      "setting(\'app.current_tenant_id\')2\004none:\022" +
-      "webrtc.operational@\373\023H\002R\006tenantZ\010standar" +
-      "dr\025tenant.data_residencyB\377\001\n\035com.udb.cor" +
-      "e.webrtc.entity.v1B\016GuestPassProtoP\001ZEgi" +
-      "thub.com/fahara02/udb/sdk/go/gen/udb/cor" +
-      "e/webrtc/entity/v1;entityv1\242\002\004UCWE\252\002\031Udb" +
-      ".Core.Webrtc.Entity.V1\312\002\031Udb\\Core\\Webrtc" +
-      "\\Entity\\V1\342\002%Udb\\GPBMetadata\\Core\\Webrtc" +
-      "\\Entity\\V1\352\002\035Udb::Core::Webrtc::Entity::" +
-      "V1b\006proto3"
+      "r\022\007BOOLEAN\030\001:\005falseR\rwaitForMember\022k\n\017ne" +
+      "eds_admission\030\020 \001(\010BB\202\267\030>\n\017needs_admissi" +
+      "on\022\007BOOLEAN\030\001:\005falseZ\031A host lets each g" +
+      "uest inR\016needsAdmission:\243\004\372\266\030\210\003\n\014guest_p" +
+      "asses\022\nudb_webrtc\030\004 \001*7Passes that let g" +
+      "uests without an account join one room8\001" +
+      "@\001b\252\001\n\035guest_passes_tenant_isolation\032\206\001(" +
+      "tenant_id = NULLIF(current_setting(\'app." +
+      "current_tenant_id\', true), \'\')::uuid OR " +
+      "current_setting(\'app.platform_admin\', tr" +
+      "ue) = \'true\')(\001h\001\212\001E\n\034idx_guest_passes_t" +
+      "enant_room\022\005BTREEZ\ttenant_idZ\007room_idZ\nc" +
+      "reated_at\352\001\007primary\362\001\033udb.webrtc.guest_p" +
+      "asses.cdc\372\001\013webrtc:read\212\262\031\221\001\n\006tenant\032\tte" +
+      "nant_id*4tenant_id = current_setting(\'ap" +
+      "p.current_tenant_id\')2\004none:\022webrtc.oper" +
+      "ational@\373\023H\002R\006tenantZ\010standardr\025tenant.d" +
+      "ata_residencyB\377\001\n\035com.udb.core.webrtc.en" +
+      "tity.v1B\016GuestPassProtoP\001ZEgithub.com/fa" +
+      "hara02/udb/sdk/go/gen/udb/core/webrtc/en" +
+      "tity/v1;entityv1\242\002\004UCWE\252\002\031Udb.Core.Webrt" +
+      "c.Entity.V1\312\002\031Udb\\Core\\Webrtc\\Entity\\V1\342" +
+      "\002%Udb\\GPBMetadata\\Core\\Webrtc\\Entity\\V1\352" +
+      "\002\035Udb::Core::Webrtc::Entity::V1b\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -109,7 +111,7 @@ public final class GuestPassProto {
     internal_static_udb_core_webrtc_entity_v1_GuestPass_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_udb_core_webrtc_entity_v1_GuestPass_descriptor,
-        new java.lang.String[] { "GuestPassId", "TenantId", "RoomId", "Label", "TokenHash", "MaxUses", "UseCount", "ExpiresAt", "CreatedBy", "RevokedBy", "RevokedAt", "LastUsedAt", "CreatedAt", "UpdatedAt", "WaitForMember", });
+        new java.lang.String[] { "GuestPassId", "TenantId", "RoomId", "Label", "TokenHash", "MaxUses", "UseCount", "ExpiresAt", "CreatedBy", "RevokedBy", "RevokedAt", "LastUsedAt", "CreatedAt", "UpdatedAt", "WaitForMember", "NeedsAdmission", });
     descriptor.resolveAllFeaturesImmutable();
     com.google.protobuf.TimestampProto.getDescriptor();
     com.udb.core.common.v1.DbProto.getDescriptor();

@@ -161,6 +161,10 @@ pub(super) struct DeclaredAccount {
 }
 
 impl DeclaredAccount {
+    pub(super) fn declared_roles(&self) -> impl Iterator<Item = String> + '_ {
+        self.roles.iter().flatten().cloned()
+    }
+
     /// The `up` bridge serializes several declarations into one temporary file.
     /// Preserve each declaration's original reference base before that move.
     pub(super) fn resolve_file_references(&mut self, base: &Path) -> Result<(), String> {
@@ -2353,8 +2357,9 @@ mod tests {
         assert!(!rpc_error("create grant", status).contains("unsafe"));
     }
 
-    /// The broker refuses a native RPC without a request context. `load_grants`
-    /// and every other reconciliation step build their requests here.
+    /// Every native RPC carries a request context of the CLI's own (an older
+    /// broker refuses one without). `load_grants` and every other
+    /// reconciliation step build their requests here.
     #[test]
     fn identity_requests_carry_a_request_context_and_the_tenant() {
         let first = req((), "tenant-a").expect("request");

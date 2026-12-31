@@ -260,7 +260,7 @@ public final class AuthnEventsProto {
       "\222\262\031{\n+udb.core.authn.events.v1.EmailVeri" +
       "fiedEvent\022 udb.authn.user.email.verified" +
       ".v1\032\ttenant_id\"\010standard*\rat_least_once2" +
-      "\006stable\"\255\004\n\033PasswordResetRequestedEvent\022" +
+      "\006stable\"\250\004\n\033PasswordResetRequestedEvent\022" +
       "\031\n\010event_id\030\001 \001(\tR\007eventId\022\027\n\007user_id\030\002 " +
       "\001(\tR\006userId\022\'\n\017contact_address\030\003 \001(\tR\016co" +
       "ntactAddress\022\035\n\nip_address\030\004 \001(\tR\tipAddr" +
@@ -270,110 +270,109 @@ public final class AuthnEventsProto {
       "\tR\rcorrelationId\022;\n\013occurred_at\030\010 \001(\0132\032." +
       "google.protobuf.TimestampR\noccurredAt\022\033\n" +
       "\ttenant_id\030\t \001(\tR\010tenantId\022\035\n\nproject_id" +
-      "\030\n \001(\tR\tprojectId:\223\001\222\262\031\216\001\n4udb.core.auth" +
+      "\030\n \001(\tR\tprojectId:\216\001\222\262\031\211\001\n4udb.core.auth" +
       "n.events.v1.PasswordResetRequestedEvent\022" +
-      "*udb.authn.user.password.reset.requested" +
-      ".v1\032\ttenant_id\"\010standard*\rat_least_once2" +
-      "\006stable\"\325\003\n\"PasswordResetByEmailRequeste" +
-      "dEvent\022\031\n\010event_id\030\001 \001(\tR\007eventId\022\027\n\007use" +
-      "r_id\030\002 \001(\tR\006userId\022!\n\014email_masked\030\003 \001(\t" +
-      "R\013emailMasked\022\025\n\006otp_id\030\004 \001(\tR\005otpId\022\035\n\n" +
-      "ip_address\030\005 \001(\tR\tipAddress\022%\n\016correlati" +
-      "on_id\030\006 \001(\tR\rcorrelationId\022;\n\013occurred_a" +
-      "t\030\007 \001(\0132\032.google.protobuf.TimestampR\nocc" +
-      "urredAt\022\033\n\ttenant_id\030\010 \001(\tR\010tenantId:\240\001\222" +
-      "\262\031\233\001\n;udb.core.authn.events.v1.PasswordR" +
-      "esetByEmailRequestedEvent\0220udb.authn.use" +
-      "r.email.password.reset.requested.v1\032\tten" +
+      "%udb.authn.password.reset.requested.v1\032\t" +
+      "tenant_id\"\010standard*\rat_least_once2\006stab" +
+      "le\"\312\003\n\"PasswordResetByEmailRequestedEven" +
+      "t\022\031\n\010event_id\030\001 \001(\tR\007eventId\022\027\n\007user_id\030" +
+      "\002 \001(\tR\006userId\022!\n\014email_masked\030\003 \001(\tR\013ema" +
+      "ilMasked\022\025\n\006otp_id\030\004 \001(\tR\005otpId\022\035\n\nip_ad" +
+      "dress\030\005 \001(\tR\tipAddress\022%\n\016correlation_id" +
+      "\030\006 \001(\tR\rcorrelationId\022;\n\013occurred_at\030\007 \001" +
+      "(\0132\032.google.protobuf.TimestampR\noccurred" +
+      "At\022\033\n\ttenant_id\030\010 \001(\tR\010tenantId:\225\001\222\262\031\220\001\n" +
+      ";udb.core.authn.events.v1.PasswordResetB" +
+      "yEmailRequestedEvent\022%udb.authn.password" +
+      ".reset.requested.v1\032\ttenant_id\"\010standard" +
+      "*\rat_least_once2\006stable\"\355\003\n\020LoginFailedE" +
+      "vent\022\031\n\010event_id\030\001 \001(\tR\007eventId\022\027\n\007user_" +
+      "id\030\002 \001(\tR\006userId\022\'\n\017contact_address\030\003 \001(" +
+      "\tR\016contactAddress\022\033\n\ttenant_id\030\004 \001(\tR\010te" +
+      "nantId\022\035\n\nproject_id\030\005 \001(\tR\tprojectId\022\037\n" +
+      "\013reason_code\030\006 \001(\tR\nreasonCode\022\037\n\013auth_m" +
+      "ethod\030\007 \001(\tR\nauthMethod\022\035\n\nip_address\030\010 " +
+      "\001(\tR\tipAddress\022%\n\016correlation_id\030\t \001(\tR\r" +
+      "correlationId\022;\n\013occurred_at\030\n \001(\0132\032.goo" +
+      "gle.protobuf.TimestampR\noccurredAt:{\222\262\031w" +
+      "\n)udb.core.authn.events.v1.LoginFailedEv" +
+      "ent\022\036udb.authn.user.login.failed.v1\032\tten" +
       "ant_id\"\010standard*\rat_least_once2\006stable\"" +
-      "\355\003\n\020LoginFailedEvent\022\031\n\010event_id\030\001 \001(\tR\007" +
-      "eventId\022\027\n\007user_id\030\002 \001(\tR\006userId\022\'\n\017cont" +
-      "act_address\030\003 \001(\tR\016contactAddress\022\033\n\tten" +
-      "ant_id\030\004 \001(\tR\010tenantId\022\035\n\nproject_id\030\005 \001" +
-      "(\tR\tprojectId\022\037\n\013reason_code\030\006 \001(\tR\nreas" +
-      "onCode\022\037\n\013auth_method\030\007 \001(\tR\nauthMethod\022" +
-      "\035\n\nip_address\030\010 \001(\tR\tipAddress\022%\n\016correl" +
-      "ation_id\030\t \001(\tR\rcorrelationId\022;\n\013occurre" +
-      "d_at\030\n \001(\0132\032.google.protobuf.TimestampR\n" +
-      "occurredAt:{\222\262\031w\n)udb.core.authn.events." +
-      "v1.LoginFailedEvent\022\036udb.authn.user.logi" +
-      "n.failed.v1\032\ttenant_id\"\010standard*\rat_lea" +
-      "st_once2\006stable\"\377\002\n\020MfaEnrolledEvent\022\031\n\010" +
-      "event_id\030\001 \001(\tR\007eventId\022\027\n\007user_id\030\002 \001(\t" +
-      "R\006userId\022\033\n\ttenant_id\030\003 \001(\tR\010tenantId\022\035\n" +
-      "\nproject_id\030\004 \001(\tR\tprojectId\022\037\n\013factor_t" +
-      "ype\030\005 \001(\tR\nfactorType\022%\n\016correlation_id\030" +
-      "\006 \001(\tR\rcorrelationId\022;\n\013occurred_at\030\007 \001(" +
-      "\0132\032.google.protobuf.TimestampR\noccurredA" +
-      "t:v\222\262\031r\n)udb.core.authn.events.v1.MfaEnr" +
-      "olledEvent\022\031udb.authn.mfa.enrolled.v1\032\tt" +
-      "enant_id\"\010standard*\rat_least_once2\006stabl" +
-      "e\"\224\003\n\017MfaChangedEvent\022\031\n\010event_id\030\001 \001(\tR" +
-      "\007eventId\022\027\n\007user_id\030\002 \001(\tR\006userId\022\033\n\tten" +
-      "ant_id\030\003 \001(\tR\010tenantId\022\035\n\nproject_id\030\004 \001" +
-      "(\tR\tprojectId\022\037\n\013factor_type\030\005 \001(\tR\nfact" +
-      "orType\022\026\n\006change\030\006 \001(\tR\006change\022%\n\016correl" +
-      "ation_id\030\007 \001(\tR\rcorrelationId\022;\n\013occurre" +
-      "d_at\030\010 \001(\0132\032.google.protobuf.TimestampR\n" +
-      "occurredAt:t\222\262\031p\n(udb.core.authn.events." +
-      "v1.MfaChangedEvent\022\030udb.authn.mfa.change" +
-      "d.v1\032\ttenant_id\"\010standard*\rat_least_once" +
-      "2\006stable\"\202\003\n\033RecoveryCodesGeneratedEvent" +
-      "\022\031\n\010event_id\030\001 \001(\tR\007eventId\022\027\n\007user_id\030\002" +
-      " \001(\tR\006userId\022\033\n\ttenant_id\030\003 \001(\tR\010tenantI" +
-      "d\022\035\n\ncode_count\030\004 \001(\005R\tcodeCount\022%\n\016corr" +
-      "elation_id\030\005 \001(\tR\rcorrelationId\022;\n\013occur" +
-      "red_at\030\006 \001(\0132\032.google.protobuf.Timestamp" +
-      "R\noccurredAt:\216\001\222\262\031\211\001\n4udb.core.authn.eve" +
-      "nts.v1.RecoveryCodesGeneratedEvent\022%udb." +
-      "authn.recovery.codes.generated.v1\032\ttenan" +
-      "t_id\"\010standard*\rat_least_once2\006stable\"\371\002" +
-      "\n\025RecoveryCodeUsedEvent\022\031\n\010event_id\030\001 \001(" +
-      "\tR\007eventId\022\027\n\007user_id\030\002 \001(\tR\006userId\022\033\n\tt" +
-      "enant_id\030\003 \001(\tR\010tenantId\022\'\n\017remaining_co" +
-      "des\030\004 \001(\005R\016remainingCodes\022%\n\016correlation" +
-      "_id\030\005 \001(\tR\rcorrelationId\022;\n\013occurred_at\030" +
-      "\006 \001(\0132\032.google.protobuf.TimestampR\noccur" +
-      "redAt:\201\001\222\262\031}\n.udb.core.authn.events.v1.R" +
-      "ecoveryCodeUsedEvent\022\037udb.authn.recovery" +
-      ".code.used.v1\032\ttenant_id\"\010standard*\rat_l" +
-      "east_once2\006stable\"\232\003\n\025SessionRefreshedEv" +
-      "ent\022\031\n\010event_id\030\001 \001(\tR\007eventId\022\027\n\007user_i" +
-      "d\030\002 \001(\tR\006userId\022*\n\021session_public_id\030\003 \001" +
-      "(\tR\017sessionPublicId\022\033\n\ttenant_id\030\004 \001(\tR\010" +
-      "tenantId\022\035\n\nproject_id\030\005 \001(\tR\tprojectId\022" +
-      "%\n\016correlation_id\030\006 \001(\tR\rcorrelationId\022;" +
-      "\n\013occurred_at\030\007 \001(\0132\032.google.protobuf.Ti" +
-      "mestampR\noccurredAt:\200\001\222\262\031|\n.udb.core.aut" +
-      "hn.events.v1.SessionRefreshedEvent\022\036udb." +
-      "authn.session.refreshed.v1\032\ttenant_id\"\010s" +
-      "tandard*\rat_least_once2\006stable\"\355\002\n\022Phone" +
-      "VerifiedEvent\022\031\n\010event_id\030\001 \001(\tR\007eventId" +
-      "\022\027\n\007user_id\030\002 \001(\tR\006userId\022!\n\014phone_maske" +
-      "d\030\003 \001(\tR\013phoneMasked\022\033\n\ttenant_id\030\004 \001(\tR" +
-      "\010tenantId\022%\n\016correlation_id\030\005 \001(\tR\rcorre" +
+      "\377\002\n\020MfaEnrolledEvent\022\031\n\010event_id\030\001 \001(\tR\007" +
+      "eventId\022\027\n\007user_id\030\002 \001(\tR\006userId\022\033\n\ttena" +
+      "nt_id\030\003 \001(\tR\010tenantId\022\035\n\nproject_id\030\004 \001(" +
+      "\tR\tprojectId\022\037\n\013factor_type\030\005 \001(\tR\nfacto" +
+      "rType\022%\n\016correlation_id\030\006 \001(\tR\rcorrelati" +
+      "onId\022;\n\013occurred_at\030\007 \001(\0132\032.google.proto" +
+      "buf.TimestampR\noccurredAt:v\222\262\031r\n)udb.cor" +
+      "e.authn.events.v1.MfaEnrolledEvent\022\031udb." +
+      "authn.mfa.enrolled.v1\032\ttenant_id\"\010standa" +
+      "rd*\rat_least_once2\006stable\"\224\003\n\017MfaChanged" +
+      "Event\022\031\n\010event_id\030\001 \001(\tR\007eventId\022\027\n\007user" +
+      "_id\030\002 \001(\tR\006userId\022\033\n\ttenant_id\030\003 \001(\tR\010te" +
+      "nantId\022\035\n\nproject_id\030\004 \001(\tR\tprojectId\022\037\n" +
+      "\013factor_type\030\005 \001(\tR\nfactorType\022\026\n\006change" +
+      "\030\006 \001(\tR\006change\022%\n\016correlation_id\030\007 \001(\tR\r" +
+      "correlationId\022;\n\013occurred_at\030\010 \001(\0132\032.goo" +
+      "gle.protobuf.TimestampR\noccurredAt:t\222\262\031p" +
+      "\n(udb.core.authn.events.v1.MfaChangedEve" +
+      "nt\022\030udb.authn.mfa.changed.v1\032\ttenant_id\"" +
+      "\010standard*\rat_least_once2\006stable\"\202\003\n\033Rec" +
+      "overyCodesGeneratedEvent\022\031\n\010event_id\030\001 \001" +
+      "(\tR\007eventId\022\027\n\007user_id\030\002 \001(\tR\006userId\022\033\n\t" +
+      "tenant_id\030\003 \001(\tR\010tenantId\022\035\n\ncode_count\030" +
+      "\004 \001(\005R\tcodeCount\022%\n\016correlation_id\030\005 \001(\t" +
+      "R\rcorrelationId\022;\n\013occurred_at\030\006 \001(\0132\032.g" +
+      "oogle.protobuf.TimestampR\noccurredAt:\216\001\222" +
+      "\262\031\211\001\n4udb.core.authn.events.v1.RecoveryC" +
+      "odesGeneratedEvent\022%udb.authn.recovery.c" +
+      "odes.generated.v1\032\ttenant_id\"\010standard*\r" +
+      "at_least_once2\006stable\"\371\002\n\025RecoveryCodeUs" +
+      "edEvent\022\031\n\010event_id\030\001 \001(\tR\007eventId\022\027\n\007us" +
+      "er_id\030\002 \001(\tR\006userId\022\033\n\ttenant_id\030\003 \001(\tR\010" +
+      "tenantId\022\'\n\017remaining_codes\030\004 \001(\005R\016remai" +
+      "ningCodes\022%\n\016correlation_id\030\005 \001(\tR\rcorre" +
       "lationId\022;\n\013occurred_at\030\006 \001(\0132\032.google.p" +
-      "rotobuf.TimestampR\noccurredAt:\177\222\262\031{\n+udb" +
-      ".core.authn.events.v1.PhoneVerifiedEvent" +
-      "\022 udb.authn.user.phone.verified.v1\032\ttena" +
-      "nt_id\"\010standard*\rat_least_once2\006stable\"\373" +
-      "\002\n\027WebauthnRegisteredEvent\022\031\n\010event_id\030\001" +
-      " \001(\tR\007eventId\022\027\n\007user_id\030\002 \001(\tR\006userId\022#" +
-      "\n\rcredential_id\030\003 \001(\tR\014credentialId\022\033\n\tt" +
-      "enant_id\030\004 \001(\tR\010tenantId\022%\n\016correlation_" +
-      "id\030\005 \001(\tR\rcorrelationId\022;\n\013occurred_at\030\006" +
-      " \001(\0132\032.google.protobuf.TimestampR\noccurr" +
-      "edAt:\205\001\222\262\031\200\001\n0udb.core.authn.events.v1.W" +
-      "ebauthnRegisteredEvent\022 udb.authn.webaut" +
-      "hn.registered.v1\032\ttenant_id\"\010standard*\ra" +
-      "t_least_once2\006stableB\373\001\n\034com.udb.core.au" +
-      "thn.events.v1B\020AuthnEventsProtoP\001ZDgithu" +
-      "b.com/fahara02/udb/sdk/go/gen/udb/core/a" +
-      "uthn/events/v1;eventsv1\242\002\004UCAE\252\002\030Udb.Cor" +
-      "e.Authn.Events.V1\312\002\030Udb\\Core\\Authn\\Event" +
-      "s\\V1\342\002$Udb\\GPBMetadata\\Core\\Authn\\Events" +
-      "\\V1\352\002\034Udb::Core::Authn::Events::V1b\006prot" +
-      "o3"
+      "rotobuf.TimestampR\noccurredAt:\201\001\222\262\031}\n.ud" +
+      "b.core.authn.events.v1.RecoveryCodeUsedE" +
+      "vent\022\037udb.authn.recovery.code.used.v1\032\tt" +
+      "enant_id\"\010standard*\rat_least_once2\006stabl" +
+      "e\"\232\003\n\025SessionRefreshedEvent\022\031\n\010event_id\030" +
+      "\001 \001(\tR\007eventId\022\027\n\007user_id\030\002 \001(\tR\006userId\022" +
+      "*\n\021session_public_id\030\003 \001(\tR\017sessionPubli" +
+      "cId\022\033\n\ttenant_id\030\004 \001(\tR\010tenantId\022\035\n\nproj" +
+      "ect_id\030\005 \001(\tR\tprojectId\022%\n\016correlation_i" +
+      "d\030\006 \001(\tR\rcorrelationId\022;\n\013occurred_at\030\007 " +
+      "\001(\0132\032.google.protobuf.TimestampR\noccurre" +
+      "dAt:\200\001\222\262\031|\n.udb.core.authn.events.v1.Ses" +
+      "sionRefreshedEvent\022\036udb.authn.session.re" +
+      "freshed.v1\032\ttenant_id\"\010standard*\rat_leas" +
+      "t_once2\006stable\"\355\002\n\022PhoneVerifiedEvent\022\031\n" +
+      "\010event_id\030\001 \001(\tR\007eventId\022\027\n\007user_id\030\002 \001(" +
+      "\tR\006userId\022!\n\014phone_masked\030\003 \001(\tR\013phoneMa" +
+      "sked\022\033\n\ttenant_id\030\004 \001(\tR\010tenantId\022%\n\016cor" +
+      "relation_id\030\005 \001(\tR\rcorrelationId\022;\n\013occu" +
+      "rred_at\030\006 \001(\0132\032.google.protobuf.Timestam" +
+      "pR\noccurredAt:\177\222\262\031{\n+udb.core.authn.even" +
+      "ts.v1.PhoneVerifiedEvent\022 udb.authn.user" +
+      ".phone.verified.v1\032\ttenant_id\"\010standard*" +
+      "\rat_least_once2\006stable\"\373\002\n\027WebauthnRegis" +
+      "teredEvent\022\031\n\010event_id\030\001 \001(\tR\007eventId\022\027\n" +
+      "\007user_id\030\002 \001(\tR\006userId\022#\n\rcredential_id\030" +
+      "\003 \001(\tR\014credentialId\022\033\n\ttenant_id\030\004 \001(\tR\010" +
+      "tenantId\022%\n\016correlation_id\030\005 \001(\tR\rcorrel" +
+      "ationId\022;\n\013occurred_at\030\006 \001(\0132\032.google.pr" +
+      "otobuf.TimestampR\noccurredAt:\205\001\222\262\031\200\001\n0ud" +
+      "b.core.authn.events.v1.WebauthnRegistere" +
+      "dEvent\022 udb.authn.webauthn.registered.v1" +
+      "\032\ttenant_id\"\010standard*\rat_least_once2\006st" +
+      "ableB\373\001\n\034com.udb.core.authn.events.v1B\020A" +
+      "uthnEventsProtoP\001ZDgithub.com/fahara02/u" +
+      "db/sdk/go/gen/udb/core/authn/events/v1;e" +
+      "ventsv1\242\002\004UCAE\252\002\030Udb.Core.Authn.Events.V" +
+      "1\312\002\030Udb\\Core\\Authn\\Events\\V1\342\002$Udb\\GPBMe" +
+      "tadata\\Core\\Authn\\Events\\V1\352\002\034Udb::Core:" +
+      ":Authn::Events::V1b\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,

@@ -79,4 +79,24 @@ public interface StartRoomCompositeResponseOrBuilder extends
    * <code>.udb.core.common.v1.ApiError error = 4 [json_name = "error"];</code>
    */
   com.udb.core.common.v1.ApiErrorOrBuilder getErrorOrBuilder();
+
+  /**
+   * <pre>
+   * Where the recording is written, in the bucket of the object store.
+   * </pre>
+   *
+   * <code>string destination = 5 [json_name = "destination"];</code>
+   * @return The destination.
+   */
+  java.lang.String getDestination();
+  /**
+   * <pre>
+   * Where the recording is written, in the bucket of the object store.
+   * </pre>
+   *
+   * <code>string destination = 5 [json_name = "destination"];</code>
+   * @return The bytes for destination.
+   */
+  com.google.protobuf.ByteString
+      getDestinationBytes();
 }

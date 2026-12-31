@@ -69,7 +69,7 @@ public final class AssetEventsProto {
       "Id\0228\n\ttimestamp\030\004 \001(\0132\032.google.protobuf." +
       "TimestampR\ttimestamp:y\222\262\031u\n(udb.core.ass" +
       "et.events.v1.AssetRegistered\022\035udb.asset." +
-      "asset_registered.v1\032\ttenant_id\"\010standard" +
+      "asset.registered.v1\032\ttenant_id\"\010standard" +
       "*\rat_least_once2\006stable\"\272\002\n\017PipelineStar" +
       "ted\022\031\n\010event_id\030\001 \001(\tR\007eventId\022\037\n\013instan" +
       "ce_id\030\002 \001(\tR\ninstanceId\022\031\n\010asset_id\030\003 \001(" +
@@ -77,38 +77,38 @@ public final class AssetEventsProto {
       "8\n\ttimestamp\030\005 \001(\0132\032.google.protobuf.Tim" +
       "estampR\ttimestamp:y\222\262\031u\n(udb.core.asset." +
       "events.v1.PipelineStarted\022\035udb.asset.pip" +
-      "eline_started.v1\032\ttenant_id\"\010standard*\ra" +
-      "t_least_once2\006stable\"\262\002\n\rStepCompleted\022\031" +
+      "eline.started.v1\032\ttenant_id\"\010standard*\ra" +
+      "t_least_once2\006stable\"\273\002\n\rStepCompleted\022\031" +
       "\n\010event_id\030\001 \001(\tR\007eventId\022\027\n\007step_id\030\002 \001" +
       "(\tR\006stepId\022\037\n\013instance_id\030\003 \001(\tR\ninstanc" +
       "eId\022\033\n\ttenant_id\030\004 \001(\tR\010tenantId\0228\n\ttime" +
       "stamp\030\005 \001(\0132\032.google.protobuf.TimestampR" +
-      "\ttimestamp:u\222\262\031q\n&udb.core.asset.events." +
-      "v1.StepCompleted\022\033udb.asset.step_complet" +
-      "ed.v1\032\ttenant_id\"\010standard*\rat_least_onc" +
-      "e2\006stable\"\300\002\n\021PipelineCompleted\022\031\n\010event" +
-      "_id\030\001 \001(\tR\007eventId\022\037\n\013instance_id\030\002 \001(\tR" +
-      "\ninstanceId\022\031\n\010asset_id\030\003 \001(\tR\007assetId\022\033" +
-      "\n\ttenant_id\030\004 \001(\tR\010tenantId\0228\n\ttimestamp" +
-      "\030\005 \001(\0132\032.google.protobuf.TimestampR\ttime" +
-      "stamp:}\222\262\031y\n*udb.core.asset.events.v1.Pi" +
-      "pelineCompleted\022\037udb.asset.pipeline_comp" +
-      "leted.v1\032\ttenant_id\"\010standard*\rat_least_" +
-      "once2\006stable\"\267\002\n\016PipelineFailed\022\031\n\010event" +
-      "_id\030\001 \001(\tR\007eventId\022\037\n\013instance_id\030\002 \001(\tR" +
-      "\ninstanceId\022\031\n\010asset_id\030\003 \001(\tR\007assetId\022\033" +
-      "\n\ttenant_id\030\004 \001(\tR\010tenantId\0228\n\ttimestamp" +
-      "\030\005 \001(\0132\032.google.protobuf.TimestampR\ttime" +
-      "stamp:w\222\262\031s\n\'udb.core.asset.events.v1.Pi" +
-      "pelineFailed\022\034udb.asset.pipeline_failed." +
-      "v1\032\ttenant_id\"\010standard*\rat_least_once2\006" +
-      "stableB\373\001\n\034com.udb.core.asset.events.v1B" +
-      "\020AssetEventsProtoP\001ZDgithub.com/fahara02" +
-      "/udb/sdk/go/gen/udb/core/asset/events/v1" +
-      ";eventsv1\242\002\004UCAE\252\002\030Udb.Core.Asset.Events" +
-      ".V1\312\002\030Udb\\Core\\Asset\\Events\\V1\342\002$Udb\\GPB" +
-      "Metadata\\Core\\Asset\\Events\\V1\352\002\034Udb::Cor" +
-      "e::Asset::Events::V1b\006proto3"
+      "\ttimestamp:~\222\262\031z\n&udb.core.asset.events." +
+      "v1.StepCompleted\022$udb.asset.pipeline.ste" +
+      "p_completed.v1\032\ttenant_id\"\010standard*\rat_" +
+      "least_once2\006stable\"\300\002\n\021PipelineCompleted" +
+      "\022\031\n\010event_id\030\001 \001(\tR\007eventId\022\037\n\013instance_" +
+      "id\030\002 \001(\tR\ninstanceId\022\031\n\010asset_id\030\003 \001(\tR\007" +
+      "assetId\022\033\n\ttenant_id\030\004 \001(\tR\010tenantId\0228\n\t" +
+      "timestamp\030\005 \001(\0132\032.google.protobuf.Timest" +
+      "ampR\ttimestamp:}\222\262\031y\n*udb.core.asset.eve" +
+      "nts.v1.PipelineCompleted\022\037udb.asset.pipe" +
+      "line.completed.v1\032\ttenant_id\"\010standard*\r" +
+      "at_least_once2\006stable\"\267\002\n\016PipelineFailed" +
+      "\022\031\n\010event_id\030\001 \001(\tR\007eventId\022\037\n\013instance_" +
+      "id\030\002 \001(\tR\ninstanceId\022\031\n\010asset_id\030\003 \001(\tR\007" +
+      "assetId\022\033\n\ttenant_id\030\004 \001(\tR\010tenantId\0228\n\t" +
+      "timestamp\030\005 \001(\0132\032.google.protobuf.Timest" +
+      "ampR\ttimestamp:w\222\262\031s\n\'udb.core.asset.eve" +
+      "nts.v1.PipelineFailed\022\034udb.asset.pipelin" +
+      "e.failed.v1\032\ttenant_id\"\010standard*\rat_lea" +
+      "st_once2\006stableB\373\001\n\034com.udb.core.asset.e" +
+      "vents.v1B\020AssetEventsProtoP\001ZDgithub.com" +
+      "/fahara02/udb/sdk/go/gen/udb/core/asset/" +
+      "events/v1;eventsv1\242\002\004UCAE\252\002\030Udb.Core.Ass" +
+      "et.Events.V1\312\002\030Udb\\Core\\Asset\\Events\\V1\342" +
+      "\002$Udb\\GPBMetadata\\Core\\Asset\\Events\\V1\352\002" +
+      "\034Udb::Core::Asset::Events::V1b\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,

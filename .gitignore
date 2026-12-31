@@ -240,3 +240,5 @@ bug_reports
 # Local build outputs (e.g. udb sdk generate / local Docker binary builds)
 /release/
 /.codex-worktrees/
+# The browser call test
+scripts/calls-smoke/node_modules/

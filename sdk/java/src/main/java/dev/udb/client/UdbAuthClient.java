@@ -90,7 +90,8 @@ public class UdbAuthClient implements AutoCloseable {
   }
 
   private Metadata headers() {
-    return UdbClient.headers(metadata.current(), credentials.bearerToken(), credentials.apiKey());
+    String bearer = credentials.bearerToken();
+    return UdbClient.headers(metadata.current(), bearer, credentials.apiKey());
   }
 
   /** The shared credentials holder backing this client's outbound auth headers. */

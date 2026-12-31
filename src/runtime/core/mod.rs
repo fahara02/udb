@@ -242,6 +242,8 @@ pub struct ResolvedExecutorTarget {
 
 #[derive(Debug, Clone, Default)]
 pub struct DataBrokerRuntime {
+    /// Built by a command that only looks: backend registration creates no system table.
+    pub(crate) inspect_only: bool,
     pg_pool: Option<PgPool>,
     /// Named PostgreSQL pools for generic instance-aware routing.
     pg_instances: HashMap<String, PgPool>,
@@ -1244,7 +1246,7 @@ impl PgRequestConnection {
     /// completed COMMIT (after a failed statement it ends the transaction as a
     /// rollback); a failed or cancelled one discards it (see `Drop`), exactly as
     /// an inline end does.
-    pub(crate) fn release_in_background(mut self, _context: &RequestContext) {
+    pub(crate) fn release_in_background(self, _context: &RequestContext) {
         if self.context_is_clear {
             return;
         }

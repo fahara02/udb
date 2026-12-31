@@ -39,7 +39,14 @@ type Peer struct {
 	DeletedAt   *timestamppb.Timestamp `protobuf:"bytes,11,opt,name=deleted_at,json=deletedAt,proto3" json:"deleted_at,omitempty"`
 	DeletedBy   string                 `protobuf:"bytes,12,opt,name=deleted_by,json=deletedBy,proto3" json:"deleted_by,omitempty"`
 	// The guest pass this peer joined with; empty for a signed-in person.
-	GuestPassId   string `protobuf:"bytes,13,opt,name=guest_pass_id,json=guestPassId,proto3" json:"guest_pass_id,omitempty"`
+	GuestPassId string `protobuf:"bytes,13,opt,name=guest_pass_id,json=guestPassId,proto3" json:"guest_pass_id,omitempty"`
+	// NULL in rows from before roles: a member, or a guest when guest_pass_id is set.
+	Role PeerRole `protobuf:"varint,14,opt,name=role,proto3,enum=udb.core.webrtc.entity.v1.PeerRole" json:"role,omitempty"` // @inject_tag: gorm:"column:role;serializer:proto_enum"
+	// Who the person is to the application. At most one peer per person is in a room.
+	PersonId string `protobuf:"bytes,15,opt,name=person_id,json=personId,proto3" json:"person_id,omitempty"`
+	// Why the peer is out: REMOVED, REPLACED, ADMISSION_DENIED; empty when the person left.
+	LeftReason    string                 `protobuf:"bytes,16,opt,name=left_reason,json=leftReason,proto3" json:"left_reason,omitempty"`
+	RoleChangedAt *timestamppb.Timestamp `protobuf:"bytes,17,opt,name=role_changed_at,json=roleChangedAt,proto3" json:"role_changed_at,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -165,11 +172,39 @@ func (x *Peer) GetGuestPassId() string {
 	return ""
 }
 
+func (x *Peer) GetRole() PeerRole {
+	if x != nil {
+		return x.Role
+	}
+	return PeerRole_PEER_ROLE_UNSPECIFIED
+}
+
+func (x *Peer) GetPersonId() string {
+	if x != nil {
+		return x.PersonId
+	}
+	return ""
+}
+
+func (x *Peer) GetLeftReason() string {
+	if x != nil {
+		return x.LeftReason
+	}
+	return ""
+}
+
+func (x *Peer) GetRoleChangedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.RoleChangedAt
+	}
+	return nil
+}
+
 var File_udb_core_webrtc_entity_v1_peer_proto protoreflect.FileDescriptor
 
 const file_udb_core_webrtc_entity_v1_peer_proto_rawDesc = "" +
 	"\n" +
-	"$udb/core/webrtc/entity/v1/peer.proto\x12\x19udb.core.webrtc.entity.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1budb/core/common/v1/db.proto\x1a!udb/core/common/v1/security.proto\x1a\x1eudb/core/common/v1/types.proto\x1a%udb/core/webrtc/entity/v1/enums.proto\"\x93\r\n" +
+	"$udb/core/webrtc/entity/v1/peer.proto\x12\x19udb.core.webrtc.entity.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1budb/core/common/v1/db.proto\x1a!udb/core/common/v1/security.proto\x1a\x1eudb/core/common/v1/types.proto\x1a%udb/core/webrtc/entity/v1/enums.proto\"\xf1\x10\n" +
 	"\x04Peer\x12C\n" +
 	"\apeer_id\x18\x01 \x01(\tB*\x82\xb7\x18&\n" +
 	"\apeer_id\x12\x04UUID\x18\x01(\x01:\x11gen_random_uuid()R\x06peerId\x12.\n" +
@@ -205,7 +240,16 @@ const file_udb_core_webrtc_entity_v1_peer_proto_rawDesc = "" +
 	"\n" +
 	"deleted_by\x12\x04UUIDZ\x11Soft delete actorR\tdeletedBy\x12x\n" +
 	"\rguest_pass_id\x18\r \x01(\tBT\x82\xb7\x18P\n" +
-	"\rguest_pass_id\x12\x04UUIDZ9Guest pass the peer joined with (NULL = signed-in person)R\vguestPassId:\x83\x04\xfa\xb6\x18\xe1\x02\n" +
+	"\rguest_pass_id\x12\x04UUIDZ9Guest pass the peer joined with (NULL = signed-in person)R\vguestPassId\x12t\n" +
+	"\x04role\x18\x0e \x01(\x0e2#.udb.core.webrtc.entity.v1.PeerRoleB;\x82\xb7\x187\n" +
+	"\x04role\x12\vVARCHAR(20)Z\"What the person may do in the callR\x04role\x12q\n" +
+	"\tperson_id\x18\x0f \x01(\tBT\x82\xb7\x18P\n" +
+	"\tperson_id\x12\fVARCHAR(255)Z5The application's id of the person (NULL = not given)R\bpersonId\x12g\n" +
+	"\vleft_reason\x18\x10 \x01(\tBF\x82\xb7\x18B\n" +
+	"\vleft_reason\x12\vVARCHAR(40)Z&Why the peer was put out (NULL = left)R\n" +
+	"leftReason\x12\x89\x01\n" +
+	"\x0frole_changed_at\x18\x11 \x01(\v2\x1a.google.protobuf.TimestampBE\x82\xb7\x18A\n" +
+	"\x0frole_changed_at\x12\vTIMESTAMPTZZ!When a host last changed the roleR\rroleChangedAt:\x83\x04\xfa\xb6\x18\xe1\x02\n" +
 	"\x05peers\x12\n" +
 	"udb_webrtc\x18\x02 \x01*+WebRTC peer connections (room participants)0\x018\x01@\x01b\xa3\x01\n" +
 	"\x16peers_tenant_isolation\x1a\x86\x01(tenant_id = NULLIF(current_setting('app.current_tenant_id', true), '')::uuid OR current_setting('app.platform_admin', true) = 'true')(\x01h\x01\x8a\x01 \n" +
@@ -232,6 +276,7 @@ var file_udb_core_webrtc_entity_v1_peer_proto_goTypes = []any{
 	(PeerState)(0),                // 1: udb.core.webrtc.entity.v1.PeerState
 	(*timestamppb.Timestamp)(nil), // 2: google.protobuf.Timestamp
 	(*v1.AuditInfo)(nil),          // 3: udb.core.common.v1.AuditInfo
+	(PeerRole)(0),                 // 4: udb.core.webrtc.entity.v1.PeerRole
 }
 var file_udb_core_webrtc_entity_v1_peer_proto_depIdxs = []int32{
 	1, // 0: udb.core.webrtc.entity.v1.Peer.state:type_name -> udb.core.webrtc.entity.v1.PeerState
@@ -239,11 +284,13 @@ var file_udb_core_webrtc_entity_v1_peer_proto_depIdxs = []int32{
 	2, // 2: udb.core.webrtc.entity.v1.Peer.left_at:type_name -> google.protobuf.Timestamp
 	3, // 3: udb.core.webrtc.entity.v1.Peer.audit_info:type_name -> udb.core.common.v1.AuditInfo
 	2, // 4: udb.core.webrtc.entity.v1.Peer.deleted_at:type_name -> google.protobuf.Timestamp
-	5, // [5:5] is the sub-list for method output_type
-	5, // [5:5] is the sub-list for method input_type
-	5, // [5:5] is the sub-list for extension type_name
-	5, // [5:5] is the sub-list for extension extendee
-	0, // [0:5] is the sub-list for field type_name
+	4, // 5: udb.core.webrtc.entity.v1.Peer.role:type_name -> udb.core.webrtc.entity.v1.PeerRole
+	2, // 6: udb.core.webrtc.entity.v1.Peer.role_changed_at:type_name -> google.protobuf.Timestamp
+	7, // [7:7] is the sub-list for method output_type
+	7, // [7:7] is the sub-list for method input_type
+	7, // [7:7] is the sub-list for extension type_name
+	7, // [7:7] is the sub-list for extension extendee
+	0, // [0:7] is the sub-list for field type_name
 }
 
 func init() { file_udb_core_webrtc_entity_v1_peer_proto_init() }

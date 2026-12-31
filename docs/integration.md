@@ -76,7 +76,8 @@ RPCs.
 
 Authorization is default-deny, and a project with no ACTIVE catalog is refused:
 
-`admin-password.txt` holds the password on one line, `chmod 600`.
+`admin-password.txt` holds the password on one line, `chmod 600`. It needs upper and lower
+case letters, a digit and a symbol.
 
 ```bash
 udb auth bootstrap user --username admin --email admin@example.com \

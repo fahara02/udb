@@ -4285,47 +4285,142 @@ pub struct PolicyLintFinding {
 /// two steps give no signal that the last one is missing — the same class of
 /// omission as an index nothing references, and just as cheap to detect.
 ///
-/// A policy covers an entity when its `resource` selector is a wildcard or
-/// mentions the entity's message type or `schema.table`. Wildcard-only policy
-/// sets cover everything and produce no findings.
+/// An entity is covered when an enabled ALLOW rule names its message type or
+/// its table, exactly or by a pattern (`acme.v1.*`, `*`), as the broker
+/// matches it.
 pub fn lint_policy_entity_coverage(
     policies: &[AuthzPolicy],
     entities: &[(String, String)],
 ) -> Vec<PolicyLintFinding> {
-    if entities.is_empty() {
+    // `lint_policies` already reports the empty/deny-by-default case; adding
+    // one finding per entity on top would bury it.
+    if !policies.iter().any(|policy| policy.enabled) {
         return Vec::new();
     }
-    let enabled: Vec<&AuthzPolicy> = policies.iter().filter(|policy| policy.enabled).collect();
-    if enabled.is_empty() {
-        // `lint_policies` already reports the empty/deny-by-default case; adding
-        // one finding per entity on top would bury it.
-        return Vec::new();
-    }
-    let covers_everything = enabled.iter().any(|policy| {
-        let resource = policy.resource.trim();
-        resource.is_empty() || resource == "*"
-    });
-    if covers_everything {
-        return Vec::new();
-    }
-    let mut findings = Vec::new();
-    for (message_type, schema_table) in entities {
-        let covered = enabled.iter().any(|policy| {
-            let resource = policy.resource.trim();
-            resource.contains(message_type.as_str()) || resource.contains(schema_table.as_str())
-        });
-        if !covered {
-            findings.push(PolicyLintFinding {
-                severity: "warning".to_string(),
-                category: "entity_without_policy".to_string(),
-                message: format!(
+    entities
+        .iter()
+        .filter(|(message_type, schema_table)| {
+            let selectors = entity_selectors(message_type, schema_table);
+            !policies
+                .iter()
+                .any(|policy| crate::runtime::authz::allow_names(policy, &selectors, &[]))
+        })
+        .map(|(message_type, schema_table)| {
+            coverage_finding(
+                "entity_without_policy",
+                format!(
                     "no enabled policy names {message_type} ({schema_table}); every access to it will be denied until a rule covers it"
                 ),
-                policy_index: None,
-            });
-        }
+            )
+        })
+        .collect()
+}
+
+/// Report entities that none of the services' roles can reach. The rules may
+/// still let people in, so [`lint_policy_entity_coverage`] stays silent, and
+/// the first call by a service is denied.
+pub fn lint_policy_service_role_coverage(
+    policies: &[AuthzPolicy],
+    entities: &[(String, String)],
+    service_roles: &[String],
+) -> Vec<PolicyLintFinding> {
+    let roles: Vec<&str> = service_roles
+        .iter()
+        .map(|role| role.trim())
+        .filter(|role| !role.is_empty())
+        .collect();
+    if roles.is_empty() || !policies.iter().any(|policy| policy.enabled) {
+        return Vec::new();
     }
-    findings
+    entities
+        .iter()
+        .filter(|(message_type, schema_table)| {
+            let selectors = entity_selectors(message_type, schema_table);
+            let named = policies
+                .iter()
+                .any(|policy| crate::runtime::authz::allow_names(policy, &selectors, &[]));
+            let by_service = policies.iter().any(|policy| {
+                let role = policy.role.trim();
+                (role.is_empty() || role == "*" || roles.contains(&role))
+                    && crate::runtime::authz::allow_names(policy, &selectors, &[])
+            });
+            // An entity nobody reaches is already reported by the other lint.
+            named && !by_service
+        })
+        .map(|(message_type, schema_table)| {
+            coverage_finding(
+                "entity_without_service_policy",
+                format!(
+                    "no policy lets a service role ({}) use {message_type} ({schema_table}); only other roles are named, so a call by a service is denied",
+                    roles.join(", ")
+                ),
+            )
+        })
+        .collect()
+}
+
+/// Report event topics that no rule lets anyone publish to or subscribe to.
+/// `events` are topics the application enqueues (EnqueueOutboxEvent and
+/// PublishCDC are both needed); `cdc` are topics the broker writes for a table
+/// (only PublishCDC, to subscribe).
+pub fn lint_policy_topic_coverage(
+    policies: &[AuthzPolicy],
+    events: &[String],
+    cdc: &[String],
+) -> Vec<PolicyLintFinding> {
+    if !policies.iter().any(|policy| policy.enabled) {
+        return Vec::new();
+    }
+    let needs = events
+        .iter()
+        .flat_map(|topic| {
+            [
+                (topic, "EnqueueOutboxEvent", "publish to"),
+                (topic, "PublishCDC", "subscribe to"),
+            ]
+        })
+        .chain(
+            cdc.iter()
+                .map(|topic| (topic, "PublishCDC", "subscribe to")),
+        );
+    let mut seen = std::collections::BTreeSet::new();
+    needs
+        .filter(|(topic, action, _)| !topic.trim().is_empty() && seen.insert((*topic, *action)))
+        .filter(|(topic, action, _)| {
+            !policies.iter().any(|policy| {
+                crate::runtime::authz::allow_names(policy, &[topic.as_str()], &[*action])
+            })
+        })
+        .map(|(topic, action, verb)| {
+            coverage_finding(
+                "topic_without_policy",
+                format!(
+                    "no policy allows {action} on event topic {topic}; nobody can {verb} it until a rule names it, e.g. {{action: \"{action}\", resource: \"{topic}\"}}"
+                ),
+            )
+        })
+        .collect()
+}
+
+fn coverage_finding(category: &str, message: String) -> PolicyLintFinding {
+    PolicyLintFinding {
+        severity: "warning".to_string(),
+        category: category.to_string(),
+        message,
+        policy_index: None,
+    }
+}
+
+/// The names a rule may give an entity: full and short message type, table
+/// with and without its schema.
+fn entity_selectors<'a>(message_type: &'a str, schema_table: &'a str) -> [&'a str; 4] {
+    let last = |name: &'a str| name.rsplit('.').next().unwrap_or(name);
+    [
+        message_type,
+        last(message_type),
+        schema_table,
+        last(schema_table),
+    ]
 }
 
 pub fn lint_policies(policies: &[AuthzPolicy]) -> Vec<PolicyLintFinding> {

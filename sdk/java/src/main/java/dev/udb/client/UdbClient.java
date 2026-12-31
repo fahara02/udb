@@ -234,10 +234,11 @@ public final class UdbClient implements AutoCloseable {
             next.newCall(method, callOptions)) {
           @Override
           public void start(Listener<RespT> responseListener, Metadata headers) {
+            // The credential first: renewing it may adopt a new identity.
+            String bearer = credentials.bearerToken();
             headers.merge(
                 withoutRequestContextOverride(
-                    headers,
-                    headers(metadata.current(), credentials.bearerToken(), credentials.apiKey())));
+                    headers, headers(metadata.current(), bearer, credentials.apiKey())));
             super.start(responseListener, headers);
           }
         };

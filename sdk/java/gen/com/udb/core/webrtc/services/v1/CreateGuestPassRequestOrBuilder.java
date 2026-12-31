@@ -23,11 +23,19 @@ public interface CreateGuestPassRequestOrBuilder extends
       getTenantIdBytes();
 
   /**
+   * <pre>
+   * The room the pass opens: the server-assigned room_id of CreateRoom, a UUID.
+   * </pre>
+   *
    * <code>string room_id = 2 [json_name = "roomId"];</code>
    * @return The roomId.
    */
   java.lang.String getRoomId();
   /**
+   * <pre>
+   * The room the pass opens: the server-assigned room_id of CreateRoom, a UUID.
+   * </pre>
+   *
    * <code>string room_id = 2 [json_name = "roomId"];</code>
    * @return The bytes for roomId.
    */
@@ -86,4 +94,15 @@ public interface CreateGuestPassRequestOrBuilder extends
    * @return The waitForMember.
    */
   boolean getWaitForMember();
+
+  /**
+   * <pre>
+   * A host lets each guest in (PeerService/ControlCall). Until then the join
+   * answers with waiting = true and without media.
+   * </pre>
+   *
+   * <code>bool needs_admission = 7 [json_name = "needsAdmission"];</code>
+   * @return The needsAdmission.
+   */
+  boolean getNeedsAdmission();
 }

@@ -93,6 +93,10 @@ class GuestPass extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>bool wait_for_member = 15 [json_name = "waitForMember", (.udb.core.common.v1.pg_column) = {</code>
      */
     protected $wait_for_member = false;
+    /**
+     * Generated from protobuf field <code>bool needs_admission = 16 [json_name = "needsAdmission", (.udb.core.common.v1.pg_column) = {</code>
+     */
+    protected $needs_admission = false;
 
     /**
      * Constructor.
@@ -123,6 +127,7 @@ class GuestPass extends \Google\Protobuf\Internal\Message
      *     @type \Google\Protobuf\Timestamp $updated_at
      *     @type bool $wait_for_member
      *           Guests wait until a member is in the call.
+     *     @type bool $needs_admission
      * }
      */
     public function __construct($data = NULL) {
@@ -536,6 +541,28 @@ class GuestPass extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkBool($var);
         $this->wait_for_member = $var;
+
+        return $this;
+    }
+
+    /**
+     * Generated from protobuf field <code>bool needs_admission = 16 [json_name = "needsAdmission", (.udb.core.common.v1.pg_column) = {</code>
+     * @return bool
+     */
+    public function getNeedsAdmission()
+    {
+        return $this->needs_admission;
+    }
+
+    /**
+     * Generated from protobuf field <code>bool needs_admission = 16 [json_name = "needsAdmission", (.udb.core.common.v1.pg_column) = {</code>
+     * @param bool $var
+     * @return $this
+     */
+    public function setNeedsAdmission($var)
+    {
+        GPBUtil::checkBool($var);
+        $this->needs_admission = $var;
 
         return $this;
     }

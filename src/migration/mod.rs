@@ -1,11 +1,14 @@
 pub mod apply;
+pub mod backup_drill; // `udb db backup-drill`
 pub mod diff;
 pub mod diff_backends;
+pub mod pg_target;
 pub mod phase_runner; // U14: online migration phase orchestrator
 pub mod plan;
 pub mod row_check; // do existing rows allow the change
 pub mod step_back; // `udb upgrade step-back`
 pub mod sync; // relocated from crate-root db_ops_sync.rs (Phase H)
+pub mod tenant_isolation; // `udb db check-isolation`
 
 #[cfg(test)]
 pub use apply::LoggingApplyTarget;

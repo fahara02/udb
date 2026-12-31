@@ -35,6 +35,10 @@ table.
   `evaluated_subject`), acting in another tenant (tenant memberships +
   `ExchangeServiceTokenForTenant`), phone-only users, and `AcquireLock`
   `ALREADY_EXISTS` = busy. Read before writing any service-to-UDB auth code.
+- [references/calls.md](references/calls.md) — audio and video calls: `udb gen
+  calls` writes the browser client, the React view and the server's side; roles,
+  waiting room, guests, recording. Read before writing any call or LiveKit code:
+  no media library or token code of your own is needed.
 - [references/sensitive-fields.md](references/sensitive-fields.md) — which
   fields across the API are treated as sensitive (redacted from logs/audit,
   never echoed). Guard when building requests or reading responses.

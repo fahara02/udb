@@ -62,6 +62,14 @@ class JoinSessionResponse extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>string resume_token = 9 [json_name = "resumeToken", (.udb.core.common.v1.log_redacted) = true, (.udb.core.common.v1.sensitive) = true, (.udb.core.common.v1.security_classification) = SECURITY_CLASSIFICATION_RESTRICTED];</code>
      */
     protected $resume_token = '';
+    /**
+     * A host has not let the person in yet: there is no media in this answer. Ask
+     * again with the resume_token every few seconds; a person who does not is
+     * forgotten after a while.
+     *
+     * Generated from protobuf field <code>bool waiting = 10 [json_name = "waiting"];</code>
+     */
+    protected $waiting = false;
 
     /**
      * Constructor.
@@ -86,6 +94,10 @@ class JoinSessionResponse extends \Google\Protobuf\Internal\Message
      *     @type string $resume_token
      *           Proof that the holder is this peer: ResumeSession and LeaveSession take it.
      *           Keep it as long as the call.
+     *     @type bool $waiting
+     *           A host has not let the person in yet: there is no media in this answer. Ask
+     *           again with the resume_token every few seconds; a person who does not is
+     *           forgotten after a while.
      * }
      */
     public function __construct($data = NULL) {
@@ -351,6 +363,36 @@ class JoinSessionResponse extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkString($var, True);
         $this->resume_token = $var;
+
+        return $this;
+    }
+
+    /**
+     * A host has not let the person in yet: there is no media in this answer. Ask
+     * again with the resume_token every few seconds; a person who does not is
+     * forgotten after a while.
+     *
+     * Generated from protobuf field <code>bool waiting = 10 [json_name = "waiting"];</code>
+     * @return bool
+     */
+    public function getWaiting()
+    {
+        return $this->waiting;
+    }
+
+    /**
+     * A host has not let the person in yet: there is no media in this answer. Ask
+     * again with the resume_token every few seconds; a person who does not is
+     * forgotten after a while.
+     *
+     * Generated from protobuf field <code>bool waiting = 10 [json_name = "waiting"];</code>
+     * @param bool $var
+     * @return $this
+     */
+    public function setWaiting($var)
+    {
+        GPBUtil::checkBool($var);
+        $this->waiting = $var;
 
         return $this;
     }

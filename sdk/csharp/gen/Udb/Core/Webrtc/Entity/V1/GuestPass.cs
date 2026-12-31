@@ -27,7 +27,7 @@ namespace Udb.Core.Webrtc.Entity.V1 {
             "Cip1ZGIvY29yZS93ZWJydGMvZW50aXR5L3YxL2d1ZXN0X3Bhc3MucHJvdG8S",
             "GXVkYi5jb3JlLndlYnJ0Yy5lbnRpdHkudjEaH2dvb2dsZS9wcm90b2J1Zi90",
             "aW1lc3RhbXAucHJvdG8aG3VkYi9jb3JlL2NvbW1vbi92MS9kYi5wcm90bxoh",
-            "dWRiL2NvcmUvY29tbW9uL3YxL3NlY3VyaXR5LnByb3RvIu0NCglHdWVzdFBh",
+            "dWRiL2NvcmUvY29tbW9uL3YxL3NlY3VyaXR5LnByb3RvItoOCglHdWVzdFBh",
             "c3MSVAoNZ3Vlc3RfcGFzc19pZBgBIAEoCUIwgrcYLAoNZ3Vlc3RfcGFzc19p",
             "ZBIEVVVJRBgBKAE6EWdlbl9yYW5kb21fdXVpZCgpUgtndWVzdFBhc3NJZBI3",
             "Cgl0ZW5hbnRfaWQYAiABKAlCGoK3GBYKCXRlbmFudF9pZBIEVVVJRBgBmAIB",
@@ -54,30 +54,32 @@ namespace Udb.Core.Webrtc.Entity.V1 {
             "YQoKdXBkYXRlZF9hdBgOIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3Rh",
             "bXBCJoK3GCIKCnVwZGF0ZWRfYXQSC1RJTUVTVEFNUFRaGAE6BW5vdygpUgl1",
             "cGRhdGVkQXQSTwoPd2FpdF9mb3JfbWVtYmVyGA8gASgIQieCtxgjCg93YWl0",
-            "X2Zvcl9tZW1iZXISB0JPT0xFQU4YAToFZmFsc2VSDXdhaXRGb3JNZW1iZXI6",
-            "owT6thiIAwoMZ3Vlc3RfcGFzc2VzEgp1ZGJfd2VicnRjGAQgASo3UGFzc2Vz",
-            "IHRoYXQgbGV0IGd1ZXN0cyB3aXRob3V0IGFuIGFjY291bnQgam9pbiBvbmUg",
-            "cm9vbTgBQAFiqgEKHWd1ZXN0X3Bhc3Nlc190ZW5hbnRfaXNvbGF0aW9uGoYB",
-            "KHRlbmFudF9pZCA9IE5VTExJRihjdXJyZW50X3NldHRpbmcoJ2FwcC5jdXJy",
-            "ZW50X3RlbmFudF9pZCcsIHRydWUpLCAnJyk6OnV1aWQgT1IgY3VycmVudF9z",
-            "ZXR0aW5nKCdhcHAucGxhdGZvcm1fYWRtaW4nLCB0cnVlKSA9ICd0cnVlJyko",
-            "AWgBigFFChxpZHhfZ3Vlc3RfcGFzc2VzX3RlbmFudF9yb29tEgVCVFJFRVoJ",
-            "dGVuYW50X2lkWgdyb29tX2lkWgpjcmVhdGVkX2F06gEHcHJpbWFyefIBG3Vk",
-            "Yi53ZWJydGMuZ3Vlc3RfcGFzc2VzLmNkY/oBC3dlYnJ0YzpyZWFkirIZkQEK",
-            "BnRlbmFudBoJdGVuYW50X2lkKjR0ZW5hbnRfaWQgPSBjdXJyZW50X3NldHRp",
-            "bmcoJ2FwcC5jdXJyZW50X3RlbmFudF9pZCcpMgRub25lOhJ3ZWJydGMub3Bl",
-            "cmF0aW9uYWxA+xNIAlIGdGVuYW50WghzdGFuZGFyZHIVdGVuYW50LmRhdGFf",
-            "cmVzaWRlbmN5Qv8BCh1jb20udWRiLmNvcmUud2VicnRjLmVudGl0eS52MUIO",
-            "R3Vlc3RQYXNzUHJvdG9QAVpFZ2l0aHViLmNvbS9mYWhhcmEwMi91ZGIvc2Rr",
-            "L2dvL2dlbi91ZGIvY29yZS93ZWJydGMvZW50aXR5L3YxO2VudGl0eXYxogIE",
-            "VUNXRaoCGVVkYi5Db3JlLldlYnJ0Yy5FbnRpdHkuVjHKAhlVZGJcQ29yZVxX",
-            "ZWJydGNcRW50aXR5XFYx4gIlVWRiXEdQQk1ldGFkYXRhXENvcmVcV2VicnRj",
-            "XEVudGl0eVxWMeoCHVVkYjo6Q29yZTo6V2VicnRjOjpFbnRpdHk6OlYxYgZw",
-            "cm90bzM="));
+            "X2Zvcl9tZW1iZXISB0JPT0xFQU4YAToFZmFsc2VSDXdhaXRGb3JNZW1iZXIS",
+            "awoPbmVlZHNfYWRtaXNzaW9uGBAgASgIQkKCtxg+Cg9uZWVkc19hZG1pc3Np",
+            "b24SB0JPT0xFQU4YAToFZmFsc2VaGUEgaG9zdCBsZXRzIGVhY2ggZ3Vlc3Qg",
+            "aW5SDm5lZWRzQWRtaXNzaW9uOqME+rYYiAMKDGd1ZXN0X3Bhc3NlcxIKdWRi",
+            "X3dlYnJ0YxgEIAEqN1Bhc3NlcyB0aGF0IGxldCBndWVzdHMgd2l0aG91dCBh",
+            "biBhY2NvdW50IGpvaW4gb25lIHJvb204AUABYqoBCh1ndWVzdF9wYXNzZXNf",
+            "dGVuYW50X2lzb2xhdGlvbhqGASh0ZW5hbnRfaWQgPSBOVUxMSUYoY3VycmVu",
+            "dF9zZXR0aW5nKCdhcHAuY3VycmVudF90ZW5hbnRfaWQnLCB0cnVlKSwgJycp",
+            "Ojp1dWlkIE9SIGN1cnJlbnRfc2V0dGluZygnYXBwLnBsYXRmb3JtX2FkbWlu",
+            "JywgdHJ1ZSkgPSAndHJ1ZScpKAFoAYoBRQocaWR4X2d1ZXN0X3Bhc3Nlc190",
+            "ZW5hbnRfcm9vbRIFQlRSRUVaCXRlbmFudF9pZFoHcm9vbV9pZFoKY3JlYXRl",
+            "ZF9hdOoBB3ByaW1hcnnyARt1ZGIud2VicnRjLmd1ZXN0X3Bhc3Nlcy5jZGP6",
+            "AQt3ZWJydGM6cmVhZIqyGZEBCgZ0ZW5hbnQaCXRlbmFudF9pZCo0dGVuYW50",
+            "X2lkID0gY3VycmVudF9zZXR0aW5nKCdhcHAuY3VycmVudF90ZW5hbnRfaWQn",
+            "KTIEbm9uZToSd2VicnRjLm9wZXJhdGlvbmFsQPsTSAJSBnRlbmFudFoIc3Rh",
+            "bmRhcmRyFXRlbmFudC5kYXRhX3Jlc2lkZW5jeUL/AQodY29tLnVkYi5jb3Jl",
+            "LndlYnJ0Yy5lbnRpdHkudjFCDkd1ZXN0UGFzc1Byb3RvUAFaRWdpdGh1Yi5j",
+            "b20vZmFoYXJhMDIvdWRiL3Nkay9nby9nZW4vdWRiL2NvcmUvd2VicnRjL2Vu",
+            "dGl0eS92MTtlbnRpdHl2MaICBFVDV0WqAhlVZGIuQ29yZS5XZWJydGMuRW50",
+            "aXR5LlYxygIZVWRiXENvcmVcV2VicnRjXEVudGl0eVxWMeICJVVkYlxHUEJN",
+            "ZXRhZGF0YVxDb3JlXFdlYnJ0Y1xFbnRpdHlcVjHqAh1VZGI6OkNvcmU6Oldl",
+            "YnJ0Yzo6RW50aXR5OjpWMWIGcHJvdG8z"));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::Google.Protobuf.WellKnownTypes.TimestampReflection.Descriptor, global::Udb.Core.Common.V1.DbReflection.Descriptor, global::Udb.Core.Common.V1.SecurityReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Core.Webrtc.Entity.V1.GuestPass), global::Udb.Core.Webrtc.Entity.V1.GuestPass.Parser, new[]{ "GuestPassId", "TenantId", "RoomId", "Label", "TokenHash", "MaxUses", "UseCount", "ExpiresAt", "CreatedBy", "RevokedBy", "RevokedAt", "LastUsedAt", "CreatedAt", "UpdatedAt", "WaitForMember" }, null, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Core.Webrtc.Entity.V1.GuestPass), global::Udb.Core.Webrtc.Entity.V1.GuestPass.Parser, new[]{ "GuestPassId", "TenantId", "RoomId", "Label", "TokenHash", "MaxUses", "UseCount", "ExpiresAt", "CreatedBy", "RevokedBy", "RevokedAt", "LastUsedAt", "CreatedAt", "UpdatedAt", "WaitForMember", "NeedsAdmission" }, null, null, null, null)
           }));
     }
     #endregion
@@ -139,6 +141,7 @@ namespace Udb.Core.Webrtc.Entity.V1 {
       createdAt_ = other.createdAt_ != null ? other.createdAt_.Clone() : null;
       updatedAt_ = other.updatedAt_ != null ? other.updatedAt_.Clone() : null;
       waitForMember_ = other.waitForMember_;
+      needsAdmission_ = other.needsAdmission_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -350,6 +353,18 @@ namespace Udb.Core.Webrtc.Entity.V1 {
       }
     }
 
+    /// <summary>Field number for the "needs_admission" field.</summary>
+    public const int NeedsAdmissionFieldNumber = 16;
+    private bool needsAdmission_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool NeedsAdmission {
+      get { return needsAdmission_; }
+      set {
+        needsAdmission_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -380,6 +395,7 @@ namespace Udb.Core.Webrtc.Entity.V1 {
       if (!object.Equals(CreatedAt, other.CreatedAt)) return false;
       if (!object.Equals(UpdatedAt, other.UpdatedAt)) return false;
       if (WaitForMember != other.WaitForMember) return false;
+      if (NeedsAdmission != other.NeedsAdmission) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -402,6 +418,7 @@ namespace Udb.Core.Webrtc.Entity.V1 {
       if (createdAt_ != null) hash ^= CreatedAt.GetHashCode();
       if (updatedAt_ != null) hash ^= UpdatedAt.GetHashCode();
       if (WaitForMember != false) hash ^= WaitForMember.GetHashCode();
+      if (NeedsAdmission != false) hash ^= NeedsAdmission.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -480,6 +497,10 @@ namespace Udb.Core.Webrtc.Entity.V1 {
         output.WriteRawTag(120);
         output.WriteBool(WaitForMember);
       }
+      if (NeedsAdmission != false) {
+        output.WriteRawTag(128, 1);
+        output.WriteBool(NeedsAdmission);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -550,6 +571,10 @@ namespace Udb.Core.Webrtc.Entity.V1 {
         output.WriteRawTag(120);
         output.WriteBool(WaitForMember);
       }
+      if (NeedsAdmission != false) {
+        output.WriteRawTag(128, 1);
+        output.WriteBool(NeedsAdmission);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -604,6 +629,9 @@ namespace Udb.Core.Webrtc.Entity.V1 {
       }
       if (WaitForMember != false) {
         size += 1 + 1;
+      }
+      if (NeedsAdmission != false) {
+        size += 2 + 1;
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -676,6 +704,9 @@ namespace Udb.Core.Webrtc.Entity.V1 {
       }
       if (other.WaitForMember != false) {
         WaitForMember = other.WaitForMember;
+      }
+      if (other.NeedsAdmission != false) {
+        NeedsAdmission = other.NeedsAdmission;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -771,6 +802,10 @@ namespace Udb.Core.Webrtc.Entity.V1 {
             WaitForMember = input.ReadBool();
             break;
           }
+          case 128: {
+            NeedsAdmission = input.ReadBool();
+            break;
+          }
         }
       }
     #endif
@@ -863,6 +898,10 @@ namespace Udb.Core.Webrtc.Entity.V1 {
           }
           case 120: {
             WaitForMember = input.ReadBool();
+            break;
+          }
+          case 128: {
+            NeedsAdmission = input.ReadBool();
             break;
           }
         }

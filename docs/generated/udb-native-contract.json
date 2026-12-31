@@ -1,6 +1,6 @@
 {
   "schema_version": "1",
-  "descriptor_sha256": "5d175943ef96dee18a0e37c635dfd349d439f4495dc7794ce5ab95bc77c8f7ae",
+  "descriptor_sha256": "c079d93d7a83831d78f2edefa66b3b5dc8ac3eaa50148ce69ef50d0cf6b57069",
   "contract_version": "11.0.0",
   "udb_version": "0.6.32",
   "protocol_version": "1.0.0",
@@ -31338,8 +31338,134 @@
         ],
         "degraded_when_missing": []
       },
-      "rpc_count": 7,
+      "rpc_count": 8,
       "rpcs": [
+        {
+          "method": "ControlCall",
+          "method_alias": "control_call",
+          "rest_operation_id": "controlCall",
+          "path": "/udb.core.webrtc.services.v1.PeerService/ControlCall",
+          "kind": "unary",
+          "operation_kind": "mutation",
+          "read_only": false,
+          "input": ".udb.core.webrtc.services.v1.ControlCallRequest",
+          "output": ".udb.core.webrtc.services.v1.ControlCallResponse",
+          "auth_mode": "bearer",
+          "scopes": [
+            "udb:webrtc:peer:control-call"
+          ],
+          "roles": [],
+          "policy_ref": "",
+          "tenant_required": true,
+          "tenant_field": "",
+          "project_field": "",
+          "endpoint_security": {
+            "auth_mode": "bearer",
+            "roles": [],
+            "scopes": [
+              "udb:webrtc:peer:control-call"
+            ],
+            "policy_ref": "",
+            "tenant_required": true,
+            "csrf_required": false,
+            "internal_grpc_only": false,
+            "required_assurance_level": 0,
+            "allowed_credential_types": [
+              1,
+              2,
+              4
+            ],
+            "rate_limit_policy_ref": "",
+            "abuse_policy_ref": "",
+            "audit_event_type": "",
+            "decision_resource": "webrtc.peer.ControlCall",
+            "owner_field": "",
+            "tenant_field": "",
+            "project_field": "",
+            "idempotency_required": false,
+            "request_context_required": true
+          },
+          "event_contract": {
+            "event_type": "webrtc.peer.ControlCall",
+            "outbox_topic": "webrtc.peer.events",
+            "partition_key_field": "tenant_id",
+            "payload_redaction_profile": "standard",
+            "delivery_guarantee": "at_least_once",
+            "replay_compatibility": "stable"
+          },
+          "emits": [
+            {
+              "topic": "udb.webrtc.peer.changed.v1",
+              "partition_key_field": "room_id",
+              "delivery_guarantee": "at_least_once",
+              "payload_redaction_profile": "standard",
+              "conditional": true
+            },
+            {
+              "topic": "udb.webrtc.peer.left.v1",
+              "partition_key_field": "room_id",
+              "delivery_guarantee": "at_least_once",
+              "payload_redaction_profile": "standard",
+              "conditional": true
+            },
+            {
+              "topic": "udb.webrtc.room.closed.v1",
+              "partition_key_field": "room_id",
+              "delivery_guarantee": "at_least_once",
+              "payload_redaction_profile": "standard",
+              "conditional": true
+            },
+            {
+              "topic": "udb.webrtc.track.ended.v1",
+              "partition_key_field": "room_id",
+              "delivery_guarantee": "at_least_once",
+              "payload_redaction_profile": "standard",
+              "conditional": true
+            }
+          ],
+          "sdk_surface": {
+            "include_in_facade": true,
+            "method_alias": "control_call",
+            "rest_operation_id": "controlCall",
+            "required_credential_provider": "udb",
+            "streaming_helper_type": "",
+            "default_deadline_ms": 30000,
+            "default_max_attempts": 1,
+            "browser_safe": false,
+            "server_only": true,
+            "boilerplate_recipe_tags": [
+              "webrtc"
+            ],
+            "generate_minimal_example": true
+          },
+          "dependency_contract": {
+            "required_native_services": [
+              "webrtc.peer"
+            ],
+            "optional_native_services": [],
+            "required_backends": [
+              "postgres"
+            ],
+            "optional_backends": [],
+            "required_features": [],
+            "required_env": [
+              "UDB_NATIVE_SERVICES_ENABLED",
+              "UDB_GRPC_TARGET"
+            ],
+            "degraded_when_missing": []
+          },
+          "precondition_contract": null,
+          "readback_contract": null,
+          "lifecycle_contract": null,
+          "idempotency_contract": null,
+          "error_contract": null,
+          "http": {
+            "verb": "post",
+            "path": "/v1/webrtc/rooms/{room_id}:control",
+            "body": "*",
+            "response_body": ""
+          }
+        },
         {
           "method": "GetPeer",
           "method_alias": "get_peer",
@@ -32632,6 +32758,13 @@
               "delivery_guarantee": "at_least_once",
               "payload_redaction_profile": "standard",
               "conditional": false
+            },
+            {
+              "topic": "udb.webrtc.peer.changed.v1",
+              "partition_key_field": "room_id",
+              "delivery_guarantee": "at_least_once",
+              "payload_redaction_profile": "standard",
+              "conditional": true
             }
           ],
           "sdk_surface": {
@@ -38650,7 +38783,7 @@
       ]
     }
   ],
-  "message_count": 1201,
+  "message_count": 1207,
   "messages": [
     {
       "message": "udb.core.analytics.entity.v1.ExecutorPerformanceSummary",
@@ -45819,7 +45952,7 @@
       "sdk_surface": null,
       "event_contract": {
         "event_type": "udb.core.asset.events.v1.AssetRegistered",
-        "outbox_topic": "udb.asset.asset_registered.v1",
+        "outbox_topic": "udb.asset.asset.registered.v1",
         "partition_key_field": "tenant_id",
         "payload_redaction_profile": "standard",
         "delivery_guarantee": "at_least_once",
@@ -45913,7 +46046,7 @@
       "sdk_surface": null,
       "event_contract": {
         "event_type": "udb.core.asset.events.v1.PipelineCompleted",
-        "outbox_topic": "udb.asset.pipeline_completed.v1",
+        "outbox_topic": "udb.asset.pipeline.completed.v1",
         "partition_key_field": "tenant_id",
         "payload_redaction_profile": "standard",
         "delivery_guarantee": "at_least_once",
@@ -46026,7 +46159,7 @@
       "sdk_surface": null,
       "event_contract": {
         "event_type": "udb.core.asset.events.v1.PipelineFailed",
-        "outbox_topic": "udb.asset.pipeline_failed.v1",
+        "outbox_topic": "udb.asset.pipeline.failed.v1",
         "partition_key_field": "tenant_id",
         "payload_redaction_profile": "standard",
         "delivery_guarantee": "at_least_once",
@@ -46139,7 +46272,7 @@
       "sdk_surface": null,
       "event_contract": {
         "event_type": "udb.core.asset.events.v1.PipelineStarted",
-        "outbox_topic": "udb.asset.pipeline_started.v1",
+        "outbox_topic": "udb.asset.pipeline.started.v1",
         "partition_key_field": "tenant_id",
         "payload_redaction_profile": "standard",
         "delivery_guarantee": "at_least_once",
@@ -46252,7 +46385,7 @@
       "sdk_surface": null,
       "event_contract": {
         "event_type": "udb.core.asset.events.v1.StepCompleted",
-        "outbox_topic": "udb.asset.step_completed.v1",
+        "outbox_topic": "udb.asset.pipeline.step_completed.v1",
         "partition_key_field": "tenant_id",
         "payload_redaction_profile": "standard",
         "delivery_guarantee": "at_least_once",
@@ -54890,7 +55023,7 @@
       "sdk_surface": null,
       "event_contract": {
         "event_type": "udb.core.authn.events.v1.PasswordResetByEmailRequestedEvent",
-        "outbox_topic": "udb.authn.user.email.password.reset.requested.v1",
+        "outbox_topic": "udb.authn.password.reset.requested.v1",
         "partition_key_field": "tenant_id",
         "payload_redaction_profile": "standard",
         "delivery_guarantee": "at_least_once",
@@ -55060,7 +55193,7 @@
       "sdk_surface": null,
       "event_contract": {
         "event_type": "udb.core.authn.events.v1.PasswordResetRequestedEvent",
-        "outbox_topic": "udb.authn.user.password.reset.requested.v1",
+        "outbox_topic": "udb.authn.password.reset.requested.v1",
         "partition_key_field": "tenant_id",
         "payload_redaction_profile": "standard",
         "delivery_guarantee": "at_least_once",
@@ -145291,7 +145424,7 @@
       "sdk_surface": null,
       "event_contract": {
         "event_type": "udb.core.storage.events.v1.FileDeleted",
-        "outbox_topic": "udb.storage.file_deleted.v1",
+        "outbox_topic": "udb.storage.file.deleted.v1",
         "partition_key_field": "tenant_id",
         "payload_redaction_profile": "standard",
         "delivery_guarantee": "at_least_once",
@@ -145404,7 +145537,7 @@
       "sdk_surface": null,
       "event_contract": {
         "event_type": "udb.core.storage.events.v1.FileFinalized",
-        "outbox_topic": "udb.storage.file_finalized.v1",
+        "outbox_topic": "udb.storage.file.finalized.v1",
         "partition_key_field": "tenant_id",
         "payload_redaction_profile": "standard",
         "delivery_guarantee": "at_least_once",
@@ -145536,7 +145669,7 @@
       "sdk_surface": null,
       "event_contract": {
         "event_type": "udb.core.storage.events.v1.FileMetadataUpdated",
-        "outbox_topic": "udb.storage.file_metadata_updated.v1",
+        "outbox_topic": "udb.storage.file.metadata_updated.v1",
         "partition_key_field": "tenant_id",
         "payload_redaction_profile": "standard",
         "delivery_guarantee": "at_least_once",
@@ -145668,7 +145801,7 @@
       "sdk_surface": null,
       "event_contract": {
         "event_type": "udb.core.storage.events.v1.FileUploadUrlIssued",
-        "outbox_topic": "udb.storage.file_upload_url_issued.v1",
+        "outbox_topic": "udb.storage.file.upload_url_issued.v1",
         "partition_key_field": "tenant_id",
         "payload_redaction_profile": "standard",
         "delivery_guarantee": "at_least_once",
@@ -148612,7 +148745,7 @@
       "sdk_surface": null,
       "event_contract": {
         "event_type": "udb.core.tenant.events.v1.TenantCreatedEvent",
-        "outbox_topic": "udb.tenant.tenant_created_event.v1",
+        "outbox_topic": "udb.tenant.created.v1",
         "partition_key_field": "tenant_id",
         "payload_redaction_profile": "standard",
         "delivery_guarantee": "at_least_once",
@@ -148763,7 +148896,7 @@
       "sdk_surface": null,
       "event_contract": {
         "event_type": "udb.core.tenant.events.v1.TenantStatusChangedEvent",
-        "outbox_topic": "udb.tenant.tenant_status_changed_event.v1",
+        "outbox_topic": "udb.tenant.updated.v1",
         "partition_key_field": "tenant_id",
         "payload_redaction_profile": "standard",
         "delivery_guarantee": "at_least_once",
@@ -158307,7 +158440,7 @@
         "export_eligible": false,
         "data_residency_policy_ref": "tenant.data_residency"
       },
-      "field_count": 15,
+      "field_count": 16,
       "fields": [
         {
           "name": "guest_pass_id",
@@ -158606,6 +158739,25 @@
             "security_classification": 0,
             "data_category": 0
           }
+        },
+        {
+          "name": "needs_admission",
+          "number": 16,
+          "type": "8",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
         }
       ]
     },
@@ -158631,7 +158783,7 @@
         "export_eligible": false,
         "data_residency_policy_ref": "tenant.data_residency"
       },
-      "field_count": 13,
+      "field_count": 17,
       "fields": [
         {
           "name": "peer_id",
@@ -158865,6 +159017,82 @@
           "name": "guest_pass_id",
           "number": 13,
           "type": "9",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "role",
+          "number": 14,
+          "type": ".udb.core.webrtc.entity.v1.PeerRole",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "person_id",
+          "number": 15,
+          "type": "9",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "left_reason",
+          "number": 16,
+          "type": "9",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "role_changed_at",
+          "number": 17,
+          "type": ".google.protobuf.Timestamp",
           "column_security": null,
           "scalar_security": {
             "pii": false,
@@ -159339,8 +159567,8 @@
       "sdk_surface": null,
       "event_contract": {
         "event_type": "udb.core.webrtc.events.v1.EgressFailed",
-        "outbox_topic": "udb.webrtc.egress_failed.v1",
-        "partition_key_field": "tenant_id",
+        "outbox_topic": "udb.webrtc.egress.failed.v1",
+        "partition_key_field": "room_id",
         "payload_redaction_profile": "standard",
         "delivery_guarantee": "at_least_once",
         "replay_compatibility": "stable"
@@ -159471,8 +159699,8 @@
       "sdk_surface": null,
       "event_contract": {
         "event_type": "udb.core.webrtc.events.v1.EgressStarted",
-        "outbox_topic": "udb.webrtc.egress_started.v1",
-        "partition_key_field": "tenant_id",
+        "outbox_topic": "udb.webrtc.egress.started.v1",
+        "partition_key_field": "room_id",
         "payload_redaction_profile": "standard",
         "delivery_guarantee": "at_least_once",
         "replay_compatibility": "stable"
@@ -159622,8 +159850,8 @@
       "sdk_surface": null,
       "event_contract": {
         "event_type": "udb.core.webrtc.events.v1.EgressStopped",
-        "outbox_topic": "udb.webrtc.egress_stopped.v1",
-        "partition_key_field": "tenant_id",
+        "outbox_topic": "udb.webrtc.egress.stopped.v1",
+        "partition_key_field": "room_id",
         "payload_redaction_profile": "standard",
         "delivery_guarantee": "at_least_once",
         "replay_compatibility": "stable"
@@ -159730,13 +159958,561 @@
       ]
     },
     {
+      "message": "udb.core.webrtc.events.v1.GuestPassCreated",
+      "file": "udb/core/webrtc/events/v1/webrtc_events.proto",
+      "sdk_surface": null,
+      "event_contract": {
+        "event_type": "udb.core.webrtc.events.v1.GuestPassCreated",
+        "outbox_topic": "udb.webrtc.guest_pass.created.v1",
+        "partition_key_field": "room_id",
+        "payload_redaction_profile": "standard",
+        "delivery_guarantee": "at_least_once",
+        "replay_compatibility": "stable"
+      },
+      "dependency_contract": null,
+      "table_security": null,
+      "field_count": 8,
+      "fields": [
+        {
+          "name": "event_id",
+          "number": 1,
+          "type": "9",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "guest_pass_id",
+          "number": 2,
+          "type": "9",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "room_id",
+          "number": 3,
+          "type": "9",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "tenant_id",
+          "number": 4,
+          "type": "9",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "expires_at_unix",
+          "number": 5,
+          "type": "3",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "max_uses",
+          "number": 6,
+          "type": "5",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "created_by",
+          "number": 7,
+          "type": "9",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "timestamp",
+          "number": 8,
+          "type": ".google.protobuf.Timestamp",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        }
+      ]
+    },
+    {
+      "message": "udb.core.webrtc.events.v1.GuestPassRevoked",
+      "file": "udb/core/webrtc/events/v1/webrtc_events.proto",
+      "sdk_surface": null,
+      "event_contract": {
+        "event_type": "udb.core.webrtc.events.v1.GuestPassRevoked",
+        "outbox_topic": "udb.webrtc.guest_pass.revoked.v1",
+        "partition_key_field": "room_id",
+        "payload_redaction_profile": "standard",
+        "delivery_guarantee": "at_least_once",
+        "replay_compatibility": "stable"
+      },
+      "dependency_contract": null,
+      "table_security": null,
+      "field_count": 9,
+      "fields": [
+        {
+          "name": "event_id",
+          "number": 1,
+          "type": "9",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "guest_pass_id",
+          "number": 2,
+          "type": "9",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "room_id",
+          "number": 3,
+          "type": "9",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "tenant_id",
+          "number": 4,
+          "type": "9",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "expires_at_unix",
+          "number": 5,
+          "type": "3",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "max_uses",
+          "number": 6,
+          "type": "5",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "revoked_by",
+          "number": 7,
+          "type": "9",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "removed_peer_count",
+          "number": 8,
+          "type": "3",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "timestamp",
+          "number": 9,
+          "type": ".google.protobuf.Timestamp",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        }
+      ]
+    },
+    {
+      "message": "udb.core.webrtc.events.v1.PeerChanged",
+      "file": "udb/core/webrtc/events/v1/webrtc_events.proto",
+      "sdk_surface": null,
+      "event_contract": {
+        "event_type": "udb.core.webrtc.events.v1.PeerChanged",
+        "outbox_topic": "udb.webrtc.peer.changed.v1",
+        "partition_key_field": "room_id",
+        "payload_redaction_profile": "standard",
+        "delivery_guarantee": "at_least_once",
+        "replay_compatibility": "stable"
+      },
+      "dependency_contract": null,
+      "table_security": null,
+      "field_count": 9,
+      "fields": [
+        {
+          "name": "event_id",
+          "number": 1,
+          "type": "9",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "room_id",
+          "number": 2,
+          "type": "9",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "peer_id",
+          "number": 3,
+          "type": "9",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "tenant_id",
+          "number": 4,
+          "type": "9",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "change",
+          "number": 5,
+          "type": "9",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "role",
+          "number": 6,
+          "type": "9",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "previous_role",
+          "number": 7,
+          "type": "9",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "actor_peer_id",
+          "number": 8,
+          "type": "9",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "timestamp",
+          "number": 9,
+          "type": ".google.protobuf.Timestamp",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        }
+      ]
+    },
+    {
       "message": "udb.core.webrtc.events.v1.PeerJoined",
       "file": "udb/core/webrtc/events/v1/webrtc_events.proto",
       "sdk_surface": null,
       "event_contract": {
         "event_type": "udb.core.webrtc.events.v1.PeerJoined",
-        "outbox_topic": "udb.webrtc.peer_joined.v1",
-        "partition_key_field": "tenant_id",
+        "outbox_topic": "udb.webrtc.peer.joined.v1",
+        "partition_key_field": "room_id",
         "payload_redaction_profile": "standard",
         "delivery_guarantee": "at_least_once",
         "replay_compatibility": "stable"
@@ -159848,8 +160624,8 @@
       "sdk_surface": null,
       "event_contract": {
         "event_type": "udb.core.webrtc.events.v1.PeerLeft",
-        "outbox_topic": "udb.webrtc.peer_left.v1",
-        "partition_key_field": "tenant_id",
+        "outbox_topic": "udb.webrtc.peer.left.v1",
+        "partition_key_field": "room_id",
         "payload_redaction_profile": "standard",
         "delivery_guarantee": "at_least_once",
         "replay_compatibility": "stable"
@@ -159961,8 +160737,8 @@
       "sdk_surface": null,
       "event_contract": {
         "event_type": "udb.core.webrtc.events.v1.RoomClosed",
-        "outbox_topic": "udb.webrtc.room_closed.v1",
-        "partition_key_field": "tenant_id",
+        "outbox_topic": "udb.webrtc.room.closed.v1",
+        "partition_key_field": "room_id",
         "payload_redaction_profile": "standard",
         "delivery_guarantee": "at_least_once",
         "replay_compatibility": "stable"
@@ -160055,8 +160831,8 @@
       "sdk_surface": null,
       "event_contract": {
         "event_type": "udb.core.webrtc.events.v1.RoomCreated",
-        "outbox_topic": "udb.webrtc.room_created.v1",
-        "partition_key_field": "tenant_id",
+        "outbox_topic": "udb.webrtc.room.created.v1",
+        "partition_key_field": "room_id",
         "payload_redaction_profile": "standard",
         "delivery_guarantee": "at_least_once",
         "replay_compatibility": "stable"
@@ -160144,13 +160920,145 @@
       ]
     },
     {
+      "message": "udb.core.webrtc.events.v1.TrackEnded",
+      "file": "udb/core/webrtc/events/v1/webrtc_events.proto",
+      "sdk_surface": null,
+      "event_contract": {
+        "event_type": "udb.core.webrtc.events.v1.TrackEnded",
+        "outbox_topic": "udb.webrtc.track.ended.v1",
+        "partition_key_field": "room_id",
+        "payload_redaction_profile": "standard",
+        "delivery_guarantee": "at_least_once",
+        "replay_compatibility": "stable"
+      },
+      "dependency_contract": null,
+      "table_security": null,
+      "field_count": 6,
+      "fields": [
+        {
+          "name": "event_id",
+          "number": 1,
+          "type": "9",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "room_id",
+          "number": 2,
+          "type": "9",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "track_id",
+          "number": 3,
+          "type": "9",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "tenant_id",
+          "number": 4,
+          "type": "9",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "reason",
+          "number": 5,
+          "type": "9",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "timestamp",
+          "number": 6,
+          "type": ".google.protobuf.Timestamp",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        }
+      ]
+    },
+    {
       "message": "udb.core.webrtc.events.v1.TrackPublished",
       "file": "udb/core/webrtc/events/v1/webrtc_events.proto",
       "sdk_surface": null,
       "event_contract": {
         "event_type": "udb.core.webrtc.events.v1.TrackPublished",
-        "outbox_topic": "udb.webrtc.track_published.v1",
-        "partition_key_field": "tenant_id",
+        "outbox_topic": "udb.webrtc.track.published.v1",
+        "partition_key_field": "room_id",
         "payload_redaction_profile": "standard",
         "delivery_guarantee": "at_least_once",
         "replay_compatibility": "stable"
@@ -160402,7 +161310,7 @@
       ]
     },
     {
-      "message": "udb.core.webrtc.services.v1.CreateGuestPassRequest",
+      "message": "udb.core.webrtc.services.v1.ControlCallRequest",
       "file": "udb/core/webrtc/services/v1/webrtc_service.proto",
       "sdk_surface": {
         "include_in_facade": true,
@@ -160423,6 +161331,227 @@
       "dependency_contract": null,
       "table_security": null,
       "field_count": 6,
+      "fields": [
+        {
+          "name": "tenant_id",
+          "number": 1,
+          "type": "9",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "room_id",
+          "number": 2,
+          "type": "9",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "action",
+          "number": 3,
+          "type": ".udb.core.webrtc.services.v1.CallAction",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "peer_id",
+          "number": 4,
+          "type": "9",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "role",
+          "number": 5,
+          "type": ".udb.core.webrtc.entity.v1.PeerRole",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "actor_resume_token",
+          "number": 6,
+          "type": "9",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": true,
+            "sensitive": true,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 4,
+            "data_category": 0
+          }
+        }
+      ]
+    },
+    {
+      "message": "udb.core.webrtc.services.v1.ControlCallResponse",
+      "file": "udb/core/webrtc/services/v1/webrtc_service.proto",
+      "sdk_surface": {
+        "include_in_facade": true,
+        "method_alias": "",
+        "rest_operation_id": "",
+        "required_credential_provider": "udb",
+        "streaming_helper_type": "",
+        "default_deadline_ms": 30000,
+        "default_max_attempts": 3,
+        "browser_safe": false,
+        "server_only": true,
+        "boilerplate_recipe_tags": [
+          "webrtc"
+        ],
+        "generate_minimal_example": true
+      },
+      "event_contract": null,
+      "dependency_contract": null,
+      "table_security": null,
+      "field_count": 3,
+      "fields": [
+        {
+          "name": "peers",
+          "number": 1,
+          "type": ".udb.core.webrtc.entity.v1.Peer",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "host_present",
+          "number": 2,
+          "type": "8",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "error",
+          "number": 3,
+          "type": ".udb.core.common.v1.ApiError",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        }
+      ]
+    },
+    {
+      "message": "udb.core.webrtc.services.v1.CreateGuestPassRequest",
+      "file": "udb/core/webrtc/services/v1/webrtc_service.proto",
+      "sdk_surface": {
+        "include_in_facade": true,
+        "method_alias": "",
+        "rest_operation_id": "",
+        "required_credential_provider": "udb",
+        "streaming_helper_type": "",
+        "default_deadline_ms": 30000,
+        "default_max_attempts": 3,
+        "browser_safe": false,
+        "server_only": true,
+        "boilerplate_recipe_tags": [
+          "webrtc"
+        ],
+        "generate_minimal_example": true
+      },
+      "event_contract": null,
+      "dependency_contract": null,
+      "table_security": null,
+      "field_count": 7,
       "fields": [
         {
           "name": "tenant_id",
@@ -160522,6 +161651,25 @@
         {
           "name": "wait_for_member",
           "number": 6,
+          "type": "8",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "needs_admission",
+          "number": 7,
           "type": "8",
           "column_security": null,
           "scalar_security": {
@@ -160845,7 +161993,7 @@
       "event_contract": null,
       "dependency_contract": null,
       "table_security": null,
-      "field_count": 9,
+      "field_count": 10,
       "fields": [
         {
           "name": "egress_id",
@@ -161003,6 +162151,25 @@
           "name": "stopped_at",
           "number": 9,
           "type": ".google.protobuf.Timestamp",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "failure_reason",
+          "number": 10,
+          "type": "9",
           "column_security": null,
           "scalar_security": {
             "pii": false,
@@ -161293,7 +162460,7 @@
       "event_contract": null,
       "dependency_contract": null,
       "table_security": null,
-      "field_count": 14,
+      "field_count": 15,
       "fields": [
         {
           "name": "guest_pass_id",
@@ -161545,6 +162712,25 @@
         {
           "name": "wait_for_member",
           "number": 14,
+          "type": "8",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "needs_admission",
+          "number": 15,
           "type": "8",
           "column_security": null,
           "scalar_security": {
@@ -162026,7 +163212,7 @@
       "event_contract": null,
       "dependency_contract": null,
       "table_security": null,
-      "field_count": 9,
+      "field_count": 10,
       "fields": [
         {
           "name": "room_id",
@@ -162196,6 +163382,25 @@
             "retention_days": 0,
             "tokenized": false,
             "security_classification": 4,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "waiting",
+          "number": 10,
+          "type": "8",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
             "data_category": 0
           }
         }
@@ -162424,7 +163629,7 @@
       "event_contract": null,
       "dependency_contract": null,
       "table_security": null,
-      "field_count": 6,
+      "field_count": 10,
       "fields": [
         {
           "name": "tenant_id",
@@ -162539,6 +163744,82 @@
             "security_classification": 0,
             "data_category": 0
           }
+        },
+        {
+          "name": "role",
+          "number": 7,
+          "type": ".udb.core.webrtc.entity.v1.PeerRole",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "person_id",
+          "number": 8,
+          "type": "9",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "take_over",
+          "number": 9,
+          "type": "8",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "needs_admission",
+          "number": 10,
+          "type": "8",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
         }
       ]
     },
@@ -162563,7 +163844,7 @@
       "event_contract": null,
       "dependency_contract": null,
       "table_security": null,
-      "field_count": 9,
+      "field_count": 10,
       "fields": [
         {
           "name": "peer",
@@ -162733,6 +164014,25 @@
             "retention_days": 0,
             "tokenized": false,
             "security_classification": 4,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "waiting",
+          "number": 10,
+          "type": "8",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
             "data_category": 0
           }
         }
@@ -164526,7 +165826,7 @@
       "event_contract": null,
       "dependency_contract": null,
       "table_security": null,
-      "field_count": 9,
+      "field_count": 10,
       "fields": [
         {
           "name": "peer",
@@ -164696,6 +165996,25 @@
             "retention_days": 0,
             "tokenized": false,
             "security_classification": 4,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "waiting",
+          "number": 10,
+          "type": "8",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
             "data_category": 0
           }
         }
@@ -165322,7 +166641,7 @@
       "event_contract": null,
       "dependency_contract": null,
       "table_security": null,
-      "field_count": 4,
+      "field_count": 5,
       "fields": [
         {
           "name": "egress_id",
@@ -165385,6 +166704,25 @@
           "name": "error",
           "number": 4,
           "type": ".udb.core.common.v1.ApiError",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "destination",
+          "number": 5,
+          "type": "9",
           "column_security": null,
           "scalar_security": {
             "pii": false,
@@ -165562,7 +166900,7 @@
       "event_contract": null,
       "dependency_contract": null,
       "table_security": null,
-      "field_count": 4,
+      "field_count": 5,
       "fields": [
         {
           "name": "egress_id",
@@ -165625,6 +166963,25 @@
           "name": "error",
           "number": 4,
           "type": ".udb.core.common.v1.ApiError",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "destination",
+          "number": 5,
+          "type": "9",
           "column_security": null,
           "scalar_security": {
             "pii": false,
@@ -211955,7 +213312,7 @@
         "export_eligible": false,
         "data_residency_policy_ref": "tenant.data_residency"
       },
-      "field_count": 15,
+      "field_count": 16,
       "fields": [
         {
           "name": "guest_pass_id",
@@ -212254,6 +213611,25 @@
             "security_classification": 0,
             "data_category": 0
           }
+        },
+        {
+          "name": "needs_admission",
+          "number": 16,
+          "type": "8",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
         }
       ]
     },
@@ -212276,7 +213652,7 @@
         "export_eligible": false,
         "data_residency_policy_ref": "tenant.data_residency"
       },
-      "field_count": 13,
+      "field_count": 17,
       "fields": [
         {
           "name": "peer_id",
@@ -212510,6 +213886,82 @@
           "name": "guest_pass_id",
           "number": 13,
           "type": "9",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "role",
+          "number": 14,
+          "type": ".udb.core.webrtc.entity.v1.PeerRole",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "person_id",
+          "number": 15,
+          "type": "9",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "left_reason",
+          "number": 16,
+          "type": "9",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "role_changed_at",
+          "number": 17,
+          "type": ".google.protobuf.Timestamp",
           "column_security": null,
           "scalar_security": {
             "pii": false,
@@ -213494,7 +214946,7 @@
       ]
     }
   ],
-  "event_count": 288,
+  "event_count": 293,
   "events": [
     {
       "event_type": "analytics.GetExecutorPerformance",
@@ -215243,6 +216695,15 @@
       "source": "/udb.core.webhook.services.v1.WebhookService/UpdateEndpoint"
     },
     {
+      "event_type": "webrtc.peer.ControlCall",
+      "outbox_topic": "webrtc.peer.events",
+      "partition_key_field": "tenant_id",
+      "payload_redaction_profile": "standard",
+      "delivery_guarantee": "at_least_once",
+      "replay_compatibility": "stable",
+      "source": "/udb.core.webrtc.services.v1.PeerService/ControlCall"
+    },
+    {
       "event_type": "webrtc.peer.GetPeer",
       "outbox_topic": "webrtc.peer.events",
       "partition_key_field": "tenant_id",
@@ -215559,7 +217020,7 @@
     },
     {
       "event_type": "udb.core.asset.events.v1.AssetRegistered",
-      "outbox_topic": "udb.asset.asset_registered.v1",
+      "outbox_topic": "udb.asset.asset.registered.v1",
       "partition_key_field": "tenant_id",
       "payload_redaction_profile": "standard",
       "delivery_guarantee": "at_least_once",
@@ -215568,7 +217029,7 @@
     },
     {
       "event_type": "udb.core.asset.events.v1.PipelineCompleted",
-      "outbox_topic": "udb.asset.pipeline_completed.v1",
+      "outbox_topic": "udb.asset.pipeline.completed.v1",
       "partition_key_field": "tenant_id",
       "payload_redaction_profile": "standard",
       "delivery_guarantee": "at_least_once",
@@ -215577,7 +217038,7 @@
     },
     {
       "event_type": "udb.core.asset.events.v1.PipelineFailed",
-      "outbox_topic": "udb.asset.pipeline_failed.v1",
+      "outbox_topic": "udb.asset.pipeline.failed.v1",
       "partition_key_field": "tenant_id",
       "payload_redaction_profile": "standard",
       "delivery_guarantee": "at_least_once",
@@ -215586,7 +217047,7 @@
     },
     {
       "event_type": "udb.core.asset.events.v1.PipelineStarted",
-      "outbox_topic": "udb.asset.pipeline_started.v1",
+      "outbox_topic": "udb.asset.pipeline.started.v1",
       "partition_key_field": "tenant_id",
       "payload_redaction_profile": "standard",
       "delivery_guarantee": "at_least_once",
@@ -215595,7 +217056,7 @@
     },
     {
       "event_type": "udb.core.asset.events.v1.StepCompleted",
-      "outbox_topic": "udb.asset.step_completed.v1",
+      "outbox_topic": "udb.asset.pipeline.step_completed.v1",
       "partition_key_field": "tenant_id",
       "payload_redaction_profile": "standard",
       "delivery_guarantee": "at_least_once",
@@ -215658,7 +217119,7 @@
     },
     {
       "event_type": "udb.core.authn.events.v1.PasswordResetByEmailRequestedEvent",
-      "outbox_topic": "udb.authn.user.email.password.reset.requested.v1",
+      "outbox_topic": "udb.authn.password.reset.requested.v1",
       "partition_key_field": "tenant_id",
       "payload_redaction_profile": "standard",
       "delivery_guarantee": "at_least_once",
@@ -215667,7 +217128,7 @@
     },
     {
       "event_type": "udb.core.authn.events.v1.PasswordResetRequestedEvent",
-      "outbox_topic": "udb.authn.user.password.reset.requested.v1",
+      "outbox_topic": "udb.authn.password.reset.requested.v1",
       "partition_key_field": "tenant_id",
       "payload_redaction_profile": "standard",
       "delivery_guarantee": "at_least_once",
@@ -215955,7 +217416,7 @@
     },
     {
       "event_type": "udb.core.storage.events.v1.FileDeleted",
-      "outbox_topic": "udb.storage.file_deleted.v1",
+      "outbox_topic": "udb.storage.file.deleted.v1",
       "partition_key_field": "tenant_id",
       "payload_redaction_profile": "standard",
       "delivery_guarantee": "at_least_once",
@@ -215964,7 +217425,7 @@
     },
     {
       "event_type": "udb.core.storage.events.v1.FileFinalized",
-      "outbox_topic": "udb.storage.file_finalized.v1",
+      "outbox_topic": "udb.storage.file.finalized.v1",
       "partition_key_field": "tenant_id",
       "payload_redaction_profile": "standard",
       "delivery_guarantee": "at_least_once",
@@ -215973,7 +217434,7 @@
     },
     {
       "event_type": "udb.core.storage.events.v1.FileMetadataUpdated",
-      "outbox_topic": "udb.storage.file_metadata_updated.v1",
+      "outbox_topic": "udb.storage.file.metadata_updated.v1",
       "partition_key_field": "tenant_id",
       "payload_redaction_profile": "standard",
       "delivery_guarantee": "at_least_once",
@@ -215982,7 +217443,7 @@
     },
     {
       "event_type": "udb.core.storage.events.v1.FileUploadUrlIssued",
-      "outbox_topic": "udb.storage.file_upload_url_issued.v1",
+      "outbox_topic": "udb.storage.file.upload_url_issued.v1",
       "partition_key_field": "tenant_id",
       "payload_redaction_profile": "standard",
       "delivery_guarantee": "at_least_once",
@@ -216000,7 +217461,7 @@
     },
     {
       "event_type": "udb.core.tenant.events.v1.TenantCreatedEvent",
-      "outbox_topic": "udb.tenant.tenant_created_event.v1",
+      "outbox_topic": "udb.tenant.created.v1",
       "partition_key_field": "tenant_id",
       "payload_redaction_profile": "standard",
       "delivery_guarantee": "at_least_once",
@@ -216009,7 +217470,7 @@
     },
     {
       "event_type": "udb.core.tenant.events.v1.TenantStatusChangedEvent",
-      "outbox_topic": "udb.tenant.tenant_status_changed_event.v1",
+      "outbox_topic": "udb.tenant.updated.v1",
       "partition_key_field": "tenant_id",
       "payload_redaction_profile": "standard",
       "delivery_guarantee": "at_least_once",
@@ -216018,8 +217479,8 @@
     },
     {
       "event_type": "udb.core.webrtc.events.v1.EgressFailed",
-      "outbox_topic": "udb.webrtc.egress_failed.v1",
-      "partition_key_field": "tenant_id",
+      "outbox_topic": "udb.webrtc.egress.failed.v1",
+      "partition_key_field": "room_id",
       "payload_redaction_profile": "standard",
       "delivery_guarantee": "at_least_once",
       "replay_compatibility": "stable",
@@ -216027,8 +217488,8 @@
     },
     {
       "event_type": "udb.core.webrtc.events.v1.EgressStarted",
-      "outbox_topic": "udb.webrtc.egress_started.v1",
-      "partition_key_field": "tenant_id",
+      "outbox_topic": "udb.webrtc.egress.started.v1",
+      "partition_key_field": "room_id",
       "payload_redaction_profile": "standard",
       "delivery_guarantee": "at_least_once",
       "replay_compatibility": "stable",
@@ -216036,17 +217497,44 @@
     },
     {
       "event_type": "udb.core.webrtc.events.v1.EgressStopped",
-      "outbox_topic": "udb.webrtc.egress_stopped.v1",
-      "partition_key_field": "tenant_id",
+      "outbox_topic": "udb.webrtc.egress.stopped.v1",
+      "partition_key_field": "room_id",
       "payload_redaction_profile": "standard",
       "delivery_guarantee": "at_least_once",
       "replay_compatibility": "stable",
       "source": "udb.core.webrtc.events.v1.EgressStopped"
     },
     {
+      "event_type": "udb.core.webrtc.events.v1.GuestPassCreated",
+      "outbox_topic": "udb.webrtc.guest_pass.created.v1",
+      "partition_key_field": "room_id",
+      "payload_redaction_profile": "standard",
+      "delivery_guarantee": "at_least_once",
+      "replay_compatibility": "stable",
+      "source": "udb.core.webrtc.events.v1.GuestPassCreated"
+    },
+    {
+      "event_type": "udb.core.webrtc.events.v1.GuestPassRevoked",
+      "outbox_topic": "udb.webrtc.guest_pass.revoked.v1",
+      "partition_key_field": "room_id",
+      "payload_redaction_profile": "standard",
+      "delivery_guarantee": "at_least_once",
+      "replay_compatibility": "stable",
+      "source": "udb.core.webrtc.events.v1.GuestPassRevoked"
+    },
+    {
+      "event_type": "udb.core.webrtc.events.v1.PeerChanged",
+      "outbox_topic": "udb.webrtc.peer.changed.v1",
+      "partition_key_field": "room_id",
+      "payload_redaction_profile": "standard",
+      "delivery_guarantee": "at_least_once",
+      "replay_compatibility": "stable",
+      "source": "udb.core.webrtc.events.v1.PeerChanged"
+    },
+    {
       "event_type": "udb.core.webrtc.events.v1.PeerJoined",
-      "outbox_topic": "udb.webrtc.peer_joined.v1",
-      "partition_key_field": "tenant_id",
+      "outbox_topic": "udb.webrtc.peer.joined.v1",
+      "partition_key_field": "room_id",
       "payload_redaction_profile": "standard",
       "delivery_guarantee": "at_least_once",
       "replay_compatibility": "stable",
@@ -216054,8 +217542,8 @@
     },
     {
       "event_type": "udb.core.webrtc.events.v1.PeerLeft",
-      "outbox_topic": "udb.webrtc.peer_left.v1",
-      "partition_key_field": "tenant_id",
+      "outbox_topic": "udb.webrtc.peer.left.v1",
+      "partition_key_field": "room_id",
       "payload_redaction_profile": "standard",
       "delivery_guarantee": "at_least_once",
       "replay_compatibility": "stable",
@@ -216063,8 +217551,8 @@
     },
     {
       "event_type": "udb.core.webrtc.events.v1.RoomClosed",
-      "outbox_topic": "udb.webrtc.room_closed.v1",
-      "partition_key_field": "tenant_id",
+      "outbox_topic": "udb.webrtc.room.closed.v1",
+      "partition_key_field": "room_id",
       "payload_redaction_profile": "standard",
       "delivery_guarantee": "at_least_once",
       "replay_compatibility": "stable",
@@ -216072,17 +217560,26 @@
     },
     {
       "event_type": "udb.core.webrtc.events.v1.RoomCreated",
-      "outbox_topic": "udb.webrtc.room_created.v1",
-      "partition_key_field": "tenant_id",
+      "outbox_topic": "udb.webrtc.room.created.v1",
+      "partition_key_field": "room_id",
       "payload_redaction_profile": "standard",
       "delivery_guarantee": "at_least_once",
       "replay_compatibility": "stable",
       "source": "udb.core.webrtc.events.v1.RoomCreated"
     },
     {
+      "event_type": "udb.core.webrtc.events.v1.TrackEnded",
+      "outbox_topic": "udb.webrtc.track.ended.v1",
+      "partition_key_field": "room_id",
+      "payload_redaction_profile": "standard",
+      "delivery_guarantee": "at_least_once",
+      "replay_compatibility": "stable",
+      "source": "udb.core.webrtc.events.v1.TrackEnded"
+    },
+    {
       "event_type": "udb.core.webrtc.events.v1.TrackPublished",
-      "outbox_topic": "udb.webrtc.track_published.v1",
-      "partition_key_field": "tenant_id",
+      "outbox_topic": "udb.webrtc.track.published.v1",
+      "partition_key_field": "room_id",
       "payload_redaction_profile": "standard",
       "delivery_guarantee": "at_least_once",
       "replay_compatibility": "stable",

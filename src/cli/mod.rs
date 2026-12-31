@@ -336,17 +336,114 @@ pub(super) fn build_effective_manifest(
 }
 
 /// The `(entity, schema.table)` pairs policy/entity coverage is checked over.
+///
+/// The broker's own `udb_*` tables are left out: native-RPC policy governs them.
 pub(super) fn manifest_entities(manifest: &CatalogManifest) -> Vec<(String, String)> {
     manifest
         .tables
         .iter()
+        .filter(|table| !table.schema.starts_with("udb_"))
         .map(|table| {
             (
-                table.message_name.clone(),
+                table.message_fqn(),
                 format!("{}.{}", table.schema, table.table),
             )
         })
         .collect()
+}
+
+/// The `outbox_topic` of every event contract in the project's protos. The
+/// manifest describes tables only, so this reads the sources.
+fn declared_event_topics(dir: &std::path::Path) -> Vec<String> {
+    fn visit(dir: &std::path::Path, out: &mut std::collections::BTreeSet<String>) {
+        for entry in std::fs::read_dir(dir).into_iter().flatten().flatten() {
+            let path = entry.path();
+            if path.is_dir() {
+                visit(&path, out);
+            } else if path.extension().is_some_and(|ext| ext == "proto")
+                && let Ok(source) = std::fs::read_to_string(&path)
+            {
+                out.extend(event_topics_in(&source));
+            }
+        }
+    }
+    let mut topics = std::collections::BTreeSet::new();
+    visit(dir, &mut topics);
+    // A vendored copy of UDB's own protos declares the broker's topics.
+    topics
+        .into_iter()
+        .filter(|topic| !topic.starts_with("udb."))
+        .collect()
+}
+
+/// `outbox_topic: "<topic>"` in one proto source, comments left out.
+fn event_topics_in(source: &str) -> Vec<String> {
+    let mut topics = Vec::new();
+    // The source up to the string being read, without comments.
+    let mut before = String::new();
+    let mut rest = source;
+    while let Some(next) = rest.chars().next() {
+        if rest.starts_with("//") {
+            rest = rest.find('\n').map_or("", |end| &rest[end..]);
+        } else if rest.starts_with("/*") {
+            rest = rest.find("*/").map_or("", |end| &rest[end + 2..]);
+        } else if next == '"' || next == '\'' {
+            let mut escaped = false;
+            let body = &rest[1..];
+            let end = body
+                .find(|c: char| {
+                    let closes = c == next && !escaped;
+                    escaped = c == '\\' && !escaped;
+                    closes
+                })
+                .unwrap_or(body.len());
+            let named = before
+                .trim_end()
+                .strip_suffix(':')
+                .map(str::trim_end)
+                .and_then(|text| text.strip_suffix("outbox_topic"))
+                .is_some_and(|text| !text.ends_with(|c: char| c.is_alphanumeric() || c == '_'));
+            let topic = body[..end].trim();
+            if named && !topic.is_empty() {
+                topics.push(topic.to_string());
+            }
+            before.clear();
+            rest = body.get(end + 1..).unwrap_or("");
+        } else {
+            before.push(next);
+            rest = &rest[next.len_utf8()..];
+        }
+    }
+    topics
+}
+
+/// What the policies leave unreachable: tables, tables no service role can
+/// use, and event topics.
+pub(super) fn policy_coverage(
+    policies: &[AuthzPolicy],
+    manifest: &CatalogManifest,
+    proto_root: &std::path::Path,
+    service_roles: &[String],
+) -> Vec<udb::PolicyLintFinding> {
+    let entities = manifest_entities(manifest);
+    let cdc: Vec<String> = manifest
+        .tables
+        .iter()
+        .filter(|table| !table.schema.starts_with("udb_"))
+        .map(|table| table.cdc_topic.clone())
+        .collect();
+    let mut findings = udb::lint_policy_entity_coverage(policies, &entities);
+    findings.extend(udb::lint_policy_service_role_coverage(
+        policies,
+        &entities,
+        service_roles,
+    ));
+    findings.extend(udb::lint_policy_topic_coverage(
+        policies,
+        &declared_event_topics(proto_root),
+        &cdc,
+    ));
+    findings
 }
 
 /// `udb serve` exits 78 when the schema refuses the start, so a supervisor can
@@ -1301,6 +1398,15 @@ pub fn run() {
                 dsn,
             ));
         }
+        Command::UpgradeCanStart { dsn, json } => {
+            apply_setting_flags(&args);
+            process::exit(upgrade_cli::run_can_start_command(
+                &proto_root,
+                &namespace,
+                &dsn,
+                json,
+            ));
+        }
         Command::Upgrade {
             check,
             from,
@@ -1892,8 +1998,7 @@ pub fn run() {
             // halves are known here. Only runs when a policy file is configured;
             // `udb policy lint` remains the policy-only entry point.
             if let Ok(policies) = load_authz_policies_for_lint() {
-                let entities = manifest_entities(&manifest);
-                for finding in udb::lint_policy_entity_coverage(&policies, &entities) {
+                for finding in policy_coverage(&policies, &manifest, &proto_root, &[]) {
                     eprintln!("lint[{}] {}", finding.category, finding.message);
                 }
             }
@@ -1932,7 +2037,18 @@ pub fn run() {
             purpose,
             role,
             subject,
+            service_roles,
         } => {
+            // The declared accounts' roles are service roles too.
+            let mut service_roles = service_roles;
+            if !identities.trim().is_empty() {
+                service_roles.extend(ops_cli::declared_service_roles(&identities).unwrap_or_else(
+                    |err| {
+                        eprintln!("check --identities: {err}");
+                        std::process::exit(1);
+                    },
+                ));
+            }
             let manifest = effective_manifest(&schemas)
                 .unwrap_or_else(|err| fatal_json("failed to build catalog manifest", err));
             let catalog = lint_catalog(&manifest);
@@ -2029,7 +2145,7 @@ pub fn run() {
             }
             if let Some(loaded) = loaded {
                 let coverage = loaded.as_ref().ok().map(|policies| {
-                    udb::lint_policy_entity_coverage(policies, &manifest_entities(&manifest))
+                    policy_coverage(policies, &manifest, &proto_root, &service_roles)
                 });
                 let (result, _) = build_policy_lint_cli_result(loaded);
                 passed &= result.passed;
@@ -2524,6 +2640,7 @@ pub fn run() {
         | Command::GenEdge { .. }
         | Command::Upgrade { .. }
         | Command::UpgradeStepBack { .. }
+        | Command::UpgradeCanStart { .. }
         | Command::AdminReleaseLock
         | Command::AdminVerifyAudit { .. }
         | Command::AdminResetDb { .. }

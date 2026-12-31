@@ -6,7 +6,7 @@ Inputs:
 - `docs/generated/bench-bodies.json`
 - `docs/site/bench-results.json`
 
-Current generated RPC surface: 439 RPCs across 29 services.
+Current generated RPC surface: 446 RPCs across 29 services.
 
 Published benchmark artifact: present.
 Release tag: v0.4.28.
@@ -66,8 +66,8 @@ Generated at: 2026-07-26T17:46:09+00:00.
 | MessagingService | 15 | 5 | 8 | 2 | 0 |
 | MeteringService | 6 | 4 | 2 | 0 | 0 |
 | NotificationService | 12 | 7 | 5 | 0 | 0 |
-| PeerService | 5 | 2 | 3 | 0 | 0 |
-| RoomService | 9 | 3 | 6 | 0 | 0 |
+| PeerService | 8 | 2 | 6 | 0 | 0 |
+| RoomService | 13 | 4 | 9 | 0 | 0 |
 | SchedulerService | 6 | 2 | 3 | 1 | 0 |
 | SearchService | 5 | 2 | 2 | 1 | 0 |
 | SignalingService | 1 | 0 | 1 | 0 | 0 |
@@ -441,16 +441,23 @@ identity surface available to benchmark reports.
 | `NotificationService/SendNotification` | `send_notification` | `sendNotification` | MUTATION |
 | `NotificationService/SetPreference` | `set_preference` | `setPreference` | MUTATION |
 | `NotificationService/UpsertTemplate` | `upsert_template` | `upsertTemplate` | MUTATION |
+| `PeerService/ControlCall` | `control_call` | `controlCall` | MUTATION |
 | `PeerService/GetPeer` | `get_peer` | `getPeer` | READ_ONLY |
 | `PeerService/JoinRoom` | `join_room` | `joinRoom` | MUTATION |
 | `PeerService/JoinSession` | `join_session` | `joinSession` | MUTATION |
 | `PeerService/LeaveRoom` | `leave_room` | `leaveRoom` | MUTATION |
+| `PeerService/LeaveSession` | `leave_session` | `leaveSession` | MUTATION |
 | `PeerService/ListPeers` | `list_peers` | `listPeers` | READ_ONLY |
+| `PeerService/ResumeSession` | `resume_session` | `resumeSession` | MUTATION |
 | `RoomService/CloseRoom` | `close_room` | `closeRoom` | MUTATION |
+| `RoomService/CreateGuestPass` | `create_guest_pass` | `createGuestPass` | MUTATION |
 | `RoomService/CreateRoom` | `create_room` | `createRoom` | MUTATION |
 | `RoomService/GetRoom` | `get_room` | `getRoom` | READ_ONLY |
+| `RoomService/JoinRoomAsGuest` | `join_room_as_guest` | `joinRoomAsGuest` | MUTATION |
 | `RoomService/ListEgress` | `list_egress` | `listEgress` | READ_ONLY |
+| `RoomService/ListGuestPasses` | `list_guest_passes` | `listGuestPasses` | READ_ONLY |
 | `RoomService/ListRooms` | `list_rooms` | `listRooms` | READ_ONLY |
+| `RoomService/RevokeGuestPass` | `revoke_guest_pass` | `revokeGuestPass` | MUTATION |
 | `RoomService/StartRoomComposite` | `start_room_composite` | `startRoomComposite` | MUTATION |
 | `RoomService/StartTrackEgress` | `start_track_egress` | `startTrackEgress` | MUTATION |
 | `RoomService/StopEgress` | `stop_egress` | `stopEgress` | MUTATION |

@@ -126,7 +126,11 @@ pub(crate) fn generate(root: &Path, plan: &CallsPlan) -> Result<Vec<String>, Str
         std::fs::write(&path, contents).map_err(|err| format!("write {shown}: {err}"))?;
         report.push(format!(
             "  {}  {shown}",
-            if present.is_some() { "updated  " } else { "created  " }
+            if present.is_some() {
+                "updated  "
+            } else {
+                "created  "
+            }
         ));
     }
     Ok(report)
@@ -187,7 +191,10 @@ mod gen_calls_tests {
     #[test]
     fn every_server_refuses_until_the_project_says_who_may_join() {
         for (server, refusal) in [
-            ("go", "return udbclient.CallPerson{}, udbclient.ErrCallForbidden\n\t\t},"),
+            (
+                "go",
+                "return udbclient.CallPerson{}, udbclient.ErrCallForbidden\n\t\t},",
+            ),
             ("ts", "throw new CallRefusal(\"FORBIDDEN\", "),
             ("python", "raise CallRefusal(\"FORBIDDEN\", "),
         ] {

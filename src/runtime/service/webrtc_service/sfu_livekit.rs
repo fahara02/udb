@@ -8,9 +8,7 @@ use jsonwebtoken::{Algorithm, EncodingKey, Header};
 use serde::Serialize;
 
 use super::sfu_livekit_egress::{EgressStore, may_publish};
-use super::{
-    SfuBridge, SfuJoinToken, SfuParticipant, SfuRecording, SfuRecordingState, controls,
-};
+use super::{SfuBridge, SfuJoinToken, SfuParticipant, SfuRecording, SfuRecordingState, controls};
 use crate::proto::udb::core::webrtc::entity::v1::PeerRole;
 
 #[derive(Clone)]
@@ -66,6 +64,8 @@ struct LiveKitVideoGrant<'a> {
     hidden: bool,
     #[serde(rename = "roomAdmin", skip_serializing_if = "is_false")]
     room_admin: bool,
+    #[serde(rename = "roomCreate", skip_serializing_if = "is_false")]
+    room_create: bool,
     #[serde(rename = "roomRecord", skip_serializing_if = "is_false")]
     room_record: bool,
 }
@@ -272,7 +272,7 @@ impl LiveKitSfuBridge {
     }
 
     #[cfg(feature = "http-client")]
-    fn admin_token(&self, room_id: &str, now_unix: i64) -> Result<String, String> {
+    fn admin_token(&self, method: &str, room_id: &str, now_unix: i64) -> Result<String, String> {
         let token = self.sign_token(
             "udb:sfu-admin",
             300,
@@ -280,6 +280,8 @@ impl LiveKitSfuBridge {
             LiveKitVideoGrant {
                 room: Some(room_id.trim()),
                 room_admin: true,
+                // LiveKit asks for this right to delete a room, too.
+                room_create: method == "DeleteRoom",
                 ..Default::default()
             },
             None,
@@ -301,6 +303,22 @@ impl LiveKitSfuBridge {
             .map_err(|(_, message)| message)
     }
 
+    /// [`Self::post_room_service`] for something that is to be gone afterwards:
+    /// LiveKit not having it (any more) is success.
+    #[cfg(feature = "http-client")]
+    async fn post_removal(
+        &self,
+        method: &str,
+        room_id: &str,
+        body: serde_json::Value,
+    ) -> Result<(), String> {
+        match self.call_room_service(method, room_id, body).await {
+            Ok(_) => Ok(()),
+            Err((404, message)) if message.contains("not_found") => Ok(()),
+            Err((_, message)) => Err(message),
+        }
+    }
+
     /// The answer's body, or the HTTP status (0 = no answer) and what went wrong.
     #[cfg(feature = "http-client")]
     pub(super) async fn call_room_service(
@@ -310,7 +328,7 @@ impl LiveKitSfuBridge {
         body: serde_json::Value,
     ) -> Result<String, (u16, String)> {
         let token = self
-            .admin_token(room_id, chrono::Utc::now().timestamp())
+            .admin_token(method, room_id, chrono::Utc::now().timestamp())
             .map_err(|err| (0, err))?;
         self.call_service("RoomService", method, token, body).await
     }
@@ -501,7 +519,7 @@ impl SfuBridge for LiveKitSfuBridge {
         {
             let identity = Self::participant_identity(tenant_id, room_id, peer_id);
             return self
-                .post_room_service(
+                .post_removal(
                     "RemoveParticipant",
                     room_id,
                     serde_json::json!({
@@ -522,7 +540,7 @@ impl SfuBridge for LiveKitSfuBridge {
         #[cfg(feature = "http-client")]
         {
             return self
-                .post_room_service(
+                .post_removal(
                     "DeleteRoom",
                     room_id,
                     serde_json::json!({ "room": room_id }),
@@ -662,6 +680,24 @@ mod tests {
         );
         let metadata: serde_json::Value = serde_json::from_str(&metadata).unwrap();
         assert_eq!(metadata["guest"], true);
+    }
+
+    #[cfg(feature = "http-client")]
+    #[test]
+    fn only_the_call_that_deletes_a_room_carries_that_right() {
+        let bridge = LiveKitSfuBridge::for_test("wss://livekit.example", "api-key", "secret");
+        let video = |method: &str| {
+            let token = bridge.admin_token(method, "r", 1).unwrap();
+            let mut validation = Validation::new(Algorithm::HS256);
+            validation.validate_exp = false;
+            decode::<serde_json::Value>(&token, &DecodingKey::from_secret(b"secret"), &validation)
+                .unwrap()
+                .claims["video"]
+                .clone()
+        };
+        assert_eq!(video("DeleteRoom")["roomCreate"], true);
+        assert_eq!(video("DeleteRoom")["room"], "r");
+        assert!(video("RemoveParticipant").get("roomCreate").is_none());
     }
 
     #[cfg(feature = "http-client")]

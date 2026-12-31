@@ -135,7 +135,7 @@ private static final long serialVersionUID = 0L;
   private volatile java.lang.Object format_ = "";
   /**
    * <pre>
-   * Output container/format hint (e.g. "mp4", "hls"); backend-validated.
+   * "mp4" (default), or "ogg" for sound only.
    * </pre>
    *
    * <code>string format = 3 [json_name = "format"];</code>
@@ -156,7 +156,7 @@ private static final long serialVersionUID = 0L;
   }
   /**
    * <pre>
-   * Output container/format hint (e.g. "mp4", "hls"); backend-validated.
+   * "mp4" (default), or "ogg" for sound only.
    * </pre>
    *
    * <code>string format = 3 [json_name = "format"];</code>
@@ -182,7 +182,7 @@ private static final long serialVersionUID = 0L;
   private volatile java.lang.Object destination_ = "";
   /**
    * <pre>
-   * Output destination URI (e.g. object-store key); backend-validated.
+   * File name under recordings/&lt;tenant&gt;/&lt;room&gt;/; empty: one is made from the time.
    * </pre>
    *
    * <code>string destination = 4 [json_name = "destination"];</code>
@@ -203,7 +203,7 @@ private static final long serialVersionUID = 0L;
   }
   /**
    * <pre>
-   * Output destination URI (e.g. object-store key); backend-validated.
+   * File name under recordings/&lt;tenant&gt;/&lt;room&gt;/; empty: one is made from the time.
    * </pre>
    *
    * <code>string destination = 4 [json_name = "destination"];</code>
@@ -229,7 +229,7 @@ private static final long serialVersionUID = 0L;
   private volatile java.lang.Object options_ = "";
   /**
    * <pre>
-   * Optional layout/options as JSON.
+   * JSON: {"layout": "grid" | "speaker" | "single-speaker", "audio_only": true}
    * </pre>
    *
    * <code>string options = 5 [json_name = "options"];</code>
@@ -250,7 +250,7 @@ private static final long serialVersionUID = 0L;
   }
   /**
    * <pre>
-   * Optional layout/options as JSON.
+   * JSON: {"layout": "grid" | "speaker" | "single-speaker", "audio_only": true}
    * </pre>
    *
    * <code>string options = 5 [json_name = "options"];</code>
@@ -812,7 +812,7 @@ private static final long serialVersionUID = 0L;
     private java.lang.Object format_ = "";
     /**
      * <pre>
-     * Output container/format hint (e.g. "mp4", "hls"); backend-validated.
+     * "mp4" (default), or "ogg" for sound only.
      * </pre>
      *
      * <code>string format = 3 [json_name = "format"];</code>
@@ -832,7 +832,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * Output container/format hint (e.g. "mp4", "hls"); backend-validated.
+     * "mp4" (default), or "ogg" for sound only.
      * </pre>
      *
      * <code>string format = 3 [json_name = "format"];</code>
@@ -853,7 +853,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * Output container/format hint (e.g. "mp4", "hls"); backend-validated.
+     * "mp4" (default), or "ogg" for sound only.
      * </pre>
      *
      * <code>string format = 3 [json_name = "format"];</code>
@@ -870,7 +870,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * Output container/format hint (e.g. "mp4", "hls"); backend-validated.
+     * "mp4" (default), or "ogg" for sound only.
      * </pre>
      *
      * <code>string format = 3 [json_name = "format"];</code>
@@ -884,7 +884,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * Output container/format hint (e.g. "mp4", "hls"); backend-validated.
+     * "mp4" (default), or "ogg" for sound only.
      * </pre>
      *
      * <code>string format = 3 [json_name = "format"];</code>
@@ -904,7 +904,7 @@ private static final long serialVersionUID = 0L;
     private java.lang.Object destination_ = "";
     /**
      * <pre>
-     * Output destination URI (e.g. object-store key); backend-validated.
+     * File name under recordings/&lt;tenant&gt;/&lt;room&gt;/; empty: one is made from the time.
      * </pre>
      *
      * <code>string destination = 4 [json_name = "destination"];</code>
@@ -924,7 +924,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * Output destination URI (e.g. object-store key); backend-validated.
+     * File name under recordings/&lt;tenant&gt;/&lt;room&gt;/; empty: one is made from the time.
      * </pre>
      *
      * <code>string destination = 4 [json_name = "destination"];</code>
@@ -945,7 +945,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * Output destination URI (e.g. object-store key); backend-validated.
+     * File name under recordings/&lt;tenant&gt;/&lt;room&gt;/; empty: one is made from the time.
      * </pre>
      *
      * <code>string destination = 4 [json_name = "destination"];</code>
@@ -962,7 +962,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * Output destination URI (e.g. object-store key); backend-validated.
+     * File name under recordings/&lt;tenant&gt;/&lt;room&gt;/; empty: one is made from the time.
      * </pre>
      *
      * <code>string destination = 4 [json_name = "destination"];</code>
@@ -976,7 +976,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * Output destination URI (e.g. object-store key); backend-validated.
+     * File name under recordings/&lt;tenant&gt;/&lt;room&gt;/; empty: one is made from the time.
      * </pre>
      *
      * <code>string destination = 4 [json_name = "destination"];</code>
@@ -996,7 +996,7 @@ private static final long serialVersionUID = 0L;
     private java.lang.Object options_ = "";
     /**
      * <pre>
-     * Optional layout/options as JSON.
+     * JSON: {"layout": "grid" | "speaker" | "single-speaker", "audio_only": true}
      * </pre>
      *
      * <code>string options = 5 [json_name = "options"];</code>
@@ -1016,7 +1016,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * Optional layout/options as JSON.
+     * JSON: {"layout": "grid" | "speaker" | "single-speaker", "audio_only": true}
      * </pre>
      *
      * <code>string options = 5 [json_name = "options"];</code>
@@ -1037,7 +1037,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * Optional layout/options as JSON.
+     * JSON: {"layout": "grid" | "speaker" | "single-speaker", "audio_only": true}
      * </pre>
      *
      * <code>string options = 5 [json_name = "options"];</code>
@@ -1054,7 +1054,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * Optional layout/options as JSON.
+     * JSON: {"layout": "grid" | "speaker" | "single-speaker", "audio_only": true}
      * </pre>
      *
      * <code>string options = 5 [json_name = "options"];</code>
@@ -1068,7 +1068,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * Optional layout/options as JSON.
+     * JSON: {"layout": "grid" | "speaker" | "single-speaker", "audio_only": true}
      * </pre>
      *
      * <code>string options = 5 [json_name = "options"];</code>

@@ -704,6 +704,44 @@ func (f *WebRTCRoomFacade) RevokeGuestPass(ctx context.Context, guestPassID stri
 	})
 }
 
+// StartRoomComposite records the whole call. optionsJSON is optional, such as
+// {"layout":"speaker"}.
+func (f *WebRTCRoomFacade) StartRoomComposite(ctx context.Context, roomID, optionsJSON string) (*webrtcv1.StartRoomCompositeResponse, error) {
+	return f.Raw.StartRoomComposite(ctx, &webrtcv1.StartRoomCompositeRequest{
+		TenantId: f.meta.TenantID,
+		RoomId:   roomID,
+		Options:  optionsJSON,
+	})
+}
+
+// StartTrackEgress records one track of a call.
+func (f *WebRTCRoomFacade) StartTrackEgress(ctx context.Context, roomID, trackID, optionsJSON string) (*webrtcv1.StartTrackEgressResponse, error) {
+	return f.Raw.StartTrackEgress(ctx, &webrtcv1.StartTrackEgressRequest{
+		TenantId: f.meta.TenantID,
+		RoomId:   roomID,
+		TrackId:  trackID,
+		Options:  optionsJSON,
+	})
+}
+
+// StopEgress stops a recording.
+func (f *WebRTCRoomFacade) StopEgress(ctx context.Context, egressID string) (*webrtcv1.StopEgressResponse, error) {
+	return f.Raw.StopEgress(ctx, &webrtcv1.StopEgressRequest{
+		TenantId: f.meta.TenantID,
+		EgressId: egressID,
+	})
+}
+
+// ListEgress lists the recordings of a room, or of all rooms when roomID is empty.
+func (f *WebRTCRoomFacade) ListEgress(ctx context.Context, roomID string, pageSize int32, pageToken string) (*webrtcv1.ListEgressResponse, error) {
+	return f.Raw.ListEgress(ctx, &webrtcv1.ListEgressRequest{
+		TenantId:  f.meta.TenantID,
+		RoomId:    roomID,
+		PageSize:  pageSize,
+		PageToken: pageToken,
+	})
+}
+
 // WebRTCPeerFacade wraps PeerServiceClient.
 type WebRTCPeerFacade struct {
 	Raw  webrtcv1.PeerServiceClient

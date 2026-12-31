@@ -172,6 +172,24 @@ fn password_hash_runtime_and_proto_contract_agree_on_argon2id() {
 }
 
 #[test]
+fn a_tokens_id_names_its_session_and_does_not_reveal_it() {
+    let hash = hash_secret("sess_raw", KEY);
+    let jti = session_jti(&hash);
+    assert!(!jti.contains("sess_raw") && jti != "sess_raw");
+    assert_eq!(session_hash_from_jti(&jti, KEY).as_deref(), Some(&*hash));
+    // Used as a session id, it opens nothing.
+    assert_ne!(hash_secret(&jti, KEY), hash);
+    // A token from before the change still finds its session.
+    assert_eq!(
+        session_hash_from_jti("sess_raw", KEY).as_deref(),
+        Some(&*hash)
+    );
+    for other in ["", "rtf_family", "apikey_1", "stepup_1"] {
+        assert_eq!(session_hash_from_jti(other, KEY), None);
+    }
+}
+
+#[test]
 fn session_hash_runtime_and_proto_contract_agree_on_hmac_sha256_storage_only() {
     let hashed = hash_secret("sess_raw", KEY);
     assert!(hashed.starts_with("hmac-sha256:"));

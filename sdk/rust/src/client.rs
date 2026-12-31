@@ -8,6 +8,7 @@
 use tonic::transport::{Channel, Endpoint};
 use tonic::{Code, Request, Status};
 
+use crate::api_key::ApiKeySession;
 use crate::auth::TokenManager;
 use crate::error::{CallPolicy, UdbError};
 use crate::metadata::Metadata;
@@ -28,6 +29,9 @@ pub struct UdbClient {
     /// The owner of the bearer every call carries, when the client was built
     /// with [`UdbClient::with_token_manager`]. `None` sends `meta`'s bearer.
     tokens: Option<TokenManager>,
+    /// The API key session whose bearer and identity every call carries, when
+    /// the client was built with [`UdbClient::with_api_key_session`].
+    api_key: Option<ApiKeySession>,
 }
 
 /// Calls whose UNAUTHENTICATED is about the credential in the request, never
@@ -102,6 +106,7 @@ impl UdbClient {
             meta,
             policy: None,
             tokens: None,
+            api_key: None,
         }
     }
 
@@ -120,12 +125,36 @@ impl UdbClient {
             meta: self.meta.clone(),
             policy: self.policy,
             tokens: Some(tokens),
+            api_key: None,
+        }
+    }
+
+    /// A copy of this client whose calls carry the bearer and the verified
+    /// identity of a service-account API key, renewed before it expires.
+    ///
+    /// The session exchanges the key on the native listener; this client keeps
+    /// talking to the data listener. A bearer the broker refuses early is
+    /// exchanged again and the refused call repeated exactly once. See
+    /// [`crate::api_key`].
+    pub fn with_api_key_session(&self, session: ApiKeySession) -> Self {
+        Self {
+            inner: self.inner.clone(),
+            meta: self.meta.clone(),
+            policy: self.policy,
+            tokens: None,
+            api_key: Some(session),
         }
     }
 
     /// The request for one attempt, and the access token it carries when the
     /// client owns its bearer (empty otherwise).
     async fn prepare<T>(&self, message: T) -> Result<(Request<T>, String), Status> {
+        if let Some(session) = &self.api_key {
+            let meta = session.metadata_for(&self.meta).await?;
+            let mut request = Request::new(message);
+            meta.apply(&mut request)?;
+            return Ok((request, meta.bearer_token));
+        }
         let Some(tokens) = &self.tokens else {
             return Ok((self.request(message)?, String::new()));
         };
@@ -141,15 +170,18 @@ impl UdbClient {
     /// Whether a failed call should be made once more because the broker
     /// refused the owned bearer `sent` and the owner has marked it for renewal.
     async fn renew_refused(&self, sent: &str, err: &UdbError, path: &str) -> bool {
+        if sent.is_empty()
+            || err.code() != Code::Unauthenticated
+            || path.starts_with(AUTHN_SERVICE_PREFIX)
+        {
+            return false;
+        }
+        if let Some(session) = &self.api_key {
+            return session.reject(sent).await;
+        }
         match &self.tokens {
-            Some(tokens)
-                if !sent.is_empty()
-                    && err.code() == Code::Unauthenticated
-                    && !path.starts_with(AUTHN_SERVICE_PREFIX) =>
-            {
-                tokens.reject(sent).await
-            }
-            _ => false,
+            Some(tokens) => tokens.reject(sent).await,
+            None => false,
         }
     }
 
@@ -171,6 +203,7 @@ impl UdbClient {
             meta: self.meta.clone().with_audit(purpose, correlation_id),
             policy: self.policy,
             tokens: self.tokens.clone(),
+            api_key: self.api_key.clone(),
         }
     }
 
@@ -185,6 +218,7 @@ impl UdbClient {
             meta: self.meta.clone().with_bearer_token(token),
             policy: self.policy,
             tokens: None,
+            api_key: None,
         }
     }
 
@@ -213,6 +247,7 @@ impl UdbClient {
             meta: self.meta.clone(),
             policy: Some(policy),
             tokens: self.tokens.clone(),
+            api_key: self.api_key.clone(),
         }
     }
 

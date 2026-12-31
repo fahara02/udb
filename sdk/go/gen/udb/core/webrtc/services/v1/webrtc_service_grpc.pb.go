@@ -717,6 +717,7 @@ const (
 	PeerService_JoinSession_FullMethodName   = "/udb.core.webrtc.services.v1.PeerService/JoinSession"
 	PeerService_ResumeSession_FullMethodName = "/udb.core.webrtc.services.v1.PeerService/ResumeSession"
 	PeerService_LeaveSession_FullMethodName  = "/udb.core.webrtc.services.v1.PeerService/LeaveSession"
+	PeerService_ControlCall_FullMethodName   = "/udb.core.webrtc.services.v1.PeerService/ControlCall"
 	PeerService_LeaveRoom_FullMethodName     = "/udb.core.webrtc.services.v1.PeerService/LeaveRoom"
 	PeerService_GetPeer_FullMethodName       = "/udb.core.webrtc.services.v1.PeerService/GetPeer"
 	PeerService_ListPeers_FullMethodName     = "/udb.core.webrtc.services.v1.PeerService/ListPeers"
@@ -770,6 +771,19 @@ type PeerServiceClient interface {
 	// Idempotency fields: no declared method replay contract.
 	// End UDB contract.
 	LeaveSession(ctx context.Context, in *LeaveSessionRequest, opts ...grpc.CallOption) (*LeaveSessionResponse, error)
+	// Control a call: see who is in it and who waits, let a person in or turn them
+	// away, change a role, mute, remove, end it for everyone. With
+	// actor_resume_token the holder must be a host of the room; without it the
+	// caller's own scope decides.
+	// UDB contract: /udb.core.webrtc.services.v1.PeerService/ControlCall
+	// Listener: control plane, peer.
+	// Scopes: udb:webrtc:peer:control-call.
+	// Credential types: BEARER_JWT (1), SESSION (2), SERVICE_ACCOUNT (4).
+	// Operation kind: mutation.
+	// Idempotency: no automatic mutation replay; a server-generated key alone does not permit retry.
+	// Idempotency fields: no declared method replay contract.
+	// End UDB contract.
+	ControlCall(ctx context.Context, in *ControlCallRequest, opts ...grpc.CallOption) (*ControlCallResponse, error)
 	// Leave a room
 	// UDB contract: /udb.core.webrtc.services.v1.PeerService/LeaveRoom
 	// Listener: control plane, peer.
@@ -850,6 +864,16 @@ func (c *peerServiceClient) LeaveSession(ctx context.Context, in *LeaveSessionRe
 	return out, nil
 }
 
+func (c *peerServiceClient) ControlCall(ctx context.Context, in *ControlCallRequest, opts ...grpc.CallOption) (*ControlCallResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ControlCallResponse)
+	err := c.cc.Invoke(ctx, PeerService_ControlCall_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *peerServiceClient) LeaveRoom(ctx context.Context, in *LeaveRoomRequest, opts ...grpc.CallOption) (*LeaveRoomResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(LeaveRoomResponse)
@@ -896,6 +920,11 @@ type PeerServiceServer interface {
 	// or guest. The token is the only credential, so a page that is closing can
 	// still hang up. Leaving twice is not an error.
 	LeaveSession(context.Context, *LeaveSessionRequest) (*LeaveSessionResponse, error)
+	// Control a call: see who is in it and who waits, let a person in or turn them
+	// away, change a role, mute, remove, end it for everyone. With
+	// actor_resume_token the holder must be a host of the room; without it the
+	// caller's own scope decides.
+	ControlCall(context.Context, *ControlCallRequest) (*ControlCallResponse, error)
 	// Leave a room
 	LeaveRoom(context.Context, *LeaveRoomRequest) (*LeaveRoomResponse, error)
 	// Get a peer
@@ -922,6 +951,9 @@ func (UnimplementedPeerServiceServer) ResumeSession(context.Context, *ResumeSess
 }
 func (UnimplementedPeerServiceServer) LeaveSession(context.Context, *LeaveSessionRequest) (*LeaveSessionResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method LeaveSession not implemented")
+}
+func (UnimplementedPeerServiceServer) ControlCall(context.Context, *ControlCallRequest) (*ControlCallResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ControlCall not implemented")
 }
 func (UnimplementedPeerServiceServer) LeaveRoom(context.Context, *LeaveRoomRequest) (*LeaveRoomResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method LeaveRoom not implemented")
@@ -1024,6 +1056,24 @@ func _PeerService_LeaveSession_Handler(srv interface{}, ctx context.Context, dec
 	return interceptor(ctx, in, info, handler)
 }
 
+func _PeerService_ControlCall_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ControlCallRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PeerServiceServer).ControlCall(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PeerService_ControlCall_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PeerServiceServer).ControlCall(ctx, req.(*ControlCallRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _PeerService_LeaveRoom_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(LeaveRoomRequest)
 	if err := dec(in); err != nil {
@@ -1100,6 +1150,10 @@ var PeerService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "LeaveSession",
 			Handler:    _PeerService_LeaveSession_Handler,
+		},
+		{
+			MethodName: "ControlCall",
+			Handler:    _PeerService_ControlCall_Handler,
 		},
 		{
 			MethodName: "LeaveRoom",

@@ -102,6 +102,7 @@ function answer(method) {
         JoinSession: answer("JoinSession"),
         ResumeSession: answer("ResumeSession"),
         LeaveSession: answer("LeaveSession"),
+        ControlCall: answer("ControlCall"),
     });
     server.addService(services.RoomService.service, { JoinRoomAsGuest: answer("JoinRoomAsGuest") });
     const port = await new Promise((resolve, reject) => server.bindAsync("127.0.0.1:0", grpc.ServerCredentials.createInsecure(), (error, bound) => error ? reject(error) : resolve(bound)));
@@ -119,6 +120,8 @@ function authorize(kind) {
     switch (kind) {
         case "named":
             return { displayName: "Rina", metadata: '{"role":"doctor"}' };
+        case "waits":
+            return { role: "host", personId: "u1", needsAdmission: true };
         case "forbid":
             throw new calls_1.CallRefusal("FORBIDDEN");
         case "unauthenticated":

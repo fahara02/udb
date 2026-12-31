@@ -73,7 +73,7 @@ const REJECTED_RENEW_INTERVAL: Duration = Duration::from_secs(5);
 
 /// Whether repeating a failed sign-in can help: the broker was unreachable,
 /// overloaded, or the reply was lost. A refused credential is final.
-fn transient(status: &Status) -> bool {
+pub(crate) fn transient(status: &Status) -> bool {
     matches!(
         status.code(),
         Code::Unavailable | Code::DeadlineExceeded | Code::ResourceExhausted | Code::Aborted
@@ -82,7 +82,7 @@ fn transient(status: &Status) -> bool {
 
 /// The wait after the n-th consecutive failure: a random time in
 /// `[ceiling/2, ceiling]`, where `ceiling = base * 2^(n-1)`, capped at `limit`.
-fn jittered_backoff(failures: u32, base: Duration, limit: Duration) -> Duration {
+pub(crate) fn jittered_backoff(failures: u32, base: Duration, limit: Duration) -> Duration {
     let mut ceiling = base;
     let mut i = 1;
     while i < failures && ceiling < limit {

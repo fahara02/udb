@@ -10,6 +10,7 @@ mod asset_trigger_live;
 mod asset_vector_live;
 mod audit_sink_live;
 mod authz_deny_path_live;
+mod backup_drill_live;
 mod backup_live;
 mod bulk_upsert_live;
 mod catalog_authority_live;
@@ -37,6 +38,7 @@ mod native_worker_seams_live;
 pub(super) mod notification_http_live;
 pub(super) mod ops_seams_live;
 pub(crate) mod owner_role_live;
+mod owner_role_move_live;
 mod pipeline_live;
 mod project_relation_claims_live;
 mod projection_drift_live;
@@ -59,6 +61,7 @@ mod storage_seams_live;
 mod store_rpc_live;
 mod subject_purge_live;
 pub(crate) mod support;
+mod tenant_isolation_live;
 // C1/C5/C6/C7: Elasticsearch / Weaviate / Pinecone-stub vector isolation.
 #[cfg(all(
     feature = "http-client",
@@ -78,3 +81,4 @@ mod webhook_delivery_live;
 mod webrtc_live;
 mod wire_types_live;
 mod workflow_live;
+mod would_start_live;

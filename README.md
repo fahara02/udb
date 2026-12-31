@@ -246,7 +246,8 @@ udb serve proto "" 0.0.0.0:50051
 
 **7. Mint the first admin** (offline, straight into Postgres). Keep the printed
 `tenant_id` — the canonical tenant UUID — for the next steps. The password is one
-line in a file only you can read (`chmod 600`):
+line in a file only you can read (`chmod 600`), and has upper and lower case letters,
+a digit and a symbol:
 
 ```bash
 udb auth bootstrap user --username admin --email admin@example.com \

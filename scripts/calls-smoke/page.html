@@ -24,13 +24,13 @@
     await room.connect(url, token);
   };
   window.listened = async () => {
-    let samples = 0;
+    let packets = 0; // nothing plays here, so no samples are counted
     for (const participant of listener.remoteParticipants.values())
       for (const publication of participant.audioTrackPublications.values())
         (await publication.track?.getRTCStatsReport())?.forEach((stat) => {
-          if (stat.type === "inbound-rtp") samples += stat.totalSamplesReceived ?? 0;
+          if (stat.type === "inbound-rtp") packets += stat.packetsReceived ?? 0;
         });
-    return samples;
+    return packets;
   };
   /** Frames and sound of the others that really arrive here. */
   window.received = async () => {
@@ -46,6 +46,8 @@
         });
         // Video is only sent while something shows it.
         if (publication.kind === "video" && publication.track && !publication.track.attachedElements.length) {
+          // Old ones would push this one out of sight, where nothing is sent.
+          for (const old of document.querySelectorAll("video")) if (!old.srcObject?.active) old.remove();
           const element = publication.track.attach();
           element.width = 320;
           document.body.append(element);

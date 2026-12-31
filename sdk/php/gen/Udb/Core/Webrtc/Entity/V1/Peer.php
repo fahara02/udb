@@ -86,6 +86,28 @@ class Peer extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>string guest_pass_id = 13 [json_name = "guestPassId", (.udb.core.common.v1.pg_column) = {</code>
      */
     protected $guest_pass_id = '';
+    /**
+     * NULL in rows from before roles: a member, or a guest when guest_pass_id is set.
+     *
+     * Generated from protobuf field <code>.udb.core.webrtc.entity.v1.PeerRole role = 14 [json_name = "role", (.udb.core.common.v1.pg_column) = {</code>
+     */
+    protected $role = 0;
+    /**
+     * Who the person is to the application. At most one peer per person is in a room.
+     *
+     * Generated from protobuf field <code>string person_id = 15 [json_name = "personId", (.udb.core.common.v1.pg_column) = {</code>
+     */
+    protected $person_id = '';
+    /**
+     * Why the peer is out: REMOVED, REPLACED, ADMISSION_DENIED; empty when the person left.
+     *
+     * Generated from protobuf field <code>string left_reason = 16 [json_name = "leftReason", (.udb.core.common.v1.pg_column) = {</code>
+     */
+    protected $left_reason = '';
+    /**
+     * Generated from protobuf field <code>.google.protobuf.Timestamp role_changed_at = 17 [json_name = "roleChangedAt", (.udb.core.common.v1.pg_column) = {</code>
+     */
+    protected $role_changed_at = null;
 
     /**
      * Constructor.
@@ -115,6 +137,13 @@ class Peer extends \Google\Protobuf\Internal\Message
      *     @type string $deleted_by
      *     @type string $guest_pass_id
      *           The guest pass this peer joined with; empty for a signed-in person.
+     *     @type int $role
+     *           NULL in rows from before roles: a member, or a guest when guest_pass_id is set.
+     *     @type string $person_id
+     *           Who the person is to the application. At most one peer per person is in a room.
+     *     @type string $left_reason
+     *           Why the peer is out: REMOVED, REPLACED, ADMISSION_DENIED; empty when the person left.
+     *     @type \Google\Protobuf\Timestamp $role_changed_at
      * }
      */
     public function __construct($data = NULL) {
@@ -480,6 +509,116 @@ class Peer extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkString($var, True);
         $this->guest_pass_id = $var;
+
+        return $this;
+    }
+
+    /**
+     * NULL in rows from before roles: a member, or a guest when guest_pass_id is set.
+     *
+     * Generated from protobuf field <code>.udb.core.webrtc.entity.v1.PeerRole role = 14 [json_name = "role", (.udb.core.common.v1.pg_column) = {</code>
+     * @return int
+     */
+    public function getRole()
+    {
+        return $this->role;
+    }
+
+    /**
+     * NULL in rows from before roles: a member, or a guest when guest_pass_id is set.
+     *
+     * Generated from protobuf field <code>.udb.core.webrtc.entity.v1.PeerRole role = 14 [json_name = "role", (.udb.core.common.v1.pg_column) = {</code>
+     * @param int $var
+     * @return $this
+     */
+    public function setRole($var)
+    {
+        GPBUtil::checkEnum($var, \Udb\Core\Webrtc\Entity\V1\PeerRole::class);
+        $this->role = $var;
+
+        return $this;
+    }
+
+    /**
+     * Who the person is to the application. At most one peer per person is in a room.
+     *
+     * Generated from protobuf field <code>string person_id = 15 [json_name = "personId", (.udb.core.common.v1.pg_column) = {</code>
+     * @return string
+     */
+    public function getPersonId()
+    {
+        return $this->person_id;
+    }
+
+    /**
+     * Who the person is to the application. At most one peer per person is in a room.
+     *
+     * Generated from protobuf field <code>string person_id = 15 [json_name = "personId", (.udb.core.common.v1.pg_column) = {</code>
+     * @param string $var
+     * @return $this
+     */
+    public function setPersonId($var)
+    {
+        GPBUtil::checkString($var, True);
+        $this->person_id = $var;
+
+        return $this;
+    }
+
+    /**
+     * Why the peer is out: REMOVED, REPLACED, ADMISSION_DENIED; empty when the person left.
+     *
+     * Generated from protobuf field <code>string left_reason = 16 [json_name = "leftReason", (.udb.core.common.v1.pg_column) = {</code>
+     * @return string
+     */
+    public function getLeftReason()
+    {
+        return $this->left_reason;
+    }
+
+    /**
+     * Why the peer is out: REMOVED, REPLACED, ADMISSION_DENIED; empty when the person left.
+     *
+     * Generated from protobuf field <code>string left_reason = 16 [json_name = "leftReason", (.udb.core.common.v1.pg_column) = {</code>
+     * @param string $var
+     * @return $this
+     */
+    public function setLeftReason($var)
+    {
+        GPBUtil::checkString($var, True);
+        $this->left_reason = $var;
+
+        return $this;
+    }
+
+    /**
+     * Generated from protobuf field <code>.google.protobuf.Timestamp role_changed_at = 17 [json_name = "roleChangedAt", (.udb.core.common.v1.pg_column) = {</code>
+     * @return \Google\Protobuf\Timestamp|null
+     */
+    public function getRoleChangedAt()
+    {
+        return $this->role_changed_at;
+    }
+
+    public function hasRoleChangedAt()
+    {
+        return isset($this->role_changed_at);
+    }
+
+    public function clearRoleChangedAt()
+    {
+        unset($this->role_changed_at);
+    }
+
+    /**
+     * Generated from protobuf field <code>.google.protobuf.Timestamp role_changed_at = 17 [json_name = "roleChangedAt", (.udb.core.common.v1.pg_column) = {</code>
+     * @param \Google\Protobuf\Timestamp $var
+     * @return $this
+     */
+    public function setRoleChangedAt($var)
+    {
+        GPBUtil::checkMessage($var, \Google\Protobuf\Timestamp::class);
+        $this->role_changed_at = $var;
 
         return $this;
     }

@@ -555,6 +555,15 @@ a lost connection, also when they were counted out in the meantime, as long as t
 place. `PeerService.LeaveSession` is public: the token is the credential, and it ends that
 participant only. `CALL_ENDED` means they left, were removed, or the room was closed.
 
+### Who may do what in a call
+
+A participant is a host, a member, a guest or a viewer. `PeerService.ControlCall` is what a
+host does: admit or refuse someone who waits outside, mute, remove, change a role, end the
+call. The host's `resume_token` says who asks. A room can keep people outside until a host
+lets them in, let one person use one device at a time, and be recorded by the media server.
+[Audio and video calls](calls.md) has the settings, the refusals and the generated client and
+server files (`udb gen calls`).
+
 ## Control Distribution
 
 `ControlPlaneService` provides a versioned distribution API for policy and

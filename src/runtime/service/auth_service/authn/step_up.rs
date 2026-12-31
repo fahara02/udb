@@ -489,8 +489,11 @@ impl AuthnServiceImpl {
             .unwrap_or(DEFAULT_STEP_UP_MAX_AGE_SECS);
         let jti = caller
             .as_ref()
-            .map(|caller| caller.credential_id.trim().to_string())
-            .filter(|id| id.starts_with("sess_") || id.starts_with("rtf_"))
+            .map(|caller| self.public_jti(caller.credential_id.trim()))
+            .filter(|id| {
+                id.starts_with("rtf_")
+                    || authn::session_hash_from_jti(id, &self.hash_key()).is_some()
+            })
             .unwrap_or_else(|| format!("stepup_{}", Uuid::new_v4().simple()));
         let factor = factor_short_name(factor_db);
         match crate::runtime::security::sign_step_up_token(

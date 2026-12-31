@@ -486,6 +486,11 @@ export class UdbCall {
     this.wanted[kind] = on;
     if (this.snapshot.state !== "connected") return this.#set({ [kind]: false });
     const me = this.room.localParticipant;
+    // A viewer sends nothing: that is their role, not a broken device.
+    if (on && me.permissions?.canPublish === false) {
+      this.wanted[kind] = false;
+      return this.#refresh();
+    }
     try {
       await (kind === "microphone" ? me.setMicrophoneEnabled(on) : me.setCameraEnabled(on));
       this.#set({ deviceError: null });

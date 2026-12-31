@@ -30,6 +30,8 @@ pub(crate) struct OwnerDatabase {
     pub(crate) admin: PgPool,
     pub(crate) owner: PgPool,
     pub(crate) owner_dsn: String,
+    /// The bootstrap superuser's DSN of the same database.
+    pub(crate) admin_dsn: String,
     database: String,
     role: String,
 }
@@ -133,6 +135,7 @@ impl OwnerDatabase {
             admin,
             owner,
             owner_dsn,
+            admin_dsn,
             database,
             role,
         }

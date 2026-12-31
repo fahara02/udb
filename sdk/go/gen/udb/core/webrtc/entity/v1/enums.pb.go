@@ -83,6 +83,8 @@ const (
 	PeerState_PEER_STATE_DISCONNECTED PeerState = 4
 	PeerState_PEER_STATE_FAILED       PeerState = 5
 	PeerState_PEER_STATE_CLOSED       PeerState = 6
+	// Outside, until a host lets the person in or turns them away.
+	PeerState_PEER_STATE_WAITING PeerState = 7
 )
 
 // Enum value maps for PeerState.
@@ -95,6 +97,7 @@ var (
 		4: "PEER_STATE_DISCONNECTED",
 		5: "PEER_STATE_FAILED",
 		6: "PEER_STATE_CLOSED",
+		7: "PEER_STATE_WAITING",
 	}
 	PeerState_value = map[string]int32{
 		"PEER_STATE_UNSPECIFIED":  0,
@@ -104,6 +107,7 @@ var (
 		"PEER_STATE_DISCONNECTED": 4,
 		"PEER_STATE_FAILED":       5,
 		"PEER_STATE_CLOSED":       6,
+		"PEER_STATE_WAITING":      7,
 	}
 )
 
@@ -132,6 +136,72 @@ func (x PeerState) Number() protoreflect.EnumNumber {
 // Deprecated: Use PeerState.Descriptor instead.
 func (PeerState) EnumDescriptor() ([]byte, []int) {
 	return file_udb_core_webrtc_entity_v1_enums_proto_rawDescGZIP(), []int{1}
+}
+
+// What a person may do in the call.
+type PeerRole int32
+
+const (
+	PeerRole_PEER_ROLE_UNSPECIFIED PeerRole = 0
+	// Speaks and shows, and controls the call: lets people in, changes roles, mutes,
+	// removes, ends it.
+	PeerRole_PEER_ROLE_HOST PeerRole = 1
+	// Speaks and shows.
+	PeerRole_PEER_ROLE_MEMBER PeerRole = 2
+	// Joined with a guest pass. Speaks and shows; never controls the call.
+	PeerRole_PEER_ROLE_GUEST PeerRole = 3
+	// Sees and hears, and may write messages.
+	PeerRole_PEER_ROLE_VIEWER PeerRole = 4
+	// A program that only receives, for example to transcribe the call. The media
+	// server does not show it to the others, so tell the people in the call about it.
+	PeerRole_PEER_ROLE_LISTENER PeerRole = 5
+)
+
+// Enum value maps for PeerRole.
+var (
+	PeerRole_name = map[int32]string{
+		0: "PEER_ROLE_UNSPECIFIED",
+		1: "PEER_ROLE_HOST",
+		2: "PEER_ROLE_MEMBER",
+		3: "PEER_ROLE_GUEST",
+		4: "PEER_ROLE_VIEWER",
+		5: "PEER_ROLE_LISTENER",
+	}
+	PeerRole_value = map[string]int32{
+		"PEER_ROLE_UNSPECIFIED": 0,
+		"PEER_ROLE_HOST":        1,
+		"PEER_ROLE_MEMBER":      2,
+		"PEER_ROLE_GUEST":       3,
+		"PEER_ROLE_VIEWER":      4,
+		"PEER_ROLE_LISTENER":    5,
+	}
+)
+
+func (x PeerRole) Enum() *PeerRole {
+	p := new(PeerRole)
+	*p = x
+	return p
+}
+
+func (x PeerRole) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (PeerRole) Descriptor() protoreflect.EnumDescriptor {
+	return file_udb_core_webrtc_entity_v1_enums_proto_enumTypes[2].Descriptor()
+}
+
+func (PeerRole) Type() protoreflect.EnumType {
+	return &file_udb_core_webrtc_entity_v1_enums_proto_enumTypes[2]
+}
+
+func (x PeerRole) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use PeerRole.Descriptor instead.
+func (PeerRole) EnumDescriptor() ([]byte, []int) {
+	return file_udb_core_webrtc_entity_v1_enums_proto_rawDescGZIP(), []int{2}
 }
 
 type TrackKind int32
@@ -173,11 +243,11 @@ func (x TrackKind) String() string {
 }
 
 func (TrackKind) Descriptor() protoreflect.EnumDescriptor {
-	return file_udb_core_webrtc_entity_v1_enums_proto_enumTypes[2].Descriptor()
+	return file_udb_core_webrtc_entity_v1_enums_proto_enumTypes[3].Descriptor()
 }
 
 func (TrackKind) Type() protoreflect.EnumType {
-	return &file_udb_core_webrtc_entity_v1_enums_proto_enumTypes[2]
+	return &file_udb_core_webrtc_entity_v1_enums_proto_enumTypes[3]
 }
 
 func (x TrackKind) Number() protoreflect.EnumNumber {
@@ -186,7 +256,7 @@ func (x TrackKind) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use TrackKind.Descriptor instead.
 func (TrackKind) EnumDescriptor() ([]byte, []int) {
-	return file_udb_core_webrtc_entity_v1_enums_proto_rawDescGZIP(), []int{2}
+	return file_udb_core_webrtc_entity_v1_enums_proto_rawDescGZIP(), []int{3}
 }
 
 type TrackState int32
@@ -225,11 +295,11 @@ func (x TrackState) String() string {
 }
 
 func (TrackState) Descriptor() protoreflect.EnumDescriptor {
-	return file_udb_core_webrtc_entity_v1_enums_proto_enumTypes[3].Descriptor()
+	return file_udb_core_webrtc_entity_v1_enums_proto_enumTypes[4].Descriptor()
 }
 
 func (TrackState) Type() protoreflect.EnumType {
-	return &file_udb_core_webrtc_entity_v1_enums_proto_enumTypes[3]
+	return &file_udb_core_webrtc_entity_v1_enums_proto_enumTypes[4]
 }
 
 func (x TrackState) Number() protoreflect.EnumNumber {
@@ -238,7 +308,7 @@ func (x TrackState) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use TrackState.Descriptor instead.
 func (TrackState) EnumDescriptor() ([]byte, []int) {
-	return file_udb_core_webrtc_entity_v1_enums_proto_rawDescGZIP(), []int{3}
+	return file_udb_core_webrtc_entity_v1_enums_proto_rawDescGZIP(), []int{4}
 }
 
 var File_udb_core_webrtc_entity_v1_enums_proto protoreflect.FileDescriptor
@@ -250,7 +320,7 @@ const file_udb_core_webrtc_entity_v1_enums_proto_rawDesc = "" +
 	"\x16ROOM_STATE_UNSPECIFIED\x10\x00\x12\x15\n" +
 	"\x11ROOM_STATE_ACTIVE\x10\x01\x12\x13\n" +
 	"\x0fROOM_STATE_IDLE\x10\x02\x12\x15\n" +
-	"\x11ROOM_STATE_CLOSED\x10\x03*\xbb\x01\n" +
+	"\x11ROOM_STATE_CLOSED\x10\x03*\xd3\x01\n" +
 	"\tPeerState\x12\x1a\n" +
 	"\x16PEER_STATE_UNSPECIFIED\x10\x00\x12\x12\n" +
 	"\x0ePEER_STATE_NEW\x10\x01\x12\x19\n" +
@@ -258,7 +328,15 @@ const file_udb_core_webrtc_entity_v1_enums_proto_rawDesc = "" +
 	"\x14PEER_STATE_CONNECTED\x10\x03\x12\x1b\n" +
 	"\x17PEER_STATE_DISCONNECTED\x10\x04\x12\x15\n" +
 	"\x11PEER_STATE_FAILED\x10\x05\x12\x15\n" +
-	"\x11PEER_STATE_CLOSED\x10\x06*\x7f\n" +
+	"\x11PEER_STATE_CLOSED\x10\x06\x12\x16\n" +
+	"\x12PEER_STATE_WAITING\x10\a*\x92\x01\n" +
+	"\bPeerRole\x12\x19\n" +
+	"\x15PEER_ROLE_UNSPECIFIED\x10\x00\x12\x12\n" +
+	"\x0ePEER_ROLE_HOST\x10\x01\x12\x14\n" +
+	"\x10PEER_ROLE_MEMBER\x10\x02\x12\x13\n" +
+	"\x0fPEER_ROLE_GUEST\x10\x03\x12\x14\n" +
+	"\x10PEER_ROLE_VIEWER\x10\x04\x12\x16\n" +
+	"\x12PEER_ROLE_LISTENER\x10\x05*\x7f\n" +
 	"\tTrackKind\x12\x1a\n" +
 	"\x16TRACK_KIND_UNSPECIFIED\x10\x00\x12\x14\n" +
 	"\x10TRACK_KIND_AUDIO\x10\x01\x12\x14\n" +
@@ -286,12 +364,13 @@ func file_udb_core_webrtc_entity_v1_enums_proto_rawDescGZIP() []byte {
 	return file_udb_core_webrtc_entity_v1_enums_proto_rawDescData
 }
 
-var file_udb_core_webrtc_entity_v1_enums_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
+var file_udb_core_webrtc_entity_v1_enums_proto_enumTypes = make([]protoimpl.EnumInfo, 5)
 var file_udb_core_webrtc_entity_v1_enums_proto_goTypes = []any{
 	(RoomState)(0),  // 0: udb.core.webrtc.entity.v1.RoomState
 	(PeerState)(0),  // 1: udb.core.webrtc.entity.v1.PeerState
-	(TrackKind)(0),  // 2: udb.core.webrtc.entity.v1.TrackKind
-	(TrackState)(0), // 3: udb.core.webrtc.entity.v1.TrackState
+	(PeerRole)(0),   // 2: udb.core.webrtc.entity.v1.PeerRole
+	(TrackKind)(0),  // 3: udb.core.webrtc.entity.v1.TrackKind
+	(TrackState)(0), // 4: udb.core.webrtc.entity.v1.TrackState
 }
 var file_udb_core_webrtc_entity_v1_enums_proto_depIdxs = []int32{
 	0, // [0:0] is the sub-list for method output_type
@@ -311,7 +390,7 @@ func file_udb_core_webrtc_entity_v1_enums_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_udb_core_webrtc_entity_v1_enums_proto_rawDesc), len(file_udb_core_webrtc_entity_v1_enums_proto_rawDesc)),
-			NumEnums:      4,
+			NumEnums:      5,
 			NumMessages:   0,
 			NumExtensions: 0,
 			NumServices:   0,

@@ -48,33 +48,33 @@ public final class TenantEventsProto {
       "\n-udb/core/tenant/events/v1/tenant_event" +
       "s.proto\022\031udb.core.tenant.events.v1\032\037goog" +
       "le/protobuf/timestamp.proto\032!udb/core/co" +
-      "mmon/v1/security.proto\"\210\003\n\022TenantCreated" +
+      "mmon/v1/security.proto\"\372\002\n\022TenantCreated" +
       "Event\022\031\n\010event_id\030\001 \001(\tR\007eventId\022\033\n\ttena" +
       "nt_id\030\002 \001(\tR\010tenantId\022\037\n\013tenant_code\030\003 \001" +
       "(\tR\ntenantCode\022\037\n\013tenant_name\030\004 \001(\tR\nten" +
       "antName\022\022\n\004type\030\005 \001(\tR\004type\022%\n\016correlati" +
       "on_id\030\006 \001(\tR\rcorrelationId\0228\n\ttimestamp\030" +
       "\007 \001(\0132\032.google.protobuf.TimestampR\ttimes" +
-      "tamp:\202\001\222\262\031~\n,udb.core.tenant.events.v1.T" +
-      "enantCreatedEvent\022\"udb.tenant.tenant_cre" +
-      "ated_event.v1\032\ttenant_id\"\010standard*\rat_l" +
-      "east_once2\006stable\"\204\003\n\030TenantStatusChange" +
-      "dEvent\022\031\n\010event_id\030\001 \001(\tR\007eventId\022\033\n\tten" +
-      "ant_id\030\002 \001(\tR\010tenantId\022\035\n\nold_status\030\003 \001" +
-      "(\tR\toldStatus\022\035\n\nnew_status\030\004 \001(\tR\tnewSt" +
-      "atus\022%\n\016correlation_id\030\005 \001(\tR\rcorrelatio" +
-      "nId\0228\n\ttimestamp\030\006 \001(\0132\032.google.protobuf" +
-      ".TimestampR\ttimestamp:\220\001\222\262\031\213\001\n2udb.core." +
-      "tenant.events.v1.TenantStatusChangedEven" +
-      "t\022)udb.tenant.tenant_status_changed_even" +
-      "t.v1\032\ttenant_id\"\010standard*\rat_least_once" +
-      "2\006stableB\202\002\n\035com.udb.core.tenant.events." +
-      "v1B\021TenantEventsProtoP\001ZEgithub.com/faha" +
-      "ra02/udb/sdk/go/gen/udb/core/tenant/even" +
-      "ts/v1;eventsv1\242\002\004UCTE\252\002\031Udb.Core.Tenant." +
-      "Events.V1\312\002\031Udb\\Core\\Tenant\\Events\\V1\342\002%" +
-      "Udb\\GPBMetadata\\Core\\Tenant\\Events\\V1\352\002\035" +
-      "Udb::Core::Tenant::Events::V1b\006proto3"
+      "tamp:u\222\262\031q\n,udb.core.tenant.events.v1.Te" +
+      "nantCreatedEvent\022\025udb.tenant.created.v1\032" +
+      "\ttenant_id\"\010standard*\rat_least_once2\006sta" +
+      "ble\"\356\002\n\030TenantStatusChangedEvent\022\031\n\010even" +
+      "t_id\030\001 \001(\tR\007eventId\022\033\n\ttenant_id\030\002 \001(\tR\010" +
+      "tenantId\022\035\n\nold_status\030\003 \001(\tR\toldStatus\022" +
+      "\035\n\nnew_status\030\004 \001(\tR\tnewStatus\022%\n\016correl" +
+      "ation_id\030\005 \001(\tR\rcorrelationId\0228\n\ttimesta" +
+      "mp\030\006 \001(\0132\032.google.protobuf.TimestampR\tti" +
+      "mestamp:{\222\262\031w\n2udb.core.tenant.events.v1" +
+      ".TenantStatusChangedEvent\022\025udb.tenant.up" +
+      "dated.v1\032\ttenant_id\"\010standard*\rat_least_" +
+      "once2\006stableB\202\002\n\035com.udb.core.tenant.eve" +
+      "nts.v1B\021TenantEventsProtoP\001ZEgithub.com/" +
+      "fahara02/udb/sdk/go/gen/udb/core/tenant/" +
+      "events/v1;eventsv1\242\002\004UCTE\252\002\031Udb.Core.Ten" +
+      "ant.Events.V1\312\002\031Udb\\Core\\Tenant\\Events\\V" +
+      "1\342\002%Udb\\GPBMetadata\\Core\\Tenant\\Events\\V" +
+      "1\352\002\035Udb::Core::Tenant::Events::V1b\006proto" +
+      "3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,

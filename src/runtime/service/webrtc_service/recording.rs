@@ -77,7 +77,12 @@ fn composite_options(format: &str, options: &str) -> Result<CompositeOptions, St
             .filter(serde_json::Value::is_object)
             .ok_or_else(|| invalid("options", "must be a JSON object"))?,
     };
-    for key in options.as_object().into_iter().flatten().map(|(key, _)| key) {
+    for key in options
+        .as_object()
+        .into_iter()
+        .flatten()
+        .map(|(key, _)| key)
+    {
         if key != "layout" && key != "audio_only" {
             return Err(invalid(
                 "options",
@@ -487,6 +492,7 @@ impl WebrtcServiceImpl {
                     destination: recording.path,
                     started_at: timestamp(recording.started_at),
                     stopped_at: timestamp(recording.ended_at),
+                    failure_reason: recording.failure,
                 })
                 .collect();
             let total_count = all.len() as i32;
@@ -532,7 +538,15 @@ mod tests {
             "{made}"
         );
         assert_ne!(made, path("").unwrap());
-        for wrong in ["../x", "a/../../x", "/x", "a//b", "s3://b/x", "a\\b", "a\nb"] {
+        for wrong in [
+            "../x",
+            "a/../../x",
+            "/x",
+            "a//b",
+            "s3://b/x",
+            "a\\b",
+            "a\nb",
+        ] {
             assert!(path(wrong).is_err(), "{wrong}");
         }
     }

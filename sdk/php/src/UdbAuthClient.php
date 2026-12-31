@@ -45,6 +45,7 @@ class UdbAuthClient
     private ?AuthnServiceClient $authn = null;
     private ?AuthzServiceClient $authz = null;
     private readonly AuthzCache $cache;
+    private ?\Closure $credentialResolver = null;
 
     /** @param array{endpoint:string, tls?: array{enabled?:bool, root_certs?:?string}, deadline_ms?: int, authz_cache_ttl_ms?: int, policy_bundle_secret?: ?string} $config */
     public function __construct(private readonly array $config)
@@ -70,13 +71,29 @@ class UdbAuthClient
         $this->boundContext = $metadata;
     }
 
+    /**
+     * Let the owner of a self-renewing credential ({@see UdbProject} with an API
+     * key) replace the bearer in the metadata of each call.
+     *
+     * @param  (\Closure(UdbMetadata):UdbMetadata)|null  $resolver
+     */
+    public function resolveCredentialWith(?\Closure $resolver): void
+    {
+        $this->credentialResolver = $resolver;
+    }
+
+    private function current(UdbMetadata $metadata): UdbMetadata
+    {
+        return $this->credentialResolver === null ? $metadata : ($this->credentialResolver)($metadata);
+    }
+
     private function context(?UdbMetadata $metadata): UdbMetadata
     {
         $meta = $metadata ?? $this->boundContext;
         if ($meta === null) {
             throw new UdbConfigurationException('No UDB request context is bound; pass metadata or call bindContext().');
         }
-        return $meta;
+        return $this->current($meta);
     }
 
     // ── Authentication ──────────────────────────────────────────────────────

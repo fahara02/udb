@@ -466,7 +466,7 @@ async fn live_postgres_refresh_token_family_rotation_and_reuse() {
         .expect("validate login token")
         .into_inner();
     assert_eq!(
-        login_validated.session_id, login.session_id,
+        login_validated.session_id, login.session_public_id,
         "the login token reports the session handle login returned"
     );
 

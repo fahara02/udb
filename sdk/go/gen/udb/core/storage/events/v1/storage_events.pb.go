@@ -472,7 +472,7 @@ const file_udb_core_storage_events_v1_storage_events_proto_rawDesc = "" +
 	"\n" +
 	"expires_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\x128\n" +
 	"\ttimestamp\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\ttimestamp:\x88\x01\x92\xb2\x19\x83\x01\n" +
-	".udb.core.storage.events.v1.FileUploadUrlIssued\x12%udb.storage.file_upload_url_issued.v1\x1a\ttenant_id\"\bstandard*\rat_least_once2\x06stable\"\xf1\x02\n" +
+	".udb.core.storage.events.v1.FileUploadUrlIssued\x12%udb.storage.file.upload_url_issued.v1\x1a\ttenant_id\"\bstandard*\rat_least_once2\x06stable\"\xf1\x02\n" +
 	"\fFileUploaded\x12\x19\n" +
 	"\bevent_id\x18\x01 \x01(\tR\aeventId\x12\x17\n" +
 	"\afile_id\x18\x02 \x01(\tR\x06fileId\x12\x1b\n" +
@@ -492,7 +492,7 @@ const file_udb_core_storage_events_v1_storage_events_proto_rawDesc = "" +
 	"\fcontent_type\x18\x04 \x01(\tR\vcontentType\x12\x1b\n" +
 	"\tfile_type\x18\x05 \x01(\tR\bfileType\x128\n" +
 	"\ttimestamp\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\ttimestamp:y\x92\xb2\x19u\n" +
-	"(udb.core.storage.events.v1.FileFinalized\x12\x1dudb.storage.file_finalized.v1\x1a\ttenant_id\"\bstandard*\rat_least_once2\x06stable\"\xe3\x02\n" +
+	"(udb.core.storage.events.v1.FileFinalized\x12\x1dudb.storage.file.finalized.v1\x1a\ttenant_id\"\bstandard*\rat_least_once2\x06stable\"\xe3\x02\n" +
 	"\x13FileMetadataUpdated\x12\x19\n" +
 	"\bevent_id\x18\x01 \x01(\tR\aeventId\x12\x17\n" +
 	"\afile_id\x18\x02 \x01(\tR\x06fileId\x12\x1b\n" +
@@ -500,7 +500,7 @@ const file_udb_core_storage_events_v1_storage_events_proto_rawDesc = "" +
 	"\bfilename\x18\x04 \x01(\tR\bfilename\x12\x1b\n" +
 	"\tis_public\x18\x05 \x01(\bR\bisPublic\x128\n" +
 	"\ttimestamp\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\ttimestamp:\x87\x01\x92\xb2\x19\x82\x01\n" +
-	".udb.core.storage.events.v1.FileMetadataUpdated\x12$udb.storage.file_metadata_updated.v1\x1a\ttenant_id\"\bstandard*\rat_least_once2\x06stable\"\xae\x02\n" +
+	".udb.core.storage.events.v1.FileMetadataUpdated\x12$udb.storage.file.metadata_updated.v1\x1a\ttenant_id\"\bstandard*\rat_least_once2\x06stable\"\xae\x02\n" +
 	"\vFileDeleted\x12\x19\n" +
 	"\bevent_id\x18\x01 \x01(\tR\aeventId\x12\x17\n" +
 	"\afile_id\x18\x02 \x01(\tR\x06fileId\x12\x1b\n" +
@@ -508,7 +508,7 @@ const file_udb_core_storage_events_v1_storage_events_proto_rawDesc = "" +
 	"\n" +
 	"deleted_by\x18\x04 \x01(\tR\tdeletedBy\x128\n" +
 	"\ttimestamp\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\ttimestamp:u\x92\xb2\x19q\n" +
-	"&udb.core.storage.events.v1.FileDeleted\x12\x1budb.storage.file_deleted.v1\x1a\ttenant_id\"\bstandard*\rat_least_once2\x06stableB\x89\x02\n" +
+	"&udb.core.storage.events.v1.FileDeleted\x12\x1budb.storage.file.deleted.v1\x1a\ttenant_id\"\bstandard*\rat_least_once2\x06stableB\x89\x02\n" +
 	"\x1ecom.udb.core.storage.events.v1B\x12StorageEventsProtoP\x01ZFgithub.com/fahara02/udb/sdk/go/gen/udb/core/storage/events/v1;eventsv1\xa2\x02\x04UCSE\xaa\x02\x1aUdb.Core.Storage.Events.V1\xca\x02\x1aUdb\\Core\\Storage\\Events\\V1\xe2\x02&Udb\\GPBMetadata\\Core\\Storage\\Events\\V1\xea\x02\x1eUdb::Core::Storage::Events::V1b\x06proto3"
 
 var (

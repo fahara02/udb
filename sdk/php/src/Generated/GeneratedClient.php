@@ -22,7 +22,7 @@ use Grpc\BaseStub;
  *   UDB version ...... 0.6.32
  *   Protocol version . 1.0.0
  *   Services ......... 29
- *   RPCs ............. 445
+ *   RPCs ............. 446
  *
  * This class COMPOSES WITH the hand-written layer; it does not replace it:
  *   - it reuses {@see UdbMetadata} for the eight broker headers,
@@ -391,6 +391,7 @@ final class GeneratedClient
         "ListDeliveries" => "read_only",
         "ListEndpoints" => "read_only",
         "UpdateEndpoint" => "mutation",
+        "ControlCall" => "mutation",
         "GetPeer" => "read_only",
         "JoinRoom" => "mutation",
         "JoinSession" => "mutation",
@@ -845,6 +846,7 @@ final class GeneratedClient
         "WebhookService/ListDeliveries" => "read_only",
         "WebhookService/ListEndpoints" => "read_only",
         "WebhookService/UpdateEndpoint" => "mutation",
+        "PeerService/ControlCall" => "mutation",
         "PeerService/GetPeer" => "read_only",
         "PeerService/JoinRoom" => "mutation",
         "PeerService/JoinSession" => "mutation",
@@ -1299,6 +1301,7 @@ final class GeneratedClient
         "WebhookService/ListDeliveries" => "list_deliveries",
         "WebhookService/ListEndpoints" => "list_endpoints",
         "WebhookService/UpdateEndpoint" => "update_endpoint",
+        "PeerService/ControlCall" => "control_call",
         "PeerService/GetPeer" => "get_peer",
         "PeerService/JoinRoom" => "join_room",
         "PeerService/JoinSession" => "join_session",
@@ -1752,6 +1755,7 @@ final class GeneratedClient
         "WebhookService/ListDeliveries" => "listWebhookDeliveries",
         "WebhookService/ListEndpoints" => "listWebhookEndpoints",
         "WebhookService/UpdateEndpoint" => "updateWebhookEndpoint",
+        "PeerService/ControlCall" => "controlCall",
         "PeerService/GetPeer" => "getPeer",
         "PeerService/JoinRoom" => "joinRoom",
         "PeerService/JoinSession" => "joinSession",
@@ -2205,6 +2209,7 @@ final class GeneratedClient
         "WebhookService/ListDeliveries" => "get",
         "WebhookService/ListEndpoints" => "get",
         "WebhookService/UpdateEndpoint" => "patch",
+        "PeerService/ControlCall" => "post",
         "PeerService/GetPeer" => "get",
         "PeerService/JoinRoom" => "post",
         "PeerService/JoinSession" => "",
@@ -2658,6 +2663,7 @@ final class GeneratedClient
         "WebhookService/ListDeliveries" => "/v1/webhook/deliveries",
         "WebhookService/ListEndpoints" => "/v1/webhook/endpoints",
         "WebhookService/UpdateEndpoint" => "/v1/webhook/endpoints/{endpoint_id}",
+        "PeerService/ControlCall" => "/v1/webrtc/rooms/{room_id}:control",
         "PeerService/GetPeer" => "/v1/webrtc/peers/{peer_id}",
         "PeerService/JoinRoom" => "/v1/webrtc/rooms/{room_id}/peers",
         "PeerService/JoinSession" => "",
@@ -2875,8 +2881,8 @@ final class GeneratedClient
         "udb.core.vault.entity.v1.VaultTransitKey" => ['table' => "vault_transit_keys", 'primary_keys' => ["key_id"], 'fields' => ["key_id", "tenant_id", "key_name", "version", "algorithm", "wrapped_key_material", "state", "metadata_json", "created_at", "updated_at", "created_by"], 'relations_json' => "[]", 'version_field' => "version", 'tenant_field' => "tenant_id", 'project_field' => "", 'php_type' => "Udb\Core\Vault\Entity\V1\VaultTransitKey"],
         "udb.core.webhook.entity.v1.WebhookDelivery" => ['table' => "webhook_deliveries", 'primary_keys' => ["delivery_id"], 'fields' => ["delivery_id", "tenant_id", "endpoint_id", "event_id", "topic", "status", "attempt_count", "response_status", "signature", "last_error", "payload_json", "delivered_at", "audit_info", "created_at", "updated_at", "created_by"], 'relations_json' => "[]", 'version_field' => "", 'tenant_field' => "tenant_id", 'project_field' => "", 'php_type' => "Udb\Core\Webhook\Entity\V1\WebhookDelivery"],
         "udb.core.webhook.entity.v1.WebhookEndpoint" => ['table' => "webhook_endpoints", 'primary_keys' => ["endpoint_id"], 'fields' => ["endpoint_id", "tenant_id", "url", "topic_pattern", "signing_secret", "active", "description", "max_attempts", "metadata_json", "audit_info", "deleted_at", "deleted_by", "created_at", "updated_at", "created_by"], 'relations_json' => "[]", 'version_field' => "", 'tenant_field' => "tenant_id", 'project_field' => "", 'php_type' => "Udb\Core\Webhook\Entity\V1\WebhookEndpoint"],
-        "udb.core.webrtc.entity.v1.GuestPass" => ['table' => "guest_passes", 'primary_keys' => ["guest_pass_id"], 'fields' => ["guest_pass_id", "tenant_id", "room_id", "label", "token_hash", "max_uses", "use_count", "expires_at", "created_by", "revoked_by", "revoked_at", "last_used_at", "created_at", "updated_at", "wait_for_member"], 'relations_json' => "[]", 'version_field' => "", 'tenant_field' => "tenant_id", 'project_field' => "", 'php_type' => "Udb\Core\Webrtc\Entity\V1\GuestPass"],
-        "udb.core.webrtc.entity.v1.Peer" => ['table' => "peers", 'primary_keys' => ["peer_id"], 'fields' => ["peer_id", "room_id", "tenant_id", "display_name", "state", "metadata", "user_agent", "joined_at", "left_at", "audit_info", "deleted_at", "deleted_by", "guest_pass_id", "created_at", "updated_at", "created_by"], 'relations_json' => "[]", 'version_field' => "", 'tenant_field' => "tenant_id", 'project_field' => "", 'php_type' => "Udb\Core\Webrtc\Entity\V1\Peer"],
+        "udb.core.webrtc.entity.v1.GuestPass" => ['table' => "guest_passes", 'primary_keys' => ["guest_pass_id"], 'fields' => ["guest_pass_id", "tenant_id", "room_id", "label", "token_hash", "max_uses", "use_count", "expires_at", "created_by", "revoked_by", "revoked_at", "last_used_at", "created_at", "updated_at", "wait_for_member", "needs_admission"], 'relations_json' => "[]", 'version_field' => "", 'tenant_field' => "tenant_id", 'project_field' => "", 'php_type' => "Udb\Core\Webrtc\Entity\V1\GuestPass"],
+        "udb.core.webrtc.entity.v1.Peer" => ['table' => "peers", 'primary_keys' => ["peer_id"], 'fields' => ["peer_id", "room_id", "tenant_id", "display_name", "state", "metadata", "user_agent", "joined_at", "left_at", "audit_info", "deleted_at", "deleted_by", "guest_pass_id", "role", "person_id", "left_reason", "role_changed_at", "created_at", "updated_at", "created_by"], 'relations_json' => "[]", 'version_field' => "", 'tenant_field' => "tenant_id", 'project_field' => "", 'php_type' => "Udb\Core\Webrtc\Entity\V1\Peer"],
         "udb.core.webrtc.entity.v1.Room" => ['table' => "rooms", 'primary_keys' => ["room_id"], 'fields' => ["room_id", "tenant_id", "name", "state", "max_participants", "participant_count", "config", "created_by", "audit_info", "deleted_at", "deleted_by", "created_at", "updated_at"], 'relations_json' => "[]", 'version_field' => "", 'tenant_field' => "tenant_id", 'project_field' => "", 'php_type' => "Udb\Core\Webrtc\Entity\V1\Room"],
         "udb.core.webrtc.entity.v1.Track" => ['table' => "tracks", 'primary_keys' => ["track_id"], 'fields' => ["track_id", "room_id", "peer_id", "tenant_id", "kind", "label", "state", "settings", "metadata", "audit_info", "created_at", "updated_at", "created_by"], 'relations_json' => "[]", 'version_field' => "", 'tenant_field' => "tenant_id", 'project_field' => "", 'php_type' => "Udb\Core\Webrtc\Entity\V1\Track"],
         "udb.core.workflow.entity.v1.WorkflowInstance" => ['table' => "workflow_instances", 'primary_keys' => ["workflow_id"], 'fields' => ["workflow_id", "tenant_id", "project_id", "workflow_type", "status", "current_step", "total_steps", "payload", "compensations", "correlation_id", "saga_id", "pending_signal", "last_error", "next_run_at", "last_transition_at", "audit_info", "deleted_at", "deleted_by", "created_at", "updated_at", "created_by"], 'relations_json' => "[]", 'version_field' => "", 'tenant_field' => "tenant_id", 'project_field' => "project_id", 'php_type' => "Udb\Core\Workflow\Entity\V1\WorkflowInstance"],
@@ -3229,6 +3235,7 @@ final class GeneratedClient
         "list_deliveries" => "listDeliveries",
         "list_endpoints" => "listEndpoints",
         "update_endpoint" => "updateEndpoint",
+        "control_call" => "controlCall",
         "get_peer" => "getPeer",
         "join_room" => "joinRoom",
         "join_session" => "joinSession",
@@ -10182,6 +10189,27 @@ final class GeneratedClient
         );
     }
     /**
+     * udb.core.webrtc.services.v1.PeerService / ControlCall (unary), public alias control_call.
+     *
+     * Forwards to {@see stubFor()}->ControlCall(); retries transient codes.
+     * Path: /udb.core.webrtc.services.v1.PeerService/ControlCall
+     *
+     * @param  \Google\Protobuf\Internal\Message  $request
+     * @return \Google\Protobuf\Internal\Message  the decoded ControlCallResponse
+     */
+    public function controlCall($request, ?UdbMetadata $metadata = null)
+    {
+        return $this->invokeUnary(
+            'ControlCall',
+            'PeerService',
+            'udb.core.webrtc.services.v1',
+            fn (BaseStub $stub, array $md, array $opts) => $stub->ControlCall($request, $md, $opts),
+            $metadata,
+            'mutation' === 'read_only',
+            $request,
+        );
+    }
+    /**
      * udb.core.webrtc.services.v1.PeerService / GetPeer (unary), public alias get_peer.
      *
      * Forwards to {@see stubFor()}->GetPeer(); retries transient codes.
@@ -12949,7 +12977,7 @@ final class GeneratedClient
         return $this->stubFor('WebhookService', 'udb.core.webhook.services.v1');
     }
     /**
-     * Underlying buf-generated stub for udb.core.webrtc.services.v1.PeerService (7 RPC(s)).
+     * Underlying buf-generated stub for udb.core.webrtc.services.v1.PeerService (8 RPC(s)).
      * Channel is shared with every other service stub on this client.
      *
      * @return BaseStub  a PeerServiceClient

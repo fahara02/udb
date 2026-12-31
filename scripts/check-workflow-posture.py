@@ -231,7 +231,7 @@ INTEGRATION_COMPOSE_PROFILE_REQUIREMENTS = (
     ("UDB_JWT_PUBLIC_KEY: src/runtime/testdata/jwt_rs256_public.pem", "SFU local JWT public key"),
     ("UDB_TURN_SECRET: local-turn-secret", "broker TURN shared secret"),
     ("\"50081:50051\"", "SFU broker public gRPC host port"),
-    ("\"50082:50052\"", "SFU broker control gRPC host port"),
+    ("\"50082:50061\"", "SFU broker control gRPC host port"),
     ("\"57880:7880\"", "LiveKit HTTP host port"),
     ("\"53478:3478/udp\"", "coturn UDP host port"),
     ("--static-auth-secret=local-turn-secret", "coturn shared secret"),
@@ -567,7 +567,7 @@ TARGETED_PROOF_WORKFLOW_REQUIREMENTS = {
         ("--password \"$UDB_SFU_OPERATOR_PASSWORD\"", "SFU operator bootstrap password"),
         ("python scripts/livekit_sfu_smoke.py", "LiveKit served-path smoke script"),
         ("--broker 127.0.0.1:50082", "LiveKit native broker target"),
-        ("--auth-broker 127.0.0.1:50081", "LiveKit public auth target"),
+        ("--auth-broker 127.0.0.1:50082", "LiveKit public auth target"),
         ("--username \"$UDB_SFU_OPERATOR_USERNAME\"", "LiveKit smoke login username"),
         ("--password \"$UDB_SFU_OPERATOR_PASSWORD\"", "LiveKit smoke login password"),
         ("--livekit-http http://127.0.0.1:57880", "LiveKit HTTP target"),
@@ -7151,7 +7151,7 @@ jobs:
       - name: Bootstrap LiveKit SFU operator
         run: |
           docker compose -p "$UDB_SFU_PROJECT" -f docker-compose.integration.yml --profile sfu exec -T udb-livekit udb auth bootstrap user --username "$UDB_SFU_OPERATOR_USERNAME" --email "sfu-smoke@example.com" --password "$UDB_SFU_OPERATOR_PASSWORD" --tenant "$UDB_SFU_OPERATOR_TENANT" --project "$UDB_SFU_OPERATOR_PROJECT"
-      - run: python scripts/livekit_sfu_smoke.py --broker 127.0.0.1:50082 --auth-broker 127.0.0.1:50081 --username "$UDB_SFU_OPERATOR_USERNAME" --password "$UDB_SFU_OPERATOR_PASSWORD" --livekit-http http://127.0.0.1:57880 --livekit-url ws://127.0.0.1:57880 --api-key devkey --api-secret secret
+      - run: python scripts/livekit_sfu_smoke.py --broker 127.0.0.1:50082 --auth-broker 127.0.0.1:50082 --username "$UDB_SFU_OPERATOR_USERNAME" --password "$UDB_SFU_OPERATOR_PASSWORD" --livekit-http http://127.0.0.1:57880 --livekit-url ws://127.0.0.1:57880 --api-key devkey --api-secret secret
       - if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -9603,7 +9603,7 @@ fi
       UDB_TURN_SECRET: local-turn-secret
     ports:
       - "50081:50051"
-      - "50082:50052"
+      - "50082:50061"
   livekit:
     profiles: ["sfu"]
     image: livekit/livekit-server:v1.8.4

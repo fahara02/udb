@@ -15,7 +15,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file udb/core/webrtc/services/v1/egress.proto.
  */
 export const file_udb_core_webrtc_services_v1_egress: GenFile = /*@__PURE__*/
-  fileDesc("Cih1ZGIvY29yZS93ZWJydGMvc2VydmljZXMvdjEvZWdyZXNzLnByb3RvEht1ZGIuY29yZS53ZWJydGMuc2VydmljZXMudjEisgIKCkVncmVzc0luZm8SEQoJZWdyZXNzX2lkGAEgASgJEhEKCXRlbmFudF9pZBgCIAEoCRIPCgdyb29tX2lkGAMgASgJEhAKCHRyYWNrX2lkGAQgASgJEgwKBGtpbmQYBSABKAkSOQoGc3RhdHVzGAYgASgOMikudWRiLmNvcmUud2VicnRjLnNlcnZpY2VzLnYxLkVncmVzc1N0YXR1cxITCgtkZXN0aW5hdGlvbhgHIAEoCRIuCgpzdGFydGVkX2F0GAggASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIuCgpzdG9wcGVkX2F0GAkgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcDodmrIZGQgBGgN1ZGIosOoBMANAAUoGd2VicnRjUAEilAEKGVN0YXJ0Um9vbUNvbXBvc2l0ZVJlcXVlc3QSEQoJdGVuYW50X2lkGAEgASgJEg8KB3Jvb21faWQYAiABKAkSDgoGZm9ybWF0GAMgASgJEhMKC2Rlc3RpbmF0aW9uGAQgASgJEg8KB29wdGlvbnMYBSABKAk6HZqyGRkIARoDdWRiKLDqATADQAFKBndlYnJ0Y1ABIscBChpTdGFydFJvb21Db21wb3NpdGVSZXNwb25zZRIRCgllZ3Jlc3NfaWQYASABKAkSOQoGc3RhdHVzGAIgASgOMikudWRiLmNvcmUud2VicnRjLnNlcnZpY2VzLnYxLkVncmVzc1N0YXR1cxIPCgdtZXNzYWdlGAMgASgJEisKBWVycm9yGAQgASgLMhwudWRiLmNvcmUuY29tbW9uLnYxLkFwaUVycm9yOh2ashkZCAEaA3VkYiiw6gEwA0ABSgZ3ZWJydGNQASKkAQoXU3RhcnRUcmFja0VncmVzc1JlcXVlc3QSEQoJdGVuYW50X2lkGAEgASgJEg8KB3Jvb21faWQYAiABKAkSEAoIdHJhY2tfaWQYAyABKAkSDgoGZm9ybWF0GAQgASgJEhMKC2Rlc3RpbmF0aW9uGAUgASgJEg8KB29wdGlvbnMYBiABKAk6HZqyGRkIARoDdWRiKLDqATADQAFKBndlYnJ0Y1ABIsUBChhTdGFydFRyYWNrRWdyZXNzUmVzcG9uc2USEQoJZWdyZXNzX2lkGAEgASgJEjkKBnN0YXR1cxgCIAEoDjIpLnVkYi5jb3JlLndlYnJ0Yy5zZXJ2aWNlcy52MS5FZ3Jlc3NTdGF0dXMSDwoHbWVzc2FnZRgDIAEoCRIrCgVlcnJvchgEIAEoCzIcLnVkYi5jb3JlLmNvbW1vbi52MS5BcGlFcnJvcjodmrIZGQgBGgN1ZGIosOoBMANAAUoGd2VicnRjUAEiWAoRU3RvcEVncmVzc1JlcXVlc3QSEQoJdGVuYW50X2lkGAEgASgJEhEKCWVncmVzc19pZBgCIAEoCTodmrIZGQgBGgN1ZGIosOoBMANAAUoGd2VicnRjUAEivwEKElN0b3BFZ3Jlc3NSZXNwb25zZRIRCgllZ3Jlc3NfaWQYASABKAkSOQoGc3RhdHVzGAIgASgOMikudWRiLmNvcmUud2VicnRjLnNlcnZpY2VzLnYxLkVncmVzc1N0YXR1cxIPCgdtZXNzYWdlGAMgASgJEisKBWVycm9yGAQgASgLMhwudWRiLmNvcmUuY29tbW9uLnYxLkFwaUVycm9yOh2ashkZCAEaA3VkYiiw6gEwA0ABSgZ3ZWJydGNQASK4AQoRTGlzdEVncmVzc1JlcXVlc3QSEQoJdGVuYW50X2lkGAEgASgJEg8KB3Jvb21faWQYAiABKAkSOQoGc3RhdHVzGAMgASgOMikudWRiLmNvcmUud2VicnRjLnNlcnZpY2VzLnYxLkVncmVzc1N0YXR1cxIRCglwYWdlX3NpemUYBCABKAUSEgoKcGFnZV90b2tlbhgFIAEoCTodmrIZGQgBGgN1ZGIosOoBMANAAUoGd2VicnRjUAEiyQEKEkxpc3RFZ3Jlc3NSZXNwb25zZRI5CghlZ3Jlc3NlcxgBIAMoCzInLnVkYi5jb3JlLndlYnJ0Yy5zZXJ2aWNlcy52MS5FZ3Jlc3NJbmZvEhMKC3RvdGFsX2NvdW50GAIgASgFEisKBWVycm9yGAMgASgLMhwudWRiLmNvcmUuY29tbW9uLnYxLkFwaUVycm9yEhcKD25leHRfcGFnZV90b2tlbhgEIAEoCTodmrIZGQgBGgN1ZGIosOoBMANAAUoGd2VicnRjUAEqtAEKDEVncmVzc1N0YXR1cxIdChlFR1JFU1NfU1RBVFVTX1VOU1BFQ0lGSUVEEAASGgoWRUdSRVNTX1NUQVRVU19TVEFSVElORxABEhgKFEVHUkVTU19TVEFUVVNfQUNUSVZFEAISGgoWRUdSRVNTX1NUQVRVU19TVE9QUElORxADEhkKFUVHUkVTU19TVEFUVVNfU1RPUFBFRBAEEhgKFEVHUkVTU19TVEFUVVNfRkFJTEVEEAVCigIKH2NvbS51ZGIuY29yZS53ZWJydGMuc2VydmljZXMudjFCC0VncmVzc1Byb3RvUAFaSWdpdGh1Yi5jb20vZmFoYXJhMDIvdWRiL3Nkay9nby9nZW4vdWRiL2NvcmUvd2VicnRjL3NlcnZpY2VzL3YxO3NlcnZpY2VzdjGiAgRVQ1dTqgIbVWRiLkNvcmUuV2VicnRjLlNlcnZpY2VzLlYxygIbVWRiXENvcmVcV2VicnRjXFNlcnZpY2VzXFYx4gInVWRiXEdQQk1ldGFkYXRhXENvcmVcV2VicnRjXFNlcnZpY2VzXFYx6gIfVWRiOjpDb3JlOjpXZWJydGM6OlNlcnZpY2VzOjpWMWIGcHJvdG8z", [file_google_protobuf_timestamp, file_udb_core_common_v1_dto, file_udb_core_common_v1_security]);
+  fileDesc("Cih1ZGIvY29yZS93ZWJydGMvc2VydmljZXMvdjEvZWdyZXNzLnByb3RvEht1ZGIuY29yZS53ZWJydGMuc2VydmljZXMudjEiygIKCkVncmVzc0luZm8SEQoJZWdyZXNzX2lkGAEgASgJEhEKCXRlbmFudF9pZBgCIAEoCRIPCgdyb29tX2lkGAMgASgJEhAKCHRyYWNrX2lkGAQgASgJEgwKBGtpbmQYBSABKAkSOQoGc3RhdHVzGAYgASgOMikudWRiLmNvcmUud2VicnRjLnNlcnZpY2VzLnYxLkVncmVzc1N0YXR1cxITCgtkZXN0aW5hdGlvbhgHIAEoCRIuCgpzdGFydGVkX2F0GAggASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIuCgpzdG9wcGVkX2F0GAkgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIWCg5mYWlsdXJlX3JlYXNvbhgKIAEoCTodmrIZGQgBGgN1ZGIosOoBMANAAUoGd2VicnRjUAEilAEKGVN0YXJ0Um9vbUNvbXBvc2l0ZVJlcXVlc3QSEQoJdGVuYW50X2lkGAEgASgJEg8KB3Jvb21faWQYAiABKAkSDgoGZm9ybWF0GAMgASgJEhMKC2Rlc3RpbmF0aW9uGAQgASgJEg8KB29wdGlvbnMYBSABKAk6HZqyGRkIARoDdWRiKLDqATADQAFKBndlYnJ0Y1ABItwBChpTdGFydFJvb21Db21wb3NpdGVSZXNwb25zZRIRCgllZ3Jlc3NfaWQYASABKAkSOQoGc3RhdHVzGAIgASgOMikudWRiLmNvcmUud2VicnRjLnNlcnZpY2VzLnYxLkVncmVzc1N0YXR1cxIPCgdtZXNzYWdlGAMgASgJEisKBWVycm9yGAQgASgLMhwudWRiLmNvcmUuY29tbW9uLnYxLkFwaUVycm9yEhMKC2Rlc3RpbmF0aW9uGAUgASgJOh2ashkZCAEaA3VkYiiw6gEwA0ABSgZ3ZWJydGNQASKkAQoXU3RhcnRUcmFja0VncmVzc1JlcXVlc3QSEQoJdGVuYW50X2lkGAEgASgJEg8KB3Jvb21faWQYAiABKAkSEAoIdHJhY2tfaWQYAyABKAkSDgoGZm9ybWF0GAQgASgJEhMKC2Rlc3RpbmF0aW9uGAUgASgJEg8KB29wdGlvbnMYBiABKAk6HZqyGRkIARoDdWRiKLDqATADQAFKBndlYnJ0Y1ABItoBChhTdGFydFRyYWNrRWdyZXNzUmVzcG9uc2USEQoJZWdyZXNzX2lkGAEgASgJEjkKBnN0YXR1cxgCIAEoDjIpLnVkYi5jb3JlLndlYnJ0Yy5zZXJ2aWNlcy52MS5FZ3Jlc3NTdGF0dXMSDwoHbWVzc2FnZRgDIAEoCRIrCgVlcnJvchgEIAEoCzIcLnVkYi5jb3JlLmNvbW1vbi52MS5BcGlFcnJvchITCgtkZXN0aW5hdGlvbhgFIAEoCTodmrIZGQgBGgN1ZGIosOoBMANAAUoGd2VicnRjUAEiWAoRU3RvcEVncmVzc1JlcXVlc3QSEQoJdGVuYW50X2lkGAEgASgJEhEKCWVncmVzc19pZBgCIAEoCTodmrIZGQgBGgN1ZGIosOoBMANAAUoGd2VicnRjUAEivwEKElN0b3BFZ3Jlc3NSZXNwb25zZRIRCgllZ3Jlc3NfaWQYASABKAkSOQoGc3RhdHVzGAIgASgOMikudWRiLmNvcmUud2VicnRjLnNlcnZpY2VzLnYxLkVncmVzc1N0YXR1cxIPCgdtZXNzYWdlGAMgASgJEisKBWVycm9yGAQgASgLMhwudWRiLmNvcmUuY29tbW9uLnYxLkFwaUVycm9yOh2ashkZCAEaA3VkYiiw6gEwA0ABSgZ3ZWJydGNQASK4AQoRTGlzdEVncmVzc1JlcXVlc3QSEQoJdGVuYW50X2lkGAEgASgJEg8KB3Jvb21faWQYAiABKAkSOQoGc3RhdHVzGAMgASgOMikudWRiLmNvcmUud2VicnRjLnNlcnZpY2VzLnYxLkVncmVzc1N0YXR1cxIRCglwYWdlX3NpemUYBCABKAUSEgoKcGFnZV90b2tlbhgFIAEoCTodmrIZGQgBGgN1ZGIosOoBMANAAUoGd2VicnRjUAEiyQEKEkxpc3RFZ3Jlc3NSZXNwb25zZRI5CghlZ3Jlc3NlcxgBIAMoCzInLnVkYi5jb3JlLndlYnJ0Yy5zZXJ2aWNlcy52MS5FZ3Jlc3NJbmZvEhMKC3RvdGFsX2NvdW50GAIgASgFEisKBWVycm9yGAMgASgLMhwudWRiLmNvcmUuY29tbW9uLnYxLkFwaUVycm9yEhcKD25leHRfcGFnZV90b2tlbhgEIAEoCTodmrIZGQgBGgN1ZGIosOoBMANAAUoGd2VicnRjUAEqtAEKDEVncmVzc1N0YXR1cxIdChlFR1JFU1NfU1RBVFVTX1VOU1BFQ0lGSUVEEAASGgoWRUdSRVNTX1NUQVRVU19TVEFSVElORxABEhgKFEVHUkVTU19TVEFUVVNfQUNUSVZFEAISGgoWRUdSRVNTX1NUQVRVU19TVE9QUElORxADEhkKFUVHUkVTU19TVEFUVVNfU1RPUFBFRBAEEhgKFEVHUkVTU19TVEFUVVNfRkFJTEVEEAVCigIKH2NvbS51ZGIuY29yZS53ZWJydGMuc2VydmljZXMudjFCC0VncmVzc1Byb3RvUAFaSWdpdGh1Yi5jb20vZmFoYXJhMDIvdWRiL3Nkay9nby9nZW4vdWRiL2NvcmUvd2VicnRjL3NlcnZpY2VzL3YxO3NlcnZpY2VzdjGiAgRVQ1dTqgIbVWRiLkNvcmUuV2VicnRjLlNlcnZpY2VzLlYxygIbVWRiXENvcmVcV2VicnRjXFNlcnZpY2VzXFYx4gInVWRiXEdQQk1ldGFkYXRhXENvcmVcV2VicnRjXFNlcnZpY2VzXFYx6gIfVWRiOjpDb3JlOjpXZWJydGM6OlNlcnZpY2VzOjpWMWIGcHJvdG8z", [file_google_protobuf_timestamp, file_udb_core_common_v1_dto, file_udb_core_common_v1_security]);
 
 /**
  * Snapshot of one egress job, returned by ListEgress.
@@ -75,6 +75,13 @@ export type EgressInfo = Message<"udb.core.webrtc.services.v1.EgressInfo"> & {
    * @generated from field: google.protobuf.Timestamp stopped_at = 9;
    */
   stoppedAt?: Timestamp | undefined;
+
+  /**
+   * Why it failed, in the recorder's words; set with EGRESS_STATUS_FAILED.
+   *
+   * @generated from field: string failure_reason = 10;
+   */
+  failureReason: string;
 };
 
 /**
@@ -101,21 +108,21 @@ export type StartRoomCompositeRequest = Message<"udb.core.webrtc.services.v1.Sta
   roomId: string;
 
   /**
-   * Output container/format hint (e.g. "mp4", "hls"); backend-validated.
+   * "mp4" (default), or "ogg" for sound only.
    *
    * @generated from field: string format = 3;
    */
   format: string;
 
   /**
-   * Output destination URI (e.g. object-store key); backend-validated.
+   * File name under recordings/<tenant>/<room>/; empty: one is made from the time.
    *
    * @generated from field: string destination = 4;
    */
   destination: string;
 
   /**
-   * Optional layout/options as JSON.
+   * JSON: {"layout": "grid" | "speaker" | "single-speaker", "audio_only": true}
    *
    * @generated from field: string options = 5;
    */
@@ -156,6 +163,13 @@ export type StartRoomCompositeResponse = Message<"udb.core.webrtc.services.v1.St
    * @generated from field: udb.core.common.v1.ApiError error = 4;
    */
   error?: ApiError | undefined;
+
+  /**
+   * Where the recording is written, in the bucket of the object store.
+   *
+   * @generated from field: string destination = 5;
+   */
+  destination: string;
 };
 
 /**
@@ -187,21 +201,21 @@ export type StartTrackEgressRequest = Message<"udb.core.webrtc.services.v1.Start
   trackId: string;
 
   /**
-   * Output container/format hint; backend-validated.
+   * Leave empty: a track is written as it was sent.
    *
    * @generated from field: string format = 4;
    */
   format: string;
 
   /**
-   * Output destination URI; backend-validated.
+   * File name under recordings/<tenant>/<room>/; empty: one is made from the time.
    *
    * @generated from field: string destination = 5;
    */
   destination: string;
 
   /**
-   * Optional options as JSON.
+   * Not used.
    *
    * @generated from field: string options = 6;
    */
@@ -240,6 +254,13 @@ export type StartTrackEgressResponse = Message<"udb.core.webrtc.services.v1.Star
    * @generated from field: udb.core.common.v1.ApiError error = 4;
    */
   error?: ApiError | undefined;
+
+  /**
+   * Where the recording is written, in the bucket of the object store.
+   *
+   * @generated from field: string destination = 5;
+   */
+  destination: string;
 };
 
 /**

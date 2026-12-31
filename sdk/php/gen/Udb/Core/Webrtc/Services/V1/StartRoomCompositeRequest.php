@@ -25,19 +25,19 @@ class StartRoomCompositeRequest extends \Google\Protobuf\Internal\Message
      */
     protected $room_id = '';
     /**
-     * Output container/format hint (e.g. "mp4", "hls"); backend-validated.
+     * "mp4" (default), or "ogg" for sound only.
      *
      * Generated from protobuf field <code>string format = 3 [json_name = "format"];</code>
      */
     protected $format = '';
     /**
-     * Output destination URI (e.g. object-store key); backend-validated.
+     * File name under recordings/<tenant>/<room>/; empty: one is made from the time.
      *
      * Generated from protobuf field <code>string destination = 4 [json_name = "destination"];</code>
      */
     protected $destination = '';
     /**
-     * Optional layout/options as JSON.
+     * JSON: {"layout": "grid" | "speaker" | "single-speaker", "audio_only": true}
      *
      * Generated from protobuf field <code>string options = 5 [json_name = "options"];</code>
      */
@@ -52,11 +52,11 @@ class StartRoomCompositeRequest extends \Google\Protobuf\Internal\Message
      *     @type string $tenant_id
      *     @type string $room_id
      *     @type string $format
-     *           Output container/format hint (e.g. "mp4", "hls"); backend-validated.
+     *           "mp4" (default), or "ogg" for sound only.
      *     @type string $destination
-     *           Output destination URI (e.g. object-store key); backend-validated.
+     *           File name under recordings/<tenant>/<room>/; empty: one is made from the time.
      *     @type string $options
-     *           Optional layout/options as JSON.
+     *           JSON: {"layout": "grid" | "speaker" | "single-speaker", "audio_only": true}
      * }
      */
     public function __construct($data = NULL) {
@@ -109,7 +109,7 @@ class StartRoomCompositeRequest extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Output container/format hint (e.g. "mp4", "hls"); backend-validated.
+     * "mp4" (default), or "ogg" for sound only.
      *
      * Generated from protobuf field <code>string format = 3 [json_name = "format"];</code>
      * @return string
@@ -120,7 +120,7 @@ class StartRoomCompositeRequest extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Output container/format hint (e.g. "mp4", "hls"); backend-validated.
+     * "mp4" (default), or "ogg" for sound only.
      *
      * Generated from protobuf field <code>string format = 3 [json_name = "format"];</code>
      * @param string $var
@@ -135,7 +135,7 @@ class StartRoomCompositeRequest extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Output destination URI (e.g. object-store key); backend-validated.
+     * File name under recordings/<tenant>/<room>/; empty: one is made from the time.
      *
      * Generated from protobuf field <code>string destination = 4 [json_name = "destination"];</code>
      * @return string
@@ -146,7 +146,7 @@ class StartRoomCompositeRequest extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Output destination URI (e.g. object-store key); backend-validated.
+     * File name under recordings/<tenant>/<room>/; empty: one is made from the time.
      *
      * Generated from protobuf field <code>string destination = 4 [json_name = "destination"];</code>
      * @param string $var
@@ -161,7 +161,7 @@ class StartRoomCompositeRequest extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Optional layout/options as JSON.
+     * JSON: {"layout": "grid" | "speaker" | "single-speaker", "audio_only": true}
      *
      * Generated from protobuf field <code>string options = 5 [json_name = "options"];</code>
      * @return string
@@ -172,7 +172,7 @@ class StartRoomCompositeRequest extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Optional layout/options as JSON.
+     * JSON: {"layout": "grid" | "speaker" | "single-speaker", "audio_only": true}
      *
      * Generated from protobuf field <code>string options = 5 [json_name = "options"];</code>
      * @param string $var

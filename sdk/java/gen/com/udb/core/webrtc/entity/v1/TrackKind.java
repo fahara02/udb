@@ -124,7 +124,7 @@ public enum TrackKind
   }
   public static com.google.protobuf.Descriptors.EnumDescriptor
       getDescriptor() {
-    return com.udb.core.webrtc.entity.v1.EnumsProto.getDescriptor().getEnumTypes().get(2);
+    return com.udb.core.webrtc.entity.v1.EnumsProto.getDescriptor().getEnumTypes().get(3);
   }
 
   private static final TrackKind[] VALUES = values();

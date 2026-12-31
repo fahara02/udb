@@ -745,6 +745,24 @@ catalogs of different projects already share, because they were activated
 before this check existed. Such a table is not changed automatically. Rename
 it, scope it by project, or mark it `cross_project_shared` in both projects.
 
+### Would this version start
+
+Before an upgrade or a downgrade, run the version you are about to start, with
+the protos and environment the broker gets:
+
+```bash
+udb upgrade can-start proto --dsn postgres://udb_broker:...@db/udb
+```
+
+It runs the refusals of `udb serve` itself and changes nothing: the version pin,
+the security posture, the stored catalogs, lint, blocked changes, a missing or
+stale approval plan, `UDB_MIGRATE_ENABLED=false` with a pending change, existing
+rows that break a new rule, and a refused downgrade. It also prints the release
+recorded in the schema ledger and each pending change with its safety. Exit 0: it
+would start; 1: it would refuse, with the reason the start would give. `--json`
+gives the report as JSON. Only a real start finds out whether the role may apply
+what is pending; the report lists what it did not check.
+
 ## Deployment Profiles
 
 Most deployments look like one of these shapes. Find the one closest to yours
@@ -1293,9 +1311,222 @@ The pool doubles the identity connections a broker may open, so size
 transaction-pooling proxy loses the session setting or hands it to another
 client; the broker checks for this and refuses to start.
 
-To move an existing database off a superuser, create a new role (the initial
-superuser cannot be demoted) and change the owner of the database and of every
-schema, table, view, sequence, routine and type to it.
+### Moving a live database off a superuser
+
+The initial superuser cannot be demoted, and `REASSIGN OWNED BY postgres` fails:
+"cannot reassign ownership of objects ... required by the database system". So a
+new role is created and the owner is changed object by object. No row is copied
+or rewritten; only catalog entries change.
+
+**What is offline.** Stop every broker of this database first and start them
+again with the new DSN afterwards. The move is one transaction that holds an
+exclusive lock on each object it changes until it commits, so any other reader
+of those tables waits too. Its duration grows with the number of objects, not
+with the number of rows. With thousands of tables and partitions it can stop
+with "out of shared memory"; nothing is changed then, so raise
+`max_locks_per_transaction` and run it again. Take a backup first
+(`udb db backup-drill` proves one).
+
+1. Create the role, as the superuser:
+
+<!-- owner-role-create -->
+```sql
+CREATE ROLE udb_broker LOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE NOREPLICATION PASSWORD '<password>';
+```
+
+2. Save this as `move.sql` and run it as the superuser, connected to the broker's
+   database: `psql -v ON_ERROR_STOP=1 -d udb -f move.sql`. It moves what the old
+   owner holds (the database, schemas, tables, partitions, views, sequences,
+   functions, types and publications), repeats the old owner's default
+   privileges for the new role, and grants the use of pg_partman. Extensions and
+   their objects stay with the superuser.
+
+<!-- owner-role-move -->
+```sql
+BEGIN;
+SET LOCAL udb_move.old_owner = '';            -- empty: the role running this
+SET LOCAL udb_move.new_owner = 'udb_broker';
+DO $move$
+DECLARE
+  old_owner text := COALESCE(NULLIF(current_setting('udb_move.old_owner'), ''), current_user);
+  new_owner text := current_setting('udb_move.new_owner');
+  old_oid oid;
+  new_oid oid;
+  item record;
+BEGIN
+  SELECT oid INTO STRICT old_oid FROM pg_roles WHERE rolname = old_owner;
+  SELECT oid INTO STRICT new_oid FROM pg_roles WHERE rolname = new_owner;
+  IF old_oid = new_oid THEN
+    RAISE EXCEPTION 'udb_move.old_owner and udb_move.new_owner are both %', new_owner;
+  END IF;
+
+  IF EXISTS (SELECT 1 FROM pg_database WHERE datname = current_database() AND datdba = old_oid) THEN
+    EXECUTE format('ALTER DATABASE %I OWNER TO %I', current_database(), new_owner);
+  END IF;
+
+  FOR item IN
+    SELECT nspname FROM pg_namespace
+     WHERE nspowner = old_oid AND nspname !~ '^pg_' AND nspname <> 'information_schema'
+  LOOP
+    EXECUTE format('ALTER SCHEMA %I OWNER TO %I', item.nspname, new_owner);
+  END LOOP;
+
+  -- A sequence a column owns follows its table and cannot be altered by itself.
+  FOR item IN
+    SELECT c.oid::regclass AS name,
+           CASE c.relkind WHEN 'v' THEN 'VIEW' WHEN 'm' THEN 'MATERIALIZED VIEW'
+                          WHEN 'f' THEN 'FOREIGN TABLE' WHEN 'S' THEN 'SEQUENCE'
+                          ELSE 'TABLE' END AS kind
+      FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+     WHERE c.relowner = old_oid AND c.relkind IN ('r', 'p', 'v', 'm', 'f', 'S')
+       AND n.nspname !~ '^pg_' AND n.nspname <> 'information_schema'
+       AND NOT EXISTS (SELECT 1 FROM pg_depend d
+                        WHERE d.classid = 'pg_class'::regclass AND d.objid = c.oid
+                          AND (d.deptype = 'e' OR (c.relkind = 'S' AND d.deptype IN ('a', 'i'))))
+  LOOP
+    EXECUTE format('ALTER %s %s OWNER TO %I', item.kind, item.name, new_owner);
+  END LOOP;
+
+  FOR item IN
+    SELECT p.oid::regprocedure AS name
+      FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+     WHERE p.proowner = old_oid
+       AND n.nspname !~ '^pg_' AND n.nspname <> 'information_schema'
+       AND NOT EXISTS (SELECT 1 FROM pg_depend d
+                        WHERE d.classid = 'pg_proc'::regclass AND d.objid = p.oid
+                          AND d.deptype IN ('e', 'i'))
+  LOOP
+    EXECUTE format('ALTER ROUTINE %s OWNER TO %I', item.name, new_owner);
+  END LOOP;
+
+  FOR item IN
+    SELECT t.oid::regtype AS name
+      FROM pg_type t JOIN pg_namespace n ON n.oid = t.typnamespace
+     WHERE t.typowner = old_oid AND t.typtype IN ('c', 'd', 'e', 'r')
+       AND n.nspname !~ '^pg_' AND n.nspname <> 'information_schema'
+       AND (t.typrelid = 0 OR (SELECT relkind FROM pg_class WHERE oid = t.typrelid) = 'c')
+       AND NOT EXISTS (SELECT 1 FROM pg_depend d
+                        WHERE d.classid = 'pg_type'::regclass AND d.objid = t.oid
+                          AND d.deptype = 'e')
+  LOOP
+    EXECUTE format('ALTER TYPE %s OWNER TO %I', item.name, new_owner);
+  END LOOP;
+
+  FOR item IN SELECT pubname FROM pg_publication WHERE pubowner = old_oid AND NOT puballtables
+  LOOP
+    EXECUTE format('ALTER PUBLICATION %I OWNER TO %I', item.pubname, new_owner);
+  END LOOP;
+
+  -- Default privileges belong to the role that creates an object.
+  FOR item IN
+    SELECT d.defaclnamespace AS namespace,
+           CASE d.defaclobjtype WHEN 'r' THEN 'TABLES' WHEN 'S' THEN 'SEQUENCES'
+                                WHEN 'f' THEN 'FUNCTIONS' WHEN 'T' THEN 'TYPES'
+                                ELSE 'SCHEMAS' END AS what,
+           a.privilege_type AS privilege, a.grantee, a.is_grantable
+      FROM pg_default_acl d CROSS JOIN LATERAL aclexplode(d.defaclacl) a
+     WHERE d.defaclrole = old_oid AND d.defaclobjtype IN ('r', 'S', 'f', 'T', 'n')
+       AND a.grantee <> old_oid AND a.grantee <> new_oid
+  LOOP
+    EXECUTE format('ALTER DEFAULT PRIVILEGES FOR ROLE %I %s GRANT %s ON %s TO %s %s',
+      new_owner,
+      CASE WHEN item.namespace = 0 THEN ''
+           ELSE format('IN SCHEMA %I', (SELECT nspname FROM pg_namespace WHERE oid = item.namespace)) END,
+      item.privilege, item.what,
+      CASE WHEN item.grantee = 0 THEN 'PUBLIC'
+           ELSE (SELECT quote_ident(rolname) FROM pg_roles WHERE oid = item.grantee) END,
+      CASE WHEN item.is_grantable THEN 'WITH GRANT OPTION' ELSE '' END);
+  END LOOP;
+
+  -- pg_partman stays the superuser's; the broker creates and maintains partitions with it.
+  FOR item IN
+    SELECT n.nspname FROM pg_extension e JOIN pg_namespace n ON n.oid = e.extnamespace
+     WHERE e.extname = 'pg_partman'
+  LOOP
+    EXECUTE format('GRANT USAGE, CREATE ON SCHEMA %I TO %I', item.nspname, new_owner);
+  END LOOP;
+  FOR item IN
+    SELECT d.classid, d.objid
+      FROM pg_depend d JOIN pg_extension e ON e.oid = d.refobjid
+     WHERE d.refclassid = 'pg_extension'::regclass AND e.extname = 'pg_partman'
+       AND d.deptype = 'e' AND d.classid IN ('pg_class'::regclass, 'pg_proc'::regclass)
+  LOOP
+    IF item.classid = 'pg_proc'::regclass THEN
+      EXECUTE format('GRANT EXECUTE ON ROUTINE %s TO %I', item.objid::regprocedure, new_owner);
+    ELSIF EXISTS (SELECT 1 FROM pg_class WHERE oid = item.objid AND relkind IN ('r', 'p', 'v')) THEN
+      EXECUTE format('GRANT ALL ON TABLE %s TO %I', item.objid::regclass, new_owner);
+    END IF;
+  END LOOP;
+END
+$move$;
+COMMIT;
+```
+
+3. Check that nothing is left with the old owner. This returns no row:
+
+<!-- owner-role-check -->
+```sql
+SELECT 'relation' AS kind, c.oid::regclass::text AS name
+  FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+ WHERE c.relowner = 'postgres'::regrole AND c.relkind IN ('r', 'p', 'v', 'm', 'f', 'S')
+   AND n.nspname !~ '^pg_' AND n.nspname <> 'information_schema'
+   AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.classid = 'pg_class'::regclass
+                    AND d.objid = c.oid AND d.deptype = 'e')
+UNION ALL
+SELECT 'schema', nspname::text FROM pg_namespace
+ WHERE nspowner = 'postgres'::regrole AND nspname !~ '^pg_' AND nspname <> 'information_schema'
+UNION ALL
+SELECT 'routine', p.oid::regprocedure::text
+  FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+ WHERE p.proowner = 'postgres'::regrole
+   AND n.nspname !~ '^pg_' AND n.nspname <> 'information_schema'
+   AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.classid = 'pg_proc'::regclass
+                    AND d.objid = p.oid AND d.deptype IN ('e', 'i'))
+UNION ALL
+SELECT 'database', datname::text FROM pg_database
+ WHERE datname = current_database() AND datdba = 'postgres'::regrole;
+```
+
+4. Before starting the brokers, with the new DSN (`postgres://udb_broker:...`):
+   `udb upgrade can-start` (the version and protos you run), `udb doctor` (the
+   role reads neither superuser nor `BYPASSRLS`) and `udb db check-isolation`.
+
+What the move does not carry over: settings made with `ALTER ROLE postgres SET
+...` (repeat them for the new role, but never `app.platform_admin`),
+`pg_hba.conf` entries, event triggers and subscriptions (only a superuser may
+own them), large objects, and owned collations or text search objects, which
+UDB does not create. For Vault dynamic credentials also give the role
+`CREATEROLE` and the grants `udb db prepare-sql` prints, and `ADMIN OPTION` on
+the roles the broker created earlier.
+
+**The way back.** Start the brokers with the old DSN again: the superuser can use
+everything, whoever owns it. To give the ownership back as well, stop the
+brokers and run `move.sql` with `udb_move.old_owner = 'udb_broker'` and
+`udb_move.new_owner = 'postgres'`.
+
+### Checking tenant isolation
+
+`udb db check-isolation --dsn <dsn> --proto <dir>` proves against a live database
+that one tenant cannot read, change or delete another tenant's rows. It checks
+the database and not a running broker: row security is what holds when a query
+forgets its tenant filter, and only a database connection can attempt a write and
+take it back. Connect as the role the queries run as; a superuser or `BYPASSRLS`
+role is refused, because no policy applies to it.
+
+Everything happens in one transaction that is rolled back. For each table the
+protos declare with a tenant column (and any other table with a `tenant_id`
+column, and each partition) it finds a tenant B whose rows are visible as B, then
+reads, updates and deletes them as tenant A. A table with its own `UPDATE` or
+`DELETE` policy is also written without a `WHERE` clause, since PostgreSQL does
+not apply the read policy to such a statement; tables over `--blind-max-mb`
+(64) are reported instead. It takes row locks until the rollback and fires the
+tables' triggers; a sequence a trigger uses stays advanced.
+
+It exits 1 and names each table that leaks, and lists every table it could not
+check: an empty table, a tenant it cannot find (pass `--tenant-b` and
+`--project-b`), or one of UDB's own tables that does not force row security. It
+exits 2 when it could not run or checked nothing. In CI, run it against a
+database that holds rows of at least one tenant.
 
 ### Backing up the database
 
@@ -1310,6 +1541,29 @@ GRANT pg_read_all_data TO udb_backup;
 
 Roles and grants are not part of `pg_dump`; save them with
 `pg_dumpall --globals-only`. UDB's tenant backup below is not a database backup.
+
+### Proving a backup
+
+A backup that was never restored is a guess. `udb db backup-drill` takes one,
+restores it and compares:
+
+```bash
+udb db backup-drill --dsn postgres://udb_backup:...@db/udb \
+  --target-server postgres://postgres:...@scratch-db/postgres
+```
+
+It reads the source in one `REPEATABLE READ READ ONLY` snapshot that `pg_dump`
+shares, so a database in use still compares exactly, and never writes to it. It
+creates a new database on the target server (`--database` names it; an existing
+one is refused), restores with `pg_restore`, compares the row count and a
+checksum of the rows of every table, prints the time of each step, and drops what
+it created, also when a step fails. `--json` gives the same report as JSON. Exit
+codes: 0 the backup restores, 1 it does not or a table differs, 2 inputs missing.
+
+Both roles must read every row. It needs `pg_dump` and `pg_restore` of the
+server's version, and room for the dump and for a second copy of the database. It
+proves the dump it takes itself, not the files another tool wrote, and it covers
+PostgreSQL only: not roles, object storage or other backends.
 
 ## Backup And Recovery
 
@@ -1530,7 +1784,9 @@ idempotency key derived from the ACTIVE catalog and the target, so re-running
 replays the same broker run), prints the operations and the review command, and
 stops with exit code 3 and `Next: udb up … --approve RUN_ID`. Rerun with that
 flag after reviewing to approve, apply, stage and activate; at a terminal you
-can confirm instead. `--yes` never approves a reviewed plan. The response files
+can confirm instead. `--yes` never approves a reviewed plan. Approving needs a platform
+admin, which the first admin of a tenant is not: make that account on its own with
+`udb auth bootstrap user --platform-admin ...`. The response files
 are kept under `.udb/transitions/`, and an existing file means its step is done.
 The manual steps below are what it runs.
 
