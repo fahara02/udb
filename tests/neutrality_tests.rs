@@ -26,7 +26,8 @@ fn generic_udb_surface_has_no_forbidden_project_names() {
         let Ok(content) = fs::read_to_string(&file) else {
             continue;
         };
-        let lower = content.to_ascii_lowercase();
+        // "CallUnauthenticated" spells one of the names across its two words.
+        let lower = content.to_ascii_lowercase().replace("unauthenticated", "");
         for forbidden in forbidden_project_names {
             if lower.contains(forbidden) {
                 violations.push(format!("{} contains {}", relative.display(), forbidden));

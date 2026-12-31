@@ -1561,7 +1561,7 @@ it created, also when a step fails. `--json` gives the same report as JSON. Exit
 codes: 0 the backup restores, 1 it does not or a table differs, 2 inputs missing.
 
 Both roles must read every row. It needs `pg_dump` and `pg_restore` of the
-server's version, and room for the dump and for a second copy of the database. It
+server's version or newer, and room for the dump and for a second copy of the database. It
 proves the dump it takes itself, not the files another tool wrote, and it covers
 PostgreSQL only: not roles, object storage or other backends.
 

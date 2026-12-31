@@ -76,6 +76,9 @@ release line was tagged.
 
 ### Fixed
 
+- **`udb schema change --copy` works with PostgreSQL client tools newer than the server.**
+  `pg_restore` 17 and later sets an option that an older server refuses, and the copy counted
+  as failed.
 - **Event messages name the topic their event is really sent on.** The call, storage, asset,
   tenant and password-reset events were declared as `udb.webrtc.peer_joined.v1` and sent as
   `udb.webrtc.peer.joined.v1`; a consumer that took the topic from the proto heard nothing.

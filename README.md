@@ -59,7 +59,7 @@ staleness test fails if it drifts.
 | Area | Surface |
 |---|---|
 | Data plane | 87 `DataBroker` RPCs |
-| Native control plane | 28 services, 358 RPCs |
+| Native control plane | 28 services, 359 RPCs |
 
 Per-service RPC counts (native control plane):
 
@@ -87,7 +87,7 @@ Per-service RPC counts (native control plane):
 | `tenant` | 8 |
 | `vault` | 24 |
 | `webhook` | 6 |
-| `webrtc_peer` | 7 |
+| `webrtc_peer` | 8 |
 | `webrtc_room` | 13 |
 | `webrtc_signaling` | 1 |
 | `webrtc_track` | 4 |

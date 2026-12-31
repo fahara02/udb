@@ -991,7 +991,7 @@ const COMMANDS: &[CmdHelp] = &[
   pg_dump with pg_restore, compares the row count and a checksum of every table,
   prints how long each step took, and drops what it created. Both roles must
   read every row (a superuser, or BYPASSRLS with pg_read_all_data). Needs
-  pg_dump and pg_restore of the server's version on PATH, and disk space for the
+  pg_dump and pg_restore of the server's version or newer on PATH, and disk space for the
   dump here and for a second copy on the target server. Roles, grants, object
   storage and other backends are not part of it. Exit codes: 0 the backup
   restores, 1 it does not or a table differs, 2 inputs missing.",

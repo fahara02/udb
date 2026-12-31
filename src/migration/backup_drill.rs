@@ -14,7 +14,7 @@ use std::time::Instant;
 
 use sqlx::{Connection, PgConnection};
 
-use super::pg_target::PgTarget;
+use super::pg_target::{PgTarget, restore_succeeded};
 
 /// The comment on a database a drill created, for an operator who finds one left
 /// behind by a killed process.
@@ -222,13 +222,11 @@ async fn run_program(command: std::process::Command, program: &str) -> Result<()
                 "run {program}: {err}. Install the PostgreSQL client tools of the server's version"
             )
         })?;
-    if output.status.success() {
+    let said = String::from_utf8_lossy(&output.stderr);
+    if output.status.success() || (program == "pg_restore" && restore_succeeded(false, &said)) {
         return Ok(());
     }
-    Err(format!(
-        "{program} failed: {}",
-        String::from_utf8_lossy(&output.stderr).trim()
-    ))
+    Err(format!("{program} failed: {}", said.trim()))
 }
 
 /// What a run has created, so that it removes that and nothing else.
@@ -328,15 +326,9 @@ async fn drill(
         &format!("COMMENT ON DATABASE {} IS '{DRILL_MARKER}'", quoted(&name)),
     )
     .await?;
-    let mut restore = server.command("pg_restore");
+    let mut restore = server.restore_command();
     restore
-        .args([
-            "--no-owner",
-            "--no-privileges",
-            "--exit-on-error",
-            "--dbname",
-            &name,
-        ])
+        .args(["--no-owner", "--no-privileges", "--dbname", &name])
         .arg(&file);
     run_program(restore, "pg_restore").await?;
     timed(report, "restore", started);

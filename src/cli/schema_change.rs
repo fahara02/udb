@@ -19,7 +19,7 @@ use std::process::Stdio;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use udb::migration::diff::{ChangeKind, ChangeOperation};
-use udb::migration::pg_target::PgTarget;
+use udb::migration::pg_target::{PgTarget, restore_succeeded};
 use udb::migration::row_check::RowCheckReport;
 
 use super::up::{
@@ -1556,15 +1556,22 @@ async fn make_copy(
         .map_err(|err| format!("run pg_dump: {err}"))?;
     let piped = dump.stdout.take().ok_or("pg_dump has no output")?;
     let restore = server
-        .command("pg_restore")
+        .restore_command()
         .args(["--no-owner", "--no-privileges", "--dbname", &name])
         .stdin(Stdio::from(piped))
-        .status()
+        .stdout(Stdio::inherit())
+        .output()
         .map_err(|err| format!("run pg_restore: {err}"));
     let dumped = dump
         .wait()
         .map_err(|err| format!("wait for pg_dump: {err}"));
-    if !restore?.success() || !dumped?.success() {
+    let restore = restore?;
+    let said = String::from_utf8_lossy(&restore.stderr);
+    let restored = restore_succeeded(restore.status.success(), &said);
+    if !restored {
+        eprint!("{said}");
+    }
+    if !restored || !dumped?.success() {
         return Err(format!(
             "the copy is incomplete (see the errors above); drop it with: udb schema drop-copy \
              --copy-server <dsn> --database {name}"

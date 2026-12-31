@@ -95,7 +95,62 @@ impl PgTarget {
         command
     }
 
+    /// `pg_restore`, with messages [`restore_succeeded`] can read. Must not be given
+    /// `--exit-on-error`.
+    pub fn restore_command(&self) -> Command {
+        let mut command = self.command("pg_restore");
+        command.env("LC_ALL", "C");
+        command
+    }
+
     pub fn is_local(&self) -> bool {
         matches!(self.host.as_str(), "localhost" | "127.0.0.1" | "::1")
+    }
+}
+
+/// Whether `pg_restore` restored everything. From version 17 it first sets
+/// `transaction_timeout`, which an older server does not know: that one refusal
+/// changes nothing in the database, and any other error counts.
+pub fn restore_succeeded(exit_ok: bool, stderr: &str) -> bool {
+    if exit_ok {
+        return true;
+    }
+    let lines = || stderr.lines().map(str::trim);
+    let unknown_setting = lines()
+        .filter(|line| *line == "Command was: SET transaction_timeout = 0;")
+        .count();
+    let errors = lines()
+        .filter(|line| line.starts_with("pg_restore: error:"))
+        .count();
+    let ignored = format!("pg_restore: warning: errors ignored on restore: {unknown_setting}");
+    unknown_setting > 0 && errors == unknown_setting && lines().any(|line| line == ignored)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::restore_succeeded;
+
+    const NEWER_CLIENT: &str = "pg_restore: error: could not execute query: ERROR:  unrecognized \
+         configuration parameter \"transaction_timeout\"\n\
+         Command was: SET transaction_timeout = 0;\n";
+
+    #[test]
+    fn only_the_setting_an_older_server_does_not_know_is_forgiven() {
+        let count = |n: usize| format!("pg_restore: warning: errors ignored on restore: {n}\n");
+        assert!(restore_succeeded(true, ""));
+        assert!(restore_succeeded(
+            false,
+            &format!("{NEWER_CLIENT}{}", count(1))
+        ));
+        assert!(!restore_succeeded(false, ""));
+        // It stopped there: nothing was restored.
+        assert!(!restore_succeeded(false, NEWER_CLIENT));
+        let table = "pg_restore: error: could not execute query: ERROR:  type \"x\" does not exist\n\
+             Command was: CREATE TABLE a (b x);\n";
+        assert!(!restore_succeeded(
+            false,
+            &format!("{NEWER_CLIENT}{table}{}", count(2))
+        ));
+        assert!(!restore_succeeded(false, &format!("{table}{}", count(1))));
     }
 }

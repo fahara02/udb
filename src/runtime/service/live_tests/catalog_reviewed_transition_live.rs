@@ -3570,12 +3570,53 @@ async fn receipts_survive_cleanup_and_restore(
     .fetch_one(&control)
     .await
     .expect("read the stored plan");
+    // Nothing serves this catalog yet. One that cannot be proven is then set aside,
+    // and only an ACTIVE one stops the start.
+    let project_catalogs = async || -> Vec<(String, String)> {
+        sqlx::query_as(&format!(
+            "SELECT catalog_id::TEXT, status FROM udb_system.udb_catalog_versions \
+             WHERE project_id = (SELECT project_id FROM {evidence_relation} WHERE run_id = $1::UUID) \
+             ORDER BY catalog_id"
+        ))
+        .bind(&run_id)
+        .fetch_all(&control)
+        .await
+        .expect("read the project's catalogs")
+    };
+    let catalogs = project_catalogs().await;
+    let put_back_the_rejected_catalogs = async |what: &str| {
+        let changed: Vec<(String, String)> = project_catalogs()
+            .await
+            .into_iter()
+            .filter(|row| !catalogs.contains(row))
+            .collect();
+        assert!(
+            !changed.is_empty() && changed.iter().all(|(_, status)| status == "REJECTED"),
+            "{what} was accepted: {changed:?}"
+        );
+        for (catalog_id, status) in &catalogs {
+            sqlx::query(
+                "UPDATE udb_system.udb_catalog_versions SET status = $2 \
+                 WHERE catalog_id = $1::UUID AND status <> $2",
+            )
+            .bind(catalog_id)
+            .bind(status)
+            .execute(&control)
+            .await
+            .expect("put the status back");
+        }
+    };
     restorer.reword_reviewed_plan(&run_id).await;
     restorer
         .upgrade_and_validate_catalog_provenance()
         .await
         .expect("a start accepts a plan an earlier release worded differently");
-    // Negative: a plan its integrity hash does not cover is refused.
+    assert_eq!(
+        project_catalogs().await,
+        catalogs,
+        "a good plan was set aside"
+    );
+    // Negative: a catalog whose plan its integrity hash does not cover is set aside.
     let store_plan = async |plan: &str, integrity: &str| {
         sqlx::query(&format!(
             "UPDATE {evidence_relation} SET plan_json = $2::JSONB, plan_integrity_sha256 = $3 \
@@ -3592,7 +3633,8 @@ async fn receipts_survive_cleanup_and_restore(
     restorer
         .upgrade_and_validate_catalog_provenance()
         .await
-        .expect_err("a start refuses a tampered plan");
+        .expect("a catalog nobody serves does not stop a start");
+    put_back_the_rejected_catalogs("a tampered plan").await;
     store_plan(&stored_plan, &stored_integrity).await;
     // The way back to an older broker is blocked by transitions made since its schema.
     sqlx::raw_sql(crate::control::tracker::DDL_PROTO_SCHEMA_VERSIONS)
@@ -3910,7 +3952,8 @@ async fn receipts_survive_cleanup_and_restore(
         "an identity binding is not upgraded again"
     );
 
-    // Another database answers with another identity: refused, and nothing is upgraded.
+    // Another database answers with another identity: the catalog is set aside, and
+    // nothing is upgraded.
     let identity_relation = "udb_system.udb_database_identity";
     let identity: Uuid = sqlx::query_scalar(&format!("SELECT identity FROM {identity_relation}"))
         .fetch_one(&target)
@@ -3931,17 +3974,11 @@ async fn receipts_survive_cleanup_and_restore(
     .await
     .expect("make the routed database another database");
     for _ in 0..3 {
-        let refused = restorer
+        restorer
             .upgrade_and_validate_catalog_provenance()
             .await
-            .expect_err("another database identity is refused");
-        assert!(
-            refused
-                .message()
-                .contains("routed native target authority changed"),
-            "{}",
-            refused.message()
-        );
+            .expect("a catalog nobody serves does not stop a start");
+        put_back_the_rejected_catalogs("another database").await;
     }
     assert_eq!(
         count_rebinds().await,
@@ -3957,4 +3994,5 @@ async fn receipts_survive_cleanup_and_restore(
         .upgrade_and_validate_catalog_provenance()
         .await
         .expect("the original identity starts again");
+    assert_eq!(project_catalogs().await, catalogs);
 }

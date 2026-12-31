@@ -293,18 +293,18 @@ async fn refresh_session_extends_active_but_not_expired() {
         .unwrap();
     assert_eq!(r.expires_at_unix, 2500);
     assert_eq!(r.updated_at_unix, 1500);
-    assert!(
-        validate_session(&store, raw, KEY, 2400, 0)
-            .await
-            .unwrap()
-            .is_some()
-    );
     // Idle for longer than allowed (last used at 1500): over, like for any call.
     assert!(
         refresh_session(&store, raw, KEY, 2000, 1000, 400)
             .await
             .unwrap()
             .is_none()
+    );
+    assert!(
+        validate_session(&store, raw, KEY, 2400, 0)
+            .await
+            .unwrap()
+            .is_some()
     );
     // Once expired, it cannot be refreshed back to life.
     assert!(

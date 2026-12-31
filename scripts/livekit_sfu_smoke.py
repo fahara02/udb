@@ -196,7 +196,7 @@ def assert_join_metadata(
     if video.get("roomJoin") is not True or video.get("room") != room_id:
         raise RuntimeError(f"join token lacks room-bound join grant: {claims}")
     metadata = json.loads(str(claims.get("metadata") or "{}"))
-    expected_metadata = {"tenant_id": tenant_id, "room_id": room_id, "peer_id": peer_id}
+    expected_metadata = {"tenant_id": tenant_id, "room_id": room_id, "peer_id": peer_id, "role": "member"}
     if metadata != expected_metadata:
         raise RuntimeError(f"join token metadata mismatch: {metadata}")
 
@@ -250,7 +250,7 @@ def run_selftest() -> None:
         "exp": now + 300,
         "video": {"roomJoin": True, "room": room_id},
         "metadata": json.dumps(
-            {"tenant_id": tenant_id, "room_id": room_id, "peer_id": peer_id},
+            {"tenant_id": tenant_id, "room_id": room_id, "peer_id": peer_id, "role": "member"},
             separators=(",", ":"),
             sort_keys=True,
         ),

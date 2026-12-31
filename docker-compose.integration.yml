@@ -157,8 +157,11 @@ services:
       UDB_SESSION_ENABLED: "true"
       UDB_SESSION_HASH_SECRET: local-sfu-session-secret
       UDB_PASSWORD_HASH_SECRET: local-sfu-password-secret
+      # Without signing keys the broker answers its health check with NOT_SERVING.
       UDB_JWT_PRIVATE_KEY: src/runtime/testdata/jwt_rs256_private.pem
       UDB_JWT_PUBLIC_KEY: src/runtime/testdata/jwt_rs256_public.pem
+    volumes:
+      - ./src/runtime/testdata:/app/src/runtime/testdata:ro
     depends_on:
       postgres:
         condition: service_healthy

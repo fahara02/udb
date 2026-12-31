@@ -4670,6 +4670,7 @@ mod tenant_scope_tests {
         }
     }
 
+    #[cfg(feature = "webrtc")]
     #[tokio::test]
     async fn join_session_checks_turn_before_creating_peer() {
         let mut svc = WebrtcServiceImpl::new();
