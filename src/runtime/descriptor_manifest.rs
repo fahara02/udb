@@ -1668,7 +1668,30 @@ mod tests {
             ),
             (
                 "/udb.core.webrtc.services.v1.PeerService/JoinRoom",
-                &["udb.webrtc.peer.joined.v1"],
+                &[
+                    "udb.webrtc.peer.joined.v1",
+                    "udb.webrtc.peer.changed.v1",
+                    "udb.webrtc.peer.left.v1",
+                ],
+            ),
+            (
+                "/udb.core.webrtc.services.v1.RoomService/CreateGuestPass",
+                &["udb.webrtc.guest_pass.created.v1"],
+            ),
+            (
+                "/udb.core.webrtc.services.v1.RoomService/RevokeGuestPass",
+                &[
+                    "udb.webrtc.guest_pass.revoked.v1",
+                    "udb.webrtc.peer.left.v1",
+                ],
+            ),
+            (
+                "/udb.core.webrtc.services.v1.RoomService/JoinRoomAsGuest",
+                &["udb.webrtc.peer.joined.v1", "udb.webrtc.peer.changed.v1"],
+            ),
+            (
+                "/udb.core.webrtc.services.v1.PeerService/LeaveSession",
+                &["udb.webrtc.peer.left.v1"],
             ),
             (
                 "/udb.core.webrtc.services.v1.PeerService/LeaveRoom",

@@ -978,7 +978,11 @@ service PeerService {
       payload_redaction_profile: "standard"
       delivery_guarantee: "at_least_once"
       replay_compatibility: "stable"
-      emits: { topic: "udb.webrtc.peer.joined.v1" partition_key_field: "room_id" delivery_guarantee: "at_least_once" payload_redaction_profile: "standard" conditional: false }
+      // A person who has to wait is recorded as changed, not joined; a device that
+      // takes a person's place ends the old one.
+      emits: { topic: "udb.webrtc.peer.joined.v1" partition_key_field: "room_id" delivery_guarantee: "at_least_once" payload_redaction_profile: "standard" conditional: true }
+      emits: { topic: "udb.webrtc.peer.changed.v1" partition_key_field: "room_id" delivery_guarantee: "at_least_once" payload_redaction_profile: "standard" conditional: true }
+      emits: { topic: "udb.webrtc.peer.left.v1" partition_key_field: "room_id" delivery_guarantee: "at_least_once" payload_redaction_profile: "standard" conditional: true }
     };
     option (udb.core.common.v1.rest_contract) = {
       response_envelope: true

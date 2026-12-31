@@ -35,6 +35,7 @@ fn token_assurance(token: &str) -> (String, TokenAssurance) {
 struct Approver {
     user_id: String,
     access_token: String,
+    session_id: String,
     ctx: VerifiedClaimContext,
 }
 
@@ -60,6 +61,7 @@ impl Approver {
             },
             user_id: user.user_id,
             access_token: login.access_token,
+            session_id: login.session_id,
         }
     }
 
@@ -476,11 +478,12 @@ async fn live_postgres_device_sign_in_needs_the_second_factor_and_a_live_approve
         .await
         .expect("approve");
     svc.revoke_session(Request::new(authn_pb::RevokeSessionRequest {
-        session_id: approver.ctx.credential_id.clone(),
+        session_id: approver.session_id.clone(),
         revoke_reason: "live_test".to_string(),
         ..Default::default()
     }))
     .await
+    .map(|ended| assert_eq!(ended.into_inner().revoked_count, 1))
     .expect("end the approver's session");
     let refused = poll(&svc, &abandoned.device_code)
         .await

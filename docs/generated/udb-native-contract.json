@@ -1,6 +1,6 @@
 {
   "schema_version": "1",
-  "descriptor_sha256": "c079d93d7a83831d78f2edefa66b3b5dc8ac3eaa50148ce69ef50d0cf6b57069",
+  "descriptor_sha256": "b891a74d3b58b15073b0bd523e0613f19c7e3d85c92f2cd3e5cff96385318d73",
   "contract_version": "11.0.0",
   "udb_version": "0.6.33",
   "protocol_version": "1.0.0",
@@ -31621,7 +31621,21 @@
               "partition_key_field": "room_id",
               "delivery_guarantee": "at_least_once",
               "payload_redaction_profile": "standard",
-              "conditional": false
+              "conditional": true
+            },
+            {
+              "topic": "udb.webrtc.peer.changed.v1",
+              "partition_key_field": "room_id",
+              "delivery_guarantee": "at_least_once",
+              "payload_redaction_profile": "standard",
+              "conditional": true
+            },
+            {
+              "topic": "udb.webrtc.peer.left.v1",
+              "partition_key_field": "room_id",
+              "delivery_guarantee": "at_least_once",
+              "payload_redaction_profile": "standard",
+              "conditional": true
             }
           ],
           "sdk_surface": {

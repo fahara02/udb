@@ -1074,8 +1074,9 @@ impl AuthnServiceImpl {
         }
     }
 
-    /// The stored hash of the session a request names: by its secret id, or by the
-    /// public handle (`sesspub_…`) that ListSessions and LoginResponse report. A
+    /// The stored hash of the session a request names: by its secret id, by the
+    /// public handle (`sesspub_…`) that ListSessions and LoginResponse report, or by
+    /// the `jti` of its access token, which was the secret id before 0.6.33. A
     /// handle is looked up among one principal's active sessions: the caller's own, or
     /// `requested_principal` for an admin or a service. Returns whether it was a handle.
     async fn session_target_hash(
@@ -1085,7 +1086,8 @@ impl AuthnServiceImpl {
         requested_principal: &str,
     ) -> Result<(String, bool), Status> {
         let session_id = session_id.trim();
-        if !session_id.starts_with("sesspub_") {
+        if !session_id.starts_with("sesspub_") && !session_id.starts_with(authn::SESSION_JTI_PREFIX)
+        {
             return Ok((authn::hash_secret(session_id, &self.hash_key()), false));
         }
         let mut principal_id = authority.principal_target(requested_principal)?;
@@ -1104,7 +1106,10 @@ impl AuthnServiceImpl {
         let hash = sessions
             .into_iter()
             .map(|session| session.session_id_hash)
-            .find(|hash| public_session_handle_from_hash(hash) == session_id)
+            .find(|hash| {
+                public_session_handle_from_hash(hash) == session_id
+                    || authn::session_jti(hash) == session_id
+            })
             .unwrap_or_else(|| authn::hash_secret(session_id, &self.hash_key()));
         Ok((hash, true))
     }

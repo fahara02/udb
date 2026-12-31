@@ -687,7 +687,8 @@ async fn live_postgres_cached_bearer_verdict_honours_revocation() {
     );
     let store = PostgresSessionStore::new(pool.clone(), "");
     let jti = claims.jti.clone().expect("session jti");
-    let hash = hash_secret(&jti, b"live-auth-test-secret");
+    let hash = crate::runtime::authn::session_hash_from_jti(&jti, b"live-auth-test-secret")
+        .expect("the token belongs to a session");
     assert!(store.revoke(&hash, now()).await.expect("store revoke"));
     // The change reaches the in-memory version by notification at commit:
     // seen within milliseconds, never after the cache lifetime.

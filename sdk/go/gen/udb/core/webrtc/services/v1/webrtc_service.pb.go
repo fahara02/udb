@@ -4160,13 +4160,15 @@ const file_udb_core_webrtc_services_v1_webrtc_service_proto_rawDesc = "" +
 	"\x11SFU_NOT_AVAILABLE\x12\x13FAILED_PRECONDITION\x82\xd3\xe4\x93\x02!:\x01*\"\x1c/v1/webrtc/guest-passes:join\x1a\xf5\x02\xca\xf0\x19s\n" +
 	"\vwebrtc.room\x12\x06webrtc\x1a\x04room\"\fWebRTC Rooms*\brealtime0\x018\x01h\x01z\fwebrtc.rooms\x82\x01\x06webrtc\x8a\x01\vwebrtc.room\x92\x01\x12native.webrtc.room\xd2\xf0\x19\x19\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x06webrtcP\x01\xda\xf0\x19\x93\x01\n" +
 	"\x06webrtc\x12\x11udb/native/webrtc\x1a\x1bUDB_NATIVE_SERVICES_ENABLED\x1a\x0fUDB_GRPC_TARGET\"\x1dudb.native.webrtc.config.json:\vwebrtc.roomJ\vUDB_API_KEYZ\x0fudb native lint\xe2\xf0\x19E\n" +
-	"\vwebrtc.room\x1a\bpostgres2\x1bUDB_NATIVE_SERVICES_ENABLED2\x0fUDB_GRPC_TARGET2\xf6+\n" +
-	"\vPeerService\x12\xf6\x05\n" +
-	"\bJoinRoom\x12,.udb.core.webrtc.services.v1.JoinRoomRequest\x1a-.udb.core.webrtc.services.v1.JoinRoomResponse\"\x8c\x05\xca\xf3\x18=\b\x02\x1a\x19udb:webrtc:peer:join-room \x01J\x03\x01\x02\x04j\x14webrtc.peer.JoinRoom\x90\x01\x01\xd2\xf3\x18\x06\b\x01\x10\x01 \x01\xda\xf3\x18.\b\x01\x12\tjoin_room\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x06webrtcP\x01Z\bjoinRoom\xe2\xf3\x18\xb5\x01\n" +
+	"\vwebrtc.room\x1a\bpostgres2\x1bUDB_NATIVE_SERVICES_ENABLED2\x0fUDB_GRPC_TARGET2\xf9,\n" +
+	"\vPeerService\x12\xf9\x06\n" +
+	"\bJoinRoom\x12,.udb.core.webrtc.services.v1.JoinRoomRequest\x1a-.udb.core.webrtc.services.v1.JoinRoomResponse\"\x8f\x06\xca\xf3\x18=\b\x02\x1a\x19udb:webrtc:peer:join-room \x01J\x03\x01\x02\x04j\x14webrtc.peer.JoinRoom\x90\x01\x01\xd2\xf3\x18\x06\b\x01\x10\x01 \x01\xda\xf3\x18.\b\x01\x12\tjoin_room\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x06webrtcP\x01Z\bjoinRoom\xe2\xf3\x18\xb5\x01\n" +
 	"\x06webrtc\x12\x11udb/native/webrtc\x1a\x1bUDB_NATIVE_SERVICES_ENABLED\x1a\x0fUDB_GRPC_TARGET\"'udb.native.webrtc.join_room.boilerplate*\tjoin_room2\n" +
-	"udb_webrtc:\vwebrtc.peerJ\vUDB_API_KEYZ\x10udb native smoke\xea\xf3\x18\x95\x01\n" +
-	"\x14webrtc.peer.JoinRoom\x12\x12webrtc.peer.events\x1a\ttenant_id\"\bstandard*\rat_least_once2\x06stable:=\n" +
-	"\x19udb.webrtc.peer.joined.v1\x12\aroom_id\x1a\rat_least_once\"\bstandard\xf2\xf3\x18E\n" +
+	"udb_webrtc:\vwebrtc.peerJ\vUDB_API_KEYZ\x10udb native smoke\xea\xf3\x18\x98\x02\n" +
+	"\x14webrtc.peer.JoinRoom\x12\x12webrtc.peer.events\x1a\ttenant_id\"\bstandard*\rat_least_once2\x06stable:?\n" +
+	"\x19udb.webrtc.peer.joined.v1\x12\aroom_id\x1a\rat_least_once\"\bstandard(\x01:@\n" +
+	"\x1audb.webrtc.peer.changed.v1\x12\aroom_id\x1a\rat_least_once\"\bstandard(\x01:=\n" +
+	"\x17udb.webrtc.peer.left.v1\x12\aroom_id\x1a\rat_least_once\"\bstandard(\x01\xf2\xf3\x18E\n" +
 	"\vwebrtc.peer\x1a\bpostgres2\x1bUDB_NATIVE_SERVICES_ENABLED2\x0fUDB_GRPC_TARGET\xf8\xf3\x18\x02\x92\xf4\x18\x19\n" +
 	"\x04Peer\x12\x06ACTIVE\x1a\tCONNECTED\xa2\xf4\x18\"\n" +
 	" \n" +

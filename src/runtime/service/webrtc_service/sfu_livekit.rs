@@ -660,6 +660,7 @@ mod tests {
             metadata,
             serde_json::json!({
                 "peer_id": "peer-a",
+                "role": "member",
                 "room_id": "room-a",
                 "tenant_id": "tenant-a",
             })

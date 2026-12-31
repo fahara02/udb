@@ -4232,6 +4232,8 @@ mod tenant_scope_tests {
     #[ignore = "requires live Postgres; run with cargo test --lib live_postgres_webrtc_stale_peer_reaper_converges -- --ignored --nocapture"]
     async fn live_postgres_webrtc_stale_peer_reaper_converges() {
         let (pool, svc) = live_postgres_webrtc_fixture().await;
+        // The worker serves every tenant: what other tests left goes first.
+        while svc.reap_stale_peers(10, 100).await.expect("sweep") > 0 {}
         let tenant_id = Uuid::new_v4().to_string();
         let room = svc
             .create_room(Request::new(webrtc_pb::CreateRoomRequest {

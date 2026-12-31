@@ -2232,7 +2232,14 @@ async fn live_postgres_a_revoked_platform_admin_loses_it_at_the_next_call() {
         &[code],
     );
     for round in 0..2 {
-        // The only way to the role: offline, beside the database.
+        // The only way to the role: offline, beside the database. It reads the
+        // hash keys from the environment; the service here has its own.
+        let before = ["UDB_PASSWORD_HASH_SECRET", "UDB_OTP_HASH_SECRET"].map(|key| {
+            let value = std::env::var_os(key);
+            // SAFETY: the live auth tests run one at a time under `live_auth_db_lock`.
+            unsafe { std::env::set_var(key, "live-auth-test-secret") };
+            (key, value)
+        });
         let user = crate::runtime::service::bootstrap_platform_admin_user(
             &live_pg_dsn(),
             &name,
@@ -2241,8 +2248,17 @@ async fn live_postgres_a_revoked_platform_admin_loses_it_at_the_next_call() {
             "acme",
             "billing",
         )
-        .await
-        .expect("give the role");
+        .await;
+        for (key, value) in before {
+            // SAFETY: as above.
+            unsafe {
+                match value {
+                    Some(value) => std::env::set_var(key, value),
+                    None => std::env::remove_var(key),
+                }
+            }
+        }
+        let user = user.expect("give the role");
         authz.warm_shared_snapshot().await;
         let login = svc
             .login(Request::new(login_request(&email, password)))

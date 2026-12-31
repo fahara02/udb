@@ -64,6 +64,10 @@ async fn start(dsn: &str, with_note: bool) {
 #[ignore = "requires actual Postgres/CREATE DATABASE; unfiltered native CI live lane"]
 async fn live_can_start_answers_like_the_start_and_changes_nothing() {
     let _guard = live_native_service_db_lock().lock().await;
+    // The rules a production start adds (an audit sink, TLS) have their own tests.
+    let environment = std::env::var_os("UDB_ENV");
+    // SAFETY: the live tests run one at a time under `live_native_service_db_lock`.
+    unsafe { std::env::set_var("UDB_ENV", "development") };
     let server = live_pg_pool().await;
     let database = format!("udb_would_start_{}", Uuid::new_v4().simple());
     run(&server, &format!("CREATE DATABASE {database}")).await;
@@ -124,6 +128,13 @@ async fn live_can_start_answers_like_the_start_and_changes_nothing() {
     })
     .catch_unwind()
     .await;
+    // SAFETY: as above.
+    unsafe {
+        match environment {
+            Some(value) => std::env::set_var("UDB_ENV", value),
+            None => std::env::remove_var("UDB_ENV"),
+        }
+    }
 
     live.close().await;
     run(&server, &format!("DROP DATABASE {database} WITH (FORCE)")).await;

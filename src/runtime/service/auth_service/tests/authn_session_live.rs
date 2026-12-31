@@ -257,13 +257,35 @@ async fn live_postgres_logout_ends_only_the_named_device() {
     // The served broker writes through its runtime; a bare service through SQL.
     let plain = authn_service_with_jwt(pool.clone());
     let served = plain.clone().with_runtime(Some(keyed_live_runtime().await));
-    logout_ends_only_the_named_device(&plain, "twodevices", false).await;
-    logout_ends_only_the_named_device(&served, "twodevicesserved", false).await;
-    logout_ends_only_the_named_device(&served, "twodevicesbyhandle", true).await;
+    let by_id: fn(&authn_pb::LoginResponse) -> String = |login| login.session_id.clone();
+    logout_ends_only_the_named_device(&plain, "twodevices", by_id).await;
+    logout_ends_only_the_named_device(&served, "twodevicesserved", by_id).await;
+    logout_ends_only_the_named_device(&served, "twodevicesbyhandle", |login| {
+        login.session_public_id.clone()
+    })
+    .await;
+    // What a client reads out of its access token.
+    logout_ends_only_the_named_device(&served, "twodevicesbyjti", |login| {
+        let security = crate::runtime::security::SecurityConfig {
+            jwt_public_key: Some(
+                include_str!("../../../testdata/jwt_rs256_public.pem").to_string(),
+            ),
+            ..Default::default()
+        };
+        crate::runtime::security::validate_bearer_token(&security, &login.access_token)
+            .expect("decode bearer")
+            .jti
+            .expect("jti")
+    })
+    .await;
     cleanup_native_auth_db(&pool).await;
 }
 
-async fn logout_ends_only_the_named_device(svc: &AuthnServiceImpl, name: &str, by_handle: bool) {
+async fn logout_ends_only_the_named_device(
+    svc: &AuthnServiceImpl,
+    name: &str,
+    named: fn(&authn_pb::LoginResponse) -> String,
+) {
     let user = create_verified_user(svc, name, "CorrectHorse1!").await;
     let mut devices = Vec::new();
     for device in ["reading-station", "phone"] {
@@ -294,11 +316,7 @@ async fn logout_ends_only_the_named_device(svc: &AuthnServiceImpl, name: &str, b
     let revoked = scope_claim_context_for_test(
         test_claim_context(&user.user_id, "acme", "billing", &[], &[]),
         svc.logout(Request::new(authn_pb::LogoutRequest {
-            session_id: if by_handle {
-                devices[0].session_public_id.clone()
-            } else {
-                devices[0].session_id.clone()
-            },
+            session_id: named(&devices[0]),
             ..Default::default()
         })),
     )

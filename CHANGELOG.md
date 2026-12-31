@@ -15,7 +15,7 @@ release line was tagged.
   - fix: call `RefreshSession` to keep a session longer, or use the refresh token.
 - **`ValidateToken` and `IntrospectToken` answer `session_id` with the session's public id**
   (`sesspub_…`), no longer with the session id. `RevokeSession` and `Logout` take the public
-  id; calls that prove a session do not.
+  id, and the `jti` of an access token as before; other calls that prove a session do not.
   - fix: keep the `session_id` of the sign-in answer when you need it.
 - **Java and C#: `UdbProject` exchanges an API key when it opens** and fails there when the key
   is refused, instead of on the first call.

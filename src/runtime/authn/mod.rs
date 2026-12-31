@@ -93,7 +93,7 @@ pub fn hash_secret(secret: &str, key: &[u8]) -> String {
     out
 }
 
-const SESSION_JTI_PREFIX: &str = "sessh_";
+pub(crate) const SESSION_JTI_PREFIX: &str = "sessh_";
 
 /// The `jti` of a token that belongs to a server-side session: the keyed hash
 /// the session is stored under. The session id itself is a credential, and
