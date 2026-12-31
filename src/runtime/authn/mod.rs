@@ -2733,6 +2733,7 @@ impl RedisSessionStore {
     }
 }
 
+#[cfg(feature = "redis")]
 #[async_trait]
 impl SessionStore for RedisSessionStore {
     async fn put(&self, record: &SessionRecord) -> Result<(), String> {

@@ -17,7 +17,7 @@ name: Release · binaries
 #
 # Feature set:
 #   - unsuffixed assets are the PORTABLE subset of `default` plus the full auth
-#     surface. They drop native-C backends that are painful on Windows/macOS
+#     surface and calls (WebRTC). They drop native-C backends that are painful on Windows/macOS
 #     runners (kafka/rdkafka, cassandra/scylla, mssql/tiberius, memcached) while
 #     keeping the common surface (postgres, qdrant, s3, redis, mongodb-native
 #     [rustls, pure-Rust — local mongod dev], the REST backends, otel).
@@ -41,7 +41,7 @@ on:
 env:
   CARGO_TERM_COLOR: always
   PORTABLE_FEATURES: >-
-    postgres,mysql,sqlite,qdrant,s3,mongodb-native,neo4j,clickhouse,redis,elasticsearch,weaviate,pinecone,azureblob,gcs,otel,runtime-logging,http-client,oidc,webauthn
+    postgres,mysql,sqlite,qdrant,s3,mongodb-native,neo4j,clickhouse,redis,elasticsearch,weaviate,pinecone,azureblob,gcs,otel,runtime-logging,http-client,oidc,webauthn,webrtc
   FULL_FEATURES: >-
     oidc,webauthn,webrtc
 

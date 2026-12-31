@@ -46,6 +46,7 @@ release line was tagged.
   - Recording to your own bucket through LiveKit Egress. Off by default. The Go, TypeScript
     and Python room clients start, stop and list recordings; a failed one says why
     (`failure_reason`).
+  - Every released binary can run calls; before, only the images and the Linux `-full` one.
   - A service account can bring people into a call, and browsers can get another LiveKit
     address than the broker (`UDB_LIVEKIT_PUBLIC_URL`).
 - **`udb db backup-drill`** backs a database up, restores it next to it and compares every table.

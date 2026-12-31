@@ -7167,7 +7167,7 @@ on:
   workflow_dispatch:
 env:
   PORTABLE_FEATURES: >-
-    postgres,mysql,sqlite,qdrant,s3,mongodb-native,neo4j,clickhouse,redis,elasticsearch,weaviate,pinecone,azureblob,gcs,otel,runtime-logging,http-client,oidc,webauthn
+    postgres,mysql,sqlite,qdrant,s3,mongodb-native,neo4j,clickhouse,redis,elasticsearch,weaviate,pinecone,azureblob,gcs,otel,runtime-logging,http-client,oidc,webauthn,webrtc
   FULL_FEATURES: >-
     oidc,webauthn
 permissions:

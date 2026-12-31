@@ -30,6 +30,8 @@ COPY docs ./docs
 # build.rs embeds sdk-templates/ at compile time via include_dir!, so a from-source
 # --bin build fails ("sdk-templates is not a directory") without it.
 COPY sdk-templates ./sdk-templates
+# `udb gen calls` embeds call-templates/ with include_str!.
+COPY call-templates ./call-templates
 # `[[bench]] core_bench` resolves to benches/core_bench.rs; cargo needs the file
 # to exist when it parses the manifest, even for a --bin build.
 COPY benches ./benches
@@ -40,7 +42,7 @@ COPY examples ./examples
 RUN --mount=type=cache,target=/usr/local/cargo/registry \
     --mount=type=cache,target=/usr/local/cargo/git \
     --mount=type=cache,target=/workspace/target \
-    cargo build --release --bin udb --features oidc,webauthn \
+    cargo build --release --bin udb --features oidc,webauthn,webrtc \
     && cp target/release/udb /tmp/udb
 
 ARG GRPC_HEALTH_PROBE_VERSION=v0.4.37

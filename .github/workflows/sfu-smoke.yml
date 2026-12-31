@@ -124,14 +124,17 @@ jobs:
           export UDB_CALLS_RESTART_BROKER="$COMPOSE restart udb-livekit && $COMPOSE up -d --wait udb-livekit"
           export UDB_CALLS_PAUSE_LIVEKIT="$COMPOSE pause livekit" UDB_CALLS_UNPAUSE_LIVEKIT="$COMPOSE unpause livekit"
           # The bucket the recording goes to, and the file in it afterwards.
-          mc() { $COMPOSE exec -T -e MC_HOST_s=http://minio:minio123@127.0.0.1:9000 minio mc "$@"; }
+          read -ra dc <<< "$COMPOSE"
+          mc() { "${dc[@]}" exec -T -e MC_HOST_s=http://minio:minio123@127.0.0.1:9000 minio mc "$@"; }
           mc mb --ignore-existing s/calls
           export UDB_CALLS_RECORD=1
           # The recorder gives its Chrome 20 seconds; the first start reads it from disk.
-          timeout 90 $COMPOSE --profile sfu-record exec -T livekit-egress \
+          timeout 90 "${dc[@]}" --profile sfu-record exec -T livekit-egress \
             timeout 80 google-chrome --headless=new --no-sandbox --dump-dom about:blank > /dev/null 2>&1 || true
           node smoke.mjs
-          mc ls --recursive s/calls/recordings/ | tee /dev/stderr | grep -q '\.mp4$'
+          recordings="$(mc ls --recursive s/calls/recordings/)"
+          echo "$recordings"
+          grep -q '\.mp4$' <<< "$recordings"
 
       - name: Collect LiveKit SFU diagnostics
         if: always()
