@@ -256,7 +256,7 @@ TARGETED_PROOF_WORKFLOW_REQUIREMENTS = {
         ('postgres:16-alpine@sha256:', 'pinned actual PostgreSQL service'),
         ('cargo build --locked --no-default-features --features postgres,runtime-logging --bin udb', 'actual CLI build'),
         ('cli::identity_ops::tests::', 'identity source regression selector'),
-        ('15 passed; 0 failed; 0 ignored;', 'exact source regression count'),
+        ('17 passed; 0 failed; 0 ignored;', 'exact source regression count'),
         ('broker_pid=$!', 'owned actual broker process'),
         ('trap cleanup EXIT', 'owned broker cleanup'),
         ('wait "$broker_pid"', 'owned process termination wait'),
