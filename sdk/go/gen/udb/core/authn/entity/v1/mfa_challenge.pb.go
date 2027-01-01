@@ -42,7 +42,7 @@ type MfaChallenge struct {
 	FactorKind  AuthFactorKind         `protobuf:"varint,5,opt,name=factor_kind,json=factorKind,proto3,enum=udb.core.authn.entity.v1.AuthFactorKind" json:"factor_kind,omitempty"`
 	// VARCHAR(64): the enum NAME is persisted; the longest value
 	// (`MFA_CHALLENGE_PURPOSE_SENSITIVE_OPERATION`, 41 chars) overflowed the
-	// former VARCHAR(40), failing every IssueMfaChallenge. bug_report.md A1.
+	// former VARCHAR(40), failing every IssueMfaChallenge.
 	Purpose MfaChallengePurpose `protobuf:"varint,6,opt,name=purpose,proto3,enum=udb.core.authn.entity.v1.MfaChallengePurpose" json:"purpose,omitempty"`
 	// Keyed-HMAC digest of the device fingerprint the challenge is bound to.
 	DeviceFingerprintHash string                 `protobuf:"bytes,7,opt,name=device_fingerprint_hash,json=deviceFingerprintHash,proto3" json:"device_fingerprint_hash,omitempty"`

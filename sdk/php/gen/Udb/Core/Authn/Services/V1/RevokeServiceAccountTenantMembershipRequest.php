@@ -29,6 +29,14 @@ class RevokeServiceAccountTenantMembershipRequest extends \Google\Protobuf\Inter
      * Generated from protobuf field <code>string reason = 3 [json_name = "reason"];</code>
      */
     protected $reason = '';
+    /**
+     * Revoke an every-tenant declaration (platform admin only; leave
+     * target_tenant_id empty). New tenants no longer get the account; approvals
+     * already made in existing tenants stay until they are revoked there.
+     *
+     * Generated from protobuf field <code>bool every_tenant = 4 [json_name = "everyTenant"];</code>
+     */
+    protected $every_tenant = false;
 
     /**
      * Constructor.
@@ -41,6 +49,10 @@ class RevokeServiceAccountTenantMembershipRequest extends \Google\Protobuf\Inter
      *           platform admin.
      *     @type string $membership_id
      *     @type string $reason
+     *     @type bool $every_tenant
+     *           Revoke an every-tenant declaration (platform admin only; leave
+     *           target_tenant_id empty). New tenants no longer get the account; approvals
+     *           already made in existing tenants stay until they are revoked there.
      * }
      */
     public function __construct($data = NULL) {
@@ -116,6 +128,36 @@ class RevokeServiceAccountTenantMembershipRequest extends \Google\Protobuf\Inter
     {
         GPBUtil::checkString($var, True);
         $this->reason = $var;
+
+        return $this;
+    }
+
+    /**
+     * Revoke an every-tenant declaration (platform admin only; leave
+     * target_tenant_id empty). New tenants no longer get the account; approvals
+     * already made in existing tenants stay until they are revoked there.
+     *
+     * Generated from protobuf field <code>bool every_tenant = 4 [json_name = "everyTenant"];</code>
+     * @return bool
+     */
+    public function getEveryTenant()
+    {
+        return $this->every_tenant;
+    }
+
+    /**
+     * Revoke an every-tenant declaration (platform admin only; leave
+     * target_tenant_id empty). New tenants no longer get the account; approvals
+     * already made in existing tenants stay until they are revoked there.
+     *
+     * Generated from protobuf field <code>bool every_tenant = 4 [json_name = "everyTenant"];</code>
+     * @param bool $var
+     * @return $this
+     */
+    public function setEveryTenant($var)
+    {
+        GPBUtil::checkBool($var);
+        $this->every_tenant = $var;
 
         return $this;
     }

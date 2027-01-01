@@ -1067,7 +1067,7 @@ impl AuthnServiceImpl {
             // ERROR (not `Ok { active: false }`): a logged-out session must FAIL to
             // refresh, and `authn::refresh_session` already returned `None` without
             // extending it. Returning a success envelope let a caller treat the RPC
-            // as "session still works" after logout (bug_report #3).
+            // as "session still works" after logout.
             None => Err(Status::unauthenticated(
                 "session is not active (revoked, expired, or unknown)",
             )),
@@ -1620,6 +1620,8 @@ impl AuthnServiceImpl {
                         }));
                     }
                 };
+                // A role that was taken away is no longer reported.
+                let (scopes, roles) = self.present_token_grants(&claims).await;
                 let principal = Principal {
                     principal_id: subject.clone(),
                     subject: subject.clone(),
@@ -1627,8 +1629,8 @@ impl AuthnServiceImpl {
                     service_identity: claims.service_identity.clone().unwrap_or_default(),
                     tenant_id: claims.tenant_id.clone().unwrap_or_default(),
                     project_id: claims.project_id.clone().unwrap_or_default(),
-                    scopes: claims.resolved_scopes(),
-                    roles: claims.roles.clone().unwrap_or_default(),
+                    scopes,
+                    roles,
                     provider_id: String::new(),
                     auth_method: authn::AuthnMethod::Jwt.as_str().to_string(),
                 };

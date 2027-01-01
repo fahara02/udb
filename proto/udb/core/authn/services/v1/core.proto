@@ -457,7 +457,7 @@ message SendOTPResponse {
   // Dev-only echo of the plaintext OTP code, populated ONLY when the broker runs
   // with UDB_OTP_DEV_ECHO=1 (non-production posture). Empty in production. Lets
   // conformance harnesses complete VerifyOTP/ResetPassword without a delivery
-  // channel. bug_report.md F/Lane-2.
+  // channel.
   string dev_otp_code = 4;
 }
 
@@ -1233,7 +1233,7 @@ message ForgotPasswordResponse {
   // Dev-only echo of the plaintext PASSWORD_RESET OTP code, populated ONLY when the
   // broker runs with UDB_OTP_DEV_ECHO=1 (non-production posture). Empty in
   // production. Lets conformance harnesses complete ResetPassword without a
-  // delivery channel. bug_report.md F/Lane-2.
+  // delivery channel.
   string dev_otp_code = 2;
 }
 
@@ -1359,7 +1359,7 @@ message SendPhoneVerificationResponse {
   // Dev-only echo of the plaintext PHONE_VERIFICATION OTP code, populated ONLY when
   // the broker runs with UDB_OTP_DEV_ECHO=1 (non-production posture). Empty in
   // production. Lets conformance harnesses complete VerifyOTP without an SMS
-  // delivery channel. bug_report.md F/Lane-2.
+  // delivery channel.
   string dev_otp_code = 2;
 }
 
@@ -1817,6 +1817,11 @@ message PutTenantAuthPolicyRequest {
   // signed in. true lets people of the tenant approve device sign-ins
   // (StartDeviceAuthorization).
   optional bool device_sign_in_enabled = 8;
+  // Put replaces the whole policy. Unset means 4: the fewest digits a new
+  // quick-unlock PIN may have (4 to 12).
+  optional int32 pin_min_length = 9;
+  // Unset means 5: wrong PINs after which the PIN is locked (3 to 10).
+  optional int32 pin_max_attempts = 10;
 }
 
 message PutTenantAuthPolicyResponse {
@@ -2596,3 +2601,165 @@ message PollDeviceAuthorizationResponse {
   int32 interval_seconds = 13;
 }
 // [DEVICE_SIGN_IN-END]
+
+// Set or replace the caller's own quick-unlock PIN. Send exactly one proof:
+// the current password, or a step-up token for the action
+// `authn.quick_unlock_pin.set`.
+message SetQuickUnlockPinRequest {
+  option (udb.core.common.v1.message_sdk_surface) = {
+    include_in_facade: true
+    required_credential_provider: "udb"
+    default_deadline_ms: 30000
+    default_max_attempts: 1
+    server_only: true
+    boilerplate_recipe_tags: "authn"
+    generate_minimal_example: true
+  };
+  // 4 to 12 digits, at least the tenant's pin_min_length; one repeated digit
+  // and straight runs are refused. Never logged, stored in clear or echoed.
+  string pin = 1;
+  string current_password = 2;
+  // From VerifyMfaChallenge with action `authn.quick_unlock_pin.set`.
+  string step_up_token = 3;
+  udb.core.common.v1.RequestContext context = 4;
+}
+
+message SetQuickUnlockPinResponse {
+  option (udb.core.common.v1.message_sdk_surface) = {
+    include_in_facade: true
+    required_credential_provider: "udb"
+    default_deadline_ms: 30000
+    default_max_attempts: 1
+    server_only: true
+    boilerplate_recipe_tags: "authn"
+    generate_minimal_example: true
+  };
+  google.protobuf.Timestamp set_at = 1;
+}
+
+// Ask whether the calling session may be unlocked.
+message VerifyQuickUnlockPinRequest {
+  option (udb.core.common.v1.message_sdk_surface) = {
+    include_in_facade: true
+    required_credential_provider: "udb"
+    default_deadline_ms: 30000
+    default_max_attempts: 1
+    server_only: true
+    boilerplate_recipe_tags: "authn"
+    generate_minimal_example: true
+  };
+  string pin = 1;
+  udb.core.common.v1.RequestContext context = 2;
+}
+
+// Answered only for the right PIN. Carries no token and extends nothing.
+message VerifyQuickUnlockPinResponse {
+  option (udb.core.common.v1.message_sdk_surface) = {
+    include_in_facade: true
+    required_credential_provider: "udb"
+    default_deadline_ms: 30000
+    default_max_attempts: 1
+    server_only: true
+    boilerplate_recipe_tags: "authn"
+    generate_minimal_example: true
+  };
+  bool unlocked = 1;
+  // The session this answer is for: the caller's own.
+  string session_public_id = 2;
+}
+
+message RemoveQuickUnlockPinRequest {
+  option (udb.core.common.v1.message_sdk_surface) = {
+    include_in_facade: true
+    required_credential_provider: "udb"
+    default_deadline_ms: 30000
+    default_max_attempts: 1
+    server_only: true
+    boilerplate_recipe_tags: "authn"
+    generate_minimal_example: true
+  };
+  udb.core.common.v1.RequestContext context = 1;
+}
+
+message RemoveQuickUnlockPinResponse {
+  option (udb.core.common.v1.message_sdk_surface) = {
+    include_in_facade: true
+    required_credential_provider: "udb"
+    default_deadline_ms: 30000
+    default_max_attempts: 1
+    server_only: true
+    boilerplate_recipe_tags: "authn"
+    generate_minimal_example: true
+  };
+  // false: there was no PIN.
+  bool removed = 1;
+}
+
+message AdminResetQuickUnlockPinRequest {
+  option (udb.core.common.v1.message_sdk_surface) = {
+    include_in_facade: true
+    required_credential_provider: "udb"
+    default_deadline_ms: 30000
+    default_max_attempts: 1
+    server_only: true
+    boilerplate_recipe_tags: "authn"
+    generate_minimal_example: true
+  };
+  // A person in the caller's tenant.
+  string user_id = 1;
+  // Recorded with the reset.
+  string reason = 2;
+  udb.core.common.v1.RequestContext context = 3;
+}
+
+message AdminResetQuickUnlockPinResponse {
+  option (udb.core.common.v1.message_sdk_surface) = {
+    include_in_facade: true
+    required_credential_provider: "udb"
+    default_deadline_ms: 30000
+    default_max_attempts: 1
+    server_only: true
+    boilerplate_recipe_tags: "authn"
+    generate_minimal_example: true
+  };
+  string user_id = 1;
+  // false: there was no PIN.
+  bool removed = 2;
+}
+
+message GetQuickUnlockPinStatusRequest {
+  option (udb.core.common.v1.message_sdk_surface) = {
+    include_in_facade: true
+    required_credential_provider: "udb"
+    default_deadline_ms: 30000
+    default_max_attempts: 1
+    server_only: true
+    boilerplate_recipe_tags: "authn"
+    generate_minimal_example: true
+  };
+  // Empty: the caller's own. Another account takes a tenant admin.
+  string user_id = 1;
+  udb.core.common.v1.RequestContext context = 2;
+}
+
+// Never carries the PIN or its hash.
+message GetQuickUnlockPinStatusResponse {
+  option (udb.core.common.v1.message_sdk_surface) = {
+    include_in_facade: true
+    required_credential_provider: "udb"
+    default_deadline_ms: 30000
+    default_max_attempts: 1
+    server_only: true
+    boilerplate_recipe_tags: "authn"
+    generate_minimal_example: true
+  };
+  string user_id = 1;
+  bool is_set = 2;
+  // Too many wrong tries: it opens again after a new full sign-in or a reset.
+  bool locked = 3;
+  google.protobuf.Timestamp set_at = 4;
+  // The tenant's rules for the PIN.
+  int32 min_length = 5;
+  int32 max_length = 6;
+  int32 max_attempts = 7;
+}

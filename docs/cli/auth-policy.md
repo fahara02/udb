@@ -227,6 +227,24 @@ Needs UDB_AUTH_TARGET (or UDB_GRPC_TARGET) and UDB_AUTH_TOKEN.
   them until each is reviewed (`udb auth api-key update`).
 ```
 
+## udb auth api-key rotate
+
+Give a key a new secret, with an optional overlap for a running service.
+
+**Effect:** Creates a successor key. The old key ends at once, or after the overlap.
+
+```text
+udb auth api-key rotate --key-id <prefix|uuid> [--overlap-seconds <n>] [--reason <r>] --out <file>
+```
+
+```text
+  Needs UDB_AUTH_TARGET (or UDB_GRPC_TARGET) and UDB_AUTH_TOKEN. The successor has the
+  same owner, name and scopes; its secret is written to --out (a new owner-only file) or,
+  with UDB_SHOW_SECRET=1, printed. --overlap-seconds (default 0, at most 604800) keeps the
+  old key working that long; `udb auth api-key revoke` ends it at once. An old key that is
+  running out cannot be updated or rotated again.
+```
+
 ## udb auth api-key update
 
 Review a key's scopes against its account's current grant, keeping the secret.
@@ -271,6 +289,8 @@ udb auth membership <create|list|revoke> [flags]
   list:    --target-tenant <tenant-id>
   revoke:  --target-tenant <tenant-id> --membership <id> --reason <r>
   Tokens a service exchanged under a replaced or revoked membership stop validating.
+  --target-tenant '*' with list or revoke names the every-tenant declarations made by an
+  identities file (platform admin).
 ```
 
 ## udb auth cert-binding
@@ -429,6 +449,11 @@ udb identity diff -f <identities.yaml> [--tenant <uuid>] [--allow-transfer] [--a
   --allow-transfer. Grants the file does not declare are reported, never revoked.
   `will_stop` names the API keys and certificate bindings that work now and
   would stop when the file is applied, with the reason.
+  An account may declare `tenants: all` (every tenant, now and new; platform
+  admin only) or `tenants: [<id>, …]`, with optional `tenant_scopes` (default:
+  its scopes without udb:authn:exchange-tenant-token, which it must hold) and
+  `tenants_expire_in_days` (default 365). A key may declare `overlap_seconds`
+  with `rotate_from`: the old key keeps working that long (at most 604800).
 ```
 
 ## udb identity apply

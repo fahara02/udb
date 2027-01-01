@@ -168,6 +168,12 @@ message UpsertRequest {
   // (empty `lock_name`) = no fencing (unchanged behaviour).
   string lock_name = 10;
   int64 fencing_token = 11;
+  // Write nothing when the row already holds every value sent. The current row
+  // is locked and compared by column type first; when nothing differs, no
+  // version, change event, projection, trigger or audit entry is made, and the
+  // answer has `unchanged` set and `affected_rows` 0. A missing or soft-deleted
+  // row is written as usual. Costs one more read, so it is off by default.
+  bool skip_unchanged = 12;
 }
 
 message DeleteRequest {
@@ -249,6 +255,15 @@ message UpdateRequest {
   // row, a key that drifted). 0 keeps today's behaviour: the count is reported
   // in MutationResponse.affected_rows and never checked.
   uint32 require_affected = 12;
+  // Write nothing when the row already holds every value sent. The current row
+  // is locked and compared by column type first; when nothing differs, no
+  // version, change event, projection, trigger or audit entry is made, and the
+  // answer has `unchanged` set and `affected_rows` 0. A missing or soft-deleted
+  // row is written as usual. Costs one more read, so it is off by default.
+  // Needs a filter that is exactly the primary key or a declared unique key,
+  // and no `increments`; anything else is refused with INVALID_ARGUMENT. An
+  // unchanged row satisfies `require_affected: 1`.
+  bool skip_unchanged = 13;
 }
 
 message ViewDefinition {

@@ -141,6 +141,8 @@ class UpsertResult:
     #: True when the broker collapsed this write onto an earlier one with the same
     #: idempotency key instead of applying it again.
     was_duplicate: bool = False
+    #: True when ``skip_unchanged`` was set and nothing had to be written.
+    unchanged: bool = False
 
     def __getattr__(self, name: str) -> Any:
         if name == "response":
@@ -248,6 +250,7 @@ def _update_request(
     return_record: bool,
     expected_revision: str,
     require_affected: int,
+    skip_unchanged: bool = False,
 ) -> types_pb2.UpdateRequest:
     request = types_pb2.UpdateRequest(
         message_type=message_type,
@@ -255,6 +258,7 @@ def _update_request(
         return_record=return_record,
         expected_revision=expected_revision,
         require_affected=require_affected,
+        skip_unchanged=skip_unchanged,
     )
     if filter:
         request.filter.CopyFrom(to_struct(filter))
@@ -295,7 +299,7 @@ def _page_from(record_set: types_pb2.RecordSet) -> Page:
 
 
 def _upsert_result(response: types_pb2.MutationResponse, return_record: bool) -> UpsertResult:
-    result = UpsertResult(response=response, was_duplicate=response.was_duplicate)
+    result = UpsertResult(response=response, was_duplicate=response.was_duplicate, unchanged=response.unchanged)
     if return_record and response.record_json:
         result.record = json.loads(response.record_json.decode("utf-8"))
     return result
@@ -927,6 +931,7 @@ class _EntityBase:
         return_record: bool,
         idempotency_key: str,
         expected: JsonMapping | Struct | None,
+        skip_unchanged: bool = False,
     ) -> types_pb2.UpsertRequest:
         if record is None:
             raise ValueError("udb: Upsert record is None")
@@ -937,6 +942,7 @@ class _EntityBase:
             conflict_fields=list(self._key),
             return_record=return_record,
             idempotency_key=idempotency_key,
+            skip_unchanged=skip_unchanged,
         )
         if expected:
             request.expected.CopyFrom(to_struct(expected))
@@ -969,11 +975,13 @@ class _EntityBase:
         expected: JsonMapping | Struct | None,
         idempotency_key: str,
         return_record: bool,
+        skip_unchanged: bool = False,
     ) -> types_pb2.UpdateRequest:
         if expected is not None and not expected:
             raise ValueError(_EMPTY_CAS)
         return _update_request(
-            self._message_type, where, changes, deltas, expected, idempotency_key, return_record, "", 0
+            self._message_type, where, changes, deltas, expected, idempotency_key, return_record, "", 0,
+            skip_unchanged,
         )
 
 
@@ -1030,6 +1038,7 @@ class _BoundEntity(_EntityBase):
         return_record: bool = False,
         idempotency_key: str = "",
         expected: JsonMapping | Struct | None = None,
+        skip_unchanged: bool = False,
         metadata: Metadata | None = None,
         timeout: float | None = None,
     ) -> UpsertResult:
@@ -1039,9 +1048,10 @@ class _BoundEntity(_EntityBase):
         row or the broker refuses with FAILED_PRECONDITION and writes nothing; an
         empty value leaves it unconditional. ``return_record`` decodes the record
         from the same response, without a second read. The result reads like the
-        ``MutationResponse`` and adds ``was_duplicate`` and ``record``.
+        ``MutationResponse`` and adds ``was_duplicate``, ``unchanged`` and ``record``.
+        ``skip_unchanged`` writes nothing when the row already holds every value sent.
         """
-        request = self._upsert_request(record, return_record, idempotency_key, expected)
+        request = self._upsert_request(record, return_record, idempotency_key, expected, skip_unchanged)
         response = self._client.upsert(request, metadata=self._metadata_for(metadata), timeout=timeout)
         self._client.remember_write(response)
         return _upsert_result(response, return_record)
@@ -1054,6 +1064,7 @@ class _BoundEntity(_EntityBase):
         expected: JsonMapping | Struct | None = None,
         idempotency_key: str = "",
         return_record: bool = False,
+        skip_unchanged: bool = False,
         metadata: Metadata | None = None,
         timeout: float | None = None,
     ) -> types_pb2.MutationResponse:
@@ -1061,7 +1072,9 @@ class _BoundEntity(_EntityBase):
         SQL NULL) on the rows ``where`` matches. ``expected`` makes it a compare-and-
         swap; an empty ``expected`` raises before any RPC, so a guarded update never
         degrades into an unconditional one."""
-        request = self._update_for(where, changes, None, expected, idempotency_key, return_record)
+        request = self._update_for(
+            where, changes, None, expected, idempotency_key, return_record, skip_unchanged
+        )
         response = self._client.update(request, metadata=self._metadata_for(metadata), timeout=timeout)
         self._client.remember_write(response)
         return response
@@ -1143,10 +1156,11 @@ class _AsyncBoundEntity(_EntityBase):
         return_record: bool = False,
         idempotency_key: str = "",
         expected: JsonMapping | Struct | None = None,
+        skip_unchanged: bool = False,
         metadata: Metadata | None = None,
         timeout: float | None = None,
     ) -> UpsertResult:
-        request = self._upsert_request(record, return_record, idempotency_key, expected)
+        request = self._upsert_request(record, return_record, idempotency_key, expected, skip_unchanged)
         response = await self._client.upsert(request, metadata=self._metadata_for(metadata), timeout=timeout)
         self._client.remember_write(response)
         return _upsert_result(response, return_record)
@@ -1159,10 +1173,13 @@ class _AsyncBoundEntity(_EntityBase):
         expected: JsonMapping | Struct | None = None,
         idempotency_key: str = "",
         return_record: bool = False,
+        skip_unchanged: bool = False,
         metadata: Metadata | None = None,
         timeout: float | None = None,
     ) -> types_pb2.MutationResponse:
-        request = self._update_for(where, changes, None, expected, idempotency_key, return_record)
+        request = self._update_for(
+            where, changes, None, expected, idempotency_key, return_record, skip_unchanged
+        )
         response = await self._client.update(request, metadata=self._metadata_for(metadata), timeout=timeout)
         self._client.remember_write(response)
         return response

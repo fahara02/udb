@@ -260,4 +260,21 @@ public interface UpdateRequestOrBuilder extends
    * @return The requireAffected.
    */
   int getRequireAffected();
+
+  /**
+   * <pre>
+   * Write nothing when the row already holds every value sent. The current row
+   * is locked and compared by column type first; when nothing differs, no
+   * version, change event, projection, trigger or audit entry is made, and the
+   * answer has `unchanged` set and `affected_rows` 0. A missing or soft-deleted
+   * row is written as usual. Costs one more read, so it is off by default.
+   * Needs a filter that is exactly the primary key or a declared unique key,
+   * and no `increments`; anything else is refused with INVALID_ARGUMENT. An
+   * unchanged row satisfies `require_affected: 1`.
+   * </pre>
+   *
+   * <code>bool skip_unchanged = 13 [json_name = "skipUnchanged"];</code>
+   * @return The skipUnchanged.
+   */
+  boolean getSkipUnchanged();
 }

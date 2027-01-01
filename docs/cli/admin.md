@@ -135,10 +135,16 @@ Take a project from its protos to a served catalog, then apply its udb.yaml.
 **Effect:** Creates or updates the tables, makes the catalog ACTIVE and applies udb.yaml. Running it again continues or changes nothing.
 
 ```text
-udb up [-f udb.yaml] [--project <id>] [--tenant <uuid>] [--dsn <dsn>] [--proto <dir>] [--dry-run] [--yes] [--approve <run-id>] [--allow-transfer] [--allow-policy-removal <id>]… [--allow-binding-removal] [--overwrite-seed] [--json]
+udb up [-f udb.yaml] [--project <id>] [--tenant <uuid>] [--dsn <dsn>] [--proto <dir>] [--dry-run] [--yes] [--approve <run-id>] [--allow-transfer] [--allow-policy-removal <id>]… [--allow-binding-removal] [--overwrite-seed] [--accept-restore-only] [--json]
 ```
 
 ```text
+  A catalog transition after which the broker on the recorded schema no longer
+  starts is announced on stderr first, with the release and the way back. When
+  only a restored backup leads back, pass --accept-restore-only; neither --yes nor
+  --approve covers it. In a script that run stops as a waiting step and applies
+  nothing. A first install and a run without schema changes say nothing.
+
   Steps, one stderr line each ([ok] [done] [skipped] [next] [failed]):
     inputs        project, tenant, DSN, protos (flags > udb.yaml > UDB_PROJECT_ID,
                   UDB_TENANT_ID, UDB_PG_DSN, UDB_PROTO_ROOT)

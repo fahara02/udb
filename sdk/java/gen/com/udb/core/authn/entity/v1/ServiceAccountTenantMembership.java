@@ -601,6 +601,22 @@ private static final long serialVersionUID = 0L;
     return updatedAt_ == null ? com.google.protobuf.Timestamp.getDefaultInstance() : updatedAt_;
   }
 
+  public static final int EVERY_TENANT_FIELD_NUMBER = 14;
+  private boolean everyTenant_ = false;
+  /**
+   * <pre>
+   * Made by an every-tenant declaration. The declaration itself is the row
+   * whose target_tenant_id is "*".
+   * </pre>
+   *
+   * <code>bool every_tenant = 14 [json_name = "everyTenant", (.udb.core.common.v1.pg_column) = { ... }</code>
+   * @return The everyTenant.
+   */
+  @java.lang.Override
+  public boolean getEveryTenant() {
+    return everyTenant_;
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -654,6 +670,9 @@ private static final long serialVersionUID = 0L;
     if (((bitField0_ & 0x00000004) != 0)) {
       output.writeMessage(13, getUpdatedAt());
     }
+    if (everyTenant_ != false) {
+      output.writeBool(14, everyTenant_);
+    }
     getUnknownFields().writeTo(output);
   }
 
@@ -706,6 +725,10 @@ private static final long serialVersionUID = 0L;
       size += com.google.protobuf.CodedOutputStream
         .computeMessageSize(13, getUpdatedAt());
     }
+    if (everyTenant_ != false) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeBoolSize(14, everyTenant_);
+    }
     size += getUnknownFields().getSerializedSize();
     memoizedSize = size;
     return size;
@@ -756,6 +779,8 @@ private static final long serialVersionUID = 0L;
       if (!getUpdatedAt()
           .equals(other.getUpdatedAt())) return false;
     }
+    if (getEveryTenant()
+        != other.getEveryTenant()) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -800,6 +825,9 @@ private static final long serialVersionUID = 0L;
       hash = (37 * hash) + UPDATED_AT_FIELD_NUMBER;
       hash = (53 * hash) + getUpdatedAt().hashCode();
     }
+    hash = (37 * hash) + EVERY_TENANT_FIELD_NUMBER;
+    hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
+        getEveryTenant());
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -980,6 +1008,7 @@ private static final long serialVersionUID = 0L;
         updatedAtBuilder_.dispose();
         updatedAtBuilder_ = null;
       }
+      everyTenant_ = false;
       return this;
     }
 
@@ -1062,6 +1091,9 @@ private static final long serialVersionUID = 0L;
             : updatedAtBuilder_.build();
         to_bitField0_ |= 0x00000004;
       }
+      if (((from_bitField0_ & 0x00002000) != 0)) {
+        result.everyTenant_ = everyTenant_;
+      }
       result.bitField0_ |= to_bitField0_;
     }
 
@@ -1133,6 +1165,9 @@ private static final long serialVersionUID = 0L;
       }
       if (other.hasUpdatedAt()) {
         mergeUpdatedAt(other.getUpdatedAt());
+      }
+      if (other.getEveryTenant() != false) {
+        setEveryTenant(other.getEveryTenant());
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -1231,6 +1266,11 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00001000;
               break;
             } // case 106
+            case 112: {
+              everyTenant_ = input.readBool();
+              bitField0_ |= 0x00002000;
+              break;
+            } // case 112
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -2529,6 +2569,53 @@ private static final long serialVersionUID = 0L;
         updatedAt_ = null;
       }
       return updatedAtBuilder_;
+    }
+
+    private boolean everyTenant_ ;
+    /**
+     * <pre>
+     * Made by an every-tenant declaration. The declaration itself is the row
+     * whose target_tenant_id is "*".
+     * </pre>
+     *
+     * <code>bool every_tenant = 14 [json_name = "everyTenant", (.udb.core.common.v1.pg_column) = { ... }</code>
+     * @return The everyTenant.
+     */
+    @java.lang.Override
+    public boolean getEveryTenant() {
+      return everyTenant_;
+    }
+    /**
+     * <pre>
+     * Made by an every-tenant declaration. The declaration itself is the row
+     * whose target_tenant_id is "*".
+     * </pre>
+     *
+     * <code>bool every_tenant = 14 [json_name = "everyTenant", (.udb.core.common.v1.pg_column) = { ... }</code>
+     * @param value The everyTenant to set.
+     * @return This builder for chaining.
+     */
+    public Builder setEveryTenant(boolean value) {
+
+      everyTenant_ = value;
+      bitField0_ |= 0x00002000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Made by an every-tenant declaration. The declaration itself is the row
+     * whose target_tenant_id is "*".
+     * </pre>
+     *
+     * <code>bool every_tenant = 14 [json_name = "everyTenant", (.udb.core.common.v1.pg_column) = { ... }</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearEveryTenant() {
+      bitField0_ = (bitField0_ & ~0x00002000);
+      everyTenant_ = false;
+      onChanged();
+      return this;
     }
 
     // @@protoc_insertion_point(builder_scope:udb.core.authn.entity.v1.ServiceAccountTenantMembership)

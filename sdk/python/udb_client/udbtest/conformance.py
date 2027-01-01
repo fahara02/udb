@@ -227,6 +227,59 @@ def _case_update_admission(connect: Connect, tenant: Callable[[], str], _: Any) 
     assert got["filename"] == row["filename"] and got.get("size_bytes", 0) == 0, "refused update changed its target"
 
 
+def _case_unchanged(connect: Connect, tenant: Callable[[], str], _: Any) -> None:
+    """A write "if changed" that finds the row as it should be leaves no trace: the same
+    revision, and an answer that says so. Any difference is written as usual."""
+    u = connect(tenant())
+    files = _files(u)
+    file_id = new_id()
+    row, key = _row(file_id, "same.pdf"), {"file_id": file_id}
+
+    def revision() -> str:
+        result = u.data.select(
+            types_pb2.SelectRequest(
+                message_type=_FILE_TYPE, filter=to_struct(key), fields=["filename"], include_revision=True
+            )
+        )
+        return result.record_revisions[0]
+
+    def patch(name: str) -> bool:
+        return files.patch_if_changed(key, {"filename": name})
+
+    assert files.upsert_if_changed(row) is True, "a new row was not written"
+    first = revision()
+    assert files.upsert_if_changed(row) is False and patch("same.pdf") is False, "an identical row was written"
+    assert revision() == first, "an unchanged write moved the revision"
+    assert patch("other.pdf") is True and revision() != first, "a changed value was not written"
+    assert files.upsert_if_changed(row) is True
+
+    same = revision()
+
+    def nothing_new(tx: Any) -> None:
+        tx.upsert_if_changed(files, row)
+        tx.patch_if_changed(file_pb2.File, key, {"filename": "same.pdf"})
+
+    u.tx(nothing_new)
+    assert revision() == same, "an unchanged transaction moved the revision"
+    u.tx(lambda tx: tx.patch_if_changed(file_pb2.File, key, {"filename": "in-tx.pdf"}))
+    assert revision() != same, "a transaction with a change wrote nothing"
+
+    files.delete(key)
+    _expect_code(ErrorCode.NOT_FOUND, lambda: patch("in-tx.pdf"), "a deleted row counts as unchanged")
+    assert files.upsert_if_changed(row) is True and files.get(key)["filename"] == "same.pdf"
+
+    # Asking on the wire where it has no meaning is refused, never ignored.
+    insert = types_pb2.UpsertRequest(
+        message_type=_FILE_TYPE, record_json=_record_bytes(_message(new_id(), "new.pdf")), skip_unchanged=True
+    )
+    _expect_code(ErrorCode.INVALID, lambda: u.data.insert(insert), "Insert with skip_unchanged")
+    loose = types_pb2.UpdateRequest(
+        message_type=_FILE_TYPE, filter=to_struct({**key, "filename": "same.pdf"}),
+        changes=to_struct({"filename": "same.pdf"}), skip_unchanged=True,
+    )
+    _expect_code(ErrorCode.INVALID, lambda: u.data.update(loose), "a filter beyond the key")
+
+
 def _case_tx_require_affected(connect: Connect, tenant: Callable[[], str], _: Any) -> None:
     u = connect(tenant())
     files = _files(u)
@@ -678,6 +731,7 @@ def _case_delete(connect: Connect, tenant: Callable[[], str], _: Any) -> None:
 
 _CONTRACT: tuple[tuple[str, Callable[[Connect, Callable[[], str], Any], None]], ...] = (
     ("opaque revisions reject stale writes and survive transaction rollback", _case_revisions),
+    ("a write if changed leaves an identical row alone", _case_unchanged),
     ("update admission preserves identity and rolls back transaction prefixes", _case_update_admission),
     ("transaction require_affected refuses a missed row and rolls back the prefix", _case_tx_require_affected),
     ("unary keys replay before CAS and reject changed input", _case_keyed_replay),

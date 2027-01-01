@@ -533,7 +533,7 @@ export const DataBroker: GenService<{
    * Stage a new catalog manifest version (validate + store as STAGED).
    * Ordinary compatibility is unchanged. An explicit reviewed migration run
    * must prove the exact authorized, approved and applied candidate transition.
-   * Requires scope: udb:admin
+   * Requires scope: udb:admin, or udb:schema:migrate:<project>
    *
    * @generated from rpc udb.services.v1.DataBroker.StageCatalog
    */
@@ -545,7 +545,7 @@ export const DataBroker: GenService<{
   /**
    * Activate a STAGED catalog version. Reviewed candidates require the same
    * durable run reference; approval/application/base evidence is checked again.
-   * Requires scope: udb:admin
+   * Requires scope: udb:admin, or udb:schema:migrate:<project>
    *
    * @generated from rpc udb.services.v1.DataBroker.ActivateCatalog
    */
@@ -556,7 +556,7 @@ export const DataBroker: GenService<{
   },
   /**
    * Roll back to the previous ACTIVE catalog version.
-   * Requires scope: udb:admin
+   * Requires scope: udb:admin, or udb:schema:migrate:<project>
    *
    * @generated from rpc udb.services.v1.DataBroker.RollbackCatalog
    */
@@ -567,7 +567,7 @@ export const DataBroker: GenService<{
   },
   /**
    * Validate a catalog manifest JSON without storing it.
-   * Requires scope: udb:admin
+   * Requires scope: udb:admin, or udb:schema:migrate:<project> or udb:schema:approve:<project>
    *
    * @generated from rpc udb.services.v1.DataBroker.ValidateCatalog
    */
@@ -578,7 +578,7 @@ export const DataBroker: GenService<{
   },
   /**
    * Return the list of known catalog versions.
-   * Requires scope: udb:admin
+   * Requires scope: udb:admin, or udb:schema:migrate:<project> or udb:schema:approve:<project>
    *
    * @generated from rpc udb.services.v1.DataBroker.GetCatalogVersions
    */
@@ -589,7 +589,7 @@ export const DataBroker: GenService<{
   },
   /**
    * Return one catalog version by catalog_id/version, or active version when empty.
-   * Requires scope: udb:admin
+   * Requires scope: udb:admin, or udb:schema:migrate:<project> or udb:schema:approve:<project>
    *
    * @generated from rpc udb.services.v1.DataBroker.GetCatalogVersion
    */
@@ -603,7 +603,7 @@ export const DataBroker: GenService<{
    * Plan a migration without executing it. Ordinary mode uses the ACTIVE
    * catalog. Candidate mode durably binds an unstaged manifest to the exact
    * proven ACTIVE base and computes the immutable native review/application plan.
-   * Requires scope: udb:admin
+   * Requires scope: udb:admin, or udb:schema:migrate:<project>
    *
    * @generated from rpc udb.services.v1.DataBroker.PlanMigration
    */
@@ -616,7 +616,7 @@ export const DataBroker: GenService<{
    * Apply a previously approved migration, or resume APPLYING/VERIFYING work
    * with its exact durable token. Reviewed candidates also bind caller tenant
    * and verified actor; their native application evidence is exposed in status.
-   * Requires scope: udb:admin
+   * Requires scope: udb:admin, or udb:schema:migrate:<project>
    *
    * @generated from rpc udb.services.v1.DataBroker.ApplyMigration
    */
@@ -627,7 +627,7 @@ export const DataBroker: GenService<{
   },
   /**
    * Return the status of a migration run.
-   * Requires scope: udb:admin
+   * Requires scope: udb:admin, or udb:schema:migrate:<project> or udb:schema:approve:<project>
    *
    * @generated from rpc udb.services.v1.DataBroker.GetMigrationStatus
    */
@@ -638,7 +638,8 @@ export const DataBroker: GenService<{
   },
   /**
    * Return migration runs for an admin console page.
-   * Requires scope: udb:admin, udb:admin:viewer, or legacy udb:portal:viewer.
+   * Requires scope: udb:admin, udb:admin:viewer, legacy udb:portal:viewer,
+   * udb:schema:migrate:<project> or udb:schema:approve:<project>.
    *
    * @generated from rpc udb.services.v1.DataBroker.ListMigrationRuns
    */
@@ -651,7 +652,7 @@ export const DataBroker: GenService<{
    * Approve a migration plan that requires review. Candidate approval records
    * the verified authorized actor and exact operations hash/fingerprint echoes;
    * it cannot authorize blocked work or accept a filesystem review receipt.
-   * Requires scope: udb:admin
+   * Requires scope: udb:admin, or udb:schema:approve:<project>
    *
    * @generated from rpc udb.services.v1.DataBroker.ApproveMigrationPlan
    */
@@ -931,7 +932,9 @@ export const DataBroker: GenService<{
   },
   /**
    * Paginated admin audit log view for the admin console.
-   * Requires scope: udb:admin, udb:admin:viewer, or legacy udb:portal:viewer.
+   * Requires scope: udb:admin, udb:portal:viewer (or operator/admin), or
+   * udb:audit:list-admin-logs. A caller without platform authority sees only the
+   * entries of the tenant of its verified credential.
    *
    * @generated from rpc udb.services.v1.DataBroker.ListAdminAuditLogs
    */

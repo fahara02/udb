@@ -148,6 +148,33 @@ private static final long serialVersionUID = 0L;
     return error_ == null ? com.udb.core.common.v1.ApiError.getDefaultInstance() : error_;
   }
 
+  public static final int TENANTS_APPLIED_FIELD_NUMBER = 4;
+  private int tenantsApplied_ = 0;
+  /**
+   * <pre>
+   * With every_tenant: how many existing tenants got the approval now, and how
+   * many were left as they are (own approval, or revoked earlier).
+   * </pre>
+   *
+   * <code>int32 tenants_applied = 4 [json_name = "tenantsApplied"];</code>
+   * @return The tenantsApplied.
+   */
+  @java.lang.Override
+  public int getTenantsApplied() {
+    return tenantsApplied_;
+  }
+
+  public static final int TENANTS_SKIPPED_FIELD_NUMBER = 5;
+  private int tenantsSkipped_ = 0;
+  /**
+   * <code>int32 tenants_skipped = 5 [json_name = "tenantsSkipped"];</code>
+   * @return The tenantsSkipped.
+   */
+  @java.lang.Override
+  public int getTenantsSkipped() {
+    return tenantsSkipped_;
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -171,6 +198,12 @@ private static final long serialVersionUID = 0L;
     if (((bitField0_ & 0x00000002) != 0)) {
       output.writeMessage(3, getError());
     }
+    if (tenantsApplied_ != 0) {
+      output.writeInt32(4, tenantsApplied_);
+    }
+    if (tenantsSkipped_ != 0) {
+      output.writeInt32(5, tenantsSkipped_);
+    }
     getUnknownFields().writeTo(output);
   }
 
@@ -190,6 +223,14 @@ private static final long serialVersionUID = 0L;
     if (((bitField0_ & 0x00000002) != 0)) {
       size += com.google.protobuf.CodedOutputStream
         .computeMessageSize(3, getError());
+    }
+    if (tenantsApplied_ != 0) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeInt32Size(4, tenantsApplied_);
+    }
+    if (tenantsSkipped_ != 0) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeInt32Size(5, tenantsSkipped_);
     }
     size += getUnknownFields().getSerializedSize();
     memoizedSize = size;
@@ -218,6 +259,10 @@ private static final long serialVersionUID = 0L;
       if (!getError()
           .equals(other.getError())) return false;
     }
+    if (getTenantsApplied()
+        != other.getTenantsApplied()) return false;
+    if (getTenantsSkipped()
+        != other.getTenantsSkipped()) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -239,6 +284,10 @@ private static final long serialVersionUID = 0L;
       hash = (37 * hash) + ERROR_FIELD_NUMBER;
       hash = (53 * hash) + getError().hashCode();
     }
+    hash = (37 * hash) + TENANTS_APPLIED_FIELD_NUMBER;
+    hash = (53 * hash) + getTenantsApplied();
+    hash = (37 * hash) + TENANTS_SKIPPED_FIELD_NUMBER;
+    hash = (53 * hash) + getTenantsSkipped();
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -388,6 +437,8 @@ private static final long serialVersionUID = 0L;
         errorBuilder_.dispose();
         errorBuilder_ = null;
       }
+      tenantsApplied_ = 0;
+      tenantsSkipped_ = 0;
       return this;
     }
 
@@ -437,6 +488,12 @@ private static final long serialVersionUID = 0L;
             : errorBuilder_.build();
         to_bitField0_ |= 0x00000002;
       }
+      if (((from_bitField0_ & 0x00000008) != 0)) {
+        result.tenantsApplied_ = tenantsApplied_;
+      }
+      if (((from_bitField0_ & 0x00000010) != 0)) {
+        result.tenantsSkipped_ = tenantsSkipped_;
+      }
       result.bitField0_ |= to_bitField0_;
     }
 
@@ -462,6 +519,12 @@ private static final long serialVersionUID = 0L;
       }
       if (other.hasError()) {
         mergeError(other.getError());
+      }
+      if (other.getTenantsApplied() != 0) {
+        setTenantsApplied(other.getTenantsApplied());
+      }
+      if (other.getTenantsSkipped() != 0) {
+        setTenantsSkipped(other.getTenantsSkipped());
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -508,6 +571,16 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000004;
               break;
             } // case 26
+            case 32: {
+              tenantsApplied_ = input.readInt32();
+              bitField0_ |= 0x00000008;
+              break;
+            } // case 32
+            case 40: {
+              tenantsSkipped_ = input.readInt32();
+              bitField0_ |= 0x00000010;
+              break;
+            } // case 40
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -873,6 +946,85 @@ private static final long serialVersionUID = 0L;
         error_ = null;
       }
       return errorBuilder_;
+    }
+
+    private int tenantsApplied_ ;
+    /**
+     * <pre>
+     * With every_tenant: how many existing tenants got the approval now, and how
+     * many were left as they are (own approval, or revoked earlier).
+     * </pre>
+     *
+     * <code>int32 tenants_applied = 4 [json_name = "tenantsApplied"];</code>
+     * @return The tenantsApplied.
+     */
+    @java.lang.Override
+    public int getTenantsApplied() {
+      return tenantsApplied_;
+    }
+    /**
+     * <pre>
+     * With every_tenant: how many existing tenants got the approval now, and how
+     * many were left as they are (own approval, or revoked earlier).
+     * </pre>
+     *
+     * <code>int32 tenants_applied = 4 [json_name = "tenantsApplied"];</code>
+     * @param value The tenantsApplied to set.
+     * @return This builder for chaining.
+     */
+    public Builder setTenantsApplied(int value) {
+
+      tenantsApplied_ = value;
+      bitField0_ |= 0x00000008;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * With every_tenant: how many existing tenants got the approval now, and how
+     * many were left as they are (own approval, or revoked earlier).
+     * </pre>
+     *
+     * <code>int32 tenants_applied = 4 [json_name = "tenantsApplied"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearTenantsApplied() {
+      bitField0_ = (bitField0_ & ~0x00000008);
+      tenantsApplied_ = 0;
+      onChanged();
+      return this;
+    }
+
+    private int tenantsSkipped_ ;
+    /**
+     * <code>int32 tenants_skipped = 5 [json_name = "tenantsSkipped"];</code>
+     * @return The tenantsSkipped.
+     */
+    @java.lang.Override
+    public int getTenantsSkipped() {
+      return tenantsSkipped_;
+    }
+    /**
+     * <code>int32 tenants_skipped = 5 [json_name = "tenantsSkipped"];</code>
+     * @param value The tenantsSkipped to set.
+     * @return This builder for chaining.
+     */
+    public Builder setTenantsSkipped(int value) {
+
+      tenantsSkipped_ = value;
+      bitField0_ |= 0x00000010;
+      onChanged();
+      return this;
+    }
+    /**
+     * <code>int32 tenants_skipped = 5 [json_name = "tenantsSkipped"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearTenantsSkipped() {
+      bitField0_ = (bitField0_ & ~0x00000010);
+      tenantsSkipped_ = 0;
+      onChanged();
+      return this;
     }
 
     // @@protoc_insertion_point(builder_scope:udb.core.authn.services.v1.CreateServiceAccountTenantMembershipResponse)

@@ -559,7 +559,7 @@ async fn live_postgres_refresh_token_dies_with_session_logout() {
         .expect_err("refresh must fail after the session is logged out");
     assert_eq!(denied.code(), tonic::Code::Unauthenticated);
 
-    // bug_report #3 (second path): RefreshSession must ALSO fail after logout — a
+    // RefreshSession must ALSO fail after logout — a
     // revoked session can't be refreshed, and the RPC must ERROR (not return a
     // success envelope a caller would read as "still active").
     let session_denied = authn
@@ -571,7 +571,7 @@ async fn live_postgres_refresh_token_dies_with_session_logout() {
         .expect_err("refresh_session must fail after logout");
     assert_eq!(session_denied.code(), tonic::Code::Unauthenticated);
 
-    // bug_report §3 UPDATE 2: the ACCESS TOKEN itself must die with logout — it
+    // The ACCESS TOKEN itself must die with logout — it
     // must neither validate nor introspect Active afterwards. The JWT `jti` is the
     // issuing session id, so the durable session/jti revocation logout performs
     // must be visible to both `ValidateToken` and `IntrospectToken`.
@@ -585,7 +585,7 @@ async fn live_postgres_refresh_token_dies_with_session_logout() {
         .into_inner();
     assert!(
         !validated.valid,
-        "access token must NOT validate after logout (bug_report §3)"
+        "access token must NOT validate after logout"
     );
     let introspected = authn
         .introspect_token(Request::new(authn_pb::IntrospectTokenRequest {
@@ -597,7 +597,7 @@ async fn live_postgres_refresh_token_dies_with_session_logout() {
         .into_inner();
     assert!(
         !introspected.active,
-        "access token must NOT introspect Active after logout (bug_report §3)"
+        "access token must NOT introspect Active after logout"
     );
 
     cleanup_native_auth_db(&pool).await;

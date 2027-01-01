@@ -25,6 +25,12 @@ pub(crate) fn migrate_v2_to_v3(manifest: &mut CatalogManifest) {
     }
 }
 
+/// Refuse text that could leave the statement it is embedded in: statement
+/// separators, comments, dollar quotes, unbalanced quotes or parentheses.
+pub(crate) fn validate_sql_fragment(value: &str) -> Result<(), &'static str> {
+    validate_rls_expression(value)
+}
+
 fn validate_rls_expression(value: &str) -> Result<(), &'static str> {
     let trimmed = value.trim();
     if trimmed.is_empty() {

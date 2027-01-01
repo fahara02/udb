@@ -69,6 +69,19 @@ class PutTenantAuthPolicyRequest extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>optional bool device_sign_in_enabled = 8 [json_name = "deviceSignInEnabled"];</code>
      */
     protected $device_sign_in_enabled = null;
+    /**
+     * Put replaces the whole policy. Unset means 4: the fewest digits a new
+     * quick-unlock PIN may have (4 to 12).
+     *
+     * Generated from protobuf field <code>optional int32 pin_min_length = 9 [json_name = "pinMinLength"];</code>
+     */
+    protected $pin_min_length = null;
+    /**
+     * Unset means 5: wrong PINs after which the PIN is locked (3 to 10).
+     *
+     * Generated from protobuf field <code>optional int32 pin_max_attempts = 10 [json_name = "pinMaxAttempts"];</code>
+     */
+    protected $pin_max_attempts = null;
 
     /**
      * Constructor.
@@ -100,6 +113,11 @@ class PutTenantAuthPolicyRequest extends \Google\Protobuf\Internal\Message
      *           Put replaces the whole policy. Unset means false: devices cannot ask to be
      *           signed in. true lets people of the tenant approve device sign-ins
      *           (StartDeviceAuthorization).
+     *     @type int $pin_min_length
+     *           Put replaces the whole policy. Unset means 4: the fewest digits a new
+     *           quick-unlock PIN may have (4 to 12).
+     *     @type int $pin_max_attempts
+     *           Unset means 5: wrong PINs after which the PIN is locked (3 to 10).
      * }
      */
     public function __construct($data = NULL) {
@@ -355,6 +373,80 @@ class PutTenantAuthPolicyRequest extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkBool($var);
         $this->device_sign_in_enabled = $var;
+
+        return $this;
+    }
+
+    /**
+     * Put replaces the whole policy. Unset means 4: the fewest digits a new
+     * quick-unlock PIN may have (4 to 12).
+     *
+     * Generated from protobuf field <code>optional int32 pin_min_length = 9 [json_name = "pinMinLength"];</code>
+     * @return int
+     */
+    public function getPinMinLength()
+    {
+        return isset($this->pin_min_length) ? $this->pin_min_length : 0;
+    }
+
+    public function hasPinMinLength()
+    {
+        return isset($this->pin_min_length);
+    }
+
+    public function clearPinMinLength()
+    {
+        unset($this->pin_min_length);
+    }
+
+    /**
+     * Put replaces the whole policy. Unset means 4: the fewest digits a new
+     * quick-unlock PIN may have (4 to 12).
+     *
+     * Generated from protobuf field <code>optional int32 pin_min_length = 9 [json_name = "pinMinLength"];</code>
+     * @param int $var
+     * @return $this
+     */
+    public function setPinMinLength($var)
+    {
+        GPBUtil::checkInt32($var);
+        $this->pin_min_length = $var;
+
+        return $this;
+    }
+
+    /**
+     * Unset means 5: wrong PINs after which the PIN is locked (3 to 10).
+     *
+     * Generated from protobuf field <code>optional int32 pin_max_attempts = 10 [json_name = "pinMaxAttempts"];</code>
+     * @return int
+     */
+    public function getPinMaxAttempts()
+    {
+        return isset($this->pin_max_attempts) ? $this->pin_max_attempts : 0;
+    }
+
+    public function hasPinMaxAttempts()
+    {
+        return isset($this->pin_max_attempts);
+    }
+
+    public function clearPinMaxAttempts()
+    {
+        unset($this->pin_max_attempts);
+    }
+
+    /**
+     * Unset means 5: wrong PINs after which the PIN is locked (3 to 10).
+     *
+     * Generated from protobuf field <code>optional int32 pin_max_attempts = 10 [json_name = "pinMaxAttempts"];</code>
+     * @param int $var
+     * @return $this
+     */
+    public function setPinMaxAttempts($var)
+    {
+        GPBUtil::checkInt32($var);
+        $this->pin_max_attempts = $var;
 
         return $this;
     }

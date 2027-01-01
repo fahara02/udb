@@ -126,6 +126,26 @@ public final class AuthnEventsProto {
   static final
     com.google.protobuf.GeneratedMessage.FieldAccessorTable
       internal_static_udb_core_authn_events_v1_WebauthnRegisteredEvent_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_udb_core_authn_events_v1_QuickUnlockPinSetEvent_descriptor;
+  static final
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_udb_core_authn_events_v1_QuickUnlockPinSetEvent_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_udb_core_authn_events_v1_QuickUnlockPinRemovedEvent_descriptor;
+  static final
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_udb_core_authn_events_v1_QuickUnlockPinRemovedEvent_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_udb_core_authn_events_v1_QuickUnlockPinLockedEvent_descriptor;
+  static final
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_udb_core_authn_events_v1_QuickUnlockPinLockedEvent_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_udb_core_authn_events_v1_QuickUnlockPinResetEvent_descriptor;
+  static final
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_udb_core_authn_events_v1_QuickUnlockPinResetEvent_fieldAccessorTable;
 
   public static com.google.protobuf.Descriptors.FileDescriptor
       getDescriptor() {
@@ -366,13 +386,50 @@ public final class AuthnEventsProto {
       "b.core.authn.events.v1.WebauthnRegistere" +
       "dEvent\022 udb.authn.webauthn.registered.v1" +
       "\032\ttenant_id\"\010standard*\rat_least_once2\006st" +
-      "ableB\373\001\n\034com.udb.core.authn.events.v1B\020A" +
-      "uthnEventsProtoP\001ZDgithub.com/fahara02/u" +
-      "db/sdk/go/gen/udb/core/authn/events/v1;e" +
-      "ventsv1\242\002\004UCAE\252\002\030Udb.Core.Authn.Events.V" +
-      "1\312\002\030Udb\\Core\\Authn\\Events\\V1\342\002$Udb\\GPBMe" +
-      "tadata\\Core\\Authn\\Events\\V1\352\002\034Udb::Core:" +
-      ":Authn::Events::V1b\006proto3"
+      "able\"\313\002\n\026QuickUnlockPinSetEvent\022\031\n\010event" +
+      "_id\030\001 \001(\tR\007eventId\022\027\n\007user_id\030\002 \001(\tR\006use" +
+      "rId\022\033\n\ttenant_id\030\003 \001(\tR\010tenantId\022%\n\016corr" +
+      "elation_id\030\004 \001(\tR\rcorrelationId\022;\n\013occur" +
+      "red_at\030\005 \001(\0132\032.google.protobuf.Timestamp" +
+      "R\noccurredAt:|\222\262\031x\n/udb.core.authn.event" +
+      "s.v1.QuickUnlockPinSetEvent\022\031udb.authn.u" +
+      "ser.pin.set.v1\032\ttenant_id\"\010standard*\rat_" +
+      "least_once2\006stable\"\361\002\n\032QuickUnlockPinRem" +
+      "ovedEvent\022\031\n\010event_id\030\001 \001(\tR\007eventId\022\027\n\007" +
+      "user_id\030\002 \001(\tR\006userId\022\033\n\ttenant_id\030\003 \001(\t" +
+      "R\010tenantId\022%\n\016correlation_id\030\004 \001(\tR\rcorr" +
+      "elationId\022;\n\013occurred_at\030\005 \001(\0132\032.google." +
+      "protobuf.TimestampR\noccurredAt\022\026\n\006reason" +
+      "\030\006 \001(\tR\006reason:\205\001\222\262\031\200\001\n3udb.core.authn.e" +
+      "vents.v1.QuickUnlockPinRemovedEvent\022\035udb" +
+      ".authn.user.pin.removed.v1\032\ttenant_id\"\010s" +
+      "tandard*\rat_least_once2\006stable\"\361\002\n\031Quick" +
+      "UnlockPinLockedEvent\022\031\n\010event_id\030\001 \001(\tR\007" +
+      "eventId\022\027\n\007user_id\030\002 \001(\tR\006userId\022\033\n\ttena" +
+      "nt_id\030\003 \001(\tR\010tenantId\022%\n\016correlation_id\030" +
+      "\004 \001(\tR\rcorrelationId\022;\n\013occurred_at\030\005 \001(" +
+      "\0132\032.google.protobuf.TimestampR\noccurredA" +
+      "t\022\032\n\010attempts\030\006 \001(\005R\010attempts:\202\001\222\262\031~\n2ud" +
+      "b.core.authn.events.v1.QuickUnlockPinLoc" +
+      "kedEvent\022\034udb.authn.user.pin.locked.v1\032\t" +
+      "tenant_id\"\010standard*\rat_least_once2\006stab" +
+      "le\"\205\003\n\030QuickUnlockPinResetEvent\022\031\n\010event" +
+      "_id\030\001 \001(\tR\007eventId\022\027\n\007user_id\030\002 \001(\tR\006use" +
+      "rId\022\033\n\ttenant_id\030\003 \001(\tR\010tenantId\022%\n\016corr" +
+      "elation_id\030\004 \001(\tR\rcorrelationId\022;\n\013occur" +
+      "red_at\030\005 \001(\0132\032.google.protobuf.Timestamp" +
+      "R\noccurredAt\022\031\n\010reset_by\030\006 \001(\tR\007resetBy\022" +
+      "\026\n\006reason\030\007 \001(\tR\006reason:\200\001\222\262\031|\n1udb.core" +
+      ".authn.events.v1.QuickUnlockPinResetEven" +
+      "t\022\033udb.authn.user.pin.reset.v1\032\ttenant_i" +
+      "d\"\010standard*\rat_least_once2\006stableB\373\001\n\034c" +
+      "om.udb.core.authn.events.v1B\020AuthnEvents" +
+      "ProtoP\001ZDgithub.com/fahara02/udb/sdk/go/" +
+      "gen/udb/core/authn/events/v1;eventsv1\242\002\004" +
+      "UCAE\252\002\030Udb.Core.Authn.Events.V1\312\002\030Udb\\Co" +
+      "re\\Authn\\Events\\V1\342\002$Udb\\GPBMetadata\\Cor" +
+      "e\\Authn\\Events\\V1\352\002\034Udb::Core::Authn::Ev" +
+      "ents::V1b\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -501,6 +558,30 @@ public final class AuthnEventsProto {
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_udb_core_authn_events_v1_WebauthnRegisteredEvent_descriptor,
         new java.lang.String[] { "EventId", "UserId", "CredentialId", "TenantId", "CorrelationId", "OccurredAt", });
+    internal_static_udb_core_authn_events_v1_QuickUnlockPinSetEvent_descriptor =
+      getDescriptor().getMessageTypes().get(20);
+    internal_static_udb_core_authn_events_v1_QuickUnlockPinSetEvent_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_udb_core_authn_events_v1_QuickUnlockPinSetEvent_descriptor,
+        new java.lang.String[] { "EventId", "UserId", "TenantId", "CorrelationId", "OccurredAt", });
+    internal_static_udb_core_authn_events_v1_QuickUnlockPinRemovedEvent_descriptor =
+      getDescriptor().getMessageTypes().get(21);
+    internal_static_udb_core_authn_events_v1_QuickUnlockPinRemovedEvent_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_udb_core_authn_events_v1_QuickUnlockPinRemovedEvent_descriptor,
+        new java.lang.String[] { "EventId", "UserId", "TenantId", "CorrelationId", "OccurredAt", "Reason", });
+    internal_static_udb_core_authn_events_v1_QuickUnlockPinLockedEvent_descriptor =
+      getDescriptor().getMessageTypes().get(22);
+    internal_static_udb_core_authn_events_v1_QuickUnlockPinLockedEvent_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_udb_core_authn_events_v1_QuickUnlockPinLockedEvent_descriptor,
+        new java.lang.String[] { "EventId", "UserId", "TenantId", "CorrelationId", "OccurredAt", "Attempts", });
+    internal_static_udb_core_authn_events_v1_QuickUnlockPinResetEvent_descriptor =
+      getDescriptor().getMessageTypes().get(23);
+    internal_static_udb_core_authn_events_v1_QuickUnlockPinResetEvent_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_udb_core_authn_events_v1_QuickUnlockPinResetEvent_descriptor,
+        new java.lang.String[] { "EventId", "UserId", "TenantId", "CorrelationId", "OccurredAt", "ResetBy", "Reason", });
     descriptor.resolveAllFeaturesImmutable();
     com.google.protobuf.TimestampProto.getDescriptor();
     com.udb.core.authn.entity.v1.EnumsProto.getDescriptor();

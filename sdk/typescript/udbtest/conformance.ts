@@ -66,6 +66,7 @@ export async function runTable(t: TestContext, connect: Connect, opts: RunTableO
   }
   const newTenant = () => opts.tenants?.[0] ?? randomUUID();
   await runRevisions(t, connect, newTenant);
+  await runUnchanged(t, connect, newTenant);
   await runConstraints(t, connect, newTenant);
   await runQueries(t, connect, newTenant);
 
@@ -309,6 +310,50 @@ export function tableCasesPath(): string {
     if (fs.existsSync(candidate)) return candidate;
   }
   throw new Error("udbtest: table-cases.json is not bundled with this package");
+}
+
+/** A write "if changed" that finds the row as it should be leaves no trace: the same
+ *  revision, and an answer that says so. Any difference is written as usual. */
+async function runUnchanged(t: TestContext, connect: Connect, tenant: () => string): Promise<void> {
+  await t.test("a write if changed leaves an identical row alone", async () => {
+    const u = await connect(tenant());
+    const table = files(u);
+    const row = file(randomUUID(), "same.pdf");
+    const key = { file_id: row.file_id };
+    const unary = (rpc: string, request: Record<string, unknown>) => u.core.unary<any>(DATABROKER, rpc, request);
+    const revision = async (): Promise<string> =>
+      (await unary("Select", { message_type: FILE, filter: key, fields: ["filename"], include_revision: true })).record_revisions[0];
+    const patch = (filename: string) => table.patchIfChanged(key, { filename });
+
+    assert.equal(await table.upsertIfChanged(row), true, "a new row was not written");
+    const first = await revision();
+    assert.equal(await table.upsertIfChanged(row), false, "an identical row was written");
+    assert.equal(await patch("same.pdf"), false, "an identical column was written");
+    assert.equal(await revision(), first, "an unchanged write moved the revision");
+    assert.equal(await patch("other.pdf"), true, "a changed value was not written");
+    assert.notEqual(await revision(), first, "a changed write kept the revision");
+    assert.equal(await table.upsertIfChanged(row), true);
+
+    const same = await revision();
+    await u.tx((scope) => {
+      scope.upsertIfChanged(FILE, row);
+      scope.patchIfChanged(FILE, key, { filename: "same.pdf" });
+    });
+    assert.equal(await revision(), same, "an unchanged transaction moved the revision");
+    await u.tx((scope) => scope.patchIfChanged(FILE, key, { filename: "in-tx.pdf" }));
+    assert.notEqual(await revision(), same, "a transaction with a change wrote nothing");
+
+    await table.delete(key);
+    await rejectsWith(patch("in-tx.pdf"), code(ErrorCode.NotFound), "a deleted row counts as unchanged");
+    assert.equal(await table.upsertIfChanged(row), true, "a deleted row was not written again");
+    assert.equal((await table.get(key)).filename, "same.pdf");
+
+    // Asking on the wire where it has no meaning is refused, never ignored.
+    const record_json = rawRecord(file(randomUUID(), "new.pdf"));
+    await rejectsWith(unary("Insert", { message_type: FILE, record_json, skip_unchanged: true }), code(ErrorCode.Invalid), "Insert with skip_unchanged");
+    const loose = { message_type: FILE, filter: { ...key, filename: "same.pdf" }, changes: { filename: "same.pdf" }, skip_unchanged: true };
+    await rejectsWith(unary("Update", loose), code(ErrorCode.Invalid), "a filter beyond the key");
+  });
 }
 
 async function runRevisions(t: TestContext, connect: Connect, tenant: () => string): Promise<void> {

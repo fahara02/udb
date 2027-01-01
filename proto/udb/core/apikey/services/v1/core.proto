@@ -181,9 +181,9 @@ message UpdateApiKeyResponse {
   udb.core.apikey.entity.v1.ApiKey key = 1;
 }
 
-// Rotate a key: mint a fresh secret under the same key record + lineage, return
-// the new plain key ONCE, and invalidate the old secret. The rotated key keeps
-// the same key_id, owner, scopes, tenant, and project (rotation lineage).
+// Rotate a key: mint a successor with the same owner, scopes, tenant and
+// project, return the new plain key ONCE, and end the old key: at once, or
+// after `overlap_seconds` so a running service can switch without a gap.
 message RotateApiKeyRequest {
   option (udb.core.common.v1.message_sdk_surface) = {
     include_in_facade: true
@@ -197,6 +197,10 @@ message RotateApiKeyRequest {
   string key_id = 1;
   string rotation_reason = 2;
   udb.core.common.v1.RequestContext context = 3;
+  // Seconds the OLD key keeps working after the rotation, at most 604800
+  // (7 days). 0 (default) ends it at once. A larger or negative value is
+  // refused. RevokeApiKey ends the old key at once also inside the overlap.
+  int64 overlap_seconds = 4;
 }
 
 message RotateApiKeyResponse {
@@ -210,9 +214,12 @@ message RotateApiKeyResponse {
     generate_minimal_example: true
   };
   udb.core.apikey.entity.v1.ApiKey key = 1;
-  // New plain key returned ONCE; the prior secret is invalidated immediately.
+  // New plain key returned ONCE. The prior secret ends at once, or at
+  // `previous_key_expires_at` when an overlap was asked for.
   string plain_key = 2;
   string previous_key_id = 3;
+  // When the old key stops working; empty when it ended with this call.
+  google.protobuf.Timestamp previous_key_expires_at = 4;
 }
 
 // Emergency revoke matching keys by one or more selectors. At least one selector

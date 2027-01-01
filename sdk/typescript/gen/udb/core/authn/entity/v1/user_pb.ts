@@ -42,7 +42,7 @@ export type User = Message<"udb.core.authn.entity.v1.User"> & {
   username: string;
 
   /**
-   * SCIM-2 (bug_report.md G): email stays NOT NULL (always a value, maybe '');
+   * SCIM-2: email stays NOT NULL (always a value, maybe '');
    * the column-level `unique` is dropped and uniqueness is enforced by the
    * TABLE-level PARTIAL unique index `idx_users_email` (WHERE email <> '')
    * declared in the pg_table option above — so email-less SCIM users don't

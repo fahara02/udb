@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""The vault commands against a served broker, with people who have different rights.
+"""The vault, file and backup commands against a served broker, with people who have
+different rights.
 
 Needs: UDB (the binary), UDB_AUTH_TARGET, UDB_PG_DSN and the broker's secrets in the
-environment, and an empty database behind the broker. It creates a tenant, a database
+environment, and an empty database behind the broker. The file and backup commands
+run when UDB_MINIO_ENDPOINT names the broker's object store. It creates a tenant, a database
 engineer and an AI engineer, and checks what each of them can and cannot do.
 Writes page.json (the accounts) for page.mjs into the working directory.
 """
@@ -66,6 +68,36 @@ def answer_prompts(args, login, answers):
     if code != 0:
         sys.exit(f"udb {' '.join(args)}: exit {code}\n{shown}")
     return shown
+
+
+def files_and_backups():
+    """`udb file` and `udb backup`, as the administrator."""
+    sent = b"line one\n" + os.urandom(300_000)
+    with open(f"{WORK}/report.bin", "wb") as file:
+        file.write(sent)
+    shown = run(["file", "upload", f"{WORK}/report.bin", "--content-type", "application/octet-stream"], "admin")
+    file_id = re.search(r"Uploaded (\S+):", shown)[1]
+    listed = run(["file", "list", "--prefix", "report"], "admin")
+    check("an uploaded file is listed", file_id in listed and "ACTIVE" in listed, listed)
+    out = f"{WORK}/copy.bin"
+    run(["file", "download", file_id, "--out", out], "admin")
+    check("the download is the same file", open(out, "rb").read() == sent)
+    run(["file", "download", file_id, "--out", out], "admin", ok=False)
+    run(["file", "download", file_id, "--out", out, "--force"], "admin")
+    check("a download replaces a file only with --force", True)
+    run(["file", "list"], "dana", ok=False)
+    check("a person without the right sees no file", True)
+
+    shown = run(["backup", "start"], "admin")
+    backup_id = re.search(r"Backup ([^:\s]+):", shown)[1]
+    check("the backup is listed", backup_id in run(["backup", "list"], "admin"))
+    detail = json.loads(run(["backup", "show", backup_id], "admin"))
+    check("and has the rows of the tenant", detail["rows"] > 0 and detail["tables"], detail)
+    own = json.load(open(f"{WORK}/admin.json"))["tenant_id"]
+    refused = run(["backup", "restore", backup_id, "--target-tenant", own], "admin", ok=False)
+    check("a restore needs the tenant repeated", "--confirm" in refused, refused)
+    refused = run(["backup", "restore", backup_id, "--target-tenant", own, "--confirm", own], "admin", ok=False)
+    check("a restore never writes over a tenant that has data", refused.strip() != "", refused)
 
 
 def main():
@@ -166,6 +198,9 @@ def main():
           "PG_DSN=" in text and "OPENAI" not in text and os.stat(out).st_mode & 0o077 == 0, text)
     run(["env", "pull", "--env", "prod", "--out", out], "dana", ok=False)
     check("pull never covers a file", open(out).read() == text)
+
+    if os.environ.get("UDB_MINIO_ENDPOINT"):
+        files_and_backups()
 
     run(["auth", "role", "unbind", "--principal", accounts["ali"], "--role", "ai_engineer", "--tenant", tenant], "admin")
     subprocess.run(["sleep", "12"], check=True)

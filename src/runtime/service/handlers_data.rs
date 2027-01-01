@@ -81,6 +81,22 @@ fn generic_dispatch_internal_status(
     crate::runtime::executor_utils::internal_status(backend, operation, message)
 }
 
+fn enforce_upsert_skip_unchanged(
+    manifest: &crate::generation::CatalogManifest,
+    security: &SecurityContext,
+    request: &UpsertRequest,
+) -> Result<(), Status> {
+    if !request.skip_unchanged {
+        return Ok(());
+    }
+    crate::runtime::security::enforce_skip_unchanged_export_controls(
+        manifest,
+        security,
+        &request.message_type,
+        &crate::runtime::postgres_helpers::upsert_record_json(request)?,
+    )
+}
+
 impl DataBrokerService {
     pub(crate) async fn select_inner(
         &self,
@@ -455,6 +471,9 @@ impl DataBrokerService {
         ) {
             return self.record_grpc(method, started, Err(err));
         }
+        if let Err(err) = enforce_upsert_skip_unchanged(manifest, &security, &request) {
+            return self.record_grpc(method, started, Err(err));
+        }
         let runtime = self.runtime_snapshot();
         let metadata_context = security.request_context_with_decision(&decision_id);
         // One clone for the moved closure; the original is borrowed for admission
@@ -561,6 +580,7 @@ impl DataBrokerService {
                     &item.message_type,
                     item.expected.as_ref(),
                 )?;
+                enforce_upsert_skip_unchanged(&manifest, &security_for_stream, &item)?;
                 let item_context =
                     security_for_stream.request_context_with_decision(&item_decision_id);
                 // FIX-77: admission + inflight gauge + per-item deadline +
@@ -620,6 +640,7 @@ impl DataBrokerService {
             lock_name: req.lock_name.clone(),
             fencing_token: req.fencing_token,
             require_affected: req.require_affected,
+            skip_unchanged: false,
         };
         // Authorize against the concrete target table (not "*"), so per-table
         // ABAC Allow/Deny policies actually match — matching Select/Upsert.
@@ -701,6 +722,7 @@ impl DataBrokerService {
             lock_name: req.lock_name.clone(),
             fencing_token: req.fencing_token,
             require_affected: req.require_affected,
+            skip_unchanged: req.skip_unchanged,
         };
         let decision_id = match self.authorize(&security, &message_type, "Update").await {
             Ok(id) => id,
@@ -734,6 +756,16 @@ impl DataBrokerService {
             .iter()
             .map(|increment| (increment.column.clone(), increment.delta))
             .collect();
+        if req.skip_unchanged
+            && let Err(err) = crate::runtime::security::enforce_skip_unchanged_export_controls(
+                &self.catalog.active_for(&security.project_id).manifest,
+                &security,
+                &message_type,
+                &changes,
+            )
+        {
+            return self.record_grpc("Update", started, Err(err));
+        }
         let manifest = &self.catalog.active_for(&security.project_id).manifest;
         let runtime = self.runtime_snapshot();
         let result = self
@@ -1287,7 +1319,7 @@ impl DataBrokerService {
                         QueryExecutor, ResourceAdminExecutor, SearchExecutor,
                     };
                     use futures::FutureExt as _;
-                    // bug_report.md H: a single backend executor RPC must NEVER abort
+                    // A single backend executor RPC must NEVER abort
                     // the whole broker. Run the dispatch inside catch_unwind so a Rust
                     // panic in any executor (e.g. the ClickHouse insert/HTTP path under
                     // concurrent load) fails ONLY this request as `Internal` — the

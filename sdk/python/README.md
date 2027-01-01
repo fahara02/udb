@@ -40,6 +40,15 @@ udb sdk generate --project-proto ./proto --lang python --out ./gen --entities-on
 udb sdk diff --project-proto ./proto --against ./gen/python/udb_entities_gen.py # for CI
 ```
 
+One file per proto package: add `--per-package`. Each package gets
+`udb_entities_<package>_gen.py` (dots become `_`), so two branches that change
+different packages do not change the same file. `--only acme.billing.v1`
+regenerates that package and leaves the other files as they are; an unknown name
+is refused with the known ones. A package without any entity left loses its
+generated file, and `--check` reports it. Run once without `--only` to switch
+over. Then import from the package files; the single
+`udb_entities_gen.py` is removed.
+
 For each table, `gen/python/udb_entities_gen.py` provides the `X` row TypedDict, `XKey`
 and `XBy<Unique>` key types, `XFields`, the `XColumns` column policy, `XWhere` typed
 predicates, the `XToUDBRecord` and `XFromUDBRow` mappers, `XTable(project)` and
@@ -58,6 +67,10 @@ invoice = invoices.get({"invoice_id": invoice_id})  # raises UdbNotFound when ab
 invoices.patch({"invoice_id": invoice_id}, {"paid_at": "2031-02-03T04:05:06Z"})
 invoices.patch({"invoice_id": invoice_id}, {"paid_at": None})  # clears the column
 invoices.increment({"invoice_id": invoice_id}, {"retries": 1})  # atomic on the broker
+
+# Writes only a row that differs, so a sync that runs again makes no events. True = written.
+wrote = invoices.upsert_if_changed({"invoice_id": invoice_id, "amount_cents": 1300})
+wrote = invoices.patch_if_changed({"invoice_id": invoice_id}, {"amount_cents": 1300})
 
 # A compare-and-swap, and the same with the read and the retry handled for you.
 invoices.update_if(

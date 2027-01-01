@@ -611,6 +611,161 @@ public final class AuthnServiceGrpc {
     return getValidateTokenMethod;
   }
 
+  private static volatile io.grpc.MethodDescriptor<com.udb.core.authn.services.v1.SetQuickUnlockPinRequest,
+      com.udb.core.authn.services.v1.SetQuickUnlockPinResponse> getSetQuickUnlockPinMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "SetQuickUnlockPin",
+      requestType = com.udb.core.authn.services.v1.SetQuickUnlockPinRequest.class,
+      responseType = com.udb.core.authn.services.v1.SetQuickUnlockPinResponse.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<com.udb.core.authn.services.v1.SetQuickUnlockPinRequest,
+      com.udb.core.authn.services.v1.SetQuickUnlockPinResponse> getSetQuickUnlockPinMethod() {
+    io.grpc.MethodDescriptor<com.udb.core.authn.services.v1.SetQuickUnlockPinRequest, com.udb.core.authn.services.v1.SetQuickUnlockPinResponse> getSetQuickUnlockPinMethod;
+    if ((getSetQuickUnlockPinMethod = AuthnServiceGrpc.getSetQuickUnlockPinMethod) == null) {
+      synchronized (AuthnServiceGrpc.class) {
+        if ((getSetQuickUnlockPinMethod = AuthnServiceGrpc.getSetQuickUnlockPinMethod) == null) {
+          AuthnServiceGrpc.getSetQuickUnlockPinMethod = getSetQuickUnlockPinMethod =
+              io.grpc.MethodDescriptor.<com.udb.core.authn.services.v1.SetQuickUnlockPinRequest, com.udb.core.authn.services.v1.SetQuickUnlockPinResponse>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "SetQuickUnlockPin"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  com.udb.core.authn.services.v1.SetQuickUnlockPinRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  com.udb.core.authn.services.v1.SetQuickUnlockPinResponse.getDefaultInstance()))
+              .setSchemaDescriptor(new AuthnServiceMethodDescriptorSupplier("SetQuickUnlockPin"))
+              .build();
+        }
+      }
+    }
+    return getSetQuickUnlockPinMethod;
+  }
+
+  private static volatile io.grpc.MethodDescriptor<com.udb.core.authn.services.v1.VerifyQuickUnlockPinRequest,
+      com.udb.core.authn.services.v1.VerifyQuickUnlockPinResponse> getVerifyQuickUnlockPinMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "VerifyQuickUnlockPin",
+      requestType = com.udb.core.authn.services.v1.VerifyQuickUnlockPinRequest.class,
+      responseType = com.udb.core.authn.services.v1.VerifyQuickUnlockPinResponse.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<com.udb.core.authn.services.v1.VerifyQuickUnlockPinRequest,
+      com.udb.core.authn.services.v1.VerifyQuickUnlockPinResponse> getVerifyQuickUnlockPinMethod() {
+    io.grpc.MethodDescriptor<com.udb.core.authn.services.v1.VerifyQuickUnlockPinRequest, com.udb.core.authn.services.v1.VerifyQuickUnlockPinResponse> getVerifyQuickUnlockPinMethod;
+    if ((getVerifyQuickUnlockPinMethod = AuthnServiceGrpc.getVerifyQuickUnlockPinMethod) == null) {
+      synchronized (AuthnServiceGrpc.class) {
+        if ((getVerifyQuickUnlockPinMethod = AuthnServiceGrpc.getVerifyQuickUnlockPinMethod) == null) {
+          AuthnServiceGrpc.getVerifyQuickUnlockPinMethod = getVerifyQuickUnlockPinMethod =
+              io.grpc.MethodDescriptor.<com.udb.core.authn.services.v1.VerifyQuickUnlockPinRequest, com.udb.core.authn.services.v1.VerifyQuickUnlockPinResponse>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "VerifyQuickUnlockPin"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  com.udb.core.authn.services.v1.VerifyQuickUnlockPinRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  com.udb.core.authn.services.v1.VerifyQuickUnlockPinResponse.getDefaultInstance()))
+              .setSchemaDescriptor(new AuthnServiceMethodDescriptorSupplier("VerifyQuickUnlockPin"))
+              .build();
+        }
+      }
+    }
+    return getVerifyQuickUnlockPinMethod;
+  }
+
+  private static volatile io.grpc.MethodDescriptor<com.udb.core.authn.services.v1.RemoveQuickUnlockPinRequest,
+      com.udb.core.authn.services.v1.RemoveQuickUnlockPinResponse> getRemoveQuickUnlockPinMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "RemoveQuickUnlockPin",
+      requestType = com.udb.core.authn.services.v1.RemoveQuickUnlockPinRequest.class,
+      responseType = com.udb.core.authn.services.v1.RemoveQuickUnlockPinResponse.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<com.udb.core.authn.services.v1.RemoveQuickUnlockPinRequest,
+      com.udb.core.authn.services.v1.RemoveQuickUnlockPinResponse> getRemoveQuickUnlockPinMethod() {
+    io.grpc.MethodDescriptor<com.udb.core.authn.services.v1.RemoveQuickUnlockPinRequest, com.udb.core.authn.services.v1.RemoveQuickUnlockPinResponse> getRemoveQuickUnlockPinMethod;
+    if ((getRemoveQuickUnlockPinMethod = AuthnServiceGrpc.getRemoveQuickUnlockPinMethod) == null) {
+      synchronized (AuthnServiceGrpc.class) {
+        if ((getRemoveQuickUnlockPinMethod = AuthnServiceGrpc.getRemoveQuickUnlockPinMethod) == null) {
+          AuthnServiceGrpc.getRemoveQuickUnlockPinMethod = getRemoveQuickUnlockPinMethod =
+              io.grpc.MethodDescriptor.<com.udb.core.authn.services.v1.RemoveQuickUnlockPinRequest, com.udb.core.authn.services.v1.RemoveQuickUnlockPinResponse>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "RemoveQuickUnlockPin"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  com.udb.core.authn.services.v1.RemoveQuickUnlockPinRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  com.udb.core.authn.services.v1.RemoveQuickUnlockPinResponse.getDefaultInstance()))
+              .setSchemaDescriptor(new AuthnServiceMethodDescriptorSupplier("RemoveQuickUnlockPin"))
+              .build();
+        }
+      }
+    }
+    return getRemoveQuickUnlockPinMethod;
+  }
+
+  private static volatile io.grpc.MethodDescriptor<com.udb.core.authn.services.v1.AdminResetQuickUnlockPinRequest,
+      com.udb.core.authn.services.v1.AdminResetQuickUnlockPinResponse> getAdminResetQuickUnlockPinMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "AdminResetQuickUnlockPin",
+      requestType = com.udb.core.authn.services.v1.AdminResetQuickUnlockPinRequest.class,
+      responseType = com.udb.core.authn.services.v1.AdminResetQuickUnlockPinResponse.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<com.udb.core.authn.services.v1.AdminResetQuickUnlockPinRequest,
+      com.udb.core.authn.services.v1.AdminResetQuickUnlockPinResponse> getAdminResetQuickUnlockPinMethod() {
+    io.grpc.MethodDescriptor<com.udb.core.authn.services.v1.AdminResetQuickUnlockPinRequest, com.udb.core.authn.services.v1.AdminResetQuickUnlockPinResponse> getAdminResetQuickUnlockPinMethod;
+    if ((getAdminResetQuickUnlockPinMethod = AuthnServiceGrpc.getAdminResetQuickUnlockPinMethod) == null) {
+      synchronized (AuthnServiceGrpc.class) {
+        if ((getAdminResetQuickUnlockPinMethod = AuthnServiceGrpc.getAdminResetQuickUnlockPinMethod) == null) {
+          AuthnServiceGrpc.getAdminResetQuickUnlockPinMethod = getAdminResetQuickUnlockPinMethod =
+              io.grpc.MethodDescriptor.<com.udb.core.authn.services.v1.AdminResetQuickUnlockPinRequest, com.udb.core.authn.services.v1.AdminResetQuickUnlockPinResponse>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "AdminResetQuickUnlockPin"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  com.udb.core.authn.services.v1.AdminResetQuickUnlockPinRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  com.udb.core.authn.services.v1.AdminResetQuickUnlockPinResponse.getDefaultInstance()))
+              .setSchemaDescriptor(new AuthnServiceMethodDescriptorSupplier("AdminResetQuickUnlockPin"))
+              .build();
+        }
+      }
+    }
+    return getAdminResetQuickUnlockPinMethod;
+  }
+
+  private static volatile io.grpc.MethodDescriptor<com.udb.core.authn.services.v1.GetQuickUnlockPinStatusRequest,
+      com.udb.core.authn.services.v1.GetQuickUnlockPinStatusResponse> getGetQuickUnlockPinStatusMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "GetQuickUnlockPinStatus",
+      requestType = com.udb.core.authn.services.v1.GetQuickUnlockPinStatusRequest.class,
+      responseType = com.udb.core.authn.services.v1.GetQuickUnlockPinStatusResponse.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<com.udb.core.authn.services.v1.GetQuickUnlockPinStatusRequest,
+      com.udb.core.authn.services.v1.GetQuickUnlockPinStatusResponse> getGetQuickUnlockPinStatusMethod() {
+    io.grpc.MethodDescriptor<com.udb.core.authn.services.v1.GetQuickUnlockPinStatusRequest, com.udb.core.authn.services.v1.GetQuickUnlockPinStatusResponse> getGetQuickUnlockPinStatusMethod;
+    if ((getGetQuickUnlockPinStatusMethod = AuthnServiceGrpc.getGetQuickUnlockPinStatusMethod) == null) {
+      synchronized (AuthnServiceGrpc.class) {
+        if ((getGetQuickUnlockPinStatusMethod = AuthnServiceGrpc.getGetQuickUnlockPinStatusMethod) == null) {
+          AuthnServiceGrpc.getGetQuickUnlockPinStatusMethod = getGetQuickUnlockPinStatusMethod =
+              io.grpc.MethodDescriptor.<com.udb.core.authn.services.v1.GetQuickUnlockPinStatusRequest, com.udb.core.authn.services.v1.GetQuickUnlockPinStatusResponse>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "GetQuickUnlockPinStatus"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  com.udb.core.authn.services.v1.GetQuickUnlockPinStatusRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  com.udb.core.authn.services.v1.GetQuickUnlockPinStatusResponse.getDefaultInstance()))
+              .setSchemaDescriptor(new AuthnServiceMethodDescriptorSupplier("GetQuickUnlockPinStatus"))
+              .build();
+        }
+      }
+    }
+    return getGetQuickUnlockPinStatusMethod;
+  }
+
   private static volatile io.grpc.MethodDescriptor<com.udb.core.authn.services.v1.CreateSessionRequest,
       com.udb.core.authn.services.v1.CreateSessionResponse> getCreateSessionMethod;
 
@@ -3067,6 +3222,62 @@ public final class AuthnServiceGrpc {
 
     /**
      * <pre>
+     * Set or replace the caller's own quick-unlock PIN, after the current password
+     * or a fresh second factor. People only. Needs no scope: it is the caller's
+     * own account.
+     * </pre>
+     */
+    default void setQuickUnlockPin(com.udb.core.authn.services.v1.SetQuickUnlockPinRequest request,
+        io.grpc.stub.StreamObserver<com.udb.core.authn.services.v1.SetQuickUnlockPinResponse> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getSetQuickUnlockPinMethod(), responseObserver);
+    }
+
+    /**
+     * <pre>
+     * Whether the calling, open session may be unlocked. Never signs anybody in,
+     * issues or extends no token, is no second factor and no step-up. Wrong tries
+     * are counted in the database; at the tenant's limit the PIN is locked until a
+     * new full sign-in or an admin reset.
+     * </pre>
+     */
+    default void verifyQuickUnlockPin(com.udb.core.authn.services.v1.VerifyQuickUnlockPinRequest request,
+        io.grpc.stub.StreamObserver<com.udb.core.authn.services.v1.VerifyQuickUnlockPinResponse> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getVerifyQuickUnlockPinMethod(), responseObserver);
+    }
+
+    /**
+     * <pre>
+     * Remove the caller's own quick-unlock PIN.
+     * </pre>
+     */
+    default void removeQuickUnlockPin(com.udb.core.authn.services.v1.RemoveQuickUnlockPinRequest request,
+        io.grpc.stub.StreamObserver<com.udb.core.authn.services.v1.RemoveQuickUnlockPinResponse> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getRemoveQuickUnlockPinMethod(), responseObserver);
+    }
+
+    /**
+     * <pre>
+     * A tenant admin clears a person's PIN. The admin never sets or learns one.
+     * </pre>
+     */
+    default void adminResetQuickUnlockPin(com.udb.core.authn.services.v1.AdminResetQuickUnlockPinRequest request,
+        io.grpc.stub.StreamObserver<com.udb.core.authn.services.v1.AdminResetQuickUnlockPinResponse> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getAdminResetQuickUnlockPinMethod(), responseObserver);
+    }
+
+    /**
+     * <pre>
+     * Whether a PIN is set and locked: the person's own, or for a tenant admin
+     * another person's. Never the hash.
+     * </pre>
+     */
+    default void getQuickUnlockPinStatus(com.udb.core.authn.services.v1.GetQuickUnlockPinStatusRequest request,
+        io.grpc.stub.StreamObserver<com.udb.core.authn.services.v1.GetQuickUnlockPinStatusResponse> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getGetQuickUnlockPinStatusMethod(), responseObserver);
+    }
+
+    /**
+     * <pre>
      * ── Session management ───────────────────────────────────────────────────
      * </pre>
      */
@@ -4084,6 +4295,67 @@ public final class AuthnServiceGrpc {
         io.grpc.stub.StreamObserver<com.udb.core.authn.services.v1.ValidateTokenResponse> responseObserver) {
       io.grpc.stub.ClientCalls.asyncUnaryCall(
           getChannel().newCall(getValidateTokenMethod(), getCallOptions()), request, responseObserver);
+    }
+
+    /**
+     * <pre>
+     * Set or replace the caller's own quick-unlock PIN, after the current password
+     * or a fresh second factor. People only. Needs no scope: it is the caller's
+     * own account.
+     * </pre>
+     */
+    public void setQuickUnlockPin(com.udb.core.authn.services.v1.SetQuickUnlockPinRequest request,
+        io.grpc.stub.StreamObserver<com.udb.core.authn.services.v1.SetQuickUnlockPinResponse> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getSetQuickUnlockPinMethod(), getCallOptions()), request, responseObserver);
+    }
+
+    /**
+     * <pre>
+     * Whether the calling, open session may be unlocked. Never signs anybody in,
+     * issues or extends no token, is no second factor and no step-up. Wrong tries
+     * are counted in the database; at the tenant's limit the PIN is locked until a
+     * new full sign-in or an admin reset.
+     * </pre>
+     */
+    public void verifyQuickUnlockPin(com.udb.core.authn.services.v1.VerifyQuickUnlockPinRequest request,
+        io.grpc.stub.StreamObserver<com.udb.core.authn.services.v1.VerifyQuickUnlockPinResponse> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getVerifyQuickUnlockPinMethod(), getCallOptions()), request, responseObserver);
+    }
+
+    /**
+     * <pre>
+     * Remove the caller's own quick-unlock PIN.
+     * </pre>
+     */
+    public void removeQuickUnlockPin(com.udb.core.authn.services.v1.RemoveQuickUnlockPinRequest request,
+        io.grpc.stub.StreamObserver<com.udb.core.authn.services.v1.RemoveQuickUnlockPinResponse> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getRemoveQuickUnlockPinMethod(), getCallOptions()), request, responseObserver);
+    }
+
+    /**
+     * <pre>
+     * A tenant admin clears a person's PIN. The admin never sets or learns one.
+     * </pre>
+     */
+    public void adminResetQuickUnlockPin(com.udb.core.authn.services.v1.AdminResetQuickUnlockPinRequest request,
+        io.grpc.stub.StreamObserver<com.udb.core.authn.services.v1.AdminResetQuickUnlockPinResponse> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getAdminResetQuickUnlockPinMethod(), getCallOptions()), request, responseObserver);
+    }
+
+    /**
+     * <pre>
+     * Whether a PIN is set and locked: the person's own, or for a tenant admin
+     * another person's. Never the hash.
+     * </pre>
+     */
+    public void getQuickUnlockPinStatus(com.udb.core.authn.services.v1.GetQuickUnlockPinStatusRequest request,
+        io.grpc.stub.StreamObserver<com.udb.core.authn.services.v1.GetQuickUnlockPinStatusResponse> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getGetQuickUnlockPinStatusMethod(), getCallOptions()), request, responseObserver);
     }
 
     /**
@@ -5140,6 +5412,62 @@ public final class AuthnServiceGrpc {
 
     /**
      * <pre>
+     * Set or replace the caller's own quick-unlock PIN, after the current password
+     * or a fresh second factor. People only. Needs no scope: it is the caller's
+     * own account.
+     * </pre>
+     */
+    public com.udb.core.authn.services.v1.SetQuickUnlockPinResponse setQuickUnlockPin(com.udb.core.authn.services.v1.SetQuickUnlockPinRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getSetQuickUnlockPinMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * Whether the calling, open session may be unlocked. Never signs anybody in,
+     * issues or extends no token, is no second factor and no step-up. Wrong tries
+     * are counted in the database; at the tenant's limit the PIN is locked until a
+     * new full sign-in or an admin reset.
+     * </pre>
+     */
+    public com.udb.core.authn.services.v1.VerifyQuickUnlockPinResponse verifyQuickUnlockPin(com.udb.core.authn.services.v1.VerifyQuickUnlockPinRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getVerifyQuickUnlockPinMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * Remove the caller's own quick-unlock PIN.
+     * </pre>
+     */
+    public com.udb.core.authn.services.v1.RemoveQuickUnlockPinResponse removeQuickUnlockPin(com.udb.core.authn.services.v1.RemoveQuickUnlockPinRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getRemoveQuickUnlockPinMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * A tenant admin clears a person's PIN. The admin never sets or learns one.
+     * </pre>
+     */
+    public com.udb.core.authn.services.v1.AdminResetQuickUnlockPinResponse adminResetQuickUnlockPin(com.udb.core.authn.services.v1.AdminResetQuickUnlockPinRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getAdminResetQuickUnlockPinMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * Whether a PIN is set and locked: the person's own, or for a tenant admin
+     * another person's. Never the hash.
+     * </pre>
+     */
+    public com.udb.core.authn.services.v1.GetQuickUnlockPinStatusResponse getQuickUnlockPinStatus(com.udb.core.authn.services.v1.GetQuickUnlockPinStatusRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getGetQuickUnlockPinStatusMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
      * ── Session management ───────────────────────────────────────────────────
      * </pre>
      */
@@ -6117,6 +6445,62 @@ public final class AuthnServiceGrpc {
     public com.udb.core.authn.services.v1.ValidateTokenResponse validateToken(com.udb.core.authn.services.v1.ValidateTokenRequest request) {
       return io.grpc.stub.ClientCalls.blockingUnaryCall(
           getChannel(), getValidateTokenMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * Set or replace the caller's own quick-unlock PIN, after the current password
+     * or a fresh second factor. People only. Needs no scope: it is the caller's
+     * own account.
+     * </pre>
+     */
+    public com.udb.core.authn.services.v1.SetQuickUnlockPinResponse setQuickUnlockPin(com.udb.core.authn.services.v1.SetQuickUnlockPinRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getSetQuickUnlockPinMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * Whether the calling, open session may be unlocked. Never signs anybody in,
+     * issues or extends no token, is no second factor and no step-up. Wrong tries
+     * are counted in the database; at the tenant's limit the PIN is locked until a
+     * new full sign-in or an admin reset.
+     * </pre>
+     */
+    public com.udb.core.authn.services.v1.VerifyQuickUnlockPinResponse verifyQuickUnlockPin(com.udb.core.authn.services.v1.VerifyQuickUnlockPinRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getVerifyQuickUnlockPinMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * Remove the caller's own quick-unlock PIN.
+     * </pre>
+     */
+    public com.udb.core.authn.services.v1.RemoveQuickUnlockPinResponse removeQuickUnlockPin(com.udb.core.authn.services.v1.RemoveQuickUnlockPinRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getRemoveQuickUnlockPinMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * A tenant admin clears a person's PIN. The admin never sets or learns one.
+     * </pre>
+     */
+    public com.udb.core.authn.services.v1.AdminResetQuickUnlockPinResponse adminResetQuickUnlockPin(com.udb.core.authn.services.v1.AdminResetQuickUnlockPinRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getAdminResetQuickUnlockPinMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * Whether a PIN is set and locked: the person's own, or for a tenant admin
+     * another person's. Never the hash.
+     * </pre>
+     */
+    public com.udb.core.authn.services.v1.GetQuickUnlockPinStatusResponse getQuickUnlockPinStatus(com.udb.core.authn.services.v1.GetQuickUnlockPinStatusRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getGetQuickUnlockPinStatusMethod(), getCallOptions(), request);
     }
 
     /**
@@ -7121,6 +7505,67 @@ public final class AuthnServiceGrpc {
 
     /**
      * <pre>
+     * Set or replace the caller's own quick-unlock PIN, after the current password
+     * or a fresh second factor. People only. Needs no scope: it is the caller's
+     * own account.
+     * </pre>
+     */
+    public com.google.common.util.concurrent.ListenableFuture<com.udb.core.authn.services.v1.SetQuickUnlockPinResponse> setQuickUnlockPin(
+        com.udb.core.authn.services.v1.SetQuickUnlockPinRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getSetQuickUnlockPinMethod(), getCallOptions()), request);
+    }
+
+    /**
+     * <pre>
+     * Whether the calling, open session may be unlocked. Never signs anybody in,
+     * issues or extends no token, is no second factor and no step-up. Wrong tries
+     * are counted in the database; at the tenant's limit the PIN is locked until a
+     * new full sign-in or an admin reset.
+     * </pre>
+     */
+    public com.google.common.util.concurrent.ListenableFuture<com.udb.core.authn.services.v1.VerifyQuickUnlockPinResponse> verifyQuickUnlockPin(
+        com.udb.core.authn.services.v1.VerifyQuickUnlockPinRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getVerifyQuickUnlockPinMethod(), getCallOptions()), request);
+    }
+
+    /**
+     * <pre>
+     * Remove the caller's own quick-unlock PIN.
+     * </pre>
+     */
+    public com.google.common.util.concurrent.ListenableFuture<com.udb.core.authn.services.v1.RemoveQuickUnlockPinResponse> removeQuickUnlockPin(
+        com.udb.core.authn.services.v1.RemoveQuickUnlockPinRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getRemoveQuickUnlockPinMethod(), getCallOptions()), request);
+    }
+
+    /**
+     * <pre>
+     * A tenant admin clears a person's PIN. The admin never sets or learns one.
+     * </pre>
+     */
+    public com.google.common.util.concurrent.ListenableFuture<com.udb.core.authn.services.v1.AdminResetQuickUnlockPinResponse> adminResetQuickUnlockPin(
+        com.udb.core.authn.services.v1.AdminResetQuickUnlockPinRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getAdminResetQuickUnlockPinMethod(), getCallOptions()), request);
+    }
+
+    /**
+     * <pre>
+     * Whether a PIN is set and locked: the person's own, or for a tenant admin
+     * another person's. Never the hash.
+     * </pre>
+     */
+    public com.google.common.util.concurrent.ListenableFuture<com.udb.core.authn.services.v1.GetQuickUnlockPinStatusResponse> getQuickUnlockPinStatus(
+        com.udb.core.authn.services.v1.GetQuickUnlockPinStatusRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getGetQuickUnlockPinStatusMethod(), getCallOptions()), request);
+    }
+
+    /**
+     * <pre>
      * ── Session management ───────────────────────────────────────────────────
      * </pre>
      */
@@ -7984,77 +8429,82 @@ public final class AuthnServiceGrpc {
   private static final int METHODID_LOGOUT = 16;
   private static final int METHODID_CHANGE_PASSWORD = 17;
   private static final int METHODID_VALIDATE_TOKEN = 18;
-  private static final int METHODID_CREATE_SESSION = 19;
-  private static final int METHODID_REFRESH_SESSION = 20;
-  private static final int METHODID_GET_SESSION = 21;
-  private static final int METHODID_LIST_SESSIONS = 22;
-  private static final int METHODID_REVOKE_SESSION = 23;
-  private static final int METHODID_VALIDATE_CSRF = 24;
-  private static final int METHODID_ENROLL_MFA = 25;
-  private static final int METHODID_CONFIRM_MFAENROLLMENT = 26;
-  private static final int METHODID_GENERATE_RECOVERY_CODES = 27;
-  private static final int METHODID_PUT_MFA_POLICY = 28;
-  private static final int METHODID_GET_MFA_POLICY = 29;
-  private static final int METHODID_FORGOT_PASSWORD = 30;
-  private static final int METHODID_RESET_PASSWORD = 31;
-  private static final int METHODID_INTROSPECT_TOKEN = 32;
-  private static final int METHODID_SEND_PHONE_VERIFICATION = 33;
-  private static final int METHODID_GET_JWKS = 34;
-  private static final int METHODID_START_WEB_AUTHN_REGISTRATION = 35;
-  private static final int METHODID_FINISH_WEB_AUTHN_REGISTRATION = 36;
-  private static final int METHODID_START_WEB_AUTHN_AUTHENTICATION = 37;
-  private static final int METHODID_FINISH_WEB_AUTHN_AUTHENTICATION = 38;
-  private static final int METHODID_LIST_DEVICES = 39;
-  private static final int METHODID_REVOKE_DEVICE = 40;
-  private static final int METHODID_ADMIN_REVOKE_SESSION = 41;
-  private static final int METHODID_ADMIN_REVOKE_ALL_USER_SESSIONS = 42;
-  private static final int METHODID_ADMIN_REVOKE_ALL_TENANT_SESSIONS = 43;
-  private static final int METHODID_EMERGENCY_REVOKE = 44;
-  private static final int METHODID_ISSUE_MFA_CHALLENGE = 45;
-  private static final int METHODID_VERIFY_MFA_CHALLENGE = 46;
-  private static final int METHODID_LIST_MFA_FACTORS = 47;
-  private static final int METHODID_DISABLE_MFA_FACTOR = 48;
-  private static final int METHODID_RENAME_PASSKEY = 49;
-  private static final int METHODID_REVOKE_RECOVERY_CODES = 50;
-  private static final int METHODID_ADMIN_RESET_MFA = 51;
-  private static final int METHODID_LIST_WEB_AUTHN_CREDENTIALS = 52;
-  private static final int METHODID_DELETE_WEB_AUTHN_CREDENTIAL = 53;
-  private static final int METHODID_CREATE_SERVICE_ACCOUNT_GRANT = 54;
-  private static final int METHODID_GET_SERVICE_ACCOUNT_GRANT = 55;
-  private static final int METHODID_LIST_SERVICE_ACCOUNT_GRANTS = 56;
-  private static final int METHODID_REPLACE_SERVICE_ACCOUNT_GRANT = 57;
-  private static final int METHODID_ROTATE_SERVICE_ACCOUNT_IDENTITY = 58;
-  private static final int METHODID_TRANSFER_SERVICE_ACCOUNT_GRANT = 59;
-  private static final int METHODID_REVOKE_SERVICE_ACCOUNT_GRANT = 60;
-  private static final int METHODID_CREATE_CERTIFICATE_BINDING = 61;
-  private static final int METHODID_LIST_CERTIFICATE_BINDINGS = 62;
-  private static final int METHODID_REVOKE_CERTIFICATE_BINDING = 63;
-  private static final int METHODID_CREATE_SERVICE_ACCOUNT_TENANT_MEMBERSHIP = 64;
-  private static final int METHODID_LIST_SERVICE_ACCOUNT_TENANT_MEMBERSHIPS = 65;
-  private static final int METHODID_REVOKE_SERVICE_ACCOUNT_TENANT_MEMBERSHIP = 66;
-  private static final int METHODID_LIST_OWN_TENANT_MEMBERSHIPS = 67;
-  private static final int METHODID_EXCHANGE_SERVICE_TOKEN_FOR_TENANT = 68;
-  private static final int METHODID_EXCHANGE_TOKEN_FOR_JOB = 69;
-  private static final int METHODID_PUT_TENANT_AUTH_POLICY = 70;
-  private static final int METHODID_GET_TENANT_AUTH_POLICY = 71;
-  private static final int METHODID_SEND_LOGIN_OTP = 72;
-  private static final int METHODID_LOGIN_WITH_OTP = 73;
-  private static final int METHODID_START_OIDC_LOGIN = 74;
-  private static final int METHODID_FINISH_OIDC_LOGIN = 75;
-  private static final int METHODID_LOGIN_WITH_OIDC_ID_TOKEN = 76;
-  private static final int METHODID_CREATE_INVITATION = 77;
-  private static final int METHODID_LIST_INVITATIONS = 78;
-  private static final int METHODID_REVOKE_INVITATION = 79;
-  private static final int METHODID_RESEND_INVITATION = 80;
-  private static final int METHODID_GET_INVITATION = 81;
-  private static final int METHODID_START_INVITATION_ACCEPTANCE = 82;
-  private static final int METHODID_ACCEPT_INVITATION = 83;
-  private static final int METHODID_CHECK_STEP_UP = 84;
-  private static final int METHODID_START_DEVICE_AUTHORIZATION = 85;
-  private static final int METHODID_GET_DEVICE_AUTHORIZATION = 86;
-  private static final int METHODID_APPROVE_DEVICE_AUTHORIZATION = 87;
-  private static final int METHODID_DENY_DEVICE_AUTHORIZATION = 88;
-  private static final int METHODID_POLL_DEVICE_AUTHORIZATION = 89;
+  private static final int METHODID_SET_QUICK_UNLOCK_PIN = 19;
+  private static final int METHODID_VERIFY_QUICK_UNLOCK_PIN = 20;
+  private static final int METHODID_REMOVE_QUICK_UNLOCK_PIN = 21;
+  private static final int METHODID_ADMIN_RESET_QUICK_UNLOCK_PIN = 22;
+  private static final int METHODID_GET_QUICK_UNLOCK_PIN_STATUS = 23;
+  private static final int METHODID_CREATE_SESSION = 24;
+  private static final int METHODID_REFRESH_SESSION = 25;
+  private static final int METHODID_GET_SESSION = 26;
+  private static final int METHODID_LIST_SESSIONS = 27;
+  private static final int METHODID_REVOKE_SESSION = 28;
+  private static final int METHODID_VALIDATE_CSRF = 29;
+  private static final int METHODID_ENROLL_MFA = 30;
+  private static final int METHODID_CONFIRM_MFAENROLLMENT = 31;
+  private static final int METHODID_GENERATE_RECOVERY_CODES = 32;
+  private static final int METHODID_PUT_MFA_POLICY = 33;
+  private static final int METHODID_GET_MFA_POLICY = 34;
+  private static final int METHODID_FORGOT_PASSWORD = 35;
+  private static final int METHODID_RESET_PASSWORD = 36;
+  private static final int METHODID_INTROSPECT_TOKEN = 37;
+  private static final int METHODID_SEND_PHONE_VERIFICATION = 38;
+  private static final int METHODID_GET_JWKS = 39;
+  private static final int METHODID_START_WEB_AUTHN_REGISTRATION = 40;
+  private static final int METHODID_FINISH_WEB_AUTHN_REGISTRATION = 41;
+  private static final int METHODID_START_WEB_AUTHN_AUTHENTICATION = 42;
+  private static final int METHODID_FINISH_WEB_AUTHN_AUTHENTICATION = 43;
+  private static final int METHODID_LIST_DEVICES = 44;
+  private static final int METHODID_REVOKE_DEVICE = 45;
+  private static final int METHODID_ADMIN_REVOKE_SESSION = 46;
+  private static final int METHODID_ADMIN_REVOKE_ALL_USER_SESSIONS = 47;
+  private static final int METHODID_ADMIN_REVOKE_ALL_TENANT_SESSIONS = 48;
+  private static final int METHODID_EMERGENCY_REVOKE = 49;
+  private static final int METHODID_ISSUE_MFA_CHALLENGE = 50;
+  private static final int METHODID_VERIFY_MFA_CHALLENGE = 51;
+  private static final int METHODID_LIST_MFA_FACTORS = 52;
+  private static final int METHODID_DISABLE_MFA_FACTOR = 53;
+  private static final int METHODID_RENAME_PASSKEY = 54;
+  private static final int METHODID_REVOKE_RECOVERY_CODES = 55;
+  private static final int METHODID_ADMIN_RESET_MFA = 56;
+  private static final int METHODID_LIST_WEB_AUTHN_CREDENTIALS = 57;
+  private static final int METHODID_DELETE_WEB_AUTHN_CREDENTIAL = 58;
+  private static final int METHODID_CREATE_SERVICE_ACCOUNT_GRANT = 59;
+  private static final int METHODID_GET_SERVICE_ACCOUNT_GRANT = 60;
+  private static final int METHODID_LIST_SERVICE_ACCOUNT_GRANTS = 61;
+  private static final int METHODID_REPLACE_SERVICE_ACCOUNT_GRANT = 62;
+  private static final int METHODID_ROTATE_SERVICE_ACCOUNT_IDENTITY = 63;
+  private static final int METHODID_TRANSFER_SERVICE_ACCOUNT_GRANT = 64;
+  private static final int METHODID_REVOKE_SERVICE_ACCOUNT_GRANT = 65;
+  private static final int METHODID_CREATE_CERTIFICATE_BINDING = 66;
+  private static final int METHODID_LIST_CERTIFICATE_BINDINGS = 67;
+  private static final int METHODID_REVOKE_CERTIFICATE_BINDING = 68;
+  private static final int METHODID_CREATE_SERVICE_ACCOUNT_TENANT_MEMBERSHIP = 69;
+  private static final int METHODID_LIST_SERVICE_ACCOUNT_TENANT_MEMBERSHIPS = 70;
+  private static final int METHODID_REVOKE_SERVICE_ACCOUNT_TENANT_MEMBERSHIP = 71;
+  private static final int METHODID_LIST_OWN_TENANT_MEMBERSHIPS = 72;
+  private static final int METHODID_EXCHANGE_SERVICE_TOKEN_FOR_TENANT = 73;
+  private static final int METHODID_EXCHANGE_TOKEN_FOR_JOB = 74;
+  private static final int METHODID_PUT_TENANT_AUTH_POLICY = 75;
+  private static final int METHODID_GET_TENANT_AUTH_POLICY = 76;
+  private static final int METHODID_SEND_LOGIN_OTP = 77;
+  private static final int METHODID_LOGIN_WITH_OTP = 78;
+  private static final int METHODID_START_OIDC_LOGIN = 79;
+  private static final int METHODID_FINISH_OIDC_LOGIN = 80;
+  private static final int METHODID_LOGIN_WITH_OIDC_ID_TOKEN = 81;
+  private static final int METHODID_CREATE_INVITATION = 82;
+  private static final int METHODID_LIST_INVITATIONS = 83;
+  private static final int METHODID_REVOKE_INVITATION = 84;
+  private static final int METHODID_RESEND_INVITATION = 85;
+  private static final int METHODID_GET_INVITATION = 86;
+  private static final int METHODID_START_INVITATION_ACCEPTANCE = 87;
+  private static final int METHODID_ACCEPT_INVITATION = 88;
+  private static final int METHODID_CHECK_STEP_UP = 89;
+  private static final int METHODID_START_DEVICE_AUTHORIZATION = 90;
+  private static final int METHODID_GET_DEVICE_AUTHORIZATION = 91;
+  private static final int METHODID_APPROVE_DEVICE_AUTHORIZATION = 92;
+  private static final int METHODID_DENY_DEVICE_AUTHORIZATION = 93;
+  private static final int METHODID_POLL_DEVICE_AUTHORIZATION = 94;
 
   private static final class MethodHandlers<Req, Resp> implements
       io.grpc.stub.ServerCalls.UnaryMethod<Req, Resp>,
@@ -8148,6 +8598,26 @@ public final class AuthnServiceGrpc {
         case METHODID_VALIDATE_TOKEN:
           serviceImpl.validateToken((com.udb.core.authn.services.v1.ValidateTokenRequest) request,
               (io.grpc.stub.StreamObserver<com.udb.core.authn.services.v1.ValidateTokenResponse>) responseObserver);
+          break;
+        case METHODID_SET_QUICK_UNLOCK_PIN:
+          serviceImpl.setQuickUnlockPin((com.udb.core.authn.services.v1.SetQuickUnlockPinRequest) request,
+              (io.grpc.stub.StreamObserver<com.udb.core.authn.services.v1.SetQuickUnlockPinResponse>) responseObserver);
+          break;
+        case METHODID_VERIFY_QUICK_UNLOCK_PIN:
+          serviceImpl.verifyQuickUnlockPin((com.udb.core.authn.services.v1.VerifyQuickUnlockPinRequest) request,
+              (io.grpc.stub.StreamObserver<com.udb.core.authn.services.v1.VerifyQuickUnlockPinResponse>) responseObserver);
+          break;
+        case METHODID_REMOVE_QUICK_UNLOCK_PIN:
+          serviceImpl.removeQuickUnlockPin((com.udb.core.authn.services.v1.RemoveQuickUnlockPinRequest) request,
+              (io.grpc.stub.StreamObserver<com.udb.core.authn.services.v1.RemoveQuickUnlockPinResponse>) responseObserver);
+          break;
+        case METHODID_ADMIN_RESET_QUICK_UNLOCK_PIN:
+          serviceImpl.adminResetQuickUnlockPin((com.udb.core.authn.services.v1.AdminResetQuickUnlockPinRequest) request,
+              (io.grpc.stub.StreamObserver<com.udb.core.authn.services.v1.AdminResetQuickUnlockPinResponse>) responseObserver);
+          break;
+        case METHODID_GET_QUICK_UNLOCK_PIN_STATUS:
+          serviceImpl.getQuickUnlockPinStatus((com.udb.core.authn.services.v1.GetQuickUnlockPinStatusRequest) request,
+              (io.grpc.stub.StreamObserver<com.udb.core.authn.services.v1.GetQuickUnlockPinStatusResponse>) responseObserver);
           break;
         case METHODID_CREATE_SESSION:
           serviceImpl.createSession((com.udb.core.authn.services.v1.CreateSessionRequest) request,
@@ -8584,6 +9054,41 @@ public final class AuthnServiceGrpc {
               com.udb.core.authn.services.v1.ValidateTokenRequest,
               com.udb.core.authn.services.v1.ValidateTokenResponse>(
                 service, METHODID_VALIDATE_TOKEN)))
+        .<com.udb.core.authn.services.v1.SetQuickUnlockPinRequest, com.udb.core.authn.services.v1.SetQuickUnlockPinResponse>addMethod(
+          getSetQuickUnlockPinMethod(),
+          io.grpc.stub.ServerCalls.<com.udb.core.authn.services.v1.SetQuickUnlockPinRequest, com.udb.core.authn.services.v1.SetQuickUnlockPinResponse>asyncUnaryCall(
+            new MethodHandlers<
+              com.udb.core.authn.services.v1.SetQuickUnlockPinRequest,
+              com.udb.core.authn.services.v1.SetQuickUnlockPinResponse>(
+                service, METHODID_SET_QUICK_UNLOCK_PIN)))
+        .<com.udb.core.authn.services.v1.VerifyQuickUnlockPinRequest, com.udb.core.authn.services.v1.VerifyQuickUnlockPinResponse>addMethod(
+          getVerifyQuickUnlockPinMethod(),
+          io.grpc.stub.ServerCalls.<com.udb.core.authn.services.v1.VerifyQuickUnlockPinRequest, com.udb.core.authn.services.v1.VerifyQuickUnlockPinResponse>asyncUnaryCall(
+            new MethodHandlers<
+              com.udb.core.authn.services.v1.VerifyQuickUnlockPinRequest,
+              com.udb.core.authn.services.v1.VerifyQuickUnlockPinResponse>(
+                service, METHODID_VERIFY_QUICK_UNLOCK_PIN)))
+        .<com.udb.core.authn.services.v1.RemoveQuickUnlockPinRequest, com.udb.core.authn.services.v1.RemoveQuickUnlockPinResponse>addMethod(
+          getRemoveQuickUnlockPinMethod(),
+          io.grpc.stub.ServerCalls.<com.udb.core.authn.services.v1.RemoveQuickUnlockPinRequest, com.udb.core.authn.services.v1.RemoveQuickUnlockPinResponse>asyncUnaryCall(
+            new MethodHandlers<
+              com.udb.core.authn.services.v1.RemoveQuickUnlockPinRequest,
+              com.udb.core.authn.services.v1.RemoveQuickUnlockPinResponse>(
+                service, METHODID_REMOVE_QUICK_UNLOCK_PIN)))
+        .<com.udb.core.authn.services.v1.AdminResetQuickUnlockPinRequest, com.udb.core.authn.services.v1.AdminResetQuickUnlockPinResponse>addMethod(
+          getAdminResetQuickUnlockPinMethod(),
+          io.grpc.stub.ServerCalls.<com.udb.core.authn.services.v1.AdminResetQuickUnlockPinRequest, com.udb.core.authn.services.v1.AdminResetQuickUnlockPinResponse>asyncUnaryCall(
+            new MethodHandlers<
+              com.udb.core.authn.services.v1.AdminResetQuickUnlockPinRequest,
+              com.udb.core.authn.services.v1.AdminResetQuickUnlockPinResponse>(
+                service, METHODID_ADMIN_RESET_QUICK_UNLOCK_PIN)))
+        .<com.udb.core.authn.services.v1.GetQuickUnlockPinStatusRequest, com.udb.core.authn.services.v1.GetQuickUnlockPinStatusResponse>addMethod(
+          getGetQuickUnlockPinStatusMethod(),
+          io.grpc.stub.ServerCalls.<com.udb.core.authn.services.v1.GetQuickUnlockPinStatusRequest, com.udb.core.authn.services.v1.GetQuickUnlockPinStatusResponse>asyncUnaryCall(
+            new MethodHandlers<
+              com.udb.core.authn.services.v1.GetQuickUnlockPinStatusRequest,
+              com.udb.core.authn.services.v1.GetQuickUnlockPinStatusResponse>(
+                service, METHODID_GET_QUICK_UNLOCK_PIN_STATUS)))
         .<com.udb.core.authn.services.v1.CreateSessionRequest, com.udb.core.authn.services.v1.CreateSessionResponse>addMethod(
           getCreateSessionMethod(),
           io.grpc.stub.ServerCalls.<com.udb.core.authn.services.v1.CreateSessionRequest, com.udb.core.authn.services.v1.CreateSessionResponse>asyncUnaryCall(
@@ -9148,6 +9653,11 @@ public final class AuthnServiceGrpc {
               .addMethod(getLogoutMethod())
               .addMethod(getChangePasswordMethod())
               .addMethod(getValidateTokenMethod())
+              .addMethod(getSetQuickUnlockPinMethod())
+              .addMethod(getVerifyQuickUnlockPinMethod())
+              .addMethod(getRemoveQuickUnlockPinMethod())
+              .addMethod(getAdminResetQuickUnlockPinMethod())
+              .addMethod(getGetQuickUnlockPinStatusMethod())
               .addMethod(getCreateSessionMethod())
               .addMethod(getRefreshSessionMethod())
               .addMethod(getGetSessionMethod())

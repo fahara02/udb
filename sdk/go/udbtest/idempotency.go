@@ -107,8 +107,15 @@ func validateTxGuards(received []*entityv1.Mutation) error {
 					FieldViolations: []*entityv1.ErrorFieldViolation{{Field: "idempotency_key", Description: "must be empty or contain no whitespace or control characters"}}}}
 		}
 		switch operation {
-		case "upsert", "update", "delete":
+		case "upsert", "update":
+		case "delete":
+			if m.GetSkipUnchanged() {
+				return skipUnchangedRefusal(index)
+			}
 		default:
+			if m.GetSkipUnchanged() {
+				return skipUnchangedRefusal(index)
+			}
 			if m.GetRequireAffected() != 0 {
 				return &refusal{code: codes.InvalidArgument, message: "require_affected requires an upsert, update or delete mutation",
 					detail: &entityv1.ErrorDetail{Kind: entityv1.ErrorKind_ERROR_KIND_VALIDATION,
@@ -118,6 +125,13 @@ func validateTxGuards(received []*entityv1.Mutation) error {
 		}
 	}
 	return nil
+}
+
+func skipUnchangedRefusal(index int) error {
+	return &refusal{code: codes.InvalidArgument, message: "skip_unchanged requires an upsert or update mutation",
+		detail: &entityv1.ErrorDetail{Kind: entityv1.ErrorKind_ERROR_KIND_VALIDATION,
+			FieldViolations: []*entityv1.ErrorFieldViolation{{Field: fmt.Sprintf("mutations[%d].skip_unchanged", index),
+				Description: "only supported on upsert and update mutations"}}}}
 }
 
 // keyedTxMutationLocked keeps a receipt per keyed relational mutation, in a
@@ -134,10 +148,10 @@ func (f *Fake) keyedTxMutationLocked(identity Identity, m *entityv1.Mutation) er
 	switch m.GetOperation() {
 	case "upsert":
 		request = &entityv1.UpsertRequest{MessageType: m.GetMessageType(), RecordJson: m.GetRecordJson(), Payload: m.GetPayload(),
-			ConflictFields: m.GetConflictFields(), Expected: m.GetExpected()}
+			ConflictFields: m.GetConflictFields(), Expected: m.GetExpected(), SkipUnchanged: m.GetSkipUnchanged()}
 	case "update":
 		request = &entityv1.UpdateRequest{MessageType: m.GetMessageType(), Filter: m.GetFilter(), Changes: m.GetChanges(),
-			Increments: m.GetIncrements(), Expected: m.GetExpected()}
+			Increments: m.GetIncrements(), Expected: m.GetExpected(), SkipUnchanged: m.GetSkipUnchanged()}
 	default:
 		request = &entityv1.DeleteRequest{MessageType: m.GetMessageType(), Filter: m.GetFilter(), Expected: m.GetExpected()}
 	}
@@ -177,6 +191,9 @@ func (f *Fake) keyedTxMutationLocked(identity Identity, m *entityv1.Mutation) er
 
 func (e *entity) mutationInputs(identity Identity, request proto.Message) (map[string]any, error) {
 	inputs := map[string]any{"expected": nil}
+	if guarded, ok := request.(interface{ GetSkipUnchanged() bool }); ok && guarded.GetSkipUnchanged() {
+		inputs["skip_unchanged"] = true
+	}
 	var filter map[string]any
 	switch req := request.(type) {
 	case *entityv1.UpsertRequest:

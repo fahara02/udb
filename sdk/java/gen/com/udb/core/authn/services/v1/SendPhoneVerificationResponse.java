@@ -92,7 +92,7 @@ private static final long serialVersionUID = 0L;
    * Dev-only echo of the plaintext PHONE_VERIFICATION OTP code, populated ONLY when
    * the broker runs with UDB_OTP_DEV_ECHO=1 (non-production posture). Empty in
    * production. Lets conformance harnesses complete VerifyOTP without an SMS
-   * delivery channel. bug_report.md F/Lane-2.
+   * delivery channel.
    * </pre>
    *
    * <code>string dev_otp_code = 2 [json_name = "devOtpCode"];</code>
@@ -116,7 +116,7 @@ private static final long serialVersionUID = 0L;
    * Dev-only echo of the plaintext PHONE_VERIFICATION OTP code, populated ONLY when
    * the broker runs with UDB_OTP_DEV_ECHO=1 (non-production posture). Empty in
    * production. Lets conformance harnesses complete VerifyOTP without an SMS
-   * delivery channel. bug_report.md F/Lane-2.
+   * delivery channel.
    * </pre>
    *
    * <code>string dev_otp_code = 2 [json_name = "devOtpCode"];</code>
@@ -533,7 +533,7 @@ private static final long serialVersionUID = 0L;
      * Dev-only echo of the plaintext PHONE_VERIFICATION OTP code, populated ONLY when
      * the broker runs with UDB_OTP_DEV_ECHO=1 (non-production posture). Empty in
      * production. Lets conformance harnesses complete VerifyOTP without an SMS
-     * delivery channel. bug_report.md F/Lane-2.
+     * delivery channel.
      * </pre>
      *
      * <code>string dev_otp_code = 2 [json_name = "devOtpCode"];</code>
@@ -556,7 +556,7 @@ private static final long serialVersionUID = 0L;
      * Dev-only echo of the plaintext PHONE_VERIFICATION OTP code, populated ONLY when
      * the broker runs with UDB_OTP_DEV_ECHO=1 (non-production posture). Empty in
      * production. Lets conformance harnesses complete VerifyOTP without an SMS
-     * delivery channel. bug_report.md F/Lane-2.
+     * delivery channel.
      * </pre>
      *
      * <code>string dev_otp_code = 2 [json_name = "devOtpCode"];</code>
@@ -580,7 +580,7 @@ private static final long serialVersionUID = 0L;
      * Dev-only echo of the plaintext PHONE_VERIFICATION OTP code, populated ONLY when
      * the broker runs with UDB_OTP_DEV_ECHO=1 (non-production posture). Empty in
      * production. Lets conformance harnesses complete VerifyOTP without an SMS
-     * delivery channel. bug_report.md F/Lane-2.
+     * delivery channel.
      * </pre>
      *
      * <code>string dev_otp_code = 2 [json_name = "devOtpCode"];</code>
@@ -600,7 +600,7 @@ private static final long serialVersionUID = 0L;
      * Dev-only echo of the plaintext PHONE_VERIFICATION OTP code, populated ONLY when
      * the broker runs with UDB_OTP_DEV_ECHO=1 (non-production posture). Empty in
      * production. Lets conformance harnesses complete VerifyOTP without an SMS
-     * delivery channel. bug_report.md F/Lane-2.
+     * delivery channel.
      * </pre>
      *
      * <code>string dev_otp_code = 2 [json_name = "devOtpCode"];</code>
@@ -617,7 +617,7 @@ private static final long serialVersionUID = 0L;
      * Dev-only echo of the plaintext PHONE_VERIFICATION OTP code, populated ONLY when
      * the broker runs with UDB_OTP_DEV_ECHO=1 (non-production posture). Empty in
      * production. Lets conformance harnesses complete VerifyOTP without an SMS
-     * delivery channel. bug_report.md F/Lane-2.
+     * delivery channel.
      * </pre>
      *
      * <code>string dev_otp_code = 2 [json_name = "devOtpCode"];</code>

@@ -69,7 +69,7 @@ async fn live_minio_storage_object_delete_roundtrip() {
     assert!(after.is_err(), "object must be gone after delete");
 }
 
-/// Regression for the FinalizeUpload bug (bug_report.md §R): `object_exists_backend_target`
+/// Regression for the FinalizeUpload bug: `object_exists_backend_target`
 /// is the HEAD FinalizeUpload runs before marking a file ACTIVE. S3 answers a HEAD
 /// for a MISSING object with a bodiless 404 whose SDK Display is a generic "service
 /// error" (no "NotFound"/"404" text), so the old Display-string classification

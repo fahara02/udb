@@ -44,7 +44,7 @@ public final class TenantAuthPolicyProto {
       "olicy.proto\022\030udb.core.authn.entity.v1\032\037g" +
       "oogle/protobuf/timestamp.proto\032\033udb/core" +
       "/common/v1/db.proto\032!udb/core/common/v1/" +
-      "security.proto\"\217\013\n\020TenantAuthPolicy\022A\n\tt" +
+      "security.proto\"\251\014\n\020TenantAuthPolicy\022A\n\tt" +
       "enant_id\030\001 \001(\tB$\202\267\030 \n\ttenant_id\022\014VARCHAR" +
       "(120)\030\001(\001\230\002\001R\010tenantId\022U\n\021password_requi" +
       "red\030\002 \001(\010B(\202\267\030$\n\021password_required\022\007BOOL" +
@@ -66,27 +66,31 @@ public final class TenantAuthPolicyProto {
       "\202\267\030\"\n\nupdated_at\022\013TIMESTAMPTZ\030\001:\005now()R\t" +
       "updatedAt\022c\n\026device_sign_in_enabled\030\n \001(" +
       "\010B.\202\267\030*\n\026device_sign_in_enabled\022\007BOOLEAN" +
-      "\030\001:\005FALSER\023deviceSignInEnabled:\217\004\372\266\030\375\002\n\024" +
-      "tenant_auth_policies\022\tudb_authn\030\035 \001*jPer" +
-      "-tenant sign-in policy: password require" +
-      "ment, passwordless channels, magic-link " +
-      "base URL, step-up rules8\001@\001b\231\001\n\020tenant_i" +
-      "solation\032\202\001((tenant_id::text = current_s" +
-      "etting(\'app.current_tenant_id\', true)::t" +
-      "ext) OR current_setting(\'app.platform_ad" +
-      "min\', true) = \'true\')(\001\352\001\007primary\362\001\"udb." +
-      "authn.tenant_auth_policies.cdc\372\001\032udb:aut" +
-      "hn:read-auth-policy\212\262\031\210\001\n\006tenant\032\ttenant" +
-      "_id*4tenant_id = current_setting(\'app.cu" +
-      "rrent_tenant_id\')2\004none:\014authn.policyH\002R" +
-      "\006tenantZ\010standardr\025tenant.data_residency" +
-      "B\200\002\n\034com.udb.core.authn.entity.v1B\025Tenan" +
-      "tAuthPolicyProtoP\001ZDgithub.com/fahara02/" +
-      "udb/sdk/go/gen/udb/core/authn/entity/v1;" +
-      "entityv1\242\002\004UCAE\252\002\030Udb.Core.Authn.Entity." +
-      "V1\312\002\030Udb\\Core\\Authn\\Entity\\V1\342\002$Udb\\GPBM" +
-      "etadata\\Core\\Authn\\Entity\\V1\352\002\034Udb::Core" +
-      "::Authn::Entity::V1b\006proto3"
+      "\030\001:\005FALSER\023deviceSignInEnabled\022H\n\016pin_mi" +
+      "n_length\030\013 \001(\005B\"\202\267\030\036\n\016pin_min_length\022\007IN" +
+      "TEGER\030\001:\0014R\014pinMinLength\022N\n\020pin_max_atte" +
+      "mpts\030\014 \001(\005B$\202\267\030 \n\020pin_max_attempts\022\007INTE" +
+      "GER\030\001:\0015R\016pinMaxAttempts:\217\004\372\266\030\375\002\n\024tenant" +
+      "_auth_policies\022\tudb_authn\030\035 \001*jPer-tenan" +
+      "t sign-in policy: password requirement, " +
+      "passwordless channels, magic-link base U" +
+      "RL, step-up rules8\001@\001b\231\001\n\020tenant_isolati" +
+      "on\032\202\001((tenant_id::text = current_setting" +
+      "(\'app.current_tenant_id\', true)::text) O" +
+      "R current_setting(\'app.platform_admin\', " +
+      "true) = \'true\')(\001\352\001\007primary\362\001\"udb.authn." +
+      "tenant_auth_policies.cdc\372\001\032udb:authn:rea" +
+      "d-auth-policy\212\262\031\210\001\n\006tenant\032\ttenant_id*4t" +
+      "enant_id = current_setting(\'app.current_" +
+      "tenant_id\')2\004none:\014authn.policyH\002R\006tenan" +
+      "tZ\010standardr\025tenant.data_residencyB\200\002\n\034c" +
+      "om.udb.core.authn.entity.v1B\025TenantAuthP" +
+      "olicyProtoP\001ZDgithub.com/fahara02/udb/sd" +
+      "k/go/gen/udb/core/authn/entity/v1;entity" +
+      "v1\242\002\004UCAE\252\002\030Udb.Core.Authn.Entity.V1\312\002\030U" +
+      "db\\Core\\Authn\\Entity\\V1\342\002$Udb\\GPBMetadat" +
+      "a\\Core\\Authn\\Entity\\V1\352\002\034Udb::Core::Auth" +
+      "n::Entity::V1b\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -100,7 +104,7 @@ public final class TenantAuthPolicyProto {
     internal_static_udb_core_authn_entity_v1_TenantAuthPolicy_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_udb_core_authn_entity_v1_TenantAuthPolicy_descriptor,
-        new java.lang.String[] { "TenantId", "PasswordRequired", "PasswordlessChannelsJson", "MagicLinkBaseUrl", "StepUpRulesJson", "Revision", "UpdatedBy", "CreatedAt", "UpdatedAt", "DeviceSignInEnabled", });
+        new java.lang.String[] { "TenantId", "PasswordRequired", "PasswordlessChannelsJson", "MagicLinkBaseUrl", "StepUpRulesJson", "Revision", "UpdatedBy", "CreatedAt", "UpdatedAt", "DeviceSignInEnabled", "PinMinLength", "PinMaxAttempts", });
     descriptor.resolveAllFeaturesImmutable();
     com.google.protobuf.TimestampProto.getDescriptor();
     com.udb.core.common.v1.DbProto.getDescriptor();

@@ -596,3 +596,38 @@ fn delivery_refuses_a_signing_secret_it_cannot_decrypt() {
     assert!(err.contains("no decryption key"), "{err}");
     assert!(resolve_signing_secret(Ok(String::new())).is_err());
 }
+
+/// A retry is owed by its delivery row, not by the journal window: the retry
+/// loader takes only unfinished rows that are due, and the journal loader
+/// leaves every pair that has a row to it.
+#[test]
+fn unfinished_deliveries_are_resumed_from_their_rows() {
+    let delivery = super::model::delivery_model();
+    let retries = super::worker::webhook_due_retries_sql();
+    let next = delivery.q("next_attempt_at");
+    assert!(
+        retries.contains(&format!("(d.{next} IS NULL OR d.{next} <= now())")),
+        "{retries}"
+    );
+    let journal = super::worker::webhook_delivery_jobs_sql("udb_system.udb_cdc_event_journal");
+    assert!(
+        journal.contains("IN ($4, $5, 'PENDING', 'FAILED')"),
+        "{journal}"
+    );
+}
+
+#[test]
+fn a_redelivery_call_cannot_change_the_endpoint() {
+    let only = webhook_pb::UpdateEndpointRequest {
+        tenant_id: "t".to_string(),
+        endpoint_id: "e".to_string(),
+        redeliver_delivery_id: "d".to_string(),
+        ..Default::default()
+    };
+    assert!(super::handlers::require_redelivery_only(&only).is_ok());
+    let mixed = webhook_pb::UpdateEndpointRequest {
+        url: "https://example.com/hook".to_string(),
+        ..only
+    };
+    assert!(super::handlers::require_redelivery_only(&mixed).is_err());
+}

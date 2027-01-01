@@ -7,9 +7,9 @@ package com.udb.core.apikey.services.v1;
 
 /**
  * <pre>
- * Rotate a key: mint a fresh secret under the same key record + lineage, return
- * the new plain key ONCE, and invalidate the old secret. The rotated key keeps
- * the same key_id, owner, scopes, tenant, and project (rotation lineage).
+ * Rotate a key: mint a successor with the same owner, scopes, tenant and
+ * project, return the new plain key ONCE, and end the old key: at once, or
+ * after `overlap_seconds` so a running service can switch without a gap.
  * </pre>
  *
  * Protobuf type {@code udb.core.apikey.services.v1.RotateApiKeyRequest}
@@ -156,6 +156,23 @@ private static final long serialVersionUID = 0L;
     return context_ == null ? com.udb.core.common.v1.RequestContext.getDefaultInstance() : context_;
   }
 
+  public static final int OVERLAP_SECONDS_FIELD_NUMBER = 4;
+  private long overlapSeconds_ = 0L;
+  /**
+   * <pre>
+   * Seconds the OLD key keeps working after the rotation, at most 604800
+   * (7 days). 0 (default) ends it at once. A larger or negative value is
+   * refused. RevokeApiKey ends the old key at once also inside the overlap.
+   * </pre>
+   *
+   * <code>int64 overlap_seconds = 4 [json_name = "overlapSeconds"];</code>
+   * @return The overlapSeconds.
+   */
+  @java.lang.Override
+  public long getOverlapSeconds() {
+    return overlapSeconds_;
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -179,6 +196,9 @@ private static final long serialVersionUID = 0L;
     if (((bitField0_ & 0x00000001) != 0)) {
       output.writeMessage(3, getContext());
     }
+    if (overlapSeconds_ != 0L) {
+      output.writeInt64(4, overlapSeconds_);
+    }
     getUnknownFields().writeTo(output);
   }
 
@@ -197,6 +217,10 @@ private static final long serialVersionUID = 0L;
     if (((bitField0_ & 0x00000001) != 0)) {
       size += com.google.protobuf.CodedOutputStream
         .computeMessageSize(3, getContext());
+    }
+    if (overlapSeconds_ != 0L) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeInt64Size(4, overlapSeconds_);
     }
     size += getUnknownFields().getSerializedSize();
     memoizedSize = size;
@@ -222,6 +246,8 @@ private static final long serialVersionUID = 0L;
       if (!getContext()
           .equals(other.getContext())) return false;
     }
+    if (getOverlapSeconds()
+        != other.getOverlapSeconds()) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -241,6 +267,9 @@ private static final long serialVersionUID = 0L;
       hash = (37 * hash) + CONTEXT_FIELD_NUMBER;
       hash = (53 * hash) + getContext().hashCode();
     }
+    hash = (37 * hash) + OVERLAP_SECONDS_FIELD_NUMBER;
+    hash = (53 * hash) + com.google.protobuf.Internal.hashLong(
+        getOverlapSeconds());
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -340,9 +369,9 @@ private static final long serialVersionUID = 0L;
   }
   /**
    * <pre>
-   * Rotate a key: mint a fresh secret under the same key record + lineage, return
-   * the new plain key ONCE, and invalidate the old secret. The rotated key keeps
-   * the same key_id, owner, scopes, tenant, and project (rotation lineage).
+   * Rotate a key: mint a successor with the same owner, scopes, tenant and
+   * project, return the new plain key ONCE, and end the old key: at once, or
+   * after `overlap_seconds` so a running service can switch without a gap.
    * </pre>
    *
    * Protobuf type {@code udb.core.apikey.services.v1.RotateApiKeyRequest}
@@ -391,6 +420,7 @@ private static final long serialVersionUID = 0L;
         contextBuilder_.dispose();
         contextBuilder_ = null;
       }
+      overlapSeconds_ = 0L;
       return this;
     }
 
@@ -437,6 +467,9 @@ private static final long serialVersionUID = 0L;
             : contextBuilder_.build();
         to_bitField0_ |= 0x00000001;
       }
+      if (((from_bitField0_ & 0x00000008) != 0)) {
+        result.overlapSeconds_ = overlapSeconds_;
+      }
       result.bitField0_ |= to_bitField0_;
     }
 
@@ -464,6 +497,9 @@ private static final long serialVersionUID = 0L;
       }
       if (other.hasContext()) {
         mergeContext(other.getContext());
+      }
+      if (other.getOverlapSeconds() != 0L) {
+        setOverlapSeconds(other.getOverlapSeconds());
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -508,6 +544,11 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000004;
               break;
             } // case 26
+            case 32: {
+              overlapSeconds_ = input.readInt64();
+              bitField0_ |= 0x00000008;
+              break;
+            } // case 32
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -788,6 +829,56 @@ private static final long serialVersionUID = 0L;
         context_ = null;
       }
       return contextBuilder_;
+    }
+
+    private long overlapSeconds_ ;
+    /**
+     * <pre>
+     * Seconds the OLD key keeps working after the rotation, at most 604800
+     * (7 days). 0 (default) ends it at once. A larger or negative value is
+     * refused. RevokeApiKey ends the old key at once also inside the overlap.
+     * </pre>
+     *
+     * <code>int64 overlap_seconds = 4 [json_name = "overlapSeconds"];</code>
+     * @return The overlapSeconds.
+     */
+    @java.lang.Override
+    public long getOverlapSeconds() {
+      return overlapSeconds_;
+    }
+    /**
+     * <pre>
+     * Seconds the OLD key keeps working after the rotation, at most 604800
+     * (7 days). 0 (default) ends it at once. A larger or negative value is
+     * refused. RevokeApiKey ends the old key at once also inside the overlap.
+     * </pre>
+     *
+     * <code>int64 overlap_seconds = 4 [json_name = "overlapSeconds"];</code>
+     * @param value The overlapSeconds to set.
+     * @return This builder for chaining.
+     */
+    public Builder setOverlapSeconds(long value) {
+
+      overlapSeconds_ = value;
+      bitField0_ |= 0x00000008;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Seconds the OLD key keeps working after the rotation, at most 604800
+     * (7 days). 0 (default) ends it at once. A larger or negative value is
+     * refused. RevokeApiKey ends the old key at once also inside the overlap.
+     * </pre>
+     *
+     * <code>int64 overlap_seconds = 4 [json_name = "overlapSeconds"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearOverlapSeconds() {
+      bitField0_ = (bitField0_ & ~0x00000008);
+      overlapSeconds_ = 0L;
+      onChanged();
+      return this;
     }
 
     // @@protoc_insertion_point(builder_scope:udb.core.apikey.services.v1.RotateApiKeyRequest)

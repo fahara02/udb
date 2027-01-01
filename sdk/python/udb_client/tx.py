@@ -100,12 +100,18 @@ class TxScope:
         """Write the whole row in the transaction."""
         self._write(entity, row, "upsert")
 
+    def upsert_if_changed(self, entity: Any, row: Mapping[str, Any] | None = None) -> None:
+        """:meth:`upsert` that writes nothing for a row that already holds every value."""
+        self._write(entity, row, "upsert", skip_unchanged=True)
+
     def insert(self, entity: Any, row: Mapping[str, Any] | None = None) -> None:
         """Create a row when its primary and unique keys are new. A duplicate fails
         with a unique error and rolls back every write and event in the transaction."""
         self._write(entity, row, "insert")
 
-    def _write(self, entity: Any, row: Mapping[str, Any] | None, operation: str) -> None:
+    def _write(
+        self, entity: Any, row: Mapping[str, Any] | None, operation: str, skip_unchanged: bool = False
+    ) -> None:
         try:
             if isinstance(entity, Message):
                 record = encode_record(entity, WRITE_INSERT)
@@ -115,13 +121,20 @@ class TxScope:
         except (ValueError, TypeError, AttributeError) as error:
             raise self._fail(error) from error
         self._add(
-            types_pb2.Mutation(operation=operation, message_type=_entity_name(entity), record_json=raw)
+            types_pb2.Mutation(
+                operation=operation, message_type=_entity_name(entity), record_json=raw,
+                skip_unchanged=skip_unchanged,
+            )
         )
 
     def patch(self, entity: Any, key: Mapping[str, Any], fields: Mapping[str, Any]) -> None:
         """Set the given columns on the row with ``key``. ``entity`` names the entity:
         a message, a message class, a typed table or a message type."""
         self._update(_entity_name(entity), key, fields, None)
+
+    def patch_if_changed(self, entity: Any, key: Mapping[str, Any], fields: Mapping[str, Any]) -> None:
+        """:meth:`patch` that writes nothing for a row that already holds every value."""
+        self._update(_entity_name(entity), key, fields, None, skip_unchanged=True)
 
     def update_if(self, next_row: Any, expected: Mapping[str, Any], row: Mapping[str, Any] | None = None) -> None:
         """Write the updatable columns of a message if the stored row still holds
@@ -188,10 +201,12 @@ class TxScope:
         key: Mapping[str, Any],
         changes: Mapping[str, Any],
         expected: Mapping[str, Any] | None,
+        skip_unchanged: bool = False,
     ) -> None:
         try:
             mutation = types_pb2.Mutation(
-                operation="update", message_type=name, filter=to_struct(key), require_affected=1
+                operation="update", message_type=name, filter=to_struct(key), require_affected=1,
+                skip_unchanged=skip_unchanged,
             )
             if changes:
                 mutation.changes.CopyFrom(to_struct(changes))

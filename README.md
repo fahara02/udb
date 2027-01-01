@@ -116,7 +116,7 @@ which lists every RPC with its scope and accepted credentials.
 | Area | Surface |
 |---|---|
 | Data plane | 87 `DataBroker` RPCs |
-| Native control plane | 28 services, 362 RPCs |
+| Native control plane | 28 services, 367 RPCs |
 
 Per-service RPC counts (native control plane):
 
@@ -125,7 +125,7 @@ Per-service RPC counts (native control plane):
 | `analytics` | 7 |
 | `apikey` | 9 |
 | `asset` | 8 |
-| `authn` | 90 |
+| `authn` | 95 |
 | `authz` | 41 |
 | `backup` | 8 |
 | `cache` | 8 |

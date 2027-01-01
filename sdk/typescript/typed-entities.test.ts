@@ -149,3 +149,49 @@ test("a write replayed by its idempotency key succeeds, an untouched one does no
     { name: "UdbNotFoundError" },
   );
 });
+
+test("a generated table writes only a changed row and says so", async () => {
+  const requests: Record<string, unknown>[] = [];
+  const hostAnswering = (response: Record<string, unknown>): EntityHost => ({
+    entity: () =>
+      ({
+        write: async (_rpc: string, _record: unknown, opts: Record<string, unknown>) => (requests.push(opts), response),
+        update: async (_key: unknown, _changes: unknown, opts: Record<string, unknown>) => (requests.push(opts), response),
+      }) as any,
+  });
+  const row = { workflowId: id(1), workflowType: "typed" };
+  const same = RunTable(hostAnswering({ affected_rows: "0", unchanged: true }));
+  assert.equal(await same.upsertIfChanged(row), false);
+  assert.equal(await same.patchIfChanged({ workflowId: id(1) }, { currentStep: 1 }), false);
+  assert.deepEqual(requests.map((opts) => opts.skipUnchanged), [true, true]);
+  const other = RunTable(hostAnswering({ affected_rows: "1", unchanged: false }));
+  assert.equal(await other.upsertIfChanged(row), true);
+  await other.upsert(row);
+  assert.equal(requests.at(-1)?.skipUnchanged, false, "a plain upsert always writes");
+});
+
+test("a generated table says which protected columns a read left out", async () => {
+  const hostWith = (strictOmittedFields: boolean): EntityHost => ({
+    strictOmittedFields,
+    entity: () =>
+      ({
+        selectPage: async () => ({
+          rows: [], nextPageToken: "", hasMore: false, total: 4, redactedFields: [], omittedFields: ["last_error"],
+        }),
+      }) as any,
+  });
+  const warn = console.warn;
+  const warnings: string[] = [];
+  console.warn = (text: string) => void warnings.push(text);
+  try {
+    const page = await RunTable(hostWith(false)).select();
+    assert.deepEqual(page.omittedFields, ["last_error"]);
+    await RunTable(hostWith(false)).select();
+    assert.equal(warnings.length, 1, "one warning per entity");
+    assert.match(warnings[0], /last_error/);
+  } finally {
+    console.warn = warn;
+  }
+  await assert.rejects(RunTable(hostWith(true)).select(), { name: "FieldsOmittedError" });
+  assert.equal(await RunTable(hostWith(true)).count(), 4, "a count needs no column");
+});

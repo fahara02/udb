@@ -429,6 +429,22 @@ private static final long serialVersionUID = 0L;
     return code_;
   }
 
+  public static final int UNCHANGED_FIELD_NUMBER = 8;
+  private boolean unchanged_ = false;
+  /**
+   * <pre>
+   * The mutation asked for `skip_unchanged` and its row already held every
+   * value sent: nothing was written for it.
+   * </pre>
+   *
+   * <code>bool unchanged = 8 [json_name = "unchanged"];</code>
+   * @return The unchanged.
+   */
+  @java.lang.Override
+  public boolean getUnchanged() {
+    return unchanged_;
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -464,6 +480,9 @@ private static final long serialVersionUID = 0L;
     if (code_ != 0) {
       output.writeInt32(7, code_);
     }
+    if (unchanged_ != false) {
+      output.writeBool(8, unchanged_);
+    }
     getUnknownFields().writeTo(output);
   }
 
@@ -497,6 +516,10 @@ private static final long serialVersionUID = 0L;
     if (code_ != 0) {
       size += com.google.protobuf.CodedOutputStream
         .computeInt32Size(7, code_);
+    }
+    if (unchanged_ != false) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeBoolSize(8, unchanged_);
     }
     size += getUnknownFields().getSerializedSize();
     memoizedSize = size;
@@ -532,6 +555,8 @@ private static final long serialVersionUID = 0L;
     }
     if (getCode()
         != other.getCode()) return false;
+    if (getUnchanged()
+        != other.getUnchanged()) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -561,6 +586,9 @@ private static final long serialVersionUID = 0L;
     }
     hash = (37 * hash) + CODE_FIELD_NUMBER;
     hash = (53 * hash) + getCode();
+    hash = (37 * hash) + UNCHANGED_FIELD_NUMBER;
+    hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
+        getUnchanged());
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -714,6 +742,7 @@ private static final long serialVersionUID = 0L;
         errorDetailBuilder_ = null;
       }
       code_ = 0;
+      unchanged_ = false;
       return this;
     }
 
@@ -775,6 +804,9 @@ private static final long serialVersionUID = 0L;
       if (((from_bitField0_ & 0x00000040) != 0)) {
         result.code_ = code_;
       }
+      if (((from_bitField0_ & 0x00000080) != 0)) {
+        result.unchanged_ = unchanged_;
+      }
       result.bitField0_ |= to_bitField0_;
     }
 
@@ -816,6 +848,9 @@ private static final long serialVersionUID = 0L;
       }
       if (other.getCode() != 0) {
         setCode(other.getCode());
+      }
+      if (other.getUnchanged() != false) {
+        setUnchanged(other.getUnchanged());
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -882,6 +917,11 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000040;
               break;
             } // case 56
+            case 64: {
+              unchanged_ = input.readBool();
+              bitField0_ |= 0x00000080;
+              break;
+            } // case 64
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -1553,6 +1593,53 @@ private static final long serialVersionUID = 0L;
     public Builder clearCode() {
       bitField0_ = (bitField0_ & ~0x00000040);
       code_ = 0;
+      onChanged();
+      return this;
+    }
+
+    private boolean unchanged_ ;
+    /**
+     * <pre>
+     * The mutation asked for `skip_unchanged` and its row already held every
+     * value sent: nothing was written for it.
+     * </pre>
+     *
+     * <code>bool unchanged = 8 [json_name = "unchanged"];</code>
+     * @return The unchanged.
+     */
+    @java.lang.Override
+    public boolean getUnchanged() {
+      return unchanged_;
+    }
+    /**
+     * <pre>
+     * The mutation asked for `skip_unchanged` and its row already held every
+     * value sent: nothing was written for it.
+     * </pre>
+     *
+     * <code>bool unchanged = 8 [json_name = "unchanged"];</code>
+     * @param value The unchanged to set.
+     * @return This builder for chaining.
+     */
+    public Builder setUnchanged(boolean value) {
+
+      unchanged_ = value;
+      bitField0_ |= 0x00000080;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * The mutation asked for `skip_unchanged` and its row already held every
+     * value sent: nothing was written for it.
+     * </pre>
+     *
+     * <code>bool unchanged = 8 [json_name = "unchanged"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearUnchanged() {
+      bitField0_ = (bitField0_ & ~0x00000080);
+      unchanged_ = false;
       onChanged();
       return this;
     }

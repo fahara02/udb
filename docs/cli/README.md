@@ -31,7 +31,7 @@ What each command does and what it changes. `udb help <command>` prints the same
 | [`udb env`](core.md#udb-env) | Generate a working .env for a deployment posture, with real generated secrets. | Prints to the screen; with --out it writes a new file with fresh secrets. An existing file is replaced only with --force. |
 | [`udb env fill`](core.md#udb-env-fill) | Complete an existing .env: generate what can be generated, ask for the rest, write after approval. | Adds the missing lines to your .env and writes key files, after you approve. |
 | [`udb requirements`](core.md#udb-requirements) | Print the backend contract this project's manifest declares (run before first start). | Read only. |
-| [`udb doctor`](core.md#udb-doctor) | Env + backend readiness; --enterprise adds a manifest-aware prerequisite preflight. | Read only. |
+| [`udb doctor`](core.md#udb-doctor) | Env + backend readiness; --enterprise adds a manifest-aware prerequisite preflight. | Read only; with --fix, writes missing safe settings to the local .env. |
 
 ## [Schema & SQL](schema-sql.md)
 
@@ -66,6 +66,7 @@ What each command does and what it changes. `udb help <command>` prints the same
 | [`udb logout`](auth-policy.md#udb-logout) | End the sign-in of `udb login`. | Ends the session at the broker and deletes the saved sign-in. |
 | [`udb auth login`](auth-policy.md#udb-auth-login) | Sign in through AuthnService.Login and save (or print) the access token. | Opens a session at the broker; prints the token or writes it to --out. |
 | [`udb auth grant`](auth-policy.md#udb-auth-grant) | Manage typed service-account grants through the authenticated native API. | `get` and `list` are read only. The others change what the service account may do, at once. |
+| [`udb auth api-key rotate`](auth-policy.md#udb-auth-api-key-rotate) | Give a key a new secret, with an optional overlap for a running service. | Creates a successor key. The old key ends at once, or after the overlap. |
 | [`udb auth api-key update`](auth-policy.md#udb-auth-api-key-update) | Review a key's scopes against its account's current grant, keeping the secret. | Replaces the scopes of the key at once. The secret stays the same. |
 | [`udb auth membership`](auth-policy.md#udb-auth-membership) | Approve a service account from another tenant to act in a tenant (or every child tenant). | Changes in which tenants the service account may act. |
 | [`udb auth cert-binding`](auth-policy.md#udb-auth-cert-binding) | Manage mTLS certificate bindings through the authenticated native API. | `list` is read only. `create` lets a certificate sign in as the account; `revoke` ends that. |
@@ -95,12 +96,19 @@ What each command does and what it changes. `udb help <command>` prints the same
 | [`udb env pull`](vault.md#udb-env-pull) | Write the settings you may read to a .env file. | Writes a new file only you can read. An existing file is never changed. |
 | [`udb run`](vault.md#udb-run) | Start a program with the settings you may read, without a file. | Starts the program with the settings in its environment. Nothing is written to disk. |
 
+## [Files](files.md)
+
+| Command | What it does | Effect |
+|---|---|---|
+| [`udb file`](files.md#udb-file) | Upload, download and list files through the broker's storage service. | `upload` stores a new file; `download` writes the local file named by --out; `list` is read only. |
+| [`udb backup`](files.md#udb-backup) | Back up one tenant's rows to object storage, list the backups, restore one. | `start` writes a backup to object storage; `restore` writes rows into the target tenant; `list` and `show` are read only. |
+
 ## [SDK & native](sdk-native.md)
 
 | Command | What it does | Effect |
 |---|---|---|
 | [`udb proto export`](sdk-native.md#udb-proto-export) | Vendor UDB's annotation protos so app protos can import udb/core/common/v1/db.proto. | Writes the annotation protos into the output folder. |
-| [`udb sdk generate`](sdk-native.md#udb-sdk-generate) | Generate/refresh a language SDK from the embedded RPC manifest + templates. | Writes the generated SDK files; nothing with --check. |
+| [`udb sdk generate`](sdk-native.md#udb-sdk-generate) | Generate/refresh a language SDK from the embedded RPC manifest + templates. | Writes the generated SDK files (with --per-package also removes generated files of proto packages that have no entity left); nothing with --check. |
 | [`udb native list`](sdk-native.md#udb-native-list) | Inspect the descriptor-derived native-service contract. | Read only. |
 
 ## [Scaffold](scaffold.md)

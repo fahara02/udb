@@ -319,18 +319,38 @@ impl AuthnServiceImpl {
                 )
                 .await;
             principal.roles = roles.clone();
-            let (access_token, access_exp) = self.issue_access_token(
-                &rec.principal_id,
-                &rec.tenant_id,
-                &rec.project_id,
-                &token_scopes,
-                &roles,
-                &rec.service_identity,
-                &format!("apikey_{}", rec.key_prefix),
-                "api_key",
-                authn_entity_pb::AccountKind::ServiceAccount as i32,
-                now,
-            );
+            let jti = format!("apikey_{}", rec.key_prefix);
+            let kind = authn_entity_pb::AccountKind::ServiceAccount as i32;
+            // A key with an expiry (including one running out a rotation
+            // overlap) never yields a token that outlives it.
+            let (access_token, access_exp) = if rec.expires_at_unix == 0 {
+                self.issue_access_token(
+                    &rec.principal_id,
+                    &rec.tenant_id,
+                    &rec.project_id,
+                    &token_scopes,
+                    &roles,
+                    &rec.service_identity,
+                    &jti,
+                    "api_key",
+                    kind,
+                    now,
+                )
+            } else {
+                self.issue_access_token_until(
+                    &rec.principal_id,
+                    &rec.tenant_id,
+                    &rec.project_id,
+                    &token_scopes,
+                    &roles,
+                    &rec.service_identity,
+                    &jti,
+                    "api_key",
+                    kind,
+                    now,
+                    rec.expires_at_unix,
+                )
+            };
             let expires_at_unix = if access_exp > 0 {
                 access_exp
             } else {
@@ -536,6 +556,8 @@ impl AuthnServiceImpl {
                 }
             };
             let subject = claims.sub.clone().unwrap_or_default();
+            // A role that was taken away is no longer reported to the gateway.
+            let (scopes, roles) = self.present_token_grants(&claims).await;
             // A token without a tenant (or project) claim falls back to the
             // caller's hint. The hint is unverified, so say so: the caller must
             // not treat that tenant as proven by the token.
@@ -567,8 +589,8 @@ impl AuthnServiceImpl {
                 service_identity: claims.service_identity.clone().unwrap_or_default(),
                 tenant_id: claim_tenant.unwrap_or_else(|| req.tenant_hint.clone()),
                 project_id: claim_project.unwrap_or_else(|| req.project_hint.clone()),
-                scopes: claims.resolved_scopes(),
-                roles: claims.roles.clone().unwrap_or_default(),
+                scopes,
+                roles,
                 provider_id: String::new(),
                 auth_method: authn::AuthnMethod::Jwt.as_str().to_string(),
             };
@@ -1192,6 +1214,8 @@ impl AuthnServiceImpl {
             .put_user(user)
             .await
             .map_err(|err| login_internal_status("change_password_store", err.to_string()))?;
+        self.forget_quick_unlock_pin(&req.user_id, &event_tenant, "password_changed")
+            .await;
         self.emit_event(
             AuthEvent::new(
                 topics::PASSWORD_CHANGED,
@@ -1366,6 +1390,14 @@ impl AuthnServiceImpl {
             .set_password_change_required_in_tx(&mut *tx, &user_id, None)
             .await
             .map_err(|err| login_internal_status("required_password_change_clear", err))?;
+        self.forget_quick_unlock_pin_in_tx(
+            &mut *tx,
+            &user_id,
+            &tenant_id,
+            &user_id,
+            "password_changed",
+        )
+        .await?;
         self.emit_event_in_tx(
             &mut *tx,
             AuthEvent::new(
@@ -1594,6 +1626,8 @@ impl AuthnServiceImpl {
                     login_internal_status("reset_password_phone_verified", err.to_string())
                 })?;
         }
+        self.forget_quick_unlock_pin(&user_id, &tenant, "password_reset")
+            .await;
         // Invalidate every existing session after a reset.
         let _ = self.sessions.revoke_all_for_principal(&user_id, now).await;
         self.emit_event(

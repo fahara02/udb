@@ -53,6 +53,10 @@ pub(crate) const MAX_WEBHOOK_DELIVERY_CONCURRENCY: usize = 64;
 pub(crate) const WEBHOOK_DELIVERY_CONCURRENCY_ENV: &str = "UDB_WEBHOOK_DELIVERY_CONCURRENCY";
 
 // ── delivery statuses (stored as VARCHAR) ─────────────────────────────────────
+/// Queued to be sent again (`UpdateEndpoint.redeliver_delivery_id`).
+pub(crate) const STATUS_PENDING: &str = "PENDING";
+/// The last attempt failed and another is scheduled (`next_attempt_at`).
+pub(crate) const STATUS_FAILED: &str = "FAILED";
 pub(crate) const STATUS_DELIVERED: &str = "DELIVERED";
 pub(crate) const STATUS_DEAD: &str = "DEAD";
 pub(crate) const TOPIC_WEBHOOK_DELIVERY_CDC: &str = "udb.webhook.webhook_deliveries.cdc";

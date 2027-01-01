@@ -25,6 +25,7 @@ use udb::{
 mod args;
 mod auth;
 mod authz_cli;
+mod backup_cli;
 mod broker_connect;
 mod catalog_transition;
 mod code_scan;
@@ -36,6 +37,7 @@ mod env_settings;
 mod env_setup;
 mod env_template;
 mod evidence;
+mod file_cli;
 mod gen_calls;
 mod gen_edge;
 mod help;
@@ -741,6 +743,8 @@ fn run_signed_in_command(args: &[String]) -> Option<i32> {
     }
     Some(match words.as_slice() {
         ["vault", ..] => vault_cli::run_vault_command(&args[1..]),
+        ["file", ..] => file_cli::run_file_command(&args[1..]),
+        ["backup", ..] => backup_cli::run_backup_command(&args[1..]),
         ["env", "list" | "push" | "pull", ..] => env_settings::run_env_command(&args[1..]),
         ["run", ..] => env_settings::run_run_command(&args[1..]),
         ["login", ..] => saved_login::run_login_command(&args[1..]),
@@ -867,12 +871,19 @@ pub fn run() {
             output_mode,
             with_probes,
             enterprise,
+            dsn,
             fix,
             consumer,
             key,
             entity,
             action,
         } => {
+            if !dsn.is_empty() {
+                // SAFETY: single-threaded here; the runtime starts below.
+                unsafe {
+                    env::set_var("UDB_PG_DSN", &dsn);
+                }
+            }
             let runtime = tokio::runtime::Runtime::new().unwrap_or_else(|err| {
                 eprintln!("failed to create tokio runtime: {err}");
                 process::exit(1);

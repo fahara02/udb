@@ -495,14 +495,15 @@ Lists each required backend (Postgres/Qdrant/object-store/Redis), its env
 
 Env + backend readiness; --enterprise adds a manifest-aware prerequisite preflight.
 
-**Effect:** Read only.
+**Effect:** Read only; with --fix, writes missing safe settings to the local .env.
 
 ```text
-udb doctor [--enterprise] [--probe] [--human]
+udb doctor [--enterprise] [--probe] [--dsn <postgres-dsn>] [--fix] [--human]
 ```
 
 ```text
---enterprise  also check encryption/password/session/auth-plane/redis/ABAC
+--dsn         check this PostgreSQL instead of the one in UDB_PG_DSN.
+  --enterprise  also check encryption/password/session/auth-plane/redis/ABAC
                 AND report any required backend your protos declare but you
                 haven't configured (the same condition that stops `serve`).
   --probe       actively probe backend connectivity.  --human  text output.

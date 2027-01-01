@@ -28,6 +28,17 @@ class CreateServiceAccountTenantMembershipResponse extends \Google\Protobuf\Inte
      * Generated from protobuf field <code>.udb.core.common.v1.ApiError error = 3 [json_name = "error"];</code>
      */
     protected $error = null;
+    /**
+     * With every_tenant: how many existing tenants got the approval now, and how
+     * many were left as they are (own approval, or revoked earlier).
+     *
+     * Generated from protobuf field <code>int32 tenants_applied = 4 [json_name = "tenantsApplied"];</code>
+     */
+    protected $tenants_applied = 0;
+    /**
+     * Generated from protobuf field <code>int32 tenants_skipped = 5 [json_name = "tenantsSkipped"];</code>
+     */
+    protected $tenants_skipped = 0;
 
     /**
      * Constructor.
@@ -39,6 +50,10 @@ class CreateServiceAccountTenantMembershipResponse extends \Google\Protobuf\Inte
      *     @type string $message
      *     @type \Udb\Core\Common\V1\ApiError $error
      *           Error information if operation failed
+     *     @type int $tenants_applied
+     *           With every_tenant: how many existing tenants got the approval now, and how
+     *           many were left as they are (own approval, or revoked earlier).
+     *     @type int $tenants_skipped
      * }
      */
     public function __construct($data = NULL) {
@@ -132,6 +147,56 @@ class CreateServiceAccountTenantMembershipResponse extends \Google\Protobuf\Inte
     {
         GPBUtil::checkMessage($var, \Udb\Core\Common\V1\ApiError::class);
         $this->error = $var;
+
+        return $this;
+    }
+
+    /**
+     * With every_tenant: how many existing tenants got the approval now, and how
+     * many were left as they are (own approval, or revoked earlier).
+     *
+     * Generated from protobuf field <code>int32 tenants_applied = 4 [json_name = "tenantsApplied"];</code>
+     * @return int
+     */
+    public function getTenantsApplied()
+    {
+        return $this->tenants_applied;
+    }
+
+    /**
+     * With every_tenant: how many existing tenants got the approval now, and how
+     * many were left as they are (own approval, or revoked earlier).
+     *
+     * Generated from protobuf field <code>int32 tenants_applied = 4 [json_name = "tenantsApplied"];</code>
+     * @param int $var
+     * @return $this
+     */
+    public function setTenantsApplied($var)
+    {
+        GPBUtil::checkInt32($var);
+        $this->tenants_applied = $var;
+
+        return $this;
+    }
+
+    /**
+     * Generated from protobuf field <code>int32 tenants_skipped = 5 [json_name = "tenantsSkipped"];</code>
+     * @return int
+     */
+    public function getTenantsSkipped()
+    {
+        return $this->tenants_skipped;
+    }
+
+    /**
+     * Generated from protobuf field <code>int32 tenants_skipped = 5 [json_name = "tenantsSkipped"];</code>
+     * @param int $var
+     * @return $this
+     */
+    public function setTenantsSkipped($var)
+    {
+        GPBUtil::checkInt32($var);
+        $this->tenants_skipped = $var;
 
         return $this;
     }

@@ -73,10 +73,12 @@ type WebhookServiceClient interface {
 	// End UDB contract.
 	ListEndpoints(ctx context.Context, in *ListEndpointsRequest, opts ...grpc.CallOption) (*ListEndpointsResponse, error)
 	// Update an endpoint. A changed URL is SSRF-revalidated before it is stored.
+	// With `redeliver_delivery_id` set, the call instead queues that abandoned
+	// (DEAD) delivery of the endpoint to be sent again.
 	// UDB contract: /udb.core.webhook.services.v1.WebhookService/UpdateEndpoint
 	// Listener: control plane.
 	// Scopes: udb:webhook:update-endpoint.
-	// Credential types: BEARER_JWT (1), SESSION (2).
+	// Credential types: BEARER_JWT (1), SESSION (2), SERVICE_ACCOUNT (4).
 	// Operation kind: mutation.
 	// Idempotency: no automatic mutation replay; a server-generated key alone does not permit retry.
 	// Idempotency fields: no declared method replay contract.
@@ -93,11 +95,12 @@ type WebhookServiceClient interface {
 	// End UDB contract.
 	DeleteEndpoint(ctx context.Context, in *DeleteEndpointRequest, opts ...grpc.CallOption) (*DeleteEndpointResponse, error)
 	// List the delivery journal for a tenant, optionally narrowed to one endpoint
-	// or one delivery status.
+	// or one delivery status. A delivery that still has tries left is listed as
+	// FAILED with its attempt count, last failure and next try.
 	// UDB contract: /udb.core.webhook.services.v1.WebhookService/ListDeliveries
 	// Listener: control plane.
 	// Scopes: udb:webhook:list-deliveries.
-	// Credential types: BEARER_JWT (1), SESSION (2).
+	// Credential types: BEARER_JWT (1), SESSION (2), SERVICE_ACCOUNT (4).
 	// Operation kind: read_only.
 	// Idempotency: read-only unary calls may retry transient failures.
 	// Idempotency fields: no declared method replay contract.
@@ -195,11 +198,14 @@ type WebhookServiceServer interface {
 	// List a tenant's webhook endpoints (signing secrets are NEVER returned).
 	ListEndpoints(context.Context, *ListEndpointsRequest) (*ListEndpointsResponse, error)
 	// Update an endpoint. A changed URL is SSRF-revalidated before it is stored.
+	// With `redeliver_delivery_id` set, the call instead queues that abandoned
+	// (DEAD) delivery of the endpoint to be sent again.
 	UpdateEndpoint(context.Context, *UpdateEndpointRequest) (*UpdateEndpointResponse, error)
 	// Delete (soft) a webhook endpoint; no further events are delivered to it.
 	DeleteEndpoint(context.Context, *DeleteEndpointRequest) (*DeleteEndpointResponse, error)
 	// List the delivery journal for a tenant, optionally narrowed to one endpoint
-	// or one delivery status.
+	// or one delivery status. A delivery that still has tries left is listed as
+	// FAILED with its attempt count, last failure and next try.
 	ListDeliveries(context.Context, *ListDeliveriesRequest) (*ListDeliveriesResponse, error)
 }
 

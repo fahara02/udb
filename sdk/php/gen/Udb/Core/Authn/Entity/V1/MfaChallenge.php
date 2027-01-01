@@ -46,7 +46,7 @@ class MfaChallenge extends \Google\Protobuf\Internal\Message
     /**
      * VARCHAR(64): the enum NAME is persisted; the longest value
      * (`MFA_CHALLENGE_PURPOSE_SENSITIVE_OPERATION`, 41 chars) overflowed the
-     * former VARCHAR(40), failing every IssueMfaChallenge. bug_report.md A1.
+     * former VARCHAR(40), failing every IssueMfaChallenge.
      *
      * Generated from protobuf field <code>.udb.core.authn.entity.v1.MfaChallengePurpose purpose = 6 [json_name = "purpose", (.udb.core.common.v1.pg_column) = {</code>
      */
@@ -115,7 +115,7 @@ class MfaChallenge extends \Google\Protobuf\Internal\Message
      *     @type int $purpose
      *           VARCHAR(64): the enum NAME is persisted; the longest value
      *           (`MFA_CHALLENGE_PURPOSE_SENSITIVE_OPERATION`, 41 chars) overflowed the
-     *           former VARCHAR(40), failing every IssueMfaChallenge. bug_report.md A1.
+     *           former VARCHAR(40), failing every IssueMfaChallenge.
      *     @type string $device_fingerprint_hash
      *           Keyed-HMAC digest of the device fingerprint the challenge is bound to.
      *     @type string $ip_address_masked
@@ -254,7 +254,7 @@ class MfaChallenge extends \Google\Protobuf\Internal\Message
     /**
      * VARCHAR(64): the enum NAME is persisted; the longest value
      * (`MFA_CHALLENGE_PURPOSE_SENSITIVE_OPERATION`, 41 chars) overflowed the
-     * former VARCHAR(40), failing every IssueMfaChallenge. bug_report.md A1.
+     * former VARCHAR(40), failing every IssueMfaChallenge.
      *
      * Generated from protobuf field <code>.udb.core.authn.entity.v1.MfaChallengePurpose purpose = 6 [json_name = "purpose", (.udb.core.common.v1.pg_column) = {</code>
      * @return int
@@ -267,7 +267,7 @@ class MfaChallenge extends \Google\Protobuf\Internal\Message
     /**
      * VARCHAR(64): the enum NAME is persisted; the longest value
      * (`MFA_CHALLENGE_PURPOSE_SENSITIVE_OPERATION`, 41 chars) overflowed the
-     * former VARCHAR(40), failing every IssueMfaChallenge. bug_report.md A1.
+     * former VARCHAR(40), failing every IssueMfaChallenge.
      *
      * Generated from protobuf field <code>.udb.core.authn.entity.v1.MfaChallengePurpose purpose = 6 [json_name = "purpose", (.udb.core.common.v1.pg_column) = {</code>
      * @param int $var

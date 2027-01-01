@@ -27,7 +27,7 @@ namespace Udb.Core.Authn.Entity.V1 {
             "CjF1ZGIvY29yZS9hdXRobi9lbnRpdHkvdjEvdGVuYW50X2F1dGhfcG9saWN5",
             "LnByb3RvEhh1ZGIuY29yZS5hdXRobi5lbnRpdHkudjEaH2dvb2dsZS9wcm90",
             "b2J1Zi90aW1lc3RhbXAucHJvdG8aG3VkYi9jb3JlL2NvbW1vbi92MS9kYi5w",
-            "cm90bxohdWRiL2NvcmUvY29tbW9uL3YxL3NlY3VyaXR5LnByb3RvIo8LChBU",
+            "cm90bxohdWRiL2NvcmUvY29tbW9uL3YxL3NlY3VyaXR5LnByb3RvIqkMChBU",
             "ZW5hbnRBdXRoUG9saWN5EkEKCXRlbmFudF9pZBgBIAEoCUIkgrcYIAoJdGVu",
             "YW50X2lkEgxWQVJDSEFSKDEyMCkYASgBmAIBUgh0ZW5hbnRJZBJVChFwYXNz",
             "d29yZF9yZXF1aXJlZBgCIAEoCEIogrcYJAoRcGFzc3dvcmRfcmVxdWlyZWQS",
@@ -47,29 +47,32 @@ namespace Udb.Core.Authn.Entity.V1 {
             "cHJvdG9idWYuVGltZXN0YW1wQiaCtxgiCgp1cGRhdGVkX2F0EgtUSU1FU1RB",
             "TVBUWhgBOgVub3coKVIJdXBkYXRlZEF0EmMKFmRldmljZV9zaWduX2luX2Vu",
             "YWJsZWQYCiABKAhCLoK3GCoKFmRldmljZV9zaWduX2luX2VuYWJsZWQSB0JP",
-            "T0xFQU4YAToFRkFMU0VSE2RldmljZVNpZ25JbkVuYWJsZWQ6jwT6thj9AgoU",
-            "dGVuYW50X2F1dGhfcG9saWNpZXMSCXVkYl9hdXRobhgdIAEqalBlci10ZW5h",
-            "bnQgc2lnbi1pbiBwb2xpY3k6IHBhc3N3b3JkIHJlcXVpcmVtZW50LCBwYXNz",
-            "d29yZGxlc3MgY2hhbm5lbHMsIG1hZ2ljLWxpbmsgYmFzZSBVUkwsIHN0ZXAt",
-            "dXAgcnVsZXM4AUABYpkBChB0ZW5hbnRfaXNvbGF0aW9uGoIBKCh0ZW5hbnRf",
-            "aWQ6OnRleHQgPSBjdXJyZW50X3NldHRpbmcoJ2FwcC5jdXJyZW50X3RlbmFu",
-            "dF9pZCcsIHRydWUpOjp0ZXh0KSBPUiBjdXJyZW50X3NldHRpbmcoJ2FwcC5w",
-            "bGF0Zm9ybV9hZG1pbicsIHRydWUpID0gJ3RydWUnKSgB6gEHcHJpbWFyefIB",
-            "InVkYi5hdXRobi50ZW5hbnRfYXV0aF9wb2xpY2llcy5jZGP6ARp1ZGI6YXV0",
-            "aG46cmVhZC1hdXRoLXBvbGljeYqyGYgBCgZ0ZW5hbnQaCXRlbmFudF9pZCo0",
-            "dGVuYW50X2lkID0gY3VycmVudF9zZXR0aW5nKCdhcHAuY3VycmVudF90ZW5h",
-            "bnRfaWQnKTIEbm9uZToMYXV0aG4ucG9saWN5SAJSBnRlbmFudFoIc3RhbmRh",
-            "cmRyFXRlbmFudC5kYXRhX3Jlc2lkZW5jeUKAAgocY29tLnVkYi5jb3JlLmF1",
-            "dGhuLmVudGl0eS52MUIVVGVuYW50QXV0aFBvbGljeVByb3RvUAFaRGdpdGh1",
-            "Yi5jb20vZmFoYXJhMDIvdWRiL3Nkay9nby9nZW4vdWRiL2NvcmUvYXV0aG4v",
-            "ZW50aXR5L3YxO2VudGl0eXYxogIEVUNBRaoCGFVkYi5Db3JlLkF1dGhuLkVu",
-            "dGl0eS5WMcoCGFVkYlxDb3JlXEF1dGhuXEVudGl0eVxWMeICJFVkYlxHUEJN",
-            "ZXRhZGF0YVxDb3JlXEF1dGhuXEVudGl0eVxWMeoCHFVkYjo6Q29yZTo6QXV0",
-            "aG46OkVudGl0eTo6VjFiBnByb3RvMw=="));
+            "T0xFQU4YAToFRkFMU0VSE2RldmljZVNpZ25JbkVuYWJsZWQSSAoOcGluX21p",
+            "bl9sZW5ndGgYCyABKAVCIoK3GB4KDnBpbl9taW5fbGVuZ3RoEgdJTlRFR0VS",
+            "GAE6ATRSDHBpbk1pbkxlbmd0aBJOChBwaW5fbWF4X2F0dGVtcHRzGAwgASgF",
+            "QiSCtxggChBwaW5fbWF4X2F0dGVtcHRzEgdJTlRFR0VSGAE6ATVSDnBpbk1h",
+            "eEF0dGVtcHRzOo8E+rYY/QIKFHRlbmFudF9hdXRoX3BvbGljaWVzEgl1ZGJf",
+            "YXV0aG4YHSABKmpQZXItdGVuYW50IHNpZ24taW4gcG9saWN5OiBwYXNzd29y",
+            "ZCByZXF1aXJlbWVudCwgcGFzc3dvcmRsZXNzIGNoYW5uZWxzLCBtYWdpYy1s",
+            "aW5rIGJhc2UgVVJMLCBzdGVwLXVwIHJ1bGVzOAFAAWKZAQoQdGVuYW50X2lz",
+            "b2xhdGlvbhqCASgodGVuYW50X2lkOjp0ZXh0ID0gY3VycmVudF9zZXR0aW5n",
+            "KCdhcHAuY3VycmVudF90ZW5hbnRfaWQnLCB0cnVlKTo6dGV4dCkgT1IgY3Vy",
+            "cmVudF9zZXR0aW5nKCdhcHAucGxhdGZvcm1fYWRtaW4nLCB0cnVlKSA9ICd0",
+            "cnVlJykoAeoBB3ByaW1hcnnyASJ1ZGIuYXV0aG4udGVuYW50X2F1dGhfcG9s",
+            "aWNpZXMuY2Rj+gEadWRiOmF1dGhuOnJlYWQtYXV0aC1wb2xpY3mKshmIAQoG",
+            "dGVuYW50Ggl0ZW5hbnRfaWQqNHRlbmFudF9pZCA9IGN1cnJlbnRfc2V0dGlu",
+            "ZygnYXBwLmN1cnJlbnRfdGVuYW50X2lkJykyBG5vbmU6DGF1dGhuLnBvbGlj",
+            "eUgCUgZ0ZW5hbnRaCHN0YW5kYXJkchV0ZW5hbnQuZGF0YV9yZXNpZGVuY3lC",
+            "gAIKHGNvbS51ZGIuY29yZS5hdXRobi5lbnRpdHkudjFCFVRlbmFudEF1dGhQ",
+            "b2xpY3lQcm90b1ABWkRnaXRodWIuY29tL2ZhaGFyYTAyL3VkYi9zZGsvZ28v",
+            "Z2VuL3VkYi9jb3JlL2F1dGhuL2VudGl0eS92MTtlbnRpdHl2MaICBFVDQUWq",
+            "AhhVZGIuQ29yZS5BdXRobi5FbnRpdHkuVjHKAhhVZGJcQ29yZVxBdXRoblxF",
+            "bnRpdHlcVjHiAiRVZGJcR1BCTWV0YWRhdGFcQ29yZVxBdXRoblxFbnRpdHlc",
+            "VjHqAhxVZGI6OkNvcmU6OkF1dGhuOjpFbnRpdHk6OlYxYgZwcm90bzM="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::Google.Protobuf.WellKnownTypes.TimestampReflection.Descriptor, global::Udb.Core.Common.V1.DbReflection.Descriptor, global::Udb.Core.Common.V1.SecurityReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Core.Authn.Entity.V1.TenantAuthPolicy), global::Udb.Core.Authn.Entity.V1.TenantAuthPolicy.Parser, new[]{ "TenantId", "PasswordRequired", "PasswordlessChannelsJson", "MagicLinkBaseUrl", "StepUpRulesJson", "Revision", "UpdatedBy", "CreatedAt", "UpdatedAt", "DeviceSignInEnabled" }, null, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Core.Authn.Entity.V1.TenantAuthPolicy), global::Udb.Core.Authn.Entity.V1.TenantAuthPolicy.Parser, new[]{ "TenantId", "PasswordRequired", "PasswordlessChannelsJson", "MagicLinkBaseUrl", "StepUpRulesJson", "Revision", "UpdatedBy", "CreatedAt", "UpdatedAt", "DeviceSignInEnabled", "PinMinLength", "PinMaxAttempts" }, null, null, null, null)
           }));
     }
     #endregion
@@ -93,6 +96,8 @@ namespace Udb.Core.Authn.Entity.V1 {
   ///   (`{action, max_age_seconds, factors}`), checked by CheckStepUp.
   /// * `device_sign_in_enabled` lets devices without a browser ask a signed-in
   ///   person of the tenant to sign them in (StartDeviceAuthorization).
+  /// * `pin_min_length` and `pin_max_attempts` rule the quick-unlock PIN
+  ///   (SetQuickUnlockPin / VerifyQuickUnlockPin).
   ///
   /// Written only by PutTenantAuthPolicy, by an administrator of the tenant.
   /// `revision` grows on every write so a writer can refuse to overwrite a change
@@ -144,6 +149,8 @@ namespace Udb.Core.Authn.Entity.V1 {
       createdAt_ = other.createdAt_ != null ? other.createdAt_.Clone() : null;
       updatedAt_ = other.updatedAt_ != null ? other.updatedAt_.Clone() : null;
       deviceSignInEnabled_ = other.deviceSignInEnabled_;
+      pinMinLength_ = other.pinMinLength_;
+      pinMaxAttempts_ = other.pinMaxAttempts_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -302,6 +309,36 @@ namespace Udb.Core.Authn.Entity.V1 {
       }
     }
 
+    /// <summary>Field number for the "pin_min_length" field.</summary>
+    public const int PinMinLengthFieldNumber = 11;
+    private int pinMinLength_;
+    /// <summary>
+    /// Fewest digits a new quick-unlock PIN may have: 4 (default) to 12.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int PinMinLength {
+      get { return pinMinLength_; }
+      set {
+        pinMinLength_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "pin_max_attempts" field.</summary>
+    public const int PinMaxAttemptsFieldNumber = 12;
+    private int pinMaxAttempts_;
+    /// <summary>
+    /// Wrong PINs after which the PIN is locked: 3 to 10, default 5.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int PinMaxAttempts {
+      get { return pinMaxAttempts_; }
+      set {
+        pinMaxAttempts_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -327,6 +364,8 @@ namespace Udb.Core.Authn.Entity.V1 {
       if (!object.Equals(CreatedAt, other.CreatedAt)) return false;
       if (!object.Equals(UpdatedAt, other.UpdatedAt)) return false;
       if (DeviceSignInEnabled != other.DeviceSignInEnabled) return false;
+      if (PinMinLength != other.PinMinLength) return false;
+      if (PinMaxAttempts != other.PinMaxAttempts) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -344,6 +383,8 @@ namespace Udb.Core.Authn.Entity.V1 {
       if (createdAt_ != null) hash ^= CreatedAt.GetHashCode();
       if (updatedAt_ != null) hash ^= UpdatedAt.GetHashCode();
       if (DeviceSignInEnabled != false) hash ^= DeviceSignInEnabled.GetHashCode();
+      if (PinMinLength != 0) hash ^= PinMinLength.GetHashCode();
+      if (PinMaxAttempts != 0) hash ^= PinMaxAttempts.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -402,6 +443,14 @@ namespace Udb.Core.Authn.Entity.V1 {
         output.WriteRawTag(80);
         output.WriteBool(DeviceSignInEnabled);
       }
+      if (PinMinLength != 0) {
+        output.WriteRawTag(88);
+        output.WriteInt32(PinMinLength);
+      }
+      if (PinMaxAttempts != 0) {
+        output.WriteRawTag(96);
+        output.WriteInt32(PinMaxAttempts);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -452,6 +501,14 @@ namespace Udb.Core.Authn.Entity.V1 {
         output.WriteRawTag(80);
         output.WriteBool(DeviceSignInEnabled);
       }
+      if (PinMinLength != 0) {
+        output.WriteRawTag(88);
+        output.WriteInt32(PinMinLength);
+      }
+      if (PinMaxAttempts != 0) {
+        output.WriteRawTag(96);
+        output.WriteInt32(PinMaxAttempts);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -491,6 +548,12 @@ namespace Udb.Core.Authn.Entity.V1 {
       }
       if (DeviceSignInEnabled != false) {
         size += 1 + 1;
+      }
+      if (PinMinLength != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeInt32Size(PinMinLength);
+      }
+      if (PinMaxAttempts != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeInt32Size(PinMaxAttempts);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -539,6 +602,12 @@ namespace Udb.Core.Authn.Entity.V1 {
       }
       if (other.DeviceSignInEnabled != false) {
         DeviceSignInEnabled = other.DeviceSignInEnabled;
+      }
+      if (other.PinMinLength != 0) {
+        PinMinLength = other.PinMinLength;
+      }
+      if (other.PinMaxAttempts != 0) {
+        PinMaxAttempts = other.PinMaxAttempts;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -605,6 +674,14 @@ namespace Udb.Core.Authn.Entity.V1 {
             DeviceSignInEnabled = input.ReadBool();
             break;
           }
+          case 88: {
+            PinMinLength = input.ReadInt32();
+            break;
+          }
+          case 96: {
+            PinMaxAttempts = input.ReadInt32();
+            break;
+          }
         }
       }
     #endif
@@ -668,6 +745,14 @@ namespace Udb.Core.Authn.Entity.V1 {
           }
           case 80: {
             DeviceSignInEnabled = input.ReadBool();
+            break;
+          }
+          case 88: {
+            PinMinLength = input.ReadInt32();
+            break;
+          }
+          case 96: {
+            PinMaxAttempts = input.ReadInt32();
             break;
           }
         }

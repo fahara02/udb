@@ -25,7 +25,7 @@ use tonic::Status;
 use super::VaultServiceImpl;
 use crate::runtime::authz::{AuthzQuery, AuthzSnapshot, Effect, ResourceRef};
 use crate::runtime::service::method_security::{
-    VerifiedClaimContext, claim_context_present, current_claim_context,
+    VerifiedClaimContext, claim_context_present, current_claim_context, is_person_sign_in,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -117,7 +117,7 @@ impl NameRules {
             return true;
         };
         let mut principal = rules.caller.to_principal();
-        if signed_in_person(&rules.caller) {
+        if is_person_sign_in(rules.caller.credential_type, &rules.caller.credential_id) {
             // Their token lists the roles of its issue time. The snapshot has the
             // present ones, so a role that was taken away opens no more names.
             principal.roles.clear();
@@ -138,16 +138,6 @@ impl NameRules {
             .await;
         decision.allowed || !(rules.needs_allow || decision.is_explicit_deny())
     }
-}
-
-/// A person's own sign-in. Its roles are always bound here; those of a service
-/// account or of a token from elsewhere need not be.
-fn signed_in_person(caller: &VerifiedClaimContext) -> bool {
-    use crate::proto::udb::core::common::v1::CredentialType::{BearerJwt, Session};
-    let jti = caller.credential_id.as_str();
-    [BearerJwt as i32, Session as i32].contains(&caller.credential_type)
-        && (jti.starts_with("rtf_")
-            || crate::runtime::authn::session_hash_from_jti(jti, b"").is_some())
 }
 
 impl VaultServiceImpl {

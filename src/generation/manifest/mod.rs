@@ -743,6 +743,7 @@ pub fn migrate_manifest_to_current(manifest: &mut CatalogManifest) -> ManifestMi
 
 // Phase I: manifest.rs split into helper modules.
 mod build;
+pub(crate) use build::validate_sql_fragment;
 pub(crate) use build::*;
 mod check_expression;
 pub use check_expression::canonical_check_expression;

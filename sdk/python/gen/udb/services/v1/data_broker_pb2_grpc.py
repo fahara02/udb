@@ -797,7 +797,7 @@ class DataBrokerServicer(object):
         Stage a new catalog manifest version (validate + store as STAGED).
         Ordinary compatibility is unchanged. An explicit reviewed migration run
         must prove the exact authorized, approved and applied candidate transition.
-        Requires scope: udb:admin
+        Requires scope: udb:admin, or udb:schema:migrate:<project>
         """
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
         context.set_details('Method not implemented!')
@@ -806,7 +806,7 @@ class DataBrokerServicer(object):
     def ActivateCatalog(self, request, context):
         """Activate a STAGED catalog version. Reviewed candidates require the same
         durable run reference; approval/application/base evidence is checked again.
-        Requires scope: udb:admin
+        Requires scope: udb:admin, or udb:schema:migrate:<project>
         """
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
         context.set_details('Method not implemented!')
@@ -814,7 +814,7 @@ class DataBrokerServicer(object):
 
     def RollbackCatalog(self, request, context):
         """Roll back to the previous ACTIVE catalog version.
-        Requires scope: udb:admin
+        Requires scope: udb:admin, or udb:schema:migrate:<project>
         """
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
         context.set_details('Method not implemented!')
@@ -822,7 +822,7 @@ class DataBrokerServicer(object):
 
     def ValidateCatalog(self, request, context):
         """Validate a catalog manifest JSON without storing it.
-        Requires scope: udb:admin
+        Requires scope: udb:admin, or udb:schema:migrate:<project> or udb:schema:approve:<project>
         """
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
         context.set_details('Method not implemented!')
@@ -830,7 +830,7 @@ class DataBrokerServicer(object):
 
     def GetCatalogVersions(self, request, context):
         """Return the list of known catalog versions.
-        Requires scope: udb:admin
+        Requires scope: udb:admin, or udb:schema:migrate:<project> or udb:schema:approve:<project>
         """
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
         context.set_details('Method not implemented!')
@@ -838,7 +838,7 @@ class DataBrokerServicer(object):
 
     def GetCatalogVersion(self, request, context):
         """Return one catalog version by catalog_id/version, or active version when empty.
-        Requires scope: udb:admin
+        Requires scope: udb:admin, or udb:schema:migrate:<project> or udb:schema:approve:<project>
         """
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
         context.set_details('Method not implemented!')
@@ -849,7 +849,7 @@ class DataBrokerServicer(object):
         Plan a migration without executing it. Ordinary mode uses the ACTIVE
         catalog. Candidate mode durably binds an unstaged manifest to the exact
         proven ACTIVE base and computes the immutable native review/application plan.
-        Requires scope: udb:admin
+        Requires scope: udb:admin, or udb:schema:migrate:<project>
         """
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
         context.set_details('Method not implemented!')
@@ -859,7 +859,7 @@ class DataBrokerServicer(object):
         """Apply a previously approved migration, or resume APPLYING/VERIFYING work
         with its exact durable token. Reviewed candidates also bind caller tenant
         and verified actor; their native application evidence is exposed in status.
-        Requires scope: udb:admin
+        Requires scope: udb:admin, or udb:schema:migrate:<project>
         """
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
         context.set_details('Method not implemented!')
@@ -867,7 +867,7 @@ class DataBrokerServicer(object):
 
     def GetMigrationStatus(self, request, context):
         """Return the status of a migration run.
-        Requires scope: udb:admin
+        Requires scope: udb:admin, or udb:schema:migrate:<project> or udb:schema:approve:<project>
         """
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
         context.set_details('Method not implemented!')
@@ -875,7 +875,8 @@ class DataBrokerServicer(object):
 
     def ListMigrationRuns(self, request, context):
         """Return migration runs for an admin console page.
-        Requires scope: udb:admin, udb:admin:viewer, or legacy udb:portal:viewer.
+        Requires scope: udb:admin, udb:admin:viewer, legacy udb:portal:viewer,
+        udb:schema:migrate:<project> or udb:schema:approve:<project>.
         """
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
         context.set_details('Method not implemented!')
@@ -885,7 +886,7 @@ class DataBrokerServicer(object):
         """Approve a migration plan that requires review. Candidate approval records
         the verified authorized actor and exact operations hash/fingerprint echoes;
         it cannot authorize blocked work or accept a filesystem review receipt.
-        Requires scope: udb:admin
+        Requires scope: udb:admin, or udb:schema:approve:<project>
         """
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
         context.set_details('Method not implemented!')
@@ -1092,7 +1093,9 @@ class DataBrokerServicer(object):
 
     def ListAdminAuditLogs(self, request, context):
         """Paginated admin audit log view for the admin console.
-        Requires scope: udb:admin, udb:admin:viewer, or legacy udb:portal:viewer.
+        Requires scope: udb:admin, udb:portal:viewer (or operator/admin), or
+        udb:audit:list-admin-logs. A caller without platform authority sees only the
+        entries of the tenant of its verified credential.
         """
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
         context.set_details('Method not implemented!')

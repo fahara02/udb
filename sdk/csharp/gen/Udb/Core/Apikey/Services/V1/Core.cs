@@ -79,58 +79,61 @@ namespace Udb.Core.Apikey.Services.V1 {
             "YXNrOh2ashkZCAEaA3VkYiiw6gEwA0ABSgZhcGlrZXlQASJqChRVcGRhdGVB",
             "cGlLZXlSZXNwb25zZRIzCgNrZXkYASABKAsyIS51ZGIuY29yZS5hcGlrZXku",
             "ZW50aXR5LnYxLkFwaUtleVIDa2V5Oh2ashkZCAEaA3VkYiiw6gEwA0ABSgZh",
-            "cGlrZXlQASKyAQoTUm90YXRlQXBpS2V5UmVxdWVzdBIVCgZrZXlfaWQYASAB",
+            "cGlrZXlQASLbAQoTUm90YXRlQXBpS2V5UmVxdWVzdBIVCgZrZXlfaWQYASAB",
             "KAlSBWtleUlkEicKD3JvdGF0aW9uX3JlYXNvbhgCIAEoCVIOcm90YXRpb25S",
             "ZWFzb24SPAoHY29udGV4dBgDIAEoCzIiLnVkYi5jb3JlLmNvbW1vbi52MS5S",
-            "ZXF1ZXN0Q29udGV4dFIHY29udGV4dDodmrIZGQgBGgN1ZGIosOoBMANAAUoG",
-            "YXBpa2V5UAEirwEKFFJvdGF0ZUFwaUtleVJlc3BvbnNlEjMKA2tleRgBIAEo",
-            "CzIhLnVkYi5jb3JlLmFwaWtleS5lbnRpdHkudjEuQXBpS2V5UgNrZXkSGwoJ",
-            "cGxhaW5fa2V5GAIgASgJUghwbGFpbktleRImCg9wcmV2aW91c19rZXlfaWQY",
-            "AyABKAlSDXByZXZpb3VzS2V5SWQ6HZqyGRkIARoDdWRiKLDqATADQAFKBmFw",
-            "aWtleVABIuMCCh1FbWVyZ2VuY3lSZXZva2VBcGlLZXlzUmVxdWVzdBIdCgpr",
-            "ZXlfcHJlZml4GAEgASgJUglrZXlQcmVmaXgSGQoIb3duZXJfaWQYAiABKAlS",
-            "B293bmVySWQSGwoJdGVuYW50X2lkGAMgASgJUgh0ZW5hbnRJZBIdCgpwcm9q",
-            "ZWN0X2lkGAQgASgJUglwcm9qZWN0SWQSFAoFc2NvcGUYBSABKAlSBXNjb3Bl",
-            "EkEKDmNyZWF0ZWRfYmVmb3JlGAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRp",
-            "bWVzdGFtcFINY3JlYXRlZEJlZm9yZRIWCgZyZWFzb24YByABKAlSBnJlYXNv",
-            "bhI8Cgdjb250ZXh0GAggASgLMiIudWRiLmNvcmUuY29tbW9uLnYxLlJlcXVl",
-            "c3RDb250ZXh0Ugdjb250ZXh0Oh2ashkZCAEaA3VkYiiw6gEwA0ABSgZhcGlr",
-            "ZXlQASKvAQoeRW1lcmdlbmN5UmV2b2tlQXBpS2V5c1Jlc3BvbnNlEiMKDXJl",
-            "dm9rZWRfY291bnQYASABKANSDHJldm9rZWRDb3VudBImCg9yZXZva2VkX2tl",
-            "eV9pZHMYAiADKAlSDXJldm9rZWRLZXlJZHMSIQoMb3BlcmF0aW9uX2lkGAMg",
-            "ASgJUgtvcGVyYXRpb25JZDodmrIZGQgBGgN1ZGIosOoBMANAAUoGYXBpa2V5",
-            "UAEitQEKFVZhbGlkYXRlQXBpS2V5UmVxdWVzdBIbCglwbGFpbl9rZXkYASAB",
-            "KAlSCHBsYWluS2V5EhoKCGVuZHBvaW50GAIgASgJUghlbmRwb2ludBIlCg5y",
-            "ZXF1aXJlZF9zY29wZRgDIAEoCVINcmVxdWlyZWRTY29wZRIdCgppcF9hZGRy",
-            "ZXNzGAQgASgJUglpcEFkZHJlc3M6HZqyGRkIARoDdWRiKLDqATADQAFKBmFw",
-            "aWtleVABIoUCChZWYWxpZGF0ZUFwaUtleVJlc3BvbnNlEhQKBXZhbGlkGAEg",
-            "ASgIUgV2YWxpZBIVCgZrZXlfaWQYAiABKAlSBWtleUlkEhkKCG93bmVyX2lk",
-            "GAMgASgJUgdvd25lcklkEkkKCm93bmVyX3R5cGUYBCABKA4yKi51ZGIuY29y",
-            "ZS5hcGlrZXkuZW50aXR5LnYxLkFwaUtleU93bmVyVHlwZVIJb3duZXJUeXBl",
-            "EhYKBnNjb3BlcxgFIAMoCVIGc2NvcGVzEiEKDHJhdGVfbGltaXRlZBgGIAEo",
-            "CFILcmF0ZUxpbWl0ZWQ6HZqyGRkIARoDdWRiKLDqATADQAFKBmFwaWtleVAB",
-            "Iq4BChpHZXRBcGlLZXlVc2FnZVN0YXRzUmVxdWVzdBIVCgZrZXlfaWQYASAB",
-            "KAlSBWtleUlkEi4KBGZyb20YAiABKAsyGi5nb29nbGUucHJvdG9idWYuVGlt",
-            "ZXN0YW1wUgRmcm9tEioKAnRvGAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRp",
-            "bWVzdGFtcFICdG86HZqyGRkIARoDdWRiKLDqATADQAFKBmFwaWtleVABIuUC",
-            "Cg9BcGlLZXlEYWlseVN0YXQSEgoEZGF0ZRgBIAEoCVIEZGF0ZRIlCg50b3Rh",
-            "bF9yZXF1ZXN0cxgCIAEoA1INdG90YWxSZXF1ZXN0cxIsChJyYXRlX2xpbWl0",
-            "ZWRfY291bnQYAyABKANSEHJhdGVMaW1pdGVkQ291bnQSJAoOYXZnX2xhdGVu",
-            "Y3lfbXMYBCABKAFSDGF2Z0xhdGVuY3lNcxJjCg1zdGF0dXNfY291bnRzGAUg",
-            "AygLMj4udWRiLmNvcmUuYXBpa2V5LnNlcnZpY2VzLnYxLkFwaUtleURhaWx5",
-            "U3RhdC5TdGF0dXNDb3VudHNFbnRyeVIMc3RhdHVzQ291bnRzGj8KEVN0YXR1",
-            "c0NvdW50c0VudHJ5EhAKA2tleRgBIAEoCVIDa2V5EhQKBXZhbHVlGAIgASgD",
-            "UgV2YWx1ZToCOAE6HZqyGRkIARoDdWRiKLDqATADQAFKBmFwaWtleVABIqcB",
-            "ChtHZXRBcGlLZXlVc2FnZVN0YXRzUmVzcG9uc2USQgoFc3RhdHMYASADKAsy",
-            "LC51ZGIuY29yZS5hcGlrZXkuc2VydmljZXMudjEuQXBpS2V5RGFpbHlTdGF0",
-            "UgVzdGF0cxIlCg50b3RhbF9yZXF1ZXN0cxgCIAEoA1INdG90YWxSZXF1ZXN0",
-            "czodmrIZGQgBGgN1ZGIosOoBMANAAUoGYXBpa2V5UAFCiAIKH2NvbS51ZGIu",
-            "Y29yZS5hcGlrZXkuc2VydmljZXMudjFCCUNvcmVQcm90b1ABWklnaXRodWIu",
-            "Y29tL2ZhaGFyYTAyL3VkYi9zZGsvZ28vZ2VuL3VkYi9jb3JlL2FwaWtleS9z",
-            "ZXJ2aWNlcy92MTtzZXJ2aWNlc3YxogIEVUNBU6oCG1VkYi5Db3JlLkFwaWtl",
-            "eS5TZXJ2aWNlcy5WMcoCG1VkYlxDb3JlXEFwaWtleVxTZXJ2aWNlc1xWMeIC",
-            "J1VkYlxHUEJNZXRhZGF0YVxDb3JlXEFwaWtleVxTZXJ2aWNlc1xWMeoCH1Vk",
-            "Yjo6Q29yZTo6QXBpa2V5OjpTZXJ2aWNlczo6VjFiBnByb3RvMw=="));
+            "ZXF1ZXN0Q29udGV4dFIHY29udGV4dBInCg9vdmVybGFwX3NlY29uZHMYBCAB",
+            "KANSDm92ZXJsYXBTZWNvbmRzOh2ashkZCAEaA3VkYiiw6gEwA0ABSgZhcGlr",
+            "ZXlQASKCAgoUUm90YXRlQXBpS2V5UmVzcG9uc2USMwoDa2V5GAEgASgLMiEu",
+            "dWRiLmNvcmUuYXBpa2V5LmVudGl0eS52MS5BcGlLZXlSA2tleRIbCglwbGFp",
+            "bl9rZXkYAiABKAlSCHBsYWluS2V5EiYKD3ByZXZpb3VzX2tleV9pZBgDIAEo",
+            "CVINcHJldmlvdXNLZXlJZBJRChdwcmV2aW91c19rZXlfZXhwaXJlc19hdBgE",
+            "IAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBSFHByZXZpb3VzS2V5",
+            "RXhwaXJlc0F0Oh2ashkZCAEaA3VkYiiw6gEwA0ABSgZhcGlrZXlQASLjAgod",
+            "RW1lcmdlbmN5UmV2b2tlQXBpS2V5c1JlcXVlc3QSHQoKa2V5X3ByZWZpeBgB",
+            "IAEoCVIJa2V5UHJlZml4EhkKCG93bmVyX2lkGAIgASgJUgdvd25lcklkEhsK",
+            "CXRlbmFudF9pZBgDIAEoCVIIdGVuYW50SWQSHQoKcHJvamVjdF9pZBgEIAEo",
+            "CVIJcHJvamVjdElkEhQKBXNjb3BlGAUgASgJUgVzY29wZRJBCg5jcmVhdGVk",
+            "X2JlZm9yZRgGIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBSDWNy",
+            "ZWF0ZWRCZWZvcmUSFgoGcmVhc29uGAcgASgJUgZyZWFzb24SPAoHY29udGV4",
+            "dBgIIAEoCzIiLnVkYi5jb3JlLmNvbW1vbi52MS5SZXF1ZXN0Q29udGV4dFIH",
+            "Y29udGV4dDodmrIZGQgBGgN1ZGIosOoBMANAAUoGYXBpa2V5UAEirwEKHkVt",
+            "ZXJnZW5jeVJldm9rZUFwaUtleXNSZXNwb25zZRIjCg1yZXZva2VkX2NvdW50",
+            "GAEgASgDUgxyZXZva2VkQ291bnQSJgoPcmV2b2tlZF9rZXlfaWRzGAIgAygJ",
+            "Ug1yZXZva2VkS2V5SWRzEiEKDG9wZXJhdGlvbl9pZBgDIAEoCVILb3BlcmF0",
+            "aW9uSWQ6HZqyGRkIARoDdWRiKLDqATADQAFKBmFwaWtleVABIrUBChVWYWxp",
+            "ZGF0ZUFwaUtleVJlcXVlc3QSGwoJcGxhaW5fa2V5GAEgASgJUghwbGFpbktl",
+            "eRIaCghlbmRwb2ludBgCIAEoCVIIZW5kcG9pbnQSJQoOcmVxdWlyZWRfc2Nv",
+            "cGUYAyABKAlSDXJlcXVpcmVkU2NvcGUSHQoKaXBfYWRkcmVzcxgEIAEoCVIJ",
+            "aXBBZGRyZXNzOh2ashkZCAEaA3VkYiiw6gEwA0ABSgZhcGlrZXlQASKFAgoW",
+            "VmFsaWRhdGVBcGlLZXlSZXNwb25zZRIUCgV2YWxpZBgBIAEoCFIFdmFsaWQS",
+            "FQoGa2V5X2lkGAIgASgJUgVrZXlJZBIZCghvd25lcl9pZBgDIAEoCVIHb3du",
+            "ZXJJZBJJCgpvd25lcl90eXBlGAQgASgOMioudWRiLmNvcmUuYXBpa2V5LmVu",
+            "dGl0eS52MS5BcGlLZXlPd25lclR5cGVSCW93bmVyVHlwZRIWCgZzY29wZXMY",
+            "BSADKAlSBnNjb3BlcxIhCgxyYXRlX2xpbWl0ZWQYBiABKAhSC3JhdGVMaW1p",
+            "dGVkOh2ashkZCAEaA3VkYiiw6gEwA0ABSgZhcGlrZXlQASKuAQoaR2V0QXBp",
+            "S2V5VXNhZ2VTdGF0c1JlcXVlc3QSFQoGa2V5X2lkGAEgASgJUgVrZXlJZBIu",
+            "CgRmcm9tGAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcFIEZnJv",
+            "bRIqCgJ0bxgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBSAnRv",
+            "Oh2ashkZCAEaA3VkYiiw6gEwA0ABSgZhcGlrZXlQASLlAgoPQXBpS2V5RGFp",
+            "bHlTdGF0EhIKBGRhdGUYASABKAlSBGRhdGUSJQoOdG90YWxfcmVxdWVzdHMY",
+            "AiABKANSDXRvdGFsUmVxdWVzdHMSLAoScmF0ZV9saW1pdGVkX2NvdW50GAMg",
+            "ASgDUhByYXRlTGltaXRlZENvdW50EiQKDmF2Z19sYXRlbmN5X21zGAQgASgB",
+            "UgxhdmdMYXRlbmN5TXMSYwoNc3RhdHVzX2NvdW50cxgFIAMoCzI+LnVkYi5j",
+            "b3JlLmFwaWtleS5zZXJ2aWNlcy52MS5BcGlLZXlEYWlseVN0YXQuU3RhdHVz",
+            "Q291bnRzRW50cnlSDHN0YXR1c0NvdW50cxo/ChFTdGF0dXNDb3VudHNFbnRy",
+            "eRIQCgNrZXkYASABKAlSA2tleRIUCgV2YWx1ZRgCIAEoA1IFdmFsdWU6AjgB",
+            "Oh2ashkZCAEaA3VkYiiw6gEwA0ABSgZhcGlrZXlQASKnAQobR2V0QXBpS2V5",
+            "VXNhZ2VTdGF0c1Jlc3BvbnNlEkIKBXN0YXRzGAEgAygLMiwudWRiLmNvcmUu",
+            "YXBpa2V5LnNlcnZpY2VzLnYxLkFwaUtleURhaWx5U3RhdFIFc3RhdHMSJQoO",
+            "dG90YWxfcmVxdWVzdHMYAiABKANSDXRvdGFsUmVxdWVzdHM6HZqyGRkIARoD",
+            "dWRiKLDqATADQAFKBmFwaWtleVABQogCCh9jb20udWRiLmNvcmUuYXBpa2V5",
+            "LnNlcnZpY2VzLnYxQglDb3JlUHJvdG9QAVpJZ2l0aHViLmNvbS9mYWhhcmEw",
+            "Mi91ZGIvc2RrL2dvL2dlbi91ZGIvY29yZS9hcGlrZXkvc2VydmljZXMvdjE7",
+            "c2VydmljZXN2MaICBFVDQVOqAhtVZGIuQ29yZS5BcGlrZXkuU2VydmljZXMu",
+            "VjHKAhtVZGJcQ29yZVxBcGlrZXlcU2VydmljZXNcVjHiAidVZGJcR1BCTWV0",
+            "YWRhdGFcQ29yZVxBcGlrZXlcU2VydmljZXNcVjHqAh9VZGI6OkNvcmU6OkFw",
+            "aWtleTo6U2VydmljZXM6OlYxYgZwcm90bzM="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::Google.Protobuf.WellKnownTypes.TimestampReflection.Descriptor, global::Google.Protobuf.WellKnownTypes.FieldMaskReflection.Descriptor, global::Udb.Core.Apikey.Entity.V1.ApiKeyReflection.Descriptor, global::Udb.Core.Apikey.Entity.V1.EnumsReflection.Descriptor, global::Udb.Core.Common.V1.DtoReflection.Descriptor, global::Udb.Core.Common.V1.TypesReflection.Descriptor, global::Udb.Core.Common.V1.SecurityReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
@@ -144,8 +147,8 @@ namespace Udb.Core.Apikey.Services.V1 {
             new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Core.Apikey.Services.V1.RevokeApiKeyResponse), global::Udb.Core.Apikey.Services.V1.RevokeApiKeyResponse.Parser, new[]{ "KeyId", "RevokedAt", "OperationId" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Core.Apikey.Services.V1.UpdateApiKeyRequest), global::Udb.Core.Apikey.Services.V1.UpdateApiKeyRequest.Parser, new[]{ "KeyId", "Name", "Description", "Scopes", "IpAllowlist", "RateLimitPerMinute", "RateLimitPerDay", "ExpiresAt", "Context", "UpdateMask" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Core.Apikey.Services.V1.UpdateApiKeyResponse), global::Udb.Core.Apikey.Services.V1.UpdateApiKeyResponse.Parser, new[]{ "Key" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Core.Apikey.Services.V1.RotateApiKeyRequest), global::Udb.Core.Apikey.Services.V1.RotateApiKeyRequest.Parser, new[]{ "KeyId", "RotationReason", "Context" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Core.Apikey.Services.V1.RotateApiKeyResponse), global::Udb.Core.Apikey.Services.V1.RotateApiKeyResponse.Parser, new[]{ "Key", "PlainKey", "PreviousKeyId" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Core.Apikey.Services.V1.RotateApiKeyRequest), global::Udb.Core.Apikey.Services.V1.RotateApiKeyRequest.Parser, new[]{ "KeyId", "RotationReason", "Context", "OverlapSeconds" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Core.Apikey.Services.V1.RotateApiKeyResponse), global::Udb.Core.Apikey.Services.V1.RotateApiKeyResponse.Parser, new[]{ "Key", "PlainKey", "PreviousKeyId", "PreviousKeyExpiresAt" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Core.Apikey.Services.V1.EmergencyRevokeApiKeysRequest), global::Udb.Core.Apikey.Services.V1.EmergencyRevokeApiKeysRequest.Parser, new[]{ "KeyPrefix", "OwnerId", "TenantId", "ProjectId", "Scope", "CreatedBefore", "Reason", "Context" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Core.Apikey.Services.V1.EmergencyRevokeApiKeysResponse), global::Udb.Core.Apikey.Services.V1.EmergencyRevokeApiKeysResponse.Parser, new[]{ "RevokedCount", "RevokedKeyIds", "OperationId" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Core.Apikey.Services.V1.ValidateApiKeyRequest), global::Udb.Core.Apikey.Services.V1.ValidateApiKeyRequest.Parser, new[]{ "PlainKey", "Endpoint", "RequiredScope", "IpAddress" }, null, null, null, null),
@@ -3217,9 +3220,9 @@ namespace Udb.Core.Apikey.Services.V1 {
   }
 
   /// <summary>
-  /// Rotate a key: mint a fresh secret under the same key record + lineage, return
-  /// the new plain key ONCE, and invalidate the old secret. The rotated key keeps
-  /// the same key_id, owner, scopes, tenant, and project (rotation lineage).
+  /// Rotate a key: mint a successor with the same owner, scopes, tenant and
+  /// project, return the new plain key ONCE, and end the old key: at once, or
+  /// after `overlap_seconds` so a running service can switch without a gap.
   /// </summary>
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class RotateApiKeyRequest : pb::IMessage<RotateApiKeyRequest>
@@ -3259,6 +3262,7 @@ namespace Udb.Core.Apikey.Services.V1 {
       keyId_ = other.keyId_;
       rotationReason_ = other.rotationReason_;
       context_ = other.context_ != null ? other.context_.Clone() : null;
+      overlapSeconds_ = other.overlapSeconds_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -3304,6 +3308,23 @@ namespace Udb.Core.Apikey.Services.V1 {
       }
     }
 
+    /// <summary>Field number for the "overlap_seconds" field.</summary>
+    public const int OverlapSecondsFieldNumber = 4;
+    private long overlapSeconds_;
+    /// <summary>
+    /// Seconds the OLD key keeps working after the rotation, at most 604800
+    /// (7 days). 0 (default) ends it at once. A larger or negative value is
+    /// refused. RevokeApiKey ends the old key at once also inside the overlap.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public long OverlapSeconds {
+      get { return overlapSeconds_; }
+      set {
+        overlapSeconds_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -3322,6 +3343,7 @@ namespace Udb.Core.Apikey.Services.V1 {
       if (KeyId != other.KeyId) return false;
       if (RotationReason != other.RotationReason) return false;
       if (!object.Equals(Context, other.Context)) return false;
+      if (OverlapSeconds != other.OverlapSeconds) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -3332,6 +3354,7 @@ namespace Udb.Core.Apikey.Services.V1 {
       if (KeyId.Length != 0) hash ^= KeyId.GetHashCode();
       if (RotationReason.Length != 0) hash ^= RotationReason.GetHashCode();
       if (context_ != null) hash ^= Context.GetHashCode();
+      if (OverlapSeconds != 0L) hash ^= OverlapSeconds.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -3362,6 +3385,10 @@ namespace Udb.Core.Apikey.Services.V1 {
         output.WriteRawTag(26);
         output.WriteMessage(Context);
       }
+      if (OverlapSeconds != 0L) {
+        output.WriteRawTag(32);
+        output.WriteInt64(OverlapSeconds);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -3384,6 +3411,10 @@ namespace Udb.Core.Apikey.Services.V1 {
         output.WriteRawTag(26);
         output.WriteMessage(Context);
       }
+      if (OverlapSeconds != 0L) {
+        output.WriteRawTag(32);
+        output.WriteInt64(OverlapSeconds);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -3402,6 +3433,9 @@ namespace Udb.Core.Apikey.Services.V1 {
       }
       if (context_ != null) {
         size += 1 + pb::CodedOutputStream.ComputeMessageSize(Context);
+      }
+      if (OverlapSeconds != 0L) {
+        size += 1 + pb::CodedOutputStream.ComputeInt64Size(OverlapSeconds);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -3426,6 +3460,9 @@ namespace Udb.Core.Apikey.Services.V1 {
           Context = new global::Udb.Core.Common.V1.RequestContext();
         }
         Context.MergeFrom(other.Context);
+      }
+      if (other.OverlapSeconds != 0L) {
+        OverlapSeconds = other.OverlapSeconds;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -3461,6 +3498,10 @@ namespace Udb.Core.Apikey.Services.V1 {
             input.ReadMessage(Context);
             break;
           }
+          case 32: {
+            OverlapSeconds = input.ReadInt64();
+            break;
+          }
         }
       }
     #endif
@@ -3493,6 +3534,10 @@ namespace Udb.Core.Apikey.Services.V1 {
               Context = new global::Udb.Core.Common.V1.RequestContext();
             }
             input.ReadMessage(Context);
+            break;
+          }
+          case 32: {
+            OverlapSeconds = input.ReadInt64();
             break;
           }
         }
@@ -3540,6 +3585,7 @@ namespace Udb.Core.Apikey.Services.V1 {
       key_ = other.key_ != null ? other.key_.Clone() : null;
       plainKey_ = other.plainKey_;
       previousKeyId_ = other.previousKeyId_;
+      previousKeyExpiresAt_ = other.previousKeyExpiresAt_ != null ? other.previousKeyExpiresAt_.Clone() : null;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -3565,7 +3611,8 @@ namespace Udb.Core.Apikey.Services.V1 {
     public const int PlainKeyFieldNumber = 2;
     private string plainKey_ = "";
     /// <summary>
-    /// New plain key returned ONCE; the prior secret is invalidated immediately.
+    /// New plain key returned ONCE. The prior secret ends at once, or at
+    /// `previous_key_expires_at` when an overlap was asked for.
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -3588,6 +3635,21 @@ namespace Udb.Core.Apikey.Services.V1 {
       }
     }
 
+    /// <summary>Field number for the "previous_key_expires_at" field.</summary>
+    public const int PreviousKeyExpiresAtFieldNumber = 4;
+    private global::Google.Protobuf.WellKnownTypes.Timestamp previousKeyExpiresAt_;
+    /// <summary>
+    /// When the old key stops working; empty when it ended with this call.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Google.Protobuf.WellKnownTypes.Timestamp PreviousKeyExpiresAt {
+      get { return previousKeyExpiresAt_; }
+      set {
+        previousKeyExpiresAt_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -3606,6 +3668,7 @@ namespace Udb.Core.Apikey.Services.V1 {
       if (!object.Equals(Key, other.Key)) return false;
       if (PlainKey != other.PlainKey) return false;
       if (PreviousKeyId != other.PreviousKeyId) return false;
+      if (!object.Equals(PreviousKeyExpiresAt, other.PreviousKeyExpiresAt)) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -3616,6 +3679,7 @@ namespace Udb.Core.Apikey.Services.V1 {
       if (key_ != null) hash ^= Key.GetHashCode();
       if (PlainKey.Length != 0) hash ^= PlainKey.GetHashCode();
       if (PreviousKeyId.Length != 0) hash ^= PreviousKeyId.GetHashCode();
+      if (previousKeyExpiresAt_ != null) hash ^= PreviousKeyExpiresAt.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -3646,6 +3710,10 @@ namespace Udb.Core.Apikey.Services.V1 {
         output.WriteRawTag(26);
         output.WriteString(PreviousKeyId);
       }
+      if (previousKeyExpiresAt_ != null) {
+        output.WriteRawTag(34);
+        output.WriteMessage(PreviousKeyExpiresAt);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -3668,6 +3736,10 @@ namespace Udb.Core.Apikey.Services.V1 {
         output.WriteRawTag(26);
         output.WriteString(PreviousKeyId);
       }
+      if (previousKeyExpiresAt_ != null) {
+        output.WriteRawTag(34);
+        output.WriteMessage(PreviousKeyExpiresAt);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -3686,6 +3758,9 @@ namespace Udb.Core.Apikey.Services.V1 {
       }
       if (PreviousKeyId.Length != 0) {
         size += 1 + pb::CodedOutputStream.ComputeStringSize(PreviousKeyId);
+      }
+      if (previousKeyExpiresAt_ != null) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(PreviousKeyExpiresAt);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -3710,6 +3785,12 @@ namespace Udb.Core.Apikey.Services.V1 {
       }
       if (other.PreviousKeyId.Length != 0) {
         PreviousKeyId = other.PreviousKeyId;
+      }
+      if (other.previousKeyExpiresAt_ != null) {
+        if (previousKeyExpiresAt_ == null) {
+          PreviousKeyExpiresAt = new global::Google.Protobuf.WellKnownTypes.Timestamp();
+        }
+        PreviousKeyExpiresAt.MergeFrom(other.PreviousKeyExpiresAt);
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -3745,6 +3826,13 @@ namespace Udb.Core.Apikey.Services.V1 {
             PreviousKeyId = input.ReadString();
             break;
           }
+          case 34: {
+            if (previousKeyExpiresAt_ == null) {
+              PreviousKeyExpiresAt = new global::Google.Protobuf.WellKnownTypes.Timestamp();
+            }
+            input.ReadMessage(PreviousKeyExpiresAt);
+            break;
+          }
         }
       }
     #endif
@@ -3777,6 +3865,13 @@ namespace Udb.Core.Apikey.Services.V1 {
           }
           case 26: {
             PreviousKeyId = input.ReadString();
+            break;
+          }
+          case 34: {
+            if (previousKeyExpiresAt_ == null) {
+              PreviousKeyExpiresAt = new global::Google.Protobuf.WellKnownTypes.Timestamp();
+            }
+            input.ReadMessage(PreviousKeyExpiresAt);
             break;
           }
         }

@@ -402,6 +402,23 @@ fn enforce_tx_mutation_export_controls(
             filter,
             mutation.expected.as_ref(),
         )?;
+        if mutation.skip_unchanged {
+            let written = if operation == "update" {
+                mutation
+                    .changes
+                    .as_ref()
+                    .map(crate::runtime::executor_utils::struct_to_json)
+                    .unwrap_or_default()
+            } else {
+                crate::runtime::postgres_helpers::mutation_record_json(mutation)?
+            };
+            crate::runtime::security::enforce_skip_unchanged_export_controls(
+                manifest,
+                security,
+                &mutation.message_type,
+                &written,
+            )?;
+        }
     }
     Ok(())
 }

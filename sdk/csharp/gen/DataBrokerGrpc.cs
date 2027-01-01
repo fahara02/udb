@@ -1423,7 +1423,7 @@ namespace Udb.Services.V1 {
       /// Stage a new catalog manifest version (validate + store as STAGED).
       /// Ordinary compatibility is unchanged. An explicit reviewed migration run
       /// must prove the exact authorized, approved and applied candidate transition.
-      /// Requires scope: udb:admin
+      /// Requires scope: udb:admin, or udb:schema:migrate:&lt;project>
       /// </summary>
       /// <param name="request">The request received from the client.</param>
       /// <param name="context">The context of the server-side call handler being invoked.</param>
@@ -1437,7 +1437,7 @@ namespace Udb.Services.V1 {
       /// <summary>
       /// Activate a STAGED catalog version. Reviewed candidates require the same
       /// durable run reference; approval/application/base evidence is checked again.
-      /// Requires scope: udb:admin
+      /// Requires scope: udb:admin, or udb:schema:migrate:&lt;project>
       /// </summary>
       /// <param name="request">The request received from the client.</param>
       /// <param name="context">The context of the server-side call handler being invoked.</param>
@@ -1450,7 +1450,7 @@ namespace Udb.Services.V1 {
 
       /// <summary>
       /// Roll back to the previous ACTIVE catalog version.
-      /// Requires scope: udb:admin
+      /// Requires scope: udb:admin, or udb:schema:migrate:&lt;project>
       /// </summary>
       /// <param name="request">The request received from the client.</param>
       /// <param name="context">The context of the server-side call handler being invoked.</param>
@@ -1463,7 +1463,7 @@ namespace Udb.Services.V1 {
 
       /// <summary>
       /// Validate a catalog manifest JSON without storing it.
-      /// Requires scope: udb:admin
+      /// Requires scope: udb:admin, or udb:schema:migrate:&lt;project> or udb:schema:approve:&lt;project>
       /// </summary>
       /// <param name="request">The request received from the client.</param>
       /// <param name="context">The context of the server-side call handler being invoked.</param>
@@ -1476,7 +1476,7 @@ namespace Udb.Services.V1 {
 
       /// <summary>
       /// Return the list of known catalog versions.
-      /// Requires scope: udb:admin
+      /// Requires scope: udb:admin, or udb:schema:migrate:&lt;project> or udb:schema:approve:&lt;project>
       /// </summary>
       /// <param name="request">The request received from the client.</param>
       /// <param name="context">The context of the server-side call handler being invoked.</param>
@@ -1489,7 +1489,7 @@ namespace Udb.Services.V1 {
 
       /// <summary>
       /// Return one catalog version by catalog_id/version, or active version when empty.
-      /// Requires scope: udb:admin
+      /// Requires scope: udb:admin, or udb:schema:migrate:&lt;project> or udb:schema:approve:&lt;project>
       /// </summary>
       /// <param name="request">The request received from the client.</param>
       /// <param name="context">The context of the server-side call handler being invoked.</param>
@@ -1505,7 +1505,7 @@ namespace Udb.Services.V1 {
       /// Plan a migration without executing it. Ordinary mode uses the ACTIVE
       /// catalog. Candidate mode durably binds an unstaged manifest to the exact
       /// proven ACTIVE base and computes the immutable native review/application plan.
-      /// Requires scope: udb:admin
+      /// Requires scope: udb:admin, or udb:schema:migrate:&lt;project>
       /// </summary>
       /// <param name="request">The request received from the client.</param>
       /// <param name="context">The context of the server-side call handler being invoked.</param>
@@ -1520,7 +1520,7 @@ namespace Udb.Services.V1 {
       /// Apply a previously approved migration, or resume APPLYING/VERIFYING work
       /// with its exact durable token. Reviewed candidates also bind caller tenant
       /// and verified actor; their native application evidence is exposed in status.
-      /// Requires scope: udb:admin
+      /// Requires scope: udb:admin, or udb:schema:migrate:&lt;project>
       /// </summary>
       /// <param name="request">The request received from the client.</param>
       /// <param name="context">The context of the server-side call handler being invoked.</param>
@@ -1533,7 +1533,7 @@ namespace Udb.Services.V1 {
 
       /// <summary>
       /// Return the status of a migration run.
-      /// Requires scope: udb:admin
+      /// Requires scope: udb:admin, or udb:schema:migrate:&lt;project> or udb:schema:approve:&lt;project>
       /// </summary>
       /// <param name="request">The request received from the client.</param>
       /// <param name="context">The context of the server-side call handler being invoked.</param>
@@ -1546,7 +1546,8 @@ namespace Udb.Services.V1 {
 
       /// <summary>
       /// Return migration runs for an admin console page.
-      /// Requires scope: udb:admin, udb:admin:viewer, or legacy udb:portal:viewer.
+      /// Requires scope: udb:admin, udb:admin:viewer, legacy udb:portal:viewer,
+      /// udb:schema:migrate:&lt;project> or udb:schema:approve:&lt;project>.
       /// </summary>
       /// <param name="request">The request received from the client.</param>
       /// <param name="context">The context of the server-side call handler being invoked.</param>
@@ -1561,7 +1562,7 @@ namespace Udb.Services.V1 {
       /// Approve a migration plan that requires review. Candidate approval records
       /// the verified authorized actor and exact operations hash/fingerprint echoes;
       /// it cannot authorize blocked work or accept a filesystem review receipt.
-      /// Requires scope: udb:admin
+      /// Requires scope: udb:admin, or udb:schema:approve:&lt;project>
       /// </summary>
       /// <param name="request">The request received from the client.</param>
       /// <param name="context">The context of the server-side call handler being invoked.</param>
@@ -1833,7 +1834,9 @@ namespace Udb.Services.V1 {
 
       /// <summary>
       /// Paginated admin audit log view for the admin console.
-      /// Requires scope: udb:admin, udb:admin:viewer, or legacy udb:portal:viewer.
+      /// Requires scope: udb:admin, udb:portal:viewer (or operator/admin), or
+      /// udb:audit:list-admin-logs. A caller without platform authority sees only the
+      /// entries of the tenant of its verified credential.
       /// </summary>
       /// <param name="request">The request received from the client.</param>
       /// <param name="context">The context of the server-side call handler being invoked.</param>
@@ -3377,7 +3380,7 @@ namespace Udb.Services.V1 {
       /// Stage a new catalog manifest version (validate + store as STAGED).
       /// Ordinary compatibility is unchanged. An explicit reviewed migration run
       /// must prove the exact authorized, approved and applied candidate transition.
-      /// Requires scope: udb:admin
+      /// Requires scope: udb:admin, or udb:schema:migrate:&lt;project>
       /// </summary>
       /// <param name="request">The request to send to the server.</param>
       /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
@@ -3394,7 +3397,7 @@ namespace Udb.Services.V1 {
       /// Stage a new catalog manifest version (validate + store as STAGED).
       /// Ordinary compatibility is unchanged. An explicit reviewed migration run
       /// must prove the exact authorized, approved and applied candidate transition.
-      /// Requires scope: udb:admin
+      /// Requires scope: udb:admin, or udb:schema:migrate:&lt;project>
       /// </summary>
       /// <param name="request">The request to send to the server.</param>
       /// <param name="options">The options for the call.</param>
@@ -3409,7 +3412,7 @@ namespace Udb.Services.V1 {
       /// Stage a new catalog manifest version (validate + store as STAGED).
       /// Ordinary compatibility is unchanged. An explicit reviewed migration run
       /// must prove the exact authorized, approved and applied candidate transition.
-      /// Requires scope: udb:admin
+      /// Requires scope: udb:admin, or udb:schema:migrate:&lt;project>
       /// </summary>
       /// <param name="request">The request to send to the server.</param>
       /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
@@ -3426,7 +3429,7 @@ namespace Udb.Services.V1 {
       /// Stage a new catalog manifest version (validate + store as STAGED).
       /// Ordinary compatibility is unchanged. An explicit reviewed migration run
       /// must prove the exact authorized, approved and applied candidate transition.
-      /// Requires scope: udb:admin
+      /// Requires scope: udb:admin, or udb:schema:migrate:&lt;project>
       /// </summary>
       /// <param name="request">The request to send to the server.</param>
       /// <param name="options">The options for the call.</param>
@@ -3439,7 +3442,7 @@ namespace Udb.Services.V1 {
       /// <summary>
       /// Activate a STAGED catalog version. Reviewed candidates require the same
       /// durable run reference; approval/application/base evidence is checked again.
-      /// Requires scope: udb:admin
+      /// Requires scope: udb:admin, or udb:schema:migrate:&lt;project>
       /// </summary>
       /// <param name="request">The request to send to the server.</param>
       /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
@@ -3454,7 +3457,7 @@ namespace Udb.Services.V1 {
       /// <summary>
       /// Activate a STAGED catalog version. Reviewed candidates require the same
       /// durable run reference; approval/application/base evidence is checked again.
-      /// Requires scope: udb:admin
+      /// Requires scope: udb:admin, or udb:schema:migrate:&lt;project>
       /// </summary>
       /// <param name="request">The request to send to the server.</param>
       /// <param name="options">The options for the call.</param>
@@ -3467,7 +3470,7 @@ namespace Udb.Services.V1 {
       /// <summary>
       /// Activate a STAGED catalog version. Reviewed candidates require the same
       /// durable run reference; approval/application/base evidence is checked again.
-      /// Requires scope: udb:admin
+      /// Requires scope: udb:admin, or udb:schema:migrate:&lt;project>
       /// </summary>
       /// <param name="request">The request to send to the server.</param>
       /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
@@ -3482,7 +3485,7 @@ namespace Udb.Services.V1 {
       /// <summary>
       /// Activate a STAGED catalog version. Reviewed candidates require the same
       /// durable run reference; approval/application/base evidence is checked again.
-      /// Requires scope: udb:admin
+      /// Requires scope: udb:admin, or udb:schema:migrate:&lt;project>
       /// </summary>
       /// <param name="request">The request to send to the server.</param>
       /// <param name="options">The options for the call.</param>
@@ -3494,7 +3497,7 @@ namespace Udb.Services.V1 {
       }
       /// <summary>
       /// Roll back to the previous ACTIVE catalog version.
-      /// Requires scope: udb:admin
+      /// Requires scope: udb:admin, or udb:schema:migrate:&lt;project>
       /// </summary>
       /// <param name="request">The request to send to the server.</param>
       /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
@@ -3508,7 +3511,7 @@ namespace Udb.Services.V1 {
       }
       /// <summary>
       /// Roll back to the previous ACTIVE catalog version.
-      /// Requires scope: udb:admin
+      /// Requires scope: udb:admin, or udb:schema:migrate:&lt;project>
       /// </summary>
       /// <param name="request">The request to send to the server.</param>
       /// <param name="options">The options for the call.</param>
@@ -3520,7 +3523,7 @@ namespace Udb.Services.V1 {
       }
       /// <summary>
       /// Roll back to the previous ACTIVE catalog version.
-      /// Requires scope: udb:admin
+      /// Requires scope: udb:admin, or udb:schema:migrate:&lt;project>
       /// </summary>
       /// <param name="request">The request to send to the server.</param>
       /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
@@ -3534,7 +3537,7 @@ namespace Udb.Services.V1 {
       }
       /// <summary>
       /// Roll back to the previous ACTIVE catalog version.
-      /// Requires scope: udb:admin
+      /// Requires scope: udb:admin, or udb:schema:migrate:&lt;project>
       /// </summary>
       /// <param name="request">The request to send to the server.</param>
       /// <param name="options">The options for the call.</param>
@@ -3546,7 +3549,7 @@ namespace Udb.Services.V1 {
       }
       /// <summary>
       /// Validate a catalog manifest JSON without storing it.
-      /// Requires scope: udb:admin
+      /// Requires scope: udb:admin, or udb:schema:migrate:&lt;project> or udb:schema:approve:&lt;project>
       /// </summary>
       /// <param name="request">The request to send to the server.</param>
       /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
@@ -3560,7 +3563,7 @@ namespace Udb.Services.V1 {
       }
       /// <summary>
       /// Validate a catalog manifest JSON without storing it.
-      /// Requires scope: udb:admin
+      /// Requires scope: udb:admin, or udb:schema:migrate:&lt;project> or udb:schema:approve:&lt;project>
       /// </summary>
       /// <param name="request">The request to send to the server.</param>
       /// <param name="options">The options for the call.</param>
@@ -3572,7 +3575,7 @@ namespace Udb.Services.V1 {
       }
       /// <summary>
       /// Validate a catalog manifest JSON without storing it.
-      /// Requires scope: udb:admin
+      /// Requires scope: udb:admin, or udb:schema:migrate:&lt;project> or udb:schema:approve:&lt;project>
       /// </summary>
       /// <param name="request">The request to send to the server.</param>
       /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
@@ -3586,7 +3589,7 @@ namespace Udb.Services.V1 {
       }
       /// <summary>
       /// Validate a catalog manifest JSON without storing it.
-      /// Requires scope: udb:admin
+      /// Requires scope: udb:admin, or udb:schema:migrate:&lt;project> or udb:schema:approve:&lt;project>
       /// </summary>
       /// <param name="request">The request to send to the server.</param>
       /// <param name="options">The options for the call.</param>
@@ -3598,7 +3601,7 @@ namespace Udb.Services.V1 {
       }
       /// <summary>
       /// Return the list of known catalog versions.
-      /// Requires scope: udb:admin
+      /// Requires scope: udb:admin, or udb:schema:migrate:&lt;project> or udb:schema:approve:&lt;project>
       /// </summary>
       /// <param name="request">The request to send to the server.</param>
       /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
@@ -3612,7 +3615,7 @@ namespace Udb.Services.V1 {
       }
       /// <summary>
       /// Return the list of known catalog versions.
-      /// Requires scope: udb:admin
+      /// Requires scope: udb:admin, or udb:schema:migrate:&lt;project> or udb:schema:approve:&lt;project>
       /// </summary>
       /// <param name="request">The request to send to the server.</param>
       /// <param name="options">The options for the call.</param>
@@ -3624,7 +3627,7 @@ namespace Udb.Services.V1 {
       }
       /// <summary>
       /// Return the list of known catalog versions.
-      /// Requires scope: udb:admin
+      /// Requires scope: udb:admin, or udb:schema:migrate:&lt;project> or udb:schema:approve:&lt;project>
       /// </summary>
       /// <param name="request">The request to send to the server.</param>
       /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
@@ -3638,7 +3641,7 @@ namespace Udb.Services.V1 {
       }
       /// <summary>
       /// Return the list of known catalog versions.
-      /// Requires scope: udb:admin
+      /// Requires scope: udb:admin, or udb:schema:migrate:&lt;project> or udb:schema:approve:&lt;project>
       /// </summary>
       /// <param name="request">The request to send to the server.</param>
       /// <param name="options">The options for the call.</param>
@@ -3650,7 +3653,7 @@ namespace Udb.Services.V1 {
       }
       /// <summary>
       /// Return one catalog version by catalog_id/version, or active version when empty.
-      /// Requires scope: udb:admin
+      /// Requires scope: udb:admin, or udb:schema:migrate:&lt;project> or udb:schema:approve:&lt;project>
       /// </summary>
       /// <param name="request">The request to send to the server.</param>
       /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
@@ -3664,7 +3667,7 @@ namespace Udb.Services.V1 {
       }
       /// <summary>
       /// Return one catalog version by catalog_id/version, or active version when empty.
-      /// Requires scope: udb:admin
+      /// Requires scope: udb:admin, or udb:schema:migrate:&lt;project> or udb:schema:approve:&lt;project>
       /// </summary>
       /// <param name="request">The request to send to the server.</param>
       /// <param name="options">The options for the call.</param>
@@ -3676,7 +3679,7 @@ namespace Udb.Services.V1 {
       }
       /// <summary>
       /// Return one catalog version by catalog_id/version, or active version when empty.
-      /// Requires scope: udb:admin
+      /// Requires scope: udb:admin, or udb:schema:migrate:&lt;project> or udb:schema:approve:&lt;project>
       /// </summary>
       /// <param name="request">The request to send to the server.</param>
       /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
@@ -3690,7 +3693,7 @@ namespace Udb.Services.V1 {
       }
       /// <summary>
       /// Return one catalog version by catalog_id/version, or active version when empty.
-      /// Requires scope: udb:admin
+      /// Requires scope: udb:admin, or udb:schema:migrate:&lt;project> or udb:schema:approve:&lt;project>
       /// </summary>
       /// <param name="request">The request to send to the server.</param>
       /// <param name="options">The options for the call.</param>
@@ -3705,7 +3708,7 @@ namespace Udb.Services.V1 {
       /// Plan a migration without executing it. Ordinary mode uses the ACTIVE
       /// catalog. Candidate mode durably binds an unstaged manifest to the exact
       /// proven ACTIVE base and computes the immutable native review/application plan.
-      /// Requires scope: udb:admin
+      /// Requires scope: udb:admin, or udb:schema:migrate:&lt;project>
       /// </summary>
       /// <param name="request">The request to send to the server.</param>
       /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
@@ -3722,7 +3725,7 @@ namespace Udb.Services.V1 {
       /// Plan a migration without executing it. Ordinary mode uses the ACTIVE
       /// catalog. Candidate mode durably binds an unstaged manifest to the exact
       /// proven ACTIVE base and computes the immutable native review/application plan.
-      /// Requires scope: udb:admin
+      /// Requires scope: udb:admin, or udb:schema:migrate:&lt;project>
       /// </summary>
       /// <param name="request">The request to send to the server.</param>
       /// <param name="options">The options for the call.</param>
@@ -3737,7 +3740,7 @@ namespace Udb.Services.V1 {
       /// Plan a migration without executing it. Ordinary mode uses the ACTIVE
       /// catalog. Candidate mode durably binds an unstaged manifest to the exact
       /// proven ACTIVE base and computes the immutable native review/application plan.
-      /// Requires scope: udb:admin
+      /// Requires scope: udb:admin, or udb:schema:migrate:&lt;project>
       /// </summary>
       /// <param name="request">The request to send to the server.</param>
       /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
@@ -3754,7 +3757,7 @@ namespace Udb.Services.V1 {
       /// Plan a migration without executing it. Ordinary mode uses the ACTIVE
       /// catalog. Candidate mode durably binds an unstaged manifest to the exact
       /// proven ACTIVE base and computes the immutable native review/application plan.
-      /// Requires scope: udb:admin
+      /// Requires scope: udb:admin, or udb:schema:migrate:&lt;project>
       /// </summary>
       /// <param name="request">The request to send to the server.</param>
       /// <param name="options">The options for the call.</param>
@@ -3768,7 +3771,7 @@ namespace Udb.Services.V1 {
       /// Apply a previously approved migration, or resume APPLYING/VERIFYING work
       /// with its exact durable token. Reviewed candidates also bind caller tenant
       /// and verified actor; their native application evidence is exposed in status.
-      /// Requires scope: udb:admin
+      /// Requires scope: udb:admin, or udb:schema:migrate:&lt;project>
       /// </summary>
       /// <param name="request">The request to send to the server.</param>
       /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
@@ -3784,7 +3787,7 @@ namespace Udb.Services.V1 {
       /// Apply a previously approved migration, or resume APPLYING/VERIFYING work
       /// with its exact durable token. Reviewed candidates also bind caller tenant
       /// and verified actor; their native application evidence is exposed in status.
-      /// Requires scope: udb:admin
+      /// Requires scope: udb:admin, or udb:schema:migrate:&lt;project>
       /// </summary>
       /// <param name="request">The request to send to the server.</param>
       /// <param name="options">The options for the call.</param>
@@ -3798,7 +3801,7 @@ namespace Udb.Services.V1 {
       /// Apply a previously approved migration, or resume APPLYING/VERIFYING work
       /// with its exact durable token. Reviewed candidates also bind caller tenant
       /// and verified actor; their native application evidence is exposed in status.
-      /// Requires scope: udb:admin
+      /// Requires scope: udb:admin, or udb:schema:migrate:&lt;project>
       /// </summary>
       /// <param name="request">The request to send to the server.</param>
       /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
@@ -3814,7 +3817,7 @@ namespace Udb.Services.V1 {
       /// Apply a previously approved migration, or resume APPLYING/VERIFYING work
       /// with its exact durable token. Reviewed candidates also bind caller tenant
       /// and verified actor; their native application evidence is exposed in status.
-      /// Requires scope: udb:admin
+      /// Requires scope: udb:admin, or udb:schema:migrate:&lt;project>
       /// </summary>
       /// <param name="request">The request to send to the server.</param>
       /// <param name="options">The options for the call.</param>
@@ -3826,7 +3829,7 @@ namespace Udb.Services.V1 {
       }
       /// <summary>
       /// Return the status of a migration run.
-      /// Requires scope: udb:admin
+      /// Requires scope: udb:admin, or udb:schema:migrate:&lt;project> or udb:schema:approve:&lt;project>
       /// </summary>
       /// <param name="request">The request to send to the server.</param>
       /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
@@ -3840,7 +3843,7 @@ namespace Udb.Services.V1 {
       }
       /// <summary>
       /// Return the status of a migration run.
-      /// Requires scope: udb:admin
+      /// Requires scope: udb:admin, or udb:schema:migrate:&lt;project> or udb:schema:approve:&lt;project>
       /// </summary>
       /// <param name="request">The request to send to the server.</param>
       /// <param name="options">The options for the call.</param>
@@ -3852,7 +3855,7 @@ namespace Udb.Services.V1 {
       }
       /// <summary>
       /// Return the status of a migration run.
-      /// Requires scope: udb:admin
+      /// Requires scope: udb:admin, or udb:schema:migrate:&lt;project> or udb:schema:approve:&lt;project>
       /// </summary>
       /// <param name="request">The request to send to the server.</param>
       /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
@@ -3866,7 +3869,7 @@ namespace Udb.Services.V1 {
       }
       /// <summary>
       /// Return the status of a migration run.
-      /// Requires scope: udb:admin
+      /// Requires scope: udb:admin, or udb:schema:migrate:&lt;project> or udb:schema:approve:&lt;project>
       /// </summary>
       /// <param name="request">The request to send to the server.</param>
       /// <param name="options">The options for the call.</param>
@@ -3878,7 +3881,8 @@ namespace Udb.Services.V1 {
       }
       /// <summary>
       /// Return migration runs for an admin console page.
-      /// Requires scope: udb:admin, udb:admin:viewer, or legacy udb:portal:viewer.
+      /// Requires scope: udb:admin, udb:admin:viewer, legacy udb:portal:viewer,
+      /// udb:schema:migrate:&lt;project> or udb:schema:approve:&lt;project>.
       /// </summary>
       /// <param name="request">The request to send to the server.</param>
       /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
@@ -3892,7 +3896,8 @@ namespace Udb.Services.V1 {
       }
       /// <summary>
       /// Return migration runs for an admin console page.
-      /// Requires scope: udb:admin, udb:admin:viewer, or legacy udb:portal:viewer.
+      /// Requires scope: udb:admin, udb:admin:viewer, legacy udb:portal:viewer,
+      /// udb:schema:migrate:&lt;project> or udb:schema:approve:&lt;project>.
       /// </summary>
       /// <param name="request">The request to send to the server.</param>
       /// <param name="options">The options for the call.</param>
@@ -3904,7 +3909,8 @@ namespace Udb.Services.V1 {
       }
       /// <summary>
       /// Return migration runs for an admin console page.
-      /// Requires scope: udb:admin, udb:admin:viewer, or legacy udb:portal:viewer.
+      /// Requires scope: udb:admin, udb:admin:viewer, legacy udb:portal:viewer,
+      /// udb:schema:migrate:&lt;project> or udb:schema:approve:&lt;project>.
       /// </summary>
       /// <param name="request">The request to send to the server.</param>
       /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
@@ -3918,7 +3924,8 @@ namespace Udb.Services.V1 {
       }
       /// <summary>
       /// Return migration runs for an admin console page.
-      /// Requires scope: udb:admin, udb:admin:viewer, or legacy udb:portal:viewer.
+      /// Requires scope: udb:admin, udb:admin:viewer, legacy udb:portal:viewer,
+      /// udb:schema:migrate:&lt;project> or udb:schema:approve:&lt;project>.
       /// </summary>
       /// <param name="request">The request to send to the server.</param>
       /// <param name="options">The options for the call.</param>
@@ -3932,7 +3939,7 @@ namespace Udb.Services.V1 {
       /// Approve a migration plan that requires review. Candidate approval records
       /// the verified authorized actor and exact operations hash/fingerprint echoes;
       /// it cannot authorize blocked work or accept a filesystem review receipt.
-      /// Requires scope: udb:admin
+      /// Requires scope: udb:admin, or udb:schema:approve:&lt;project>
       /// </summary>
       /// <param name="request">The request to send to the server.</param>
       /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
@@ -3948,7 +3955,7 @@ namespace Udb.Services.V1 {
       /// Approve a migration plan that requires review. Candidate approval records
       /// the verified authorized actor and exact operations hash/fingerprint echoes;
       /// it cannot authorize blocked work or accept a filesystem review receipt.
-      /// Requires scope: udb:admin
+      /// Requires scope: udb:admin, or udb:schema:approve:&lt;project>
       /// </summary>
       /// <param name="request">The request to send to the server.</param>
       /// <param name="options">The options for the call.</param>
@@ -3962,7 +3969,7 @@ namespace Udb.Services.V1 {
       /// Approve a migration plan that requires review. Candidate approval records
       /// the verified authorized actor and exact operations hash/fingerprint echoes;
       /// it cannot authorize blocked work or accept a filesystem review receipt.
-      /// Requires scope: udb:admin
+      /// Requires scope: udb:admin, or udb:schema:approve:&lt;project>
       /// </summary>
       /// <param name="request">The request to send to the server.</param>
       /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
@@ -3978,7 +3985,7 @@ namespace Udb.Services.V1 {
       /// Approve a migration plan that requires review. Candidate approval records
       /// the verified authorized actor and exact operations hash/fingerprint echoes;
       /// it cannot authorize blocked work or accept a filesystem review receipt.
-      /// Requires scope: udb:admin
+      /// Requires scope: udb:admin, or udb:schema:approve:&lt;project>
       /// </summary>
       /// <param name="request">The request to send to the server.</param>
       /// <param name="options">The options for the call.</param>
@@ -4958,7 +4965,9 @@ namespace Udb.Services.V1 {
       }
       /// <summary>
       /// Paginated admin audit log view for the admin console.
-      /// Requires scope: udb:admin, udb:admin:viewer, or legacy udb:portal:viewer.
+      /// Requires scope: udb:admin, udb:portal:viewer (or operator/admin), or
+      /// udb:audit:list-admin-logs. A caller without platform authority sees only the
+      /// entries of the tenant of its verified credential.
       /// </summary>
       /// <param name="request">The request to send to the server.</param>
       /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
@@ -4972,7 +4981,9 @@ namespace Udb.Services.V1 {
       }
       /// <summary>
       /// Paginated admin audit log view for the admin console.
-      /// Requires scope: udb:admin, udb:admin:viewer, or legacy udb:portal:viewer.
+      /// Requires scope: udb:admin, udb:portal:viewer (or operator/admin), or
+      /// udb:audit:list-admin-logs. A caller without platform authority sees only the
+      /// entries of the tenant of its verified credential.
       /// </summary>
       /// <param name="request">The request to send to the server.</param>
       /// <param name="options">The options for the call.</param>
@@ -4984,7 +4995,9 @@ namespace Udb.Services.V1 {
       }
       /// <summary>
       /// Paginated admin audit log view for the admin console.
-      /// Requires scope: udb:admin, udb:admin:viewer, or legacy udb:portal:viewer.
+      /// Requires scope: udb:admin, udb:portal:viewer (or operator/admin), or
+      /// udb:audit:list-admin-logs. A caller without platform authority sees only the
+      /// entries of the tenant of its verified credential.
       /// </summary>
       /// <param name="request">The request to send to the server.</param>
       /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
@@ -4998,7 +5011,9 @@ namespace Udb.Services.V1 {
       }
       /// <summary>
       /// Paginated admin audit log view for the admin console.
-      /// Requires scope: udb:admin, udb:admin:viewer, or legacy udb:portal:viewer.
+      /// Requires scope: udb:admin, udb:portal:viewer (or operator/admin), or
+      /// udb:audit:list-admin-logs. A caller without platform authority sees only the
+      /// entries of the tenant of its verified credential.
       /// </summary>
       /// <param name="request">The request to send to the server.</param>
       /// <param name="options">The options for the call.</param>

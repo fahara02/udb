@@ -1372,7 +1372,7 @@ class DeleteWebAuthnCredentialResponse(_message.Message):
     def __init__(self, deleted: bool = ...) -> None: ...
 
 class PutTenantAuthPolicyRequest(_message.Message):
-    __slots__ = ("tenant_id", "password_required", "passwordless_channels", "magic_link_base_url", "step_up_rules_json", "expected_revision", "context", "device_sign_in_enabled")
+    __slots__ = ("tenant_id", "password_required", "passwordless_channels", "magic_link_base_url", "step_up_rules_json", "expected_revision", "context", "device_sign_in_enabled", "pin_min_length", "pin_max_attempts")
     TENANT_ID_FIELD_NUMBER: _ClassVar[int]
     PASSWORD_REQUIRED_FIELD_NUMBER: _ClassVar[int]
     PASSWORDLESS_CHANNELS_FIELD_NUMBER: _ClassVar[int]
@@ -1381,6 +1381,8 @@ class PutTenantAuthPolicyRequest(_message.Message):
     EXPECTED_REVISION_FIELD_NUMBER: _ClassVar[int]
     CONTEXT_FIELD_NUMBER: _ClassVar[int]
     DEVICE_SIGN_IN_ENABLED_FIELD_NUMBER: _ClassVar[int]
+    PIN_MIN_LENGTH_FIELD_NUMBER: _ClassVar[int]
+    PIN_MAX_ATTEMPTS_FIELD_NUMBER: _ClassVar[int]
     tenant_id: str
     password_required: bool
     passwordless_channels: _containers.RepeatedScalarFieldContainer[str]
@@ -1389,7 +1391,9 @@ class PutTenantAuthPolicyRequest(_message.Message):
     expected_revision: int
     context: _types_pb2.RequestContext
     device_sign_in_enabled: bool
-    def __init__(self, tenant_id: _Optional[str] = ..., password_required: bool = ..., passwordless_channels: _Optional[_Iterable[str]] = ..., magic_link_base_url: _Optional[str] = ..., step_up_rules_json: _Optional[str] = ..., expected_revision: _Optional[int] = ..., context: _Optional[_Union[_types_pb2.RequestContext, _Mapping]] = ..., device_sign_in_enabled: bool = ...) -> None: ...
+    pin_min_length: int
+    pin_max_attempts: int
+    def __init__(self, tenant_id: _Optional[str] = ..., password_required: bool = ..., passwordless_channels: _Optional[_Iterable[str]] = ..., magic_link_base_url: _Optional[str] = ..., step_up_rules_json: _Optional[str] = ..., expected_revision: _Optional[int] = ..., context: _Optional[_Union[_types_pb2.RequestContext, _Mapping]] = ..., device_sign_in_enabled: bool = ..., pin_min_length: _Optional[int] = ..., pin_max_attempts: _Optional[int] = ...) -> None: ...
 
 class PutTenantAuthPolicyResponse(_message.Message):
     __slots__ = ("policy",)
@@ -2040,3 +2044,93 @@ class PollDeviceAuthorizationResponse(_message.Message):
     status: _device_authorization_pb2.DevicePollStatus
     interval_seconds: int
     def __init__(self, user_id: _Optional[str] = ..., session_id: _Optional[str] = ..., access_token: _Optional[str] = ..., refresh_token: _Optional[str] = ..., access_token_expires_in: _Optional[int] = ..., session_token: _Optional[str] = ..., csrf_token: _Optional[str] = ..., mfa_required: bool = ..., mfa_otp_id: _Optional[str] = ..., refresh_token_expires_in: _Optional[int] = ..., session_public_id: _Optional[str] = ..., status: _Optional[_Union[_device_authorization_pb2.DevicePollStatus, str]] = ..., interval_seconds: _Optional[int] = ...) -> None: ...
+
+class SetQuickUnlockPinRequest(_message.Message):
+    __slots__ = ("pin", "current_password", "step_up_token", "context")
+    PIN_FIELD_NUMBER: _ClassVar[int]
+    CURRENT_PASSWORD_FIELD_NUMBER: _ClassVar[int]
+    STEP_UP_TOKEN_FIELD_NUMBER: _ClassVar[int]
+    CONTEXT_FIELD_NUMBER: _ClassVar[int]
+    pin: str
+    current_password: str
+    step_up_token: str
+    context: _types_pb2.RequestContext
+    def __init__(self, pin: _Optional[str] = ..., current_password: _Optional[str] = ..., step_up_token: _Optional[str] = ..., context: _Optional[_Union[_types_pb2.RequestContext, _Mapping]] = ...) -> None: ...
+
+class SetQuickUnlockPinResponse(_message.Message):
+    __slots__ = ("set_at",)
+    SET_AT_FIELD_NUMBER: _ClassVar[int]
+    set_at: _timestamp_pb2.Timestamp
+    def __init__(self, set_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ...) -> None: ...
+
+class VerifyQuickUnlockPinRequest(_message.Message):
+    __slots__ = ("pin", "context")
+    PIN_FIELD_NUMBER: _ClassVar[int]
+    CONTEXT_FIELD_NUMBER: _ClassVar[int]
+    pin: str
+    context: _types_pb2.RequestContext
+    def __init__(self, pin: _Optional[str] = ..., context: _Optional[_Union[_types_pb2.RequestContext, _Mapping]] = ...) -> None: ...
+
+class VerifyQuickUnlockPinResponse(_message.Message):
+    __slots__ = ("unlocked", "session_public_id")
+    UNLOCKED_FIELD_NUMBER: _ClassVar[int]
+    SESSION_PUBLIC_ID_FIELD_NUMBER: _ClassVar[int]
+    unlocked: bool
+    session_public_id: str
+    def __init__(self, unlocked: bool = ..., session_public_id: _Optional[str] = ...) -> None: ...
+
+class RemoveQuickUnlockPinRequest(_message.Message):
+    __slots__ = ("context",)
+    CONTEXT_FIELD_NUMBER: _ClassVar[int]
+    context: _types_pb2.RequestContext
+    def __init__(self, context: _Optional[_Union[_types_pb2.RequestContext, _Mapping]] = ...) -> None: ...
+
+class RemoveQuickUnlockPinResponse(_message.Message):
+    __slots__ = ("removed",)
+    REMOVED_FIELD_NUMBER: _ClassVar[int]
+    removed: bool
+    def __init__(self, removed: bool = ...) -> None: ...
+
+class AdminResetQuickUnlockPinRequest(_message.Message):
+    __slots__ = ("user_id", "reason", "context")
+    USER_ID_FIELD_NUMBER: _ClassVar[int]
+    REASON_FIELD_NUMBER: _ClassVar[int]
+    CONTEXT_FIELD_NUMBER: _ClassVar[int]
+    user_id: str
+    reason: str
+    context: _types_pb2.RequestContext
+    def __init__(self, user_id: _Optional[str] = ..., reason: _Optional[str] = ..., context: _Optional[_Union[_types_pb2.RequestContext, _Mapping]] = ...) -> None: ...
+
+class AdminResetQuickUnlockPinResponse(_message.Message):
+    __slots__ = ("user_id", "removed")
+    USER_ID_FIELD_NUMBER: _ClassVar[int]
+    REMOVED_FIELD_NUMBER: _ClassVar[int]
+    user_id: str
+    removed: bool
+    def __init__(self, user_id: _Optional[str] = ..., removed: bool = ...) -> None: ...
+
+class GetQuickUnlockPinStatusRequest(_message.Message):
+    __slots__ = ("user_id", "context")
+    USER_ID_FIELD_NUMBER: _ClassVar[int]
+    CONTEXT_FIELD_NUMBER: _ClassVar[int]
+    user_id: str
+    context: _types_pb2.RequestContext
+    def __init__(self, user_id: _Optional[str] = ..., context: _Optional[_Union[_types_pb2.RequestContext, _Mapping]] = ...) -> None: ...
+
+class GetQuickUnlockPinStatusResponse(_message.Message):
+    __slots__ = ("user_id", "is_set", "locked", "set_at", "min_length", "max_length", "max_attempts")
+    USER_ID_FIELD_NUMBER: _ClassVar[int]
+    IS_SET_FIELD_NUMBER: _ClassVar[int]
+    LOCKED_FIELD_NUMBER: _ClassVar[int]
+    SET_AT_FIELD_NUMBER: _ClassVar[int]
+    MIN_LENGTH_FIELD_NUMBER: _ClassVar[int]
+    MAX_LENGTH_FIELD_NUMBER: _ClassVar[int]
+    MAX_ATTEMPTS_FIELD_NUMBER: _ClassVar[int]
+    user_id: str
+    is_set: bool
+    locked: bool
+    set_at: _timestamp_pb2.Timestamp
+    min_length: int
+    max_length: int
+    max_attempts: int
+    def __init__(self, user_id: _Optional[str] = ..., is_set: bool = ..., locked: bool = ..., set_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., min_length: _Optional[int] = ..., max_length: _Optional[int] = ..., max_attempts: _Optional[int] = ...) -> None: ...

@@ -26,6 +26,21 @@ The caller needs these scopes: `udb:storage:register-upload`,
 (only the ones it uses). A service gets them from its grant
 ([service-accounts.md](service-accounts.md)); a person from a role.
 
+## From the command line
+
+```bash
+udb file upload report.pdf --content-type application/pdf
+udb file list --prefix report
+udb file download <file id> --out ./report.pdf
+```
+
+The commands use the saved sign-in (`udb login`) or `UDB_AUTH_TOKEN`, and the
+tenant and project of `--tenant` / `--project`. `upload` needs the object store
+to be reachable from your computer; it records the SHA-256 of the file.
+`download` streams through the broker, checks size and SHA-256 before the file
+gets its name, and replaces an existing file only with `--force`. A file uploaded
+without a `sha256:` checksum is checked by size only, and the command says so.
+
 ## Upload
 
 The steps are `RegisterUpload`, an HTTP `PUT` to the returned `upload_url`, then

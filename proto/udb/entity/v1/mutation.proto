@@ -34,4 +34,8 @@ message MutationResponse {
   // `UpdateRequest.expected_revision` / `DeleteRequest.expected_revision` for
   // optimistic-concurrency (compare-and-swap) writes.
   string revision = 12;
+  // The request asked for `skip_unchanged` and the row already held every value
+  // sent: nothing was written, `affected_rows` is 0 and `revision` is the
+  // current one (empty when the row has none yet).
+  bool unchanged = 13;
 }

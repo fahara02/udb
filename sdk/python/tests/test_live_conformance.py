@@ -2635,6 +2635,7 @@ IDENTITY_FIXTURE_KEYS = (
     "login_otp_id",
     "login_otp_code",
     "temporary_password_username",
+    "pin_step_up_token",
     "device_get_user_code",
     "device_approve_user_code",
     "device_deny_user_code",

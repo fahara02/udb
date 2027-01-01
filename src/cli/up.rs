@@ -47,6 +47,9 @@ pub(crate) struct UpOptions {
     pub allow_binding_removal: bool,
     /// Write the declared seed values over rows that differ.
     pub overwrite_seed: bool,
+    /// Accept a schema change after which an older broker only starts again from
+    /// a restored backup.
+    pub accept_restore_only: bool,
     /// Machine mode: the JSON report on stdout only, no step lines on stderr.
     pub json: bool,
 }
@@ -267,6 +270,9 @@ impl UpContext {
         if self.options.overwrite_seed {
             command.push_str(" --overwrite-seed");
         }
+        if self.options.accept_restore_only {
+            command.push_str(&format!(" {}", super::upgrade_cli::ACCEPT_RESTORE_ONLY));
+        }
         if !extra.is_empty() {
             command.push(' ');
             command.push_str(extra);
@@ -335,6 +341,13 @@ pub(super) trait UpBackend: TransitionRunner {
     async fn tables_present(&mut self, manifest: &CatalogManifest) -> Result<usize, String>;
     /// The startup migration, on an empty database.
     async fn migrate(&mut self) -> Result<(), String>;
+    /// What applying `manifest` does to the broker on the recorded schema.
+    async fn older_broker(
+        &mut self,
+        _manifest: &CatalogManifest,
+    ) -> Result<Option<udb::migration::step_back::OlderBrokerImpact>, String> {
+        Ok(None)
+    }
     /// The user with this username, in any tenant.
     async fn admin_state(&mut self, username: &str) -> Result<Option<AdminState>, String>;
     /// Create the administrator, or complete one that exists.
@@ -720,6 +733,28 @@ async fn catalog_step<B: UpBackend>(
     };
     if active_checksum == manifest.checksum_sha256 {
         return same_tables_step(ctx, manifest, &active_id, backend).await;
+    }
+    // Once the change is applied there is nothing left to accept.
+    let applied = transition_dir(&ctx.transitions_dir, &ctx.project, &active_id, manifest)
+        .join("applied.json");
+    if !applied.exists() {
+        let impact = match backend.older_broker(manifest).await {
+            Ok(impact) => impact,
+            Err(err) => return StepOutcome::failed("catalog", err),
+        };
+        if let Some(impact) = impact {
+            let warning = impact.warning("this catalog transition");
+            eprintln!("udb up: {warning}");
+            if impact.needs_restore() && !ctx.options.accept_restore_only && !ctx.options.dry_run {
+                let flag = super::upgrade_cli::ACCEPT_RESTORE_ONLY;
+                return StepOutcome::next(
+                    "catalog",
+                    format!("nothing is applied: {warning} To go on, pass {flag}"),
+                    ctx.up_command(format!("{flag} {}", ctx.yes_flag()).trim()),
+                    Some(NEEDS_BROKER),
+                );
+            }
+        }
     }
     transition_step(ctx, manifest, &active_id, backend, approve_prompt).await
 }
@@ -1359,6 +1394,13 @@ impl UpBackend for LiveBackend {
         .await
         .map_err(|err| err.to_string())?;
         Ok(usize::try_from(present).unwrap_or(0))
+    }
+
+    async fn older_broker(
+        &mut self,
+        manifest: &CatalogManifest,
+    ) -> Result<Option<udb::migration::step_back::OlderBrokerImpact>, String> {
+        super::upgrade_cli::older_broker_impact(&self.runtime, manifest).await
     }
 
     async fn migrate(&mut self) -> Result<(), String> {

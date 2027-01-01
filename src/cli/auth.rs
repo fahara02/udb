@@ -529,6 +529,7 @@ async fn run_auth_command_async(command: AuthCommand) -> Result<serde_json::Valu
                     reason: reason.clone(),
                     expires_at: Some(expires_at),
                     replace_active: replace,
+                    every_tenant: false,
                 };
                 match client
                     .create_service_account_tenant_membership(with_metadata(request))
@@ -568,7 +569,8 @@ async fn run_auth_command_async(command: AuthCommand) -> Result<serde_json::Valu
                 let response = client
                     .list_service_account_tenant_memberships(with_metadata(
                         authn_pb::ListServiceAccountTenantMembershipsRequest {
-                            target_tenant_id: target_tenant_id.clone(),
+                            target_tenant_id: one_tenant_or_empty(&target_tenant_id),
+                            every_tenant: target_tenant_id.trim() == "*",
                             page_size: 200,
                             page_token: page_token.clone(),
                         },
@@ -609,7 +611,8 @@ async fn run_auth_command_async(command: AuthCommand) -> Result<serde_json::Valu
             let response = client
                 .revoke_service_account_tenant_membership(with_metadata(
                     authn_pb::RevokeServiceAccountTenantMembershipRequest {
-                        target_tenant_id,
+                        every_tenant: target_tenant_id.trim() == "*",
+                        target_tenant_id: one_tenant_or_empty(&target_tenant_id),
                         membership_id,
                         reason,
                     },
@@ -965,6 +968,72 @@ async fn run_auth_command_async(command: AuthCommand) -> Result<serde_json::Valu
             require("owner", &owner_id)?;
             let dsn = require_pg_dsn()?;
             udb::runtime::service::cli_api_key_list(&dsn, &owner_id).await
+        }
+        AuthCommand::ApiKeyRotate {
+            key_id,
+            overlap_seconds,
+            reason,
+            out,
+        } => {
+            require("key-id", &key_id)?;
+            let overlap_seconds = overlap_seconds
+                .ok_or_else(|| "--overlap-seconds must be a whole number of seconds".to_string())?;
+            // Same rule as create: the new secret is shown once, so it needs a
+            // destination before anything changes.
+            let reveal = env::var("UDB_SHOW_SECRET")
+                .map(|v| matches!(v.as_str(), "1" | "true" | "yes" | "on"))
+                .unwrap_or(false);
+            let out = out.trim().to_string();
+            require_key_destination(&out, reveal)?;
+            let mut client = apikey_client().await?;
+            let file = match out.as_str() {
+                "" => None,
+                path => Some(super::private_file::create_new(Path::new(path))?),
+            };
+            let response = client
+                .rotate_api_key(with_metadata(apikey_pb::RotateApiKeyRequest {
+                    key_id,
+                    rotation_reason: reason,
+                    context: Some(request_context()),
+                    overlap_seconds: i64::from(overlap_seconds),
+                }))
+                .await
+                .map_err(|err| format!("api-key rotate failed: {err}"))
+                .map(|response| response.into_inner());
+            let response = match response {
+                Ok(response) => response,
+                Err(err) => {
+                    if file.is_some() {
+                        let _ = std::fs::remove_file(&out);
+                    }
+                    return Err(err);
+                }
+            };
+            let key = response
+                .key
+                .ok_or_else(|| "api-key rotate returned no key".to_string())?;
+            let mut result = json!({
+                "key_id": key.key_id,
+                "previous_key_id": response.previous_key_id,
+                "previous_key_expires_at_unix": response
+                    .previous_key_expires_at
+                    .map(|at| at.seconds),
+            });
+            if let Some(mut file) = file {
+                use std::io::Write as _;
+                file.write_all(response.plain_key.as_bytes())
+                    .and_then(|()| file.sync_all())
+                    .map_err(|err| {
+                        format!(
+                            "cannot write {out}: {err}; rotate again from the new key {}",
+                            key.key_prefix
+                        )
+                    })?;
+                result["secret_file"] = serde_json::Value::String(out);
+            } else {
+                result["plain_key"] = serde_json::Value::String(response.plain_key);
+            }
+            Ok(result)
         }
         AuthCommand::ApiKeyUpdate { key_id, scopes } => {
             require("key-id", &key_id)?;
@@ -1541,6 +1610,15 @@ async fn membership_targets(target: &str, all_children: bool) -> Result<Vec<Stri
             }
             Ok(children)
         }
+    }
+}
+
+/// `--target-tenant '*'` names the every-tenant declarations, which have no
+/// tenant of their own.
+fn one_tenant_or_empty(target: &str) -> String {
+    match target.trim() {
+        "*" => String::new(),
+        _ => target.to_string(),
     }
 }
 

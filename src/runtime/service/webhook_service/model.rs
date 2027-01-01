@@ -49,6 +49,7 @@ pub(crate) fn delivery_model() -> NativeModel {
             "last_error",
             "payload_json",
             "delivered_at",
+            "next_attempt_at",
         ],
     )
 }
@@ -110,6 +111,10 @@ pub(crate) fn delivery_select_projection(m: &NativeModel) -> String {
             "EXTRACT(EPOCH FROM {})::BIGINT AS delivered_at_epoch",
             m.q("delivered_at")
         ),
+        format!(
+            "EXTRACT(EPOCH FROM {})::BIGINT AS next_attempt_at_epoch",
+            m.q("next_attempt_at")
+        ),
     ]
     .join(", ")
 }
@@ -141,6 +146,10 @@ pub(crate) fn delivery_from_row(
         payload_json: row.try_get("payload_json").map_err(map)?,
         delivered_at: epoch_to_ts(
             row.try_get::<Option<i64>, _>("delivered_at_epoch")
+                .map_err(map)?,
+        ),
+        next_attempt_at: epoch_to_ts(
+            row.try_get::<Option<i64>, _>("next_attempt_at_epoch")
                 .map_err(map)?,
         ),
         ..Default::default()

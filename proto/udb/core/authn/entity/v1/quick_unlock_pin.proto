@@ -1,0 +1,77 @@
+syntax = "proto3";
+
+package udb.core.authn.entity.v1;
+
+import "google/protobuf/timestamp.proto";
+import "udb/core/common/v1/db.proto";
+import "udb/core/common/v1/security.proto";
+
+option csharp_namespace = "Udb.Core.Authn.Entity.V1";
+option go_package = "github.com/udb-project/udb/gen/go/udb/core/authn/entity/v1;authnv1";
+option java_package = "com.udb.core.authn.entity.v1";
+option php_metadata_namespace = "Udb\\GPBMetadata\\Core\\Authn\\Entity\\V1";
+option php_namespace = "Udb\\Core\\Authn\\Entity\\V1";
+
+// ---------------------------------------------------------------------------
+// QuickUnlockPin — the short PIN a signed-in person uses to unlock their own
+// locked screen. One row per person who set one.
+//
+// A PIN is not a sign-in: VerifyQuickUnlockPin only answers that the calling,
+// already open session may be unlocked. It signs nobody in, issues and extends
+// no token, is no second factor and satisfies no step-up.
+//
+// Only a salted Argon2id hash of the PIN is stored. `failed_attempts` counts
+// the tries since the last right PIN; it is raised in the same statement that
+// hands out the hash, so parallel guesses on several brokers cannot exceed the
+// tenant's limit. The count starts again when a session that signed in after
+// the last try asks.
+// ---------------------------------------------------------------------------
+message QuickUnlockPin {
+  option (udb.core.common.v1.pg_table) = {
+    table_name: "quick_unlock_pins"
+    schema_name: "udb_authn"
+    migration_order: 37
+    is_table: true
+    comment: "Hashed quick-unlock PINs of people, with the count of tries"
+    soft_delete: false
+    audit_fields: false
+    enable_rls: true
+    rls_policies: {
+      policy_name: "tenant_isolation"
+      using: "((tenant_id::text = current_setting('app.current_tenant_id', true)::text) OR current_setting('app.platform_admin', true) = 'true')"
+      permissive: true
+    }
+    replica_hint: "primary"
+  };
+  option (udb.core.common.v1.db_table_security) = {
+    tenant_isolation_mode: "tenant"
+    tenant_column: "tenant_id"
+    rls_policy_template: "tenant_id = current_setting('app.current_tenant_id')"
+    soft_delete_mode: "none"
+    retention_class: "authn.operational"
+    retention_days: 2555
+    audit_mode: AUDIT_MODE_MUTATION
+    encryption_profile: "tenant"
+    pii_profile: "standard"
+    export_eligible: false
+    data_residency_policy_ref: "tenant.data_residency"
+  };
+
+  string user_id = 1 [(udb.core.common.v1.pg_column) = { column_name: "user_id" sql_type: "UUID" primary_key: true not_null: true comment: "FK to udb_authn.users.user_id" foreign_key: { references_table: "users" references_schema: "udb_authn" references_column: "user_id" on_delete: REFERENTIAL_ACTION_CASCADE constraint_name: "fk_quick_unlock_pins_user_id" } }];
+
+  string tenant_id = 2 [(udb.core.common.v1.pg_column) = { column_name: "tenant_id" tenant_column: true sql_type: "VARCHAR(120)" not_null: true index: { index_name: "idx_quick_unlock_pins_tenant_id" index_type: "BTREE" } }];
+
+  // Argon2id PHC string of the PIN, peppered by the deployment secret.
+  string pin_hash = 3 [(udb.core.common.v1.pg_column) = { column_name: "pin_hash" sql_type: "VARCHAR(255)" not_null: true comment: "Salted Argon2id hash of the PIN" }, (udb.core.common.v1.sensitive) = true, (udb.core.common.v1.log_redacted) = true, (udb.core.common.v1.log_masked) = true, (udb.core.common.v1.db_column_security) = { secret_classification: SECRET_CLASSIFICATION_CREDENTIAL output_view: OUTPUT_VIEW_STORAGE_ONLY redaction_strategy: REDACTION_STRATEGY_REDACT hashing_algorithm: "argon2id" uniqueness_scope: "none" }];
+
+  // Keyed digest of the account's password hash when the PIN was set. A PIN set
+  // under another password no longer counts.
+  string password_fingerprint = 4 [(udb.core.common.v1.pg_column) = { column_name: "password_fingerprint" sql_type: "VARCHAR(128)" not_null: true default_value: "''" comment: "Ties the PIN to the password it was set under" }, (udb.core.common.v1.sensitive) = true, (udb.core.common.v1.log_redacted) = true, (udb.core.common.v1.db_column_security) = { secret_classification: SECRET_CLASSIFICATION_TOKEN output_view: OUTPUT_VIEW_STORAGE_ONLY redaction_strategy: REDACTION_STRATEGY_REDACT hashing_algorithm: "hmac-sha256" encryption_key_class: "authn-token" uniqueness_scope: "tenant" }];
+
+  // Tries since the last right PIN.
+  int32 failed_attempts = 5 [(udb.core.common.v1.pg_column) = { column_name: "failed_attempts" sql_type: "INTEGER" not_null: true default_value: "0" }];
+
+  google.protobuf.Timestamp last_attempt_at = 6 [(udb.core.common.v1.pg_column) = { column_name: "last_attempt_at" sql_type: "TIMESTAMPTZ" not_null: true default_value: "now()" }];
+
+  google.protobuf.Timestamp set_at = 7 [(udb.core.common.v1.pg_column) = { column_name: "set_at" sql_type: "TIMESTAMPTZ" not_null: true default_value: "now()" }];
+}

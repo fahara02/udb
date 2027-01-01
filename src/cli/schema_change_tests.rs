@@ -410,6 +410,8 @@ message Invoice {{
             target: &target.manifest,
             state_path: state_path.to_path_buf(),
             approved: true,
+            older: None,
+            accept_restore_only: false,
             policies: Vec::new(),
             command: "udb schema change".to_string(),
         };

@@ -1852,6 +1852,14 @@ impl AuthnServiceImpl {
                 })?;
             self.revoke_all_user_families_on(&mut *tx, &rec.user_id, "user_status_changed")
                 .await?;
+            self.forget_quick_unlock_pin_in_tx(
+                &mut *tx,
+                &rec.user_id,
+                &rec.tenant_id,
+                &claim_ctx.subject,
+                "account_status_changed",
+            )
+            .await?;
         }
         self.emit_event_in_tx(&mut *tx, event).await?;
         tx.commit().await.map_err(|err| {
@@ -1925,6 +1933,8 @@ impl AuthnServiceImpl {
                 now_unix(),
             )
             .await?;
+        self.forget_quick_unlock_pin(&user.user_id, &user.tenant_id, "admin_password_reset")
+            .await;
         Ok(Response::new(authn_pb::AdminResetPasswordResponse {
             otp_id,
         }))
@@ -2162,6 +2172,14 @@ impl AuthnServiceImpl {
             })?;
         self.revoke_all_user_families_on(&mut *tx, &user_id, "temporary_password_set")
             .await?;
+        self.forget_quick_unlock_pin_in_tx(
+            &mut *tx,
+            &user_id,
+            &tenant_id,
+            &claim_ctx.subject,
+            "temporary_password_set",
+        )
+        .await?;
         let actor = claim_ctx.subject.clone();
         self.emit_event_in_tx(
             &mut *tx,

@@ -24,6 +24,7 @@ const GROUPS: &[&str] = &[
     "Schema & SQL",
     "Auth & policy",
     "Vault",
+    "Files",
     "SDK & native",
     "Scaffold",
     "Admin",
@@ -409,9 +410,10 @@ const COMMANDS: &[CmdHelp] = &[
         name: "doctor",
         group: "Core",
         summary: "Env + backend readiness; --enterprise adds a manifest-aware prerequisite preflight.",
-        usage: "udb doctor [--enterprise] [--probe] [--human]",
-        effect: "Read only.",
+        usage: "udb doctor [--enterprise] [--probe] [--dsn <postgres-dsn>] [--fix] [--human]",
+        effect: "Read only; with --fix, writes missing safe settings to the local .env.",
         details: "\
+  --dsn         check this PostgreSQL instead of the one in UDB_PG_DSN.
   --enterprise  also check encryption/password/session/auth-plane/redis/ABAC
                 AND report any required backend your protos declare but you
                 haven't configured (the same condition that stops `serve`).
@@ -664,6 +666,39 @@ const COMMANDS: &[CmdHelp] = &[
         details: "",
     },
     CmdHelp {
+        name: "file",
+        group: "Files",
+        summary: "Upload, download and list files through the broker's storage service.",
+        usage: super::file_cli::USAGE,
+        effect: "`upload` stores a new file; `download` writes the local file named by --out; `list` is read only.",
+        details: "\
+  It uses the saved sign-in (`udb login`) or UDB_AUTH_TOKEN, like `udb vault`.
+  `upload` registers the file, sends the bytes to the link the broker signs and
+  finalizes with their size and SHA-256. The object store must be reachable from
+  this computer. `download` streams through the broker into a temporary file
+  next to --out and gives it that name only when size and checksum are right; it
+  replaces an existing file only with --force. The stored filename never decides
+  where anything is written. Scopes: udb:storage:register-upload,
+  udb:storage:finalize-upload, udb:storage:get-file,
+  udb:storage:get-download-url, udb:storage:list-files. See docs/files.md.",
+    },
+    CmdHelp {
+        name: "backup",
+        group: "Files",
+        summary: "Back up one tenant's rows to object storage, list the backups, restore one.",
+        usage: super::backup_cli::USAGE,
+        effect: "`start` writes a backup to object storage; `restore` writes rows into the target tenant; `list` and `show` are read only.",
+        details: "\
+  It calls the broker's backup service with the saved sign-in or UDB_AUTH_TOKEN.
+  The broker needs UDB_ENCRYPTION_KEY, an object store and an ACTIVE catalog for
+  the project. This is not a database backup. A restore refuses a tenant that
+  already has data; --confirm repeats the target tenant id. Restoring into
+  another tenant than the source takes --allow-cross-tenant and a platform
+  administrator. Scopes: udb:backup:start-tenant-backup,
+  udb:backup:list-backups, udb:backup:get-backup, udb:backup:restore-tenant.
+  See docs/backup.md.",
+    },
+    CmdHelp {
         name: "vault",
         group: "Vault",
         summary: "Secrets, encryption keys and expiring database logins.",
@@ -764,6 +799,18 @@ const COMMANDS: &[CmdHelp] = &[
   them until each is reviewed (`udb auth api-key update`).",
     },
     CmdHelp {
+        name: "auth api-key rotate",
+        group: "Auth & policy",
+        summary: "Give a key a new secret, with an optional overlap for a running service.",
+        usage: "udb auth api-key rotate --key-id <prefix|uuid> [--overlap-seconds <n>] [--reason <r>] --out <file>",
+        effect: "Creates a successor key. The old key ends at once, or after the overlap.",
+        details: "  Needs UDB_AUTH_TARGET (or UDB_GRPC_TARGET) and UDB_AUTH_TOKEN. The successor has the
+  same owner, name and scopes; its secret is written to --out (a new owner-only file) or,
+  with UDB_SHOW_SECRET=1, printed. --overlap-seconds (default 0, at most 604800) keeps the
+  old key working that long; `udb auth api-key revoke` ends it at once. An old key that is
+  running out cannot be updated or rotated again.",
+    },
+    CmdHelp {
         name: "auth api-key update",
         group: "Auth & policy",
         summary: "Review a key's scopes against its account's current grant, keeping the secret.",
@@ -795,7 +842,9 @@ const COMMANDS: &[CmdHelp] = &[
            --replace supersedes a standing approval (how a grant's new scope reaches it).
   list:    --target-tenant <tenant-id>
   revoke:  --target-tenant <tenant-id> --membership <id> --reason <r>
-  Tokens a service exchanged under a replaced or revoked membership stop validating.",
+  Tokens a service exchanged under a replaced or revoked membership stop validating.
+  --target-tenant '*' with list or revoke names the every-tenant declarations made by an
+  identities file (platform admin).",
     },
     CmdHelp {
         name: "auth cert-binding",
@@ -1036,7 +1085,12 @@ const COMMANDS: &[CmdHelp] = &[
   by another account is refused (UDB_GRANT_OWNED_BY_OTHER) unless
   --allow-transfer. Grants the file does not declare are reported, never revoked.
   `will_stop` names the API keys and certificate bindings that work now and
-  would stop when the file is applied, with the reason.",
+  would stop when the file is applied, with the reason.
+  An account may declare `tenants: all` (every tenant, now and new; platform
+  admin only) or `tenants: [<id>, …]`, with optional `tenant_scopes` (default:
+  its scopes without udb:authn:exchange-tenant-token, which it must hold) and
+  `tenants_expire_in_days` (default 365). A key may declare `overlap_seconds`
+  with `rotate_from`: the old key keeps working that long (at most 604800).",
     },
     CmdHelp {
         name: "identity apply",
@@ -1091,9 +1145,15 @@ const COMMANDS: &[CmdHelp] = &[
         name: "up",
         group: "Admin",
         summary: "Take a project from its protos to a served catalog, then apply its udb.yaml.",
-        usage: "udb up [-f udb.yaml] [--project <id>] [--tenant <uuid>] [--dsn <dsn>] [--proto <dir>] [--dry-run] [--yes] [--approve <run-id>] [--allow-transfer] [--allow-policy-removal <id>]… [--allow-binding-removal] [--overwrite-seed] [--json]",
+        usage: "udb up [-f udb.yaml] [--project <id>] [--tenant <uuid>] [--dsn <dsn>] [--proto <dir>] [--dry-run] [--yes] [--approve <run-id>] [--allow-transfer] [--allow-policy-removal <id>]… [--allow-binding-removal] [--overwrite-seed] [--accept-restore-only] [--json]",
         effect: "Creates or updates the tables, makes the catalog ACTIVE and applies udb.yaml. Running it again continues or changes nothing.",
-        details: "  Steps, one stderr line each ([ok] [done] [skipped] [next] [failed]):
+        details: "  A catalog transition after which the broker on the recorded schema no longer
+  starts is announced on stderr first, with the release and the way back. When
+  only a restored backup leads back, pass --accept-restore-only; neither --yes nor
+  --approve covers it. In a script that run stops as a waiting step and applies
+  nothing. A first install and a run without schema changes say nothing.
+
+  Steps, one stderr line each ([ok] [done] [skipped] [next] [failed]):
     inputs        project, tenant, DSN, protos (flags > udb.yaml > UDB_PROJECT_ID,
                   UDB_TENANT_ID, UDB_PG_DSN, UDB_PROTO_ROOT)
     manifest      the effective manifest `serve` stores
@@ -1172,12 +1232,17 @@ const COMMANDS: &[CmdHelp] = &[
         name: "schema change",
         group: "Schema & SQL",
         summary: "Plan, check, approve, apply, activate and verify one schema change.",
-        usage: "udb schema change [-f udb.yaml] [--project <id>] [--tenant <uuid>] [--dsn <dsn>] [--proto <dir>] [--target <broker>] [--policies <policies.yaml>] [--yes] [--json] [--rehearse (--rehearse-dsn <dsn> | --copy --copy-server <dsn> [--copy-free-path <dir>] [--copy-without-space-check] [--drop-copy])]",
+        usage: "udb schema change [-f udb.yaml] [--project <id>] [--tenant <uuid>] [--dsn <dsn>] [--proto <dir>] [--target <broker>] [--policies <policies.yaml>] [--yes] [--accept-restore-only] [--json] [--rehearse (--rehearse-dsn <dsn> | --copy --copy-server <dsn> [--copy-free-path <dir>] [--copy-without-space-check] [--drop-copy])]",
         effect: "Without --yes it stores a plan and stops. With --yes it changes the tables and the served catalog.",
         details: "  Without --yes it checks the existing rows, plans the reviewed transition and
   stops (exit 3); --yes approves that run and carries it through. It needs a
   serving broker and an operator bearer (UDB_AUTH_TOKEN, or `operator:` in
   udb.yaml); --dsn (or UDB_PG_DSN) is a role that reads every row it counts.
+  A change after which the broker on the recorded schema no longer starts is
+  named before it is applied, with the release and the way back. When only a
+  restored backup leads back, --yes is not enough: add --accept-restore-only.
+  In a script the warning goes to stderr; without the flag such a change exits 3
+  and applies nothing, and no question is asked.
   Running it again after a failure continues the same run. It fails when a
   touched table holds fewer rows than before although the change removes none,
   and lists new tables no rule lets a service use. --policies adds the rules of that
@@ -1346,12 +1411,17 @@ const COMMANDS: &[CmdHelp] = &[
         name: "sdk generate",
         group: "SDK & native",
         summary: "Generate/refresh a language SDK from the embedded RPC manifest + templates.",
-        usage: "udb sdk generate --lang <ts|python|go|java|csharp|php|rust|all> [--entities-only] [--out <dir>] [--surface <…>] [--check]",
-        effect: "Writes the generated SDK files; nothing with --check.",
+        usage: "udb sdk generate --lang <ts|python|go|java|csharp|php|rust|all> [--entities-only] [--per-package [--only <package,…>]] [--out <dir>] [--surface <…>] [--check]",
+        effect: "Writes the generated SDK files (with --per-package also removes generated files of proto packages that have no entity left); nothing with --check.",
         details: "\
   --check renders the requested output and exits 1 if any generated file is
   missing or stale, without changing the output tree. Use the same selectors,
   --templates, --project-proto and --go-package as normal generation.
+  --per-package (with --project-proto, --lang go, ts or python) writes one entity
+  file per proto package, udb_entities_<package>_gen.<ext>, and only the entity
+  files. For Go, udb_entities_gen.go then holds what the package files share. The
+  output is sorted and has no timestamps. --only regenerates the named packages
+  and leaves the other files unchanged; an unknown name is refused.
   Sibling verbs: `udb sdk manifest` (dump the RPC surface as JSON),
   `udb sdk list-langs` (available template dirs).",
     },

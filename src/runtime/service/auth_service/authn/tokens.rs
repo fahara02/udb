@@ -303,6 +303,52 @@ impl AuthnServiceImpl {
         }
     }
 
+    /// [`Self::issue_access_token`] for a token exchanged from a credential that
+    /// ends at `not_after_unix` (an API key with an expiry, such as one running
+    /// out a rotation overlap). The clock-skew allowance verifiers add to `exp`
+    /// is taken off, so the token is not accepted after the credential ended.
+    #[allow(clippy::too_many_arguments)]
+    pub(super) fn issue_access_token_until(
+        &self,
+        subject: &str,
+        tenant_id: &str,
+        project_id: &str,
+        scopes: &[String],
+        roles: &[String],
+        service_identity: &str,
+        jti: &str,
+        auth_method: &str,
+        account_kind: i32,
+        now: u64,
+        not_after_unix: u64,
+    ) -> (String, i64) {
+        let jti = &self.public_jti(jti);
+        let ttl = not_after_unix
+            .saturating_sub(now)
+            .saturating_sub(self.security.jwt_clock_skew_secs);
+        match crate::runtime::security::sign_access_token_bounded(
+            &self.security,
+            subject,
+            tenant_id,
+            project_id,
+            scopes,
+            roles,
+            service_identity,
+            jti,
+            auth_method,
+            account_kind,
+            now,
+            ttl,
+        ) {
+            Ok(Some((token, exp))) => (token, exp),
+            Ok(None) => (String::new(), 0),
+            Err(err) => {
+                tracing::warn!(error = %err, "access-token signing failed; falling back to session-only");
+                (String::new(), 0)
+            }
+        }
+    }
+
     /// [`Self::issue_access_token`] for a session opened on an EARLIER
     /// authentication: the token states that sign-in's method and time
     /// (`auth_time_unix`; zero or less = unknown, left out), never "now".
@@ -410,8 +456,9 @@ impl AuthnServiceImpl {
     }
 
     /// Whether a sign-in token that says it is a platform admin's still is one.
-    /// Every other role ends with the token; this one reaches every tenant, so
-    /// taking it away ends it at the next call. The holder's own refresh gives a
+    /// Another role that was taken away is dropped from the call
+    /// (`present_grants`); this one reaches every tenant, so the whole token is
+    /// refused. The holder's own refresh gives a
     /// token without it. Read from the warm snapshot: only a token whose role is
     /// not found there costs a revision read.
     pub(super) async fn platform_admin_still_bound(
@@ -420,8 +467,7 @@ impl AuthnServiceImpl {
     ) -> bool {
         let role = super::super::PLATFORM_ADMIN_ROLE_CODE;
         let jti = claims.jti.as_deref().unwrap_or_default();
-        let signed_in = jti.starts_with("rtf_") || authn::session_hash_from_jti(jti, b"").is_some();
-        if !signed_in
+        if !authn::is_sign_in_token_id(jti)
             || self.authz_snapshot.is_none()
             || !claims
                 .roles
@@ -446,7 +492,7 @@ impl AuthnServiceImpl {
         bound()
     }
 
-    async fn reload_snapshot_if_stale(&self) {
+    pub(super) async fn reload_snapshot_if_stale(&self) {
         let (Some(cell), Some(pool)) = (self.authz_snapshot.as_ref(), self.pg_pool.as_ref()) else {
             return;
         };

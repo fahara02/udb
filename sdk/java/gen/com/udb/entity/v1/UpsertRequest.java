@@ -438,6 +438,25 @@ private static final long serialVersionUID = 0L;
     return fencingToken_;
   }
 
+  public static final int SKIP_UNCHANGED_FIELD_NUMBER = 12;
+  private boolean skipUnchanged_ = false;
+  /**
+   * <pre>
+   * Write nothing when the row already holds every value sent. The current row
+   * is locked and compared by column type first; when nothing differs, no
+   * version, change event, projection, trigger or audit entry is made, and the
+   * answer has `unchanged` set and `affected_rows` 0. A missing or soft-deleted
+   * row is written as usual. Costs one more read, so it is off by default.
+   * </pre>
+   *
+   * <code>bool skip_unchanged = 12 [json_name = "skipUnchanged"];</code>
+   * @return The skipUnchanged.
+   */
+  @java.lang.Override
+  public boolean getSkipUnchanged() {
+    return skipUnchanged_;
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -484,6 +503,9 @@ private static final long serialVersionUID = 0L;
     }
     if (fencingToken_ != 0L) {
       output.writeInt64(11, fencingToken_);
+    }
+    if (skipUnchanged_ != false) {
+      output.writeBool(12, skipUnchanged_);
     }
     getUnknownFields().writeTo(output);
   }
@@ -539,6 +561,10 @@ private static final long serialVersionUID = 0L;
       size += com.google.protobuf.CodedOutputStream
         .computeInt64Size(11, fencingToken_);
     }
+    if (skipUnchanged_ != false) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeBoolSize(12, skipUnchanged_);
+    }
     size += getUnknownFields().getSerializedSize();
     memoizedSize = size;
     return size;
@@ -588,6 +614,8 @@ private static final long serialVersionUID = 0L;
         .equals(other.getLockName())) return false;
     if (getFencingToken()
         != other.getFencingToken()) return false;
+    if (getSkipUnchanged()
+        != other.getSkipUnchanged()) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -633,6 +661,9 @@ private static final long serialVersionUID = 0L;
     hash = (37 * hash) + FENCING_TOKEN_FIELD_NUMBER;
     hash = (53 * hash) + com.google.protobuf.Internal.hashLong(
         getFencingToken());
+    hash = (37 * hash) + SKIP_UNCHANGED_FIELD_NUMBER;
+    hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
+        getSkipUnchanged());
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -801,6 +832,7 @@ private static final long serialVersionUID = 0L;
       }
       lockName_ = "";
       fencingToken_ = 0L;
+      skipUnchanged_ = false;
       return this;
     }
 
@@ -881,6 +913,9 @@ private static final long serialVersionUID = 0L;
       if (((from_bitField0_ & 0x00000400) != 0)) {
         result.fencingToken_ = fencingToken_;
       }
+      if (((from_bitField0_ & 0x00000800) != 0)) {
+        result.skipUnchanged_ = skipUnchanged_;
+      }
       result.bitField0_ |= to_bitField0_;
     }
 
@@ -941,6 +976,9 @@ private static final long serialVersionUID = 0L;
       }
       if (other.getFencingToken() != 0L) {
         setFencingToken(other.getFencingToken());
+      }
+      if (other.getSkipUnchanged() != false) {
+        setSkipUnchanged(other.getSkipUnchanged());
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -1032,6 +1070,11 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000400;
               break;
             } // case 88
+            case 96: {
+              skipUnchanged_ = input.readBool();
+              bitField0_ |= 0x00000800;
+              break;
+            } // case 96
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -2233,6 +2276,62 @@ private static final long serialVersionUID = 0L;
     public Builder clearFencingToken() {
       bitField0_ = (bitField0_ & ~0x00000400);
       fencingToken_ = 0L;
+      onChanged();
+      return this;
+    }
+
+    private boolean skipUnchanged_ ;
+    /**
+     * <pre>
+     * Write nothing when the row already holds every value sent. The current row
+     * is locked and compared by column type first; when nothing differs, no
+     * version, change event, projection, trigger or audit entry is made, and the
+     * answer has `unchanged` set and `affected_rows` 0. A missing or soft-deleted
+     * row is written as usual. Costs one more read, so it is off by default.
+     * </pre>
+     *
+     * <code>bool skip_unchanged = 12 [json_name = "skipUnchanged"];</code>
+     * @return The skipUnchanged.
+     */
+    @java.lang.Override
+    public boolean getSkipUnchanged() {
+      return skipUnchanged_;
+    }
+    /**
+     * <pre>
+     * Write nothing when the row already holds every value sent. The current row
+     * is locked and compared by column type first; when nothing differs, no
+     * version, change event, projection, trigger or audit entry is made, and the
+     * answer has `unchanged` set and `affected_rows` 0. A missing or soft-deleted
+     * row is written as usual. Costs one more read, so it is off by default.
+     * </pre>
+     *
+     * <code>bool skip_unchanged = 12 [json_name = "skipUnchanged"];</code>
+     * @param value The skipUnchanged to set.
+     * @return This builder for chaining.
+     */
+    public Builder setSkipUnchanged(boolean value) {
+
+      skipUnchanged_ = value;
+      bitField0_ |= 0x00000800;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Write nothing when the row already holds every value sent. The current row
+     * is locked and compared by column type first; when nothing differs, no
+     * version, change event, projection, trigger or audit entry is made, and the
+     * answer has `unchanged` set and `affected_rows` 0. A missing or soft-deleted
+     * row is written as usual. Costs one more read, so it is off by default.
+     * </pre>
+     *
+     * <code>bool skip_unchanged = 12 [json_name = "skipUnchanged"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearSkipUnchanged() {
+      bitField0_ = (bitField0_ & ~0x00000800);
+      skipUnchanged_ = false;
       onChanged();
       return this;
     }

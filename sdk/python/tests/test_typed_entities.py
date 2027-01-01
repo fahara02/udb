@@ -106,7 +106,7 @@ def test_a_key_or_condition_with_a_part_missing_never_reaches_the_broker() -> No
 
 def test_a_replayed_write_succeeds_and_an_untouched_one_does_not() -> None:
     def table_answering(duplicate: bool) -> Table[dict[str, Any]]:
-        response = SimpleNamespace(affected_rows=0, was_duplicate=duplicate)
+        response = SimpleNamespace(affected_rows=0, was_duplicate=duplicate, unchanged=False)
         return Table(
             SimpleNamespace(call=lambda rpc, request: response, remember_write=lambda r: None), SPEC
         )

@@ -39,6 +39,8 @@ pub(crate) enum Command {
         /// (encryption key, auth secrets, sessions, auth-plane exposure, redis,
         /// authz default-deny)
         enterprise: bool,
+        /// `--dsn`: check this PostgreSQL instead of `UDB_PG_DSN`.
+        dsn: String,
         /// `--fix`: APPLY the auto-fixable remediations doctor already emits, but
         /// ONLY to local files (e.g. append a missing `UDB_*` with a documented
         /// safe default to `.env`, normalize CRLF line endings). NEVER touches
@@ -452,6 +454,12 @@ pub(crate) struct SdkSelector {
     /// not the language's templated client tree. Requires `--project-proto` and
     /// `--lang go`, `ts` or `python`.
     pub entities_only: bool,
+    /// `--per-package` — write one entity file per proto package instead of one for
+    /// everything (Go, TypeScript, Python); implies the entity files only.
+    pub per_package: bool,
+    /// `--only <package,...>` — with `--per-package`, regenerate these packages and
+    /// leave the files of the others as they are.
+    pub only: Vec<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -552,6 +560,16 @@ pub(crate) enum AuthCommand {
     },
     ApiKeyList {
         owner_id: String,
+    },
+    /// `udb auth api-key rotate --key-id <prefix|uuid> [--overlap-seconds <n>]
+    /// --out <file>`: a new secret under a successor key. The old key ends at
+    /// once, or after the overlap.
+    ApiKeyRotate {
+        key_id: String,
+        /// `None` = the flag was not a whole number.
+        overlap_seconds: Option<u32>,
+        reason: String,
+        out: String,
     },
     /// `udb auth api-key update --key-id <prefix|uuid> --scope <s>...`: review a key's
     /// scopes against its service account's CURRENT grant without reissuing
@@ -1213,6 +1231,15 @@ fn parse_auth_subcommand(args: &[String]) -> Option<(AuthCommand, usize)> {
         (Some("api-key"), Some("list")) => AuthCommand::ApiKeyList {
             owner_id: flag_value("--owner").unwrap_or_default(),
         },
+        (Some("api-key"), Some("rotate")) => AuthCommand::ApiKeyRotate {
+            key_id: flag_value("--key-id").unwrap_or_default(),
+            overlap_seconds: match flag_value("--overlap-seconds") {
+                Some(value) => value.trim().parse::<u32>().ok(),
+                None => Some(0),
+            },
+            reason: flag_value("--reason").unwrap_or_default(),
+            out: flag_value("--out").unwrap_or_default(),
+        },
         (Some("api-key"), Some("update")) => AuthCommand::ApiKeyUpdate {
             key_id: flag_value("--key-id").unwrap_or_default(),
             scopes: flag_values("--scope"),
@@ -1625,6 +1652,7 @@ fn parse_ops_subcommand(args: &[String]) -> Option<(OpsCommand, usize)> {
                 target: flag_value("--target").unwrap_or_default(),
                 policies: flag_value("--policies").unwrap_or_default(),
                 yes: has_flag("--yes"),
+                accept_restore_only: has_flag("--accept-restore-only"),
                 json: has_flag("--json"),
                 rehearse: has_flag("--rehearse"),
                 rehearse_dsn: flag_value("--rehearse-dsn").unwrap_or_default(),
@@ -1708,6 +1736,7 @@ fn parse_ops_subcommand(args: &[String]) -> Option<(OpsCommand, usize)> {
             policy_removals: policy_removals(args),
             allow_binding_removal: has_flag("--allow-binding-removal"),
             overwrite_seed: has_flag("--overwrite-seed"),
+            accept_restore_only: has_flag("--accept-restore-only"),
             json: has_flag("--json"),
         }),
         (Some("subject"), Some("purge")) => OpsCommand::SubjectPurge {
@@ -1790,6 +1819,7 @@ pub(crate) const VALUE_FLAGS: &[&str] = &[
     "--emit-approval-plan",
     "--backend",
     "--out",
+    "--overlap-seconds",
     "--lang",
     "--entity",
     "--templates",
@@ -1900,6 +1930,7 @@ pub(crate) const VALUE_FLAGS: &[&str] = &[
     "--project-b",
     "--blind-max-mb",
     "--older-version",
+    "--only",
 ];
 
 /// Collect positional (non-flag) tokens after `start`, skipping any token that
@@ -2118,6 +2149,7 @@ pub(crate) fn parse_args(args: &[String]) -> (Command, String, String, String) {
                 output_mode: doctor_output_mode,
                 with_probes,
                 enterprise: doctor_enterprise,
+                dsn: flag_value("--dsn").unwrap_or_default(),
                 fix: doctor_fix,
                 consumer: has_flag("--consumer"),
                 key: flag_value("--key").unwrap_or_default(),
@@ -2519,6 +2551,10 @@ pub(crate) fn parse_args(args: &[String]) -> (Command, String, String, String) {
                     project_proto: flag_value("--project-proto"),
                     go_package: flag_value("--go-package"),
                     entities_only: has_flag("--entities-only"),
+                    per_package: has_flag("--per-package"),
+                    only: flag_value("--only")
+                        .map(|value| split_csv(&value))
+                        .unwrap_or_default(),
                 },
             }
         }
@@ -2717,6 +2753,8 @@ pub(crate) fn parse_args(args: &[String]) -> (Command, String, String, String) {
                         | "--include-deps"
                         | "--strict-server-capabilities"
                         | "--entities-only"
+                        | "--per-package"
+                        | "--accept-restore-only"
                         | "--tui"
                         | "--no-tui"
                         | "--json-plan"

@@ -630,8 +630,7 @@ pub(crate) fn render_delta_operation(
         // ClickHouse / S3 / MinIO). They have no relational SQL by definition,
         // so an empty string is honest HERE — but note that no executor applies
         // them either, so an approved backend delta is currently accepted and
-        // never performed. Tracked in
-        // bug_reports/2026-08-13-v056-approved-backend-deltas-never-executed.md;
+        // never performed;
         // fixing that belongs in the apply path, not in this renderer.
         ChangeKind::CreateStore | ChangeKind::UpdateStore | ChangeKind::DropStore
         | ChangeKind::CreateCollection | ChangeKind::UpdateCollection

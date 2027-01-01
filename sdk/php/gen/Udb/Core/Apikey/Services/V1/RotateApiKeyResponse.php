@@ -19,7 +19,8 @@ class RotateApiKeyResponse extends \Google\Protobuf\Internal\Message
      */
     protected $key = null;
     /**
-     * New plain key returned ONCE; the prior secret is invalidated immediately.
+     * New plain key returned ONCE. The prior secret ends at once, or at
+     * `previous_key_expires_at` when an overlap was asked for.
      *
      * Generated from protobuf field <code>string plain_key = 2 [json_name = "plainKey"];</code>
      */
@@ -28,6 +29,12 @@ class RotateApiKeyResponse extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>string previous_key_id = 3 [json_name = "previousKeyId"];</code>
      */
     protected $previous_key_id = '';
+    /**
+     * When the old key stops working; empty when it ended with this call.
+     *
+     * Generated from protobuf field <code>.google.protobuf.Timestamp previous_key_expires_at = 4 [json_name = "previousKeyExpiresAt"];</code>
+     */
+    protected $previous_key_expires_at = null;
 
     /**
      * Constructor.
@@ -37,8 +44,11 @@ class RotateApiKeyResponse extends \Google\Protobuf\Internal\Message
      *
      *     @type \Udb\Core\Apikey\Entity\V1\ApiKey $key
      *     @type string $plain_key
-     *           New plain key returned ONCE; the prior secret is invalidated immediately.
+     *           New plain key returned ONCE. The prior secret ends at once, or at
+     *           `previous_key_expires_at` when an overlap was asked for.
      *     @type string $previous_key_id
+     *     @type \Google\Protobuf\Timestamp $previous_key_expires_at
+     *           When the old key stops working; empty when it ended with this call.
      * }
      */
     public function __construct($data = NULL) {
@@ -79,7 +89,8 @@ class RotateApiKeyResponse extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * New plain key returned ONCE; the prior secret is invalidated immediately.
+     * New plain key returned ONCE. The prior secret ends at once, or at
+     * `previous_key_expires_at` when an overlap was asked for.
      *
      * Generated from protobuf field <code>string plain_key = 2 [json_name = "plainKey"];</code>
      * @return string
@@ -90,7 +101,8 @@ class RotateApiKeyResponse extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * New plain key returned ONCE; the prior secret is invalidated immediately.
+     * New plain key returned ONCE. The prior secret ends at once, or at
+     * `previous_key_expires_at` when an overlap was asked for.
      *
      * Generated from protobuf field <code>string plain_key = 2 [json_name = "plainKey"];</code>
      * @param string $var
@@ -122,6 +134,42 @@ class RotateApiKeyResponse extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkString($var, True);
         $this->previous_key_id = $var;
+
+        return $this;
+    }
+
+    /**
+     * When the old key stops working; empty when it ended with this call.
+     *
+     * Generated from protobuf field <code>.google.protobuf.Timestamp previous_key_expires_at = 4 [json_name = "previousKeyExpiresAt"];</code>
+     * @return \Google\Protobuf\Timestamp|null
+     */
+    public function getPreviousKeyExpiresAt()
+    {
+        return $this->previous_key_expires_at;
+    }
+
+    public function hasPreviousKeyExpiresAt()
+    {
+        return isset($this->previous_key_expires_at);
+    }
+
+    public function clearPreviousKeyExpiresAt()
+    {
+        unset($this->previous_key_expires_at);
+    }
+
+    /**
+     * When the old key stops working; empty when it ended with this call.
+     *
+     * Generated from protobuf field <code>.google.protobuf.Timestamp previous_key_expires_at = 4 [json_name = "previousKeyExpiresAt"];</code>
+     * @param \Google\Protobuf\Timestamp $var
+     * @return $this
+     */
+    public function setPreviousKeyExpiresAt($var)
+    {
+        GPBUtil::checkMessage($var, \Google\Protobuf\Timestamp::class);
+        $this->previous_key_expires_at = $var;
 
         return $this;
     }

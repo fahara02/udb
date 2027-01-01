@@ -57,4 +57,15 @@ public interface ListServiceAccountTenantMembershipsRequestOrBuilder extends
    */
   com.google.protobuf.ByteString
       getPageTokenBytes();
+
+  /**
+   * <pre>
+   * List the every-tenant declarations instead of one tenant's memberships
+   * (platform admin only; leave target_tenant_id empty).
+   * </pre>
+   *
+   * <code>bool every_tenant = 4 [json_name = "everyTenant"];</code>
+   * @return The everyTenant.
+   */
+  boolean getEveryTenant();
 }

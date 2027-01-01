@@ -836,6 +836,34 @@ fn rate_limit_decision(count: Result<i64, ()>, limit: i64, fail_closed: bool) ->
     }
 }
 
+/// The longest a rotated key may keep working beside its successor.
+const MAX_ROTATION_OVERLAP_SECS: u64 = 7 * 24 * 60 * 60;
+
+fn validated_overlap_seconds(requested: i64) -> Result<u64, Status> {
+    u64::try_from(requested)
+        .ok()
+        .filter(|secs| *secs <= MAX_ROTATION_OVERLAP_SECS)
+        .ok_or_else(|| {
+            crate::runtime::executor_utils::invalid_argument_fields(
+                format!("overlap_seconds must be between 0 and {MAX_ROTATION_OVERLAP_SECS}"),
+                [("overlap_seconds", "must be 0 (none) up to 604800 (7 days)")],
+            )
+        })
+}
+
+fn require_not_rotated(rec: &ApiKeyRecord) -> Result<(), Status> {
+    if rec.rotated_to.is_empty() {
+        return Ok(());
+    }
+    Err(crate::runtime::executor_utils::failed_precondition_fields(
+        format!(
+            "API key {} was already rotated into {}; it can only run out or be revoked",
+            rec.key_prefix, rec.rotated_to
+        ),
+        [("key_id", "name the successor key, or revoke this one")],
+    ))
+}
+
 fn expires_at_unix(ts: Option<prost_types::Timestamp>) -> u64 {
     ts.map(|ts| ts.seconds.max(0) as u64).unwrap_or(0)
 }
@@ -899,12 +927,17 @@ fn api_key_to_pb(rec: &ApiKeyRecord, now_unix: u64) -> Result<apikey_entity_pb::
         tenant_id: rec.tenant_id.clone(),
         project_id: rec.project_id.clone(),
         allowed_resources_json: "[]".to_string(),
-        metadata_json: serde_json::json!({
-            "service_identity": rec.service_identity.clone(),
-            "grant_revision": rec.grant_revision,
-            "native_model": "udb.core.apikey.entity.v1.ApiKey"
-        })
-        .to_string(),
+        metadata_json: {
+            let mut metadata = serde_json::json!({
+                "service_identity": rec.service_identity.clone(),
+                "grant_revision": rec.grant_revision,
+                "native_model": "udb.core.apikey.entity.v1.ApiKey"
+            });
+            if !rec.rotated_to.is_empty() {
+                metadata["rotated_to"] = serde_json::Value::String(rec.rotated_to.clone());
+            }
+            metadata.to_string()
+        },
     };
     // §7: structurally blank OUTPUT_VIEW_STORAGE_ONLY fields (key_hash) via
     // descriptor-driven codegen.
@@ -988,6 +1021,7 @@ impl ApiKeyService for ApiKeyServiceImpl {
         // Mirrors the sibling get/update/revoke/rotate handlers.
         self.enforce_caller_scope(caller_context.as_ref(), &grant.tenant_id, &grant.project_id)?;
         let key_scopes = super::grants::validate_service_scopes(&req.scopes, &grant.scopes)?;
+        super::grants::require_may_issue_credential(&key_scopes)?;
         let rec = ApiKeyRecord {
             key_prefix: authn::api_key_prefix(&plain_key),
             key_hash: authn::hash_secret(&plain_key, &self.hash_key()),
@@ -1008,6 +1042,7 @@ impl ApiKeyService for ApiKeyServiceImpl {
             // raise this key above the tenant default.
             rate_limit_per_minute: req.rate_limit_per_minute as i64,
             rate_limit_per_day: req.rate_limit_per_day,
+            rotated_to: String::new(),
         };
         // UDB-AUTH-009: enforce ACTIVE-name uniqueness per owner so an
         // idempotent provisioner reconciles instead of silently minting a
@@ -1023,6 +1058,8 @@ impl ApiKeyService for ApiKeyServiceImpl {
                 .map_err(|err| Self::internal_status("create_api_key_uniqueness", err))?;
             if existing
                 .iter()
+                // A key running out its rotation overlap no longer holds its name.
+                .filter(|key| key.rotated_to.is_empty())
                 .any(|key| key.name.trim().eq_ignore_ascii_case(rec.name.trim()))
             {
                 return Err(crate::runtime::executor_utils::failed_precondition_fields(
@@ -1154,6 +1191,8 @@ impl ApiKeyService for ApiKeyServiceImpl {
         // spoofable/absent body tenant.
         let caller_context = Self::current_claim_request_context();
         self.enforce_caller_scope(caller_context.as_ref(), &rec.tenant_id, &rec.project_id)?;
+        // An update could move the end of the overlap.
+        require_not_rotated(&rec)?;
         let grant = self
             .active_service_account_grant(&rec.principal_id, &rec.tenant_id, &rec.project_id)
             .await?;
@@ -1259,6 +1298,7 @@ impl ApiKeyService for ApiKeyServiceImpl {
                 "key_id is required",
             ));
         }
+        let overlap = validated_overlap_seconds(req.overlap_seconds)?;
         let now = now_unix();
         // Resolve the record FIRST, then enforce caller tenant against it (no
         // prefix-only mutation): rotation keeps the same lineage (owner, scopes,
@@ -1273,6 +1313,7 @@ impl ApiKeyService for ApiKeyServiceImpl {
             &existing.tenant_id,
             &existing.project_id,
         )?;
+        require_not_rotated(&existing)?;
         let grant = self
             .active_service_account_grant(
                 &existing.principal_id,
@@ -1282,6 +1323,7 @@ impl ApiKeyService for ApiKeyServiceImpl {
             .await?;
         let rotated_scopes =
             super::grants::validate_service_scopes(&existing.scopes, &grant.scopes)?;
+        super::grants::require_may_issue_credential(&rotated_scopes)?;
         // Mint a fresh secret under a new prefix; lineage carried via the event +
         // metadata. The new key inherits scopes/owner/tenant/project.
         let prefix = format!(
@@ -1313,12 +1355,23 @@ impl ApiKeyService for ApiKeyServiceImpl {
             // Preserve the key's per-key budget across rotation.
             rate_limit_per_minute: existing.rate_limit_per_minute,
             rate_limit_per_day: existing.rate_limit_per_day,
+            rotated_to: String::new(),
         };
-        // Atomic insert-new + revoke-old (store override is a single tx).
-        self.api_keys
-            .rotate_scoped(&existing, new_rec.clone(), now)
-            .await
-            .map_err(|err| Self::mutation_status("rotate_api_key_store", err))?;
+        // Atomic insert-new + revoke-old, or expire-old after the overlap (the
+        // store override is a single tx).
+        let previous_key_expires_at = if overlap == 0 {
+            self.api_keys
+                .rotate_scoped(&existing, new_rec.clone(), now)
+                .await
+                .map_err(|err| Self::mutation_status("rotate_api_key_store", err))?;
+            0
+        } else {
+            self.api_keys
+                .rotate_with_overlap(&existing, new_rec.clone(), now, overlap)
+                .await
+                .map_err(|err| Self::mutation_status("rotate_api_key_store", err))?;
+            authn::overlap_end(existing.expires_at_unix, now, overlap)
+        };
         self.emit_event(AuthEvent::new(
             topics::API_KEY_ROTATED,
             new_rec.key_prefix.clone(),
@@ -1331,6 +1384,8 @@ impl ApiKeyService for ApiKeyServiceImpl {
                 "tenant_id": new_rec.tenant_id.clone(),
                 "project_id": new_rec.project_id.clone(),
                 "rotation_reason": req.rotation_reason.clone(),
+                "overlap_seconds": overlap,
+                "previous_key_expires_at_unix": previous_key_expires_at,
                 "operation": "rotate",
                 "result": "ok",
             }),
@@ -1340,6 +1395,7 @@ impl ApiKeyService for ApiKeyServiceImpl {
             key: Some(api_key_to_pb(&new_rec, now)?),
             plain_key,
             previous_key_id: existing.key_prefix,
+            previous_key_expires_at: timestamp_from_unix(previous_key_expires_at),
         }))
     }
 
@@ -1990,6 +2046,7 @@ impl ApiKeyService for ApiKeyServiceImpl {
 mod tests {
     use super::rate_limit_decision;
     use super::{ApiKeyRecord, api_key_to_pb};
+    use super::{authn, require_not_rotated, validated_overlap_seconds};
     use std::collections::BTreeSet;
 
     /// The descriptor's `OUTPUT_VIEW_STORAGE_ONLY` field set for a proto message.
@@ -2079,6 +2136,24 @@ mod tests {
             api_key_to_pb(&rec, 100).expect("legacy API key DTO").name,
             "udbk_abc123"
         );
+    }
+
+    #[test]
+    fn a_rotation_overlap_is_bounded_and_never_outlives_the_keys_expiry() {
+        assert_eq!(validated_overlap_seconds(0).expect("none"), 0);
+        assert_eq!(validated_overlap_seconds(604_800).expect("max"), 604_800);
+        assert!(validated_overlap_seconds(604_801).is_err());
+        assert!(validated_overlap_seconds(-1).is_err());
+        assert_eq!(authn::overlap_end(0, 100, 60), 160);
+        assert_eq!(authn::overlap_end(130, 100, 60), 130);
+        let rotated = ApiKeyRecord {
+            rotated_to: "udbk_next".to_string(),
+            expires_at_unix: 160,
+            ..Default::default()
+        };
+        assert!(require_not_rotated(&rotated).is_err());
+        assert!(rotated.is_active(159), "valid inside the overlap");
+        assert!(!rotated.is_active(160), "refused from its end on");
     }
 
     #[test]

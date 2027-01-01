@@ -825,6 +825,23 @@ private static final long serialVersionUID = 0L;
     return conflictFields_.getByteString(index);
   }
 
+  public static final int SKIP_UNCHANGED_FIELD_NUMBER = 23;
+  private boolean skipUnchanged_ = false;
+  /**
+   * <pre>
+   * As UpsertRequest.skip_unchanged and UpdateRequest.skip_unchanged: only an
+   * upsert or update may set it, and its status then has `unchanged` set. No
+   * change event is made for an unchanged row, also under `cdc_required`.
+   * </pre>
+   *
+   * <code>bool skip_unchanged = 23 [json_name = "skipUnchanged"];</code>
+   * @return The skipUnchanged.
+   */
+  @java.lang.Override
+  public boolean getSkipUnchanged() {
+    return skipUnchanged_;
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -904,6 +921,9 @@ private static final long serialVersionUID = 0L;
     }
     for (int i = 0; i < conflictFields_.size(); i++) {
       com.google.protobuf.GeneratedMessage.writeString(output, 22, conflictFields_.getRaw(i));
+    }
+    if (skipUnchanged_ != false) {
+      output.writeBool(23, skipUnchanged_);
     }
     getUnknownFields().writeTo(output);
   }
@@ -998,6 +1018,10 @@ private static final long serialVersionUID = 0L;
       size += dataSize;
       size += 2 * getConflictFieldsList().size();
     }
+    if (skipUnchanged_ != false) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeBoolSize(23, skipUnchanged_);
+    }
     size += getUnknownFields().getSerializedSize();
     memoizedSize = size;
     return size;
@@ -1072,6 +1096,8 @@ private static final long serialVersionUID = 0L;
         != other.getRequireAffected()) return false;
     if (!getConflictFieldsList()
         .equals(other.getConflictFieldsList())) return false;
+    if (getSkipUnchanged()
+        != other.getSkipUnchanged()) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -1146,6 +1172,9 @@ private static final long serialVersionUID = 0L;
       hash = (37 * hash) + CONFLICT_FIELDS_FIELD_NUMBER;
       hash = (53 * hash) + getConflictFieldsList().hashCode();
     }
+    hash = (37 * hash) + SKIP_UNCHANGED_FIELD_NUMBER;
+    hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
+        getSkipUnchanged());
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -1344,6 +1373,7 @@ private static final long serialVersionUID = 0L;
       requireAffected_ = 0;
       conflictFields_ =
           com.google.protobuf.LazyStringArrayList.emptyList();
+      skipUnchanged_ = false;
       return this;
     }
 
@@ -1475,6 +1505,9 @@ private static final long serialVersionUID = 0L;
       if (((from_bitField0_ & 0x00200000) != 0)) {
         conflictFields_.makeImmutable();
         result.conflictFields_ = conflictFields_;
+      }
+      if (((from_bitField0_ & 0x00400000) != 0)) {
+        result.skipUnchanged_ = skipUnchanged_;
       }
       result.bitField0_ |= to_bitField0_;
     }
@@ -1625,6 +1658,9 @@ private static final long serialVersionUID = 0L;
           conflictFields_.addAll(other.conflictFields_);
         }
         onChanged();
+      }
+      if (other.getSkipUnchanged() != false) {
+        setSkipUnchanged(other.getSkipUnchanged());
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -1789,6 +1825,11 @@ private static final long serialVersionUID = 0L;
               conflictFields_.add(s);
               break;
             } // case 178
+            case 184: {
+              skipUnchanged_ = input.readBool();
+              bitField0_ |= 0x00400000;
+              break;
+            } // case 184
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -4155,6 +4196,56 @@ private static final long serialVersionUID = 0L;
       ensureConflictFieldsIsMutable();
       conflictFields_.add(value);
       bitField0_ |= 0x00200000;
+      onChanged();
+      return this;
+    }
+
+    private boolean skipUnchanged_ ;
+    /**
+     * <pre>
+     * As UpsertRequest.skip_unchanged and UpdateRequest.skip_unchanged: only an
+     * upsert or update may set it, and its status then has `unchanged` set. No
+     * change event is made for an unchanged row, also under `cdc_required`.
+     * </pre>
+     *
+     * <code>bool skip_unchanged = 23 [json_name = "skipUnchanged"];</code>
+     * @return The skipUnchanged.
+     */
+    @java.lang.Override
+    public boolean getSkipUnchanged() {
+      return skipUnchanged_;
+    }
+    /**
+     * <pre>
+     * As UpsertRequest.skip_unchanged and UpdateRequest.skip_unchanged: only an
+     * upsert or update may set it, and its status then has `unchanged` set. No
+     * change event is made for an unchanged row, also under `cdc_required`.
+     * </pre>
+     *
+     * <code>bool skip_unchanged = 23 [json_name = "skipUnchanged"];</code>
+     * @param value The skipUnchanged to set.
+     * @return This builder for chaining.
+     */
+    public Builder setSkipUnchanged(boolean value) {
+
+      skipUnchanged_ = value;
+      bitField0_ |= 0x00400000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * As UpsertRequest.skip_unchanged and UpdateRequest.skip_unchanged: only an
+     * upsert or update may set it, and its status then has `unchanged` set. No
+     * change event is made for an unchanged row, also under `cdc_required`.
+     * </pre>
+     *
+     * <code>bool skip_unchanged = 23 [json_name = "skipUnchanged"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearSkipUnchanged() {
+      bitField0_ = (bitField0_ & ~0x00400000);
+      skipUnchanged_ = false;
       onChanged();
       return this;
     }

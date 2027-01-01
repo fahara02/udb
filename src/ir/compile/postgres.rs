@@ -226,8 +226,8 @@ impl SqlDialect for Postgres {
             // network address (`inet`/`cidr`/`macaddr`/`macaddr8`), and `date`.
             // Casting the placeholder to the column's base type makes the text
             // input (hex EWKB, "10.1.2.3", "2026-07-16") type-check; the column
-            // typmod is still checked on assignment. (bug_report 2026-07-16
-            // #1a geography, #1c inet, #1d date — same class as the B8 uuid fix.)
+            // typmod is still checked on assignment. The same holds
+            // for geography, inet and date.
             // NUMERIC/DECIMAL cast too: the executor binds an exact decimal for
             // a `$n::NUMERIC` placeholder, so a value never passes through a
             // float (the column typmod still rounds on assignment).
@@ -1756,7 +1756,7 @@ mod tests {
         // (hex EWKB) value for a GEOGRAPHY(POINT,4326)/GEOMETRY(...) column MUST be
         // cast `$N::GEOGRAPHY` / `$N::GEOMETRY` or the INSERT/UPDATE fails to plan
         // (SQLSTATE 42804). Base type only — the column typmod (Point/SRID) is
-        // checked on assignment. (bug_report 2026-07-16 #1a)
+        // checked on assignment.
         assert_eq!(
             <Postgres as SqlDialect>::cast_compare_placeholder("GEOGRAPHY(POINT,4326)", "$1"),
             "$1::GEOGRAPHY"
@@ -1776,7 +1776,7 @@ mod tests {
     fn network_and_date_columns_cast_the_placeholder() {
         // inet/cidr/macaddr/date have a canonical TEXT input but no implicit
         // assignment cast from a bound text parameter (SQLSTATE 42804). Cast the
-        // placeholder to the base type. (bug_report 2026-07-16 #1c inet, #1d date)
+        // placeholder to the base type.
         for (ty, ph, want) in [
             ("inet", "$1", "$1::INET"),
             ("cidr", "$2", "$2::CIDR"),

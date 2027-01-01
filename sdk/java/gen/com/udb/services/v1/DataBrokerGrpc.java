@@ -3196,7 +3196,7 @@ public final class DataBrokerGrpc {
      * Stage a new catalog manifest version (validate + store as STAGED).
      * Ordinary compatibility is unchanged. An explicit reviewed migration run
      * must prove the exact authorized, approved and applied candidate transition.
-     * Requires scope: udb:admin
+     * Requires scope: udb:admin, or udb:schema:migrate:&lt;project&gt;
      * </pre>
      */
     default void stageCatalog(com.udb.entity.v1.StageCatalogRequest request,
@@ -3208,7 +3208,7 @@ public final class DataBrokerGrpc {
      * <pre>
      * Activate a STAGED catalog version. Reviewed candidates require the same
      * durable run reference; approval/application/base evidence is checked again.
-     * Requires scope: udb:admin
+     * Requires scope: udb:admin, or udb:schema:migrate:&lt;project&gt;
      * </pre>
      */
     default void activateCatalog(com.udb.entity.v1.CatalogVersionRequest request,
@@ -3219,7 +3219,7 @@ public final class DataBrokerGrpc {
     /**
      * <pre>
      * Roll back to the previous ACTIVE catalog version.
-     * Requires scope: udb:admin
+     * Requires scope: udb:admin, or udb:schema:migrate:&lt;project&gt;
      * </pre>
      */
     default void rollbackCatalog(com.udb.entity.v1.CatalogVersionRequest request,
@@ -3230,7 +3230,7 @@ public final class DataBrokerGrpc {
     /**
      * <pre>
      * Validate a catalog manifest JSON without storing it.
-     * Requires scope: udb:admin
+     * Requires scope: udb:admin, or udb:schema:migrate:&lt;project&gt; or udb:schema:approve:&lt;project&gt;
      * </pre>
      */
     default void validateCatalog(com.udb.entity.v1.StageCatalogRequest request,
@@ -3241,7 +3241,7 @@ public final class DataBrokerGrpc {
     /**
      * <pre>
      * Return the list of known catalog versions.
-     * Requires scope: udb:admin
+     * Requires scope: udb:admin, or udb:schema:migrate:&lt;project&gt; or udb:schema:approve:&lt;project&gt;
      * </pre>
      */
     default void getCatalogVersions(com.udb.entity.v1.CatalogManifestRequest request,
@@ -3252,7 +3252,7 @@ public final class DataBrokerGrpc {
     /**
      * <pre>
      * Return one catalog version by catalog_id/version, or active version when empty.
-     * Requires scope: udb:admin
+     * Requires scope: udb:admin, or udb:schema:migrate:&lt;project&gt; or udb:schema:approve:&lt;project&gt;
      * </pre>
      */
     default void getCatalogVersion(com.udb.entity.v1.CatalogVersionRequest request,
@@ -3266,7 +3266,7 @@ public final class DataBrokerGrpc {
      * Plan a migration without executing it. Ordinary mode uses the ACTIVE
      * catalog. Candidate mode durably binds an unstaged manifest to the exact
      * proven ACTIVE base and computes the immutable native review/application plan.
-     * Requires scope: udb:admin
+     * Requires scope: udb:admin, or udb:schema:migrate:&lt;project&gt;
      * </pre>
      */
     default void planMigration(com.udb.entity.v1.MigrationPlanRequest request,
@@ -3279,7 +3279,7 @@ public final class DataBrokerGrpc {
      * Apply a previously approved migration, or resume APPLYING/VERIFYING work
      * with its exact durable token. Reviewed candidates also bind caller tenant
      * and verified actor; their native application evidence is exposed in status.
-     * Requires scope: udb:admin
+     * Requires scope: udb:admin, or udb:schema:migrate:&lt;project&gt;
      * </pre>
      */
     default void applyMigration(com.udb.entity.v1.MigrationApplyRequest request,
@@ -3290,7 +3290,7 @@ public final class DataBrokerGrpc {
     /**
      * <pre>
      * Return the status of a migration run.
-     * Requires scope: udb:admin
+     * Requires scope: udb:admin, or udb:schema:migrate:&lt;project&gt; or udb:schema:approve:&lt;project&gt;
      * </pre>
      */
     default void getMigrationStatus(com.udb.entity.v1.MigrationRunRequest request,
@@ -3301,7 +3301,8 @@ public final class DataBrokerGrpc {
     /**
      * <pre>
      * Return migration runs for an admin console page.
-     * Requires scope: udb:admin, udb:admin:viewer, or legacy udb:portal:viewer.
+     * Requires scope: udb:admin, udb:admin:viewer, legacy udb:portal:viewer,
+     * udb:schema:migrate:&lt;project&gt; or udb:schema:approve:&lt;project&gt;.
      * </pre>
      */
     default void listMigrationRuns(com.udb.entity.v1.MigrationRunListRequest request,
@@ -3314,7 +3315,7 @@ public final class DataBrokerGrpc {
      * Approve a migration plan that requires review. Candidate approval records
      * the verified authorized actor and exact operations hash/fingerprint echoes;
      * it cannot authorize blocked work or accept a filesystem review receipt.
-     * Requires scope: udb:admin
+     * Requires scope: udb:admin, or udb:schema:approve:&lt;project&gt;
      * </pre>
      */
     default void approveMigrationPlan(com.udb.entity.v1.MigrationRunRequest request,
@@ -3577,7 +3578,9 @@ public final class DataBrokerGrpc {
     /**
      * <pre>
      * Paginated admin audit log view for the admin console.
-     * Requires scope: udb:admin, udb:admin:viewer, or legacy udb:portal:viewer.
+     * Requires scope: udb:admin, udb:portal:viewer (or operator/admin), or
+     * udb:audit:list-admin-logs. A caller without platform authority sees only the
+     * entries of the tenant of its verified credential.
      * </pre>
      */
     default void listAdminAuditLogs(com.udb.entity.v1.AdminAuditLogRequest request,
@@ -4093,7 +4096,7 @@ public final class DataBrokerGrpc {
      * Stage a new catalog manifest version (validate + store as STAGED).
      * Ordinary compatibility is unchanged. An explicit reviewed migration run
      * must prove the exact authorized, approved and applied candidate transition.
-     * Requires scope: udb:admin
+     * Requires scope: udb:admin, or udb:schema:migrate:&lt;project&gt;
      * </pre>
      */
     public void stageCatalog(com.udb.entity.v1.StageCatalogRequest request,
@@ -4106,7 +4109,7 @@ public final class DataBrokerGrpc {
      * <pre>
      * Activate a STAGED catalog version. Reviewed candidates require the same
      * durable run reference; approval/application/base evidence is checked again.
-     * Requires scope: udb:admin
+     * Requires scope: udb:admin, or udb:schema:migrate:&lt;project&gt;
      * </pre>
      */
     public void activateCatalog(com.udb.entity.v1.CatalogVersionRequest request,
@@ -4118,7 +4121,7 @@ public final class DataBrokerGrpc {
     /**
      * <pre>
      * Roll back to the previous ACTIVE catalog version.
-     * Requires scope: udb:admin
+     * Requires scope: udb:admin, or udb:schema:migrate:&lt;project&gt;
      * </pre>
      */
     public void rollbackCatalog(com.udb.entity.v1.CatalogVersionRequest request,
@@ -4130,7 +4133,7 @@ public final class DataBrokerGrpc {
     /**
      * <pre>
      * Validate a catalog manifest JSON without storing it.
-     * Requires scope: udb:admin
+     * Requires scope: udb:admin, or udb:schema:migrate:&lt;project&gt; or udb:schema:approve:&lt;project&gt;
      * </pre>
      */
     public void validateCatalog(com.udb.entity.v1.StageCatalogRequest request,
@@ -4142,7 +4145,7 @@ public final class DataBrokerGrpc {
     /**
      * <pre>
      * Return the list of known catalog versions.
-     * Requires scope: udb:admin
+     * Requires scope: udb:admin, or udb:schema:migrate:&lt;project&gt; or udb:schema:approve:&lt;project&gt;
      * </pre>
      */
     public void getCatalogVersions(com.udb.entity.v1.CatalogManifestRequest request,
@@ -4154,7 +4157,7 @@ public final class DataBrokerGrpc {
     /**
      * <pre>
      * Return one catalog version by catalog_id/version, or active version when empty.
-     * Requires scope: udb:admin
+     * Requires scope: udb:admin, or udb:schema:migrate:&lt;project&gt; or udb:schema:approve:&lt;project&gt;
      * </pre>
      */
     public void getCatalogVersion(com.udb.entity.v1.CatalogVersionRequest request,
@@ -4169,7 +4172,7 @@ public final class DataBrokerGrpc {
      * Plan a migration without executing it. Ordinary mode uses the ACTIVE
      * catalog. Candidate mode durably binds an unstaged manifest to the exact
      * proven ACTIVE base and computes the immutable native review/application plan.
-     * Requires scope: udb:admin
+     * Requires scope: udb:admin, or udb:schema:migrate:&lt;project&gt;
      * </pre>
      */
     public void planMigration(com.udb.entity.v1.MigrationPlanRequest request,
@@ -4183,7 +4186,7 @@ public final class DataBrokerGrpc {
      * Apply a previously approved migration, or resume APPLYING/VERIFYING work
      * with its exact durable token. Reviewed candidates also bind caller tenant
      * and verified actor; their native application evidence is exposed in status.
-     * Requires scope: udb:admin
+     * Requires scope: udb:admin, or udb:schema:migrate:&lt;project&gt;
      * </pre>
      */
     public void applyMigration(com.udb.entity.v1.MigrationApplyRequest request,
@@ -4195,7 +4198,7 @@ public final class DataBrokerGrpc {
     /**
      * <pre>
      * Return the status of a migration run.
-     * Requires scope: udb:admin
+     * Requires scope: udb:admin, or udb:schema:migrate:&lt;project&gt; or udb:schema:approve:&lt;project&gt;
      * </pre>
      */
     public void getMigrationStatus(com.udb.entity.v1.MigrationRunRequest request,
@@ -4207,7 +4210,8 @@ public final class DataBrokerGrpc {
     /**
      * <pre>
      * Return migration runs for an admin console page.
-     * Requires scope: udb:admin, udb:admin:viewer, or legacy udb:portal:viewer.
+     * Requires scope: udb:admin, udb:admin:viewer, legacy udb:portal:viewer,
+     * udb:schema:migrate:&lt;project&gt; or udb:schema:approve:&lt;project&gt;.
      * </pre>
      */
     public void listMigrationRuns(com.udb.entity.v1.MigrationRunListRequest request,
@@ -4221,7 +4225,7 @@ public final class DataBrokerGrpc {
      * Approve a migration plan that requires review. Candidate approval records
      * the verified authorized actor and exact operations hash/fingerprint echoes;
      * it cannot authorize blocked work or accept a filesystem review receipt.
-     * Requires scope: udb:admin
+     * Requires scope: udb:admin, or udb:schema:approve:&lt;project&gt;
      * </pre>
      */
     public void approveMigrationPlan(com.udb.entity.v1.MigrationRunRequest request,
@@ -4514,7 +4518,9 @@ public final class DataBrokerGrpc {
     /**
      * <pre>
      * Paginated admin audit log view for the admin console.
-     * Requires scope: udb:admin, udb:admin:viewer, or legacy udb:portal:viewer.
+     * Requires scope: udb:admin, udb:portal:viewer (or operator/admin), or
+     * udb:audit:list-admin-logs. A caller without platform authority sees only the
+     * entries of the tenant of its verified credential.
      * </pre>
      */
     public void listAdminAuditLogs(com.udb.entity.v1.AdminAuditLogRequest request,
@@ -4988,7 +4994,7 @@ public final class DataBrokerGrpc {
      * Stage a new catalog manifest version (validate + store as STAGED).
      * Ordinary compatibility is unchanged. An explicit reviewed migration run
      * must prove the exact authorized, approved and applied candidate transition.
-     * Requires scope: udb:admin
+     * Requires scope: udb:admin, or udb:schema:migrate:&lt;project&gt;
      * </pre>
      */
     public com.udb.entity.v1.CatalogVersionResponse stageCatalog(com.udb.entity.v1.StageCatalogRequest request) throws io.grpc.StatusException {
@@ -5000,7 +5006,7 @@ public final class DataBrokerGrpc {
      * <pre>
      * Activate a STAGED catalog version. Reviewed candidates require the same
      * durable run reference; approval/application/base evidence is checked again.
-     * Requires scope: udb:admin
+     * Requires scope: udb:admin, or udb:schema:migrate:&lt;project&gt;
      * </pre>
      */
     public com.udb.entity.v1.CatalogVersionResponse activateCatalog(com.udb.entity.v1.CatalogVersionRequest request) throws io.grpc.StatusException {
@@ -5011,7 +5017,7 @@ public final class DataBrokerGrpc {
     /**
      * <pre>
      * Roll back to the previous ACTIVE catalog version.
-     * Requires scope: udb:admin
+     * Requires scope: udb:admin, or udb:schema:migrate:&lt;project&gt;
      * </pre>
      */
     public com.udb.entity.v1.CatalogVersionResponse rollbackCatalog(com.udb.entity.v1.CatalogVersionRequest request) throws io.grpc.StatusException {
@@ -5022,7 +5028,7 @@ public final class DataBrokerGrpc {
     /**
      * <pre>
      * Validate a catalog manifest JSON without storing it.
-     * Requires scope: udb:admin
+     * Requires scope: udb:admin, or udb:schema:migrate:&lt;project&gt; or udb:schema:approve:&lt;project&gt;
      * </pre>
      */
     public com.udb.entity.v1.CatalogValidationResponse validateCatalog(com.udb.entity.v1.StageCatalogRequest request) throws io.grpc.StatusException {
@@ -5033,7 +5039,7 @@ public final class DataBrokerGrpc {
     /**
      * <pre>
      * Return the list of known catalog versions.
-     * Requires scope: udb:admin
+     * Requires scope: udb:admin, or udb:schema:migrate:&lt;project&gt; or udb:schema:approve:&lt;project&gt;
      * </pre>
      */
     public com.udb.entity.v1.CatalogVersionListResponse getCatalogVersions(com.udb.entity.v1.CatalogManifestRequest request) throws io.grpc.StatusException {
@@ -5044,7 +5050,7 @@ public final class DataBrokerGrpc {
     /**
      * <pre>
      * Return one catalog version by catalog_id/version, or active version when empty.
-     * Requires scope: udb:admin
+     * Requires scope: udb:admin, or udb:schema:migrate:&lt;project&gt; or udb:schema:approve:&lt;project&gt;
      * </pre>
      */
     public com.udb.entity.v1.CatalogVersionResponse getCatalogVersion(com.udb.entity.v1.CatalogVersionRequest request) throws io.grpc.StatusException {
@@ -5058,7 +5064,7 @@ public final class DataBrokerGrpc {
      * Plan a migration without executing it. Ordinary mode uses the ACTIVE
      * catalog. Candidate mode durably binds an unstaged manifest to the exact
      * proven ACTIVE base and computes the immutable native review/application plan.
-     * Requires scope: udb:admin
+     * Requires scope: udb:admin, or udb:schema:migrate:&lt;project&gt;
      * </pre>
      */
     public com.udb.entity.v1.MigrationPlanResponse planMigration(com.udb.entity.v1.MigrationPlanRequest request) throws io.grpc.StatusException {
@@ -5071,7 +5077,7 @@ public final class DataBrokerGrpc {
      * Apply a previously approved migration, or resume APPLYING/VERIFYING work
      * with its exact durable token. Reviewed candidates also bind caller tenant
      * and verified actor; their native application evidence is exposed in status.
-     * Requires scope: udb:admin
+     * Requires scope: udb:admin, or udb:schema:migrate:&lt;project&gt;
      * </pre>
      */
     public com.udb.entity.v1.MigrationStatusResponse applyMigration(com.udb.entity.v1.MigrationApplyRequest request) throws io.grpc.StatusException {
@@ -5082,7 +5088,7 @@ public final class DataBrokerGrpc {
     /**
      * <pre>
      * Return the status of a migration run.
-     * Requires scope: udb:admin
+     * Requires scope: udb:admin, or udb:schema:migrate:&lt;project&gt; or udb:schema:approve:&lt;project&gt;
      * </pre>
      */
     public com.udb.entity.v1.MigrationStatusResponse getMigrationStatus(com.udb.entity.v1.MigrationRunRequest request) throws io.grpc.StatusException {
@@ -5093,7 +5099,8 @@ public final class DataBrokerGrpc {
     /**
      * <pre>
      * Return migration runs for an admin console page.
-     * Requires scope: udb:admin, udb:admin:viewer, or legacy udb:portal:viewer.
+     * Requires scope: udb:admin, udb:admin:viewer, legacy udb:portal:viewer,
+     * udb:schema:migrate:&lt;project&gt; or udb:schema:approve:&lt;project&gt;.
      * </pre>
      */
     public com.udb.entity.v1.MigrationRunListResponse listMigrationRuns(com.udb.entity.v1.MigrationRunListRequest request) throws io.grpc.StatusException {
@@ -5106,7 +5113,7 @@ public final class DataBrokerGrpc {
      * Approve a migration plan that requires review. Candidate approval records
      * the verified authorized actor and exact operations hash/fingerprint echoes;
      * it cannot authorize blocked work or accept a filesystem review receipt.
-     * Requires scope: udb:admin
+     * Requires scope: udb:admin, or udb:schema:approve:&lt;project&gt;
      * </pre>
      */
     public com.udb.entity.v1.MigrationStatusResponse approveMigrationPlan(com.udb.entity.v1.MigrationRunRequest request) throws io.grpc.StatusException {
@@ -5369,7 +5376,9 @@ public final class DataBrokerGrpc {
     /**
      * <pre>
      * Paginated admin audit log view for the admin console.
-     * Requires scope: udb:admin, udb:admin:viewer, or legacy udb:portal:viewer.
+     * Requires scope: udb:admin, udb:portal:viewer (or operator/admin), or
+     * udb:audit:list-admin-logs. A caller without platform authority sees only the
+     * entries of the tenant of its verified credential.
      * </pre>
      */
     public com.udb.entity.v1.AdminAuditLogResponse listAdminAuditLogs(com.udb.entity.v1.AdminAuditLogRequest request) throws io.grpc.StatusException {
@@ -5787,7 +5796,7 @@ public final class DataBrokerGrpc {
      * Stage a new catalog manifest version (validate + store as STAGED).
      * Ordinary compatibility is unchanged. An explicit reviewed migration run
      * must prove the exact authorized, approved and applied candidate transition.
-     * Requires scope: udb:admin
+     * Requires scope: udb:admin, or udb:schema:migrate:&lt;project&gt;
      * </pre>
      */
     public com.udb.entity.v1.CatalogVersionResponse stageCatalog(com.udb.entity.v1.StageCatalogRequest request) {
@@ -5799,7 +5808,7 @@ public final class DataBrokerGrpc {
      * <pre>
      * Activate a STAGED catalog version. Reviewed candidates require the same
      * durable run reference; approval/application/base evidence is checked again.
-     * Requires scope: udb:admin
+     * Requires scope: udb:admin, or udb:schema:migrate:&lt;project&gt;
      * </pre>
      */
     public com.udb.entity.v1.CatalogVersionResponse activateCatalog(com.udb.entity.v1.CatalogVersionRequest request) {
@@ -5810,7 +5819,7 @@ public final class DataBrokerGrpc {
     /**
      * <pre>
      * Roll back to the previous ACTIVE catalog version.
-     * Requires scope: udb:admin
+     * Requires scope: udb:admin, or udb:schema:migrate:&lt;project&gt;
      * </pre>
      */
     public com.udb.entity.v1.CatalogVersionResponse rollbackCatalog(com.udb.entity.v1.CatalogVersionRequest request) {
@@ -5821,7 +5830,7 @@ public final class DataBrokerGrpc {
     /**
      * <pre>
      * Validate a catalog manifest JSON without storing it.
-     * Requires scope: udb:admin
+     * Requires scope: udb:admin, or udb:schema:migrate:&lt;project&gt; or udb:schema:approve:&lt;project&gt;
      * </pre>
      */
     public com.udb.entity.v1.CatalogValidationResponse validateCatalog(com.udb.entity.v1.StageCatalogRequest request) {
@@ -5832,7 +5841,7 @@ public final class DataBrokerGrpc {
     /**
      * <pre>
      * Return the list of known catalog versions.
-     * Requires scope: udb:admin
+     * Requires scope: udb:admin, or udb:schema:migrate:&lt;project&gt; or udb:schema:approve:&lt;project&gt;
      * </pre>
      */
     public com.udb.entity.v1.CatalogVersionListResponse getCatalogVersions(com.udb.entity.v1.CatalogManifestRequest request) {
@@ -5843,7 +5852,7 @@ public final class DataBrokerGrpc {
     /**
      * <pre>
      * Return one catalog version by catalog_id/version, or active version when empty.
-     * Requires scope: udb:admin
+     * Requires scope: udb:admin, or udb:schema:migrate:&lt;project&gt; or udb:schema:approve:&lt;project&gt;
      * </pre>
      */
     public com.udb.entity.v1.CatalogVersionResponse getCatalogVersion(com.udb.entity.v1.CatalogVersionRequest request) {
@@ -5857,7 +5866,7 @@ public final class DataBrokerGrpc {
      * Plan a migration without executing it. Ordinary mode uses the ACTIVE
      * catalog. Candidate mode durably binds an unstaged manifest to the exact
      * proven ACTIVE base and computes the immutable native review/application plan.
-     * Requires scope: udb:admin
+     * Requires scope: udb:admin, or udb:schema:migrate:&lt;project&gt;
      * </pre>
      */
     public com.udb.entity.v1.MigrationPlanResponse planMigration(com.udb.entity.v1.MigrationPlanRequest request) {
@@ -5870,7 +5879,7 @@ public final class DataBrokerGrpc {
      * Apply a previously approved migration, or resume APPLYING/VERIFYING work
      * with its exact durable token. Reviewed candidates also bind caller tenant
      * and verified actor; their native application evidence is exposed in status.
-     * Requires scope: udb:admin
+     * Requires scope: udb:admin, or udb:schema:migrate:&lt;project&gt;
      * </pre>
      */
     public com.udb.entity.v1.MigrationStatusResponse applyMigration(com.udb.entity.v1.MigrationApplyRequest request) {
@@ -5881,7 +5890,7 @@ public final class DataBrokerGrpc {
     /**
      * <pre>
      * Return the status of a migration run.
-     * Requires scope: udb:admin
+     * Requires scope: udb:admin, or udb:schema:migrate:&lt;project&gt; or udb:schema:approve:&lt;project&gt;
      * </pre>
      */
     public com.udb.entity.v1.MigrationStatusResponse getMigrationStatus(com.udb.entity.v1.MigrationRunRequest request) {
@@ -5892,7 +5901,8 @@ public final class DataBrokerGrpc {
     /**
      * <pre>
      * Return migration runs for an admin console page.
-     * Requires scope: udb:admin, udb:admin:viewer, or legacy udb:portal:viewer.
+     * Requires scope: udb:admin, udb:admin:viewer, legacy udb:portal:viewer,
+     * udb:schema:migrate:&lt;project&gt; or udb:schema:approve:&lt;project&gt;.
      * </pre>
      */
     public com.udb.entity.v1.MigrationRunListResponse listMigrationRuns(com.udb.entity.v1.MigrationRunListRequest request) {
@@ -5905,7 +5915,7 @@ public final class DataBrokerGrpc {
      * Approve a migration plan that requires review. Candidate approval records
      * the verified authorized actor and exact operations hash/fingerprint echoes;
      * it cannot authorize blocked work or accept a filesystem review receipt.
-     * Requires scope: udb:admin
+     * Requires scope: udb:admin, or udb:schema:approve:&lt;project&gt;
      * </pre>
      */
     public com.udb.entity.v1.MigrationStatusResponse approveMigrationPlan(com.udb.entity.v1.MigrationRunRequest request) {
@@ -6168,7 +6178,9 @@ public final class DataBrokerGrpc {
     /**
      * <pre>
      * Paginated admin audit log view for the admin console.
-     * Requires scope: udb:admin, udb:admin:viewer, or legacy udb:portal:viewer.
+     * Requires scope: udb:admin, udb:portal:viewer (or operator/admin), or
+     * udb:audit:list-admin-logs. A caller without platform authority sees only the
+     * entries of the tenant of its verified credential.
      * </pre>
      */
     public com.udb.entity.v1.AdminAuditLogResponse listAdminAuditLogs(com.udb.entity.v1.AdminAuditLogRequest request) {
@@ -6594,7 +6606,7 @@ public final class DataBrokerGrpc {
      * Stage a new catalog manifest version (validate + store as STAGED).
      * Ordinary compatibility is unchanged. An explicit reviewed migration run
      * must prove the exact authorized, approved and applied candidate transition.
-     * Requires scope: udb:admin
+     * Requires scope: udb:admin, or udb:schema:migrate:&lt;project&gt;
      * </pre>
      */
     public com.google.common.util.concurrent.ListenableFuture<com.udb.entity.v1.CatalogVersionResponse> stageCatalog(
@@ -6607,7 +6619,7 @@ public final class DataBrokerGrpc {
      * <pre>
      * Activate a STAGED catalog version. Reviewed candidates require the same
      * durable run reference; approval/application/base evidence is checked again.
-     * Requires scope: udb:admin
+     * Requires scope: udb:admin, or udb:schema:migrate:&lt;project&gt;
      * </pre>
      */
     public com.google.common.util.concurrent.ListenableFuture<com.udb.entity.v1.CatalogVersionResponse> activateCatalog(
@@ -6619,7 +6631,7 @@ public final class DataBrokerGrpc {
     /**
      * <pre>
      * Roll back to the previous ACTIVE catalog version.
-     * Requires scope: udb:admin
+     * Requires scope: udb:admin, or udb:schema:migrate:&lt;project&gt;
      * </pre>
      */
     public com.google.common.util.concurrent.ListenableFuture<com.udb.entity.v1.CatalogVersionResponse> rollbackCatalog(
@@ -6631,7 +6643,7 @@ public final class DataBrokerGrpc {
     /**
      * <pre>
      * Validate a catalog manifest JSON without storing it.
-     * Requires scope: udb:admin
+     * Requires scope: udb:admin, or udb:schema:migrate:&lt;project&gt; or udb:schema:approve:&lt;project&gt;
      * </pre>
      */
     public com.google.common.util.concurrent.ListenableFuture<com.udb.entity.v1.CatalogValidationResponse> validateCatalog(
@@ -6643,7 +6655,7 @@ public final class DataBrokerGrpc {
     /**
      * <pre>
      * Return the list of known catalog versions.
-     * Requires scope: udb:admin
+     * Requires scope: udb:admin, or udb:schema:migrate:&lt;project&gt; or udb:schema:approve:&lt;project&gt;
      * </pre>
      */
     public com.google.common.util.concurrent.ListenableFuture<com.udb.entity.v1.CatalogVersionListResponse> getCatalogVersions(
@@ -6655,7 +6667,7 @@ public final class DataBrokerGrpc {
     /**
      * <pre>
      * Return one catalog version by catalog_id/version, or active version when empty.
-     * Requires scope: udb:admin
+     * Requires scope: udb:admin, or udb:schema:migrate:&lt;project&gt; or udb:schema:approve:&lt;project&gt;
      * </pre>
      */
     public com.google.common.util.concurrent.ListenableFuture<com.udb.entity.v1.CatalogVersionResponse> getCatalogVersion(
@@ -6670,7 +6682,7 @@ public final class DataBrokerGrpc {
      * Plan a migration without executing it. Ordinary mode uses the ACTIVE
      * catalog. Candidate mode durably binds an unstaged manifest to the exact
      * proven ACTIVE base and computes the immutable native review/application plan.
-     * Requires scope: udb:admin
+     * Requires scope: udb:admin, or udb:schema:migrate:&lt;project&gt;
      * </pre>
      */
     public com.google.common.util.concurrent.ListenableFuture<com.udb.entity.v1.MigrationPlanResponse> planMigration(
@@ -6684,7 +6696,7 @@ public final class DataBrokerGrpc {
      * Apply a previously approved migration, or resume APPLYING/VERIFYING work
      * with its exact durable token. Reviewed candidates also bind caller tenant
      * and verified actor; their native application evidence is exposed in status.
-     * Requires scope: udb:admin
+     * Requires scope: udb:admin, or udb:schema:migrate:&lt;project&gt;
      * </pre>
      */
     public com.google.common.util.concurrent.ListenableFuture<com.udb.entity.v1.MigrationStatusResponse> applyMigration(
@@ -6696,7 +6708,7 @@ public final class DataBrokerGrpc {
     /**
      * <pre>
      * Return the status of a migration run.
-     * Requires scope: udb:admin
+     * Requires scope: udb:admin, or udb:schema:migrate:&lt;project&gt; or udb:schema:approve:&lt;project&gt;
      * </pre>
      */
     public com.google.common.util.concurrent.ListenableFuture<com.udb.entity.v1.MigrationStatusResponse> getMigrationStatus(
@@ -6708,7 +6720,8 @@ public final class DataBrokerGrpc {
     /**
      * <pre>
      * Return migration runs for an admin console page.
-     * Requires scope: udb:admin, udb:admin:viewer, or legacy udb:portal:viewer.
+     * Requires scope: udb:admin, udb:admin:viewer, legacy udb:portal:viewer,
+     * udb:schema:migrate:&lt;project&gt; or udb:schema:approve:&lt;project&gt;.
      * </pre>
      */
     public com.google.common.util.concurrent.ListenableFuture<com.udb.entity.v1.MigrationRunListResponse> listMigrationRuns(
@@ -6722,7 +6735,7 @@ public final class DataBrokerGrpc {
      * Approve a migration plan that requires review. Candidate approval records
      * the verified authorized actor and exact operations hash/fingerprint echoes;
      * it cannot authorize blocked work or accept a filesystem review receipt.
-     * Requires scope: udb:admin
+     * Requires scope: udb:admin, or udb:schema:approve:&lt;project&gt;
      * </pre>
      */
     public com.google.common.util.concurrent.ListenableFuture<com.udb.entity.v1.MigrationStatusResponse> approveMigrationPlan(
@@ -7015,7 +7028,9 @@ public final class DataBrokerGrpc {
     /**
      * <pre>
      * Paginated admin audit log view for the admin console.
-     * Requires scope: udb:admin, udb:admin:viewer, or legacy udb:portal:viewer.
+     * Requires scope: udb:admin, udb:portal:viewer (or operator/admin), or
+     * udb:audit:list-admin-logs. A caller without platform authority sees only the
+     * entries of the tenant of its verified credential.
      * </pre>
      */
     public com.google.common.util.concurrent.ListenableFuture<com.udb.entity.v1.AdminAuditLogResponse> listAdminAuditLogs(

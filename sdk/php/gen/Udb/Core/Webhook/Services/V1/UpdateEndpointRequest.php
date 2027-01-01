@@ -49,6 +49,14 @@ class UpdateEndpointRequest extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>.google.protobuf.FieldMask update_mask = 8 [json_name = "updateMask"];</code>
      */
     protected $update_mask = null;
+    /**
+     * Send this DEAD delivery of the endpoint again, with a fresh attempt budget.
+     * No other endpoint field may be set in the same call. The delivery worker
+     * sends it on its next pass; ListDeliveries shows it as PENDING until then.
+     *
+     * Generated from protobuf field <code>string redeliver_delivery_id = 9 [json_name = "redeliverDeliveryId"];</code>
+     */
+    protected $redeliver_delivery_id = '';
 
     /**
      * Constructor.
@@ -66,6 +74,10 @@ class UpdateEndpointRequest extends \Google\Protobuf\Internal\Message
      *     @type \Google\Protobuf\FieldMask $update_mask
      *           Optional PATCH mask relative to the webhook endpoint resource. When omitted,
      *           legacy clients keep the historical non-empty-field patch behavior.
+     *     @type string $redeliver_delivery_id
+     *           Send this DEAD delivery of the endpoint again, with a fresh attempt budget.
+     *           No other endpoint field may be set in the same call. The delivery worker
+     *           sends it on its next pass; ListDeliveries shows it as PENDING until then.
      * }
      */
     public function __construct($data = NULL) {
@@ -261,6 +273,36 @@ class UpdateEndpointRequest extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkMessage($var, \Google\Protobuf\FieldMask::class);
         $this->update_mask = $var;
+
+        return $this;
+    }
+
+    /**
+     * Send this DEAD delivery of the endpoint again, with a fresh attempt budget.
+     * No other endpoint field may be set in the same call. The delivery worker
+     * sends it on its next pass; ListDeliveries shows it as PENDING until then.
+     *
+     * Generated from protobuf field <code>string redeliver_delivery_id = 9 [json_name = "redeliverDeliveryId"];</code>
+     * @return string
+     */
+    public function getRedeliverDeliveryId()
+    {
+        return $this->redeliver_delivery_id;
+    }
+
+    /**
+     * Send this DEAD delivery of the endpoint again, with a fresh attempt budget.
+     * No other endpoint field may be set in the same call. The delivery worker
+     * sends it on its next pass; ListDeliveries shows it as PENDING until then.
+     *
+     * Generated from protobuf field <code>string redeliver_delivery_id = 9 [json_name = "redeliverDeliveryId"];</code>
+     * @param string $var
+     * @return $this
+     */
+    public function setRedeliverDeliveryId($var)
+    {
+        GPBUtil::checkString($var, True);
+        $this->redeliver_delivery_id = $var;
 
         return $this;
     }

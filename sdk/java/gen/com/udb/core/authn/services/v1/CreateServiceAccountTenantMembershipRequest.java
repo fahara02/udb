@@ -399,6 +399,26 @@ private static final long serialVersionUID = 0L;
     return replaceActive_;
   }
 
+  public static final int EVERY_TENANT_FIELD_NUMBER = 9;
+  private boolean everyTenant_ = false;
+  /**
+   * <pre>
+   * Approve the account in EVERY tenant: each tenant that exists now and each
+   * one CreateTenant adds later (in the same transaction as the tenant).
+   * Platform admin only; leave target_tenant_id empty. The scopes must be held
+   * by the account's home grant. A tenant whose approval from such a
+   * declaration was revoked stays revoked, and an approval a tenant made itself
+   * is left as it is.
+   * </pre>
+   *
+   * <code>bool every_tenant = 9 [json_name = "everyTenant"];</code>
+   * @return The everyTenant.
+   */
+  @java.lang.Override
+  public boolean getEveryTenant() {
+    return everyTenant_;
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -436,6 +456,9 @@ private static final long serialVersionUID = 0L;
     }
     if (replaceActive_ != false) {
       output.writeBool(8, replaceActive_);
+    }
+    if (everyTenant_ != false) {
+      output.writeBool(9, everyTenant_);
     }
     getUnknownFields().writeTo(output);
   }
@@ -477,6 +500,10 @@ private static final long serialVersionUID = 0L;
       size += com.google.protobuf.CodedOutputStream
         .computeBoolSize(8, replaceActive_);
     }
+    if (everyTenant_ != false) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeBoolSize(9, everyTenant_);
+    }
     size += getUnknownFields().getSerializedSize();
     memoizedSize = size;
     return size;
@@ -511,6 +538,8 @@ private static final long serialVersionUID = 0L;
     }
     if (getReplaceActive()
         != other.getReplaceActive()) return false;
+    if (getEveryTenant()
+        != other.getEveryTenant()) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -543,6 +572,9 @@ private static final long serialVersionUID = 0L;
     hash = (37 * hash) + REPLACE_ACTIVE_FIELD_NUMBER;
     hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
         getReplaceActive());
+    hash = (37 * hash) + EVERY_TENANT_FIELD_NUMBER;
+    hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
+        getEveryTenant());
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -693,6 +725,7 @@ private static final long serialVersionUID = 0L;
         expiresAtBuilder_ = null;
       }
       replaceActive_ = false;
+      everyTenant_ = false;
       return this;
     }
 
@@ -755,6 +788,9 @@ private static final long serialVersionUID = 0L;
       if (((from_bitField0_ & 0x00000080) != 0)) {
         result.replaceActive_ = replaceActive_;
       }
+      if (((from_bitField0_ & 0x00000100) != 0)) {
+        result.everyTenant_ = everyTenant_;
+      }
       result.bitField0_ |= to_bitField0_;
     }
 
@@ -810,6 +846,9 @@ private static final long serialVersionUID = 0L;
       }
       if (other.getReplaceActive() != false) {
         setReplaceActive(other.getReplaceActive());
+      }
+      if (other.getEveryTenant() != false) {
+        setEveryTenant(other.getEveryTenant());
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -880,6 +919,11 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000080;
               break;
             } // case 64
+            case 72: {
+              everyTenant_ = input.readBool();
+              bitField0_ |= 0x00000100;
+              break;
+            } // case 72
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -1719,6 +1763,65 @@ private static final long serialVersionUID = 0L;
     public Builder clearReplaceActive() {
       bitField0_ = (bitField0_ & ~0x00000080);
       replaceActive_ = false;
+      onChanged();
+      return this;
+    }
+
+    private boolean everyTenant_ ;
+    /**
+     * <pre>
+     * Approve the account in EVERY tenant: each tenant that exists now and each
+     * one CreateTenant adds later (in the same transaction as the tenant).
+     * Platform admin only; leave target_tenant_id empty. The scopes must be held
+     * by the account's home grant. A tenant whose approval from such a
+     * declaration was revoked stays revoked, and an approval a tenant made itself
+     * is left as it is.
+     * </pre>
+     *
+     * <code>bool every_tenant = 9 [json_name = "everyTenant"];</code>
+     * @return The everyTenant.
+     */
+    @java.lang.Override
+    public boolean getEveryTenant() {
+      return everyTenant_;
+    }
+    /**
+     * <pre>
+     * Approve the account in EVERY tenant: each tenant that exists now and each
+     * one CreateTenant adds later (in the same transaction as the tenant).
+     * Platform admin only; leave target_tenant_id empty. The scopes must be held
+     * by the account's home grant. A tenant whose approval from such a
+     * declaration was revoked stays revoked, and an approval a tenant made itself
+     * is left as it is.
+     * </pre>
+     *
+     * <code>bool every_tenant = 9 [json_name = "everyTenant"];</code>
+     * @param value The everyTenant to set.
+     * @return This builder for chaining.
+     */
+    public Builder setEveryTenant(boolean value) {
+
+      everyTenant_ = value;
+      bitField0_ |= 0x00000100;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Approve the account in EVERY tenant: each tenant that exists now and each
+     * one CreateTenant adds later (in the same transaction as the tenant).
+     * Platform admin only; leave target_tenant_id empty. The scopes must be held
+     * by the account's home grant. A tenant whose approval from such a
+     * declaration was revoked stays revoked, and an approval a tenant made itself
+     * is left as it is.
+     * </pre>
+     *
+     * <code>bool every_tenant = 9 [json_name = "everyTenant"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearEveryTenant() {
+      bitField0_ = (bitField0_ & ~0x00000100);
+      everyTenant_ = false;
       onChanged();
       return this;
     }

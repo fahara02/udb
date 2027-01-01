@@ -597,6 +597,13 @@ impl AuthzSnapshot {
             })
     }
 
+    /// Whether this snapshot was read from the durable authorization store (its
+    /// version says so). Before that it holds no role binding, and must not be
+    /// read as "nobody has a role".
+    pub(crate) fn loaded_from_store(&self) -> bool {
+        self.version.starts_with("pg-")
+    }
+
     /// Effective roles = principal-carried roles ∪ role bindings matching the
     /// principal's identities within the request domain.
     fn effective_roles(&self, principal: &Principal) -> Vec<String> {

@@ -293,6 +293,27 @@ fn normalize_step_up_rules_json(raw: &str) -> Result<String, Status> {
     Ok(compact)
 }
 
+/// A PIN rule of a policy request: unset is the default, a value outside the
+/// range is refused, never clamped.
+fn pin_setting(
+    value: Option<i32>,
+    default: i32,
+    range: std::ops::RangeInclusive<i32>,
+    field: &'static str,
+) -> Result<i32, Status> {
+    let value = value.unwrap_or(default);
+    if !range.contains(&value) {
+        return Err(passwordless_invalid_fields(
+            format!("{field} is out of range"),
+            [(
+                field,
+                format!("must be {} to {}", range.start(), range.end()),
+            )],
+        ));
+    }
+    Ok(value)
+}
+
 /// The link a magic-link email carries: `<base>?otp_id=<id>&code=<code>`.
 fn magic_link_url(base: &str, otp_id: &str, code: &str) -> String {
     format!(
@@ -316,6 +337,8 @@ fn default_tenant_auth_policy(tenant_id: &str) -> authn_entity_pb::TenantAuthPol
         created_at: None,
         updated_at: None,
         device_sign_in_enabled: false,
+        pin_min_length: super::quick_unlock::PIN_MIN_DIGITS,
+        pin_max_attempts: super::quick_unlock::DEFAULT_PIN_ATTEMPTS,
     }
 }
 
@@ -381,6 +404,8 @@ fn tenant_auth_policy_columns() -> Vec<&'static str> {
         "created_at",
         "updated_at",
         "device_sign_in_enabled",
+        "pin_min_length",
+        "pin_max_attempts",
     ]
 }
 
@@ -397,6 +422,8 @@ fn tenant_auth_policy_select_clause() -> String {
         m.timestamp_unix_as("created_at", "created_at_unix"),
         m.timestamp_unix_as("updated_at", "updated_at_unix"),
         m.select_as("device_sign_in_enabled", "device_sign_in_enabled"),
+        m.select_as("pin_min_length", "pin_min_length"),
+        m.select_as("pin_max_attempts", "pin_max_attempts"),
     ]
     .join(", ")
 }
@@ -423,6 +450,9 @@ fn tenant_auth_policy_from_row(row: &sqlx::postgres::PgRow) -> authn_entity_pb::
             row.try_get::<i64, _>("updated_at_unix").unwrap_or(0).max(0) as u64,
         ),
         device_sign_in_enabled: row.try_get("device_sign_in_enabled").unwrap_or(false),
+        // 0 reads as the default.
+        pin_min_length: row.try_get("pin_min_length").unwrap_or(0),
+        pin_max_attempts: row.try_get("pin_max_attempts").unwrap_or(0),
     }
 }
 
@@ -463,8 +493,8 @@ async fn upsert_tenant_auth_policy(
     let m = native_model(TENANT_AUTH_POLICY_MSG, &tenant_auth_policy_columns());
     let sql = format!(
         "INSERT INTO {rel} AS p \
-            ({tenant}, {password_required}, {channels}, {link}, {rules}, {revision}, {updated_by}, {device}) \
-         VALUES ($1, $2, $3::JSONB, $4, $5::JSONB, 1, $6, $7) \
+            ({tenant}, {password_required}, {channels}, {link}, {rules}, {revision}, {updated_by}, {device}, {pin_min}, {pin_attempts}) \
+         VALUES ($1, $2, $3::JSONB, $4, $5::JSONB, 1, $6, $7, $8, $9) \
          ON CONFLICT ({tenant}) DO UPDATE SET \
             {password_required} = EXCLUDED.{password_required}, \
             {channels} = EXCLUDED.{channels}, \
@@ -472,6 +502,8 @@ async fn upsert_tenant_auth_policy(
             {rules} = EXCLUDED.{rules}, \
             {updated_by} = EXCLUDED.{updated_by}, \
             {device} = EXCLUDED.{device}, \
+            {pin_min} = EXCLUDED.{pin_min}, \
+            {pin_attempts} = EXCLUDED.{pin_attempts}, \
             {revision} = p.{revision} + 1, \
             {updated_at} = now() \
          RETURNING {cols}",
@@ -485,6 +517,8 @@ async fn upsert_tenant_auth_policy(
         updated_by = m.q("updated_by"),
         updated_at = m.q("updated_at"),
         device = m.q("device_sign_in_enabled"),
+        pin_min = m.q("pin_min_length"),
+        pin_attempts = m.q("pin_max_attempts"),
         cols = tenant_auth_policy_select_clause(),
     );
     let row = sqlx::query(&sql)
@@ -495,6 +529,8 @@ async fn upsert_tenant_auth_policy(
         .bind(&policy.step_up_rules_json)
         .bind(&policy.updated_by)
         .bind(policy.device_sign_in_enabled)
+        .bind(policy.pin_min_length)
+        .bind(policy.pin_max_attempts)
         .fetch_one(&mut *conn)
         .await
         .map_err(|err| {
@@ -526,6 +562,8 @@ fn build_tenant_auth_policy_event(
             "magic_link_enabled": !policy.magic_link_base_url.trim().is_empty(),
             "step_up_rule_count": step_up_rule_count,
             "device_sign_in_enabled": policy.device_sign_in_enabled,
+            "pin_min_length": policy.pin_min_length,
+            "pin_max_attempts": policy.pin_max_attempts,
         }),
     )
     .with_correlation(format!(
@@ -581,6 +619,18 @@ impl AuthnServiceImpl {
         let channels = normalize_passwordless_channels(&req.passwordless_channels)?;
         let magic_link_base_url = validate_magic_link_base_url(&req.magic_link_base_url)?;
         let step_up_rules_json = normalize_step_up_rules_json(&req.step_up_rules_json)?;
+        let pin_min_length = pin_setting(
+            req.pin_min_length,
+            super::quick_unlock::PIN_MIN_DIGITS,
+            super::quick_unlock::PIN_MIN_DIGITS..=super::quick_unlock::PIN_MAX_DIGITS,
+            "pin_min_length",
+        )?;
+        let pin_max_attempts = pin_setting(
+            req.pin_max_attempts,
+            super::quick_unlock::DEFAULT_PIN_ATTEMPTS,
+            super::quick_unlock::PIN_ATTEMPTS_RANGE,
+            "pin_max_attempts",
+        )?;
         let actor = super::super::grants::caller_updated_by();
         let desired = authn_entity_pb::TenantAuthPolicy {
             tenant_id: tenant_id.clone(),
@@ -594,6 +644,8 @@ impl AuthnServiceImpl {
             updated_by: actor.clone(),
             // Unset turns device sign-in off, like every other unset field.
             device_sign_in_enabled: req.device_sign_in_enabled.unwrap_or(false),
+            pin_min_length,
+            pin_max_attempts,
             ..default_tenant_auth_policy(&tenant_id)
         };
         // The revision check, the write and its audit event commit in ONE

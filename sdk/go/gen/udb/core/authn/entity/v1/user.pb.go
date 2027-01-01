@@ -35,7 +35,7 @@ type User struct {
 	state    protoimpl.MessageState `protogen:"open.v1"`
 	UserId   string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
 	Username string                 `protobuf:"bytes,2,opt,name=username,proto3" json:"username,omitempty"`
-	// SCIM-2 (bug_report.md G): email stays NOT NULL (always a value, maybe '');
+	// SCIM-2: email stays NOT NULL (always a value, maybe '');
 	// the column-level `unique` is dropped and uniqueness is enforced by the
 	// TABLE-level PARTIAL unique index `idx_users_email` (WHERE email <> '')
 	// declared in the pg_table option above — so email-less SCIM users don't

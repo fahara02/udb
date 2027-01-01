@@ -259,18 +259,8 @@ function isCasConflict(err) {
     const reason = udb.detail?.reason;
     return reason === "UDB_CAS_CONFLICT" || reason === "UDB_CAS_ROW_MISSING" || reason === "UDB_REVISION_CONFLICT";
 }
-/** A read that named no `fields` left protected columns out, under
- *  `strictOmittedFields`. */
-class FieldsOmittedError extends Error {
-    omitted;
-    constructor(messageType, omitted) {
-        super(`udb: a read of ${messageType} left out protected columns ${omitted.join(", ")}; name them in fields or set allFields`);
-        this.omitted = omitted;
-        this.name = "FieldsOmittedError";
-    }
-}
-exports.FieldsOmittedError = FieldsOmittedError;
-const omittedWarned = new Set();
+var entity_2 = require("./entity");
+Object.defineProperty(exports, "FieldsOmittedError", { enumerable: true, get: function () { return entity_2.FieldsOmittedError; } });
 function jsonBytes(value) {
     return Buffer.from((0, recordCodec_1.recordToJson)(value), "utf8");
 }
@@ -442,14 +432,7 @@ class Table {
             // A broker before 0.6.26 leaves them out without saying so.
             omitted = (this.schema?.fields ?? []).filter((field) => field.column && (field.pii || field.encrypted)).map((field) => field.name);
         }
-        if (omitted.length > 0) {
-            if (this.strictOmittedFields)
-                throw new FieldsOmittedError(this.messageType, omitted);
-            if (!omittedWarned.has(this.messageType)) {
-                omittedWarned.add(this.messageType);
-                console.warn(`udb: a read of ${this.messageType} named no fields, so the broker left out ${omitted.join(", ")} (logged once per entity)`);
-            }
-        }
+        (0, entity_1.reportOmitted)(this.messageType, omitted, this.strictOmittedFields);
         const records = decodeRows(response);
         return {
             rows: this.schema ? records.map((row) => (0, recordCodec_1.rowFromRecord)(this.messageType, row, this.schemas)) : records,
@@ -488,6 +471,13 @@ class Table {
     async upsert(row, opts = {}) {
         await this.write("Upsert", row, opts);
     }
+    /** {@link upsert} that writes nothing when the stored row already holds every value
+     *  of `row`: no new version and no change event. Resolves to whether it wrote.
+     *  Protected (PII) columns need the scope that reads them. A broker older than 0.6.34
+     *  always writes. */
+    async upsertIfChanged(row, opts = {}) {
+        return this.write("Upsert", row, opts, true);
+    }
     /** Create the row. A primary or unique-key collision throws with code `unique`
      *  and never replaces the existing row. */
     async insert(row, opts = {}) {
@@ -512,7 +502,7 @@ class Table {
             fence: this.fence,
         });
     }
-    async write(rpc, row, opts) {
+    async write(rpc, row, opts, skipUnchanged = false) {
         const request = {
             message_type: this.messageType,
             record_json: jsonBytes(writeRecord(this.schema, this.schemas, this.messageType, row)),
@@ -521,17 +511,25 @@ class Table {
             request.conflict_fields = this.explicitKey;
         if (opts.idempotencyKey)
             request.idempotency_key = opts.idempotencyKey;
+        if (skipUnchanged)
+            request.skip_unchanged = true;
         const response = await this.plane.unary(DATABROKER, rpc, request).catch((err) => {
             throw classify(err);
         });
-        if (String(response?.affected_rows ?? "0") === "0" && !response?.was_duplicate) {
+        if (String(response?.affected_rows ?? "0") === "0" && !response?.was_duplicate && !response?.unchanged) {
             throw new NotFoundError(`${this.messageType}: write target not found in the verified scope`);
         }
         this.fence?.rememberWrite(response);
+        return response?.unchanged !== true;
     }
     /** Set some columns of an existing row; NotFoundError when it does not exist. */
     async patch(key, changes, opts = {}) {
         await this.update(key, changes, undefined, undefined, opts);
+    }
+    /** {@link patch} that writes nothing when the row already holds every given value.
+     *  Resolves to whether it wrote; see {@link upsertIfChanged}. */
+    async patchIfChanged(key, changes, opts = {}) {
+        return this.update(key, changes, undefined, undefined, opts, true);
     }
     /** Set columns only while the row still holds `expected`; ConflictError when
      *  it changed or is gone. */
@@ -604,7 +602,7 @@ class Table {
         });
         this.fence?.rememberWrite(response);
     }
-    async update(key, changes, expected, deltas, opts = {}) {
+    async update(key, changes, expected, deltas, opts = {}, skipUnchanged = false) {
         const request = {
             message_type: this.messageType,
             filter: this.keyFilter(key),
@@ -619,10 +617,13 @@ class Table {
         if (deltas) {
             request.increments = Object.entries(deltas).map(([column, delta]) => ({ column, delta }));
         }
+        if (skipUnchanged)
+            request.skip_unchanged = true;
         const response = await this.plane.unary(DATABROKER, "Update", request).catch((err) => {
             throw classify(err, this.messageType, key);
         });
         this.fence?.rememberWrite(response);
+        return response?.unchanged !== true;
     }
 }
 exports.Table = Table;
@@ -661,7 +662,7 @@ class TxScope {
             this.failure = err;
         throw err;
     }
-    write(operation, messageType, row) {
+    write(operation, messageType, row, skipUnchanged = false) {
         let record;
         try {
             record = writeRecord(schemaOf(this.schemas, messageType), this.schemas, messageType, row);
@@ -669,11 +670,20 @@ class TxScope {
         catch (err) {
             this.fail(err);
         }
-        this.push({ operation, message_type: messageType, record_json: jsonBytes(record) });
+        this.push({
+            operation,
+            message_type: messageType,
+            record_json: jsonBytes(record),
+            ...(skipUnchanged ? { skip_unchanged: true } : {}),
+        });
     }
     /** Write the whole row in the transaction. */
     upsert(messageType, row) {
         this.write("upsert", messageType, row);
+    }
+    /** {@link upsert} that writes nothing for a row that already holds every value. */
+    upsertIfChanged(messageType, row) {
+        this.write("upsert", messageType, row, true);
     }
     /** Create the row. A duplicate fails with code `unique` and rolls back every
      *  write and event in the transaction. */
@@ -683,6 +693,10 @@ class TxScope {
     /** Set the given columns on the row with `key`. */
     patch(messageType, key, changes) {
         this.update(messageType, key, changes);
+    }
+    /** {@link patch} that writes nothing for a row that already holds every value. */
+    patchIfChanged(messageType, key, changes) {
+        this.update(messageType, key, changes, undefined, true);
     }
     /** Set columns if the stored row still holds `expected`; otherwise the whole
      *  transaction fails with code `conflict`. */
@@ -735,7 +749,7 @@ class TxScope {
             require_affected: 1,
         });
     }
-    update(messageType, key, changes, expected) {
+    update(messageType, key, changes, expected, skipUnchanged = false) {
         const mutation = {
             operation: "update",
             message_type: messageType,
@@ -746,6 +760,8 @@ class TxScope {
             mutation.changes = structMap(changes);
         if (expected && Object.keys(expected).length > 0)
             mutation.expected = structMap(expected);
+        if (skipUnchanged)
+            mutation.skip_unchanged = true;
         this.push(mutation);
     }
     emit(first, event) {

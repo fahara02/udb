@@ -581,7 +581,7 @@ type DataBrokerClient interface {
 	// Stage a new catalog manifest version (validate + store as STAGED).
 	// Ordinary compatibility is unchanged. An explicit reviewed migration run
 	// must prove the exact authorized, approved and applied candidate transition.
-	// Requires scope: udb:admin
+	// Requires scope: udb:admin, or udb:schema:migrate:<project>
 	// UDB contract: /udb.services.v1.DataBroker/StageCatalog
 	// Listener: data plane.
 	// Scopes: listener and resource policy defaults (no explicit endpoint scopes).
@@ -593,7 +593,7 @@ type DataBrokerClient interface {
 	StageCatalog(ctx context.Context, in *v1.StageCatalogRequest, opts ...grpc.CallOption) (*v1.CatalogVersionResponse, error)
 	// Activate a STAGED catalog version. Reviewed candidates require the same
 	// durable run reference; approval/application/base evidence is checked again.
-	// Requires scope: udb:admin
+	// Requires scope: udb:admin, or udb:schema:migrate:<project>
 	// UDB contract: /udb.services.v1.DataBroker/ActivateCatalog
 	// Listener: data plane.
 	// Scopes: listener and resource policy defaults (no explicit endpoint scopes).
@@ -604,7 +604,7 @@ type DataBrokerClient interface {
 	// End UDB contract.
 	ActivateCatalog(ctx context.Context, in *v1.CatalogVersionRequest, opts ...grpc.CallOption) (*v1.CatalogVersionResponse, error)
 	// Roll back to the previous ACTIVE catalog version.
-	// Requires scope: udb:admin
+	// Requires scope: udb:admin, or udb:schema:migrate:<project>
 	// UDB contract: /udb.services.v1.DataBroker/RollbackCatalog
 	// Listener: data plane.
 	// Scopes: listener and resource policy defaults (no explicit endpoint scopes).
@@ -615,7 +615,7 @@ type DataBrokerClient interface {
 	// End UDB contract.
 	RollbackCatalog(ctx context.Context, in *v1.CatalogVersionRequest, opts ...grpc.CallOption) (*v1.CatalogVersionResponse, error)
 	// Validate a catalog manifest JSON without storing it.
-	// Requires scope: udb:admin
+	// Requires scope: udb:admin, or udb:schema:migrate:<project> or udb:schema:approve:<project>
 	// UDB contract: /udb.services.v1.DataBroker/ValidateCatalog
 	// Listener: data plane.
 	// Scopes: listener and resource policy defaults (no explicit endpoint scopes).
@@ -626,7 +626,7 @@ type DataBrokerClient interface {
 	// End UDB contract.
 	ValidateCatalog(ctx context.Context, in *v1.StageCatalogRequest, opts ...grpc.CallOption) (*v1.CatalogValidationResponse, error)
 	// Return the list of known catalog versions.
-	// Requires scope: udb:admin
+	// Requires scope: udb:admin, or udb:schema:migrate:<project> or udb:schema:approve:<project>
 	// UDB contract: /udb.services.v1.DataBroker/GetCatalogVersions
 	// Listener: data plane.
 	// Scopes: listener and resource policy defaults (no explicit endpoint scopes).
@@ -637,7 +637,7 @@ type DataBrokerClient interface {
 	// End UDB contract.
 	GetCatalogVersions(ctx context.Context, in *v1.CatalogManifestRequest, opts ...grpc.CallOption) (*v1.CatalogVersionListResponse, error)
 	// Return one catalog version by catalog_id/version, or active version when empty.
-	// Requires scope: udb:admin
+	// Requires scope: udb:admin, or udb:schema:migrate:<project> or udb:schema:approve:<project>
 	// UDB contract: /udb.services.v1.DataBroker/GetCatalogVersion
 	// Listener: data plane.
 	// Scopes: listener and resource policy defaults (no explicit endpoint scopes).
@@ -651,7 +651,7 @@ type DataBrokerClient interface {
 	// Plan a migration without executing it. Ordinary mode uses the ACTIVE
 	// catalog. Candidate mode durably binds an unstaged manifest to the exact
 	// proven ACTIVE base and computes the immutable native review/application plan.
-	// Requires scope: udb:admin
+	// Requires scope: udb:admin, or udb:schema:migrate:<project>
 	// UDB contract: /udb.services.v1.DataBroker/PlanMigration
 	// Listener: data plane.
 	// Scopes: listener and resource policy defaults (no explicit endpoint scopes).
@@ -664,7 +664,7 @@ type DataBrokerClient interface {
 	// Apply a previously approved migration, or resume APPLYING/VERIFYING work
 	// with its exact durable token. Reviewed candidates also bind caller tenant
 	// and verified actor; their native application evidence is exposed in status.
-	// Requires scope: udb:admin
+	// Requires scope: udb:admin, or udb:schema:migrate:<project>
 	// UDB contract: /udb.services.v1.DataBroker/ApplyMigration
 	// Listener: data plane.
 	// Scopes: listener and resource policy defaults (no explicit endpoint scopes).
@@ -675,7 +675,7 @@ type DataBrokerClient interface {
 	// End UDB contract.
 	ApplyMigration(ctx context.Context, in *v1.MigrationApplyRequest, opts ...grpc.CallOption) (*v1.MigrationStatusResponse, error)
 	// Return the status of a migration run.
-	// Requires scope: udb:admin
+	// Requires scope: udb:admin, or udb:schema:migrate:<project> or udb:schema:approve:<project>
 	// UDB contract: /udb.services.v1.DataBroker/GetMigrationStatus
 	// Listener: data plane.
 	// Scopes: listener and resource policy defaults (no explicit endpoint scopes).
@@ -686,7 +686,8 @@ type DataBrokerClient interface {
 	// End UDB contract.
 	GetMigrationStatus(ctx context.Context, in *v1.MigrationRunRequest, opts ...grpc.CallOption) (*v1.MigrationStatusResponse, error)
 	// Return migration runs for an admin console page.
-	// Requires scope: udb:admin, udb:admin:viewer, or legacy udb:portal:viewer.
+	// Requires scope: udb:admin, udb:admin:viewer, legacy udb:portal:viewer,
+	// udb:schema:migrate:<project> or udb:schema:approve:<project>.
 	// UDB contract: /udb.services.v1.DataBroker/ListMigrationRuns
 	// Listener: data plane.
 	// Scopes: listener and resource policy defaults (no explicit endpoint scopes).
@@ -699,7 +700,7 @@ type DataBrokerClient interface {
 	// Approve a migration plan that requires review. Candidate approval records
 	// the verified authorized actor and exact operations hash/fingerprint echoes;
 	// it cannot authorize blocked work or accept a filesystem review receipt.
-	// Requires scope: udb:admin
+	// Requires scope: udb:admin, or udb:schema:approve:<project>
 	// UDB contract: /udb.services.v1.DataBroker/ApproveMigrationPlan
 	// Listener: data plane.
 	// Scopes: listener and resource policy defaults (no explicit endpoint scopes).
@@ -996,7 +997,9 @@ type DataBrokerClient interface {
 	// End UDB contract.
 	GetAdminSummary(ctx context.Context, in *v1.AdminSummaryRequest, opts ...grpc.CallOption) (*v1.AdminSummaryResponse, error)
 	// Paginated admin audit log view for the admin console.
-	// Requires scope: udb:admin, udb:admin:viewer, or legacy udb:portal:viewer.
+	// Requires scope: udb:admin, udb:portal:viewer (or operator/admin), or
+	// udb:audit:list-admin-logs. A caller without platform authority sees only the
+	// entries of the tenant of its verified credential.
 	// UDB contract: /udb.services.v1.DataBroker/ListAdminAuditLogs
 	// Listener: data plane.
 	// Scopes: listener and resource policy defaults (no explicit endpoint scopes).
@@ -2048,45 +2051,46 @@ type DataBrokerServer interface {
 	// Stage a new catalog manifest version (validate + store as STAGED).
 	// Ordinary compatibility is unchanged. An explicit reviewed migration run
 	// must prove the exact authorized, approved and applied candidate transition.
-	// Requires scope: udb:admin
+	// Requires scope: udb:admin, or udb:schema:migrate:<project>
 	StageCatalog(context.Context, *v1.StageCatalogRequest) (*v1.CatalogVersionResponse, error)
 	// Activate a STAGED catalog version. Reviewed candidates require the same
 	// durable run reference; approval/application/base evidence is checked again.
-	// Requires scope: udb:admin
+	// Requires scope: udb:admin, or udb:schema:migrate:<project>
 	ActivateCatalog(context.Context, *v1.CatalogVersionRequest) (*v1.CatalogVersionResponse, error)
 	// Roll back to the previous ACTIVE catalog version.
-	// Requires scope: udb:admin
+	// Requires scope: udb:admin, or udb:schema:migrate:<project>
 	RollbackCatalog(context.Context, *v1.CatalogVersionRequest) (*v1.CatalogVersionResponse, error)
 	// Validate a catalog manifest JSON without storing it.
-	// Requires scope: udb:admin
+	// Requires scope: udb:admin, or udb:schema:migrate:<project> or udb:schema:approve:<project>
 	ValidateCatalog(context.Context, *v1.StageCatalogRequest) (*v1.CatalogValidationResponse, error)
 	// Return the list of known catalog versions.
-	// Requires scope: udb:admin
+	// Requires scope: udb:admin, or udb:schema:migrate:<project> or udb:schema:approve:<project>
 	GetCatalogVersions(context.Context, *v1.CatalogManifestRequest) (*v1.CatalogVersionListResponse, error)
 	// Return one catalog version by catalog_id/version, or active version when empty.
-	// Requires scope: udb:admin
+	// Requires scope: udb:admin, or udb:schema:migrate:<project> or udb:schema:approve:<project>
 	GetCatalogVersion(context.Context, *v1.CatalogVersionRequest) (*v1.CatalogVersionResponse, error)
 	// Migration planning and apply.
 	// Plan a migration without executing it. Ordinary mode uses the ACTIVE
 	// catalog. Candidate mode durably binds an unstaged manifest to the exact
 	// proven ACTIVE base and computes the immutable native review/application plan.
-	// Requires scope: udb:admin
+	// Requires scope: udb:admin, or udb:schema:migrate:<project>
 	PlanMigration(context.Context, *v1.MigrationPlanRequest) (*v1.MigrationPlanResponse, error)
 	// Apply a previously approved migration, or resume APPLYING/VERIFYING work
 	// with its exact durable token. Reviewed candidates also bind caller tenant
 	// and verified actor; their native application evidence is exposed in status.
-	// Requires scope: udb:admin
+	// Requires scope: udb:admin, or udb:schema:migrate:<project>
 	ApplyMigration(context.Context, *v1.MigrationApplyRequest) (*v1.MigrationStatusResponse, error)
 	// Return the status of a migration run.
-	// Requires scope: udb:admin
+	// Requires scope: udb:admin, or udb:schema:migrate:<project> or udb:schema:approve:<project>
 	GetMigrationStatus(context.Context, *v1.MigrationRunRequest) (*v1.MigrationStatusResponse, error)
 	// Return migration runs for an admin console page.
-	// Requires scope: udb:admin, udb:admin:viewer, or legacy udb:portal:viewer.
+	// Requires scope: udb:admin, udb:admin:viewer, legacy udb:portal:viewer,
+	// udb:schema:migrate:<project> or udb:schema:approve:<project>.
 	ListMigrationRuns(context.Context, *v1.MigrationRunListRequest) (*v1.MigrationRunListResponse, error)
 	// Approve a migration plan that requires review. Candidate approval records
 	// the verified authorized actor and exact operations hash/fingerprint echoes;
 	// it cannot authorize blocked work or accept a filesystem review receipt.
-	// Requires scope: udb:admin
+	// Requires scope: udb:admin, or udb:schema:approve:<project>
 	ApproveMigrationPlan(context.Context, *v1.MigrationRunRequest) (*v1.MigrationStatusResponse, error)
 	// DLQ management.
 	ListDlqEvents(context.Context, *v1.DlqListRequest) (*v1.DlqListResponse, error)
@@ -2143,7 +2147,9 @@ type DataBrokerServer interface {
 	// state for the admin console. Requires scope: udb:admin.
 	GetAdminSummary(context.Context, *v1.AdminSummaryRequest) (*v1.AdminSummaryResponse, error)
 	// Paginated admin audit log view for the admin console.
-	// Requires scope: udb:admin, udb:admin:viewer, or legacy udb:portal:viewer.
+	// Requires scope: udb:admin, udb:portal:viewer (or operator/admin), or
+	// udb:audit:list-admin-logs. A caller without platform authority sees only the
+	// entries of the tenant of its verified credential.
 	ListAdminAuditLogs(context.Context, *v1.AdminAuditLogRequest) (*v1.AdminAuditLogResponse, error)
 	// Verifies the admin audit log hash chain and reports the first broken link.
 	// Requires scope: udb:admin, udb:admin:viewer, or legacy udb:portal:viewer.

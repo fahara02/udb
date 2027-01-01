@@ -27,6 +27,7 @@ mod data_plane_seam_live;
 mod data_plane_tenant_rls_live;
 mod data_port_boundary_live;
 mod data_revision_live;
+mod data_unchanged_live;
 mod include_deleted_live;
 mod journal_reader_gate_live;
 #[cfg(feature = "kafka")]
@@ -47,6 +48,7 @@ mod rate_limit_live;
 #[cfg(feature = "redis")]
 mod redis_shared_live;
 mod scheduler_live;
+mod schema_permission_live;
 #[cfg(feature = "http-client")]
 mod search_tenant_iso_live;
 mod sql_generation_live;

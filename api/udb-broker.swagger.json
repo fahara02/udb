@@ -9631,6 +9631,758 @@
         "x-udb-operation-kind": "mutation"
       }
     },
+    "/v1/auth/quick-unlock-pin": {
+      "get": {
+        "summary": "Whether a PIN is set and locked: the person's own, or for a tenant admin\nanother person's. Never the hash.",
+        "operationId": "getQuickUnlockPinStatus",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetQuickUnlockPinStatusResponse"
+            }
+          },
+          "400": {
+            "description": "gRPC INVALID_ARGUMENT/FAILED_PRECONDITION mapped to HTTP 400. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "INVALID_ARGUMENT",
+              "FAILED_PRECONDITION"
+            ]
+          },
+          "401": {
+            "description": "gRPC UNAUTHENTICATED mapped to HTTP 401. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "UNAUTHENTICATED"
+            ]
+          },
+          "403": {
+            "description": "gRPC PERMISSION_DENIED mapped to HTTP 403. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "PERMISSION_DENIED"
+            ]
+          },
+          "404": {
+            "description": "gRPC NOT_FOUND mapped to HTTP 404. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "NOT_FOUND"
+            ]
+          },
+          "409": {
+            "description": "gRPC ALREADY_EXISTS/ABORTED mapped to HTTP 409. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "ALREADY_EXISTS",
+              "ABORTED"
+            ]
+          },
+          "429": {
+            "description": "gRPC RESOURCE_EXHAUSTED mapped to HTTP 429. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "RESOURCE_EXHAUSTED"
+            ]
+          },
+          "500": {
+            "description": "gRPC UNKNOWN/INTERNAL/DATA_LOSS mapped to HTTP 500. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "UNKNOWN",
+              "INTERNAL",
+              "DATA_LOSS"
+            ]
+          },
+          "501": {
+            "description": "gRPC UNIMPLEMENTED mapped to HTTP 501. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "UNIMPLEMENTED"
+            ]
+          },
+          "503": {
+            "description": "gRPC UNAVAILABLE mapped to HTTP 503. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "UNAVAILABLE"
+            ]
+          },
+          "504": {
+            "description": "gRPC DEADLINE_EXCEEDED mapped to HTTP 504. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "DEADLINE_EXCEEDED"
+            ]
+          },
+          "default": {
+            "description": "Unexpected gRPC error response. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "UNKNOWN"
+            ]
+          }
+        },
+        "parameters": [
+          {
+            "name": "userId",
+            "description": "Empty: the caller's own. Another account takes a tenant admin.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "context.tenant.tenantId",
+            "description": "Tenant or account boundary chosen by the caller or resolved by UDB.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "context.tenant.organizationId",
+            "description": "Optional owning organization/workspace above the tenant boundary.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "context.tenant.projectId",
+            "description": "Project/application namespace inside the tenant.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "context.tenant.environment",
+            "description": "Deployment environment, for example prod, staging, dev, or test.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "context.tenant.region",
+            "description": "Region, shard, or residency boundary when routing matters.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "context.tenant.partitionId",
+            "description": "Optional data partition or workspace identifier for fine-grained isolation.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "context.tenant.accessSurface",
+            "description": "UI/API surface or workload channel such as web, mobile, api, worker.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "context.tenant.attributes",
+            "description": "Consumer-defined labels for policy routing and audit enrichment.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "context.requestId",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "context.correlationId",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "context.userId",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "context.headers",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "context.traceId",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "context.spanId",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "context.ipAddress",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "context.userAgent",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "context.timestamp",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "name": "context.principalId",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "context.serviceIdentity",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "context.scopes",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "context.roles",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "context.purpose",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "context.idempotencyKey",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "context.clientCatalogVersion",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "context.consistency",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "context.attributes",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "context.traceparent",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "AuthnService"
+        ],
+        "x-udb-sdk-alias": "get_quick_unlock_pin_status",
+        "x-udb-scope": [
+          "udb:authn:read-quick-unlock-pin"
+        ],
+        "x-udb-retry-safe": true,
+        "x-udb-idempotency": {
+          "request_key_field": "",
+          "server_generated_key": false,
+          "duplicate_response_field": "",
+          "replay_safe": false
+        },
+        "x-udb-resource": "auth",
+        "x-udb-operation-kind": "read_only"
+      }
+    },
+    "/v1/auth/quick-unlock-pin:remove": {
+      "post": {
+        "summary": "Remove the caller's own quick-unlock PIN.",
+        "operationId": "removeQuickUnlockPin",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1RemoveQuickUnlockPinResponse"
+            }
+          },
+          "400": {
+            "description": "gRPC INVALID_ARGUMENT/FAILED_PRECONDITION mapped to HTTP 400. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "INVALID_ARGUMENT",
+              "FAILED_PRECONDITION"
+            ]
+          },
+          "401": {
+            "description": "gRPC UNAUTHENTICATED mapped to HTTP 401. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "UNAUTHENTICATED"
+            ]
+          },
+          "403": {
+            "description": "gRPC PERMISSION_DENIED mapped to HTTP 403. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "PERMISSION_DENIED"
+            ]
+          },
+          "404": {
+            "description": "gRPC NOT_FOUND mapped to HTTP 404. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "NOT_FOUND"
+            ]
+          },
+          "409": {
+            "description": "gRPC ALREADY_EXISTS/ABORTED mapped to HTTP 409. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "ALREADY_EXISTS",
+              "ABORTED"
+            ]
+          },
+          "429": {
+            "description": "gRPC RESOURCE_EXHAUSTED mapped to HTTP 429. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "RESOURCE_EXHAUSTED"
+            ]
+          },
+          "500": {
+            "description": "gRPC UNKNOWN/INTERNAL/DATA_LOSS mapped to HTTP 500. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "UNKNOWN",
+              "INTERNAL",
+              "DATA_LOSS"
+            ]
+          },
+          "501": {
+            "description": "gRPC UNIMPLEMENTED mapped to HTTP 501. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "UNIMPLEMENTED"
+            ]
+          },
+          "503": {
+            "description": "gRPC UNAVAILABLE mapped to HTTP 503. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "UNAVAILABLE"
+            ]
+          },
+          "504": {
+            "description": "gRPC DEADLINE_EXCEEDED mapped to HTTP 504. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "DEADLINE_EXCEEDED"
+            ]
+          },
+          "default": {
+            "description": "Unexpected gRPC error response. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "UNKNOWN"
+            ]
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1RemoveQuickUnlockPinRequest"
+            }
+          }
+        ],
+        "tags": [
+          "AuthnService"
+        ],
+        "x-udb-sdk-alias": "remove_quick_unlock_pin",
+        "x-udb-scope": [
+          "udb:authn:quick-unlock"
+        ],
+        "x-udb-retry-safe": false,
+        "x-udb-idempotency": {
+          "request_key_field": "",
+          "server_generated_key": false,
+          "duplicate_response_field": "",
+          "replay_safe": false
+        },
+        "x-udb-resource": "auth",
+        "x-udb-operation-kind": "destructive"
+      }
+    },
+    "/v1/auth/quick-unlock-pin:set": {
+      "post": {
+        "summary": "Set or replace the caller's own quick-unlock PIN, after the current password\nor a fresh second factor. People only. Needs no scope: it is the caller's\nown account.",
+        "operationId": "setQuickUnlockPin",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1SetQuickUnlockPinResponse"
+            }
+          },
+          "400": {
+            "description": "gRPC INVALID_ARGUMENT/FAILED_PRECONDITION mapped to HTTP 400. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "INVALID_ARGUMENT",
+              "FAILED_PRECONDITION"
+            ]
+          },
+          "401": {
+            "description": "gRPC UNAUTHENTICATED mapped to HTTP 401. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "UNAUTHENTICATED"
+            ]
+          },
+          "403": {
+            "description": "gRPC PERMISSION_DENIED mapped to HTTP 403. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "PERMISSION_DENIED"
+            ]
+          },
+          "404": {
+            "description": "gRPC NOT_FOUND mapped to HTTP 404. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "NOT_FOUND"
+            ]
+          },
+          "409": {
+            "description": "gRPC ALREADY_EXISTS/ABORTED mapped to HTTP 409. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "ALREADY_EXISTS",
+              "ABORTED"
+            ]
+          },
+          "429": {
+            "description": "gRPC RESOURCE_EXHAUSTED mapped to HTTP 429. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "RESOURCE_EXHAUSTED"
+            ]
+          },
+          "500": {
+            "description": "gRPC UNKNOWN/INTERNAL/DATA_LOSS mapped to HTTP 500. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "UNKNOWN",
+              "INTERNAL",
+              "DATA_LOSS"
+            ]
+          },
+          "501": {
+            "description": "gRPC UNIMPLEMENTED mapped to HTTP 501. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "UNIMPLEMENTED"
+            ]
+          },
+          "503": {
+            "description": "gRPC UNAVAILABLE mapped to HTTP 503. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "UNAVAILABLE"
+            ]
+          },
+          "504": {
+            "description": "gRPC DEADLINE_EXCEEDED mapped to HTTP 504. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "DEADLINE_EXCEEDED"
+            ]
+          },
+          "default": {
+            "description": "Unexpected gRPC error response. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "UNKNOWN"
+            ]
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "description": "Set or replace the caller's own quick-unlock PIN. Send exactly one proof:\nthe current password, or a step-up token for the action\n`authn.quick_unlock_pin.set`.",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1SetQuickUnlockPinRequest"
+            }
+          }
+        ],
+        "tags": [
+          "AuthnService"
+        ],
+        "x-udb-sdk-alias": "set_quick_unlock_pin",
+        "x-udb-scope": [
+          "udb:authn:quick-unlock"
+        ],
+        "x-udb-retry-safe": false,
+        "x-udb-idempotency": {
+          "request_key_field": "",
+          "server_generated_key": false,
+          "duplicate_response_field": "",
+          "replay_safe": false
+        },
+        "x-udb-resource": "auth",
+        "x-udb-operation-kind": "mutation"
+      }
+    },
+    "/v1/auth/quick-unlock-pin:verify": {
+      "post": {
+        "summary": "Whether the calling, open session may be unlocked. Never signs anybody in,\nissues or extends no token, is no second factor and no step-up. Wrong tries\nare counted in the database; at the tenant's limit the PIN is locked until a\nnew full sign-in or an admin reset.",
+        "operationId": "verifyQuickUnlockPin",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1VerifyQuickUnlockPinResponse"
+            }
+          },
+          "400": {
+            "description": "gRPC INVALID_ARGUMENT/FAILED_PRECONDITION mapped to HTTP 400. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "INVALID_ARGUMENT",
+              "FAILED_PRECONDITION"
+            ]
+          },
+          "401": {
+            "description": "gRPC UNAUTHENTICATED mapped to HTTP 401. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "UNAUTHENTICATED"
+            ]
+          },
+          "403": {
+            "description": "gRPC PERMISSION_DENIED mapped to HTTP 403. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "PERMISSION_DENIED"
+            ]
+          },
+          "404": {
+            "description": "gRPC NOT_FOUND mapped to HTTP 404. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "NOT_FOUND"
+            ]
+          },
+          "409": {
+            "description": "gRPC ALREADY_EXISTS/ABORTED mapped to HTTP 409. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "ALREADY_EXISTS",
+              "ABORTED"
+            ]
+          },
+          "429": {
+            "description": "gRPC RESOURCE_EXHAUSTED mapped to HTTP 429. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "RESOURCE_EXHAUSTED"
+            ]
+          },
+          "500": {
+            "description": "gRPC UNKNOWN/INTERNAL/DATA_LOSS mapped to HTTP 500. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "UNKNOWN",
+              "INTERNAL",
+              "DATA_LOSS"
+            ]
+          },
+          "501": {
+            "description": "gRPC UNIMPLEMENTED mapped to HTTP 501. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "UNIMPLEMENTED"
+            ]
+          },
+          "503": {
+            "description": "gRPC UNAVAILABLE mapped to HTTP 503. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "UNAVAILABLE"
+            ]
+          },
+          "504": {
+            "description": "gRPC DEADLINE_EXCEEDED mapped to HTTP 504. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "DEADLINE_EXCEEDED"
+            ]
+          },
+          "default": {
+            "description": "Unexpected gRPC error response. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "UNKNOWN"
+            ]
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "description": "Ask whether the calling session may be unlocked.",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1VerifyQuickUnlockPinRequest"
+            }
+          }
+        ],
+        "tags": [
+          "AuthnService"
+        ],
+        "x-udb-sdk-alias": "verify_quick_unlock_pin",
+        "x-udb-scope": [
+          "udb:authn:quick-unlock"
+        ],
+        "x-udb-retry-safe": false,
+        "x-udb-idempotency": {
+          "request_key_field": "",
+          "server_generated_key": false,
+          "duplicate_response_field": "",
+          "replay_safe": false
+        },
+        "x-udb-resource": "auth",
+        "x-udb-operation-kind": "mutation"
+      }
+    },
     "/v1/auth/service-account-grants": {
       "get": {
         "summary": "Page through the tenant's typed service-account grants (tenant-scoped;\ncross-tenant reads are rejected).",
@@ -12576,6 +13328,13 @@
             "in": "query",
             "required": false,
             "type": "string"
+          },
+          {
+            "name": "everyTenant",
+            "description": "List the every-tenant declarations instead of one tenant's memberships\n(platform admin only; leave target_tenant_id empty).",
+            "in": "query",
+            "required": false,
+            "type": "boolean"
           }
         ],
         "tags": [
@@ -16755,6 +17514,156 @@
         },
         "x-udb-resource": "auth",
         "x-udb-operation-kind": "mutation"
+      }
+    },
+    "/v1/auth/users/{userId}/quick-unlock-pin:reset": {
+      "post": {
+        "summary": "A tenant admin clears a person's PIN. The admin never sets or learns one.",
+        "operationId": "adminResetQuickUnlockPin",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1AdminResetQuickUnlockPinResponse"
+            }
+          },
+          "400": {
+            "description": "gRPC INVALID_ARGUMENT/FAILED_PRECONDITION mapped to HTTP 400. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "INVALID_ARGUMENT",
+              "FAILED_PRECONDITION"
+            ]
+          },
+          "401": {
+            "description": "gRPC UNAUTHENTICATED mapped to HTTP 401. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "UNAUTHENTICATED"
+            ]
+          },
+          "403": {
+            "description": "gRPC PERMISSION_DENIED mapped to HTTP 403. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "PERMISSION_DENIED"
+            ]
+          },
+          "404": {
+            "description": "gRPC NOT_FOUND mapped to HTTP 404. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "NOT_FOUND"
+            ]
+          },
+          "409": {
+            "description": "gRPC ALREADY_EXISTS/ABORTED mapped to HTTP 409. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "ALREADY_EXISTS",
+              "ABORTED"
+            ]
+          },
+          "429": {
+            "description": "gRPC RESOURCE_EXHAUSTED mapped to HTTP 429. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "RESOURCE_EXHAUSTED"
+            ]
+          },
+          "500": {
+            "description": "gRPC UNKNOWN/INTERNAL/DATA_LOSS mapped to HTTP 500. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "UNKNOWN",
+              "INTERNAL",
+              "DATA_LOSS"
+            ]
+          },
+          "501": {
+            "description": "gRPC UNIMPLEMENTED mapped to HTTP 501. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "UNIMPLEMENTED"
+            ]
+          },
+          "503": {
+            "description": "gRPC UNAVAILABLE mapped to HTTP 503. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "UNAVAILABLE"
+            ]
+          },
+          "504": {
+            "description": "gRPC DEADLINE_EXCEEDED mapped to HTTP 504. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "DEADLINE_EXCEEDED"
+            ]
+          },
+          "default": {
+            "description": "Unexpected gRPC error response. Body preserves the canonical gRPC code/message and UDB ErrorDetail-derived fields.",
+            "schema": {
+              "$ref": "#/definitions/v1ApiError"
+            },
+            "x-udb-grpc-codes": [
+              "UNKNOWN"
+            ]
+          }
+        },
+        "parameters": [
+          {
+            "name": "userId",
+            "description": "A person in the caller's tenant.",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/AuthnServiceAdminResetQuickUnlockPinBody"
+            }
+          }
+        ],
+        "tags": [
+          "AuthnService"
+        ],
+        "x-udb-sdk-alias": "admin_reset_quick_unlock_pin",
+        "x-udb-scope": [
+          "udb:authn:admin-reset-quick-unlock-pin"
+        ],
+        "x-udb-retry-safe": false,
+        "x-udb-idempotency": {
+          "request_key_field": "",
+          "server_generated_key": false,
+          "duplicate_response_field": "",
+          "replay_safe": false
+        },
+        "x-udb-resource": "auth",
+        "x-udb-operation-kind": "destructive"
       }
     },
     "/v1/auth/users/{userId}/recovery-codes:generate": {
@@ -50025,7 +50934,7 @@
     },
     "/v1/webhook/deliveries": {
       "get": {
-        "summary": "List the delivery journal for a tenant, optionally narrowed to one endpoint\nor one delivery status.",
+        "summary": "List the delivery journal for a tenant, optionally narrowed to one endpoint\nor one delivery status. A delivery that still has tries left is listed as\nFAILED with its attempt count, last failure and next try.",
         "operationId": "listWebhookDeliveries",
         "responses": {
           "200": {
@@ -50800,7 +51709,7 @@
         "x-udb-operation-kind": "destructive"
       },
       "patch": {
-        "summary": "Update an endpoint. A changed URL is SSRF-revalidated before it is stored.",
+        "summary": "Update an endpoint. A changed URL is SSRF-revalidated before it is stored.\nWith `redeliver_delivery_id` set, the call instead queues that abandoned\n(DEAD) delivery of the endpoint to be sent again.",
         "operationId": "updateWebhookEndpoint",
         "responses": {
           "200": {
@@ -55505,9 +56414,14 @@
         },
         "context": {
           "$ref": "#/definitions/coreCommonV1RequestContext"
+        },
+        "overlapSeconds": {
+          "type": "string",
+          "format": "int64",
+          "description": "Seconds the OLD key keeps working after the rotation, at most 604800\n(7 days). 0 (default) ends it at once. A larger or negative value is\nrefused. RevokeApiKey ends the old key at once also inside the overlap."
         }
       },
-      "description": "Rotate a key: mint a fresh secret under the same key record + lineage, return\nthe new plain key ONCE, and invalidate the old secret. The rotated key keeps\nthe same key_id, owner, scopes, tenant, and project (rotation lineage)."
+      "description": "Rotate a key: mint a successor with the same owner, scopes, tenant and\nproject, return the new plain key ONCE, and end the old key: at once, or\nafter `overlap_seconds` so a running service can switch without a gap."
     },
     "ApiKeyServiceUpdateApiKeyBody": {
       "type": "object",
@@ -55654,6 +56568,18 @@
       },
       "title": "Admin password reset (generates a temporary password + sends email OTP)"
     },
+    "AuthnServiceAdminResetQuickUnlockPinBody": {
+      "type": "object",
+      "properties": {
+        "reason": {
+          "type": "string",
+          "description": "Recorded with the reset."
+        },
+        "context": {
+          "$ref": "#/definitions/coreCommonV1RequestContext"
+        }
+      }
+    },
     "AuthnServiceAdminRevokeAllTenantSessionsBody": {
       "type": "object",
       "properties": {
@@ -55795,6 +56721,10 @@
         "replaceActive": {
           "type": "boolean",
           "description": "Replace an ACTIVE membership of the same service account, target tenant\nand project in the same transaction (its tokens stop validating at once)\ninstead of refusing the approval. How a scope change reaches a standing\nmembership."
+        },
+        "everyTenant": {
+          "type": "boolean",
+          "description": "Approve the account in EVERY tenant: each tenant that exists now and each\none CreateTenant adds later (in the same transaction as the tenant).\nPlatform admin only; leave target_tenant_id empty. The scopes must be held\nby the account's home grant. A tenant whose approval from such a\ndeclaration was revoked stays revoked, and an approval a tenant made itself\nis left as it is."
         }
       }
     },
@@ -55913,6 +56843,16 @@
         "deviceSignInEnabled": {
           "type": "boolean",
           "description": "Put replaces the whole policy. Unset means false: devices cannot ask to be\nsigned in. true lets people of the tenant approve device sign-ins\n(StartDeviceAuthorization)."
+        },
+        "pinMinLength": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Put replaces the whole policy. Unset means 4: the fewest digits a new\nquick-unlock PIN may have (4 to 12)."
+        },
+        "pinMaxAttempts": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Unset means 5: wrong PINs after which the PIN is locked (3 to 10)."
         }
       }
     },
@@ -56012,6 +56952,10 @@
       "properties": {
         "reason": {
           "type": "string"
+        },
+        "everyTenant": {
+          "type": "boolean",
+          "description": "Revoke an every-tenant declaration (platform admin only; leave\ntarget_tenant_id empty). New tenants no longer get the account; approvals\nalready made in existing tenants stay until they are revoked there."
         }
       }
     },
@@ -57208,6 +58152,10 @@
         "updateMask": {
           "type": "string",
           "description": "Optional PATCH mask relative to the webhook endpoint resource. When omitted,\nlegacy clients keep the historical non-empty-field patch behavior."
+        },
+        "redeliverDeliveryId": {
+          "type": "string",
+          "description": "Send this DEAD delivery of the endpoint again, with a fresh attempt budget.\nNo other endpoint field may be set in the same call. The delivery worker\nsends it on its next pass; ListDeliveries shows it as PENDING until then."
         }
       }
     },
@@ -58018,6 +58966,18 @@
         "otpId": {
           "type": "string",
           "title": "OTP to complete the reset flow"
+        }
+      }
+    },
+    "v1AdminResetQuickUnlockPinResponse": {
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string"
+        },
+        "removed": {
+          "type": "boolean",
+          "description": "false: there was no PIN."
         }
       }
     },
@@ -60297,6 +61257,15 @@
         "error": {
           "$ref": "#/definitions/v1ApiError",
           "title": "Error information if operation failed"
+        },
+        "tenantsApplied": {
+          "type": "integer",
+          "format": "int32",
+          "description": "With every_tenant: how many existing tenants got the approval now, and how\nmany were left as they are (own approval, or revoked earlier)."
+        },
+        "tenantsSkipped": {
+          "type": "integer",
+          "format": "int32"
         }
       }
     },
@@ -62449,7 +63418,7 @@
         },
         "devOtpCode": {
           "type": "string",
-          "description": "Dev-only echo of the plaintext PASSWORD_RESET OTP code, populated ONLY when the\nbroker runs with UDB_OTP_DEV_ECHO=1 (non-production posture). Empty in\nproduction. Lets conformance harnesses complete ResetPassword without a\ndelivery channel. bug_report.md F/Lane-2."
+          "description": "Dev-only echo of the plaintext PASSWORD_RESET OTP code, populated ONLY when the\nbroker runs with UDB_OTP_DEV_ECHO=1 (non-production posture). Empty in\nproduction. Lets conformance harnesses complete ResetPassword without a\ndelivery channel."
         }
       }
     },
@@ -63129,6 +64098,39 @@
           "$ref": "#/definitions/v1IdentityProvider"
         }
       }
+    },
+    "v1GetQuickUnlockPinStatusResponse": {
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string"
+        },
+        "isSet": {
+          "type": "boolean"
+        },
+        "locked": {
+          "type": "boolean",
+          "description": "Too many wrong tries: it opens again after a new full sign-in or a reset."
+        },
+        "setAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "minLength": {
+          "type": "integer",
+          "format": "int32",
+          "description": "The tenant's rules for the PIN."
+        },
+        "maxLength": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "maxAttempts": {
+          "type": "integer",
+          "format": "int32"
+        }
+      },
+      "description": "Never carries the PIN or its hash."
     },
     "v1GetQuotaResponse": {
       "type": "object",
@@ -68419,6 +69421,23 @@
         }
       }
     },
+    "v1RemoveQuickUnlockPinRequest": {
+      "type": "object",
+      "properties": {
+        "context": {
+          "$ref": "#/definitions/coreCommonV1RequestContext"
+        }
+      }
+    },
+    "v1RemoveQuickUnlockPinResponse": {
+      "type": "object",
+      "properties": {
+        "removed": {
+          "type": "boolean",
+          "description": "false: there was no PIN."
+        }
+      }
+    },
     "v1RenamePasskeyResponse": {
       "type": "object",
       "properties": {
@@ -69364,10 +70383,15 @@
         },
         "plainKey": {
           "type": "string",
-          "description": "New plain key returned ONCE; the prior secret is invalidated immediately."
+          "description": "New plain key returned ONCE. The prior secret ends at once, or at\n`previous_key_expires_at` when an overlap was asked for."
         },
         "previousKeyId": {
           "type": "string"
+        },
+        "previousKeyExpiresAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the old key stops working; empty when it ended with this call."
         }
       }
     },
@@ -70149,7 +71173,7 @@
         },
         "devOtpCode": {
           "type": "string",
-          "description": "Dev-only echo of the plaintext OTP code, populated ONLY when the broker runs\nwith UDB_OTP_DEV_ECHO=1 (non-production posture). Empty in production. Lets\nconformance harnesses complete VerifyOTP/ResetPassword without a delivery\nchannel. bug_report.md F/Lane-2."
+          "description": "Dev-only echo of the plaintext OTP code, populated ONLY when the broker runs\nwith UDB_OTP_DEV_ECHO=1 (non-production posture). Empty in production. Lets\nconformance harnesses complete VerifyOTP/ResetPassword without a delivery\nchannel."
         }
       }
     },
@@ -70161,7 +71185,7 @@
         },
         "devOtpCode": {
           "type": "string",
-          "description": "Dev-only echo of the plaintext PHONE_VERIFICATION OTP code, populated ONLY when\nthe broker runs with UDB_OTP_DEV_ECHO=1 (non-production posture). Empty in\nproduction. Lets conformance harnesses complete VerifyOTP without an SMS\ndelivery channel. bug_report.md F/Lane-2."
+          "description": "Dev-only echo of the plaintext PHONE_VERIFICATION OTP code, populated ONLY when\nthe broker runs with UDB_OTP_DEV_ECHO=1 (non-production posture). Empty in\nproduction. Lets conformance harnesses complete VerifyOTP without an SMS\ndelivery channel."
         }
       }
     },
@@ -70273,6 +71297,10 @@
         "updatedAt": {
           "type": "string",
           "format": "date-time"
+        },
+        "everyTenant": {
+          "type": "boolean",
+          "description": "Made by an every-tenant declaration. The declaration itself is the row\nwhose target_tenant_id is \"*\"."
         }
       },
       "title": "---------------------------------------------------------------------------\nServiceAccountTenantMembership — an admin of a TARGET tenant lets a service\naccount that lives in another (home) tenant act in the target tenant. The\nservice account keeps exactly one typed grant in its home tenant; a\nmembership adds no grant. Instead the account exchanges its home bearer for\na short-lived target-tenant token (ExchangeServiceTokenForTenant) whose\nscopes are bounded by `approved_scopes_json`. Every such token is pinned to\n`membership_id` and `revision` and re-validated on every use, so revoking\nthe membership, revoking the home grant or deactivating the account kills\nalready-issued tokens. Only an admin of the target tenant creates, lists or\nrevokes memberships; a home-tenant admin alone cannot. Rows are isolated by\nthe target tenant.\n---------------------------------------------------------------------------"
@@ -70425,6 +71453,35 @@
       "properties": {
         "preference": {
           "$ref": "#/definitions/v1NotificationPreference"
+        }
+      }
+    },
+    "v1SetQuickUnlockPinRequest": {
+      "type": "object",
+      "properties": {
+        "pin": {
+          "type": "string",
+          "description": "4 to 12 digits, at least the tenant's pin_min_length; one repeated digit\nand straight runs are refused. Never logged, stored in clear or echoed."
+        },
+        "currentPassword": {
+          "type": "string"
+        },
+        "stepUpToken": {
+          "type": "string",
+          "description": "From VerifyMfaChallenge with action `authn.quick_unlock_pin.set`."
+        },
+        "context": {
+          "$ref": "#/definitions/coreCommonV1RequestContext"
+        }
+      },
+      "description": "Set or replace the caller's own quick-unlock PIN. Send exactly one proof:\nthe current password, or a step-up token for the action\n`authn.quick_unlock_pin.set`."
+    },
+    "v1SetQuickUnlockPinResponse": {
+      "type": "object",
+      "properties": {
+        "setAt": {
+          "type": "string",
+          "format": "date-time"
         }
       }
     },
@@ -71413,9 +72470,19 @@
         "deviceSignInEnabled": {
           "type": "boolean",
           "description": "true: people of the tenant can approve device sign-ins. false (default):\nStartDeviceAuthorization is refused."
+        },
+        "pinMinLength": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Fewest digits a new quick-unlock PIN may have: 4 (default) to 12."
+        },
+        "pinMaxAttempts": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Wrong PINs after which the PIN is locked: 3 to 10, default 5."
         }
       },
-      "description": "---------------------------------------------------------------------------\nTenantAuthPolicy — how the people of one tenant sign in. One row per tenant;\na tenant without a row gets the defaults (passwords required, no\npasswordless channel, no magic link, no step-up rule).\n\n* `password_required = false` lets CreateUser make an account with no\n  password; that account signs in by one-time code (SendLoginOtp +\n  LoginWithOtp), a passkey or an external IdP.\n* `passwordless_channels_json` lists the channels SendLoginOtp may send a\n  sign-in code over (\"SMS\", \"EMAIL\"). A channel not listed sends nothing.\n* `magic_link_base_url` is the https page that receives a magic link\n  (`<base>?otp_id=<id>&code=<code>`) and the base of invitation links.\n* `step_up_rules_json` lists the actions that need a fresh second factor\n  (`{action, max_age_seconds, factors}`), checked by CheckStepUp.\n* `device_sign_in_enabled` lets devices without a browser ask a signed-in\n  person of the tenant to sign them in (StartDeviceAuthorization).\n\nWritten only by PutTenantAuthPolicy, by an administrator of the tenant.\n`revision` grows on every write so a writer can refuse to overwrite a change\nit has not seen.\n---------------------------------------------------------------------------"
+      "description": "---------------------------------------------------------------------------\nTenantAuthPolicy — how the people of one tenant sign in. One row per tenant;\na tenant without a row gets the defaults (passwords required, no\npasswordless channel, no magic link, no step-up rule).\n\n* `password_required = false` lets CreateUser make an account with no\n  password; that account signs in by one-time code (SendLoginOtp +\n  LoginWithOtp), a passkey or an external IdP.\n* `passwordless_channels_json` lists the channels SendLoginOtp may send a\n  sign-in code over (\"SMS\", \"EMAIL\"). A channel not listed sends nothing.\n* `magic_link_base_url` is the https page that receives a magic link\n  (`<base>?otp_id=<id>&code=<code>`) and the base of invitation links.\n* `step_up_rules_json` lists the actions that need a fresh second factor\n  (`{action, max_age_seconds, factors}`), checked by CheckStepUp.\n* `device_sign_in_enabled` lets devices without a browser ask a signed-in\n  person of the tenant to sign them in (StartDeviceAuthorization).\n* `pin_min_length` and `pin_max_attempts` rule the quick-unlock PIN\n  (SetQuickUnlockPin / VerifyQuickUnlockPin).\n\nWritten only by PutTenantAuthPolicy, by an administrator of the tenant.\n`revision` grows on every write so a writer can refuse to overwrite a change\nit has not seen.\n---------------------------------------------------------------------------"
     },
     "v1TenantConfig": {
       "type": "object",
@@ -71914,7 +72981,7 @@
         },
         "email": {
           "type": "string",
-          "title": "SCIM-2 (bug_report.md G): email stays NOT NULL (always a value, maybe '');\nthe column-level `unique` is dropped and uniqueness is enforced by the\nTABLE-level PARTIAL unique index `idx_users_email` (WHERE email <> '')\ndeclared in the pg_table option above — so email-less SCIM users don't\ncollide. (The column's singular `index` is intentionally NOT used: the\ndescriptor decode drops its where_clause.)"
+          "title": "SCIM-2: email stays NOT NULL (always a value, maybe '');\nthe column-level `unique` is dropped and uniqueness is enforced by the\nTABLE-level PARTIAL unique index `idx_users_email` (WHERE email <> '')\ndeclared in the pg_table option above — so email-less SCIM users don't\ncollide. (The column's singular `index` is intentionally NOT used: the\ndescriptor decode drops its where_clause.)"
         },
         "passwordHash": {
           "type": "string"
@@ -72318,6 +73385,31 @@
         }
       }
     },
+    "v1VerifyQuickUnlockPinRequest": {
+      "type": "object",
+      "properties": {
+        "pin": {
+          "type": "string"
+        },
+        "context": {
+          "$ref": "#/definitions/coreCommonV1RequestContext"
+        }
+      },
+      "description": "Ask whether the calling session may be unlocked."
+    },
+    "v1VerifyQuickUnlockPinResponse": {
+      "type": "object",
+      "properties": {
+        "unlocked": {
+          "type": "boolean"
+        },
+        "sessionPublicId": {
+          "type": "string",
+          "description": "The session this answer is for: the caller's own."
+        }
+      },
+      "description": "Answered only for the right PIN. Carries no token and extends nothing."
+    },
     "v1VerifyRequest": {
       "type": "object",
       "properties": {
@@ -72419,9 +73511,14 @@
         },
         "auditInfo": {
           "$ref": "#/definitions/v1AuditInfo"
+        },
+        "nextAttemptAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the next attempt is due; set while the delivery is PENDING or FAILED,\nempty once it is DELIVERED or DEAD. `delivered_at` is when it reached that\nfinal state (for DEAD: when the broker gave up)."
         }
       },
-      "title": "---------------------------------------------------------------------------\nWebhookDelivery — the durable, tenant-scoped delivery journal (master-plan\n9.4). One row per delivery attempt-run of one event to one endpoint: it\nrecords the outcome (PENDING | DELIVERED | FAILED | DEAD), the attempt count,\nthe last HTTP response status / error, and the `X-Udb-Signature` that was\nsent, so an operator can audit exactly what was delivered where and why a\ndelivery dead-lettered. RLS scopes rows to the current tenant.\n---------------------------------------------------------------------------"
+      "title": "---------------------------------------------------------------------------\nWebhookDelivery — the durable, tenant-scoped delivery journal (master-plan\n9.4). One row per delivery of one event to one endpoint: it records the\nstate (PENDING = queued to be sent again | FAILED = an attempt failed and\nanother is scheduled | DELIVERED | DEAD = given up), the attempt count,\nthe last HTTP response status / error, and the `X-Udb-Signature` that was\nsent, so an operator can audit exactly what was delivered where and why a\ndelivery dead-lettered. RLS scopes rows to the current tenant.\n---------------------------------------------------------------------------"
     },
     "v1WebhookEndpoint": {
       "type": "object",

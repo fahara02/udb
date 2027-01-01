@@ -429,4 +429,16 @@ public interface MutationOrBuilder extends
    */
   com.google.protobuf.ByteString
       getConflictFieldsBytes(int index);
+
+  /**
+   * <pre>
+   * As UpsertRequest.skip_unchanged and UpdateRequest.skip_unchanged: only an
+   * upsert or update may set it, and its status then has `unchanged` set. No
+   * change event is made for an unchanged row, also under `cdc_required`.
+   * </pre>
+   *
+   * <code>bool skip_unchanged = 23 [json_name = "skipUnchanged"];</code>
+   * @return The skipUnchanged.
+   */
+  boolean getSkipUnchanged();
 }

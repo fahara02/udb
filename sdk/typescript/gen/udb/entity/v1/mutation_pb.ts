@@ -14,7 +14,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file udb/entity/v1/mutation.proto.
  */
 export const file_udb_entity_v1_mutation: GenFile = /*@__PURE__*/
-  fileDesc("Chx1ZGIvZW50aXR5L3YxL211dGF0aW9uLnByb3RvEg11ZGIuZW50aXR5LnYxIroDChBNdXRhdGlvblJlc3BvbnNlEhMKC211dGF0aW9uX2lkGAEgASgJEhQKDHJlc291cmNlX3VyaRgCIAEoCRIXCg9jaGVja3N1bV9zaGEyNTYYAyABKAkSEwoLcmVjb3JkX2pzb24YBCABKAwSFQoNYWZmZWN0ZWRfcm93cxgFIAEoAxIVCg13YXNfZHVwbGljYXRlGAYgASgIEhoKEndyaXRlX3JlY2VpcHRfanNvbhgHIAEoCRIYChByZXNvdXJjZV92ZXJzaW9uGAggASgJEj8KCG1ldGFkYXRhGAkgAygLMi0udWRiLmVudGl0eS52MS5NdXRhdGlvblJlc3BvbnNlLk1ldGFkYXRhRW50cnkSMQoId2FybmluZ3MYCiADKAsyHy51ZGIuZW50aXR5LnYxLk9wZXJhdGlvbldhcm5pbmcSMgoNd3JpdGVfcmVjZWlwdBgLIAEoCzIbLnVkYi5lbnRpdHkudjEuV3JpdGVSZWNlaXB0EhAKCHJldmlzaW9uGAwgASgJGi8KDU1ldGFkYXRhRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4AUKzAQoRY29tLnVkYi5lbnRpdHkudjFCDU11dGF0aW9uUHJvdG9QAVo5Z2l0aHViLmNvbS9mYWhhcmEwMi91ZGIvc2RrL2dvL2dlbi91ZGIvZW50aXR5L3YxO2VudGl0eXYxogIDVUVYqgINVWRiLkVudGl0eS5WMcoCDVVkYlxFbnRpdHlcVjHiAhlVZGJcR1BCTWV0YWRhdGFcRW50aXR5XFYx6gIPVWRiOjpFbnRpdHk6OlYxYgZwcm90bzM", [file_udb_entity_v1_operation, file_udb_entity_v1_consistency]);
+  fileDesc("Chx1ZGIvZW50aXR5L3YxL211dGF0aW9uLnByb3RvEg11ZGIuZW50aXR5LnYxIs0DChBNdXRhdGlvblJlc3BvbnNlEhMKC211dGF0aW9uX2lkGAEgASgJEhQKDHJlc291cmNlX3VyaRgCIAEoCRIXCg9jaGVja3N1bV9zaGEyNTYYAyABKAkSEwoLcmVjb3JkX2pzb24YBCABKAwSFQoNYWZmZWN0ZWRfcm93cxgFIAEoAxIVCg13YXNfZHVwbGljYXRlGAYgASgIEhoKEndyaXRlX3JlY2VpcHRfanNvbhgHIAEoCRIYChByZXNvdXJjZV92ZXJzaW9uGAggASgJEj8KCG1ldGFkYXRhGAkgAygLMi0udWRiLmVudGl0eS52MS5NdXRhdGlvblJlc3BvbnNlLk1ldGFkYXRhRW50cnkSMQoId2FybmluZ3MYCiADKAsyHy51ZGIuZW50aXR5LnYxLk9wZXJhdGlvbldhcm5pbmcSMgoNd3JpdGVfcmVjZWlwdBgLIAEoCzIbLnVkYi5lbnRpdHkudjEuV3JpdGVSZWNlaXB0EhAKCHJldmlzaW9uGAwgASgJEhEKCXVuY2hhbmdlZBgNIAEoCBovCg1NZXRhZGF0YUVudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAFCswEKEWNvbS51ZGIuZW50aXR5LnYxQg1NdXRhdGlvblByb3RvUAFaOWdpdGh1Yi5jb20vZmFoYXJhMDIvdWRiL3Nkay9nby9nZW4vdWRiL2VudGl0eS92MTtlbnRpdHl2MaICA1VFWKoCDVVkYi5FbnRpdHkuVjHKAg1VZGJcRW50aXR5XFYx4gIZVWRiXEdQQk1ldGFkYXRhXEVudGl0eVxWMeoCD1VkYjo6RW50aXR5OjpWMWIGcHJvdG8z", [file_udb_entity_v1_operation, file_udb_entity_v1_consistency]);
 
 /**
  * @generated from message udb.entity.v1.MutationResponse
@@ -92,6 +92,15 @@ export type MutationResponse = Message<"udb.entity.v1.MutationResponse"> & {
    * @generated from field: string revision = 12;
    */
   revision: string;
+
+  /**
+   * The request asked for `skip_unchanged` and the row already held every value
+   * sent: nothing was written, `affected_rows` is 0 and `revision` is the
+   * current one (empty when the row has none yet).
+   *
+   * @generated from field: bool unchanged = 13;
+   */
+  unchanged: boolean;
 };
 
 /**

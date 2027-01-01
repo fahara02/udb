@@ -35,6 +35,11 @@ pub(crate) mod topics {
     /// An admin gave a person a temporary password (never in the payload).
     pub const TEMPORARY_PASSWORD_SET: &str = "udb.authn.user.password.temporary.set.v1";
     pub const OTP_SENT: &str = "udb.authn.otp.sent.v1";
+    /// Quick-unlock PIN lifecycle (never the PIN or its hash in the payload).
+    pub const QUICK_UNLOCK_PIN_SET: &str = "udb.authn.user.pin.set.v1";
+    pub const QUICK_UNLOCK_PIN_REMOVED: &str = "udb.authn.user.pin.removed.v1";
+    pub const QUICK_UNLOCK_PIN_LOCKED: &str = "udb.authn.user.pin.locked.v1";
+    pub const QUICK_UNLOCK_PIN_RESET: &str = "udb.authn.user.pin.reset.v1";
     pub const USER_STATUS_CHANGED: &str = "udb.authn.user.status.changed.v1";
     /// An account's personal data was erased; its id stays.
     pub const USER_ERASED: &str = "udb.authn.user.erased.v1";

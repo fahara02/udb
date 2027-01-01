@@ -53,6 +53,7 @@ async function runTable(t, connect, opts = {}) {
     }
     const newTenant = () => opts.tenants?.[0] ?? (0, node_crypto_1.randomUUID)();
     await runRevisions(t, connect, newTenant);
+    await runUnchanged(t, connect, newTenant);
     await runConstraints(t, connect, newTenant);
     await runQueries(t, connect, newTenant);
     await t.test("get missing is not found", async () => {
@@ -274,6 +275,44 @@ function tableCasesPath() {
             return candidate;
     }
     throw new Error("udbtest: table-cases.json is not bundled with this package");
+}
+/** A write "if changed" that finds the row as it should be leaves no trace: the same
+ *  revision, and an answer that says so. Any difference is written as usual. */
+async function runUnchanged(t, connect, tenant) {
+    await t.test("a write if changed leaves an identical row alone", async () => {
+        const u = await connect(tenant());
+        const table = files(u);
+        const row = file((0, node_crypto_1.randomUUID)(), "same.pdf");
+        const key = { file_id: row.file_id };
+        const unary = (rpc, request) => u.core.unary(DATABROKER, rpc, request);
+        const revision = async () => (await unary("Select", { message_type: FILE, filter: key, fields: ["filename"], include_revision: true })).record_revisions[0];
+        const patch = (filename) => table.patchIfChanged(key, { filename });
+        strict_1.default.equal(await table.upsertIfChanged(row), true, "a new row was not written");
+        const first = await revision();
+        strict_1.default.equal(await table.upsertIfChanged(row), false, "an identical row was written");
+        strict_1.default.equal(await patch("same.pdf"), false, "an identical column was written");
+        strict_1.default.equal(await revision(), first, "an unchanged write moved the revision");
+        strict_1.default.equal(await patch("other.pdf"), true, "a changed value was not written");
+        strict_1.default.notEqual(await revision(), first, "a changed write kept the revision");
+        strict_1.default.equal(await table.upsertIfChanged(row), true);
+        const same = await revision();
+        await u.tx((scope) => {
+            scope.upsertIfChanged(FILE, row);
+            scope.patchIfChanged(FILE, key, { filename: "same.pdf" });
+        });
+        strict_1.default.equal(await revision(), same, "an unchanged transaction moved the revision");
+        await u.tx((scope) => scope.patchIfChanged(FILE, key, { filename: "in-tx.pdf" }));
+        strict_1.default.notEqual(await revision(), same, "a transaction with a change wrote nothing");
+        await table.delete(key);
+        await rejectsWith(patch("in-tx.pdf"), code(stores_1.ErrorCode.NotFound), "a deleted row counts as unchanged");
+        strict_1.default.equal(await table.upsertIfChanged(row), true, "a deleted row was not written again");
+        strict_1.default.equal((await table.get(key)).filename, "same.pdf");
+        // Asking on the wire where it has no meaning is refused, never ignored.
+        const record_json = rawRecord(file((0, node_crypto_1.randomUUID)(), "new.pdf"));
+        await rejectsWith(unary("Insert", { message_type: FILE, record_json, skip_unchanged: true }), code(stores_1.ErrorCode.Invalid), "Insert with skip_unchanged");
+        const loose = { message_type: FILE, filter: { ...key, filename: "same.pdf" }, changes: { filename: "same.pdf" }, skip_unchanged: true };
+        await rejectsWith(unary("Update", loose), code(stores_1.ErrorCode.Invalid), "a filter beyond the key");
+    });
 }
 async function runRevisions(t, connect, tenant) {
     await t.test("opaque revisions reject stale writes and survive transaction rollback", async () => {

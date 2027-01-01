@@ -94,7 +94,7 @@ pub struct ExternalIdentityRow {
 }
 
 fn map_err(context: &str) -> impl Fn(sqlx::Error) -> Status + '_ {
-    // bug_report.md B2/B3: classify recognised SQLSTATEs (unique/not-null/22P02)
+    // Classify recognised SQLSTATEs (unique/not-null/22P02)
     // to typed gRPC codes instead of leaking the raw DB error as Internal.
     move |err| crate::runtime::executor_utils::sqlx_error_to_status(context, &err)
 }
@@ -975,7 +975,7 @@ pub async fn get_external_identity(
 }
 
 /// Resolve an external identity by its UUID `external_identity_id` (the id
-/// `ScimCreateUser` returns), tenant- and provider-scoped. SCIM-1 (bug_report.md G).
+/// `ScimCreateUser` returns), tenant- and provider-scoped.
 pub async fn get_external_identity_by_id(
     pool: &PgPool,
     tenant_id: &str,
@@ -1566,6 +1566,8 @@ pub async fn deactivate_user(
         },
     )
     .await?;
+    // A deprovisioned account keeps no quick-unlock PIN.
+    crate::runtime::service::auth_service::authn::quick_unlock::delete_pin(pool, user_id).await?;
 
     // Revoke active sessions for the user (tenant-scoped). The plan ties this to
     // tenant policy; we revoke unconditionally on deprovision (fail-safe).

@@ -75,6 +75,14 @@ class MutationResponse extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>string revision = 12 [json_name = "revision"];</code>
      */
     protected $revision = '';
+    /**
+     * The request asked for `skip_unchanged` and the row already held every value
+     * sent: nothing was written, `affected_rows` is 0 and `revision` is the
+     * current one (empty when the row has none yet).
+     *
+     * Generated from protobuf field <code>bool unchanged = 13 [json_name = "unchanged"];</code>
+     */
+    protected $unchanged = false;
 
     /**
      * Constructor.
@@ -104,6 +112,10 @@ class MutationResponse extends \Google\Protobuf\Internal\Message
      *           Opaque + monotonically increasing; feed it back as
      *           `UpdateRequest.expected_revision` / `DeleteRequest.expected_revision` for
      *           optimistic-concurrency (compare-and-swap) writes.
+     *     @type bool $unchanged
+     *           The request asked for `skip_unchanged` and the row already held every value
+     *           sent: nothing was written, `affected_rows` is 0 and `revision` is the
+     *           current one (empty when the row has none yet).
      * }
      */
     public function __construct($data = NULL) {
@@ -407,6 +419,36 @@ class MutationResponse extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkString($var, True);
         $this->revision = $var;
+
+        return $this;
+    }
+
+    /**
+     * The request asked for `skip_unchanged` and the row already held every value
+     * sent: nothing was written, `affected_rows` is 0 and `revision` is the
+     * current one (empty when the row has none yet).
+     *
+     * Generated from protobuf field <code>bool unchanged = 13 [json_name = "unchanged"];</code>
+     * @return bool
+     */
+    public function getUnchanged()
+    {
+        return $this->unchanged;
+    }
+
+    /**
+     * The request asked for `skip_unchanged` and the row already held every value
+     * sent: nothing was written, `affected_rows` is 0 and `revision` is the
+     * current one (empty when the row has none yet).
+     *
+     * Generated from protobuf field <code>bool unchanged = 13 [json_name = "unchanged"];</code>
+     * @param bool $var
+     * @return $this
+     */
+    public function setUnchanged($var)
+    {
+        GPBUtil::checkBool($var);
+        $this->unchanged = $var;
 
         return $this;
     }

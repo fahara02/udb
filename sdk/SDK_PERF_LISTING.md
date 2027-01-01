@@ -6,7 +6,7 @@ Inputs:
 - `docs/generated/bench-bodies.json`
 - `docs/site/bench-results.json`
 
-Current generated RPC surface: 449 RPCs across 29 services.
+Current generated RPC surface: 454 RPCs across 29 services.
 
 Published benchmark artifact: present.
 Release tag: v0.4.28.
@@ -52,7 +52,7 @@ Generated at: 2026-07-26T17:46:09+00:00.
 | AnalyticsService | 7 | 5 | 2 | 0 | 0 |
 | ApiKeyService | 9 | 4 | 4 | 1 | 0 |
 | AssetService | 8 | 4 | 4 | 0 | 0 |
-| AuthnService | 90 | 24 | 50 | 16 | 0 |
+| AuthnService | 95 | 25 | 52 | 18 | 0 |
 | AuthzService | 41 | 18 | 17 | 6 | 0 |
 | BackupService | 8 | 4 | 3 | 1 | 0 |
 | CacheService | 8 | 3 | 4 | 1 | 0 |
@@ -114,6 +114,7 @@ identity surface available to benchmark reports.
 | `AuthnService/AcceptInvitation` | `accept_invitation` | `acceptInvitation` | MUTATION |
 | `AuthnService/AdminResetMfa` | `admin_reset_mfa` | `adminResetMfa` | DESTRUCTIVE |
 | `AuthnService/AdminResetPassword` | `admin_reset_password` | `adminResetPassword` | DESTRUCTIVE |
+| `AuthnService/AdminResetQuickUnlockPin` | `admin_reset_quick_unlock_pin` | `adminResetQuickUnlockPin` | DESTRUCTIVE |
 | `AuthnService/AdminRevokeAllTenantSessions` | `admin_revoke_all_tenant_sessions` | `adminRevokeAllTenantSessions` | DESTRUCTIVE |
 | `AuthnService/AdminRevokeAllUserSessions` | `admin_revoke_all_user_sessions` | `adminRevokeAllUserSessions` | DESTRUCTIVE |
 | `AuthnService/AdminRevokeSession` | `admin_revoke_session` | `adminRevokeSession` | DESTRUCTIVE |
@@ -148,6 +149,7 @@ identity surface available to benchmark reports.
 | `AuthnService/GetInvitation` | `get_invitation` | `getInvitation` | READ_ONLY |
 | `AuthnService/GetJwks` | `get_jwks` | `getJwks` | READ_ONLY |
 | `AuthnService/GetMfaPolicy` | `get_mfa_policy` | `getMfaPolicy` | READ_ONLY |
+| `AuthnService/GetQuickUnlockPinStatus` | `get_quick_unlock_pin_status` | `getQuickUnlockPinStatus` | READ_ONLY |
 | `AuthnService/GetServiceAccountGrant` | `get_service_account_grant` | `getServiceAccountGrant` | READ_ONLY |
 | `AuthnService/GetSession` | `get_session` | `getSession` | READ_ONLY |
 | `AuthnService/GetTenantAuthPolicy` | `get_tenant_auth_policy` | `getTenantAuthPolicy` | READ_ONLY |
@@ -173,6 +175,7 @@ identity surface available to benchmark reports.
 | `AuthnService/PutTenantAuthPolicy` | `put_tenant_auth_policy` | `putTenantAuthPolicy` | MUTATION |
 | `AuthnService/RefreshSession` | `refresh_session` | `refreshSession` | MUTATION |
 | `AuthnService/RefreshToken` | `refresh_token` | `refreshToken` | MUTATION |
+| `AuthnService/RemoveQuickUnlockPin` | `remove_quick_unlock_pin` | `removeQuickUnlockPin` | DESTRUCTIVE |
 | `AuthnService/RenamePasskey` | `rename_passkey` | `renamePasskey` | MUTATION |
 | `AuthnService/ReplaceServiceAccountGrant` | `replace_service_account_grant` | `replaceServiceAccountGrant` | MUTATION |
 | `AuthnService/ResendInvitation` | `resend_invitation` | `resendInvitation` | MUTATION |
@@ -189,6 +192,7 @@ identity surface available to benchmark reports.
 | `AuthnService/SendLoginOtp` | `send_login_otp` | `sendLoginOtp` | MUTATION |
 | `AuthnService/SendOTP` | `send_otp` | `sendOtp` | MUTATION |
 | `AuthnService/SendPhoneVerification` | `send_phone_verification` | `sendPhoneVerification` | MUTATION |
+| `AuthnService/SetQuickUnlockPin` | `set_quick_unlock_pin` | `setQuickUnlockPin` | MUTATION |
 | `AuthnService/SetServiceAccountPassword` | `set_service_account_password` | `setServiceAccountPassword` | DESTRUCTIVE |
 | `AuthnService/StartDeviceAuthorization` | `start_device_authorization` | `startDeviceAuthorization` | MUTATION |
 | `AuthnService/StartInvitationAcceptance` | `start_invitation_acceptance` | `startInvitationAcceptance` | MUTATION |
@@ -201,6 +205,7 @@ identity surface available to benchmark reports.
 | `AuthnService/ValidateToken` | `validate_token` | `validateToken` | READ_ONLY |
 | `AuthnService/VerifyMfaChallenge` | `verify_mfa_challenge` | `verifyMfaChallenge` | MUTATION |
 | `AuthnService/VerifyOTP` | `verify_otp` | `verifyOtp` | READ_ONLY |
+| `AuthnService/VerifyQuickUnlockPin` | `verify_quick_unlock_pin` | `verifyQuickUnlockPin` | MUTATION |
 | `AuthzService/ActivateCanary` | `activate_canary` | `activateCanary` | DESTRUCTIVE |
 | `AuthzService/ActivatePolicyVersion` | `activate_policy_version` | `activatePolicyVersion` | DESTRUCTIVE |
 | `AuthzService/ApprovePolicyDraft` | `approve_policy_draft` | `approvePolicyDraft` | MUTATION |

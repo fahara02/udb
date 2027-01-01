@@ -1,6 +1,7 @@
 package udbtest
 
 import (
+	"slices"
 	"bytes"
 	"crypto/rand"
 	"encoding/json"
@@ -595,4 +596,42 @@ func copyValue(value any) any {
 		return append([]byte(nil), v...)
 	}
 	return value
+}
+
+// exactKey reports whether filter pins one declared key by equality and says nothing
+// else, apart from the caller's own tenant and project.
+func (e *entity) exactKey(filter map[string]any) bool {
+	if e.validateCASKey(filter) != nil {
+		return false
+	}
+	keys := [][]string{e.primaryKey}
+	for _, unique := range e.unique {
+		if unique.where == "" {
+			keys = append(keys, unique.columns)
+		}
+	}
+	for _, key := range keys {
+		extra := len(key) == 0
+		for name := range filter {
+			extra = extra || (!slices.Contains(key, name) && name != e.tenantColumn && name != e.projectColumn)
+		}
+		if !extra {
+			return true
+		}
+	}
+	return false
+}
+
+// mayCompare refuses a comparison with a protected column to a caller who may not
+// read it: the answer would tell whether the stored value is the same.
+func (e *entity) mayCompare(identity Identity, sent map[string]any) error {
+	if hasScope(identity, "udb:pii:read") {
+		return nil
+	}
+	for name := range sent {
+		if e.piiScope[name] {
+			return missingScope("udb:pii:read")
+		}
+	}
+	return nil
 }

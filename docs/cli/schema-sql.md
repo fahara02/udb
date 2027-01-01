@@ -175,7 +175,7 @@ Plan, check, approve, apply, activate and verify one schema change.
 **Effect:** Without --yes it stores a plan and stops. With --yes it changes the tables and the served catalog.
 
 ```text
-udb schema change [-f udb.yaml] [--project <id>] [--tenant <uuid>] [--dsn <dsn>] [--proto <dir>] [--target <broker>] [--policies <policies.yaml>] [--yes] [--json] [--rehearse (--rehearse-dsn <dsn> | --copy --copy-server <dsn> [--copy-free-path <dir>] [--copy-without-space-check] [--drop-copy])]
+udb schema change [-f udb.yaml] [--project <id>] [--tenant <uuid>] [--dsn <dsn>] [--proto <dir>] [--target <broker>] [--policies <policies.yaml>] [--yes] [--accept-restore-only] [--json] [--rehearse (--rehearse-dsn <dsn> | --copy --copy-server <dsn> [--copy-free-path <dir>] [--copy-without-space-check] [--drop-copy])]
 ```
 
 ```text
@@ -183,6 +183,11 @@ udb schema change [-f udb.yaml] [--project <id>] [--tenant <uuid>] [--dsn <dsn>]
   stops (exit 3); --yes approves that run and carries it through. It needs a
   serving broker and an operator bearer (UDB_AUTH_TOKEN, or `operator:` in
   udb.yaml); --dsn (or UDB_PG_DSN) is a role that reads every row it counts.
+  A change after which the broker on the recorded schema no longer starts is
+  named before it is applied, with the release and the way back. When only a
+  restored backup leads back, --yes is not enough: add --accept-restore-only.
+  In a script the warning goes to stderr; without the flag such a change exits 3
+  and applies nothing, and no question is asked.
   Running it again after a failure continues the same run. It fails when a
   touched table holds fewer rows than before although the change removes none,
   and lists new tables no rule lets a service use. --policies adds the rules of that

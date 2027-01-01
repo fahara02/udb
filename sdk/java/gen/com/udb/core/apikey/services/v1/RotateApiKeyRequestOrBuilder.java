@@ -48,4 +48,16 @@ public interface RotateApiKeyRequestOrBuilder extends
    * <code>.udb.core.common.v1.RequestContext context = 3 [json_name = "context"];</code>
    */
   com.udb.core.common.v1.RequestContextOrBuilder getContextOrBuilder();
+
+  /**
+   * <pre>
+   * Seconds the OLD key keeps working after the rotation, at most 604800
+   * (7 days). 0 (default) ends it at once. A larger or negative value is
+   * refused. RevokeApiKey ends the old key at once also inside the overlap.
+   * </pre>
+   *
+   * <code>int64 overlap_seconds = 4 [json_name = "overlapSeconds"];</code>
+   * @return The overlapSeconds.
+   */
+  long getOverlapSeconds();
 }

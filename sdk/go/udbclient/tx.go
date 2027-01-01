@@ -159,16 +159,22 @@ func (tx *TxScope) fail(err error) error {
 
 // Upsert writes the whole row m in the transaction.
 func (tx *TxScope) Upsert(m proto.Message) error {
-	return tx.write(m, "upsert")
+	return tx.write(m, "upsert", false)
+}
+
+// UpsertIfChanged is Upsert that writes nothing for a row that already holds every
+// value of m. See Table.UpsertIfChanged.
+func (tx *TxScope) UpsertIfChanged(m proto.Message) error {
+	return tx.write(m, "upsert", true)
 }
 
 // Insert creates m when its primary and unique keys are new. A duplicate
 // returns CodeUnique and rolls back every write and event in the transaction.
 func (tx *TxScope) Insert(m proto.Message) error {
-	return tx.write(m, "insert")
+	return tx.write(m, "insert", false)
 }
 
-func (tx *TxScope) write(m proto.Message, operation string) error {
+func (tx *TxScope) write(m proto.Message, operation string, skipUnchanged bool) error {
 	rec, err := EncodeRecord(m, WriteInsert)
 	if err != nil {
 		return tx.fail(err)
@@ -177,14 +183,20 @@ func (tx *TxScope) write(m proto.Message, operation string) error {
 	if err != nil {
 		return tx.fail(err)
 	}
-	tx.add(&entityv1.Mutation{Operation: operation, MessageType: MessageType(m), RecordJson: raw})
+	tx.add(&entityv1.Mutation{Operation: operation, MessageType: MessageType(m), RecordJson: raw, SkipUnchanged: skipUnchanged})
 	return nil
 }
 
 // Patch sets the given columns on the row of entity (any message of the
 // entity's type names it, e.g. &notesv1.Note{}) with key.
 func (tx *TxScope) Patch(entity proto.Message, key RowKey, fields Record) error {
-	return tx.update(MessageType(entity), key, fields, nil)
+	return tx.update(MessageType(entity), key, fields, nil, false)
+}
+
+// PatchIfChanged is Patch that writes nothing for a row that already holds every given
+// value. See Table.PatchIfChanged.
+func (tx *TxScope) PatchIfChanged(entity proto.Message, key RowKey, fields Record) error {
+	return tx.update(MessageType(entity), key, fields, nil, true)
 }
 
 // UpdateIf writes next's updatable columns if the stored row still holds
@@ -212,7 +224,7 @@ func (tx *TxScope) UpdateIf(next proto.Message, expected Record) error {
 	if err != nil {
 		return tx.fail(err)
 	}
-	return tx.update(MessageType(next), key, changes, expected)
+	return tx.update(MessageType(next), key, changes, expected, false)
 }
 
 // Delete removes the row of entity with key in the transaction.
@@ -244,12 +256,12 @@ func (tx *TxScope) DeleteIf(entity proto.Message, key RowKey, expected Record) e
 	return nil
 }
 
-func (tx *TxScope) update(messageType string, key RowKey, changes, expected Record) error {
+func (tx *TxScope) update(messageType string, key RowKey, changes, expected Record, skipUnchanged bool) error {
 	filter, err := structpb.NewStruct(jsonSafe(Filter(key)))
 	if err != nil {
 		return tx.fail(err)
 	}
-	m := &entityv1.Mutation{Operation: "update", MessageType: messageType, Filter: filter, RequireAffected: 1}
+	m := &entityv1.Mutation{Operation: "update", MessageType: messageType, Filter: filter, RequireAffected: 1, SkipUnchanged: skipUnchanged}
 	if len(changes) > 0 {
 		if m.Changes, err = structpb.NewStruct(jsonSafe(changes)); err != nil {
 			return tx.fail(err)

@@ -77,7 +77,8 @@ private static final long serialVersionUID = 0L;
   private volatile java.lang.Object plainKey_ = "";
   /**
    * <pre>
-   * New plain key returned ONCE; the prior secret is invalidated immediately.
+   * New plain key returned ONCE. The prior secret ends at once, or at
+   * `previous_key_expires_at` when an overlap was asked for.
    * </pre>
    *
    * <code>string plain_key = 2 [json_name = "plainKey"];</code>
@@ -98,7 +99,8 @@ private static final long serialVersionUID = 0L;
   }
   /**
    * <pre>
-   * New plain key returned ONCE; the prior secret is invalidated immediately.
+   * New plain key returned ONCE. The prior secret ends at once, or at
+   * `previous_key_expires_at` when an overlap was asked for.
    * </pre>
    *
    * <code>string plain_key = 2 [json_name = "plainKey"];</code>
@@ -158,6 +160,44 @@ private static final long serialVersionUID = 0L;
     }
   }
 
+  public static final int PREVIOUS_KEY_EXPIRES_AT_FIELD_NUMBER = 4;
+  private com.google.protobuf.Timestamp previousKeyExpiresAt_;
+  /**
+   * <pre>
+   * When the old key stops working; empty when it ended with this call.
+   * </pre>
+   *
+   * <code>.google.protobuf.Timestamp previous_key_expires_at = 4 [json_name = "previousKeyExpiresAt"];</code>
+   * @return Whether the previousKeyExpiresAt field is set.
+   */
+  @java.lang.Override
+  public boolean hasPreviousKeyExpiresAt() {
+    return ((bitField0_ & 0x00000002) != 0);
+  }
+  /**
+   * <pre>
+   * When the old key stops working; empty when it ended with this call.
+   * </pre>
+   *
+   * <code>.google.protobuf.Timestamp previous_key_expires_at = 4 [json_name = "previousKeyExpiresAt"];</code>
+   * @return The previousKeyExpiresAt.
+   */
+  @java.lang.Override
+  public com.google.protobuf.Timestamp getPreviousKeyExpiresAt() {
+    return previousKeyExpiresAt_ == null ? com.google.protobuf.Timestamp.getDefaultInstance() : previousKeyExpiresAt_;
+  }
+  /**
+   * <pre>
+   * When the old key stops working; empty when it ended with this call.
+   * </pre>
+   *
+   * <code>.google.protobuf.Timestamp previous_key_expires_at = 4 [json_name = "previousKeyExpiresAt"];</code>
+   */
+  @java.lang.Override
+  public com.google.protobuf.TimestampOrBuilder getPreviousKeyExpiresAtOrBuilder() {
+    return previousKeyExpiresAt_ == null ? com.google.protobuf.Timestamp.getDefaultInstance() : previousKeyExpiresAt_;
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -181,6 +221,9 @@ private static final long serialVersionUID = 0L;
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(previousKeyId_)) {
       com.google.protobuf.GeneratedMessage.writeString(output, 3, previousKeyId_);
     }
+    if (((bitField0_ & 0x00000002) != 0)) {
+      output.writeMessage(4, getPreviousKeyExpiresAt());
+    }
     getUnknownFields().writeTo(output);
   }
 
@@ -199,6 +242,10 @@ private static final long serialVersionUID = 0L;
     }
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(previousKeyId_)) {
       size += com.google.protobuf.GeneratedMessage.computeStringSize(3, previousKeyId_);
+    }
+    if (((bitField0_ & 0x00000002) != 0)) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeMessageSize(4, getPreviousKeyExpiresAt());
     }
     size += getUnknownFields().getSerializedSize();
     memoizedSize = size;
@@ -224,6 +271,11 @@ private static final long serialVersionUID = 0L;
         .equals(other.getPlainKey())) return false;
     if (!getPreviousKeyId()
         .equals(other.getPreviousKeyId())) return false;
+    if (hasPreviousKeyExpiresAt() != other.hasPreviousKeyExpiresAt()) return false;
+    if (hasPreviousKeyExpiresAt()) {
+      if (!getPreviousKeyExpiresAt()
+          .equals(other.getPreviousKeyExpiresAt())) return false;
+    }
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -243,6 +295,10 @@ private static final long serialVersionUID = 0L;
     hash = (53 * hash) + getPlainKey().hashCode();
     hash = (37 * hash) + PREVIOUS_KEY_ID_FIELD_NUMBER;
     hash = (53 * hash) + getPreviousKeyId().hashCode();
+    if (hasPreviousKeyExpiresAt()) {
+      hash = (37 * hash) + PREVIOUS_KEY_EXPIRES_AT_FIELD_NUMBER;
+      hash = (53 * hash) + getPreviousKeyExpiresAt().hashCode();
+    }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -374,6 +430,7 @@ private static final long serialVersionUID = 0L;
       if (com.google.protobuf.GeneratedMessage
               .alwaysUseFieldBuilders) {
         internalGetKeyFieldBuilder();
+        internalGetPreviousKeyExpiresAtFieldBuilder();
       }
     }
     @java.lang.Override
@@ -387,6 +444,11 @@ private static final long serialVersionUID = 0L;
       }
       plainKey_ = "";
       previousKeyId_ = "";
+      previousKeyExpiresAt_ = null;
+      if (previousKeyExpiresAtBuilder_ != null) {
+        previousKeyExpiresAtBuilder_.dispose();
+        previousKeyExpiresAtBuilder_ = null;
+      }
       return this;
     }
 
@@ -433,6 +495,12 @@ private static final long serialVersionUID = 0L;
       if (((from_bitField0_ & 0x00000004) != 0)) {
         result.previousKeyId_ = previousKeyId_;
       }
+      if (((from_bitField0_ & 0x00000008) != 0)) {
+        result.previousKeyExpiresAt_ = previousKeyExpiresAtBuilder_ == null
+            ? previousKeyExpiresAt_
+            : previousKeyExpiresAtBuilder_.build();
+        to_bitField0_ |= 0x00000002;
+      }
       result.bitField0_ |= to_bitField0_;
     }
 
@@ -460,6 +528,9 @@ private static final long serialVersionUID = 0L;
         previousKeyId_ = other.previousKeyId_;
         bitField0_ |= 0x00000004;
         onChanged();
+      }
+      if (other.hasPreviousKeyExpiresAt()) {
+        mergePreviousKeyExpiresAt(other.getPreviousKeyExpiresAt());
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -504,6 +575,13 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000004;
               break;
             } // case 26
+            case 34: {
+              input.readMessage(
+                  internalGetPreviousKeyExpiresAtFieldBuilder().getBuilder(),
+                  extensionRegistry);
+              bitField0_ |= 0x00000008;
+              break;
+            } // case 34
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -645,7 +723,8 @@ private static final long serialVersionUID = 0L;
     private java.lang.Object plainKey_ = "";
     /**
      * <pre>
-     * New plain key returned ONCE; the prior secret is invalidated immediately.
+     * New plain key returned ONCE. The prior secret ends at once, or at
+     * `previous_key_expires_at` when an overlap was asked for.
      * </pre>
      *
      * <code>string plain_key = 2 [json_name = "plainKey"];</code>
@@ -665,7 +744,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * New plain key returned ONCE; the prior secret is invalidated immediately.
+     * New plain key returned ONCE. The prior secret ends at once, or at
+     * `previous_key_expires_at` when an overlap was asked for.
      * </pre>
      *
      * <code>string plain_key = 2 [json_name = "plainKey"];</code>
@@ -686,7 +766,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * New plain key returned ONCE; the prior secret is invalidated immediately.
+     * New plain key returned ONCE. The prior secret ends at once, or at
+     * `previous_key_expires_at` when an overlap was asked for.
      * </pre>
      *
      * <code>string plain_key = 2 [json_name = "plainKey"];</code>
@@ -703,7 +784,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * New plain key returned ONCE; the prior secret is invalidated immediately.
+     * New plain key returned ONCE. The prior secret ends at once, or at
+     * `previous_key_expires_at` when an overlap was asked for.
      * </pre>
      *
      * <code>string plain_key = 2 [json_name = "plainKey"];</code>
@@ -717,7 +799,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * New plain key returned ONCE; the prior secret is invalidated immediately.
+     * New plain key returned ONCE. The prior secret ends at once, or at
+     * `previous_key_expires_at` when an overlap was asked for.
      * </pre>
      *
      * <code>string plain_key = 2 [json_name = "plainKey"];</code>
@@ -804,6 +887,163 @@ private static final long serialVersionUID = 0L;
       bitField0_ |= 0x00000004;
       onChanged();
       return this;
+    }
+
+    private com.google.protobuf.Timestamp previousKeyExpiresAt_;
+    private com.google.protobuf.SingleFieldBuilder<
+        com.google.protobuf.Timestamp, com.google.protobuf.Timestamp.Builder, com.google.protobuf.TimestampOrBuilder> previousKeyExpiresAtBuilder_;
+    /**
+     * <pre>
+     * When the old key stops working; empty when it ended with this call.
+     * </pre>
+     *
+     * <code>.google.protobuf.Timestamp previous_key_expires_at = 4 [json_name = "previousKeyExpiresAt"];</code>
+     * @return Whether the previousKeyExpiresAt field is set.
+     */
+    public boolean hasPreviousKeyExpiresAt() {
+      return ((bitField0_ & 0x00000008) != 0);
+    }
+    /**
+     * <pre>
+     * When the old key stops working; empty when it ended with this call.
+     * </pre>
+     *
+     * <code>.google.protobuf.Timestamp previous_key_expires_at = 4 [json_name = "previousKeyExpiresAt"];</code>
+     * @return The previousKeyExpiresAt.
+     */
+    public com.google.protobuf.Timestamp getPreviousKeyExpiresAt() {
+      if (previousKeyExpiresAtBuilder_ == null) {
+        return previousKeyExpiresAt_ == null ? com.google.protobuf.Timestamp.getDefaultInstance() : previousKeyExpiresAt_;
+      } else {
+        return previousKeyExpiresAtBuilder_.getMessage();
+      }
+    }
+    /**
+     * <pre>
+     * When the old key stops working; empty when it ended with this call.
+     * </pre>
+     *
+     * <code>.google.protobuf.Timestamp previous_key_expires_at = 4 [json_name = "previousKeyExpiresAt"];</code>
+     */
+    public Builder setPreviousKeyExpiresAt(com.google.protobuf.Timestamp value) {
+      if (previousKeyExpiresAtBuilder_ == null) {
+        if (value == null) {
+          throw new NullPointerException();
+        }
+        previousKeyExpiresAt_ = value;
+      } else {
+        previousKeyExpiresAtBuilder_.setMessage(value);
+      }
+      bitField0_ |= 0x00000008;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * When the old key stops working; empty when it ended with this call.
+     * </pre>
+     *
+     * <code>.google.protobuf.Timestamp previous_key_expires_at = 4 [json_name = "previousKeyExpiresAt"];</code>
+     */
+    public Builder setPreviousKeyExpiresAt(
+        com.google.protobuf.Timestamp.Builder builderForValue) {
+      if (previousKeyExpiresAtBuilder_ == null) {
+        previousKeyExpiresAt_ = builderForValue.build();
+      } else {
+        previousKeyExpiresAtBuilder_.setMessage(builderForValue.build());
+      }
+      bitField0_ |= 0x00000008;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * When the old key stops working; empty when it ended with this call.
+     * </pre>
+     *
+     * <code>.google.protobuf.Timestamp previous_key_expires_at = 4 [json_name = "previousKeyExpiresAt"];</code>
+     */
+    public Builder mergePreviousKeyExpiresAt(com.google.protobuf.Timestamp value) {
+      if (previousKeyExpiresAtBuilder_ == null) {
+        if (((bitField0_ & 0x00000008) != 0) &&
+          previousKeyExpiresAt_ != null &&
+          previousKeyExpiresAt_ != com.google.protobuf.Timestamp.getDefaultInstance()) {
+          getPreviousKeyExpiresAtBuilder().mergeFrom(value);
+        } else {
+          previousKeyExpiresAt_ = value;
+        }
+      } else {
+        previousKeyExpiresAtBuilder_.mergeFrom(value);
+      }
+      if (previousKeyExpiresAt_ != null) {
+        bitField0_ |= 0x00000008;
+        onChanged();
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * When the old key stops working; empty when it ended with this call.
+     * </pre>
+     *
+     * <code>.google.protobuf.Timestamp previous_key_expires_at = 4 [json_name = "previousKeyExpiresAt"];</code>
+     */
+    public Builder clearPreviousKeyExpiresAt() {
+      bitField0_ = (bitField0_ & ~0x00000008);
+      previousKeyExpiresAt_ = null;
+      if (previousKeyExpiresAtBuilder_ != null) {
+        previousKeyExpiresAtBuilder_.dispose();
+        previousKeyExpiresAtBuilder_ = null;
+      }
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * When the old key stops working; empty when it ended with this call.
+     * </pre>
+     *
+     * <code>.google.protobuf.Timestamp previous_key_expires_at = 4 [json_name = "previousKeyExpiresAt"];</code>
+     */
+    public com.google.protobuf.Timestamp.Builder getPreviousKeyExpiresAtBuilder() {
+      bitField0_ |= 0x00000008;
+      onChanged();
+      return internalGetPreviousKeyExpiresAtFieldBuilder().getBuilder();
+    }
+    /**
+     * <pre>
+     * When the old key stops working; empty when it ended with this call.
+     * </pre>
+     *
+     * <code>.google.protobuf.Timestamp previous_key_expires_at = 4 [json_name = "previousKeyExpiresAt"];</code>
+     */
+    public com.google.protobuf.TimestampOrBuilder getPreviousKeyExpiresAtOrBuilder() {
+      if (previousKeyExpiresAtBuilder_ != null) {
+        return previousKeyExpiresAtBuilder_.getMessageOrBuilder();
+      } else {
+        return previousKeyExpiresAt_ == null ?
+            com.google.protobuf.Timestamp.getDefaultInstance() : previousKeyExpiresAt_;
+      }
+    }
+    /**
+     * <pre>
+     * When the old key stops working; empty when it ended with this call.
+     * </pre>
+     *
+     * <code>.google.protobuf.Timestamp previous_key_expires_at = 4 [json_name = "previousKeyExpiresAt"];</code>
+     */
+    private com.google.protobuf.SingleFieldBuilder<
+        com.google.protobuf.Timestamp, com.google.protobuf.Timestamp.Builder, com.google.protobuf.TimestampOrBuilder>
+        internalGetPreviousKeyExpiresAtFieldBuilder() {
+      if (previousKeyExpiresAtBuilder_ == null) {
+        previousKeyExpiresAtBuilder_ = new com.google.protobuf.SingleFieldBuilder<
+            com.google.protobuf.Timestamp, com.google.protobuf.Timestamp.Builder, com.google.protobuf.TimestampOrBuilder>(
+                getPreviousKeyExpiresAt(),
+                getParentForChildren(),
+                isClean());
+        previousKeyExpiresAt_ = null;
+      }
+      return previousKeyExpiresAtBuilder_;
     }
 
     // @@protoc_insertion_point(builder_scope:udb.core.apikey.services.v1.RotateApiKeyResponse)

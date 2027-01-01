@@ -120,6 +120,31 @@ class AuthnServiceStub(object):
                 request_serializer=udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.ValidateTokenRequest.SerializeToString,
                 response_deserializer=udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.ValidateTokenResponse.FromString,
                 _registered_method=True)
+        self.SetQuickUnlockPin = channel.unary_unary(
+                '/udb.core.authn.services.v1.AuthnService/SetQuickUnlockPin',
+                request_serializer=udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.SetQuickUnlockPinRequest.SerializeToString,
+                response_deserializer=udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.SetQuickUnlockPinResponse.FromString,
+                _registered_method=True)
+        self.VerifyQuickUnlockPin = channel.unary_unary(
+                '/udb.core.authn.services.v1.AuthnService/VerifyQuickUnlockPin',
+                request_serializer=udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.VerifyQuickUnlockPinRequest.SerializeToString,
+                response_deserializer=udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.VerifyQuickUnlockPinResponse.FromString,
+                _registered_method=True)
+        self.RemoveQuickUnlockPin = channel.unary_unary(
+                '/udb.core.authn.services.v1.AuthnService/RemoveQuickUnlockPin',
+                request_serializer=udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.RemoveQuickUnlockPinRequest.SerializeToString,
+                response_deserializer=udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.RemoveQuickUnlockPinResponse.FromString,
+                _registered_method=True)
+        self.AdminResetQuickUnlockPin = channel.unary_unary(
+                '/udb.core.authn.services.v1.AuthnService/AdminResetQuickUnlockPin',
+                request_serializer=udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.AdminResetQuickUnlockPinRequest.SerializeToString,
+                response_deserializer=udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.AdminResetQuickUnlockPinResponse.FromString,
+                _registered_method=True)
+        self.GetQuickUnlockPinStatus = channel.unary_unary(
+                '/udb.core.authn.services.v1.AuthnService/GetQuickUnlockPinStatus',
+                request_serializer=udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.GetQuickUnlockPinStatusRequest.SerializeToString,
+                response_deserializer=udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.GetQuickUnlockPinStatusResponse.FromString,
+                _registered_method=True)
         self.CreateSession = channel.unary_unary(
                 '/udb.core.authn.services.v1.AuthnService/CreateSession',
                 request_serializer=udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.CreateSessionRequest.SerializeToString,
@@ -628,6 +653,47 @@ class AuthnServiceServicer(object):
 
     def ValidateToken(self, request, context):
         """── Token validation (called by gateway + per-service interceptors) ───────
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def SetQuickUnlockPin(self, request, context):
+        """Set or replace the caller's own quick-unlock PIN, after the current password
+        or a fresh second factor. People only. Needs no scope: it is the caller's
+        own account.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def VerifyQuickUnlockPin(self, request, context):
+        """Whether the calling, open session may be unlocked. Never signs anybody in,
+        issues or extends no token, is no second factor and no step-up. Wrong tries
+        are counted in the database; at the tenant's limit the PIN is locked until a
+        new full sign-in or an admin reset.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def RemoveQuickUnlockPin(self, request, context):
+        """Remove the caller's own quick-unlock PIN.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def AdminResetQuickUnlockPin(self, request, context):
+        """A tenant admin clears a person's PIN. The admin never sets or learns one.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def GetQuickUnlockPinStatus(self, request, context):
+        """Whether a PIN is set and locked: the person's own, or for a tenant admin
+        another person's. Never the hash.
         """
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
         context.set_details('Method not implemented!')
@@ -1344,6 +1410,31 @@ def add_AuthnServiceServicer_to_server(servicer, server):
                     servicer.ValidateToken,
                     request_deserializer=udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.ValidateTokenRequest.FromString,
                     response_serializer=udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.ValidateTokenResponse.SerializeToString,
+            ),
+            'SetQuickUnlockPin': grpc.unary_unary_rpc_method_handler(
+                    servicer.SetQuickUnlockPin,
+                    request_deserializer=udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.SetQuickUnlockPinRequest.FromString,
+                    response_serializer=udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.SetQuickUnlockPinResponse.SerializeToString,
+            ),
+            'VerifyQuickUnlockPin': grpc.unary_unary_rpc_method_handler(
+                    servicer.VerifyQuickUnlockPin,
+                    request_deserializer=udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.VerifyQuickUnlockPinRequest.FromString,
+                    response_serializer=udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.VerifyQuickUnlockPinResponse.SerializeToString,
+            ),
+            'RemoveQuickUnlockPin': grpc.unary_unary_rpc_method_handler(
+                    servicer.RemoveQuickUnlockPin,
+                    request_deserializer=udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.RemoveQuickUnlockPinRequest.FromString,
+                    response_serializer=udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.RemoveQuickUnlockPinResponse.SerializeToString,
+            ),
+            'AdminResetQuickUnlockPin': grpc.unary_unary_rpc_method_handler(
+                    servicer.AdminResetQuickUnlockPin,
+                    request_deserializer=udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.AdminResetQuickUnlockPinRequest.FromString,
+                    response_serializer=udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.AdminResetQuickUnlockPinResponse.SerializeToString,
+            ),
+            'GetQuickUnlockPinStatus': grpc.unary_unary_rpc_method_handler(
+                    servicer.GetQuickUnlockPinStatus,
+                    request_deserializer=udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.GetQuickUnlockPinStatusRequest.FromString,
+                    response_serializer=udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.GetQuickUnlockPinStatusResponse.SerializeToString,
             ),
             'CreateSession': grpc.unary_unary_rpc_method_handler(
                     servicer.CreateSession,
@@ -2224,6 +2315,141 @@ class AuthnService(object):
             '/udb.core.authn.services.v1.AuthnService/ValidateToken',
             udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.ValidateTokenRequest.SerializeToString,
             udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.ValidateTokenResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def SetQuickUnlockPin(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/udb.core.authn.services.v1.AuthnService/SetQuickUnlockPin',
+            udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.SetQuickUnlockPinRequest.SerializeToString,
+            udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.SetQuickUnlockPinResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def VerifyQuickUnlockPin(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/udb.core.authn.services.v1.AuthnService/VerifyQuickUnlockPin',
+            udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.VerifyQuickUnlockPinRequest.SerializeToString,
+            udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.VerifyQuickUnlockPinResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def RemoveQuickUnlockPin(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/udb.core.authn.services.v1.AuthnService/RemoveQuickUnlockPin',
+            udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.RemoveQuickUnlockPinRequest.SerializeToString,
+            udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.RemoveQuickUnlockPinResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def AdminResetQuickUnlockPin(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/udb.core.authn.services.v1.AuthnService/AdminResetQuickUnlockPin',
+            udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.AdminResetQuickUnlockPinRequest.SerializeToString,
+            udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.AdminResetQuickUnlockPinResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def GetQuickUnlockPinStatus(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/udb.core.authn.services.v1.AuthnService/GetQuickUnlockPinStatus',
+            udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.GetQuickUnlockPinStatusRequest.SerializeToString,
+            udb_dot_core_dot_authn_dot_services_dot_v1_dot_core__pb2.GetQuickUnlockPinStatusResponse.FromString,
             options,
             channel_credentials,
             insecure,

@@ -3884,7 +3884,7 @@ pub(crate) fn row_value_to_json(
     }
     // INT2/SMALLINT MUST decode via i16 — sqlx's i32 decoder rejects the INT2 OID
     // with a type-mismatch, which the NULL fallback would otherwise swallow into a
-    // silent NULL for a non-null column (bug_report 2026-07-16 #3).
+    // silent NULL for a non-null column.
     if type_name.contains("INT2") || type_name == "SMALLINT" {
         return row
             .try_get::<Option<i16>, _>(idx)
@@ -4029,7 +4029,7 @@ pub(crate) fn row_value_to_json(
     // it back on a write fails 22P02. Decode the binary wire format to its canonical
     // TEXT form ("10.1.2.3", "10.1.2.3/24", "08:00:2b:01:02:03") so the value
     // round-trips symmetrically with the `$n::INET`/`::MACADDR` write cast.
-    // (bug_report 2026-07-16 #1c — the old "GAP 10 falls through to the string
+    // (The old "GAP 10 falls through to the string
     // catch-all which handles these correctly" claim was wrong.)
     if type_name.contains("INET") || type_name.contains("CIDR") || type_name.contains("MACADDR") {
         use sqlx::ValueRef as _;
@@ -4071,7 +4071,7 @@ pub(crate) fn row_value_to_json(
     // An unknown/user-defined OID (e.g. PostGIS `geography`/`geometry`) makes sqlx's
     // String decoder REJECT the value; the old `.unwrap_or(JsonValue::Null)` then
     // swallowed that decode error into a silent NULL for a NOT-NULL column
-    // (bug_report 2026-07-16 #1b — silent data loss). Fall back to the RAW value and
+    // (silent data loss). Fall back to the RAW value and
     // preserve it as a string: PostGIS emits binary EWKB, which we hex-encode into
     // the exact hex-EWKB form clients also supply on write (a symmetric round-trip);
     // an already-text payload passes through.

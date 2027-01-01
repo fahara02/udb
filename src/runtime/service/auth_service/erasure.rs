@@ -156,6 +156,11 @@ const PERSON_TABLES: &[(&str, &str, &[By])] = &[
         &[By::Uuid("user_id")],
     ),
     (
+        "quick_unlock_pins",
+        "udb.core.authn.entity.v1.QuickUnlockPin",
+        &[By::Uuid("user_id")],
+    ),
+    (
         "webauthn_credentials",
         "udb.core.authn.entity.v1.WebAuthnCredential",
         &[By::Uuid("user_id")],

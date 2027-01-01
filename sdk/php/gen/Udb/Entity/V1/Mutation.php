@@ -153,6 +153,14 @@ class Mutation extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>repeated string conflict_fields = 22 [json_name = "conflictFields"];</code>
      */
     private $conflict_fields;
+    /**
+     * As UpsertRequest.skip_unchanged and UpdateRequest.skip_unchanged: only an
+     * upsert or update may set it, and its status then has `unchanged` set. No
+     * change event is made for an unchanged row, also under `cdc_required`.
+     *
+     * Generated from protobuf field <code>bool skip_unchanged = 23 [json_name = "skipUnchanged"];</code>
+     */
+    protected $skip_unchanged = false;
 
     /**
      * Constructor.
@@ -225,6 +233,10 @@ class Mutation extends \Google\Protobuf\Internal\Message
      *     @type string[] $conflict_fields
      *           Upsert conflict target, with the same semantics as UpsertRequest. Ignored
      *           values are never accepted: only an upsert may set this field.
+     *     @type bool $skip_unchanged
+     *           As UpsertRequest.skip_unchanged and UpdateRequest.skip_unchanged: only an
+     *           upsert or update may set it, and its status then has `unchanged` set. No
+     *           change event is made for an unchanged row, also under `cdc_required`.
      * }
      */
     public function __construct($data = NULL) {
@@ -864,6 +876,36 @@ class Mutation extends \Google\Protobuf\Internal\Message
     {
         $arr = GPBUtil::checkRepeatedField($var, \Google\Protobuf\Internal\GPBType::STRING);
         $this->conflict_fields = $arr;
+
+        return $this;
+    }
+
+    /**
+     * As UpsertRequest.skip_unchanged and UpdateRequest.skip_unchanged: only an
+     * upsert or update may set it, and its status then has `unchanged` set. No
+     * change event is made for an unchanged row, also under `cdc_required`.
+     *
+     * Generated from protobuf field <code>bool skip_unchanged = 23 [json_name = "skipUnchanged"];</code>
+     * @return bool
+     */
+    public function getSkipUnchanged()
+    {
+        return $this->skip_unchanged;
+    }
+
+    /**
+     * As UpsertRequest.skip_unchanged and UpdateRequest.skip_unchanged: only an
+     * upsert or update may set it, and its status then has `unchanged` set. No
+     * change event is made for an unchanged row, also under `cdc_required`.
+     *
+     * Generated from protobuf field <code>bool skip_unchanged = 23 [json_name = "skipUnchanged"];</code>
+     * @param bool $var
+     * @return $this
+     */
+    public function setSkipUnchanged($var)
+    {
+        GPBUtil::checkBool($var);
+        $this->skip_unchanged = $var;
 
         return $this;
     }

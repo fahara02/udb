@@ -1,4 +1,5 @@
 //! service.rs split — catalog RPC handlers (Phase G).
+use super::schema_permission::{SchemaRight, SchemaTarget, authorize_schema_call};
 use super::*;
 use crate::proto::{MigrationOperationStatus, ReviewedCatalogTransitionEvidence};
 
@@ -551,6 +552,40 @@ impl DataBrokerService {
         Ok((security, principal))
     }
 
+    /// Refuse a schema that a caller holding only the project's schema permission
+    /// may not bring in (see [`super::schema_permission`]).
+    async fn confine_to_project(
+        &self,
+        operation: &'static str,
+        project_id: &str,
+        candidate: &CatalogManifest,
+        new_tables_must_not_exist: bool,
+    ) -> Result<(), Status> {
+        let active = self.catalog.active_exact_for(project_id);
+        let fresh = super::schema_permission::confine_candidate(
+            candidate,
+            active.as_ref().map(|active| active.manifest.as_ref()),
+            crate::runtime::native_catalog::native_manifest(),
+        )
+        .map_err(|what| {
+            super::schema_permission::beyond_the_project(operation, project_id, &what)
+        })?;
+        if !new_tables_must_not_exist || fresh.is_empty() {
+            return Ok(());
+        }
+        let runtime = self.runtime_snapshot();
+        match runtime.first_existing_relation(project_id, &fresh).await? {
+            Some(relation) => Err(super::schema_permission::beyond_the_project(
+                operation,
+                project_id,
+                &format!(
+                    "{relation} already exists in the database and is in no schema of this project"
+                ),
+            )),
+            None => Ok(()),
+        }
+    }
+
     /// Publish one authoritative durable ACTIVE snapshot into this node. The
     /// mutex covers both the database read and atomic map replacement, so two
     /// local handlers cannot apply snapshots out of commit order.
@@ -613,7 +648,9 @@ impl DataBrokerService {
         request: Request<CatalogManifestRequest>,
     ) -> Result<Response<CatalogManifestResponse>, Status> {
         let (started, security) = authorized_call!(self, request, "GetCatalogManifest");
-        if let Err(err) = require_admin_scope(&security) {
+        if let Err(err) =
+            authorize_schema_call(&security, "", "GetCatalogManifest", SchemaRight::Read)
+        {
             return self.record_grpc("GetCatalogManifest", started, Err(err));
         }
         let request = request.into_inner();
@@ -695,15 +732,19 @@ impl DataBrokerService {
             Ok(caller) => caller,
             Err(err) => return self.record_grpc("StageCatalog", started, Err(err)),
         };
-        if let Err(err) = require_server_operator(&security, "StageCatalog") {
-            return self.record_grpc("StageCatalog", started, Err(err));
-        }
         let req = request.into_inner();
-        let project_id =
-            match resolve_catalog_mutation_project(&security, &req.project_id, "StageCatalog") {
-                Ok(project_id) => project_id,
-                Err(err) => return self.record_grpc("StageCatalog", started, Err(err)),
-            };
+        let SchemaTarget {
+            project_id,
+            project_only,
+        } = match authorize_schema_call(
+            &security,
+            &req.project_id,
+            "StageCatalog",
+            SchemaRight::Migrate,
+        ) {
+            Ok(target) => target,
+            Err(err) => return self.record_grpc("StageCatalog", started, Err(err)),
+        };
         let actor = if req.reviewed_migration_run_id.trim().is_empty() {
             security.service_identity.clone()
         } else {
@@ -721,6 +762,20 @@ impl DataBrokerService {
             Ok(manifest) => manifest,
             Err(err) => return self.record_grpc("StageCatalog", started, Err(err)),
         };
+        if project_only
+            && let Err(err) = self
+                .confine_to_project(
+                    "StageCatalog",
+                    &project_id,
+                    &manifest,
+                    // The plan of a reviewed run was confined, and its tables may
+                    // already have been made.
+                    req.reviewed_migration_run_id.trim().is_empty(),
+                )
+                .await
+        {
+            return self.record_grpc("StageCatalog", started, Err(err));
+        }
         // ValidateCatalog lints the very same payload and reports `valid: false`,
         // but StageCatalog only parsed it — so a catalog ValidateCatalog rejects
         // could still be staged, and then activated. Staging is the point where a
@@ -838,15 +893,16 @@ impl DataBrokerService {
             Ok(caller) => caller,
             Err(err) => return self.record_grpc("ActivateCatalog", started, Err(err)),
         };
-        if let Err(err) = require_server_operator(&security, "ActivateCatalog") {
-            return self.record_grpc("ActivateCatalog", started, Err(err));
-        }
         let req = request.into_inner();
-        let project_id =
-            match resolve_catalog_mutation_project(&security, &req.project_id, "ActivateCatalog") {
-                Ok(project_id) => project_id,
-                Err(err) => return self.record_grpc("ActivateCatalog", started, Err(err)),
-            };
+        let project_id = match authorize_schema_call(
+            &security,
+            &req.project_id,
+            "ActivateCatalog",
+            SchemaRight::Migrate,
+        ) {
+            Ok(target) => target.project_id,
+            Err(err) => return self.record_grpc("ActivateCatalog", started, Err(err)),
+        };
         let actor = if req.reviewed_migration_run_id.trim().is_empty() {
             security.service_identity.clone()
         } else {
@@ -963,15 +1019,16 @@ impl DataBrokerService {
             Ok(caller) => caller,
             Err(err) => return self.record_grpc("RollbackCatalog", started, Err(err)),
         };
-        if let Err(err) = require_server_operator(&security, "RollbackCatalog") {
-            return self.record_grpc("RollbackCatalog", started, Err(err));
-        }
         let req = request.into_inner();
-        let project_id =
-            match resolve_catalog_mutation_project(&security, &req.project_id, "RollbackCatalog") {
-                Ok(project_id) => project_id,
-                Err(err) => return self.record_grpc("RollbackCatalog", started, Err(err)),
-            };
+        let project_id = match authorize_schema_call(
+            &security,
+            &req.project_id,
+            "RollbackCatalog",
+            SchemaRight::Migrate,
+        ) {
+            Ok(target) => target.project_id,
+            Err(err) => return self.record_grpc("RollbackCatalog", started, Err(err)),
+        };
         if req.version.trim().is_empty() {
             return self.record_grpc(
                 "RollbackCatalog",
@@ -1091,13 +1148,13 @@ impl DataBrokerService {
         request: Request<StageCatalogRequest>,
     ) -> Result<Response<CatalogValidationResponse>, Status> {
         let (started, security) = authorized_call!(self, request, "ValidateCatalog");
-        if let Err(err) = require_admin_scope(&security) {
-            return self.record_grpc("ValidateCatalog", started, Err(err));
-        }
         let req = request.into_inner();
-        if let Err(err) =
-            resolve_catalog_mutation_project(&security, &req.project_id, "ValidateCatalog")
-        {
+        if let Err(err) = authorize_schema_call(
+            &security,
+            &req.project_id,
+            "ValidateCatalog",
+            SchemaRight::Read,
+        ) {
             return self.record_grpc("ValidateCatalog", started, Err(err));
         }
         let manifest = match parse_catalog_manifest_payload(&req.manifest_json) {
@@ -1144,7 +1201,9 @@ impl DataBrokerService {
         request: Request<CatalogManifestRequest>,
     ) -> Result<Response<CatalogVersionListResponse>, Status> {
         let (started, security) = authorized_call!(self, request, "GetCatalogVersions");
-        if let Err(err) = require_admin_scope(&security) {
+        if let Err(err) =
+            authorize_schema_call(&security, "", "GetCatalogVersions", SchemaRight::Read)
+        {
             return self.record_grpc("GetCatalogVersions", started, Err(err));
         }
         let _req = request.into_inner();
@@ -1210,16 +1269,16 @@ impl DataBrokerService {
         request: Request<CatalogVersionRequest>,
     ) -> Result<Response<CatalogVersionResponse>, Status> {
         let (started, security) = authorized_call!(self, request, "GetCatalogVersion");
-        if let Err(err) = require_admin_scope(&security) {
-            return self.record_grpc("GetCatalogVersion", started, Err(err));
-        }
         let req = request.into_inner();
-        let project_id =
-            match resolve_catalog_mutation_project(&security, &req.project_id, "GetCatalogVersion")
-            {
-                Ok(project_id) => project_id,
-                Err(err) => return self.record_grpc("GetCatalogVersion", started, Err(err)),
-            };
+        let project_id = match authorize_schema_call(
+            &security,
+            &req.project_id,
+            "GetCatalogVersion",
+            SchemaRight::Read,
+        ) {
+            Ok(target) => target.project_id,
+            Err(err) => return self.record_grpc("GetCatalogVersion", started, Err(err)),
+        };
         let selector = req.version.trim().to_string();
         let runtime = self.runtime_snapshot();
         let project_id_for_query = project_id.clone();
@@ -1287,15 +1346,19 @@ impl DataBrokerService {
             Ok(caller) => caller,
             Err(err) => return self.record_grpc("PlanMigration", started, Err(err)),
         };
-        if let Err(err) = require_admin_scope(&security) {
-            return self.record_grpc("PlanMigration", started, Err(err));
-        }
         let req = request.into_inner();
-        let project_id =
-            match resolve_catalog_mutation_project(&security, &req.project_id, "PlanMigration") {
-                Ok(project_id) => project_id,
-                Err(err) => return self.record_grpc("PlanMigration", started, Err(err)),
-            };
+        let SchemaTarget {
+            project_id,
+            project_only,
+        } = match authorize_schema_call(
+            &security,
+            &req.project_id,
+            "PlanMigration",
+            SchemaRight::Migrate,
+        ) {
+            Ok(target) => target,
+            Err(err) => return self.record_grpc("PlanMigration", started, Err(err)),
+        };
         let reviewed_request = if req.candidate_manifest_json.is_empty() {
             if !req.expected_active_catalog_id.trim().is_empty()
                 || !req
@@ -1318,6 +1381,18 @@ impl DataBrokerService {
             }
             None
         } else {
+            if project_only {
+                let confined = match parse_catalog_manifest_payload(&req.candidate_manifest_json) {
+                    Ok(candidate) => {
+                        self.confine_to_project("PlanMigration", &project_id, &candidate, true)
+                            .await
+                    }
+                    Err(err) => Err(err),
+                };
+                if let Err(err) = confined {
+                    return self.record_grpc("PlanMigration", started, Err(err));
+                }
+            }
             let actor = match reviewed_catalog_actor(
                 &security,
                 principal.as_ref(),
@@ -1444,15 +1519,16 @@ impl DataBrokerService {
             Ok(caller) => caller,
             Err(err) => return self.record_grpc("ApplyMigration", started, Err(err)),
         };
-        if let Err(err) = require_server_operator(&security, "ApplyMigration") {
-            return self.record_grpc("ApplyMigration", started, Err(err));
-        }
         let req = request.into_inner();
-        let project_id =
-            match resolve_catalog_mutation_project(&security, &req.project_id, "ApplyMigration") {
-                Ok(project_id) => project_id,
-                Err(err) => return self.record_grpc("ApplyMigration", started, Err(err)),
-            };
+        let project_id = match authorize_schema_call(
+            &security,
+            &req.project_id,
+            "ApplyMigration",
+            SchemaRight::Migrate,
+        ) {
+            Ok(target) => target.project_id,
+            Err(err) => return self.record_grpc("ApplyMigration", started, Err(err)),
+        };
         // Only a genuine credential subject reaches the reviewed core path.
         // Empty leaves ordinary runs unchanged and refuses candidate apply.
         let verified_actor = principal
@@ -1536,16 +1612,14 @@ impl DataBrokerService {
         request: Request<MigrationRunRequest>,
     ) -> Result<Response<MigrationStatusResponse>, Status> {
         let (started, security) = authorized_call!(self, request, "GetMigrationStatus");
-        if let Err(err) = require_admin_scope(&security) {
-            return self.record_grpc("GetMigrationStatus", started, Err(err));
-        }
         let req = request.into_inner();
-        let project_id = match resolve_catalog_mutation_project(
+        let project_id = match authorize_schema_call(
             &security,
             &req.project_id,
             "GetMigrationStatus",
+            SchemaRight::Read,
         ) {
-            Ok(project_id) => project_id,
+            Ok(target) => target.project_id,
             Err(err) => return self.record_grpc("GetMigrationStatus", started, Err(err)),
         };
         let runtime = self.runtime_snapshot();
@@ -1577,10 +1651,19 @@ impl DataBrokerService {
         request: Request<MigrationRunListRequest>,
     ) -> Result<Response<MigrationRunListResponse>, Status> {
         let (started, security) = authorized_call!(self, request, "ListMigrationRuns");
-        if let Err(err) = self.require_portal_permission(&security, "ListMigrationRuns", false) {
+        let req = request.into_inner();
+        let by_project = authorize_schema_call(
+            &security,
+            &req.project_id,
+            "ListMigrationRuns",
+            SchemaRight::Read,
+        )
+        .is_ok_and(|target| target.project_only);
+        if !by_project
+            && let Err(err) = self.require_portal_permission(&security, "ListMigrationRuns", false)
+        {
             return self.record_grpc("ListMigrationRuns", started, Err(err));
         }
-        let req = request.into_inner();
         let project_id =
             match resolve_catalog_mutation_project(&security, &req.project_id, "ListMigrationRuns")
             {
@@ -1641,16 +1724,14 @@ impl DataBrokerService {
             Ok(caller) => caller,
             Err(err) => return self.record_grpc("ApproveMigrationPlan", started, Err(err)),
         };
-        if let Err(err) = require_server_operator(&security, "ApproveMigrationPlan") {
-            return self.record_grpc("ApproveMigrationPlan", started, Err(err));
-        }
         let req = request.into_inner();
-        let project_id = match resolve_catalog_mutation_project(
+        let project_id = match authorize_schema_call(
             &security,
             &req.project_id,
             "ApproveMigrationPlan",
+            SchemaRight::Approve,
         ) {
-            Ok(project_id) => project_id,
+            Ok(target) => target.project_id,
             Err(err) => return self.record_grpc("ApproveMigrationPlan", started, Err(err)),
         };
         let reviewed = !req.expected_operations_hash.trim().is_empty()

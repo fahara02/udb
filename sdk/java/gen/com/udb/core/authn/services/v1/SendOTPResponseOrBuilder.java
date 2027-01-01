@@ -43,7 +43,7 @@ public interface SendOTPResponseOrBuilder extends
    * Dev-only echo of the plaintext OTP code, populated ONLY when the broker runs
    * with UDB_OTP_DEV_ECHO=1 (non-production posture). Empty in production. Lets
    * conformance harnesses complete VerifyOTP/ResetPassword without a delivery
-   * channel. bug_report.md F/Lane-2.
+   * channel.
    * </pre>
    *
    * <code>string dev_otp_code = 4 [json_name = "devOtpCode"];</code>
@@ -55,7 +55,7 @@ public interface SendOTPResponseOrBuilder extends
    * Dev-only echo of the plaintext OTP code, populated ONLY when the broker runs
    * with UDB_OTP_DEV_ECHO=1 (non-production posture). Empty in production. Lets
    * conformance harnesses complete VerifyOTP/ResetPassword without a delivery
-   * channel. bug_report.md F/Lane-2.
+   * channel.
    * </pre>
    *
    * <code>string dev_otp_code = 4 [json_name = "devOtpCode"];</code>

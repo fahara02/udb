@@ -85,7 +85,7 @@ class ListEndpointsResponse(_message.Message):
     def __init__(self, endpoints: _Optional[_Iterable[_Union[_webhook_endpoint_pb2.WebhookEndpoint, _Mapping]]] = ..., total_count: _Optional[int] = ..., error: _Optional[_Union[_dto_pb2.ApiError, _Mapping]] = ..., next_page_token: _Optional[str] = ...) -> None: ...
 
 class UpdateEndpointRequest(_message.Message):
-    __slots__ = ("tenant_id", "endpoint_id", "url", "topic_pattern", "description", "active", "max_attempts", "update_mask")
+    __slots__ = ("tenant_id", "endpoint_id", "url", "topic_pattern", "description", "active", "max_attempts", "update_mask", "redeliver_delivery_id")
     TENANT_ID_FIELD_NUMBER: _ClassVar[int]
     ENDPOINT_ID_FIELD_NUMBER: _ClassVar[int]
     URL_FIELD_NUMBER: _ClassVar[int]
@@ -94,6 +94,7 @@ class UpdateEndpointRequest(_message.Message):
     ACTIVE_FIELD_NUMBER: _ClassVar[int]
     MAX_ATTEMPTS_FIELD_NUMBER: _ClassVar[int]
     UPDATE_MASK_FIELD_NUMBER: _ClassVar[int]
+    REDELIVER_DELIVERY_ID_FIELD_NUMBER: _ClassVar[int]
     tenant_id: str
     endpoint_id: str
     url: str
@@ -102,7 +103,8 @@ class UpdateEndpointRequest(_message.Message):
     active: bool
     max_attempts: int
     update_mask: _field_mask_pb2.FieldMask
-    def __init__(self, tenant_id: _Optional[str] = ..., endpoint_id: _Optional[str] = ..., url: _Optional[str] = ..., topic_pattern: _Optional[str] = ..., description: _Optional[str] = ..., active: bool = ..., max_attempts: _Optional[int] = ..., update_mask: _Optional[_Union[_field_mask_pb2.FieldMask, _Mapping]] = ...) -> None: ...
+    redeliver_delivery_id: str
+    def __init__(self, tenant_id: _Optional[str] = ..., endpoint_id: _Optional[str] = ..., url: _Optional[str] = ..., topic_pattern: _Optional[str] = ..., description: _Optional[str] = ..., active: bool = ..., max_attempts: _Optional[int] = ..., update_mask: _Optional[_Union[_field_mask_pb2.FieldMask, _Mapping]] = ..., redeliver_delivery_id: _Optional[str] = ...) -> None: ...
 
 class UpdateEndpointResponse(_message.Message):
     __slots__ = ("message", "error")

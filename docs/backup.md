@@ -46,6 +46,12 @@ It worked when the exit code is 0. Exit 1: the backup does not restore or a tabl
 differs. Exit 2: an input is missing. It proves the dump it takes itself, not a
 file another tool wrote.
 
+## Before an upgrade or a schema change
+
+`udb up` and `udb schema change` warn when an older broker will no longer start
+afterwards. When only a restore leads back they also need
+`--accept-restore-only`. Take the database backup before you pass it.
+
 ## Restore a database
 
 Restore with `pg_restore` into an empty database, then check before you start the
@@ -60,6 +66,19 @@ If the broker then says "routed native target authority changed", see
 `udb help catalog rebind-target`.
 
 ## Tenant backups
+
+```bash
+udb backup start
+udb backup list
+udb backup show <backup id>
+udb backup restore <backup id> --target-tenant <tenant> --confirm <tenant>
+```
+
+The commands use the saved sign-in (`udb login`) or `UDB_AUTH_TOKEN`, and the
+tenant and project of `--tenant` / `--project`. A restore into another tenant
+than the one backed up also needs `--source-tenant`, `--allow-cross-tenant` and a
+platform administrator. Retention policies have no command: use
+`PutBackupPolicy`.
 
 `BackupService` (`StartTenantBackup`, `ListBackups`, `GetBackup`,
 `RestoreTenant`, `PutBackupPolicy`) writes encrypted files and a manifest to

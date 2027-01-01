@@ -352,6 +352,8 @@ mod invitations;
 mod oidc_login;
 mod passkeys;
 mod passwordless;
+mod present_grants;
+pub(crate) mod quick_unlock;
 mod sms_factor;
 mod step_up;
 // Q#9-11: dev-only software WebAuthn authenticator (UDB_WEBAUTHN_TEST_MODE).
@@ -3242,7 +3244,7 @@ impl AuthnServiceImpl {
         challenge_id: &str,
         ceremony: &str,
     ) -> Result<WebAuthnChallengeRecord, Status> {
-        // bug_report.md §I: challenge_id is bound as `$1::UUID`; a non-UUID value made
+        // challenge_id is bound as `$1::UUID`; a non-UUID value made
         // Postgres reject the query and the raw error escaped as `Internal`. Validate at
         // the boundary so Finish{Registration,Authentication} return InvalidArgument and
         // never leak the DB error string.
@@ -4247,6 +4249,41 @@ impl AuthnService for AuthnServiceImpl {
     ) -> Result<Response<authn_pb::SetServiceAccountPasswordResponse>, Status> {
         self.set_service_account_password_impl(request).await
     }
+    async fn set_quick_unlock_pin(
+        &self,
+        request: Request<authn_pb::SetQuickUnlockPinRequest>,
+    ) -> Result<Response<authn_pb::SetQuickUnlockPinResponse>, Status> {
+        self.set_quick_unlock_pin_impl(request).await
+    }
+
+    async fn verify_quick_unlock_pin(
+        &self,
+        request: Request<authn_pb::VerifyQuickUnlockPinRequest>,
+    ) -> Result<Response<authn_pb::VerifyQuickUnlockPinResponse>, Status> {
+        self.verify_quick_unlock_pin_impl(request).await
+    }
+
+    async fn remove_quick_unlock_pin(
+        &self,
+        request: Request<authn_pb::RemoveQuickUnlockPinRequest>,
+    ) -> Result<Response<authn_pb::RemoveQuickUnlockPinResponse>, Status> {
+        self.remove_quick_unlock_pin_impl(request).await
+    }
+
+    async fn admin_reset_quick_unlock_pin(
+        &self,
+        request: Request<authn_pb::AdminResetQuickUnlockPinRequest>,
+    ) -> Result<Response<authn_pb::AdminResetQuickUnlockPinResponse>, Status> {
+        self.admin_reset_quick_unlock_pin_impl(request).await
+    }
+
+    async fn get_quick_unlock_pin_status(
+        &self,
+        request: Request<authn_pb::GetQuickUnlockPinStatusRequest>,
+    ) -> Result<Response<authn_pb::GetQuickUnlockPinStatusResponse>, Status> {
+        self.get_quick_unlock_pin_status_impl(request).await
+    }
+
     async fn admin_set_temporary_password(
         &self,
         request: Request<authn_pb::AdminSetTemporaryPasswordRequest>,

@@ -597,7 +597,7 @@ fn verify_signature(xml: &str, signing_certs_b64: &[String]) -> Result<bool, Sam
     Ok(false)
 }
 
-// ── dev-only self-asserted IdP (bug_report.md #12-13) ────────────────────────
+// ── dev-only self-asserted IdP ────────────────────────
 //
 // Mirrors the WebAuthn soft-authenticator decision: the production verifier above
 // is untouched and stays fail-closed; this path only lets a headless conformance

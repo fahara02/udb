@@ -55,6 +55,8 @@ mod password_cpu_live;
 #[cfg(feature = "webauthn")]
 mod passkeys_live;
 mod passwordless_live;
+mod present_grants_live;
+mod quick_unlock_live;
 mod service_caller_conformance_live;
 mod service_tenant_exchange_live;
 // The SMS gateway is reached over the notification HTTP client.

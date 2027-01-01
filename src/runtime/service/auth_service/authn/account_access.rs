@@ -55,13 +55,15 @@ fn may_act_for_others(ctx: &VerifiedClaimContext) -> bool {
 }
 
 /// Whether `held` grants the scope `wanted`. A broad scope never grants
-/// platform authority, which must be held by name.
+/// platform authority or the right to change a project's schema, which must be
+/// held by name.
 fn scope_is_held(held: &[String], wanted: &str) -> bool {
     let wanted = wanted.trim();
     held.iter()
         .any(|scope| scope.trim().eq_ignore_ascii_case(wanted))
         || (wanted.starts_with("udb:")
             && !is_platform_authority_scope(wanted)
+            && !crate::runtime::service::schema_permission::is_schema_permission_scope(wanted)
             && held
                 .iter()
                 .any(|scope| matches!(scope.trim(), "*" | "udb:*")))
@@ -404,6 +406,7 @@ mod tests {
         assert!(scope_is_held(&held, "orders:read"));
         assert!(!scope_is_held(&held, "orders:write"));
         assert!(!scope_is_held(&held, "udb:platform_admin"));
+        assert!(!scope_is_held(&held, "udb:schema:migrate:shop"));
         assert!(!scope_is_held(&[], "udb:read"));
     }
 }

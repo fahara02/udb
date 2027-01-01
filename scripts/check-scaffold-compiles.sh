@@ -129,6 +129,12 @@ require github.com/fahara02/udb/sdk/go v0.0.0
 replace github.com/fahara02/udb/sdk/go => $REPO/sdk/go
 EOF
 ( cd "$SHAPE_DIR" && go mod tidy && go build ./... && go vet ./... && go test ./... -count=1 )
+# The same entities, one file per proto package: the same tests must pass.
+"${GENERATOR[@]}" sdk generate --project-proto "$REPO/tests/fixtures/consumer_protos" \
+  --lang go --per-package --out "$WORK/consumer-packages"
+rm "$SHAPE_DIR/adapters/udb_entities_gen.go"
+cp "$WORK"/consumer-packages/go/udb_entities*_gen.go "$SHAPE_DIR/adapters/"
+( cd "$SHAPE_DIR" && go vet ./... && go test ./... -count=1 )
 if "${GENERATOR[@]}" sdk generate --project-proto "$REPO/tests/fixtures/consumer_protos_invalid" \
   --lang go --out "$SHAPE_DIR/invalid" > "$SHAPE_DIR/refusal.log" 2>&1; then
   echo "generator accepted a message stored outside JSON" >&2
@@ -254,6 +260,18 @@ for tree in consumer repo; do
       --typeRoots "$REPO/sdk/typescript/node_modules/@types" --types node \
       "$tree/typescript/udb_entities_gen.ts" )
 done
+# One file per proto package compiles too, and --only leaves the other files alone.
+"${GENERATOR[@]}" sdk generate --project-proto "$REPO/proto" \
+  --lang ts --per-package --out "$TS_ENT_DIR/packages"
+( cd "$TS_ENT_DIR"
+  "$REPO/sdk/typescript/node_modules/.bin/tsc" --noEmit --module node16 \
+    --moduleResolution node16 --target ES2022 --strict --skipLibCheck --esModuleInterop \
+    --typeRoots "$REPO/sdk/typescript/node_modules/@types" --types node \
+    packages/typescript/udb_entities_*_gen.ts )
+"${GENERATOR[@]}" sdk generate --project-proto "$REPO/proto" \
+  --lang ts --per-package --only udb.core.storage.entity.v1 --out "$TS_ENT_DIR/packages"
+"${GENERATOR[@]}" sdk generate --project-proto "$REPO/proto" \
+  --lang ts --per-package --check --out "$TS_ENT_DIR/packages"
 ( cd "$TS_ENT_DIR" && node - <<'JS'
 const assert = require("node:assert/strict");
 const { ShapeToUDBRecord, ShapeFromUDBRow, ShapeFields, ShapeColumns, ShapeWhere } = require("./consumer/js/udb_entities_gen.js");
@@ -308,9 +326,12 @@ PY_ENT_DIR="$WORK/pyentities"
   --lang python --out "$PY_ENT_DIR/repo"
 require_file "$PY_ENT_DIR/consumer/python/udb_entities_gen.py"
 require_file "$PY_ENT_DIR/repo/python/udb_entities_gen.py"
+"${GENERATOR[@]}" sdk generate --project-proto "$REPO/proto" \
+  --lang py --per-package --out "$PY_ENT_DIR/packages"
 ( cd "$PY_ENT_DIR"
   python -m pip install --quiet --disable-pip-version-check "grpcio>=1.80" "protobuf>=6.31.1,<7"
   PYTHONPATH="$REPO/sdk/python/gen:$REPO/sdk/python" python - <<'PY'
+import glob
 import importlib.util
 
 def load(name, path):
@@ -320,6 +341,10 @@ def load(name, path):
     return module
 
 load("repo_entities", "repo/python/udb_entities_gen.py")
+packages = sorted(glob.glob("packages/python/udb_entities_*_gen.py"))
+assert len(packages) > 5, packages
+for number, path in enumerate(packages):
+    load(f"package_{number}", path)
 g = load("consumer_entities", "consumer/python/udb_entities_gen.py")
 
 assert g.ShapeToUDBRecord({

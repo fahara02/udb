@@ -134,6 +134,26 @@ namespace Udb.Core.Authn.Services.V1 {
     [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
     static readonly grpc::Marshaller<global::Udb.Core.Authn.Services.V1.ValidateTokenResponse> __Marshaller_udb_core_authn_services_v1_ValidateTokenResponse = grpc::Marshallers.Create(__Helper_SerializeMessage, context => __Helper_DeserializeMessage(context, global::Udb.Core.Authn.Services.V1.ValidateTokenResponse.Parser));
     [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+    static readonly grpc::Marshaller<global::Udb.Core.Authn.Services.V1.SetQuickUnlockPinRequest> __Marshaller_udb_core_authn_services_v1_SetQuickUnlockPinRequest = grpc::Marshallers.Create(__Helper_SerializeMessage, context => __Helper_DeserializeMessage(context, global::Udb.Core.Authn.Services.V1.SetQuickUnlockPinRequest.Parser));
+    [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+    static readonly grpc::Marshaller<global::Udb.Core.Authn.Services.V1.SetQuickUnlockPinResponse> __Marshaller_udb_core_authn_services_v1_SetQuickUnlockPinResponse = grpc::Marshallers.Create(__Helper_SerializeMessage, context => __Helper_DeserializeMessage(context, global::Udb.Core.Authn.Services.V1.SetQuickUnlockPinResponse.Parser));
+    [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+    static readonly grpc::Marshaller<global::Udb.Core.Authn.Services.V1.VerifyQuickUnlockPinRequest> __Marshaller_udb_core_authn_services_v1_VerifyQuickUnlockPinRequest = grpc::Marshallers.Create(__Helper_SerializeMessage, context => __Helper_DeserializeMessage(context, global::Udb.Core.Authn.Services.V1.VerifyQuickUnlockPinRequest.Parser));
+    [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+    static readonly grpc::Marshaller<global::Udb.Core.Authn.Services.V1.VerifyQuickUnlockPinResponse> __Marshaller_udb_core_authn_services_v1_VerifyQuickUnlockPinResponse = grpc::Marshallers.Create(__Helper_SerializeMessage, context => __Helper_DeserializeMessage(context, global::Udb.Core.Authn.Services.V1.VerifyQuickUnlockPinResponse.Parser));
+    [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+    static readonly grpc::Marshaller<global::Udb.Core.Authn.Services.V1.RemoveQuickUnlockPinRequest> __Marshaller_udb_core_authn_services_v1_RemoveQuickUnlockPinRequest = grpc::Marshallers.Create(__Helper_SerializeMessage, context => __Helper_DeserializeMessage(context, global::Udb.Core.Authn.Services.V1.RemoveQuickUnlockPinRequest.Parser));
+    [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+    static readonly grpc::Marshaller<global::Udb.Core.Authn.Services.V1.RemoveQuickUnlockPinResponse> __Marshaller_udb_core_authn_services_v1_RemoveQuickUnlockPinResponse = grpc::Marshallers.Create(__Helper_SerializeMessage, context => __Helper_DeserializeMessage(context, global::Udb.Core.Authn.Services.V1.RemoveQuickUnlockPinResponse.Parser));
+    [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+    static readonly grpc::Marshaller<global::Udb.Core.Authn.Services.V1.AdminResetQuickUnlockPinRequest> __Marshaller_udb_core_authn_services_v1_AdminResetQuickUnlockPinRequest = grpc::Marshallers.Create(__Helper_SerializeMessage, context => __Helper_DeserializeMessage(context, global::Udb.Core.Authn.Services.V1.AdminResetQuickUnlockPinRequest.Parser));
+    [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+    static readonly grpc::Marshaller<global::Udb.Core.Authn.Services.V1.AdminResetQuickUnlockPinResponse> __Marshaller_udb_core_authn_services_v1_AdminResetQuickUnlockPinResponse = grpc::Marshallers.Create(__Helper_SerializeMessage, context => __Helper_DeserializeMessage(context, global::Udb.Core.Authn.Services.V1.AdminResetQuickUnlockPinResponse.Parser));
+    [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+    static readonly grpc::Marshaller<global::Udb.Core.Authn.Services.V1.GetQuickUnlockPinStatusRequest> __Marshaller_udb_core_authn_services_v1_GetQuickUnlockPinStatusRequest = grpc::Marshallers.Create(__Helper_SerializeMessage, context => __Helper_DeserializeMessage(context, global::Udb.Core.Authn.Services.V1.GetQuickUnlockPinStatusRequest.Parser));
+    [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+    static readonly grpc::Marshaller<global::Udb.Core.Authn.Services.V1.GetQuickUnlockPinStatusResponse> __Marshaller_udb_core_authn_services_v1_GetQuickUnlockPinStatusResponse = grpc::Marshallers.Create(__Helper_SerializeMessage, context => __Helper_DeserializeMessage(context, global::Udb.Core.Authn.Services.V1.GetQuickUnlockPinStatusResponse.Parser));
+    [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
     static readonly grpc::Marshaller<global::Udb.Core.Authn.Services.V1.CreateSessionRequest> __Marshaller_udb_core_authn_services_v1_CreateSessionRequest = grpc::Marshallers.Create(__Helper_SerializeMessage, context => __Helper_DeserializeMessage(context, global::Udb.Core.Authn.Services.V1.CreateSessionRequest.Parser));
     [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
     static readonly grpc::Marshaller<global::Udb.Core.Authn.Services.V1.CreateSessionResponse> __Marshaller_udb_core_authn_services_v1_CreateSessionResponse = grpc::Marshallers.Create(__Helper_SerializeMessage, context => __Helper_DeserializeMessage(context, global::Udb.Core.Authn.Services.V1.CreateSessionResponse.Parser));
@@ -569,6 +589,46 @@ namespace Udb.Core.Authn.Services.V1 {
         "ValidateToken",
         __Marshaller_udb_core_authn_services_v1_ValidateTokenRequest,
         __Marshaller_udb_core_authn_services_v1_ValidateTokenResponse);
+
+    [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+    static readonly grpc::Method<global::Udb.Core.Authn.Services.V1.SetQuickUnlockPinRequest, global::Udb.Core.Authn.Services.V1.SetQuickUnlockPinResponse> __Method_SetQuickUnlockPin = new grpc::Method<global::Udb.Core.Authn.Services.V1.SetQuickUnlockPinRequest, global::Udb.Core.Authn.Services.V1.SetQuickUnlockPinResponse>(
+        grpc::MethodType.Unary,
+        __ServiceName,
+        "SetQuickUnlockPin",
+        __Marshaller_udb_core_authn_services_v1_SetQuickUnlockPinRequest,
+        __Marshaller_udb_core_authn_services_v1_SetQuickUnlockPinResponse);
+
+    [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+    static readonly grpc::Method<global::Udb.Core.Authn.Services.V1.VerifyQuickUnlockPinRequest, global::Udb.Core.Authn.Services.V1.VerifyQuickUnlockPinResponse> __Method_VerifyQuickUnlockPin = new grpc::Method<global::Udb.Core.Authn.Services.V1.VerifyQuickUnlockPinRequest, global::Udb.Core.Authn.Services.V1.VerifyQuickUnlockPinResponse>(
+        grpc::MethodType.Unary,
+        __ServiceName,
+        "VerifyQuickUnlockPin",
+        __Marshaller_udb_core_authn_services_v1_VerifyQuickUnlockPinRequest,
+        __Marshaller_udb_core_authn_services_v1_VerifyQuickUnlockPinResponse);
+
+    [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+    static readonly grpc::Method<global::Udb.Core.Authn.Services.V1.RemoveQuickUnlockPinRequest, global::Udb.Core.Authn.Services.V1.RemoveQuickUnlockPinResponse> __Method_RemoveQuickUnlockPin = new grpc::Method<global::Udb.Core.Authn.Services.V1.RemoveQuickUnlockPinRequest, global::Udb.Core.Authn.Services.V1.RemoveQuickUnlockPinResponse>(
+        grpc::MethodType.Unary,
+        __ServiceName,
+        "RemoveQuickUnlockPin",
+        __Marshaller_udb_core_authn_services_v1_RemoveQuickUnlockPinRequest,
+        __Marshaller_udb_core_authn_services_v1_RemoveQuickUnlockPinResponse);
+
+    [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+    static readonly grpc::Method<global::Udb.Core.Authn.Services.V1.AdminResetQuickUnlockPinRequest, global::Udb.Core.Authn.Services.V1.AdminResetQuickUnlockPinResponse> __Method_AdminResetQuickUnlockPin = new grpc::Method<global::Udb.Core.Authn.Services.V1.AdminResetQuickUnlockPinRequest, global::Udb.Core.Authn.Services.V1.AdminResetQuickUnlockPinResponse>(
+        grpc::MethodType.Unary,
+        __ServiceName,
+        "AdminResetQuickUnlockPin",
+        __Marshaller_udb_core_authn_services_v1_AdminResetQuickUnlockPinRequest,
+        __Marshaller_udb_core_authn_services_v1_AdminResetQuickUnlockPinResponse);
+
+    [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+    static readonly grpc::Method<global::Udb.Core.Authn.Services.V1.GetQuickUnlockPinStatusRequest, global::Udb.Core.Authn.Services.V1.GetQuickUnlockPinStatusResponse> __Method_GetQuickUnlockPinStatus = new grpc::Method<global::Udb.Core.Authn.Services.V1.GetQuickUnlockPinStatusRequest, global::Udb.Core.Authn.Services.V1.GetQuickUnlockPinStatusResponse>(
+        grpc::MethodType.Unary,
+        __ServiceName,
+        "GetQuickUnlockPinStatus",
+        __Marshaller_udb_core_authn_services_v1_GetQuickUnlockPinStatusRequest,
+        __Marshaller_udb_core_authn_services_v1_GetQuickUnlockPinStatusResponse);
 
     [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
     static readonly grpc::Method<global::Udb.Core.Authn.Services.V1.CreateSessionRequest, global::Udb.Core.Authn.Services.V1.CreateSessionResponse> __Method_CreateSession = new grpc::Method<global::Udb.Core.Authn.Services.V1.CreateSessionRequest, global::Udb.Core.Authn.Services.V1.CreateSessionResponse>(
@@ -1332,6 +1392,72 @@ namespace Udb.Core.Authn.Services.V1 {
       /// <returns>The response to send back to the client (wrapped by a task).</returns>
       [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
       public virtual global::System.Threading.Tasks.Task<global::Udb.Core.Authn.Services.V1.ValidateTokenResponse> ValidateToken(global::Udb.Core.Authn.Services.V1.ValidateTokenRequest request, grpc::ServerCallContext context)
+      {
+        throw new grpc::RpcException(new grpc::Status(grpc::StatusCode.Unimplemented, ""));
+      }
+
+      /// <summary>
+      /// Set or replace the caller's own quick-unlock PIN, after the current password
+      /// or a fresh second factor. People only. Needs no scope: it is the caller's
+      /// own account.
+      /// </summary>
+      /// <param name="request">The request received from the client.</param>
+      /// <param name="context">The context of the server-side call handler being invoked.</param>
+      /// <returns>The response to send back to the client (wrapped by a task).</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual global::System.Threading.Tasks.Task<global::Udb.Core.Authn.Services.V1.SetQuickUnlockPinResponse> SetQuickUnlockPin(global::Udb.Core.Authn.Services.V1.SetQuickUnlockPinRequest request, grpc::ServerCallContext context)
+      {
+        throw new grpc::RpcException(new grpc::Status(grpc::StatusCode.Unimplemented, ""));
+      }
+
+      /// <summary>
+      /// Whether the calling, open session may be unlocked. Never signs anybody in,
+      /// issues or extends no token, is no second factor and no step-up. Wrong tries
+      /// are counted in the database; at the tenant's limit the PIN is locked until a
+      /// new full sign-in or an admin reset.
+      /// </summary>
+      /// <param name="request">The request received from the client.</param>
+      /// <param name="context">The context of the server-side call handler being invoked.</param>
+      /// <returns>The response to send back to the client (wrapped by a task).</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual global::System.Threading.Tasks.Task<global::Udb.Core.Authn.Services.V1.VerifyQuickUnlockPinResponse> VerifyQuickUnlockPin(global::Udb.Core.Authn.Services.V1.VerifyQuickUnlockPinRequest request, grpc::ServerCallContext context)
+      {
+        throw new grpc::RpcException(new grpc::Status(grpc::StatusCode.Unimplemented, ""));
+      }
+
+      /// <summary>
+      /// Remove the caller's own quick-unlock PIN.
+      /// </summary>
+      /// <param name="request">The request received from the client.</param>
+      /// <param name="context">The context of the server-side call handler being invoked.</param>
+      /// <returns>The response to send back to the client (wrapped by a task).</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual global::System.Threading.Tasks.Task<global::Udb.Core.Authn.Services.V1.RemoveQuickUnlockPinResponse> RemoveQuickUnlockPin(global::Udb.Core.Authn.Services.V1.RemoveQuickUnlockPinRequest request, grpc::ServerCallContext context)
+      {
+        throw new grpc::RpcException(new grpc::Status(grpc::StatusCode.Unimplemented, ""));
+      }
+
+      /// <summary>
+      /// A tenant admin clears a person's PIN. The admin never sets or learns one.
+      /// </summary>
+      /// <param name="request">The request received from the client.</param>
+      /// <param name="context">The context of the server-side call handler being invoked.</param>
+      /// <returns>The response to send back to the client (wrapped by a task).</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual global::System.Threading.Tasks.Task<global::Udb.Core.Authn.Services.V1.AdminResetQuickUnlockPinResponse> AdminResetQuickUnlockPin(global::Udb.Core.Authn.Services.V1.AdminResetQuickUnlockPinRequest request, grpc::ServerCallContext context)
+      {
+        throw new grpc::RpcException(new grpc::Status(grpc::StatusCode.Unimplemented, ""));
+      }
+
+      /// <summary>
+      /// Whether a PIN is set and locked: the person's own, or for a tenant admin
+      /// another person's. Never the hash.
+      /// </summary>
+      /// <param name="request">The request received from the client.</param>
+      /// <param name="context">The context of the server-side call handler being invoked.</param>
+      /// <returns>The response to send back to the client (wrapped by a task).</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual global::System.Threading.Tasks.Task<global::Udb.Core.Authn.Services.V1.GetQuickUnlockPinStatusResponse> GetQuickUnlockPinStatus(global::Udb.Core.Authn.Services.V1.GetQuickUnlockPinStatusRequest request, grpc::ServerCallContext context)
       {
         throw new grpc::RpcException(new grpc::Status(grpc::StatusCode.Unimplemented, ""));
       }
@@ -2926,6 +3052,270 @@ namespace Udb.Core.Authn.Services.V1 {
       public virtual grpc::AsyncUnaryCall<global::Udb.Core.Authn.Services.V1.ValidateTokenResponse> ValidateTokenAsync(global::Udb.Core.Authn.Services.V1.ValidateTokenRequest request, grpc::CallOptions options)
       {
         return CallInvoker.AsyncUnaryCall(__Method_ValidateToken, null, options, request);
+      }
+      /// <summary>
+      /// Set or replace the caller's own quick-unlock PIN, after the current password
+      /// or a fresh second factor. People only. Needs no scope: it is the caller's
+      /// own account.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
+      /// <param name="deadline">An optional deadline for the call. The call will be cancelled if deadline is hit.</param>
+      /// <param name="cancellationToken">An optional token for canceling the call.</param>
+      /// <returns>The response received from the server.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual global::Udb.Core.Authn.Services.V1.SetQuickUnlockPinResponse SetQuickUnlockPin(global::Udb.Core.Authn.Services.V1.SetQuickUnlockPinRequest request, grpc::Metadata headers = null, global::System.DateTime? deadline = null, global::System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken))
+      {
+        return SetQuickUnlockPin(request, new grpc::CallOptions(headers, deadline, cancellationToken));
+      }
+      /// <summary>
+      /// Set or replace the caller's own quick-unlock PIN, after the current password
+      /// or a fresh second factor. People only. Needs no scope: it is the caller's
+      /// own account.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="options">The options for the call.</param>
+      /// <returns>The response received from the server.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual global::Udb.Core.Authn.Services.V1.SetQuickUnlockPinResponse SetQuickUnlockPin(global::Udb.Core.Authn.Services.V1.SetQuickUnlockPinRequest request, grpc::CallOptions options)
+      {
+        return CallInvoker.BlockingUnaryCall(__Method_SetQuickUnlockPin, null, options, request);
+      }
+      /// <summary>
+      /// Set or replace the caller's own quick-unlock PIN, after the current password
+      /// or a fresh second factor. People only. Needs no scope: it is the caller's
+      /// own account.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
+      /// <param name="deadline">An optional deadline for the call. The call will be cancelled if deadline is hit.</param>
+      /// <param name="cancellationToken">An optional token for canceling the call.</param>
+      /// <returns>The call object.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual grpc::AsyncUnaryCall<global::Udb.Core.Authn.Services.V1.SetQuickUnlockPinResponse> SetQuickUnlockPinAsync(global::Udb.Core.Authn.Services.V1.SetQuickUnlockPinRequest request, grpc::Metadata headers = null, global::System.DateTime? deadline = null, global::System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken))
+      {
+        return SetQuickUnlockPinAsync(request, new grpc::CallOptions(headers, deadline, cancellationToken));
+      }
+      /// <summary>
+      /// Set or replace the caller's own quick-unlock PIN, after the current password
+      /// or a fresh second factor. People only. Needs no scope: it is the caller's
+      /// own account.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="options">The options for the call.</param>
+      /// <returns>The call object.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual grpc::AsyncUnaryCall<global::Udb.Core.Authn.Services.V1.SetQuickUnlockPinResponse> SetQuickUnlockPinAsync(global::Udb.Core.Authn.Services.V1.SetQuickUnlockPinRequest request, grpc::CallOptions options)
+      {
+        return CallInvoker.AsyncUnaryCall(__Method_SetQuickUnlockPin, null, options, request);
+      }
+      /// <summary>
+      /// Whether the calling, open session may be unlocked. Never signs anybody in,
+      /// issues or extends no token, is no second factor and no step-up. Wrong tries
+      /// are counted in the database; at the tenant's limit the PIN is locked until a
+      /// new full sign-in or an admin reset.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
+      /// <param name="deadline">An optional deadline for the call. The call will be cancelled if deadline is hit.</param>
+      /// <param name="cancellationToken">An optional token for canceling the call.</param>
+      /// <returns>The response received from the server.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual global::Udb.Core.Authn.Services.V1.VerifyQuickUnlockPinResponse VerifyQuickUnlockPin(global::Udb.Core.Authn.Services.V1.VerifyQuickUnlockPinRequest request, grpc::Metadata headers = null, global::System.DateTime? deadline = null, global::System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken))
+      {
+        return VerifyQuickUnlockPin(request, new grpc::CallOptions(headers, deadline, cancellationToken));
+      }
+      /// <summary>
+      /// Whether the calling, open session may be unlocked. Never signs anybody in,
+      /// issues or extends no token, is no second factor and no step-up. Wrong tries
+      /// are counted in the database; at the tenant's limit the PIN is locked until a
+      /// new full sign-in or an admin reset.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="options">The options for the call.</param>
+      /// <returns>The response received from the server.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual global::Udb.Core.Authn.Services.V1.VerifyQuickUnlockPinResponse VerifyQuickUnlockPin(global::Udb.Core.Authn.Services.V1.VerifyQuickUnlockPinRequest request, grpc::CallOptions options)
+      {
+        return CallInvoker.BlockingUnaryCall(__Method_VerifyQuickUnlockPin, null, options, request);
+      }
+      /// <summary>
+      /// Whether the calling, open session may be unlocked. Never signs anybody in,
+      /// issues or extends no token, is no second factor and no step-up. Wrong tries
+      /// are counted in the database; at the tenant's limit the PIN is locked until a
+      /// new full sign-in or an admin reset.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
+      /// <param name="deadline">An optional deadline for the call. The call will be cancelled if deadline is hit.</param>
+      /// <param name="cancellationToken">An optional token for canceling the call.</param>
+      /// <returns>The call object.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual grpc::AsyncUnaryCall<global::Udb.Core.Authn.Services.V1.VerifyQuickUnlockPinResponse> VerifyQuickUnlockPinAsync(global::Udb.Core.Authn.Services.V1.VerifyQuickUnlockPinRequest request, grpc::Metadata headers = null, global::System.DateTime? deadline = null, global::System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken))
+      {
+        return VerifyQuickUnlockPinAsync(request, new grpc::CallOptions(headers, deadline, cancellationToken));
+      }
+      /// <summary>
+      /// Whether the calling, open session may be unlocked. Never signs anybody in,
+      /// issues or extends no token, is no second factor and no step-up. Wrong tries
+      /// are counted in the database; at the tenant's limit the PIN is locked until a
+      /// new full sign-in or an admin reset.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="options">The options for the call.</param>
+      /// <returns>The call object.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual grpc::AsyncUnaryCall<global::Udb.Core.Authn.Services.V1.VerifyQuickUnlockPinResponse> VerifyQuickUnlockPinAsync(global::Udb.Core.Authn.Services.V1.VerifyQuickUnlockPinRequest request, grpc::CallOptions options)
+      {
+        return CallInvoker.AsyncUnaryCall(__Method_VerifyQuickUnlockPin, null, options, request);
+      }
+      /// <summary>
+      /// Remove the caller's own quick-unlock PIN.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
+      /// <param name="deadline">An optional deadline for the call. The call will be cancelled if deadline is hit.</param>
+      /// <param name="cancellationToken">An optional token for canceling the call.</param>
+      /// <returns>The response received from the server.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual global::Udb.Core.Authn.Services.V1.RemoveQuickUnlockPinResponse RemoveQuickUnlockPin(global::Udb.Core.Authn.Services.V1.RemoveQuickUnlockPinRequest request, grpc::Metadata headers = null, global::System.DateTime? deadline = null, global::System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken))
+      {
+        return RemoveQuickUnlockPin(request, new grpc::CallOptions(headers, deadline, cancellationToken));
+      }
+      /// <summary>
+      /// Remove the caller's own quick-unlock PIN.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="options">The options for the call.</param>
+      /// <returns>The response received from the server.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual global::Udb.Core.Authn.Services.V1.RemoveQuickUnlockPinResponse RemoveQuickUnlockPin(global::Udb.Core.Authn.Services.V1.RemoveQuickUnlockPinRequest request, grpc::CallOptions options)
+      {
+        return CallInvoker.BlockingUnaryCall(__Method_RemoveQuickUnlockPin, null, options, request);
+      }
+      /// <summary>
+      /// Remove the caller's own quick-unlock PIN.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
+      /// <param name="deadline">An optional deadline for the call. The call will be cancelled if deadline is hit.</param>
+      /// <param name="cancellationToken">An optional token for canceling the call.</param>
+      /// <returns>The call object.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual grpc::AsyncUnaryCall<global::Udb.Core.Authn.Services.V1.RemoveQuickUnlockPinResponse> RemoveQuickUnlockPinAsync(global::Udb.Core.Authn.Services.V1.RemoveQuickUnlockPinRequest request, grpc::Metadata headers = null, global::System.DateTime? deadline = null, global::System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken))
+      {
+        return RemoveQuickUnlockPinAsync(request, new grpc::CallOptions(headers, deadline, cancellationToken));
+      }
+      /// <summary>
+      /// Remove the caller's own quick-unlock PIN.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="options">The options for the call.</param>
+      /// <returns>The call object.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual grpc::AsyncUnaryCall<global::Udb.Core.Authn.Services.V1.RemoveQuickUnlockPinResponse> RemoveQuickUnlockPinAsync(global::Udb.Core.Authn.Services.V1.RemoveQuickUnlockPinRequest request, grpc::CallOptions options)
+      {
+        return CallInvoker.AsyncUnaryCall(__Method_RemoveQuickUnlockPin, null, options, request);
+      }
+      /// <summary>
+      /// A tenant admin clears a person's PIN. The admin never sets or learns one.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
+      /// <param name="deadline">An optional deadline for the call. The call will be cancelled if deadline is hit.</param>
+      /// <param name="cancellationToken">An optional token for canceling the call.</param>
+      /// <returns>The response received from the server.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual global::Udb.Core.Authn.Services.V1.AdminResetQuickUnlockPinResponse AdminResetQuickUnlockPin(global::Udb.Core.Authn.Services.V1.AdminResetQuickUnlockPinRequest request, grpc::Metadata headers = null, global::System.DateTime? deadline = null, global::System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken))
+      {
+        return AdminResetQuickUnlockPin(request, new grpc::CallOptions(headers, deadline, cancellationToken));
+      }
+      /// <summary>
+      /// A tenant admin clears a person's PIN. The admin never sets or learns one.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="options">The options for the call.</param>
+      /// <returns>The response received from the server.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual global::Udb.Core.Authn.Services.V1.AdminResetQuickUnlockPinResponse AdminResetQuickUnlockPin(global::Udb.Core.Authn.Services.V1.AdminResetQuickUnlockPinRequest request, grpc::CallOptions options)
+      {
+        return CallInvoker.BlockingUnaryCall(__Method_AdminResetQuickUnlockPin, null, options, request);
+      }
+      /// <summary>
+      /// A tenant admin clears a person's PIN. The admin never sets or learns one.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
+      /// <param name="deadline">An optional deadline for the call. The call will be cancelled if deadline is hit.</param>
+      /// <param name="cancellationToken">An optional token for canceling the call.</param>
+      /// <returns>The call object.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual grpc::AsyncUnaryCall<global::Udb.Core.Authn.Services.V1.AdminResetQuickUnlockPinResponse> AdminResetQuickUnlockPinAsync(global::Udb.Core.Authn.Services.V1.AdminResetQuickUnlockPinRequest request, grpc::Metadata headers = null, global::System.DateTime? deadline = null, global::System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken))
+      {
+        return AdminResetQuickUnlockPinAsync(request, new grpc::CallOptions(headers, deadline, cancellationToken));
+      }
+      /// <summary>
+      /// A tenant admin clears a person's PIN. The admin never sets or learns one.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="options">The options for the call.</param>
+      /// <returns>The call object.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual grpc::AsyncUnaryCall<global::Udb.Core.Authn.Services.V1.AdminResetQuickUnlockPinResponse> AdminResetQuickUnlockPinAsync(global::Udb.Core.Authn.Services.V1.AdminResetQuickUnlockPinRequest request, grpc::CallOptions options)
+      {
+        return CallInvoker.AsyncUnaryCall(__Method_AdminResetQuickUnlockPin, null, options, request);
+      }
+      /// <summary>
+      /// Whether a PIN is set and locked: the person's own, or for a tenant admin
+      /// another person's. Never the hash.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
+      /// <param name="deadline">An optional deadline for the call. The call will be cancelled if deadline is hit.</param>
+      /// <param name="cancellationToken">An optional token for canceling the call.</param>
+      /// <returns>The response received from the server.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual global::Udb.Core.Authn.Services.V1.GetQuickUnlockPinStatusResponse GetQuickUnlockPinStatus(global::Udb.Core.Authn.Services.V1.GetQuickUnlockPinStatusRequest request, grpc::Metadata headers = null, global::System.DateTime? deadline = null, global::System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken))
+      {
+        return GetQuickUnlockPinStatus(request, new grpc::CallOptions(headers, deadline, cancellationToken));
+      }
+      /// <summary>
+      /// Whether a PIN is set and locked: the person's own, or for a tenant admin
+      /// another person's. Never the hash.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="options">The options for the call.</param>
+      /// <returns>The response received from the server.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual global::Udb.Core.Authn.Services.V1.GetQuickUnlockPinStatusResponse GetQuickUnlockPinStatus(global::Udb.Core.Authn.Services.V1.GetQuickUnlockPinStatusRequest request, grpc::CallOptions options)
+      {
+        return CallInvoker.BlockingUnaryCall(__Method_GetQuickUnlockPinStatus, null, options, request);
+      }
+      /// <summary>
+      /// Whether a PIN is set and locked: the person's own, or for a tenant admin
+      /// another person's. Never the hash.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
+      /// <param name="deadline">An optional deadline for the call. The call will be cancelled if deadline is hit.</param>
+      /// <param name="cancellationToken">An optional token for canceling the call.</param>
+      /// <returns>The call object.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual grpc::AsyncUnaryCall<global::Udb.Core.Authn.Services.V1.GetQuickUnlockPinStatusResponse> GetQuickUnlockPinStatusAsync(global::Udb.Core.Authn.Services.V1.GetQuickUnlockPinStatusRequest request, grpc::Metadata headers = null, global::System.DateTime? deadline = null, global::System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken))
+      {
+        return GetQuickUnlockPinStatusAsync(request, new grpc::CallOptions(headers, deadline, cancellationToken));
+      }
+      /// <summary>
+      /// Whether a PIN is set and locked: the person's own, or for a tenant admin
+      /// another person's. Never the hash.
+      /// </summary>
+      /// <param name="request">The request to send to the server.</param>
+      /// <param name="options">The options for the call.</param>
+      /// <returns>The call object.</returns>
+      [global::System.CodeDom.Compiler.GeneratedCode("grpc_csharp_plugin", null)]
+      public virtual grpc::AsyncUnaryCall<global::Udb.Core.Authn.Services.V1.GetQuickUnlockPinStatusResponse> GetQuickUnlockPinStatusAsync(global::Udb.Core.Authn.Services.V1.GetQuickUnlockPinStatusRequest request, grpc::CallOptions options)
+      {
+        return CallInvoker.AsyncUnaryCall(__Method_GetQuickUnlockPinStatus, null, options, request);
       }
       /// <summary>
       /// ── Session management ───────────────────────────────────────────────────
@@ -6272,6 +6662,11 @@ namespace Udb.Core.Authn.Services.V1 {
           .AddMethod(__Method_Logout, serviceImpl.Logout)
           .AddMethod(__Method_ChangePassword, serviceImpl.ChangePassword)
           .AddMethod(__Method_ValidateToken, serviceImpl.ValidateToken)
+          .AddMethod(__Method_SetQuickUnlockPin, serviceImpl.SetQuickUnlockPin)
+          .AddMethod(__Method_VerifyQuickUnlockPin, serviceImpl.VerifyQuickUnlockPin)
+          .AddMethod(__Method_RemoveQuickUnlockPin, serviceImpl.RemoveQuickUnlockPin)
+          .AddMethod(__Method_AdminResetQuickUnlockPin, serviceImpl.AdminResetQuickUnlockPin)
+          .AddMethod(__Method_GetQuickUnlockPinStatus, serviceImpl.GetQuickUnlockPinStatus)
           .AddMethod(__Method_CreateSession, serviceImpl.CreateSession)
           .AddMethod(__Method_RefreshSession, serviceImpl.RefreshSession)
           .AddMethod(__Method_GetSession, serviceImpl.GetSession)
@@ -6371,6 +6766,11 @@ namespace Udb.Core.Authn.Services.V1 {
       serviceBinder.AddMethod(__Method_Logout, serviceImpl == null ? null : new grpc::UnaryServerMethod<global::Udb.Core.Authn.Services.V1.LogoutRequest, global::Udb.Core.Authn.Services.V1.LogoutResponse>(serviceImpl.Logout));
       serviceBinder.AddMethod(__Method_ChangePassword, serviceImpl == null ? null : new grpc::UnaryServerMethod<global::Udb.Core.Authn.Services.V1.ChangePasswordRequest, global::Udb.Core.Authn.Services.V1.ChangePasswordResponse>(serviceImpl.ChangePassword));
       serviceBinder.AddMethod(__Method_ValidateToken, serviceImpl == null ? null : new grpc::UnaryServerMethod<global::Udb.Core.Authn.Services.V1.ValidateTokenRequest, global::Udb.Core.Authn.Services.V1.ValidateTokenResponse>(serviceImpl.ValidateToken));
+      serviceBinder.AddMethod(__Method_SetQuickUnlockPin, serviceImpl == null ? null : new grpc::UnaryServerMethod<global::Udb.Core.Authn.Services.V1.SetQuickUnlockPinRequest, global::Udb.Core.Authn.Services.V1.SetQuickUnlockPinResponse>(serviceImpl.SetQuickUnlockPin));
+      serviceBinder.AddMethod(__Method_VerifyQuickUnlockPin, serviceImpl == null ? null : new grpc::UnaryServerMethod<global::Udb.Core.Authn.Services.V1.VerifyQuickUnlockPinRequest, global::Udb.Core.Authn.Services.V1.VerifyQuickUnlockPinResponse>(serviceImpl.VerifyQuickUnlockPin));
+      serviceBinder.AddMethod(__Method_RemoveQuickUnlockPin, serviceImpl == null ? null : new grpc::UnaryServerMethod<global::Udb.Core.Authn.Services.V1.RemoveQuickUnlockPinRequest, global::Udb.Core.Authn.Services.V1.RemoveQuickUnlockPinResponse>(serviceImpl.RemoveQuickUnlockPin));
+      serviceBinder.AddMethod(__Method_AdminResetQuickUnlockPin, serviceImpl == null ? null : new grpc::UnaryServerMethod<global::Udb.Core.Authn.Services.V1.AdminResetQuickUnlockPinRequest, global::Udb.Core.Authn.Services.V1.AdminResetQuickUnlockPinResponse>(serviceImpl.AdminResetQuickUnlockPin));
+      serviceBinder.AddMethod(__Method_GetQuickUnlockPinStatus, serviceImpl == null ? null : new grpc::UnaryServerMethod<global::Udb.Core.Authn.Services.V1.GetQuickUnlockPinStatusRequest, global::Udb.Core.Authn.Services.V1.GetQuickUnlockPinStatusResponse>(serviceImpl.GetQuickUnlockPinStatus));
       serviceBinder.AddMethod(__Method_CreateSession, serviceImpl == null ? null : new grpc::UnaryServerMethod<global::Udb.Core.Authn.Services.V1.CreateSessionRequest, global::Udb.Core.Authn.Services.V1.CreateSessionResponse>(serviceImpl.CreateSession));
       serviceBinder.AddMethod(__Method_RefreshSession, serviceImpl == null ? null : new grpc::UnaryServerMethod<global::Udb.Core.Authn.Services.V1.RefreshSessionRequest, global::Udb.Core.Authn.Services.V1.RefreshSessionResponse>(serviceImpl.RefreshSession));
       serviceBinder.AddMethod(__Method_GetSession, serviceImpl == null ? null : new grpc::UnaryServerMethod<global::Udb.Core.Authn.Services.V1.GetSessionRequest, global::Udb.Core.Authn.Services.V1.GetSessionResponse>(serviceImpl.GetSession));

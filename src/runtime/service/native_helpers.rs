@@ -420,7 +420,13 @@ pub(crate) fn validate_request_scope(
         if !claim_tenant.is_empty() && claim_tenant != request_tenant_id {
             return Err(native_scope_policy_status(
                 "tenant_claim_mismatch",
-                "request tenant_id must match bearer token tenant",
+                crate::runtime::service::method_security::tenant_mismatch_text(
+                    "request tenant_id must match bearer token tenant",
+                    claim
+                        .is_service_account()
+                        .then_some((claim.subject.as_str(), claim_tenant)),
+                    request_tenant_id,
+                ),
             ));
         }
         let claim_project = claim.project_id.trim();

@@ -209,6 +209,84 @@ pub fn compare(older: &CatalogManifest, current: &CatalogManifest) -> (Vec<Strin
     (kept, unique.into_iter().collect())
 }
 
+/// What changing a database to another schema does to the broker that runs on the
+/// recorded one.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
+pub struct OlderBrokerImpact {
+    /// The release that last started on the recorded schema; empty when the ledger
+    /// does not name it.
+    pub older_version: String,
+    /// Why `udb upgrade step-back` will refuse to go back, so only a restore of a
+    /// backup can. Empty = a step back is enough.
+    pub restore_only: Vec<String>,
+}
+
+impl OlderBrokerImpact {
+    pub fn needs_restore(&self) -> bool {
+        !self.restore_only.is_empty()
+    }
+
+    /// The warning before `step` (what is about to run).
+    pub fn warning(&self, step: &str) -> String {
+        let version = self.older_version.as_str();
+        let broker = if version.is_empty() {
+            "the broker that last started on this database (the ledger does not name its \
+             release), with the protos it has,"
+                .to_string()
+        } else {
+            format!("udb {version} with the protos it last started with")
+        };
+        let head = format!(
+            "WARNING: {step} changes the database so that {broker} no longer starts on it."
+        );
+        if self.needs_restore() {
+            format!(
+                "{head} `udb upgrade step-back` cannot undo this, because of: {}. The only way \
+                 back is to restore a database backup taken before this step, and what was \
+                 written since is lost. Take one now (docs/backup.md).",
+                self.restore_only.join("; ")
+            )
+        } else {
+            let older = if version.is_empty() {
+                String::new()
+            } else {
+                format!(" --older-version {version}")
+            };
+            format!(
+                "{head} Way back without a restore: stop every newer broker, run `udb upgrade \
+                 step-back{older} --yes`, then start the older one."
+            )
+        }
+    }
+}
+
+/// The effect on a broker of release `older_version` of going from the recorded
+/// schema to `target`, judged by the same comparison as a step back ([`compare`]).
+/// `None` when the two are the same schema. `rederives_plans`: that release is
+/// before 0.6.32 or unknown, and the change goes through a reviewed transition.
+pub fn older_broker_impact(
+    older_version: &str,
+    recorded: &CatalogManifest,
+    target: &CatalogManifest,
+    rederives_plans: bool,
+) -> Option<OlderBrokerImpact> {
+    let (kept, mut restore_only) = compare(recorded, target);
+    if kept.is_empty() && restore_only.is_empty() {
+        return None;
+    }
+    if rederives_plans {
+        restore_only.push(
+            "a reviewed catalog transition, which a broker before 0.6.32 (or of an unrecorded \
+             release) checks again at every start and may refuse"
+                .to_string(),
+        );
+    }
+    Some(OlderBrokerImpact {
+        older_version: older_version.to_string(),
+        restore_only,
+    })
+}
+
 /// Compare the last recorded schema with an earlier one (`to`, a checksum or
 /// its first characters; default: the one before, when the running release brought
 /// the current one), and with `apply` make that
@@ -374,6 +452,34 @@ mod tests {
             unique: true,
             ..ManifestIndex::default()
         }]
+    }
+
+    #[test]
+    fn the_older_broker_warning_names_the_way_back() {
+        let older = manifest(vec![("users", vec![col("id", true, "")], vec![])]);
+        let added = manifest(vec![(
+            "users",
+            vec![col("id", true, ""), col("note", false, "")],
+            vec![],
+        )]);
+        assert_eq!(older_broker_impact("0.6.33", &older, &older, false), None);
+        let step = older_broker_impact("0.6.33", &older, &added, false).expect("an addition");
+        assert!(!step.needs_restore());
+        let text = step.warning("the transition");
+        assert!(
+            text.contains("udb 0.6.33") && text.contains("step-back --older-version 0.6.33"),
+            "{text}"
+        );
+        let restore = older_broker_impact("0.6.33", &added, &older, false).expect("a removal");
+        assert!(restore.needs_restore());
+        assert!(
+            restore
+                .warning("the transition")
+                .contains("restore a database backup")
+        );
+        // A release that checks stored plans again cannot be stepped back to.
+        let old = older_broker_impact("0.6.31", &older, &added, true).expect("an addition");
+        assert!(old.needs_restore());
     }
 
     #[test]

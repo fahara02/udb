@@ -9,7 +9,7 @@ Contract version `11.0.0` · 28 native services.
 | `analytics` | Analytics | analytics | yes | postgres | 7 | control-plane |
 | `apikey` | API Keys | auth | yes | postgres | 9 | control-plane |
 | `asset` | Assets | storage | yes | postgres, object_store | 8 | control-plane |
-| `authn` | Authentication | auth | yes | postgres | 90 | control-plane |
+| `authn` | Authentication | auth | yes | postgres | 95 | control-plane |
 | `authz` | Authorization | governance | yes | postgres | 41 | control-plane |
 | `backup` | Backup | backup | yes | postgres | 8 | control-plane |
 | `cache` | Cache | cache | yes | postgres, redis | 8 | control-plane |
@@ -87,6 +87,7 @@ Each table lists the scope that admits an RPC; `udb:admin` (and, for authn, auth
 | `AcceptInvitation` | mutation | — | none (public) | — |
 | `AdminResetMfa` | destructive | `udb:authn:admin-reset-mfa` | bearer JWT, session, service account | required |
 | `AdminResetPassword` | destructive | `udb:authn:admin-reset-password` | bearer JWT, session | required |
+| `AdminResetQuickUnlockPin` | destructive | `udb:authn:admin-reset-quick-unlock-pin` | bearer JWT, session | required |
 | `AdminRevokeAllTenantSessions` | destructive | `udb:authn:admin-revoke-all-tenant-sessions` | bearer JWT, session | required |
 | `AdminRevokeAllUserSessions` | destructive | `udb:authn:admin-revoke-all-user-sessions` | bearer JWT, session, service account | required |
 | `AdminRevokeSession` | destructive | `udb:authn:admin-revoke-session` | bearer JWT, session | required |
@@ -121,6 +122,7 @@ Each table lists the scope that admits an RPC; `udb:admin` (and, for authn, auth
 | `GetInvitation` | read_only | — | none (public) | — |
 | `GetJwks` | read_only | — | none (public) | — |
 | `GetMfaPolicy` | read_only | `udb:authn:get-mfa-policy` | bearer JWT, session | required |
+| `GetQuickUnlockPinStatus` | read_only | `udb:authn:read-quick-unlock-pin` | bearer JWT, session | required |
 | `GetServiceAccountGrant` | read_only | `udb:authn:read-grants` | bearer JWT, session | required |
 | `GetSession` | read_only | `udb:authn:get-session` | bearer JWT, session, service account | required |
 | `GetTenantAuthPolicy` | read_only | `udb:authn:read-auth-policy` | bearer JWT, session, service account | required |
@@ -146,6 +148,7 @@ Each table lists the scope that admits an RPC; `udb:admin` (and, for authn, auth
 | `PutTenantAuthPolicy` | mutation | `udb:authn:manage-auth-policy` | bearer JWT, session | required |
 | `RefreshSession` | mutation | `udb:authn:refresh-session` | bearer JWT, session, service account | required |
 | `RefreshToken` | mutation | — | none (public) | — |
+| `RemoveQuickUnlockPin` | destructive | `udb:authn:quick-unlock` | bearer JWT, session | required |
 | `RenamePasskey` | mutation | `udb:authn:rename-passkey` | bearer JWT, session | required |
 | `ReplaceServiceAccountGrant` | mutation | `udb:authn:manage-grants` | bearer JWT, session | required |
 | `ResendInvitation` | mutation | `udb:authn:manage-invitations` | bearer JWT, session | required |
@@ -162,6 +165,7 @@ Each table lists the scope that admits an RPC; `udb:admin` (and, for authn, auth
 | `SendLoginOtp` | mutation | — | none (public) | — |
 | `SendOTP` | mutation | `udb:authn:send-otp` | bearer JWT, session, service account | required |
 | `SendPhoneVerification` | mutation | `udb:authn:send-phone-verification` | bearer JWT, session, service account | required |
+| `SetQuickUnlockPin` | mutation | `udb:authn:quick-unlock` | bearer JWT, session | required |
 | `SetServiceAccountPassword` | destructive | `udb:authn:admin-reset-password` | bearer JWT, session | required |
 | `StartDeviceAuthorization` | mutation | — | none (public) | — |
 | `StartInvitationAcceptance` | mutation | — | none (public) | — |
@@ -174,6 +178,7 @@ Each table lists the scope that admits an RPC; `udb:admin` (and, for authn, auth
 | `ValidateToken` | read_only | `udb:authn:validate-token` | bearer JWT, session, mTLS, service account | required |
 | `VerifyMfaChallenge` | mutation | `udb:authn:verify-mfa-challenge` | bearer JWT, session, service account | required |
 | `VerifyOTP` | read_only | `udb:authn:verify-otp` | bearer JWT, session, service account | required |
+| `VerifyQuickUnlockPin` | mutation | `udb:authn:quick-unlock` | bearer JWT, session | required |
 
 ### `authz` (udb.core.authz.services.v1.AuthzService)
 
@@ -201,7 +206,7 @@ Each table lists the scope that admits an RPC; `udb:admin` (and, for authn, auth
 | `GetRole` | read_only | `udb:authz:get-role` | bearer JWT, session, service account | required |
 | `InvalidatePolicyBundles` | destructive | `udb:authz:admin` | bearer JWT, session | required |
 | `LintAuthzPolicies` | read_only | `udb:authz:lint-authz-policies` | bearer JWT, session | required |
-| `ListAccessDecisionAudits` | read_only | `udb:authz:list-access-decision-audits` | bearer JWT, session | required |
+| `ListAccessDecisionAudits` | read_only | `udb:authz:list-access-decision-audits` | bearer JWT, session, service account | required |
 | `ListPolicyRules` | read_only | `udb:authz:list-policy-rules` | bearer JWT, session | required |
 | `ListPolicyVersions` | read_only | `udb:authz:policy:read` | bearer JWT, session | required |
 | `ListRoles` | read_only | `udb:authz:list-roles` | bearer JWT, session, service account | required |
@@ -476,9 +481,9 @@ Each table lists the scope that admits an RPC; `udb:admin` (and, for authn, auth
 | `CreateEndpoint` | mutation | `udb:webhook:create-endpoint` | bearer JWT, session | required |
 | `DeleteEndpoint` | destructive | `udb:webhook:delete-endpoint` | bearer JWT, session | required |
 | `GetEndpoint` | read_only | `udb:webhook:get-endpoint` | bearer JWT, session | required |
-| `ListDeliveries` | read_only | `udb:webhook:list-deliveries` | bearer JWT, session | required |
+| `ListDeliveries` | read_only | `udb:webhook:list-deliveries` | bearer JWT, session, service account | required |
 | `ListEndpoints` | read_only | `udb:webhook:list-endpoints` | bearer JWT, session | required |
-| `UpdateEndpoint` | mutation | `udb:webhook:update-endpoint` | bearer JWT, session | required |
+| `UpdateEndpoint` | mutation | `udb:webhook:update-endpoint` | bearer JWT, session, service account | required |
 
 ### `webrtc_peer` (udb.core.webrtc.services.v1.PeerService)
 

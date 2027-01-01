@@ -1021,6 +1021,23 @@ class _Entity:
             if name in changed:
                 raise _invalid(f"column {name} appears in both changes and increments")
 
+    def exact_key(self, filter_: Mapping[str, Any]) -> bool:
+        """Whether the filter pins one declared key by equality and says nothing else,
+        apart from the caller's own tenant and project."""
+        try:
+            self.validate_cas_key(filter_)
+        except _Refusal:
+            return False
+        named = set(filter_) - {self.tenant_column, self.project_column}
+        keys = [self.primary_key] + [unique.columns for unique in self.unique if not unique.where]
+        return any(key and named <= set(key) for key in keys)
+
+    def may_compare(self, identity: "Identity", sent: Mapping[str, Any]) -> None:
+        """A comparison tells whether the stored value is the same, so a protected
+        column needs the scope that reads it."""
+        if any(self.pii_scope.get(name) for name in sent) and not _has_scope(identity, "udb:pii:read"):
+            raise _missing_scope("udb:pii:read")
+
     def validate_cas_key(self, filter_: Mapping[str, Any]) -> None:
         """CAS must be pinned to an entire declared key, even when another filter
         happens to match exactly one row today."""
@@ -1164,6 +1181,8 @@ class _Entity:
 
     def mutation_inputs(self, identity: "Identity", request: Any) -> dict[str, Any]:
         inputs: dict[str, Any] = {"expected": None}
+        if getattr(request, "skip_unchanged", False):
+            inputs["skip_unchanged"] = True
         filter_: dict[str, Any] | None = None
         if isinstance(request, types_pb2.UpsertRequest):
             try:
@@ -1208,6 +1227,13 @@ def _validate_tx_guards(received: Sequence[types_pb2.Mutation]) -> None:
                 "idempotency_key must be empty or contain no whitespace or control characters",
                 error_pb2.ERROR_KIND_VALIDATION, "idempotency_key",
                 "must be empty or contain no whitespace or control characters",
+            )
+        if mutation.skip_unchanged and operation not in ("upsert", "update"):
+            raise _violation(
+                grpc.StatusCode.INVALID_ARGUMENT, "",
+                "skip_unchanged requires an upsert or update mutation",
+                error_pb2.ERROR_KIND_VALIDATION, f"mutations[{index}].skip_unchanged",
+                "only supported on upsert and update mutations",
             )
         if mutation.require_affected and operation not in ("upsert", "update", "delete"):
             raise _violation(
@@ -2143,6 +2169,8 @@ class Fake:
         tenant = identity.tenant_id
         if insert_only and (request.conflict_fields or len(request.expected.fields) > 0):
             raise _invalid("Insert does not accept conflict_fields or expected")
+        if insert_only and request.skip_unchanged:
+            raise _invalid("Insert creates a new row and has none to compare; use Upsert")
         entity = self._entity(request.message_type)
         try:
             record = _record_of(request)
@@ -2151,6 +2179,7 @@ class Fake:
         record = entity.normalize(record)
         entity.bind_record_scope(record, identity)
         entity.conflict_fields(list(request.conflict_fields))
+        sent = dict(record)
         entity.defaults(record)
         key = entity.key_of(record)
         by_tenant = self._rows.get(entity.message_type, {})
@@ -2181,6 +2210,14 @@ class Fake:
                 raise _refuse(
                     grpc.StatusCode.FAILED_PRECONDITION, "UDB_CAS_CONFLICT",
                     "compare-and-swap precondition failed: a field did not match the current row",
+                )
+        if request.skip_unchanged:
+            entity.may_compare(identity, sent)
+            sent = {name: value for name, value in sent.items() if name not in (entity.tenant_column, entity.project_column)}
+            stored = table.get(key)
+            if stored is not None and entity.live(stored) and _holds(stored, sent):
+                return types_pb2.MutationResponse(
+                    mutation_id=key, unchanged=True, revision=self._revision(identity, entity, key)
                 )
         if entity.soft_delete and not insert_only and entity.soft_delete not in record:
             record[entity.soft_delete] = None
@@ -2261,9 +2298,17 @@ class Fake:
         if expected:
             entity.validate_cas_key(filter_)
         changes = entity.normalize(raw_changes)
+        if request.skip_unchanged:
+            if request.increments:
+                raise _invalid("skip_unchanged compares fixed values; an increment always changes the row")
+            if not entity.exact_key(filter_):
+                raise _invalid("skip_unchanged needs a filter that is exactly the primary key or a declared unique key")
+            entity.may_compare(identity, changes)
         table = self._table(entity.message_type, tenant)
         keys = self._matching_keys(entity, identity, filter_, table)
         self._guard(entity, identity, request, filter_, expected, keys, table)
+        if request.skip_unchanged and len(keys) == 1 and _holds(table[keys[0]], changes):
+            return types_pb2.MutationResponse(unchanged=True, revision=self._revision(identity, entity, keys[0]))
         # Build the entire statement result before publishing it. A late unique or NOT
         # NULL violation rolls back every earlier matched row, like PostgreSQL.
         candidate = {key: row for key, row in table.items() if key not in keys}
@@ -2485,14 +2530,19 @@ class Fake:
     def _tx_request(m: types_pb2.Mutation) -> Any:
         t = types_pb2
         if m.operation in ("upsert", "insert"):
-            request = t.UpsertRequest(message_type=m.message_type, record_json=m.record_json)
+            request = t.UpsertRequest(
+                message_type=m.message_type, record_json=m.record_json, skip_unchanged=m.skip_unchanged
+            )
             if m.HasField("payload"):
                 request.payload.CopyFrom(m.payload)
             if m.HasField("expected"):
                 request.expected.CopyFrom(m.expected)
             return request
         if m.operation == "update":
-            request = t.UpdateRequest(message_type=m.message_type, filter=m.filter, changes=m.changes, expected=m.expected)
+            request = t.UpdateRequest(
+                message_type=m.message_type, filter=m.filter, changes=m.changes, expected=m.expected,
+                skip_unchanged=m.skip_unchanged,
+            )
             request.increments.extend(m.increments)
             return request
         return t.DeleteRequest(message_type=m.message_type, filter=m.filter, expected=m.expected)
@@ -2504,7 +2554,7 @@ class Fake:
         reaches here, so a retry skips the check as on the broker."""
         response = self._apply_tx_mutation_unchecked(identity, m)
         want, affected = m.require_affected, response.affected_rows
-        if want and affected != want:
+        if want and affected != want and not response.unchanged:
             raise _refuse(
                 grpc.StatusCode.NOT_FOUND, "UDB_NO_ROWS_AFFECTED",
                 f"no external compensation was needed: the write matched {affected} row(s) "

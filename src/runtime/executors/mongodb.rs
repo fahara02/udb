@@ -867,8 +867,8 @@ impl MongoDbExecutor {
 
 #[cfg(feature = "mongodb-native")]
 impl MongoDbNativeExecutor {
-    /// Classify a MongoDB driver error into a tagged error string (bug_report.md
-    /// B5). Not-primary / topology errors (codes 10107 NotWritablePrimary, 13435
+    /// Classify a MongoDB driver error into a tagged error string.
+    /// Not-primary / topology errors (codes 10107 NotWritablePrimary, 13435
     /// NotPrimaryNoSecondaryOk, 13436 NotPrimaryOrSecondary, or the
     /// `NotWritablePrimary`/`NotPrimaryOrSecondary` server labels) are transient:
     /// they tag a retryable `Unavailable` with a clean message (no raw BSON blob).

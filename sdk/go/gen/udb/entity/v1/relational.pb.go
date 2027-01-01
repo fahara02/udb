@@ -512,8 +512,14 @@ type UpsertRequest struct {
 	// outlived its lease and was fenced by a newer holder) is rejected fail-closed
 	// with NO write / projection / CDC / audit / idempotency side effect. Unset
 	// (empty `lock_name`) = no fencing (unchanged behaviour).
-	LockName      string `protobuf:"bytes,10,opt,name=lock_name,json=lockName,proto3" json:"lock_name,omitempty"`
-	FencingToken  int64  `protobuf:"varint,11,opt,name=fencing_token,json=fencingToken,proto3" json:"fencing_token,omitempty"`
+	LockName     string `protobuf:"bytes,10,opt,name=lock_name,json=lockName,proto3" json:"lock_name,omitempty"`
+	FencingToken int64  `protobuf:"varint,11,opt,name=fencing_token,json=fencingToken,proto3" json:"fencing_token,omitempty"`
+	// Write nothing when the row already holds every value sent. The current row
+	// is locked and compared by column type first; when nothing differs, no
+	// version, change event, projection, trigger or audit entry is made, and the
+	// answer has `unchanged` set and `affected_rows` 0. A missing or soft-deleted
+	// row is written as usual. Costs one more read, so it is off by default.
+	SkipUnchanged bool `protobuf:"varint,12,opt,name=skip_unchanged,json=skipUnchanged,proto3" json:"skip_unchanged,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -623,6 +629,13 @@ func (x *UpsertRequest) GetFencingToken() int64 {
 		return x.FencingToken
 	}
 	return 0
+}
+
+func (x *UpsertRequest) GetSkipUnchanged() bool {
+	if x != nil {
+		return x.SkipUnchanged
+	}
+	return false
 }
 
 type DeleteRequest struct {
@@ -795,8 +808,17 @@ type UpdateRequest struct {
 	// row, a key that drifted). 0 keeps today's behaviour: the count is reported
 	// in MutationResponse.affected_rows and never checked.
 	RequireAffected uint32 `protobuf:"varint,12,opt,name=require_affected,json=requireAffected,proto3" json:"require_affected,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	// Write nothing when the row already holds every value sent. The current row
+	// is locked and compared by column type first; when nothing differs, no
+	// version, change event, projection, trigger or audit entry is made, and the
+	// answer has `unchanged` set and `affected_rows` 0. A missing or soft-deleted
+	// row is written as usual. Costs one more read, so it is off by default.
+	// Needs a filter that is exactly the primary key or a declared unique key,
+	// and no `increments`; anything else is refused with INVALID_ARGUMENT. An
+	// unchanged row satisfies `require_affected: 1`.
+	SkipUnchanged bool `protobuf:"varint,13,opt,name=skip_unchanged,json=skipUnchanged,proto3" json:"skip_unchanged,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *UpdateRequest) Reset() {
@@ -911,6 +933,13 @@ func (x *UpdateRequest) GetRequireAffected() uint32 {
 		return x.RequireAffected
 	}
 	return 0
+}
+
+func (x *UpdateRequest) GetSkipUnchanged() bool {
+	if x != nil {
+		return x.SkipUnchanged
+	}
+	return false
 }
 
 type ViewDefinition struct {
@@ -1681,7 +1710,7 @@ const file_udb_entity_v1_relational_proto_rawDesc = "" +
 	"\x10include_revision\x18\t \x01(\bR\x0fincludeRevision\x12#\n" +
 	"\rinclude_total\x18\n" +
 	" \x01(\bR\fincludeTotal\x12'\n" +
-	"\x0finclude_deleted\x18\v \x01(\bR\x0eincludeDeleted\"\xe0\x03\n" +
+	"\x0finclude_deleted\x18\v \x01(\bR\x0eincludeDeleted\"\x87\x04\n" +
 	"\rUpsertRequest\x127\n" +
 	"\acontext\x18\x01 \x01(\v2\x1d.udb.entity.v1.RequestContextR\acontext\x12!\n" +
 	"\fmessage_type\x18\x02 \x01(\tR\vmessageType\x12\x1f\n" +
@@ -1695,7 +1724,8 @@ const file_udb_entity_v1_relational_proto_rawDesc = "" +
 	"\bexpected\x18\t \x01(\v2\x17.google.protobuf.StructR\bexpected\x12\x1b\n" +
 	"\tlock_name\x18\n" +
 	" \x01(\tR\blockName\x12#\n" +
-	"\rfencing_token\x18\v \x01(\x03R\ffencingToken\"\x94\x03\n" +
+	"\rfencing_token\x18\v \x01(\x03R\ffencingToken\x12%\n" +
+	"\x0eskip_unchanged\x18\f \x01(\bR\rskipUnchanged\"\x94\x03\n" +
 	"\rDeleteRequest\x127\n" +
 	"\acontext\x18\x01 \x01(\v2\x1d.udb.entity.v1.RequestContextR\acontext\x12!\n" +
 	"\fmessage_type\x18\x02 \x01(\tR\vmessageType\x12/\n" +
@@ -1705,7 +1735,7 @@ const file_udb_entity_v1_relational_proto_rawDesc = "" +
 	"\x11expected_revision\x18\x06 \x01(\tR\x10expectedRevision\x12\x1b\n" +
 	"\tlock_name\x18\a \x01(\tR\blockName\x12#\n" +
 	"\rfencing_token\x18\b \x01(\x03R\ffencingToken\x12)\n" +
-	"\x10require_affected\x18\t \x01(\rR\x0frequireAffected\"\xef\x04\n" +
+	"\x10require_affected\x18\t \x01(\rR\x0frequireAffected\"\x96\x05\n" +
 	"\rUpdateRequest\x127\n" +
 	"\acontext\x18\x01 \x01(\v2\x1d.udb.entity.v1.RequestContextR\acontext\x12!\n" +
 	"\fmessage_type\x18\x02 \x01(\tR\vmessageType\x12/\n" +
@@ -1721,7 +1751,8 @@ const file_udb_entity_v1_relational_proto_rawDesc = "" +
 	"\tlock_name\x18\n" +
 	" \x01(\tR\blockName\x12#\n" +
 	"\rfencing_token\x18\v \x01(\x03R\ffencingToken\x12)\n" +
-	"\x10require_affected\x18\f \x01(\rR\x0frequireAffected\x1a9\n" +
+	"\x10require_affected\x18\f \x01(\rR\x0frequireAffected\x12%\n" +
+	"\x0eskip_unchanged\x18\r \x01(\bR\rskipUnchanged\x1a9\n" +
 	"\tIncrement\x12\x16\n" +
 	"\x06column\x18\x01 \x01(\tR\x06column\x12\x14\n" +
 	"\x05delta\x18\x02 \x01(\x01R\x05delta\"\xc3\x01\n" +

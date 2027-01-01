@@ -29,9 +29,13 @@ use super::support::{
     live_native_service_db_lock, live_pg_pool, live_runtime, migrate_native_service_db,
     require_live_dsn_any,
 };
+use crate::proto::udb::core::webhook::services::v1 as webhook_pb;
+use crate::proto::udb::core::webhook::services::v1::webhook_service_server::WebhookService as _;
 use crate::runtime::native_catalog::native_model;
+use crate::runtime::service::method_security::{scope_claim_context_for_test, test_claim_context};
 use crate::runtime::service::webhook_service::{
-    ALLOW_LOOPBACK_HTTP_DELIVERY_FOR_TEST, WEBHOOK_JOURNAL_READER, run_webhook_delivery_worker_once,
+    ALLOW_LOOPBACK_HTTP_DELIVERY_FOR_TEST, WEBHOOK_JOURNAL_READER, WebhookServiceImpl,
+    run_webhook_delivery_worker_once,
 };
 use crate::runtime::system::SystemCatalogConfig;
 
@@ -466,4 +470,176 @@ async fn webhook_worker_without_endpoints_skips_the_journal_live() {
         reader >= head,
         "the reader moves to the head without reading"
     );
+}
+
+/// A failing callback is readable while it is still being retried, survives a
+/// broker restart without losing its attempt count, and is listed only for its
+/// own tenant.
+#[tokio::test]
+#[ignore = "requires live Postgres (UDB_INTEGRATION_PG_DSN); runs in the CI --ignored live lane"]
+async fn webhook_retry_survives_restart_and_stays_in_its_tenant_live() {
+    if require_live_dsn_any(&[
+        "UDB_LIVE_NATIVE_PG_DSN",
+        "UDB_LIVE_AUTH_PG_DSN",
+        "UDB_INTEGRATION_PG_DSN",
+    ])
+    .is_none()
+    {
+        eprintln!("live Postgres DSN unset — skipping webhook retry seam");
+        return;
+    }
+    let _guard = live_native_service_db_lock().lock().await;
+    let pool = live_pg_pool().await;
+    migrate_native_service_db(&pool).await;
+    let runtime = live_runtime().await;
+    retire_endpoints(&pool, None).await;
+    let catalog = SystemCatalogConfig::current();
+    let head = crate::runtime::cdc::journal::head(&pool, &catalog)
+        .await
+        .expect("journal head");
+    crate::runtime::cdc::journal::advance_reader(&pool, &catalog, WEBHOOK_JOURNAL_READER, head)
+        .await
+        .expect("position the webhook journal reader");
+
+    // A port nothing listens on.
+    let closed = tokio::net::TcpListener::bind("127.0.0.1:0")
+        .await
+        .expect("reserve a port")
+        .local_addr()
+        .expect("address");
+    let tenant = Uuid::new_v4().to_string();
+    let other_tenant = Uuid::new_v4().to_string();
+    let sealed = runtime
+        .encrypt_secret_at_rest("whsec-retry")
+        .expect("seal webhook signing secret");
+    let endpoint = insert_endpoint(&pool, &tenant, &format!("http://{closed}/hook"), &sealed).await;
+    let m = native_model(ENDPOINT_MSG, &["endpoint_id", "url", "max_attempts"]);
+    sqlx::query(&format!(
+        "UPDATE {rel} SET {max} = 3 WHERE {id}::TEXT = $1",
+        rel = m.relation,
+        max = m.q("max_attempts"),
+        id = m.q("endpoint_id"),
+    ))
+    .bind(&endpoint)
+    .execute(&pool)
+    .await
+    .expect("allow three attempts");
+    let event = journal_event(&pool, &tenant, "retry", 1.0).await;
+
+    ALLOW_LOOPBACK_HTTP_DELIVERY_FOR_TEST.store(true, Ordering::SeqCst);
+    let journal = catalog.cdc_journal_relation();
+    let tick = {
+        let (pool, runtime, journal) = (pool.clone(), runtime.clone(), journal.clone());
+        tokio::spawn(async move {
+            loop {
+                let _ = run_webhook_delivery_worker_once(
+                    &reqwest::Client::new(),
+                    &pool,
+                    None,
+                    &journal,
+                    200,
+                    None,
+                    runtime.as_ref(),
+                )
+                .await;
+                tokio::time::sleep(Duration::from_millis(100)).await;
+            }
+        })
+    };
+
+    let service = WebhookServiceImpl::new().with_postgres(Some(pool.clone()));
+    let service_ref = &service;
+    let list = move |claim_tenant: String, body_tenant: String| async move {
+        scope_claim_context_for_test(
+            test_claim_context("svc", &claim_tenant, "", &[], &[]),
+            service_ref.list_deliveries(tonic::Request::new(webhook_pb::ListDeliveriesRequest {
+                tenant_id: body_tenant,
+                ..Default::default()
+            })),
+        )
+        .await
+    };
+    let mut first = None;
+    for _ in 0..100 {
+        let listed = list(tenant.clone(), tenant.clone())
+            .await
+            .expect("list own deliveries")
+            .into_inner();
+        if let Some(row) = listed.deliveries.into_iter().next() {
+            first = Some(row);
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(100)).await;
+    }
+    // The broker stops while a retry is owed.
+    tick.abort();
+    let _ = tick.await;
+    let first = first.expect("a failing delivery is listed while it is retried");
+    assert_eq!(first.status, "FAILED", "{first:?}");
+    assert_eq!(first.event_id, event);
+    assert!(first.attempt_count >= 1 && first.attempt_count < 3);
+    assert!(!first.last_error.is_empty());
+    assert!(first.next_attempt_at.is_some());
+    assert!(first.delivered_at.is_none());
+
+    // Tenant B sees nothing of tenant A, by its own name or by naming A.
+    let other = list(other_tenant.clone(), other_tenant.clone())
+        .await
+        .expect("list as the other tenant")
+        .into_inner();
+    assert!(other.deliveries.is_empty(), "{other:?}");
+    assert_eq!(
+        list(other_tenant.clone(), tenant.clone())
+            .await
+            .expect_err("naming another tenant is refused")
+            .code(),
+        tonic::Code::PermissionDenied
+    );
+
+    // The next broker resumes the row where it was.
+    let (addr, received) = spawn_receiver().await;
+    let m = native_model(ENDPOINT_MSG, &["endpoint_id", "url"]);
+    sqlx::query(&format!(
+        "UPDATE {rel} SET {url} = $2 WHERE {id}::TEXT = $1",
+        rel = m.relation,
+        url = m.q("url"),
+        id = m.q("endpoint_id"),
+    ))
+    .bind(&endpoint)
+    .bind(format!("http://{addr}/hook"))
+    .execute(&pool)
+    .await
+    .expect("point the endpoint at a live receiver");
+    let mut last = None;
+    for _ in 0..100 {
+        run_webhook_delivery_worker_once(
+            &reqwest::Client::new(),
+            &pool,
+            None,
+            &journal,
+            200,
+            None,
+            runtime.as_ref(),
+        )
+        .await
+        .expect("webhook delivery tick");
+        let row = list(tenant.clone(), tenant.clone())
+            .await
+            .expect("list own deliveries")
+            .into_inner()
+            .deliveries
+            .remove(0);
+        if row.status == "DELIVERED" {
+            last = Some(row);
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(200)).await;
+    }
+    ALLOW_LOOPBACK_HTTP_DELIVERY_FOR_TEST.store(false, Ordering::SeqCst);
+    let last = last.expect("the owed retry is delivered after the restart");
+    assert_eq!(last.delivery_id, first.delivery_id, "one row per delivery");
+    assert!(last.attempt_count > first.attempt_count, "{last:?}");
+    assert!(last.next_attempt_at.is_none() && last.delivered_at.is_some());
+    assert_eq!(received.lock().await.len(), 1);
+    retire_endpoints(&pool, Some(tenant.as_str())).await;
 }

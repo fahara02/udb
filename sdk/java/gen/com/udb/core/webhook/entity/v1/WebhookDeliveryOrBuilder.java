@@ -214,4 +214,37 @@ public interface WebhookDeliveryOrBuilder extends
    * <code>.udb.core.common.v1.AuditInfo audit_info = 13 [json_name = "auditInfo", (.udb.core.common.v1.pg_column) = { ... }</code>
    */
   com.udb.core.common.v1.AuditInfoOrBuilder getAuditInfoOrBuilder();
+
+  /**
+   * <pre>
+   * When the next attempt is due; set while the delivery is PENDING or FAILED,
+   * empty once it is DELIVERED or DEAD. `delivered_at` is when it reached that
+   * final state (for DEAD: when the broker gave up).
+   * </pre>
+   *
+   * <code>.google.protobuf.Timestamp next_attempt_at = 14 [json_name = "nextAttemptAt", (.udb.core.common.v1.pg_column) = { ... }</code>
+   * @return Whether the nextAttemptAt field is set.
+   */
+  boolean hasNextAttemptAt();
+  /**
+   * <pre>
+   * When the next attempt is due; set while the delivery is PENDING or FAILED,
+   * empty once it is DELIVERED or DEAD. `delivered_at` is when it reached that
+   * final state (for DEAD: when the broker gave up).
+   * </pre>
+   *
+   * <code>.google.protobuf.Timestamp next_attempt_at = 14 [json_name = "nextAttemptAt", (.udb.core.common.v1.pg_column) = { ... }</code>
+   * @return The nextAttemptAt.
+   */
+  com.google.protobuf.Timestamp getNextAttemptAt();
+  /**
+   * <pre>
+   * When the next attempt is due; set while the delivery is PENDING or FAILED,
+   * empty once it is DELIVERED or DEAD. `delivered_at` is when it reached that
+   * final state (for DEAD: when the broker gave up).
+   * </pre>
+   *
+   * <code>.google.protobuf.Timestamp next_attempt_at = 14 [json_name = "nextAttemptAt", (.udb.core.common.v1.pg_column) = { ... }</code>
+   */
+  com.google.protobuf.TimestampOrBuilder getNextAttemptAtOrBuilder();
 }

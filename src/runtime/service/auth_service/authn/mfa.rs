@@ -16,7 +16,7 @@ pub(crate) fn otp_dev_echo_resolved(env_opt_in: bool, is_production: bool) -> bo
 /// `SendPhoneVerification` responses. Resolved once from `UDB_OTP_DEV_ECHO` (a
 /// dev/conformance affordance — must NEVER export proof material in production).
 /// Fail-closed in production posture regardless of the env var. This is the SINGLE
-/// chokepoint every echo site reads. bug_report.md F/Lane-2.
+/// chokepoint every echo site reads.
 pub(crate) fn otp_dev_echo_enabled() -> bool {
     static ENABLED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *ENABLED.get_or_init(|| {

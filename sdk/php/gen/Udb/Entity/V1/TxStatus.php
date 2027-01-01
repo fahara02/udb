@@ -51,6 +51,13 @@ class TxStatus extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>int32 code = 7 [json_name = "code"];</code>
      */
     protected $code = 0;
+    /**
+     * The mutation asked for `skip_unchanged` and its row already held every
+     * value sent: nothing was written for it.
+     *
+     * Generated from protobuf field <code>bool unchanged = 8 [json_name = "unchanged"];</code>
+     */
+    protected $unchanged = false;
 
     /**
      * Constructor.
@@ -72,6 +79,9 @@ class TxStatus extends \Google\Protobuf\Internal\Message
      *           Original refusal, also carried in the terminal gRPC trailer. Classify this
      *           detail/code instead of matching the human-readable message.
      *     @type int $code
+     *     @type bool $unchanged
+     *           The mutation asked for `skip_unchanged` and its row already held every
+     *           value sent: nothing was written for it.
      * }
      */
     public function __construct($data = NULL) {
@@ -267,6 +277,34 @@ class TxStatus extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkInt32($var);
         $this->code = $var;
+
+        return $this;
+    }
+
+    /**
+     * The mutation asked for `skip_unchanged` and its row already held every
+     * value sent: nothing was written for it.
+     *
+     * Generated from protobuf field <code>bool unchanged = 8 [json_name = "unchanged"];</code>
+     * @return bool
+     */
+    public function getUnchanged()
+    {
+        return $this->unchanged;
+    }
+
+    /**
+     * The mutation asked for `skip_unchanged` and its row already held every
+     * value sent: nothing was written for it.
+     *
+     * Generated from protobuf field <code>bool unchanged = 8 [json_name = "unchanged"];</code>
+     * @param bool $var
+     * @return $this
+     */
+    public function setUnchanged($var)
+    {
+        GPBUtil::checkBool($var);
+        $this->unchanged = $var;
 
         return $this;
     }

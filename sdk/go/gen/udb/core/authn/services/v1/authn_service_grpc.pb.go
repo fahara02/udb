@@ -38,6 +38,11 @@ const (
 	AuthnService_Logout_FullMethodName                               = "/udb.core.authn.services.v1.AuthnService/Logout"
 	AuthnService_ChangePassword_FullMethodName                       = "/udb.core.authn.services.v1.AuthnService/ChangePassword"
 	AuthnService_ValidateToken_FullMethodName                        = "/udb.core.authn.services.v1.AuthnService/ValidateToken"
+	AuthnService_SetQuickUnlockPin_FullMethodName                    = "/udb.core.authn.services.v1.AuthnService/SetQuickUnlockPin"
+	AuthnService_VerifyQuickUnlockPin_FullMethodName                 = "/udb.core.authn.services.v1.AuthnService/VerifyQuickUnlockPin"
+	AuthnService_RemoveQuickUnlockPin_FullMethodName                 = "/udb.core.authn.services.v1.AuthnService/RemoveQuickUnlockPin"
+	AuthnService_AdminResetQuickUnlockPin_FullMethodName             = "/udb.core.authn.services.v1.AuthnService/AdminResetQuickUnlockPin"
+	AuthnService_GetQuickUnlockPinStatus_FullMethodName              = "/udb.core.authn.services.v1.AuthnService/GetQuickUnlockPinStatus"
 	AuthnService_CreateSession_FullMethodName                        = "/udb.core.authn.services.v1.AuthnService/CreateSession"
 	AuthnService_RefreshSession_FullMethodName                       = "/udb.core.authn.services.v1.AuthnService/RefreshSession"
 	AuthnService_GetSession_FullMethodName                           = "/udb.core.authn.services.v1.AuthnService/GetSession"
@@ -326,6 +331,62 @@ type AuthnServiceClient interface {
 	// Idempotency fields: no declared method replay contract.
 	// End UDB contract.
 	ValidateToken(ctx context.Context, in *ValidateTokenRequest, opts ...grpc.CallOption) (*ValidateTokenResponse, error)
+	// Set or replace the caller's own quick-unlock PIN, after the current password
+	// or a fresh second factor. People only. Needs no scope: it is the caller's
+	// own account.
+	// UDB contract: /udb.core.authn.services.v1.AuthnService/SetQuickUnlockPin
+	// Listener: control plane.
+	// Scopes: udb:authn:quick-unlock.
+	// Credential types: BEARER_JWT (1), SESSION (2).
+	// Operation kind: mutation.
+	// Idempotency: no automatic mutation replay; a server-generated key alone does not permit retry.
+	// Idempotency fields: no declared method replay contract.
+	// End UDB contract.
+	SetQuickUnlockPin(ctx context.Context, in *SetQuickUnlockPinRequest, opts ...grpc.CallOption) (*SetQuickUnlockPinResponse, error)
+	// Whether the calling, open session may be unlocked. Never signs anybody in,
+	// issues or extends no token, is no second factor and no step-up. Wrong tries
+	// are counted in the database; at the tenant's limit the PIN is locked until a
+	// new full sign-in or an admin reset.
+	// UDB contract: /udb.core.authn.services.v1.AuthnService/VerifyQuickUnlockPin
+	// Listener: control plane.
+	// Scopes: udb:authn:quick-unlock.
+	// Credential types: BEARER_JWT (1), SESSION (2).
+	// Operation kind: mutation.
+	// Idempotency: no automatic mutation replay; a server-generated key alone does not permit retry.
+	// Idempotency fields: no declared method replay contract.
+	// End UDB contract.
+	VerifyQuickUnlockPin(ctx context.Context, in *VerifyQuickUnlockPinRequest, opts ...grpc.CallOption) (*VerifyQuickUnlockPinResponse, error)
+	// Remove the caller's own quick-unlock PIN.
+	// UDB contract: /udb.core.authn.services.v1.AuthnService/RemoveQuickUnlockPin
+	// Listener: control plane.
+	// Scopes: udb:authn:quick-unlock.
+	// Credential types: BEARER_JWT (1), SESSION (2).
+	// Operation kind: destructive.
+	// Idempotency: no automatic mutation replay; a server-generated key alone does not permit retry.
+	// Idempotency fields: no declared method replay contract.
+	// End UDB contract.
+	RemoveQuickUnlockPin(ctx context.Context, in *RemoveQuickUnlockPinRequest, opts ...grpc.CallOption) (*RemoveQuickUnlockPinResponse, error)
+	// A tenant admin clears a person's PIN. The admin never sets or learns one.
+	// UDB contract: /udb.core.authn.services.v1.AuthnService/AdminResetQuickUnlockPin
+	// Listener: control plane.
+	// Scopes: udb:authn:admin-reset-quick-unlock-pin.
+	// Credential types: BEARER_JWT (1), SESSION (2).
+	// Operation kind: destructive.
+	// Idempotency: no automatic mutation replay; a server-generated key alone does not permit retry.
+	// Idempotency fields: no declared method replay contract.
+	// End UDB contract.
+	AdminResetQuickUnlockPin(ctx context.Context, in *AdminResetQuickUnlockPinRequest, opts ...grpc.CallOption) (*AdminResetQuickUnlockPinResponse, error)
+	// Whether a PIN is set and locked: the person's own, or for a tenant admin
+	// another person's. Never the hash.
+	// UDB contract: /udb.core.authn.services.v1.AuthnService/GetQuickUnlockPinStatus
+	// Listener: control plane.
+	// Scopes: udb:authn:read-quick-unlock-pin.
+	// Credential types: BEARER_JWT (1), SESSION (2).
+	// Operation kind: read_only.
+	// Idempotency: read-only unary calls may retry transient failures.
+	// Idempotency fields: no declared method replay contract.
+	// End UDB contract.
+	GetQuickUnlockPinStatus(ctx context.Context, in *GetQuickUnlockPinStatusRequest, opts ...grpc.CallOption) (*GetQuickUnlockPinStatusResponse, error)
 	// ── Session management ───────────────────────────────────────────────────
 	// UDB contract: /udb.core.authn.services.v1.AuthnService/CreateSession
 	// Listener: control plane.
@@ -1344,6 +1405,56 @@ func (c *authnServiceClient) ValidateToken(ctx context.Context, in *ValidateToke
 	return out, nil
 }
 
+func (c *authnServiceClient) SetQuickUnlockPin(ctx context.Context, in *SetQuickUnlockPinRequest, opts ...grpc.CallOption) (*SetQuickUnlockPinResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SetQuickUnlockPinResponse)
+	err := c.cc.Invoke(ctx, AuthnService_SetQuickUnlockPin_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authnServiceClient) VerifyQuickUnlockPin(ctx context.Context, in *VerifyQuickUnlockPinRequest, opts ...grpc.CallOption) (*VerifyQuickUnlockPinResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(VerifyQuickUnlockPinResponse)
+	err := c.cc.Invoke(ctx, AuthnService_VerifyQuickUnlockPin_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authnServiceClient) RemoveQuickUnlockPin(ctx context.Context, in *RemoveQuickUnlockPinRequest, opts ...grpc.CallOption) (*RemoveQuickUnlockPinResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(RemoveQuickUnlockPinResponse)
+	err := c.cc.Invoke(ctx, AuthnService_RemoveQuickUnlockPin_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authnServiceClient) AdminResetQuickUnlockPin(ctx context.Context, in *AdminResetQuickUnlockPinRequest, opts ...grpc.CallOption) (*AdminResetQuickUnlockPinResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(AdminResetQuickUnlockPinResponse)
+	err := c.cc.Invoke(ctx, AuthnService_AdminResetQuickUnlockPin_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authnServiceClient) GetQuickUnlockPinStatus(ctx context.Context, in *GetQuickUnlockPinStatusRequest, opts ...grpc.CallOption) (*GetQuickUnlockPinStatusResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetQuickUnlockPinStatusResponse)
+	err := c.cc.Invoke(ctx, AuthnService_GetQuickUnlockPinStatus_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *authnServiceClient) CreateSession(ctx context.Context, in *CreateSessionRequest, opts ...grpc.CallOption) (*CreateSessionResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(CreateSessionResponse)
@@ -2117,6 +2228,22 @@ type AuthnServiceServer interface {
 	ChangePassword(context.Context, *ChangePasswordRequest) (*ChangePasswordResponse, error)
 	// ── Token validation (called by gateway + per-service interceptors) ───────
 	ValidateToken(context.Context, *ValidateTokenRequest) (*ValidateTokenResponse, error)
+	// Set or replace the caller's own quick-unlock PIN, after the current password
+	// or a fresh second factor. People only. Needs no scope: it is the caller's
+	// own account.
+	SetQuickUnlockPin(context.Context, *SetQuickUnlockPinRequest) (*SetQuickUnlockPinResponse, error)
+	// Whether the calling, open session may be unlocked. Never signs anybody in,
+	// issues or extends no token, is no second factor and no step-up. Wrong tries
+	// are counted in the database; at the tenant's limit the PIN is locked until a
+	// new full sign-in or an admin reset.
+	VerifyQuickUnlockPin(context.Context, *VerifyQuickUnlockPinRequest) (*VerifyQuickUnlockPinResponse, error)
+	// Remove the caller's own quick-unlock PIN.
+	RemoveQuickUnlockPin(context.Context, *RemoveQuickUnlockPinRequest) (*RemoveQuickUnlockPinResponse, error)
+	// A tenant admin clears a person's PIN. The admin never sets or learns one.
+	AdminResetQuickUnlockPin(context.Context, *AdminResetQuickUnlockPinRequest) (*AdminResetQuickUnlockPinResponse, error)
+	// Whether a PIN is set and locked: the person's own, or for a tenant admin
+	// another person's. Never the hash.
+	GetQuickUnlockPinStatus(context.Context, *GetQuickUnlockPinStatusRequest) (*GetQuickUnlockPinStatusResponse, error)
 	// ── Session management ───────────────────────────────────────────────────
 	CreateSession(context.Context, *CreateSessionRequest) (*CreateSessionResponse, error)
 	RefreshSession(context.Context, *RefreshSessionRequest) (*RefreshSessionResponse, error)
@@ -2432,6 +2559,21 @@ func (UnimplementedAuthnServiceServer) ChangePassword(context.Context, *ChangePa
 }
 func (UnimplementedAuthnServiceServer) ValidateToken(context.Context, *ValidateTokenRequest) (*ValidateTokenResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ValidateToken not implemented")
+}
+func (UnimplementedAuthnServiceServer) SetQuickUnlockPin(context.Context, *SetQuickUnlockPinRequest) (*SetQuickUnlockPinResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method SetQuickUnlockPin not implemented")
+}
+func (UnimplementedAuthnServiceServer) VerifyQuickUnlockPin(context.Context, *VerifyQuickUnlockPinRequest) (*VerifyQuickUnlockPinResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method VerifyQuickUnlockPin not implemented")
+}
+func (UnimplementedAuthnServiceServer) RemoveQuickUnlockPin(context.Context, *RemoveQuickUnlockPinRequest) (*RemoveQuickUnlockPinResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method RemoveQuickUnlockPin not implemented")
+}
+func (UnimplementedAuthnServiceServer) AdminResetQuickUnlockPin(context.Context, *AdminResetQuickUnlockPinRequest) (*AdminResetQuickUnlockPinResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method AdminResetQuickUnlockPin not implemented")
+}
+func (UnimplementedAuthnServiceServer) GetQuickUnlockPinStatus(context.Context, *GetQuickUnlockPinStatusRequest) (*GetQuickUnlockPinStatusResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetQuickUnlockPinStatus not implemented")
 }
 func (UnimplementedAuthnServiceServer) CreateSession(context.Context, *CreateSessionRequest) (*CreateSessionResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method CreateSession not implemented")
@@ -3004,6 +3146,96 @@ func _AuthnService_ValidateToken_Handler(srv interface{}, ctx context.Context, d
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(AuthnServiceServer).ValidateToken(ctx, req.(*ValidateTokenRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _AuthnService_SetQuickUnlockPin_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SetQuickUnlockPinRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthnServiceServer).SetQuickUnlockPin(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AuthnService_SetQuickUnlockPin_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthnServiceServer).SetQuickUnlockPin(ctx, req.(*SetQuickUnlockPinRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _AuthnService_VerifyQuickUnlockPin_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(VerifyQuickUnlockPinRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthnServiceServer).VerifyQuickUnlockPin(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AuthnService_VerifyQuickUnlockPin_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthnServiceServer).VerifyQuickUnlockPin(ctx, req.(*VerifyQuickUnlockPinRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _AuthnService_RemoveQuickUnlockPin_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RemoveQuickUnlockPinRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthnServiceServer).RemoveQuickUnlockPin(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AuthnService_RemoveQuickUnlockPin_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthnServiceServer).RemoveQuickUnlockPin(ctx, req.(*RemoveQuickUnlockPinRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _AuthnService_AdminResetQuickUnlockPin_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AdminResetQuickUnlockPinRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthnServiceServer).AdminResetQuickUnlockPin(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AuthnService_AdminResetQuickUnlockPin_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthnServiceServer).AdminResetQuickUnlockPin(ctx, req.(*AdminResetQuickUnlockPinRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _AuthnService_GetQuickUnlockPinStatus_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetQuickUnlockPinStatusRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthnServiceServer).GetQuickUnlockPinStatus(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AuthnService_GetQuickUnlockPinStatus_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthnServiceServer).GetQuickUnlockPinStatus(ctx, req.(*GetQuickUnlockPinStatusRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -4368,6 +4600,26 @@ var AuthnService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ValidateToken",
 			Handler:    _AuthnService_ValidateToken_Handler,
+		},
+		{
+			MethodName: "SetQuickUnlockPin",
+			Handler:    _AuthnService_SetQuickUnlockPin_Handler,
+		},
+		{
+			MethodName: "VerifyQuickUnlockPin",
+			Handler:    _AuthnService_VerifyQuickUnlockPin_Handler,
+		},
+		{
+			MethodName: "RemoveQuickUnlockPin",
+			Handler:    _AuthnService_RemoveQuickUnlockPin_Handler,
+		},
+		{
+			MethodName: "AdminResetQuickUnlockPin",
+			Handler:    _AuthnService_AdminResetQuickUnlockPin_Handler,
+		},
+		{
+			MethodName: "GetQuickUnlockPinStatus",
+			Handler:    _AuthnService_GetQuickUnlockPinStatus_Handler,
 		},
 		{
 			MethodName: "CreateSession",

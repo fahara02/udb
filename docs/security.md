@@ -101,6 +101,10 @@ account your deployment signs in with one:
 do that before you update, set `UDB_SERVER_OPERATIONS_PLATFORM_ADMIN_ONLY=false` for
 the time being: the old behaviour returns, and the broker logs a warning each time.
 
+For the six schema calls there is a smaller right, limited to one project:
+`udb:schema:migrate:<project>` and `udb:schema:approve:<project>`
+([service-accounts.md](service-accounts.md#an-account-that-changes-one-projects-schema)).
+
 A few habits keep tokens safe: use short token TTLs (time-to-live) for
 privileged workflows, rotate keys through JWKS (JSON Web Key Set) where you can,
 and keep private keys in a secret manager rather than in config files.
@@ -202,6 +206,30 @@ Other bearer refusals (a bad signature, a wrong issuer or audience) keep
 `UdbRpcException` (PHP), `UdbError::is_token_expired` / `is_token_revoked`
 (Rust), `UdbAuthClient.isTokenExpired(e)` / `isTokenRevoked(e)` (Java) and
 `UdbAuthClient.IsTokenExpired(e)` / `IsTokenRevoked(e)` (C#).
+
+### A role taken away
+
+A role that is removed from a person ends its rights at the person's next call,
+on every listener, not when the access token expires. This covers the role
+itself and every scope that role put into the token.
+
+The broker compares the token with the role bindings it holds in memory, so it
+costs no database round trip. A change made on another broker node is seen when
+that node reloads its policy (`UDB_AUTHZ_SNAPSHOT_TTL_SECS`). A role granted
+after a token was issued arrives with the next token; a call never gains more
+than its token says.
+
+These stay as the token or key says:
+
+| Credential | Why |
+|---|---|
+| Service accounts and API keys | Their scopes come from a grant, which is checked on its own. Their roles end with the token. |
+| Delegated job tokens | Limited to the job, and short lived |
+| Tokens of another issuer | Their roles come from that identity provider and need not be stored in UDB |
+
+A broker that has not read its policy from the database keeps the token's roles,
+and so does a deployment that starts only the data listener with every native
+service off. A platform admin whose role is gone is refused outright.
 
 ## Authorization
 
@@ -473,6 +501,20 @@ the stream; clients reconnect to establish a fresh scope-derived topic filter.
 Malformed or no-longer-retained cursors are errors, and an unavailable topic
 policy generation or journal read/decode failure terminates delivery rather than
 falling back to open access, epoch replay, or a false-idle stream.
+
+### Reading one tenant's trail
+
+A tenant's admin or one of its services can read the tenant's own entries:
+
+| What | RPC | Narrow scope |
+|---|---|---|
+| Admin operations | `DataBroker/ListAdminAuditLogs` | `udb:audit:list-admin-logs` |
+| Access decisions | `AuthzService/ListAccessDecisionAudits` | `udb:authz:list-access-decision-audits` |
+
+The tenant is always the one of the verified credential. Naming another tenant
+is refused, and entries of another tenant or without a tenant are never
+returned. A platform admin reads as before. With the narrow admin-log scope,
+protected fields in `request_json` are returned as stored, not decrypted.
 
 ## Compliance Profiles
 

@@ -16,10 +16,12 @@ use super::super::native_helpers::{
 };
 use super::WebhookServiceImpl;
 use super::config::{
-    TOPIC_ENDPOINT_CREATED, TOPIC_ENDPOINT_DELETED, TOPIC_ENDPOINT_UPDATED, clamp_max_attempts,
+    STATUS_DEAD, STATUS_PENDING, TOPIC_ENDPOINT_CREATED, TOPIC_ENDPOINT_DELETED,
+    TOPIC_ENDPOINT_UPDATED, clamp_max_attempts,
 };
 use super::errors::{
-    webhook_endpoint_not_found_status, webhook_internal_status, webhook_required_field,
+    webhook_delivery_not_found_status, webhook_endpoint_not_found_status, webhook_internal_status,
+    webhook_required_field,
 };
 use super::events::emit_event_in_tx;
 use super::model::{
@@ -302,6 +304,9 @@ pub(crate) async fn update_endpoint(
     let metadata = request.metadata().clone();
     let req = request.into_inner();
     validate_request_tenant(&metadata, &req.tenant_id)?;
+    if !req.redeliver_delivery_id.is_empty() {
+        return redeliver(svc, req).await;
+    }
     // A changed URL is SSRF-revalidated before it can be stored.
     if !req.url.trim().is_empty() {
         validate_webhook_target_url(&req.url)?;
@@ -432,6 +437,158 @@ pub(crate) async fn update_endpoint(
         message: "webhook endpoint updated".to_string(),
         error: None,
     }))
+}
+
+/// `UpdateEndpoint { redeliver_delivery_id }`: queue an abandoned delivery to
+/// be sent again with a fresh attempt budget. The last failure stays on the row
+/// until the next attempt replaces it.
+async fn redeliver(
+    svc: &WebhookServiceImpl,
+    req: webhook_pb::UpdateEndpointRequest,
+) -> Result<Response<webhook_pb::UpdateEndpointResponse>, Status> {
+    require_redelivery_only(&req)?;
+    let _admit = native_admit_on(
+        svc.channels.as_ref(),
+        &svc.metrics,
+        "webhook",
+        OperationChannel::Admin,
+        &req.tenant_id,
+        None,
+    )
+    .await?;
+    let tenant_id = parse_uuid("tenant_id", &req.tenant_id)?.to_string();
+    let endpoint_id = parse_uuid("endpoint_id", &req.endpoint_id)?.to_string();
+    let delivery_id = parse_uuid("redeliver_delivery_id", &req.redeliver_delivery_id)?.to_string();
+    let pool = svc.require_pool()?;
+    let endpoint = endpoint_model();
+    let delivery = delivery_model();
+    let failed = |err: sqlx::Error| {
+        webhook_internal_status(
+            "redeliver_webhook",
+            format!("queue webhook redelivery failed: {err}"),
+        )
+    };
+    let mut tx = crate::runtime::system_scope::tenant(pool, &tenant_id)
+        .begin()
+        .await
+        .map_err(failed)?;
+    let active: Option<bool> = sqlx::query_scalar(&format!(
+        "SELECT {active} FROM {rel} \
+         WHERE {endpoint_id} = $1::UUID AND {tenant_id} = $2::UUID AND {deleted} IS NULL",
+        active = endpoint.q("active"),
+        rel = endpoint.relation,
+        endpoint_id = endpoint.q("endpoint_id"),
+        tenant_id = endpoint.q("tenant_id"),
+        deleted = endpoint.q("deleted_at"),
+    ))
+    .bind(&endpoint_id)
+    .bind(&tenant_id)
+    .fetch_optional(&mut *tx)
+    .await
+    .map_err(failed)?;
+    match active {
+        None => return Err(webhook_endpoint_not_found_status("redeliver")),
+        Some(false) => {
+            return Err(crate::runtime::executor_utils::failed_precondition_fields(
+                "the endpoint is inactive, so nothing can be sent to it; activate it first",
+                [("endpoint_id", "must name an active endpoint")],
+            ));
+        }
+        Some(true) => {}
+    }
+    let queued = sqlx::query(&format!(
+        "UPDATE {rel} SET {status} = $4, {attempts} = 0, {next} = now(), {delivered} = NULL \
+         WHERE {delivery_id} = $1::UUID AND {tenant_id} = $2::UUID \
+           AND {endpoint_id} = $3::UUID AND {status} = $5",
+        rel = delivery.relation,
+        status = delivery.q("status"),
+        attempts = delivery.q("attempt_count"),
+        next = delivery.q("next_attempt_at"),
+        delivered = delivery.q("delivered_at"),
+        delivery_id = delivery.q("delivery_id"),
+        tenant_id = delivery.q("tenant_id"),
+        endpoint_id = delivery.q("endpoint_id"),
+    ))
+    .bind(&delivery_id)
+    .bind(&tenant_id)
+    .bind(&endpoint_id)
+    .bind(STATUS_PENDING)
+    .bind(STATUS_DEAD)
+    .execute(&mut *tx)
+    .await
+    .map_err(failed)?;
+    if queued.rows_affected() == 0 {
+        let status: Option<String> = sqlx::query_scalar(&format!(
+            "SELECT {status} FROM {rel} \
+             WHERE {delivery_id} = $1::UUID AND {tenant_id} = $2::UUID \
+               AND {endpoint_id} = $3::UUID",
+            status = delivery.q("status"),
+            rel = delivery.relation,
+            delivery_id = delivery.q("delivery_id"),
+            tenant_id = delivery.q("tenant_id"),
+            endpoint_id = delivery.q("endpoint_id"),
+        ))
+        .bind(&delivery_id)
+        .bind(&tenant_id)
+        .bind(&endpoint_id)
+        .fetch_optional(&mut *tx)
+        .await
+        .map_err(failed)?;
+        return Err(match status {
+            None => webhook_delivery_not_found_status(),
+            Some(status) => crate::runtime::executor_utils::failed_precondition_fields(
+                format!("only a DEAD delivery can be sent again; this one is {status}"),
+                [("redeliver_delivery_id", "must name a DEAD delivery")],
+            ),
+        });
+    }
+    emit_event_in_tx(
+        svc,
+        &mut tx,
+        TOPIC_ENDPOINT_UPDATED,
+        &endpoint_id,
+        &tenant_id,
+        serde_json::json!({
+            "tenant_id": tenant_id,
+            "endpoint_id": endpoint_id,
+            "redeliver_delivery_id": delivery_id,
+        }),
+    )
+    .await
+    .map_err(|err| {
+        webhook_internal_status(
+            "redeliver_webhook_event",
+            format!("webhook redelivery event enqueue failed: {err}"),
+        )
+    })?;
+    tx.commit().await.map_err(failed)?;
+    Ok(Response::new(webhook_pb::UpdateEndpointResponse {
+        message: "webhook delivery queued to be sent again".to_string(),
+        error: None,
+    }))
+}
+
+/// A redelivery call changes nothing about the endpoint: a field sent with it
+/// would be ignored, so it is refused.
+pub(super) fn require_redelivery_only(
+    req: &webhook_pb::UpdateEndpointRequest,
+) -> Result<(), Status> {
+    if !req.url.is_empty()
+        || !req.topic_pattern.is_empty()
+        || !req.description.is_empty()
+        || req.active
+        || req.max_attempts != 0
+        || req.update_mask.is_some()
+    {
+        return Err(crate::runtime::executor_utils::invalid_argument_fields(
+            "redeliver_delivery_id cannot be combined with an endpoint change",
+            [(
+                "redeliver_delivery_id",
+                "send it with tenant_id and endpoint_id only",
+            )],
+        ));
+    }
+    Ok(())
 }
 
 pub(crate) async fn delete_endpoint(
@@ -573,7 +730,7 @@ pub(crate) async fn list_deliveries(
         })?;
     let rows = sqlx::query(&format!(
         "SELECT {projection} FROM {rel} {where_clause} \
-         ORDER BY {delivered_at} DESC NULLS LAST, {delivery_id} LIMIT $4 OFFSET $5",
+         ORDER BY {delivered_at} DESC NULLS FIRST, {delivery_id} LIMIT $4 OFFSET $5",
         delivered_at = m.q("delivered_at"),
         delivery_id = m.q("delivery_id"),
     ))

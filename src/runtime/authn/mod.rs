@@ -115,6 +115,12 @@ pub fn session_hash_from_jti(jti: &str, hash_key: &[u8]) -> Option<String> {
     }
 }
 
+/// Whether a token id names a login session or a refresh family: the ids UDB
+/// gives the tokens of its own sign-ins.
+pub(crate) fn is_sign_in_token_id(jti: &str) -> bool {
+    jti.trim().starts_with("rtf_") || session_hash_from_jti(jti, b"").is_some()
+}
+
 /// A short, non-secret lookup prefix for an API key (the part before the dot in
 /// `udbk_<prefix>.<secret>`), used to index the row without exposing the secret.
 pub fn api_key_prefix(raw_key: &str) -> String {
@@ -367,6 +373,10 @@ pub struct ApiKeyRecord {
     /// Per-day request budget (`rate_limit_per_day` column). Carried for
     /// completeness/audit; `0` = no per-key override.
     pub rate_limit_per_day: i64,
+    /// Set on a key that was rotated with an overlap: the successor's prefix.
+    /// Such a key only runs out (`expires_at_unix`) or is revoked; it is not
+    /// updated or rotated again. Stored in `metadata_json`.
+    pub rotated_to: String,
 }
 
 impl ApiKeyRecord {
@@ -1058,6 +1068,7 @@ fn api_key_from_row(row: &sqlx::postgres::PgRow) -> Result<ApiKeyRecord, sqlx::E
         revoked_at_unix: row.try_get::<i64, _>("revoked_at_unix")?.max(0) as u64,
         rate_limit_per_minute: row.try_get("rate_limit_per_minute")?,
         rate_limit_per_day: row.try_get("rate_limit_per_day")?,
+        rotated_to: row_string(row, "rotated_to")?,
     })
 }
 
@@ -1225,6 +1236,18 @@ pub trait ApiKeyStore: Send + Sync {
         _previous: &ApiKeyRecord,
         _new_record: ApiKeyRecord,
         _now_unix: u64,
+    ) -> Result<(), ApiKeyMutationError> {
+        Err(ApiKeyMutationError::Unsupported)
+    }
+
+    /// [`Self::rotate_scoped`] that lets the predecessor keep working for
+    /// `overlap_secs` more instead of revoking it.
+    async fn rotate_with_overlap(
+        &self,
+        _previous: &ApiKeyRecord,
+        _new_record: ApiKeyRecord,
+        _now_unix: u64,
+        _overlap_secs: u64,
     ) -> Result<(), ApiKeyMutationError> {
         Err(ApiKeyMutationError::Unsupported)
     }
@@ -2896,10 +2919,13 @@ pub struct PostgresApiKeyStore {
 }
 
 fn api_key_write_op(record: &ApiKeyRecord, status: ApiKeyStatus) -> Result<LogicalWrite, String> {
-    let metadata_json = serde_json::json!({
+    let mut metadata_json = serde_json::json!({
         "service_identity": record.service_identity,
         "grant_revision": record.grant_revision,
     });
+    if !record.rotated_to.is_empty() {
+        metadata_json["rotated_to"] = serde_json::Value::String(record.rotated_to.clone());
+    }
     let mut row = LogicalRecord::new();
     row.insert(
         "key_prefix".to_string(),
@@ -3018,6 +3044,58 @@ fn api_key_write_op(record: &ApiKeyRecord, status: ApiKeyStatus) -> Result<Logic
 }
 
 impl PostgresApiKeyStore {
+    /// Insert the successor and end the predecessor in one transaction: revoke
+    /// it, or with `overlap_secs` set its expiry that far ahead (never later
+    /// than the expiry it already had).
+    async fn swap_key(
+        &self,
+        previous: &ApiKeyRecord,
+        new_record: ApiKeyRecord,
+        now_unix: u64,
+        overlap_secs: u64,
+    ) -> Result<(), ApiKeyMutationError> {
+        if previous.key_hash.is_empty()
+            || previous.principal_id != new_record.principal_id
+            || previous.tenant_id != new_record.tenant_id
+            || previous.project_id != new_record.project_id
+            || previous.expires_at_unix != new_record.expires_at_unix
+            || previous.key_hash == new_record.key_hash
+            || previous.key_prefix == new_record.key_prefix
+            || !previous.rotated_to.is_empty()
+            || new_record.revoked_at_unix != 0
+        {
+            return Err(ApiKeyMutationError::Stale);
+        }
+        let keep = (overlap_secs > 0).then(|| {
+            (
+                overlap_end(previous.expires_at_unix, now_unix, overlap_secs),
+                new_record.key_prefix.clone(),
+            )
+        });
+        let storage =
+            |err| ApiKeyMutationError::Storage(format!("rotate API key transaction failed: {err}"));
+        let mut tx = self.pool.begin().await.map_err(storage)?;
+        if let Err(err) = self
+            .revoke_predecessor_on(&mut tx, previous, now_unix, true, keep)
+            .await
+        {
+            tx.rollback().await.map_err(storage)?;
+            return Err(err);
+        }
+        let mut insert = api_key_write_op(&new_record, ApiKeyStatus::Active)
+            .map_err(ApiKeyMutationError::Storage)?;
+        insert.conflict = ConflictStrategy::Error;
+        let inserted = execute_typed_write_on(&mut *tx, insert)
+            .await
+            .map_err(ApiKeyMutationError::Storage)?;
+        if inserted != 1 {
+            tx.rollback().await.map_err(storage)?;
+            return Err(ApiKeyMutationError::Stale);
+        }
+        tx.commit().await.map_err(storage)?;
+        Ok(())
+    }
+
     /// Both mutation paths lock the same immutable predecessor. Expiry is
     /// evaluated AFTER the row lock, using DB wall time rather than tx-start
     /// time. Standalone revocation intentionally remains valid after expiry.
@@ -3027,6 +3105,8 @@ impl PostgresApiKeyStore {
         previous: &ApiKeyRecord,
         now_unix: u64,
         rotating: bool,
+        // Rotation with an overlap: (when the predecessor ends, successor prefix).
+        keep_until: Option<(u64, String)>,
     ) -> Result<(), ApiKeyMutationError> {
         let rel = self.relation();
         let m = &self.model;
@@ -3075,15 +3155,30 @@ impl PostgresApiKeyStore {
             let per_minute = m.q("rate_limit_per_minute");
             let per_day = m.q("rate_limit_per_day");
             format!(
-                " AND {scopes}::jsonb = $9::jsonb \
+                " AND ({metadata}::jsonb->>'rotated_to') IS NULL \
+                 AND {scopes}::jsonb = $9::jsonb \
                  AND COALESCE(NULLIF({metadata}::jsonb->>'grant_revision', ''), '0') = $10 \
                  AND {per_minute}::bigint = $11 AND {per_day}::bigint = $12"
             )
         } else {
             String::new()
         };
+        // `$7` is the instant of the transition: the revocation time, or the
+        // expiry the overlap gives the predecessor.
+        let assignments = if keep_until.is_some() {
+            let metadata = m.q("metadata_json");
+            format!(
+                "{expires} = to_timestamp($7::DOUBLE PRECISION), \
+                 {metadata} = (COALESCE({metadata}::jsonb, '{{}}'::jsonb) \
+                     || jsonb_build_object('rotated_to', $13::TEXT))"
+            )
+        } else {
+            format!(
+                "{status} = 'REVOKED', {deleted} = to_timestamp($7::DOUBLE PRECISION), {deleted_by} = {owner}, {revoked_by} = {owner}, {reason} = 'revoked'"
+            )
+        };
         let update = format!(
-            "UPDATE {rel} SET {status} = 'REVOKED', {deleted} = to_timestamp($7::DOUBLE PRECISION), {deleted_by} = {owner}, {revoked_by} = {owner}, {reason} = 'revoked' WHERE {key_id}::text = $1 AND {hash} = $2 AND {prefix} = $3 AND {owner} = $4 AND {tenant} = $5 AND COALESCE({project}, '') = $6 AND COALESCE(EXTRACT(EPOCH FROM {expires})::BIGINT, 0) = $8 AND {eligible_status} AND {deleted} IS NULL{expiry}{unchanged}"
+            "UPDATE {rel} SET {assignments} WHERE {key_id}::text = $1 AND {hash} = $2 AND {prefix} = $3 AND {owner} = $4 AND {tenant} = $5 AND COALESCE({project}, '') = $6 AND COALESCE(EXTRACT(EPOCH FROM {expires})::BIGINT, 0) = $8 AND {eligible_status} AND {deleted} IS NULL{expiry}{unchanged}"
         );
         let mut query = sqlx::query(&update)
             .bind(selected)
@@ -3092,7 +3187,7 @@ impl PostgresApiKeyStore {
             .bind(&previous.principal_id)
             .bind(&previous.tenant_id)
             .bind(&previous.project_id)
-            .bind(now_unix as i64)
+            .bind(keep_until.as_ref().map_or(now_unix, |(until, _)| *until) as i64)
             .bind(previous.expires_at_unix as i64);
         if rotating {
             query = query
@@ -3102,6 +3197,9 @@ impl PostgresApiKeyStore {
                 .bind(previous.grant_revision.to_string())
                 .bind(previous.rate_limit_per_minute)
                 .bind(previous.rate_limit_per_day);
+        }
+        if let Some((_, successor)) = keep_until {
+            query = query.bind(successor);
         }
         let result = query.execute(&mut *conn).await.map_err(|err| {
             ApiKeyMutationError::Storage(format!("transition API key predecessor failed: {err}"))
@@ -3157,39 +3255,18 @@ impl ApiKeyStore for PostgresApiKeyStore {
         new_record: ApiKeyRecord,
         now_unix: u64,
     ) -> Result<(), ApiKeyMutationError> {
-        if previous.key_hash.is_empty()
-            || previous.principal_id != new_record.principal_id
-            || previous.tenant_id != new_record.tenant_id
-            || previous.project_id != new_record.project_id
-            || previous.expires_at_unix != new_record.expires_at_unix
-            || previous.key_hash == new_record.key_hash
-            || previous.key_prefix == new_record.key_prefix
-            || new_record.revoked_at_unix != 0
-        {
-            return Err(ApiKeyMutationError::Stale);
-        }
-        let storage =
-            |err| ApiKeyMutationError::Storage(format!("rotate API key transaction failed: {err}"));
-        let mut tx = self.pool.begin().await.map_err(storage)?;
-        if let Err(err) = self
-            .revoke_predecessor_on(&mut tx, previous, now_unix, true)
+        self.swap_key(previous, new_record, now_unix, 0).await
+    }
+
+    async fn rotate_with_overlap(
+        &self,
+        previous: &ApiKeyRecord,
+        new_record: ApiKeyRecord,
+        now_unix: u64,
+        overlap_secs: u64,
+    ) -> Result<(), ApiKeyMutationError> {
+        self.swap_key(previous, new_record, now_unix, overlap_secs)
             .await
-        {
-            tx.rollback().await.map_err(storage)?;
-            return Err(err);
-        }
-        let mut insert = api_key_write_op(&new_record, ApiKeyStatus::Active)
-            .map_err(ApiKeyMutationError::Storage)?;
-        insert.conflict = ConflictStrategy::Error;
-        let inserted = execute_typed_write_on(&mut *tx, insert)
-            .await
-            .map_err(ApiKeyMutationError::Storage)?;
-        if inserted != 1 {
-            tx.rollback().await.map_err(storage)?;
-            return Err(ApiKeyMutationError::Stale);
-        }
-        tx.commit().await.map_err(storage)?;
-        Ok(())
     }
 
     async fn revoke_scoped(
@@ -3201,7 +3278,7 @@ impl ApiKeyStore for PostgresApiKeyStore {
             |err| ApiKeyMutationError::Storage(format!("revoke API key transaction failed: {err}"));
         let mut tx = self.pool.begin().await.map_err(storage)?;
         if let Err(err) = self
-            .revoke_predecessor_on(&mut tx, previous, now_unix, false)
+            .revoke_predecessor_on(&mut tx, previous, now_unix, false, None)
             .await
         {
             tx.rollback().await.map_err(storage)?;
@@ -3247,6 +3324,7 @@ impl ApiKeyStore for PostgresApiKeyStore {
         let service_identity =
             m.json_get_as("metadata_json", "service_identity", "service_identity");
         let grant_revision = m.json_get_as("metadata_json", "grant_revision", "grant_revision");
+        let rotated_to = m.json_get_as("metadata_json", "rotated_to", "rotated_to");
         let tenant_id = m.select("tenant_id");
         let project_id = m.select("project_id");
         let scopes = m.json_text_as("scopes_json", "scopes");
@@ -3258,7 +3336,7 @@ impl ApiKeyStore for PostgresApiKeyStore {
         let deleted_at = m.q("deleted_at");
         let budgets = api_key_budget_select_clause(m);
         let row = sqlx::query(&format!(
-            "SELECT {key_prefix_col} AS key_prefix, {key_hash}, {name}, {description}, {owner_id}, {service_identity}, {grant_revision}, {tenant_id}, {project_id}, {scopes}, \
+            "SELECT {key_prefix_col} AS key_prefix, {key_hash}, {name}, {description}, {owner_id}, {service_identity}, {grant_revision}, {rotated_to}, {tenant_id}, {project_id}, {scopes}, \
                     {created_at_unix}, {last_used_at_unix}, {expires_at_unix}, {revoked_at_unix}, \
                     {budgets} \
              FROM {rel} WHERE {key_prefix_col} = $1 AND {deleted_at} IS NULL ORDER BY {created_at} DESC LIMIT 1"
@@ -3290,6 +3368,7 @@ impl ApiKeyStore for PostgresApiKeyStore {
         let service_identity =
             m.json_get_as("metadata_json", "service_identity", "service_identity");
         let grant_revision = m.json_get_as("metadata_json", "grant_revision", "grant_revision");
+        let rotated_to = m.json_get_as("metadata_json", "rotated_to", "rotated_to");
         let service_identity_expr = format!("{}->>'service_identity'", m.q("metadata_json"));
         let tenant_id = m.select("tenant_id");
         let project_id = m.select("project_id");
@@ -3311,7 +3390,7 @@ impl ApiKeyStore for PostgresApiKeyStore {
             String::new()
         };
         let sql = format!(
-            "SELECT {key_prefix_col}, {key_hash}, {name}, {description}, {owner_id}, {service_identity}, {grant_revision}, {tenant_id}, {project_id}, {scopes}, \
+            "SELECT {key_prefix_col}, {key_hash}, {name}, {description}, {owner_id}, {service_identity}, {grant_revision}, {rotated_to}, {tenant_id}, {project_id}, {scopes}, \
                     {created_at_unix}, {last_used_at_unix}, {expires_at_unix}, {revoked_at_unix}, {budgets} \
              FROM {rel} WHERE ({owner_id_col} = $1 OR {service_identity_expr} = $1) {active_clause} ORDER BY {created_at} DESC"
         );
@@ -3348,6 +3427,7 @@ impl ApiKeyStore for PostgresApiKeyStore {
         let service_identity =
             m.json_get_as("metadata_json", "service_identity", "service_identity");
         let grant_revision = m.json_get_as("metadata_json", "grant_revision", "grant_revision");
+        let rotated_to = m.json_get_as("metadata_json", "rotated_to", "rotated_to");
         let service_identity_expr = format!("{}->>'service_identity'", m.q("metadata_json"));
         let tenant_id = m.select("tenant_id");
         let project_id = m.select("project_id");
@@ -3388,7 +3468,7 @@ impl ApiKeyStore for PostgresApiKeyStore {
             ("$2", "$3")
         };
         let sql = format!(
-            "SELECT {key_prefix_col}, {key_hash}, {name}, {description}, {owner_id}, {service_identity}, {grant_revision}, {tenant_id}, {project_id}, {scopes}, \
+            "SELECT {key_prefix_col}, {key_hash}, {name}, {description}, {owner_id}, {service_identity}, {grant_revision}, {rotated_to}, {tenant_id}, {project_id}, {scopes}, \
                     {created_at_unix}, {last_used_at_unix}, {expires_at_unix}, {revoked_at_unix}, {budgets} \
              FROM {rel} WHERE ({owner_id_col} = $1 OR {service_identity_expr} = $1) {active_clause} ORDER BY {created_at} DESC LIMIT {limit_param} OFFSET {offset_param}"
         );
@@ -3429,6 +3509,7 @@ impl ApiKeyStore for PostgresApiKeyStore {
         let service_identity =
             m.json_get_as("metadata_json", "service_identity", "service_identity");
         let grant_revision = m.json_get_as("metadata_json", "grant_revision", "grant_revision");
+        let rotated_to = m.json_get_as("metadata_json", "rotated_to", "rotated_to");
         let service_identity_expr = format!("{}->>'service_identity'", m.q("metadata_json"));
         let tenant_id = m.select("tenant_id");
         let project_id = m.select("project_id");
@@ -3475,7 +3556,7 @@ impl ApiKeyStore for PostgresApiKeyStore {
                 ("$2", "$3")
             };
         let sql = format!(
-            "SELECT {key_prefix_col}, {key_hash}, {name}, {description}, {owner_id}, {service_identity}, {grant_revision}, {tenant_id}, {project_id}, {scopes}, \
+            "SELECT {key_prefix_col}, {key_hash}, {name}, {description}, {owner_id}, {service_identity}, {grant_revision}, {rotated_to}, {tenant_id}, {project_id}, {scopes}, \
                     {created_at_unix}, {last_used_at_unix}, {expires_at_unix}, {revoked_at_unix}, {budgets} \
              FROM {rel} WHERE ({owner_id_col} = $1 OR {service_identity_expr} = $1) {status_clause} ORDER BY {created_at} DESC LIMIT {limit_param} OFFSET {offset_param}"
         );
@@ -4724,6 +4805,16 @@ pub async fn refresh_session(
             now_unix.saturating_add(ttl_secs),
         )
         .await
+}
+
+/// When a predecessor rotated with an overlap stops working: `now + overlap`,
+/// but never later than the expiry it already had (`0` = none).
+pub fn overlap_end(expires_at_unix: u64, now_unix: u64, overlap_secs: u64) -> u64 {
+    let end = now_unix.saturating_add(overlap_secs);
+    match expires_at_unix {
+        0 => end,
+        expires => expires.min(end),
+    }
 }
 
 /// Validate a raw API key (`<prefix>.<secret>`) against the store: prefix lookup

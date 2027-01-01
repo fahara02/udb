@@ -789,6 +789,42 @@ fn rederives_reviewed_plans(older_version: &str) -> Result<bool, String> {
         .ok_or_else(|| format!("--older-version '{older_version}' is not a version"))
 }
 
+/// What applying `target` through a reviewed transition does to the broker on the
+/// recorded schema. `None`: nothing was recorded yet (a first install), or the schema
+/// stays the same.
+pub(crate) async fn older_broker_impact(
+    runtime: &udb::DataBrokerRuntime,
+    target: &CatalogManifest,
+) -> Result<Option<udb::migration::step_back::OlderBrokerImpact>, String> {
+    let message = |err: tonic::Status| {
+        format!(
+            "could not read the recorded schema to tell whether an older broker still starts: {}",
+            err.message()
+        )
+    };
+    let Some((checksum, _, _, version)) = runtime
+        .list_recorded_manifests(1)
+        .await
+        .map_err(message)?
+        .into_iter()
+        .next()
+    else {
+        return Ok(None);
+    };
+    let recorded = runtime
+        .load_manifest_by_checksum(&checksum)
+        .await
+        .map_err(message)?
+        .ok_or_else(|| format!("the recorded schema {checksum} is gone"))?;
+    let rederives = rederives_reviewed_plans(&version)?;
+    Ok(udb::migration::step_back::older_broker_impact(
+        &version, &recorded, target, rederives,
+    ))
+}
+
+/// The flag that accepts a change only a backup restore can undo.
+pub(crate) const ACCEPT_RESTORE_ONLY: &str = "--accept-restore-only";
+
 /// `udb upgrade step-back`: exit 0 done or safe to do, 3 refused, 1 failed.
 pub(crate) fn run_step_back_command(
     to: String,

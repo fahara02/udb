@@ -23,6 +23,8 @@ package com.udb.core.authn.entity.v1;
  * (`{action, max_age_seconds, factors}`), checked by CheckStepUp.
  * * `device_sign_in_enabled` lets devices without a browser ask a signed-in
  * person of the tenant to sign them in (StartDeviceAuthorization).
+ * * `pin_min_length` and `pin_max_attempts` rule the quick-unlock PIN
+ * (SetQuickUnlockPin / VerifyQuickUnlockPin).
  *
  * Written only by PutTenantAuthPolicy, by an administrator of the tenant.
  * `revision` grows on every write so a writer can refuse to overwrite a change
@@ -413,6 +415,36 @@ private static final long serialVersionUID = 0L;
     return deviceSignInEnabled_;
   }
 
+  public static final int PIN_MIN_LENGTH_FIELD_NUMBER = 11;
+  private int pinMinLength_ = 0;
+  /**
+   * <pre>
+   * Fewest digits a new quick-unlock PIN may have: 4 (default) to 12.
+   * </pre>
+   *
+   * <code>int32 pin_min_length = 11 [json_name = "pinMinLength", (.udb.core.common.v1.pg_column) = { ... }</code>
+   * @return The pinMinLength.
+   */
+  @java.lang.Override
+  public int getPinMinLength() {
+    return pinMinLength_;
+  }
+
+  public static final int PIN_MAX_ATTEMPTS_FIELD_NUMBER = 12;
+  private int pinMaxAttempts_ = 0;
+  /**
+   * <pre>
+   * Wrong PINs after which the PIN is locked: 3 to 10, default 5.
+   * </pre>
+   *
+   * <code>int32 pin_max_attempts = 12 [json_name = "pinMaxAttempts", (.udb.core.common.v1.pg_column) = { ... }</code>
+   * @return The pinMaxAttempts.
+   */
+  @java.lang.Override
+  public int getPinMaxAttempts() {
+    return pinMaxAttempts_;
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -456,6 +488,12 @@ private static final long serialVersionUID = 0L;
     }
     if (deviceSignInEnabled_ != false) {
       output.writeBool(10, deviceSignInEnabled_);
+    }
+    if (pinMinLength_ != 0) {
+      output.writeInt32(11, pinMinLength_);
+    }
+    if (pinMaxAttempts_ != 0) {
+      output.writeInt32(12, pinMaxAttempts_);
     }
     getUnknownFields().writeTo(output);
   }
@@ -501,6 +539,14 @@ private static final long serialVersionUID = 0L;
       size += com.google.protobuf.CodedOutputStream
         .computeBoolSize(10, deviceSignInEnabled_);
     }
+    if (pinMinLength_ != 0) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeInt32Size(11, pinMinLength_);
+    }
+    if (pinMaxAttempts_ != 0) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeInt32Size(12, pinMaxAttempts_);
+    }
     size += getUnknownFields().getSerializedSize();
     memoizedSize = size;
     return size;
@@ -542,6 +588,10 @@ private static final long serialVersionUID = 0L;
     }
     if (getDeviceSignInEnabled()
         != other.getDeviceSignInEnabled()) return false;
+    if (getPinMinLength()
+        != other.getPinMinLength()) return false;
+    if (getPinMaxAttempts()
+        != other.getPinMaxAttempts()) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -580,6 +630,10 @@ private static final long serialVersionUID = 0L;
     hash = (37 * hash) + DEVICE_SIGN_IN_ENABLED_FIELD_NUMBER;
     hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
         getDeviceSignInEnabled());
+    hash = (37 * hash) + PIN_MIN_LENGTH_FIELD_NUMBER;
+    hash = (53 * hash) + getPinMinLength();
+    hash = (37 * hash) + PIN_MAX_ATTEMPTS_FIELD_NUMBER;
+    hash = (53 * hash) + getPinMaxAttempts();
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -695,6 +749,8 @@ private static final long serialVersionUID = 0L;
    * (`{action, max_age_seconds, factors}`), checked by CheckStepUp.
    * * `device_sign_in_enabled` lets devices without a browser ask a signed-in
    * person of the tenant to sign them in (StartDeviceAuthorization).
+   * * `pin_min_length` and `pin_max_attempts` rule the quick-unlock PIN
+   * (SetQuickUnlockPin / VerifyQuickUnlockPin).
    *
    * Written only by PutTenantAuthPolicy, by an administrator of the tenant.
    * `revision` grows on every write so a writer can refuse to overwrite a change
@@ -760,6 +816,8 @@ private static final long serialVersionUID = 0L;
         updatedAtBuilder_ = null;
       }
       deviceSignInEnabled_ = false;
+      pinMinLength_ = 0;
+      pinMaxAttempts_ = 0;
       return this;
     }
 
@@ -830,6 +888,12 @@ private static final long serialVersionUID = 0L;
       if (((from_bitField0_ & 0x00000200) != 0)) {
         result.deviceSignInEnabled_ = deviceSignInEnabled_;
       }
+      if (((from_bitField0_ & 0x00000400) != 0)) {
+        result.pinMinLength_ = pinMinLength_;
+      }
+      if (((from_bitField0_ & 0x00000800) != 0)) {
+        result.pinMaxAttempts_ = pinMaxAttempts_;
+      }
       result.bitField0_ |= to_bitField0_;
     }
 
@@ -884,6 +948,12 @@ private static final long serialVersionUID = 0L;
       }
       if (other.getDeviceSignInEnabled() != false) {
         setDeviceSignInEnabled(other.getDeviceSignInEnabled());
+      }
+      if (other.getPinMinLength() != 0) {
+        setPinMinLength(other.getPinMinLength());
+      }
+      if (other.getPinMaxAttempts() != 0) {
+        setPinMaxAttempts(other.getPinMaxAttempts());
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -965,6 +1035,16 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000200;
               break;
             } // case 80
+            case 88: {
+              pinMinLength_ = input.readInt32();
+              bitField0_ |= 0x00000400;
+              break;
+            } // case 88
+            case 96: {
+              pinMaxAttempts_ = input.readInt32();
+              bitField0_ |= 0x00000800;
+              break;
+            } // case 96
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -1833,6 +1913,94 @@ private static final long serialVersionUID = 0L;
     public Builder clearDeviceSignInEnabled() {
       bitField0_ = (bitField0_ & ~0x00000200);
       deviceSignInEnabled_ = false;
+      onChanged();
+      return this;
+    }
+
+    private int pinMinLength_ ;
+    /**
+     * <pre>
+     * Fewest digits a new quick-unlock PIN may have: 4 (default) to 12.
+     * </pre>
+     *
+     * <code>int32 pin_min_length = 11 [json_name = "pinMinLength", (.udb.core.common.v1.pg_column) = { ... }</code>
+     * @return The pinMinLength.
+     */
+    @java.lang.Override
+    public int getPinMinLength() {
+      return pinMinLength_;
+    }
+    /**
+     * <pre>
+     * Fewest digits a new quick-unlock PIN may have: 4 (default) to 12.
+     * </pre>
+     *
+     * <code>int32 pin_min_length = 11 [json_name = "pinMinLength", (.udb.core.common.v1.pg_column) = { ... }</code>
+     * @param value The pinMinLength to set.
+     * @return This builder for chaining.
+     */
+    public Builder setPinMinLength(int value) {
+
+      pinMinLength_ = value;
+      bitField0_ |= 0x00000400;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Fewest digits a new quick-unlock PIN may have: 4 (default) to 12.
+     * </pre>
+     *
+     * <code>int32 pin_min_length = 11 [json_name = "pinMinLength", (.udb.core.common.v1.pg_column) = { ... }</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearPinMinLength() {
+      bitField0_ = (bitField0_ & ~0x00000400);
+      pinMinLength_ = 0;
+      onChanged();
+      return this;
+    }
+
+    private int pinMaxAttempts_ ;
+    /**
+     * <pre>
+     * Wrong PINs after which the PIN is locked: 3 to 10, default 5.
+     * </pre>
+     *
+     * <code>int32 pin_max_attempts = 12 [json_name = "pinMaxAttempts", (.udb.core.common.v1.pg_column) = { ... }</code>
+     * @return The pinMaxAttempts.
+     */
+    @java.lang.Override
+    public int getPinMaxAttempts() {
+      return pinMaxAttempts_;
+    }
+    /**
+     * <pre>
+     * Wrong PINs after which the PIN is locked: 3 to 10, default 5.
+     * </pre>
+     *
+     * <code>int32 pin_max_attempts = 12 [json_name = "pinMaxAttempts", (.udb.core.common.v1.pg_column) = { ... }</code>
+     * @param value The pinMaxAttempts to set.
+     * @return This builder for chaining.
+     */
+    public Builder setPinMaxAttempts(int value) {
+
+      pinMaxAttempts_ = value;
+      bitField0_ |= 0x00000800;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Wrong PINs after which the PIN is locked: 3 to 10, default 5.
+     * </pre>
+     *
+     * <code>int32 pin_max_attempts = 12 [json_name = "pinMaxAttempts", (.udb.core.common.v1.pg_column) = { ... }</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearPinMaxAttempts() {
+      bitField0_ = (bitField0_ & ~0x00000800);
+      pinMaxAttempts_ = 0;
       onChanged();
       return this;
     }

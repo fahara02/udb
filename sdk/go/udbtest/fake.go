@@ -426,6 +426,9 @@ func (f *Fake) writeLocked(identity Identity, req *entityv1.UpsertRequest, inser
 	if insertOnly && (len(req.GetConflictFields()) > 0 || len(req.GetExpected().GetFields()) > 0) {
 		return nil, refuse(codes.InvalidArgument, "", "Insert does not accept conflict_fields or expected")
 	}
+	if insertOnly && req.GetSkipUnchanged() {
+		return nil, refuse(codes.InvalidArgument, "", "Insert creates a new row and has none to compare; use Upsert")
+	}
 	e, err := f.entity(req.GetMessageType())
 	if err != nil {
 		return nil, err
@@ -449,6 +452,7 @@ func (f *Fake) writeLocked(identity Identity, req *entityv1.UpsertRequest, inser
 	if err := e.conflictFields(req.GetConflictFields()); err != nil {
 		return nil, err
 	}
+	sent := copyRow(record)
 	if err := e.defaults(record); err != nil {
 		return nil, err
 	}
@@ -486,6 +490,16 @@ func (f *Fake) writeLocked(identity Identity, req *entityv1.UpsertRequest, inser
 		}
 		if !holds(current, expected) {
 			return nil, refuse(codes.FailedPrecondition, "UDB_CAS_CONFLICT", "compare-and-swap precondition failed: a field did not match the current row")
+		}
+	}
+	if req.GetSkipUnchanged() {
+		if err := e.mayCompare(identity, sent); err != nil {
+			return nil, err
+		}
+		delete(sent, e.tenantColumn)
+		delete(sent, e.projectColumn)
+		if current, exists := table[key]; exists && e.live(current) && holds(current, sent) {
+			return &entityv1.MutationResponse{MutationId: key, Unchanged: true, Revision: f.revision(identity, e, key)}, nil
 		}
 	}
 	if e.softDelete != "" && !insertOnly {
@@ -551,6 +565,17 @@ func (f *Fake) updateLocked(identity Identity, req *entityv1.UpdateRequest) (*en
 	if err != nil {
 		return nil, err
 	}
+	if req.GetSkipUnchanged() {
+		if len(req.GetIncrements()) > 0 {
+			return nil, refuse(codes.InvalidArgument, "", "skip_unchanged compares fixed values; an increment always changes the row")
+		}
+		if !e.exactKey(filter) {
+			return nil, refuse(codes.InvalidArgument, "", "skip_unchanged needs a filter that is exactly the primary key or a declared unique key")
+		}
+		if err := e.mayCompare(identity, changes); err != nil {
+			return nil, err
+		}
+	}
 	table := f.table(e.messageType, tenant)
 	var keys []string
 	for key, row := range table {
@@ -578,6 +603,9 @@ func (f *Fake) updateLocked(identity Identity, req *entityv1.UpdateRequest) (*en
 	}
 	if want := req.GetRequireAffected(); want > 0 && uint32(len(keys)) != want {
 		return nil, refuse(codes.NotFound, "UDB_NO_ROWS_AFFECTED", "write matched a different number of rows than require_affected")
+	}
+	if req.GetSkipUnchanged() && len(keys) == 1 && holds(table[keys[0]], changes) {
+		return &entityv1.MutationResponse{Unchanged: true, Revision: f.revision(identity, e, keys[0])}, nil
 	}
 	// Build the entire statement result before publishing it. A late unique or
 	// NOT NULL violation rolls back every earlier matched row, like PostgreSQL.
@@ -828,7 +856,7 @@ func (f *Fake) applyTxMutation(identity Identity, m *entityv1.Mutation) (*entity
 	if err != nil {
 		return nil, err
 	}
-	if want := m.GetRequireAffected(); want > 0 && response.GetAffectedRows() != int64(want) {
+	if want := m.GetRequireAffected(); want > 0 && !response.GetUnchanged() && response.GetAffectedRows() != int64(want) {
 		return nil, refuse(codes.NotFound, "UDB_NO_ROWS_AFFECTED", txRequireAffectedMessage(response.GetAffectedRows(), want))
 	}
 	return response, nil
@@ -843,9 +871,9 @@ func txRequireAffectedMessage(affected int64, want uint32) string {
 func (f *Fake) applyTxMutationUnchecked(identity Identity, m *entityv1.Mutation) (*entityv1.MutationResponse, error) {
 	switch m.GetOperation() {
 	case "upsert", "insert":
-		return f.writeLocked(identity, &entityv1.UpsertRequest{MessageType: m.GetMessageType(), RecordJson: m.GetRecordJson(), Payload: m.GetPayload(), Expected: m.GetExpected()}, m.GetOperation() == "insert")
+		return f.writeLocked(identity, &entityv1.UpsertRequest{MessageType: m.GetMessageType(), RecordJson: m.GetRecordJson(), Payload: m.GetPayload(), Expected: m.GetExpected(), SkipUnchanged: m.GetSkipUnchanged()}, m.GetOperation() == "insert")
 	case "update":
-		return f.updateLocked(identity, &entityv1.UpdateRequest{MessageType: m.GetMessageType(), Filter: m.GetFilter(), Changes: m.GetChanges(), Expected: m.GetExpected(), Increments: m.GetIncrements()})
+		return f.updateLocked(identity, &entityv1.UpdateRequest{MessageType: m.GetMessageType(), Filter: m.GetFilter(), Changes: m.GetChanges(), Expected: m.GetExpected(), Increments: m.GetIncrements(), SkipUnchanged: m.GetSkipUnchanged()})
 	case "delete":
 		return f.deleteLocked(identity, &entityv1.DeleteRequest{MessageType: m.GetMessageType(), Filter: m.GetFilter(), Expected: m.GetExpected()})
 	case "enqueue_outbox_event":

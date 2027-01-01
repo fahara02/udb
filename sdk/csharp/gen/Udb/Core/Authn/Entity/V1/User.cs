@@ -272,7 +272,7 @@ namespace Udb.Core.Authn.Entity.V1 {
     public const int EmailFieldNumber = 3;
     private string email_ = "";
     /// <summary>
-    /// SCIM-2 (bug_report.md G): email stays NOT NULL (always a value, maybe '');
+    /// SCIM-2: email stays NOT NULL (always a value, maybe '');
     /// the column-level `unique` is dropped and uniqueness is enforced by the
     /// TABLE-level PARTIAL unique index `idx_users_email` (WHERE email &lt;> '')
     /// declared in the pg_table option above — so email-less SCIM users don't

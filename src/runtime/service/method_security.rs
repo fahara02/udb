@@ -307,9 +307,13 @@ const ADMIN_SCOPES: [&str; 4] = ["*", "udb:*", "udb:admin", "udb:auth:admin"];
 /// The RPCs a signed-in person may call without a method scope: ending their own
 /// session and changing their own password. Both handlers confine a caller
 /// without an admin scope to the caller's own account.
-const SELF_SERVICE_PATHS: [&str; 2] = [
+const SELF_SERVICE_PATHS: [&str; 6] = [
     "/udb.core.authn.services.v1.AuthnService/Logout",
     "/udb.core.authn.services.v1.AuthnService/ChangePassword",
+    "/udb.core.authn.services.v1.AuthnService/SetQuickUnlockPin",
+    "/udb.core.authn.services.v1.AuthnService/VerifyQuickUnlockPin",
+    "/udb.core.authn.services.v1.AuthnService/RemoveQuickUnlockPin",
+    "/udb.core.authn.services.v1.AuthnService/GetQuickUnlockPinStatus",
 ];
 
 /// Roles/scopes that explicitly carry platform authority even when the verified
@@ -474,6 +478,20 @@ pub(crate) fn is_person_bearer(
             credential_type_for_bearer_claims(&claims),
             CredentialType::BearerJwt | CredentialType::Session
         )
+}
+
+/// A person's own sign-in: a bearer or session credential of no service whose
+/// id names a login session or a refresh family that UDB opened. The roles and
+/// scopes of such a token come from role bindings stored here. Those of a
+/// service account, an API key, a delegated job or a token from another issuer
+/// need not.
+pub(crate) fn is_person_sign_in(credential_type: i32, credential_id: &str) -> bool {
+    [
+        CredentialType::BearerJwt as i32,
+        CredentialType::Session as i32,
+    ]
+    .contains(&credential_type)
+        && crate::runtime::authn::is_sign_in_token_id(credential_id)
 }
 
 /// `udb.core.common.v1.CredentialType` value for verified bearer claims — the
@@ -671,6 +689,32 @@ mod deny_reason {
     /// SUSPENDED/INACTIVE on this node — live tokens are revoked at the request
     /// gate before dispatch instead of waiting for the bearer TTL.
     pub const TENANT_SUSPENDED: &str = "tenant_suspended";
+}
+
+/// A tenant mismatch refusal. For a service account it also names the missing
+/// membership and the command that adds one; `requested` is the caller's own
+/// input and nothing is looked up, so it says nothing about whether that tenant
+/// exists.
+pub(crate) fn tenant_mismatch_text(
+    base: &str,
+    service_account: Option<(&str, &str)>,
+    requested: &str,
+) -> String {
+    let Some((subject, home)) = service_account else {
+        return base.to_string();
+    };
+    // Only a tenant id is repeated back.
+    let target = match uuid::Uuid::parse_str(requested.trim()) {
+        Ok(id) => id.to_string(),
+        Err(_) => "<tenant-id>".to_string(),
+    };
+    format!(
+        "{base}. A service account acts in another tenant only through a membership: exchange \
+         its bearer for that tenant (AuthnService.ExchangeServiceTokenForTenant). If it has no \
+         membership there, an administrator of that tenant adds one with `udb auth membership \
+         create --target-tenant {target} --user {subject} --home-tenant {home} --scope <scope> \
+         --reason <text>`"
+    )
 }
 
 fn method_security_policy_denied(reason: &'static str, message: impl Into<String>) -> Status {
@@ -1420,7 +1464,12 @@ pub fn enforce_body_tenant_matches_claim(
         );
         return Err(method_security_policy_denied(
             deny_reason::TENANT_MISMATCH,
-            "request tenant must match the bearer token tenant",
+            tenant_mismatch_text(
+                "request tenant must match the bearer token tenant",
+                ctx.is_service_account()
+                    .then_some((ctx.subject.as_str(), claim_tenant)),
+                body_tenant,
+            ),
         ));
     }
     let body_project = body_project.trim();
@@ -2067,10 +2116,20 @@ fn enforce(
     if let Some(header_tenant) = non_empty_header(headers, "x-tenant-id")
         && claims.tenant_id.as_deref().unwrap_or_default() != header_tenant
     {
+        let subject = claims.sub.as_deref().unwrap_or_default();
+        let home = claims
+            .home_tenant_id
+            .as_deref()
+            .or(claims.tenant_id.as_deref())
+            .unwrap_or_default();
         return Err((
             method_security_policy_denied(
                 deny_reason::TENANT_MISMATCH,
-                "x-tenant-id must match the bearer token tenant",
+                tenant_mismatch_text(
+                    "x-tenant-id must match the bearer token tenant",
+                    bearer_is_service_account(&claims).then_some((subject, home)),
+                    header_tenant,
+                ),
             ),
             deny_reason::TENANT_MISMATCH,
         ));
@@ -4039,5 +4098,23 @@ mod tests {
             "{} native control-plane RPC(s) lack an endpoint_security annotation: {missing:#?}",
             missing.len()
         );
+    }
+}
+
+#[cfg(test)]
+mod tenant_mismatch_text_tests {
+    use super::tenant_mismatch_text;
+
+    #[test]
+    fn only_a_service_account_is_told_how_to_add_a_membership() {
+        assert_eq!(tenant_mismatch_text("base", None, "x"), "base");
+        let id = "7b0c6c1e-9a3f-4a0c-9f0e-2a5d6f9c1b11";
+        let text = tenant_mismatch_text("base", Some(("svc", "home")), id);
+        assert!(text.contains(&format!(
+            "--target-tenant {id} --user svc --home-tenant home"
+        )));
+        // Anything that is not a tenant id is not repeated back.
+        let text = tenant_mismatch_text("base", Some(("svc", "home")), "a; rm -rf /");
+        assert!(text.contains("--target-tenant <tenant-id>"), "{text}");
     }
 }

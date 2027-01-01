@@ -84,6 +84,25 @@ descriptor-derived metadata, including:
 Because these come from the same descriptors the broker enforces, the generated
 models stay aligned with the wire contract and the applied schema.
 
+## Typed entities for your protos, one file per package
+
+`udb sdk generate --project-proto <dir> --lang <go|ts|python> --per-package`
+writes only the entity files, one per proto package:
+`udb_entities_<package>_gen.<ext>`. The output is sorted and has no timestamps.
+
+- `--only <package,…>` regenerates the named packages and leaves the other files
+  unchanged. It needs the output to be split already. An unknown name is refused
+  and the known ones are listed.
+- A package with no entity left loses its file, if the file starts with UDB's
+  generated header. Use one output folder per `--project-proto` directory.
+- `--check` takes the same options and changes nothing.
+- Go: `udb_entities_gen.go` holds what the package files share; keep it with
+  them. Each package has its own `<Package>ManifestHash` constant instead of
+  `GeneratedManifestHash`.
+- TypeScript and Python: import from the package files; the single
+  `udb_entities_gen` file is removed.
+- `udb sdk diff` is for the single file; use `--check` here.
+
 ## Relationship to `udb sdk generate`
 
 `udb orm scaffold` and `udb sdk generate` share one implementation. The ORM

@@ -131,4 +131,15 @@ public interface TxStatusOrBuilder extends
    * @return The code.
    */
   int getCode();
+
+  /**
+   * <pre>
+   * The mutation asked for `skip_unchanged` and its row already held every
+   * value sent: nothing was written for it.
+   * </pre>
+   *
+   * <code>bool unchanged = 8 [json_name = "unchanged"];</code>
+   * @return The unchanged.
+   */
+  boolean getUnchanged();
 }

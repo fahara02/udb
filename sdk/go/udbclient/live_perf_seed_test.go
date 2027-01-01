@@ -708,8 +708,8 @@ func perfSeed(t *testing.T, ctx context.Context, broker servicesv1.DataBrokerCli
 		}
 		// SCIM users JIT-provisioned via the seeded provider. NOTE: scim_user_id is set
 		// to the SUBJECT (userName), NOT the external_identity_id that ScimCreateUser
-		// returns — find_scim_identity only resolves by subject (broker bug SCIM-1 in
-		// bug_report.md §G). Each user gets a UNIQUE email: an empty email collides on
+		// returns — find_scim_identity only resolves by subject (broker bug SCIM-1).
+		// Each user gets a UNIQUE email: an empty email collides on
 		// the unique idx_users_email (empty string != NULL — broker bug SCIM-2). A
 		// SEPARATE disposable user backs the destructive ScimDeleteUser.
 		scimCtx := &commonpb.RequestContext{Tenant: &commonpb.TenantContext{TenantId: tenant, ProjectId: project}}

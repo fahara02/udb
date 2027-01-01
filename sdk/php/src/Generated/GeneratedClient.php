@@ -22,7 +22,7 @@ use Grpc\BaseStub;
  *   UDB version ...... 0.6.34
  *   Protocol version . 1.0.0
  *   Services ......... 29
- *   RPCs ............. 449
+ *   RPCs ............. 454
  *
  * This class COMPOSES WITH the hand-written layer; it does not replace it:
  *   - it reuses {@see UdbMetadata} for the eight broker headers,
@@ -92,6 +92,7 @@ final class GeneratedClient
         "AcceptInvitation" => "mutation",
         "AdminResetMfa" => "destructive",
         "AdminResetPassword" => "destructive",
+        "AdminResetQuickUnlockPin" => "destructive",
         "AdminRevokeAllTenantSessions" => "destructive",
         "AdminRevokeAllUserSessions" => "destructive",
         "AdminRevokeSession" => "destructive",
@@ -126,6 +127,7 @@ final class GeneratedClient
         "GetInvitation" => "read_only",
         "GetJwks" => "read_only",
         "GetMfaPolicy" => "read_only",
+        "GetQuickUnlockPinStatus" => "read_only",
         "GetServiceAccountGrant" => "read_only",
         "GetSession" => "read_only",
         "GetTenantAuthPolicy" => "read_only",
@@ -151,6 +153,7 @@ final class GeneratedClient
         "PutTenantAuthPolicy" => "mutation",
         "RefreshSession" => "mutation",
         "RefreshToken" => "mutation",
+        "RemoveQuickUnlockPin" => "destructive",
         "RenamePasskey" => "mutation",
         "ReplaceServiceAccountGrant" => "mutation",
         "ResendInvitation" => "mutation",
@@ -167,6 +170,7 @@ final class GeneratedClient
         "SendLoginOtp" => "mutation",
         "SendOTP" => "mutation",
         "SendPhoneVerification" => "mutation",
+        "SetQuickUnlockPin" => "mutation",
         "SetServiceAccountPassword" => "destructive",
         "StartDeviceAuthorization" => "mutation",
         "StartInvitationAcceptance" => "mutation",
@@ -179,6 +183,7 @@ final class GeneratedClient
         "ValidateToken" => "read_only",
         "VerifyMfaChallenge" => "mutation",
         "VerifyOTP" => "read_only",
+        "VerifyQuickUnlockPin" => "mutation",
         "ActivateCanary" => "destructive",
         "ActivatePolicyVersion" => "destructive",
         "ApprovePolicyDraft" => "mutation",
@@ -550,6 +555,7 @@ final class GeneratedClient
         "AuthnService/AcceptInvitation" => "mutation",
         "AuthnService/AdminResetMfa" => "destructive",
         "AuthnService/AdminResetPassword" => "destructive",
+        "AuthnService/AdminResetQuickUnlockPin" => "destructive",
         "AuthnService/AdminRevokeAllTenantSessions" => "destructive",
         "AuthnService/AdminRevokeAllUserSessions" => "destructive",
         "AuthnService/AdminRevokeSession" => "destructive",
@@ -584,6 +590,7 @@ final class GeneratedClient
         "AuthnService/GetInvitation" => "read_only",
         "AuthnService/GetJwks" => "read_only",
         "AuthnService/GetMfaPolicy" => "read_only",
+        "AuthnService/GetQuickUnlockPinStatus" => "read_only",
         "AuthnService/GetServiceAccountGrant" => "read_only",
         "AuthnService/GetSession" => "read_only",
         "AuthnService/GetTenantAuthPolicy" => "read_only",
@@ -609,6 +616,7 @@ final class GeneratedClient
         "AuthnService/PutTenantAuthPolicy" => "mutation",
         "AuthnService/RefreshSession" => "mutation",
         "AuthnService/RefreshToken" => "mutation",
+        "AuthnService/RemoveQuickUnlockPin" => "destructive",
         "AuthnService/RenamePasskey" => "mutation",
         "AuthnService/ReplaceServiceAccountGrant" => "mutation",
         "AuthnService/ResendInvitation" => "mutation",
@@ -625,6 +633,7 @@ final class GeneratedClient
         "AuthnService/SendLoginOtp" => "mutation",
         "AuthnService/SendOTP" => "mutation",
         "AuthnService/SendPhoneVerification" => "mutation",
+        "AuthnService/SetQuickUnlockPin" => "mutation",
         "AuthnService/SetServiceAccountPassword" => "destructive",
         "AuthnService/StartDeviceAuthorization" => "mutation",
         "AuthnService/StartInvitationAcceptance" => "mutation",
@@ -637,6 +646,7 @@ final class GeneratedClient
         "AuthnService/ValidateToken" => "read_only",
         "AuthnService/VerifyMfaChallenge" => "mutation",
         "AuthnService/VerifyOTP" => "read_only",
+        "AuthnService/VerifyQuickUnlockPin" => "mutation",
         "AuthzService/ActivateCanary" => "destructive",
         "AuthzService/ActivatePolicyVersion" => "destructive",
         "AuthzService/ApprovePolicyDraft" => "mutation",
@@ -1008,6 +1018,7 @@ final class GeneratedClient
         "AuthnService/AcceptInvitation" => "accept_invitation",
         "AuthnService/AdminResetMfa" => "admin_reset_mfa",
         "AuthnService/AdminResetPassword" => "admin_reset_password",
+        "AuthnService/AdminResetQuickUnlockPin" => "admin_reset_quick_unlock_pin",
         "AuthnService/AdminRevokeAllTenantSessions" => "admin_revoke_all_tenant_sessions",
         "AuthnService/AdminRevokeAllUserSessions" => "admin_revoke_all_user_sessions",
         "AuthnService/AdminRevokeSession" => "admin_revoke_session",
@@ -1042,6 +1053,7 @@ final class GeneratedClient
         "AuthnService/GetInvitation" => "get_invitation",
         "AuthnService/GetJwks" => "get_jwks",
         "AuthnService/GetMfaPolicy" => "get_mfa_policy",
+        "AuthnService/GetQuickUnlockPinStatus" => "get_quick_unlock_pin_status",
         "AuthnService/GetServiceAccountGrant" => "get_service_account_grant",
         "AuthnService/GetSession" => "get_session",
         "AuthnService/GetTenantAuthPolicy" => "get_tenant_auth_policy",
@@ -1067,6 +1079,7 @@ final class GeneratedClient
         "AuthnService/PutTenantAuthPolicy" => "put_tenant_auth_policy",
         "AuthnService/RefreshSession" => "refresh_session",
         "AuthnService/RefreshToken" => "refresh_token",
+        "AuthnService/RemoveQuickUnlockPin" => "remove_quick_unlock_pin",
         "AuthnService/RenamePasskey" => "rename_passkey",
         "AuthnService/ReplaceServiceAccountGrant" => "replace_service_account_grant",
         "AuthnService/ResendInvitation" => "resend_invitation",
@@ -1083,6 +1096,7 @@ final class GeneratedClient
         "AuthnService/SendLoginOtp" => "send_login_otp",
         "AuthnService/SendOTP" => "send_otp",
         "AuthnService/SendPhoneVerification" => "send_phone_verification",
+        "AuthnService/SetQuickUnlockPin" => "set_quick_unlock_pin",
         "AuthnService/SetServiceAccountPassword" => "set_service_account_password",
         "AuthnService/StartDeviceAuthorization" => "start_device_authorization",
         "AuthnService/StartInvitationAcceptance" => "start_invitation_acceptance",
@@ -1095,6 +1109,7 @@ final class GeneratedClient
         "AuthnService/ValidateToken" => "validate_token",
         "AuthnService/VerifyMfaChallenge" => "verify_mfa_challenge",
         "AuthnService/VerifyOTP" => "verify_otp",
+        "AuthnService/VerifyQuickUnlockPin" => "verify_quick_unlock_pin",
         "AuthzService/ActivateCanary" => "activate_canary",
         "AuthzService/ActivatePolicyVersion" => "activate_policy_version",
         "AuthzService/ApprovePolicyDraft" => "approve_policy_draft",
@@ -1465,6 +1480,7 @@ final class GeneratedClient
         "AuthnService/AcceptInvitation" => "acceptInvitation",
         "AuthnService/AdminResetMfa" => "adminResetMfa",
         "AuthnService/AdminResetPassword" => "adminResetPassword",
+        "AuthnService/AdminResetQuickUnlockPin" => "adminResetQuickUnlockPin",
         "AuthnService/AdminRevokeAllTenantSessions" => "adminRevokeAllTenantSessions",
         "AuthnService/AdminRevokeAllUserSessions" => "adminRevokeAllUserSessions",
         "AuthnService/AdminRevokeSession" => "adminRevokeSession",
@@ -1499,6 +1515,7 @@ final class GeneratedClient
         "AuthnService/GetInvitation" => "getInvitation",
         "AuthnService/GetJwks" => "getJwks",
         "AuthnService/GetMfaPolicy" => "getMfaPolicy",
+        "AuthnService/GetQuickUnlockPinStatus" => "getQuickUnlockPinStatus",
         "AuthnService/GetServiceAccountGrant" => "getServiceAccountGrant",
         "AuthnService/GetSession" => "getSession",
         "AuthnService/GetTenantAuthPolicy" => "getTenantAuthPolicy",
@@ -1524,6 +1541,7 @@ final class GeneratedClient
         "AuthnService/PutTenantAuthPolicy" => "putTenantAuthPolicy",
         "AuthnService/RefreshSession" => "refreshSession",
         "AuthnService/RefreshToken" => "refreshToken",
+        "AuthnService/RemoveQuickUnlockPin" => "removeQuickUnlockPin",
         "AuthnService/RenamePasskey" => "renamePasskey",
         "AuthnService/ReplaceServiceAccountGrant" => "replaceServiceAccountGrant",
         "AuthnService/ResendInvitation" => "resendInvitation",
@@ -1540,6 +1558,7 @@ final class GeneratedClient
         "AuthnService/SendLoginOtp" => "sendLoginOtp",
         "AuthnService/SendOTP" => "sendOtp",
         "AuthnService/SendPhoneVerification" => "sendPhoneVerification",
+        "AuthnService/SetQuickUnlockPin" => "setQuickUnlockPin",
         "AuthnService/SetServiceAccountPassword" => "setServiceAccountPassword",
         "AuthnService/StartDeviceAuthorization" => "startDeviceAuthorization",
         "AuthnService/StartInvitationAcceptance" => "startInvitationAcceptance",
@@ -1552,6 +1571,7 @@ final class GeneratedClient
         "AuthnService/ValidateToken" => "validateToken",
         "AuthnService/VerifyMfaChallenge" => "verifyMfaChallenge",
         "AuthnService/VerifyOTP" => "verifyOtp",
+        "AuthnService/VerifyQuickUnlockPin" => "verifyQuickUnlockPin",
         "AuthzService/ActivateCanary" => "activateCanary",
         "AuthzService/ActivatePolicyVersion" => "activatePolicyVersion",
         "AuthzService/ApprovePolicyDraft" => "approvePolicyDraft",
@@ -1922,6 +1942,7 @@ final class GeneratedClient
         "AuthnService/AcceptInvitation" => "post",
         "AuthnService/AdminResetMfa" => "post",
         "AuthnService/AdminResetPassword" => "post",
+        "AuthnService/AdminResetQuickUnlockPin" => "post",
         "AuthnService/AdminRevokeAllTenantSessions" => "post",
         "AuthnService/AdminRevokeAllUserSessions" => "post",
         "AuthnService/AdminRevokeSession" => "post",
@@ -1956,6 +1977,7 @@ final class GeneratedClient
         "AuthnService/GetInvitation" => "post",
         "AuthnService/GetJwks" => "get",
         "AuthnService/GetMfaPolicy" => "get",
+        "AuthnService/GetQuickUnlockPinStatus" => "get",
         "AuthnService/GetServiceAccountGrant" => "get",
         "AuthnService/GetSession" => "get",
         "AuthnService/GetTenantAuthPolicy" => "get",
@@ -1981,6 +2003,7 @@ final class GeneratedClient
         "AuthnService/PutTenantAuthPolicy" => "put",
         "AuthnService/RefreshSession" => "post",
         "AuthnService/RefreshToken" => "post",
+        "AuthnService/RemoveQuickUnlockPin" => "post",
         "AuthnService/RenamePasskey" => "post",
         "AuthnService/ReplaceServiceAccountGrant" => "post",
         "AuthnService/ResendInvitation" => "post",
@@ -1997,6 +2020,7 @@ final class GeneratedClient
         "AuthnService/SendLoginOtp" => "post",
         "AuthnService/SendOTP" => "post",
         "AuthnService/SendPhoneVerification" => "post",
+        "AuthnService/SetQuickUnlockPin" => "post",
         "AuthnService/SetServiceAccountPassword" => "post",
         "AuthnService/StartDeviceAuthorization" => "post",
         "AuthnService/StartInvitationAcceptance" => "post",
@@ -2009,6 +2033,7 @@ final class GeneratedClient
         "AuthnService/ValidateToken" => "post",
         "AuthnService/VerifyMfaChallenge" => "post",
         "AuthnService/VerifyOTP" => "post",
+        "AuthnService/VerifyQuickUnlockPin" => "post",
         "AuthzService/ActivateCanary" => "post",
         "AuthzService/ActivatePolicyVersion" => "post",
         "AuthzService/ApprovePolicyDraft" => "post",
@@ -2379,6 +2404,7 @@ final class GeneratedClient
         "AuthnService/AcceptInvitation" => "/v1/auth/invitations/{invitation_id}:accept",
         "AuthnService/AdminResetMfa" => "/v1/auth/admin/users/{user_id}/mfa:reset",
         "AuthnService/AdminResetPassword" => "/v1/auth/users/{user_id}/passwords:reset",
+        "AuthnService/AdminResetQuickUnlockPin" => "/v1/auth/users/{user_id}/quick-unlock-pin:reset",
         "AuthnService/AdminRevokeAllTenantSessions" => "/v1/auth/admin/tenants/{tenant_id}/sessions:revokeAll",
         "AuthnService/AdminRevokeAllUserSessions" => "/v1/auth/admin/users/{user_id}/sessions:revokeAll",
         "AuthnService/AdminRevokeSession" => "/v1/auth/admin/users/{user_id}/sessions:revoke",
@@ -2413,6 +2439,7 @@ final class GeneratedClient
         "AuthnService/GetInvitation" => "/v1/auth/invitations/{invitation_id}:preview",
         "AuthnService/GetJwks" => "/v1/auth/.well-known/jwks.json",
         "AuthnService/GetMfaPolicy" => "/v1/auth/tenants/{tenant_id}/mfa-policy",
+        "AuthnService/GetQuickUnlockPinStatus" => "/v1/auth/quick-unlock-pin",
         "AuthnService/GetServiceAccountGrant" => "/v1/auth/service-accounts/{user_id}/grant",
         "AuthnService/GetSession" => "/v1/auth/sessions/{session_id}",
         "AuthnService/GetTenantAuthPolicy" => "/v1/auth/tenants/{tenant_id}/auth-policy",
@@ -2438,6 +2465,7 @@ final class GeneratedClient
         "AuthnService/PutTenantAuthPolicy" => "/v1/auth/tenants/{tenant_id}/auth-policy",
         "AuthnService/RefreshSession" => "/v1/auth/sessions/{session_id}:refresh",
         "AuthnService/RefreshToken" => "/v1/auth/tokens:refresh",
+        "AuthnService/RemoveQuickUnlockPin" => "/v1/auth/quick-unlock-pin:remove",
         "AuthnService/RenamePasskey" => "/v1/auth/users/{user_id}/webauthn/credentials:rename",
         "AuthnService/ReplaceServiceAccountGrant" => "/v1/auth/service-accounts/{user_id}/grant:replace",
         "AuthnService/ResendInvitation" => "/v1/auth/invitations/{invitation_id}:resend",
@@ -2454,6 +2482,7 @@ final class GeneratedClient
         "AuthnService/SendLoginOtp" => "/v1/auth/sessions:sendLoginOtp",
         "AuthnService/SendOTP" => "/v1/auth/otps:send",
         "AuthnService/SendPhoneVerification" => "/v1/auth/users/{user_id}/phones:verify",
+        "AuthnService/SetQuickUnlockPin" => "/v1/auth/quick-unlock-pin:set",
         "AuthnService/SetServiceAccountPassword" => "/v1/auth/service-accounts/{user_id}/password",
         "AuthnService/StartDeviceAuthorization" => "/v1/auth/device-authorizations:start",
         "AuthnService/StartInvitationAcceptance" => "/v1/auth/invitations/{invitation_id}:startAcceptance",
@@ -2466,6 +2495,7 @@ final class GeneratedClient
         "AuthnService/ValidateToken" => "/v1/auth/tokens:validate",
         "AuthnService/VerifyMfaChallenge" => "/v1/auth/mfa/challenges:verify",
         "AuthnService/VerifyOTP" => "/v1/auth/otps:verify",
+        "AuthnService/VerifyQuickUnlockPin" => "/v1/auth/quick-unlock-pin:verify",
         "AuthzService/ActivateCanary" => "/v1/authz/governance/canaries:activate",
         "AuthzService/ActivatePolicyVersion" => "/v1/authz/governance/versions:activate",
         "AuthzService/ApprovePolicyDraft" => "/v1/authz/governance/drafts:approve",
@@ -2837,15 +2867,16 @@ final class GeneratedClient
         "udb.core.authn.entity.v1.MfaPolicy" => ['table' => "mfa_policies", 'primary_keys' => ["policy_id"], 'fields' => ["policy_id", "tenant_id", "require_mfa", "created_at", "updated_at", "allow_sms", "created_by"], 'relations_json' => "[]", 'version_field' => "", 'tenant_field' => "tenant_id", 'project_field' => "", 'php_type' => "Udb\Core\Authn\Entity\V1\MfaPolicy"],
         "udb.core.authn.entity.v1.OTP" => ['table' => "otps", 'primary_keys' => ["otp_id"], 'fields' => ["otp_id", "user_id", "otp_type", "code_hash", "delivery_channel", "delivery_address", "status", "attempt_count", "superseded_by_id", "expires_at", "used_at", "created_at", "correlation_id", "tenant_id", "updated_at", "created_by"], 'relations_json' => "[{\"name\":\"otps\",\"kind\":\"has_many\",\"local_fields\":[\"otp_id\"],\"target_message_type\":\"udb.core.authn.entity.v1.OTP\",\"target_table\":\"udb_authn.otps\",\"target_fields\":[\"superseded_by_id\"],\"on_delete\":\"SET NULL\",\"on_update\":\"NO ACTION\"},{\"name\":\"superseded_by\",\"kind\":\"belongs_to\",\"local_fields\":[\"superseded_by_id\"],\"target_message_type\":\"udb.core.authn.entity.v1.OTP\",\"target_table\":\"udb_authn.otps\",\"target_fields\":[\"otp_id\"],\"on_delete\":\"SET NULL\",\"on_update\":\"NO ACTION\"},{\"name\":\"user\",\"kind\":\"belongs_to\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.authn.entity.v1.User\",\"target_table\":\"udb_authn.users\",\"target_fields\":[\"user_id\"],\"on_delete\":\"CASCADE\",\"on_update\":\"NO ACTION\"}]", 'version_field' => "", 'tenant_field' => "tenant_id", 'project_field' => "", 'php_type' => "Udb\Core\Authn\Entity\V1\OTP"],
         "udb.core.authn.entity.v1.OidcLoginState" => ['table' => "oidc_login_states", 'primary_keys' => ["oidc_login_state_id"], 'fields' => ["oidc_login_state_id", "state_hash", "tenant_id", "provider_id", "redirect_uri", "nonce", "code_verifier", "invitation_id", "expires_at", "consumed_at", "created_at", "updated_at", "created_by"], 'relations_json' => "[]", 'version_field' => "", 'tenant_field' => "tenant_id", 'project_field' => "", 'php_type' => "Udb\Core\Authn\Entity\V1\OidcLoginState"],
+        "udb.core.authn.entity.v1.QuickUnlockPin" => ['table' => "quick_unlock_pins", 'primary_keys' => ["user_id"], 'fields' => ["user_id", "tenant_id", "pin_hash", "password_fingerprint", "failed_attempts", "last_attempt_at", "set_at", "created_at", "updated_at", "created_by"], 'relations_json' => "[{\"name\":\"user\",\"kind\":\"belongs_to\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.authn.entity.v1.User\",\"target_table\":\"udb_authn.users\",\"target_fields\":[\"user_id\"],\"on_delete\":\"CASCADE\",\"on_update\":\"NO ACTION\"}]", 'version_field' => "", 'tenant_field' => "tenant_id", 'project_field' => "", 'php_type' => "Udb\Core\Authn\Entity\V1\QuickUnlockPin"],
         "udb.core.authn.entity.v1.RecoveryCode" => ['table' => "recovery_codes", 'primary_keys' => ["recovery_code_id"], 'fields' => ["recovery_code_id", "user_id", "code_hash", "used_at", "created_at", "tenant_id", "updated_at", "created_by"], 'relations_json' => "[{\"name\":\"user\",\"kind\":\"belongs_to\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.authn.entity.v1.User\",\"target_table\":\"udb_authn.users\",\"target_fields\":[\"user_id\"],\"on_delete\":\"CASCADE\",\"on_update\":\"NO ACTION\"}]", 'version_field' => "", 'tenant_field' => "tenant_id", 'project_field' => "", 'php_type' => "Udb\Core\Authn\Entity\V1\RecoveryCode"],
         "udb.core.authn.entity.v1.ServiceAccountGrant" => ['table' => "service_account_grants", 'primary_keys' => ["grant_id"], 'fields' => ["grant_id", "user_id", "service_identity", "tenant_id", "project_id", "approved_scopes_json", "status", "revision", "updated_by", "reason", "created_at", "updated_at", "created_by"], 'relations_json' => "[{\"name\":\"user\",\"kind\":\"belongs_to\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.authn.entity.v1.User\",\"target_table\":\"udb_authn.users\",\"target_fields\":[\"user_id\"],\"on_delete\":\"CASCADE\",\"on_update\":\"NO ACTION\"}]", 'version_field' => "revision", 'tenant_field' => "tenant_id", 'project_field' => "project_id", 'php_type' => "Udb\Core\Authn\Entity\V1\ServiceAccountGrant"],
-        "udb.core.authn.entity.v1.ServiceAccountTenantMembership" => ['table' => "service_account_tenant_memberships", 'primary_keys' => ["membership_id"], 'fields' => ["membership_id", "user_id", "home_tenant_id", "target_tenant_id", "target_project_id", "approved_scopes_json", "status", "revision", "approved_by", "reason", "expires_at", "created_at", "updated_at", "created_by"], 'relations_json' => "[{\"name\":\"user\",\"kind\":\"belongs_to\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.authn.entity.v1.User\",\"target_table\":\"udb_authn.users\",\"target_fields\":[\"user_id\"],\"on_delete\":\"CASCADE\",\"on_update\":\"NO ACTION\"}]", 'version_field' => "revision", 'tenant_field' => "target_tenant_id", 'project_field' => "", 'php_type' => "Udb\Core\Authn\Entity\V1\ServiceAccountTenantMembership"],
+        "udb.core.authn.entity.v1.ServiceAccountTenantMembership" => ['table' => "service_account_tenant_memberships", 'primary_keys' => ["membership_id"], 'fields' => ["membership_id", "user_id", "home_tenant_id", "target_tenant_id", "target_project_id", "approved_scopes_json", "status", "revision", "approved_by", "reason", "expires_at", "created_at", "updated_at", "every_tenant", "created_by"], 'relations_json' => "[{\"name\":\"user\",\"kind\":\"belongs_to\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.authn.entity.v1.User\",\"target_table\":\"udb_authn.users\",\"target_fields\":[\"user_id\"],\"on_delete\":\"CASCADE\",\"on_update\":\"NO ACTION\"}]", 'version_field' => "revision", 'tenant_field' => "target_tenant_id", 'project_field' => "", 'php_type' => "Udb\Core\Authn\Entity\V1\ServiceAccountTenantMembership"],
         "udb.core.authn.entity.v1.Session" => ['table' => "sessions", 'primary_keys' => ["session_id", "created_at"], 'fields' => ["session_id", "user_id", "session_type", "session_token_lookup", "session_token_hash", "csrf_token_hash", "access_token_jti", "refresh_token_jti", "device_type", "device_name", "ip_address", "user_agent", "is_active", "expires_at", "last_active_at", "revoked_by", "revoke_reason", "created_at", "tenant_id", "project_id", "principal_id", "provider_id", "auth_method", "scopes_json", "metadata_json", "updated_at", "created_by"], 'relations_json' => "[{\"name\":\"revoked_by\",\"kind\":\"belongs_to\",\"local_fields\":[\"revoked_by\"],\"target_message_type\":\"udb.core.authn.entity.v1.User\",\"target_table\":\"udb_authn.users\",\"target_fields\":[\"user_id\"],\"on_delete\":\"SET NULL\",\"on_update\":\"NO ACTION\"},{\"name\":\"user\",\"kind\":\"belongs_to\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.authn.entity.v1.User\",\"target_table\":\"udb_authn.users\",\"target_fields\":[\"user_id\"],\"on_delete\":\"CASCADE\",\"on_update\":\"NO ACTION\"}]", 'version_field' => "", 'tenant_field' => "tenant_id", 'project_field' => "project_id", 'php_type' => "Udb\Core\Authn\Entity\V1\Session"],
         "udb.core.authn.entity.v1.SigningKey" => ['table' => "signing_keys", 'primary_keys' => ["key_id"], 'fields' => ["key_id", "tenant_id", "algorithm", "public_material", "encrypted_private_material", "kms_key_ref", "state", "not_before", "not_after", "created_at", "retired_at", "created_by", "retired_by", "rotation_reason", "updated_at"], 'relations_json' => "[]", 'version_field' => "", 'tenant_field' => "tenant_id", 'project_field' => "", 'php_type' => "Udb\Core\Authn\Entity\V1\SigningKey"],
-        "udb.core.authn.entity.v1.TenantAuthPolicy" => ['table' => "tenant_auth_policies", 'primary_keys' => ["tenant_id"], 'fields' => ["tenant_id", "password_required", "passwordless_channels_json", "magic_link_base_url", "step_up_rules_json", "revision", "updated_by", "created_at", "updated_at", "device_sign_in_enabled", "created_by"], 'relations_json' => "[]", 'version_field' => "revision", 'tenant_field' => "tenant_id", 'project_field' => "", 'php_type' => "Udb\Core\Authn\Entity\V1\TenantAuthPolicy"],
+        "udb.core.authn.entity.v1.TenantAuthPolicy" => ['table' => "tenant_auth_policies", 'primary_keys' => ["tenant_id"], 'fields' => ["tenant_id", "password_required", "passwordless_channels_json", "magic_link_base_url", "step_up_rules_json", "revision", "updated_by", "created_at", "updated_at", "device_sign_in_enabled", "pin_min_length", "pin_max_attempts", "created_by"], 'relations_json' => "[]", 'version_field' => "revision", 'tenant_field' => "tenant_id", 'project_field' => "", 'php_type' => "Udb\Core\Authn\Entity\V1\TenantAuthPolicy"],
         "udb.core.authn.entity.v1.TokenFamily" => ['table' => "token_families", 'primary_keys' => ["family_id"], 'fields' => ["family_id", "session_id", "user_id", "principal_id", "tenant_id", "project_id", "device_id", "current_refresh_jti_hash", "previous_refresh_jti_hash", "reuse_detected_at", "revoked_at", "revocation_reason", "created_at", "updated_at", "created_by"], 'relations_json' => "[]", 'version_field' => "", 'tenant_field' => "tenant_id", 'project_field' => "project_id", 'php_type' => "Udb\Core\Authn\Entity\V1\TokenFamily"],
         "udb.core.authn.entity.v1.TokenRevocation" => ['table' => "token_revocations", 'primary_keys' => ["jti_hash"], 'fields' => ["jti_hash", "token_type", "tenant_id", "expires_at", "revoked_at", "revoked_by", "reason", "created_at", "updated_at", "created_by"], 'relations_json' => "[]", 'version_field' => "", 'tenant_field' => "tenant_id", 'project_field' => "", 'php_type' => "Udb\Core\Authn\Entity\V1\TokenRevocation"],
-        "udb.core.authn.entity.v1.User" => ['table' => "users", 'primary_keys' => ["user_id"], 'fields' => ["user_id", "username", "email", "password_hash", "account_kind", "status", "tenant_id", "full_name", "totp_secret_enc", "mfa_enabled", "failed_login_count", "locked_until", "email_verified_at", "last_login_at", "created_by", "created_at", "updated_at", "deleted_at", "deleted_by", "project_id", "external_provider_id", "external_subject", "locale", "timezone", "profile_attributes_json", "external_references_json", "phone", "phone_verified_at", "password_change_required_at", "sms_mfa_enrolled_at"], 'relations_json' => "[{\"name\":\"certificate_bindings\",\"kind\":\"has_many\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.authn.entity.v1.CertificateBinding\",\"target_table\":\"udb_authn.certificate_bindings\",\"target_fields\":[\"user_id\"],\"on_delete\":\"CASCADE\",\"on_update\":\"NO ACTION\"},{\"name\":\"created_by\",\"kind\":\"belongs_to\",\"local_fields\":[\"created_by\"],\"target_message_type\":\"udb.core.authn.entity.v1.User\",\"target_table\":\"udb_authn.users\",\"target_fields\":[\"user_id\"],\"on_delete\":\"SET NULL\",\"on_update\":\"NO ACTION\"},{\"name\":\"device_authorizations\",\"kind\":\"has_many\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.authn.entity.v1.DeviceAuthorization\",\"target_table\":\"udb_authn.device_authorizations\",\"target_fields\":[\"decided_by_user_id\"],\"on_delete\":\"CASCADE\",\"on_update\":\"NO ACTION\"},{\"name\":\"invitations\",\"kind\":\"has_many\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.authn.entity.v1.Invitation\",\"target_table\":\"udb_authn.invitations\",\"target_fields\":[\"accepted_user_id\"],\"on_delete\":\"SET NULL\",\"on_update\":\"NO ACTION\"},{\"name\":\"invitations\",\"kind\":\"has_many\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.authn.entity.v1.Invitation\",\"target_table\":\"udb_authn.invitations\",\"target_fields\":[\"invitee_user_id\"],\"on_delete\":\"SET NULL\",\"on_update\":\"NO ACTION\"},{\"name\":\"notification_logs\",\"kind\":\"has_many\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.notification.entity.v1.NotificationLog\",\"target_table\":\"udb_notification.notification_logs\",\"target_fields\":[\"recipient_id\"],\"on_delete\":\"SET NULL\",\"on_update\":\"NO ACTION\"},{\"name\":\"otps\",\"kind\":\"has_many\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.authn.entity.v1.OTP\",\"target_table\":\"udb_authn.otps\",\"target_fields\":[\"user_id\"],\"on_delete\":\"CASCADE\",\"on_update\":\"NO ACTION\"},{\"name\":\"recovery_codes\",\"kind\":\"has_many\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.authn.entity.v1.RecoveryCode\",\"target_table\":\"udb_authn.recovery_codes\",\"target_fields\":[\"user_id\"],\"on_delete\":\"CASCADE\",\"on_update\":\"NO ACTION\"},{\"name\":\"role_permissions\",\"kind\":\"has_many\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.authz.entity.v1.RolePermission\",\"target_table\":\"udb_authz.role_permissions\",\"target_fields\":[\"granted_by\"],\"on_delete\":\"SET NULL\",\"on_update\":\"NO ACTION\"},{\"name\":\"service_account_grants\",\"kind\":\"has_many\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.authn.entity.v1.ServiceAccountGrant\",\"target_table\":\"udb_authn.service_account_grants\",\"target_fields\":[\"user_id\"],\"on_delete\":\"CASCADE\",\"on_update\":\"NO ACTION\"},{\"name\":\"service_account_tenant_memberships\",\"kind\":\"has_many\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.authn.entity.v1.ServiceAccountTenantMembership\",\"target_table\":\"udb_authn.service_account_tenant_memberships\",\"target_fields\":[\"user_id\"],\"on_delete\":\"CASCADE\",\"on_update\":\"NO ACTION\"},{\"name\":\"sessions\",\"kind\":\"has_many\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.authn.entity.v1.Session\",\"target_table\":\"udb_authn.sessions\",\"target_fields\":[\"revoked_by\"],\"on_delete\":\"SET NULL\",\"on_update\":\"NO ACTION\"},{\"name\":\"sessions\",\"kind\":\"has_many\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.authn.entity.v1.Session\",\"target_table\":\"udb_authn.sessions\",\"target_fields\":[\"user_id\"],\"on_delete\":\"CASCADE\",\"on_update\":\"NO ACTION\"},{\"name\":\"user_roles\",\"kind\":\"has_many\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.authz.entity.v1.UserRole\",\"target_table\":\"udb_authz.user_roles\",\"target_fields\":[\"user_id\"],\"on_delete\":\"CASCADE\",\"on_update\":\"NO ACTION\"},{\"name\":\"users\",\"kind\":\"has_many\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.authn.entity.v1.User\",\"target_table\":\"udb_authn.users\",\"target_fields\":[\"created_by\"],\"on_delete\":\"SET NULL\",\"on_update\":\"NO ACTION\"},{\"name\":\"webauthn_credentials\",\"kind\":\"has_many\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.authn.entity.v1.WebAuthnCredential\",\"target_table\":\"udb_authn.webauthn_credentials\",\"target_fields\":[\"user_id\"],\"on_delete\":\"CASCADE\",\"on_update\":\"NO ACTION\"}]", 'version_field' => "", 'tenant_field' => "tenant_id", 'project_field' => "project_id", 'php_type' => "Udb\Core\Authn\Entity\V1\User"],
+        "udb.core.authn.entity.v1.User" => ['table' => "users", 'primary_keys' => ["user_id"], 'fields' => ["user_id", "username", "email", "password_hash", "account_kind", "status", "tenant_id", "full_name", "totp_secret_enc", "mfa_enabled", "failed_login_count", "locked_until", "email_verified_at", "last_login_at", "created_by", "created_at", "updated_at", "deleted_at", "deleted_by", "project_id", "external_provider_id", "external_subject", "locale", "timezone", "profile_attributes_json", "external_references_json", "phone", "phone_verified_at", "password_change_required_at", "sms_mfa_enrolled_at"], 'relations_json' => "[{\"name\":\"certificate_bindings\",\"kind\":\"has_many\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.authn.entity.v1.CertificateBinding\",\"target_table\":\"udb_authn.certificate_bindings\",\"target_fields\":[\"user_id\"],\"on_delete\":\"CASCADE\",\"on_update\":\"NO ACTION\"},{\"name\":\"created_by\",\"kind\":\"belongs_to\",\"local_fields\":[\"created_by\"],\"target_message_type\":\"udb.core.authn.entity.v1.User\",\"target_table\":\"udb_authn.users\",\"target_fields\":[\"user_id\"],\"on_delete\":\"SET NULL\",\"on_update\":\"NO ACTION\"},{\"name\":\"device_authorizations\",\"kind\":\"has_many\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.authn.entity.v1.DeviceAuthorization\",\"target_table\":\"udb_authn.device_authorizations\",\"target_fields\":[\"decided_by_user_id\"],\"on_delete\":\"CASCADE\",\"on_update\":\"NO ACTION\"},{\"name\":\"invitations\",\"kind\":\"has_many\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.authn.entity.v1.Invitation\",\"target_table\":\"udb_authn.invitations\",\"target_fields\":[\"accepted_user_id\"],\"on_delete\":\"SET NULL\",\"on_update\":\"NO ACTION\"},{\"name\":\"invitations\",\"kind\":\"has_many\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.authn.entity.v1.Invitation\",\"target_table\":\"udb_authn.invitations\",\"target_fields\":[\"invitee_user_id\"],\"on_delete\":\"SET NULL\",\"on_update\":\"NO ACTION\"},{\"name\":\"notification_logs\",\"kind\":\"has_many\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.notification.entity.v1.NotificationLog\",\"target_table\":\"udb_notification.notification_logs\",\"target_fields\":[\"recipient_id\"],\"on_delete\":\"SET NULL\",\"on_update\":\"NO ACTION\"},{\"name\":\"otps\",\"kind\":\"has_many\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.authn.entity.v1.OTP\",\"target_table\":\"udb_authn.otps\",\"target_fields\":[\"user_id\"],\"on_delete\":\"CASCADE\",\"on_update\":\"NO ACTION\"},{\"name\":\"quick_unlock_pins\",\"kind\":\"has_many\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.authn.entity.v1.QuickUnlockPin\",\"target_table\":\"udb_authn.quick_unlock_pins\",\"target_fields\":[\"user_id\"],\"on_delete\":\"CASCADE\",\"on_update\":\"NO ACTION\"},{\"name\":\"recovery_codes\",\"kind\":\"has_many\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.authn.entity.v1.RecoveryCode\",\"target_table\":\"udb_authn.recovery_codes\",\"target_fields\":[\"user_id\"],\"on_delete\":\"CASCADE\",\"on_update\":\"NO ACTION\"},{\"name\":\"role_permissions\",\"kind\":\"has_many\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.authz.entity.v1.RolePermission\",\"target_table\":\"udb_authz.role_permissions\",\"target_fields\":[\"granted_by\"],\"on_delete\":\"SET NULL\",\"on_update\":\"NO ACTION\"},{\"name\":\"service_account_grants\",\"kind\":\"has_many\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.authn.entity.v1.ServiceAccountGrant\",\"target_table\":\"udb_authn.service_account_grants\",\"target_fields\":[\"user_id\"],\"on_delete\":\"CASCADE\",\"on_update\":\"NO ACTION\"},{\"name\":\"service_account_tenant_memberships\",\"kind\":\"has_many\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.authn.entity.v1.ServiceAccountTenantMembership\",\"target_table\":\"udb_authn.service_account_tenant_memberships\",\"target_fields\":[\"user_id\"],\"on_delete\":\"CASCADE\",\"on_update\":\"NO ACTION\"},{\"name\":\"sessions\",\"kind\":\"has_many\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.authn.entity.v1.Session\",\"target_table\":\"udb_authn.sessions\",\"target_fields\":[\"revoked_by\"],\"on_delete\":\"SET NULL\",\"on_update\":\"NO ACTION\"},{\"name\":\"sessions\",\"kind\":\"has_many\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.authn.entity.v1.Session\",\"target_table\":\"udb_authn.sessions\",\"target_fields\":[\"user_id\"],\"on_delete\":\"CASCADE\",\"on_update\":\"NO ACTION\"},{\"name\":\"user_roles\",\"kind\":\"has_many\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.authz.entity.v1.UserRole\",\"target_table\":\"udb_authz.user_roles\",\"target_fields\":[\"user_id\"],\"on_delete\":\"CASCADE\",\"on_update\":\"NO ACTION\"},{\"name\":\"users\",\"kind\":\"has_many\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.authn.entity.v1.User\",\"target_table\":\"udb_authn.users\",\"target_fields\":[\"created_by\"],\"on_delete\":\"SET NULL\",\"on_update\":\"NO ACTION\"},{\"name\":\"webauthn_credentials\",\"kind\":\"has_many\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.authn.entity.v1.WebAuthnCredential\",\"target_table\":\"udb_authn.webauthn_credentials\",\"target_fields\":[\"user_id\"],\"on_delete\":\"CASCADE\",\"on_update\":\"NO ACTION\"}]", 'version_field' => "", 'tenant_field' => "tenant_id", 'project_field' => "project_id", 'php_type' => "Udb\Core\Authn\Entity\V1\User"],
         "udb.core.authn.entity.v1.WebAuthnCredential" => ['table' => "webauthn_credentials", 'primary_keys' => ["credential_id"], 'fields' => ["credential_id", "user_id", "passkey_json", "label", "tenant_id", "project_id", "created_at", "updated_at", "last_used_at", "created_by"], 'relations_json' => "[{\"name\":\"user\",\"kind\":\"belongs_to\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.authn.entity.v1.User\",\"target_table\":\"udb_authn.users\",\"target_fields\":[\"user_id\"],\"on_delete\":\"CASCADE\",\"on_update\":\"NO ACTION\"}]", 'version_field' => "", 'tenant_field' => "tenant_id", 'project_field' => "project_id", 'php_type' => "Udb\Core\Authn\Entity\V1\WebAuthnCredential"],
         "udb.core.authn.entity.v1.WebAuthnPolicy" => ['table' => "webauthn_policies", 'primary_keys' => ["policy_id"], 'fields' => ["policy_id", "tenant_id", "required_user_verification", "required_resident_key", "allowed_attestation_conveyance", "created_at", "updated_at", "created_by"], 'relations_json' => "[]", 'version_field' => "", 'tenant_field' => "tenant_id", 'project_field' => "", 'php_type' => "Udb\Core\Authn\Entity\V1\WebAuthnPolicy"],
         "udb.core.authz.entity.v1.AccessDecisionAudit" => ['table' => "access_decision_audits", 'primary_keys' => ["decision_audit_id", "decided_at"], 'fields' => ["decision_audit_id", "user_id", "domain", "object", "action", "effect", "decision_source", "matched_rule", "reason", "ip_address", "correlation_id", "decided_at", "tenant_id", "decision_id", "policy_version", "relationship_version", "purpose", "scopes", "matched_policy_ids", "project_id", "actor_kind", "resource_type", "trace_id", "span_id", "user_agent_hash", "decision_input", "evaluated_by", "evaluated_by_service_identity", "created_at", "updated_at", "created_by"], 'relations_json' => "[]", 'version_field' => "", 'tenant_field' => "tenant_id", 'project_field' => "project_id", 'php_type' => "Udb\Core\Authz\Entity\V1\AccessDecisionAudit"],
@@ -2897,7 +2928,7 @@ final class GeneratedClient
         "udb.core.vault.entity.v1.VaultDbCredentialLease" => ['table' => "vault_db_credential_leases", 'primary_keys' => ["lease_id"], 'fields' => ["lease_id", "tenant_id", "role_name", "username", "parent_role", "backend", "issued_at", "expires_at", "revoked_at", "state", "metadata_json", "project_id", "idempotency_key", "request_hash", "credential_ciphertext", "target_instance", "last_error", "revoke_reason", "revocation_operation_id", "revocation_requested_at", "created_at", "updated_at", "created_by"], 'relations_json' => "[]", 'version_field' => "", 'tenant_field' => "tenant_id", 'project_field' => "project_id", 'php_type' => "Udb\Core\Vault\Entity\V1\VaultDbCredentialLease"],
         "udb.core.vault.entity.v1.VaultSecret" => ['table' => "vault_secrets", 'primary_keys' => ["secret_id"], 'fields' => ["secret_id", "tenant_id", "secret_path", "version", "ciphertext", "data_key_wrapped", "state", "metadata_json", "created_at", "updated_at", "created_by"], 'relations_json' => "[]", 'version_field' => "version", 'tenant_field' => "tenant_id", 'project_field' => "", 'php_type' => "Udb\Core\Vault\Entity\V1\VaultSecret"],
         "udb.core.vault.entity.v1.VaultTransitKey" => ['table' => "vault_transit_keys", 'primary_keys' => ["key_id"], 'fields' => ["key_id", "tenant_id", "key_name", "version", "algorithm", "wrapped_key_material", "state", "metadata_json", "created_at", "updated_at", "created_by"], 'relations_json' => "[]", 'version_field' => "version", 'tenant_field' => "tenant_id", 'project_field' => "", 'php_type' => "Udb\Core\Vault\Entity\V1\VaultTransitKey"],
-        "udb.core.webhook.entity.v1.WebhookDelivery" => ['table' => "webhook_deliveries", 'primary_keys' => ["delivery_id"], 'fields' => ["delivery_id", "tenant_id", "endpoint_id", "event_id", "topic", "status", "attempt_count", "response_status", "signature", "last_error", "payload_json", "delivered_at", "audit_info", "created_at", "updated_at", "created_by"], 'relations_json' => "[]", 'version_field' => "", 'tenant_field' => "tenant_id", 'project_field' => "", 'php_type' => "Udb\Core\Webhook\Entity\V1\WebhookDelivery"],
+        "udb.core.webhook.entity.v1.WebhookDelivery" => ['table' => "webhook_deliveries", 'primary_keys' => ["delivery_id"], 'fields' => ["delivery_id", "tenant_id", "endpoint_id", "event_id", "topic", "status", "attempt_count", "response_status", "signature", "last_error", "payload_json", "delivered_at", "audit_info", "next_attempt_at", "created_at", "updated_at", "created_by"], 'relations_json' => "[]", 'version_field' => "", 'tenant_field' => "tenant_id", 'project_field' => "", 'php_type' => "Udb\Core\Webhook\Entity\V1\WebhookDelivery"],
         "udb.core.webhook.entity.v1.WebhookEndpoint" => ['table' => "webhook_endpoints", 'primary_keys' => ["endpoint_id"], 'fields' => ["endpoint_id", "tenant_id", "url", "topic_pattern", "signing_secret", "active", "description", "max_attempts", "metadata_json", "audit_info", "deleted_at", "deleted_by", "created_at", "updated_at", "created_by"], 'relations_json' => "[]", 'version_field' => "", 'tenant_field' => "tenant_id", 'project_field' => "", 'php_type' => "Udb\Core\Webhook\Entity\V1\WebhookEndpoint"],
         "udb.core.webrtc.entity.v1.GuestPass" => ['table' => "guest_passes", 'primary_keys' => ["guest_pass_id"], 'fields' => ["guest_pass_id", "tenant_id", "room_id", "label", "token_hash", "max_uses", "use_count", "expires_at", "created_by", "revoked_by", "revoked_at", "last_used_at", "created_at", "updated_at", "wait_for_member", "needs_admission"], 'relations_json' => "[]", 'version_field' => "", 'tenant_field' => "tenant_id", 'project_field' => "", 'php_type' => "Udb\Core\Webrtc\Entity\V1\GuestPass"],
         "udb.core.webrtc.entity.v1.Peer" => ['table' => "peers", 'primary_keys' => ["peer_id"], 'fields' => ["peer_id", "room_id", "tenant_id", "display_name", "state", "metadata", "user_agent", "joined_at", "left_at", "audit_info", "deleted_at", "deleted_by", "guest_pass_id", "role", "person_id", "left_reason", "role_changed_at", "created_at", "updated_at", "created_by"], 'relations_json' => "[]", 'version_field' => "", 'tenant_field' => "tenant_id", 'project_field' => "", 'php_type' => "Udb\Core\Webrtc\Entity\V1\Peer"],
@@ -2941,6 +2972,7 @@ final class GeneratedClient
         "accept_invitation" => "acceptInvitation",
         "admin_reset_mfa" => "adminResetMfa",
         "admin_reset_password" => "adminResetPassword",
+        "admin_reset_quick_unlock_pin" => "adminResetQuickUnlockPin",
         "admin_revoke_all_tenant_sessions" => "adminRevokeAllTenantSessions",
         "admin_revoke_all_user_sessions" => "adminRevokeAllUserSessions",
         "admin_revoke_session" => "adminRevokeSession",
@@ -2977,6 +3009,7 @@ final class GeneratedClient
         "get_invitation" => "getInvitation",
         "get_jwks" => "getJwks",
         "get_mfa_policy" => "getMfaPolicy",
+        "get_quick_unlock_pin_status" => "getQuickUnlockPinStatus",
         "get_service_account_grant" => "getServiceAccountGrant",
         "get_session" => "getSession",
         "get_tenant_auth_policy" => "getTenantAuthPolicy",
@@ -3002,6 +3035,7 @@ final class GeneratedClient
         "put_tenant_auth_policy" => "putTenantAuthPolicy",
         "refresh_session" => "refreshSession",
         "refresh_token" => "refreshToken",
+        "remove_quick_unlock_pin" => "removeQuickUnlockPin",
         "rename_passkey" => "renamePasskey",
         "replace_service_account_grant" => "replaceServiceAccountGrant",
         "resend_invitation" => "resendInvitation",
@@ -3020,6 +3054,7 @@ final class GeneratedClient
         "send_otp" => "sendOtp",
         "send_o_t_p" => "sendOtp",
         "send_phone_verification" => "sendPhoneVerification",
+        "set_quick_unlock_pin" => "setQuickUnlockPin",
         "set_service_account_password" => "setServiceAccountPassword",
         "start_device_authorization" => "startDeviceAuthorization",
         "start_invitation_acceptance" => "startInvitationAcceptance",
@@ -3034,6 +3069,7 @@ final class GeneratedClient
         "verify_mfa_challenge" => "verifyMfaChallenge",
         "verify_otp" => "verifyOtp",
         "verify_o_t_p" => "verifyOtp",
+        "verify_quick_unlock_pin" => "verifyQuickUnlockPin",
         "activate_canary" => "activateCanary",
         "activate_policy_version" => "activatePolicyVersion",
         "approve_policy_draft" => "approvePolicyDraft",
@@ -4036,6 +4072,27 @@ final class GeneratedClient
         );
     }
     /**
+     * udb.core.authn.services.v1.AuthnService / AdminResetQuickUnlockPin (unary), public alias admin_reset_quick_unlock_pin.
+     *
+     * Forwards to {@see stubFor()}->AdminResetQuickUnlockPin(); retries transient codes.
+     * Path: /udb.core.authn.services.v1.AuthnService/AdminResetQuickUnlockPin
+     *
+     * @param  \Google\Protobuf\Internal\Message  $request
+     * @return \Google\Protobuf\Internal\Message  the decoded AdminResetQuickUnlockPinResponse
+     */
+    public function adminResetQuickUnlockPin($request, ?UdbMetadata $metadata = null)
+    {
+        return $this->invokeUnary(
+            'AdminResetQuickUnlockPin',
+            'AuthnService',
+            'udb.core.authn.services.v1',
+            fn (BaseStub $stub, array $md, array $opts) => $stub->AdminResetQuickUnlockPin($request, $md, $opts),
+            $metadata,
+            'destructive' === 'read_only',
+            $request,
+        );
+    }
+    /**
      * udb.core.authn.services.v1.AuthnService / AdminRevokeAllTenantSessions (unary), public alias admin_revoke_all_tenant_sessions.
      *
      * Forwards to {@see stubFor()}->AdminRevokeAllTenantSessions(); retries transient codes.
@@ -4750,6 +4807,27 @@ final class GeneratedClient
         );
     }
     /**
+     * udb.core.authn.services.v1.AuthnService / GetQuickUnlockPinStatus (unary), public alias get_quick_unlock_pin_status.
+     *
+     * Forwards to {@see stubFor()}->GetQuickUnlockPinStatus(); retries transient codes.
+     * Path: /udb.core.authn.services.v1.AuthnService/GetQuickUnlockPinStatus
+     *
+     * @param  \Google\Protobuf\Internal\Message  $request
+     * @return \Google\Protobuf\Internal\Message  the decoded GetQuickUnlockPinStatusResponse
+     */
+    public function getQuickUnlockPinStatus($request, ?UdbMetadata $metadata = null)
+    {
+        return $this->invokeUnary(
+            'GetQuickUnlockPinStatus',
+            'AuthnService',
+            'udb.core.authn.services.v1',
+            fn (BaseStub $stub, array $md, array $opts) => $stub->GetQuickUnlockPinStatus($request, $md, $opts),
+            $metadata,
+            'read_only' === 'read_only',
+            $request,
+        );
+    }
+    /**
      * udb.core.authn.services.v1.AuthnService / GetServiceAccountGrant (unary), public alias get_service_account_grant.
      *
      * Forwards to {@see stubFor()}->GetServiceAccountGrant(); retries transient codes.
@@ -5275,6 +5353,27 @@ final class GeneratedClient
         );
     }
     /**
+     * udb.core.authn.services.v1.AuthnService / RemoveQuickUnlockPin (unary), public alias remove_quick_unlock_pin.
+     *
+     * Forwards to {@see stubFor()}->RemoveQuickUnlockPin(); retries transient codes.
+     * Path: /udb.core.authn.services.v1.AuthnService/RemoveQuickUnlockPin
+     *
+     * @param  \Google\Protobuf\Internal\Message  $request
+     * @return \Google\Protobuf\Internal\Message  the decoded RemoveQuickUnlockPinResponse
+     */
+    public function removeQuickUnlockPin($request, ?UdbMetadata $metadata = null)
+    {
+        return $this->invokeUnary(
+            'RemoveQuickUnlockPin',
+            'AuthnService',
+            'udb.core.authn.services.v1',
+            fn (BaseStub $stub, array $md, array $opts) => $stub->RemoveQuickUnlockPin($request, $md, $opts),
+            $metadata,
+            'destructive' === 'read_only',
+            $request,
+        );
+    }
+    /**
      * udb.core.authn.services.v1.AuthnService / RenamePasskey (unary), public alias rename_passkey.
      *
      * Forwards to {@see stubFor()}->RenamePasskey(); retries transient codes.
@@ -5611,6 +5710,27 @@ final class GeneratedClient
         );
     }
     /**
+     * udb.core.authn.services.v1.AuthnService / SetQuickUnlockPin (unary), public alias set_quick_unlock_pin.
+     *
+     * Forwards to {@see stubFor()}->SetQuickUnlockPin(); retries transient codes.
+     * Path: /udb.core.authn.services.v1.AuthnService/SetQuickUnlockPin
+     *
+     * @param  \Google\Protobuf\Internal\Message  $request
+     * @return \Google\Protobuf\Internal\Message  the decoded SetQuickUnlockPinResponse
+     */
+    public function setQuickUnlockPin($request, ?UdbMetadata $metadata = null)
+    {
+        return $this->invokeUnary(
+            'SetQuickUnlockPin',
+            'AuthnService',
+            'udb.core.authn.services.v1',
+            fn (BaseStub $stub, array $md, array $opts) => $stub->SetQuickUnlockPin($request, $md, $opts),
+            $metadata,
+            'mutation' === 'read_only',
+            $request,
+        );
+    }
+    /**
      * udb.core.authn.services.v1.AuthnService / SetServiceAccountPassword (unary), public alias set_service_account_password.
      *
      * Forwards to {@see stubFor()}->SetServiceAccountPassword(); retries transient codes.
@@ -5859,6 +5979,27 @@ final class GeneratedClient
             fn (BaseStub $stub, array $md, array $opts) => $stub->VerifyOTP($request, $md, $opts),
             $metadata,
             'read_only' === 'read_only',
+            $request,
+        );
+    }
+    /**
+     * udb.core.authn.services.v1.AuthnService / VerifyQuickUnlockPin (unary), public alias verify_quick_unlock_pin.
+     *
+     * Forwards to {@see stubFor()}->VerifyQuickUnlockPin(); retries transient codes.
+     * Path: /udb.core.authn.services.v1.AuthnService/VerifyQuickUnlockPin
+     *
+     * @param  \Google\Protobuf\Internal\Message  $request
+     * @return \Google\Protobuf\Internal\Message  the decoded VerifyQuickUnlockPinResponse
+     */
+    public function verifyQuickUnlockPin($request, ?UdbMetadata $metadata = null)
+    {
+        return $this->invokeUnary(
+            'VerifyQuickUnlockPin',
+            'AuthnService',
+            'udb.core.authn.services.v1',
+            fn (BaseStub $stub, array $md, array $opts) => $stub->VerifyQuickUnlockPin($request, $md, $opts),
+            $metadata,
+            'mutation' === 'read_only',
             $request,
         );
     }
@@ -12871,7 +13012,7 @@ final class GeneratedClient
         return $this->stubFor('AssetService', 'udb.core.asset.services.v1');
     }
     /**
-     * Underlying buf-generated stub for udb.core.authn.services.v1.AuthnService (90 RPC(s)).
+     * Underlying buf-generated stub for udb.core.authn.services.v1.AuthnService (95 RPC(s)).
      * Channel is shared with every other service stub on this client.
      *
      * @return BaseStub  a AuthnServiceClient
@@ -13484,6 +13625,10 @@ final class GeneratedClient
     public static function oidcLoginStateRepository(): EntityRepository
     {
         return self::repository("udb.core.authn.entity.v1.OidcLoginState");
+    }
+    public static function quickUnlockPinRepository(): EntityRepository
+    {
+        return self::repository("udb.core.authn.entity.v1.QuickUnlockPin");
     }
     public static function recoveryCodeRepository(): EntityRepository
     {

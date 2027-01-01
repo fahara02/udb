@@ -5,7 +5,7 @@ the package version in `Cargo.toml`; historical v0.3.2 audit material is folded
 into the v0.3.x entries because the codebase advanced to v0.3.7 before that
 release line was tagged.
 
-## [0.6.34] - Unreleased
+## [0.6.34] - 2027-01-01
 
 ### Breaking for callers
 
@@ -26,6 +26,13 @@ release line was tagged.
   - fix: update the SDK and the generated code together.
 - **A consumer ends its stream on `UDB_SUBSCRIPTION_RENEW`.** The planned end of a change
   subscription has its own reason instead of a general one.
+- **A role that is taken away ends at the next call.** Before, a signed-in person kept its rights
+  until the access token ran out, up to 15 minutes. Tokens of service accounts are as before.
+- **`udb up` and `udb schema change` stop with exit code 3 before a change that only a restored
+  backup could undo.** They name what the older broker would miss.
+  - fix: take a backup, then pass `--accept-restore-only`.
+- **A generated TypeScript table with `strictOmittedFields` throws when a read leaves out fields**,
+  as the plain `Table` does.
 
 ### Added
 
@@ -50,6 +57,29 @@ release line was tagged.
 - **`udb schema change --policies`** adds the rules of new tables right after the change.
 - **Every command says its effect.** `udb help <command>` names what running it changes, and
   `docs/cli` is written from the same text.
+- **A write that changes nothing can be skipped.** `skip_unchanged` on Upsert, Update and
+  transaction writes compares the row first; the answer says `unchanged` and there is no new
+  revision, event or audit row. In the SDKs: `UpsertIfChanged` and `PatchIfChanged` (Go),
+  `upsertIfChanged` and `patchIfChanged` (TypeScript), `upsert_if_changed` and `patch_if_changed`
+  (Python), also in the test doubles.
+- **A permission for one project's schema.** `udb:schema:migrate:<project>` stages, activates and
+  applies the schema of that project; `udb:schema:approve:<project>` approves its plans. A deploy
+  no longer needs a platform admin. See `docs/service-accounts.md`.
+- **A quick-unlock PIN** for shared screens: `SetQuickUnlockPin`, `VerifyQuickUnlockPin`,
+  `RemoveQuickUnlockPin`, `AdminResetQuickUnlockPin` and `GetQuickUnlockPinStatus`. It unlocks the
+  open session only and is never a sign-in. Length and tries are set per tenant.
+- **`udb sdk generate --per-package`** writes one entities file per proto package; `--only` picks
+  packages.
+- **`udb file upload|download|list`** and **`udb backup start|list|show|restore`**.
+- **Webhook deliveries can be followed and sent again.** Each failed try is stored with its error
+  and the time of the next one, and goes on after a restart. A tenant's service account can list
+  them; `UpdateEndpoint` with `redeliver_delivery_id` sends a `DEAD` one again.
+- **A tenant reads its own audit trail** with `udb:audit:list-admin-logs`, without a portal role.
+- **API keys rotate with an overlap.** `overlap_seconds` (up to 7 days) keeps the old key working
+  beside the new one. `udb auth api-key rotate` does it from the command line.
+- **Service accounts for every tenant.** `tenants: all` in the identities file approves an account
+  in all tenants, also those made later. Only a platform admin can declare it.
+- **A refusal for a missing tenant membership names the command that adds it.**
 - **`udb:deleted:read:<package.Message>`** allows reading the deleted rows of one entity only.
 - **Generated repositories count and list by page** in Go, TypeScript and Python. Each entity has a
   constant with its table name, and an entity without a primary key has a repository too.
@@ -60,8 +90,12 @@ release line was tagged.
 
 ### Fixed
 
+- **`udb doctor --dsn` checks the database it is given.** The option was accepted and ignored.
 - **A file remembers who uploaded it.** `RegisterUpload` did not store the caller, so erasing a
   person and `ListFiles` by uploader found nothing. `UpdateFile` sets the owner of older files.
+- **A webhook retry survives a restart.** The count of tries began again at 1.
+- **A token exchanged from an API key ends no later than the key.**
+- **Counting a table works with `strictOmittedFields`.**
 - **Commands reach a broker with a public certificate** without a CA file.
 - **Errors of a Go stream keep their reason**, as those of single calls do.
 - **A repeated TypeScript or Python write with the same idempotency key** succeeds instead of answering "not

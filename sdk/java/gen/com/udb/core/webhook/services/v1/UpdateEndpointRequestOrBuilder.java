@@ -111,4 +111,28 @@ public interface UpdateEndpointRequestOrBuilder extends
    * <code>.google.protobuf.FieldMask update_mask = 8 [json_name = "updateMask"];</code>
    */
   com.google.protobuf.FieldMaskOrBuilder getUpdateMaskOrBuilder();
+
+  /**
+   * <pre>
+   * Send this DEAD delivery of the endpoint again, with a fresh attempt budget.
+   * No other endpoint field may be set in the same call. The delivery worker
+   * sends it on its next pass; ListDeliveries shows it as PENDING until then.
+   * </pre>
+   *
+   * <code>string redeliver_delivery_id = 9 [json_name = "redeliverDeliveryId"];</code>
+   * @return The redeliverDeliveryId.
+   */
+  java.lang.String getRedeliverDeliveryId();
+  /**
+   * <pre>
+   * Send this DEAD delivery of the endpoint again, with a fresh attempt budget.
+   * No other endpoint field may be set in the same call. The delivery worker
+   * sends it on its next pass; ListDeliveries shows it as PENDING until then.
+   * </pre>
+   *
+   * <code>string redeliver_delivery_id = 9 [json_name = "redeliverDeliveryId"];</code>
+   * @return The bytes for redeliverDeliveryId.
+   */
+  com.google.protobuf.ByteString
+      getRedeliverDeliveryIdBytes();
 }

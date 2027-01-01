@@ -325,6 +325,18 @@
   },
   {
     "file": "authn.md",
+    "rpc": "AdminResetQuickUnlockPin",
+    "service": "AuthnService",
+    "wire_rpc": "AuthnService/AdminResetQuickUnlockPin",
+    "api_alias": "admin_reset_quick_unlock_pin",
+    "operation_id": "adminResetQuickUnlockPin",
+    "op_kind": "DESTRUCTIVE",
+    "request_msg": "AdminResetQuickUnlockPinRequest",
+    "body": "`{ \"user_id\": \"<seed:admin_reset_password_user_id>\", \"reason\": \"perf\" }`",
+    "notes": "Bench tenant admin with `udb:authn:admin-reset-quick-unlock-pin` (or `udb:authn:admin`). Repeatable: without a PIN it answers `removed: false`."
+  },
+  {
+    "file": "authn.md",
     "rpc": "AdminRevokeAllTenantSessions",
     "service": "AuthnService",
     "wire_rpc": "AuthnService/AdminRevokeAllTenantSessions",
@@ -733,6 +745,18 @@
   },
   {
     "file": "authn.md",
+    "rpc": "GetQuickUnlockPinStatus",
+    "service": "AuthnService",
+    "wire_rpc": "AuthnService/GetQuickUnlockPinStatus",
+    "api_alias": "get_quick_unlock_pin_status",
+    "operation_id": "getQuickUnlockPinStatus",
+    "op_kind": "READ_ONLY",
+    "request_msg": "GetQuickUnlockPinStatusRequest",
+    "body": "`{ \"user_id\": \"<seed:user_id>\" }`",
+    "notes": "The benchmark person's own status; needs no scope. Another person's `user_id` takes a tenant admin."
+  },
+  {
+    "file": "authn.md",
     "rpc": "GetServiceAccountGrant",
     "service": "AuthnService",
     "wire_rpc": "AuthnService/GetServiceAccountGrant",
@@ -1004,8 +1028,8 @@
     "operation_id": "putTenantAuthPolicy",
     "op_kind": "MUTATION",
     "request_msg": "PutTenantAuthPolicyRequest",
-    "body": "`{ \"tenant_id\": \"<seed:tenant_id>\", \"passwordless_channels\": [\"SMS\", \"EMAIL\"], \"magic_link_base_url\": \"https://app.udb-test.invalid/auth\", \"device_sign_in_enabled\": true, \"step_up_rules_json\": \"[{\\\"action\\\":\\\"sdk.bench.step-up\\\",\\\"max_age_seconds\\\":3600,\\\"factors\\\":[\\\"RECOVERY_CODE\\\",\\\"OTP\\\"]}]\" }`",
-    "notes": "Caller's own tenant, scope `udb:authn:manage-auth-policy`. Rewrites EXACTLY the policy the prepared fixtures wrote (SendLoginOtp/LoginWithOtp need the SMS channel, the device sign-in rows `device_sign_in_enabled`, CheckStepUp the rule), so its position in the run does not matter. `password_required` stays unset (true) so CreateUser still demands a password. `expected_revision` 0 = unconditional."
+    "body": "`{ \"tenant_id\": \"<seed:tenant_id>\", \"passwordless_channels\": [\"SMS\", \"EMAIL\"], \"magic_link_base_url\": \"https://app.udb-test.invalid/auth\", \"device_sign_in_enabled\": true, \"step_up_rules_json\": \"[{\\\"action\\\":\\\"sdk.bench.step-up\\\",\\\"max_age_seconds\\\":3600,\\\"factors\\\":[\\\"RECOVERY_CODE\\\",\\\"OTP\\\"]},{\\\"action\\\":\\\"authn.quick_unlock_pin.set\\\",\\\"max_age_seconds\\\":3600,\\\"factors\\\":[\\\"RECOVERY_CODE\\\",\\\"OTP\\\"]}]\" }`",
+    "notes": "Caller's own tenant, scope `udb:authn:manage-auth-policy`. Rewrites EXACTLY the policy the prepared fixtures wrote (SendLoginOtp/LoginWithOtp need the SMS channel, the device sign-in rows `device_sign_in_enabled`, CheckStepUp and SetQuickUnlockPin their rules), so its position in the run does not matter. `password_required` stays unset (true) so CreateUser still demands a password. `expected_revision` 0 = unconditional."
   },
   {
     "file": "authn.md",
@@ -1030,6 +1054,18 @@
     "request_msg": "RefreshTokenRequest",
     "body": "`{ \"refresh_token\": \"<seed:refresh_token>\" }`",
     "notes": "PUBLIC. Provide `refresh_token` (token-family credential) OR legacy `session_id`."
+  },
+  {
+    "file": "authn.md",
+    "rpc": "RemoveQuickUnlockPin",
+    "service": "AuthnService",
+    "wire_rpc": "AuthnService/RemoveQuickUnlockPin",
+    "api_alias": "remove_quick_unlock_pin",
+    "operation_id": "removeQuickUnlockPin",
+    "op_kind": "DESTRUCTIVE",
+    "request_msg": "RemoveQuickUnlockPinRequest",
+    "body": "`{ \"context\": { \"tenant\": { \"tenant_id\": \"<seed:tenant_id>\", \"project_id\": \"<seed:project>\" } } }`",
+    "notes": "The benchmark person's own PIN. Repeatable: without a PIN it answers `removed: false`. Runs after VerifyQuickUnlockPin."
   },
   {
     "file": "authn.md",
@@ -1225,6 +1261,18 @@
   },
   {
     "file": "authn.md",
+    "rpc": "SetQuickUnlockPin",
+    "service": "AuthnService",
+    "wire_rpc": "AuthnService/SetQuickUnlockPin",
+    "api_alias": "set_quick_unlock_pin",
+    "operation_id": "setQuickUnlockPin",
+    "op_kind": "MUTATION",
+    "request_msg": "SetQuickUnlockPinRequest",
+    "body": "`{ \"pin\": \"2580\", \"step_up_token\": \"<seed:pin_step_up_token>\" }`",
+    "notes": "The benchmark person's own PIN, proven by a step-up token for `authn.quick_unlock_pin.set` from the prepared fixtures (the tenant rule lets it last 3600 s). Needs a person's session token."
+  },
+  {
+    "file": "authn.md",
     "rpc": "SetServiceAccountPassword",
     "service": "AuthnService",
     "wire_rpc": "AuthnService/SetServiceAccountPassword",
@@ -1366,6 +1414,18 @@
     "request_msg": "VerifyOTPRequest",
     "body": "`{ \"otp_id\": \"<seed:otp_id>\", \"code\": \"<seed:otp_code>\" }`",
     "notes": "`otp_id` is an OTP-handle ref (depends on a prior SendOTP); `code` is the 6-digit plaintext. NOTE: a *correct* code cannot be grounded from proto alone — depends on the OTP issued at runtime."
+  },
+  {
+    "file": "authn.md",
+    "rpc": "VerifyQuickUnlockPin",
+    "service": "AuthnService",
+    "wire_rpc": "AuthnService/VerifyQuickUnlockPin",
+    "api_alias": "verify_quick_unlock_pin",
+    "operation_id": "verifyQuickUnlockPin",
+    "op_kind": "MUTATION",
+    "request_msg": "VerifyQuickUnlockPinRequest",
+    "body": "`{ \"pin\": \"2580\" }`",
+    "notes": "The PIN SetQuickUnlockPin set, on the same session."
   },
   {
     "file": "authz.md",

@@ -9,7 +9,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { hostname } from "node:os";
 import * as grpc from "@grpc/grpc-js";
 import { SessionFence, receiptFromProto } from "./consistency";
-import { UdbConflictError, UdbNotFoundError, parseRecordJson } from "./entity";
+import { UdbConflictError, UdbNotFoundError, parseRecordJson, reportOmitted } from "./entity";
 import { CallOptions, UdbError } from "./generatedClient";
 import { MessageSchema, ProtoSchemas, protoSchemas } from "./protoSchema";
 import {
@@ -316,16 +316,7 @@ export interface TableOptions {
   strictOmittedFields?: boolean;
 }
 
-/** A read that named no `fields` left protected columns out, under
- *  `strictOmittedFields`. */
-export class FieldsOmittedError extends Error {
-  constructor(messageType: string, readonly omitted: readonly string[]) {
-    super(`udb: a read of ${messageType} left out protected columns ${omitted.join(", ")}; name them in fields or set allFields`);
-    this.name = "FieldsOmittedError";
-  }
-}
-
-const omittedWarned = new Set<string>();
+export { FieldsOmittedError } from "./entity";
 
 function jsonBytes(value: unknown): Buffer {
   return Buffer.from(recordToJson(value), "utf8");
@@ -502,13 +493,7 @@ export class Table<T extends Record<string, unknown> = Record<string, unknown>> 
       // A broker before 0.6.26 leaves them out without saying so.
       omitted = (this.schema?.fields ?? []).filter((field) => field.column && (field.pii || field.encrypted)).map((field) => field.name);
     }
-    if (omitted.length > 0) {
-      if (this.strictOmittedFields) throw new FieldsOmittedError(this.messageType, omitted);
-      if (!omittedWarned.has(this.messageType)) {
-        omittedWarned.add(this.messageType);
-        console.warn(`udb: a read of ${this.messageType} named no fields, so the broker left out ${omitted.join(", ")} (logged once per entity)`);
-      }
-    }
+    reportOmitted(this.messageType, omitted, this.strictOmittedFields);
     const records = decodeRows<Record<string, unknown>>(response);
     return {
       rows: this.schema ? records.map((row) => rowFromRecord<T>(this.messageType, row, this.schemas)) : (records as T[]),
@@ -552,6 +537,14 @@ export class Table<T extends Record<string, unknown> = Record<string, unknown>> 
     await this.write("Upsert", row, opts);
   }
 
+  /** {@link upsert} that writes nothing when the stored row already holds every value
+   *  of `row`: no new version and no change event. Resolves to whether it wrote.
+   *  Protected (PII) columns need the scope that reads them. A broker older than 0.6.34
+   *  always writes. */
+  async upsertIfChanged(row: T, opts: TableWriteOptions = {}): Promise<boolean> {
+    return this.write("Upsert", row, opts, true);
+  }
+
   /** Create the row. A primary or unique-key collision throws with code `unique`
    *  and never replaces the existing row. */
   async insert(row: T, opts: TableWriteOptions = {}): Promise<void> {
@@ -579,25 +572,33 @@ export class Table<T extends Record<string, unknown> = Record<string, unknown>> 
     });
   }
 
-  private async write(rpc: "Upsert" | "Insert", row: T, opts: TableWriteOptions): Promise<void> {
+  private async write(rpc: "Upsert" | "Insert", row: T, opts: TableWriteOptions, skipUnchanged = false): Promise<boolean> {
     const request: Record<string, unknown> = {
       message_type: this.messageType,
       record_json: jsonBytes(writeRecord(this.schema, this.schemas, this.messageType, row)),
     };
     if (rpc === "Upsert" && this.explicitKey) request.conflict_fields = this.explicitKey;
     if (opts.idempotencyKey) request.idempotency_key = opts.idempotencyKey;
+    if (skipUnchanged) request.skip_unchanged = true;
     const response = await this.plane.unary(DATABROKER, rpc, request).catch((err) => {
       throw classify(err);
     });
-    if (String(response?.affected_rows ?? "0") === "0" && !response?.was_duplicate) {
+    if (String(response?.affected_rows ?? "0") === "0" && !response?.was_duplicate && !response?.unchanged) {
       throw new NotFoundError(`${this.messageType}: write target not found in the verified scope`);
     }
     this.fence?.rememberWrite(response);
+    return response?.unchanged !== true;
   }
 
   /** Set some columns of an existing row; NotFoundError when it does not exist. */
   async patch(key: RowKey, changes: Partial<T>, opts: TableWriteOptions = {}): Promise<void> {
     await this.update(key, changes, undefined, undefined, opts);
+  }
+
+  /** {@link patch} that writes nothing when the row already holds every given value.
+   *  Resolves to whether it wrote; see {@link upsertIfChanged}. */
+  async patchIfChanged(key: RowKey, changes: Partial<T>, opts: TableWriteOptions = {}): Promise<boolean> {
+    return this.update(key, changes, undefined, undefined, opts, true);
   }
 
   /** Set columns only while the row still holds `expected`; ConflictError when
@@ -676,7 +677,8 @@ export class Table<T extends Record<string, unknown> = Record<string, unknown>> 
     expected?: Partial<T>,
     deltas?: Readonly<Record<string, number>>,
     opts: TableWriteOptions = {},
-  ): Promise<void> {
+    skipUnchanged = false,
+  ): Promise<boolean> {
     const request: Record<string, unknown> = {
       message_type: this.messageType,
       filter: this.keyFilter(key),
@@ -688,10 +690,12 @@ export class Table<T extends Record<string, unknown> = Record<string, unknown>> 
     if (deltas) {
       request.increments = Object.entries(deltas).map(([column, delta]) => ({ column, delta }));
     }
+    if (skipUnchanged) request.skip_unchanged = true;
     const response = await this.plane.unary(DATABROKER, "Update", request).catch((err) => {
       throw classify(err, this.messageType, key);
     });
     this.fence?.rememberWrite(response);
+    return response?.unchanged !== true;
   }
 }
 
@@ -744,19 +748,29 @@ export class TxScope {
     throw err;
   }
 
-  private write(operation: string, messageType: string, row: Record<string, unknown>): void {
+  private write(operation: string, messageType: string, row: Record<string, unknown>, skipUnchanged = false): void {
     let record: unknown;
     try {
       record = writeRecord(schemaOf(this.schemas, messageType), this.schemas, messageType, row);
     } catch (err) {
       this.fail(err);
     }
-    this.push({ operation, message_type: messageType, record_json: jsonBytes(record) });
+    this.push({
+      operation,
+      message_type: messageType,
+      record_json: jsonBytes(record),
+      ...(skipUnchanged ? { skip_unchanged: true } : {}),
+    });
   }
 
   /** Write the whole row in the transaction. */
   upsert(messageType: string, row: Record<string, unknown>): void {
     this.write("upsert", messageType, row);
+  }
+
+  /** {@link upsert} that writes nothing for a row that already holds every value. */
+  upsertIfChanged(messageType: string, row: Record<string, unknown>): void {
+    this.write("upsert", messageType, row, true);
   }
 
   /** Create the row. A duplicate fails with code `unique` and rolls back every
@@ -768,6 +782,11 @@ export class TxScope {
   /** Set the given columns on the row with `key`. */
   patch(messageType: string, key: RowKey, changes: Record<string, unknown>): void {
     this.update(messageType, key, changes);
+  }
+
+  /** {@link patch} that writes nothing for a row that already holds every value. */
+  patchIfChanged(messageType: string, key: RowKey, changes: Record<string, unknown>): void {
+    this.update(messageType, key, changes, undefined, true);
   }
 
   /** Set columns if the stored row still holds `expected`; otherwise the whole
@@ -820,7 +839,7 @@ export class TxScope {
     });
   }
 
-  private update(messageType: string, key: RowKey, changes: Record<string, unknown>, expected?: Record<string, unknown>): void {
+  private update(messageType: string, key: RowKey, changes: Record<string, unknown>, expected?: Record<string, unknown>, skipUnchanged = false): void {
     const mutation: Record<string, unknown> = {
       operation: "update",
       message_type: messageType,
@@ -829,6 +848,7 @@ export class TxScope {
     };
     if (Object.keys(changes).length > 0) mutation.changes = structMap(changes);
     if (expected && Object.keys(expected).length > 0) mutation.expected = structMap(expected);
+    if (skipUnchanged) mutation.skip_unchanged = true;
     this.push(mutation);
   }
 

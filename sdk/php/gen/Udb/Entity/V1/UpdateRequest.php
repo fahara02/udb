@@ -101,6 +101,19 @@ class UpdateRequest extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>uint32 require_affected = 12 [json_name = "requireAffected"];</code>
      */
     protected $require_affected = 0;
+    /**
+     * Write nothing when the row already holds every value sent. The current row
+     * is locked and compared by column type first; when nothing differs, no
+     * version, change event, projection, trigger or audit entry is made, and the
+     * answer has `unchanged` set and `affected_rows` 0. A missing or soft-deleted
+     * row is written as usual. Costs one more read, so it is off by default.
+     * Needs a filter that is exactly the primary key or a declared unique key,
+     * and no `increments`; anything else is refused with INVALID_ARGUMENT. An
+     * unchanged row satisfies `require_affected: 1`.
+     *
+     * Generated from protobuf field <code>bool skip_unchanged = 13 [json_name = "skipUnchanged"];</code>
+     */
+    protected $skip_unchanged = false;
 
     /**
      * Constructor.
@@ -148,6 +161,15 @@ class UpdateRequest extends \Google\Protobuf\Internal\Message
      *           single-row write that must not silently match nothing (an already-deleted
      *           row, a key that drifted). 0 keeps today's behaviour: the count is reported
      *           in MutationResponse.affected_rows and never checked.
+     *     @type bool $skip_unchanged
+     *           Write nothing when the row already holds every value sent. The current row
+     *           is locked and compared by column type first; when nothing differs, no
+     *           version, change event, projection, trigger or audit entry is made, and the
+     *           answer has `unchanged` set and `affected_rows` 0. A missing or soft-deleted
+     *           row is written as usual. Costs one more read, so it is off by default.
+     *           Needs a filter that is exactly the primary key or a declared unique key,
+     *           and no `increments`; anything else is refused with INVALID_ARGUMENT. An
+     *           unchanged row satisfies `require_affected: 1`.
      * }
      */
     public function __construct($data = NULL) {
@@ -523,6 +545,46 @@ class UpdateRequest extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkUint32($var);
         $this->require_affected = $var;
+
+        return $this;
+    }
+
+    /**
+     * Write nothing when the row already holds every value sent. The current row
+     * is locked and compared by column type first; when nothing differs, no
+     * version, change event, projection, trigger or audit entry is made, and the
+     * answer has `unchanged` set and `affected_rows` 0. A missing or soft-deleted
+     * row is written as usual. Costs one more read, so it is off by default.
+     * Needs a filter that is exactly the primary key or a declared unique key,
+     * and no `increments`; anything else is refused with INVALID_ARGUMENT. An
+     * unchanged row satisfies `require_affected: 1`.
+     *
+     * Generated from protobuf field <code>bool skip_unchanged = 13 [json_name = "skipUnchanged"];</code>
+     * @return bool
+     */
+    public function getSkipUnchanged()
+    {
+        return $this->skip_unchanged;
+    }
+
+    /**
+     * Write nothing when the row already holds every value sent. The current row
+     * is locked and compared by column type first; when nothing differs, no
+     * version, change event, projection, trigger or audit entry is made, and the
+     * answer has `unchanged` set and `affected_rows` 0. A missing or soft-deleted
+     * row is written as usual. Costs one more read, so it is off by default.
+     * Needs a filter that is exactly the primary key or a declared unique key,
+     * and no `increments`; anything else is refused with INVALID_ARGUMENT. An
+     * unchanged row satisfies `require_affected: 1`.
+     *
+     * Generated from protobuf field <code>bool skip_unchanged = 13 [json_name = "skipUnchanged"];</code>
+     * @param bool $var
+     * @return $this
+     */
+    public function setSkipUnchanged($var)
+    {
+        GPBUtil::checkBool($var);
+        $this->skip_unchanged = $var;
 
         return $this;
     }

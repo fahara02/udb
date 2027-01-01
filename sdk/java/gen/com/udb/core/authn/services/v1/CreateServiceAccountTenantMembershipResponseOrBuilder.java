@@ -63,4 +63,21 @@ public interface CreateServiceAccountTenantMembershipResponseOrBuilder extends
    * <code>.udb.core.common.v1.ApiError error = 3 [json_name = "error"];</code>
    */
   com.udb.core.common.v1.ApiErrorOrBuilder getErrorOrBuilder();
+
+  /**
+   * <pre>
+   * With every_tenant: how many existing tenants got the approval now, and how
+   * many were left as they are (own approval, or revoked earlier).
+   * </pre>
+   *
+   * <code>int32 tenants_applied = 4 [json_name = "tenantsApplied"];</code>
+   * @return The tenantsApplied.
+   */
+  int getTenantsApplied();
+
+  /**
+   * <code>int32 tenants_skipped = 5 [json_name = "tenantsSkipped"];</code>
+   * @return The tenantsSkipped.
+   */
+  int getTenantsSkipped();
 }

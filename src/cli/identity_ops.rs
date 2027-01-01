@@ -25,6 +25,14 @@ use udb::proto::udb::core::common::v1 as common;
 const MAX_ACCOUNTS: usize = 128;
 const MAX_KEYS: usize = 32;
 const MAX_PAGES: usize = 1024;
+/// The longest overlap a declared key rotation may ask for (the server's cap).
+const MAX_OVERLAP_SECS: u32 = 7 * 24 * 60 * 60;
+/// The home-grant scope that lets an account exchange into another tenant; a
+/// membership can never carry it.
+const EXCHANGE_SCOPE: &str = "udb:authn:exchange-tenant-token";
+const DEFAULT_MEMBERSHIP_DAYS: u64 = 365;
+/// A declared membership this close to its end is approved again.
+const MEMBERSHIP_RENEW_SECS: i64 = 30 * 24 * 60 * 60;
 const SELECTOR_KINDS: &[&str] = &["SPIFFE_URI", "DNS_SAN", "SUBJECT_CN", "FINGERPRINT_SHA256"];
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -125,6 +133,23 @@ pub(super) struct DeclaredKey {
     // Explicit old prefix, never a boolean that would rotate on every apply.
     #[serde(default)]
     rotate_from: String,
+    /// Seconds the `rotate_from` key keeps working after the rotation; 0 ends
+    /// it at once.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    overlap_seconds: u32,
+}
+
+fn is_zero(value: &u32) -> bool {
+    *value == 0
+}
+
+/// Where else an account may act: `all` (every tenant, now and new; platform
+/// admin only) or a list of tenant ids.
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
+#[serde(untagged)]
+pub(super) enum DeclaredTenants {
+    Every(String),
+    Listed(Vec<String>),
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -158,6 +183,16 @@ pub(super) struct DeclaredAccount {
     /// Absent: certificate bindings are not looked at.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     cert_bindings: Option<Vec<DeclaredBinding>>,
+    /// Absent: tenant memberships are not looked at.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    tenants: Option<DeclaredTenants>,
+    /// What the account may do in those tenants; absent means its scopes
+    /// without the exchange scope.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    tenant_scopes: Option<Vec<String>>,
+    /// Lifetime of each approval, 1-365 days (default 365).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    tenants_expire_in_days: Option<u64>,
 }
 
 impl DeclaredAccount {
@@ -325,6 +360,212 @@ fn canonical_uuid(s: &str) -> Result<(), String> {
     Ok(())
 }
 
+fn membership_scopes(d: &DeclaredAccount) -> Vec<String> {
+    match &d.tenant_scopes {
+        Some(scopes) => scopes.clone(),
+        None => d
+            .scopes
+            .iter()
+            .filter(|scope| !scope.trim().eq_ignore_ascii_case(EXCHANGE_SCOPE))
+            .cloned()
+            .collect(),
+    }
+}
+
+fn validate_tenants(d: &DeclaredAccount, home: &str) -> Result<(), String> {
+    let Some(tenants) = &d.tenants else {
+        if d.tenant_scopes.is_some() || d.tenants_expire_in_days.is_some() {
+            return Err("tenant_scopes and tenants_expire_in_days need tenants".into());
+        }
+        return Ok(());
+    };
+    match tenants {
+        DeclaredTenants::Every(word) if word != "all" => {
+            return Err("tenants is `all` or a list of tenant ids".into());
+        }
+        DeclaredTenants::Every(_) => {}
+        DeclaredTenants::Listed(ids) => {
+            let mut seen = BTreeSet::new();
+            for id in ids {
+                canonical_uuid(id).map_err(|_| "tenants entries must be canonical tenant UUIDs")?;
+                if id == home || !seen.insert(id.as_str()) {
+                    return Err("tenants must be other tenants, each named once".into());
+                }
+            }
+            if ids.is_empty() {
+                return Err("tenants must name at least one tenant".into());
+            }
+        }
+    }
+    if !d
+        .scopes
+        .iter()
+        .any(|scope| scope.trim().eq_ignore_ascii_case(EXCHANGE_SCOPE))
+    {
+        return Err(format!(
+            "an account with tenants needs the scope {EXCHANGE_SCOPE}"
+        ));
+    }
+    let scopes = membership_scopes(d);
+    if scopes.is_empty()
+        || scopes
+            .iter()
+            .any(|scope| scope.trim().eq_ignore_ascii_case(EXCHANGE_SCOPE))
+    {
+        return Err(
+            "tenant_scopes must be a non-empty scope list without the exchange scope".into(),
+        );
+    }
+    checked_scopes(&scopes, &d.scopes)?;
+    if d.tenants_expire_in_days
+        .is_some_and(|days| !(1..=365).contains(&days))
+    {
+        return Err("tenants_expire_in_days must be between 1 and 365".into());
+    }
+    Ok(())
+}
+
+/// What to do about one declared tenant (or the every-tenant declaration).
+#[derive(Debug, Clone, PartialEq, Serialize)]
+struct TenantStep {
+    /// A tenant id, or `all`.
+    tenant: String,
+    action: &'static str,
+}
+
+fn membership_action(
+    live: &[user_pb::ServiceAccountTenantMembership],
+    account: &str,
+    project: &str,
+    scopes: &[String],
+    now: i64,
+) -> &'static str {
+    let held = live.iter().find(|m| {
+        !account.is_empty()
+            && m.user_id == account
+            && m.target_project_id == project
+            && m.status == "ACTIVE"
+    });
+    let Some(held) = held else {
+        return "add";
+    };
+    let same_scopes = serde_json::from_str::<Vec<String>>(&held.approved_scopes_json)
+        .is_ok_and(|held| sorted_scopes(&held) == sorted_scopes(scopes));
+    let lasts = held
+        .expires_at
+        .as_ref()
+        .is_some_and(|at| at.seconds > now + MEMBERSHIP_RENEW_SECS);
+    if same_scopes && lasts {
+        "unchanged"
+    } else {
+        "replace"
+    }
+}
+
+/// The memberships of one target tenant, or with an empty `target` the
+/// every-tenant declarations.
+async fn load_memberships(
+    auth: &mut AuthnServiceClient<Channel>,
+    target: &str,
+    tenant: &str,
+) -> Result<Vec<user_pb::ServiceAccountTenantMembership>, String> {
+    let mut token = String::new();
+    let mut memberships = Vec::new();
+    for _ in 0..MAX_PAGES {
+        let page = auth
+            .list_service_account_tenant_memberships(req(
+                authn_pb::ListServiceAccountTenantMembershipsRequest {
+                    target_tenant_id: target.into(),
+                    every_tenant: target.is_empty(),
+                    page_size: 200,
+                    page_token: token,
+                },
+                tenant,
+            )?)
+            .await
+            .map_err(|s| rpc_error("list tenant memberships", s))?
+            .into_inner();
+        memberships.extend(page.memberships);
+        token = page.next_page_token;
+        if token.is_empty() {
+            return Ok(memberships);
+        }
+    }
+    Err("membership inventory exceeded the bounded page limit".into())
+}
+
+async fn plan_tenants(
+    auth: &mut AuthnServiceClient<Channel>,
+    d: &DeclaredAccount,
+    tenant: &str,
+) -> Result<Vec<TenantStep>, String> {
+    let targets: Vec<(String, &str)> = match &d.tenants {
+        None => return Ok(Vec::new()),
+        Some(DeclaredTenants::Every(_)) => vec![("all".to_string(), "")],
+        Some(DeclaredTenants::Listed(ids)) => {
+            ids.iter().map(|id| (id.clone(), id.as_str())).collect()
+        }
+    };
+    let scopes = membership_scopes(d);
+    let mut steps = Vec::new();
+    for (name, target) in targets {
+        let live = load_memberships(auth, target, tenant).await?;
+        steps.push(TenantStep {
+            action: membership_action(&live, &d.account, &d.project, &scopes, unix_now()),
+            tenant: name,
+        });
+    }
+    Ok(steps)
+}
+
+/// Approve what [`plan_tenants`] found missing or out of date.
+async fn apply_tenants(
+    auth: &mut AuthnServiceClient<Channel>,
+    d: &DeclaredAccount,
+    steps: &[TenantStep],
+    tenant: &str,
+    reason: &str,
+) -> Result<Vec<Value>, String> {
+    let mut results = Vec::new();
+    for step in steps.iter().filter(|step| step.action != "unchanged") {
+        let every = step.tenant == "all";
+        let days = d.tenants_expire_in_days.unwrap_or(DEFAULT_MEMBERSHIP_DAYS);
+        let expires_at = prost_types::Timestamp {
+            // A minute inside the server's one-year limit.
+            seconds: unix_now() + days as i64 * 86_400 - 60,
+            nanos: 0,
+        };
+        let response = auth
+            .create_service_account_tenant_membership(req(
+                authn_pb::CreateServiceAccountTenantMembershipRequest {
+                    target_tenant_id: if every {
+                        String::new()
+                    } else {
+                        step.tenant.clone()
+                    },
+                    every_tenant: every,
+                    user_id: d.account.clone(),
+                    home_tenant_id: tenant.into(),
+                    target_project_id: d.project.clone(),
+                    approved_scopes: checked_scopes(&membership_scopes(d), &d.scopes)?,
+                    reason: reason.into(),
+                    expires_at: Some(expires_at),
+                    replace_active: step.action == "replace",
+                },
+                tenant,
+            )?)
+            .await
+            .map_err(|s| rpc_error("approve tenant membership", s))?
+            .into_inner();
+        results.push(json!({
+            "tenant": step.tenant,
+            "tenants_applied": response.tenants_applied,
+            "tenants_skipped": response.tenants_skipped,
+        }));
+    }
+    Ok(results)
+}
+
 fn validate_declarations(file: &IdentityFile, tenant: &str, base: &Path) -> Result<(), String> {
     bounded_field(tenant, 120, "tenant", false)?;
     if !file.tenant.is_empty() && file.tenant != tenant {
@@ -384,6 +625,7 @@ fn validate_declarations(file: &IdentityFile, tenant: &str, base: &Path) -> Resu
                 return Err("duplicate certificate binding declaration".into());
             }
         }
+        validate_tenants(d, tenant)?;
         if d.api_keys.len() > MAX_KEYS {
             return Err("at most 32 keys may be declared per account".into());
         }
@@ -396,6 +638,11 @@ fn validate_declarations(file: &IdentityFile, tenant: &str, base: &Path) -> Resu
             }
             if !k.rotate_from.is_empty() {
                 bounded_field(&k.rotate_from, 20, "rotation source", false)?;
+            }
+            if k.overlap_seconds > MAX_OVERLAP_SECS
+                || (k.overlap_seconds != 0 && k.rotate_from.is_empty())
+            {
+                return Err("overlap_seconds needs rotate_from and is at most 604800".into());
             }
             let path = output_path(base, &k.secret_output)?;
             if !outputs.insert(path) {
@@ -666,6 +913,7 @@ async fn load_keys(
                 .map_err(|_| "stored key scopes must be an array of strings")?;
             checked_scopes(&[], &scopes)?;
             if k.status == key_entity::ApiKeyStatus::Active as i32
+                && !rotated_out(&k)
                 && !active_names.insert(k.name.to_ascii_lowercase())
             {
                 return Err("multiple ACTIVE keys have the same normalized name".into());
@@ -681,6 +929,13 @@ async fn load_keys(
         }
     }
     Err("key inventory exceeded the bounded page limit".into())
+}
+
+/// Whether the key was rotated with an overlap and is only running out.
+fn rotated_out(key: &key_entity::ApiKey) -> bool {
+    serde_json::from_str::<Value>(&key.metadata_json)
+        .ok()
+        .is_some_and(|metadata| metadata.get("rotated_to").is_some())
 }
 
 fn read_private(path: &Path, limit: u64) -> Result<String, String> {
@@ -828,6 +1083,13 @@ async fn plan_key(
         if key.name != k.name {
             return Err("server key name differs from the saved output binding".into());
         }
+        if rotated_out(key) {
+            return Err(
+                "the saved key was rotated outside this file; declare rotate_from with a new \
+                 secret_output, or move the old output away"
+                    .into(),
+            );
+        }
         let secret = Secret(
             read_private(&out, 4096)?
                 .trim_end_matches(['\r', '\n'])
@@ -887,6 +1149,7 @@ async fn plan_key(
     }
     let active = keys.iter().find(|key| {
         key.status == key_entity::ApiKeyStatus::Active as i32
+            && !rotated_out(key)
             && key.name.eq_ignore_ascii_case(&k.name)
     });
     if k.rotate_from.is_empty() {
@@ -1627,6 +1890,11 @@ pub(super) async fn identity_command(
         "account_action": match &p.user { None => "create", Some(u) if u.status != user_pb::UserStatus::Active as i32 => "activate_owned_pending", _ => "unchanged" },
         "steps": p.steps, "api_keys": p.declared.api_keys.iter().zip(&p.keys).map(|(k,s)| json!({"name":k.name,"step":s})).collect::<Vec<_>>() })).collect();
     let mut report = report;
+    for (entry, p) in report.iter_mut().zip(&plans) {
+        if p.declared.tenants.is_some() {
+            entry["tenants"] = json!(plan_tenants(&mut auth, &p.declared, &tenant).await?);
+        }
+    }
     let planned_bindings = load_bindings(&mut auth, &tenant).await?;
     for (entry, p) in report.iter_mut().zip(&plans) {
         if p.declared.roles.is_some() {
@@ -1923,6 +2191,7 @@ pub(super) async fn identity_command(
                                             key_id: from.clone(),
                                             rotation_reason: reason.into(),
                                             context: Some(context(&tenant, &d.project)),
+                                            overlap_seconds: i64::from(k.overlap_seconds),
                                         },
                                         &tenant,
                                     )?)
@@ -2049,10 +2318,13 @@ pub(super) async fn identity_command(
                     }
                 }
             }
+            // Planned again now that the account exists.
+            let tenant_steps = plan_tenants(&mut auth, d, &tenant).await?;
+            let approved = apply_tenants(&mut auth, d, &tenant_steps, &tenant, reason).await?;
             revisions.insert(d.account.clone(), revision);
             // The server names every credential a grant change stopped. The API
             // keys declared here were reviewed again just above.
-            results.push(json!({"account":d.account,"identity":d.identity,"revision":revision,"messages":messages}));
+            results.push(json!({"account":d.account,"identity":d.identity,"revision":revision,"messages":messages,"tenants":approved}));
         }
     }
     let bindings = load_bindings(&mut auth, &tenant).await?;
@@ -2193,6 +2465,9 @@ mod tests {
             api_keys: vec![],
             roles: None,
             cert_bindings: None,
+            tenants: None,
+            tenant_scopes: None,
+            tenants_expire_in_days: None,
         }
     }
 
@@ -2205,6 +2480,50 @@ mod tests {
             active: true,
             revision,
         }
+    }
+
+    #[test]
+    fn tenants_are_declared_as_all_or_a_list_and_need_the_exchange_scope() {
+        let home = "11111111-1111-1111-1111-111111111111";
+        let mut d = declared("", "svc-a", &["udb:read", EXCHANGE_SCOPE]);
+        d.tenants = serde_yaml::from_str("all").expect("all");
+        assert!(validate_tenants(&d, home).is_ok());
+        assert_eq!(membership_scopes(&d), vec!["udb:read".to_string()]);
+        d.tenants = serde_yaml::from_str("some").expect("word");
+        assert!(validate_tenants(&d, home).is_err());
+        d.tenants = Some(DeclaredTenants::Listed(vec![home.to_string()]));
+        assert!(validate_tenants(&d, home).is_err(), "its own tenant");
+        d.tenants = serde_yaml::from_str("[22222222-2222-2222-2222-222222222222]").expect("list");
+        assert!(validate_tenants(&d, home).is_ok());
+        d.scopes = vec!["udb:read".into()];
+        assert!(validate_tenants(&d, home).is_err(), "no exchange scope");
+    }
+
+    #[test]
+    fn a_standing_membership_is_left_until_it_differs_or_nears_its_end() {
+        let scopes = vec!["udb:read".to_string()];
+        let held = |scopes_json: &str, expires: i64| {
+            vec![user_pb::ServiceAccountTenantMembership {
+                user_id: "u".into(),
+                status: "ACTIVE".into(),
+                approved_scopes_json: scopes_json.into(),
+                expires_at: Some(prost_types::Timestamp {
+                    seconds: expires,
+                    nanos: 0,
+                }),
+                ..Default::default()
+            }]
+        };
+        let far = MEMBERSHIP_RENEW_SECS * 3;
+        assert_eq!(membership_action(&[], "u", "", &scopes, 0), "add");
+        let same = held("[\"udb:read\"]", far);
+        assert_eq!(membership_action(&same, "u", "", &scopes, 0), "unchanged");
+        assert_eq!(
+            membership_action(&same, "u", "", &scopes, far - 1),
+            "replace"
+        );
+        let other = held("[\"udb:write\"]", far);
+        assert_eq!(membership_action(&other, "u", "", &scopes, 0), "replace");
     }
 
     #[test]
@@ -2310,6 +2629,7 @@ mod tests {
             scopes: vec!["data:read".into()],
             secret_output: "key".into(),
             rotate_from: "old".into(),
+            overlap_seconds: 0,
         };
         let r = KeyReceipt {
             schema: 1,

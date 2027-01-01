@@ -50,7 +50,7 @@ public final class TxProto {
       "y/v1/context.proto\032\032udb/entity/v1/vector" +
       ".proto\032\036udb/entity/v1/relational.proto\032\037" +
       "udb/entity/v1/consistency.proto\032\031udb/ent" +
-      "ity/v1/error.proto\"\206\007\n\010Mutation\0227\n\007conte" +
+      "ity/v1/error.proto\"\255\007\n\010Mutation\0227\n\007conte" +
       "xt\030\001 \001(\0132\035.udb.entity.v1.RequestContextR" +
       "\007context\022\023\n\005tx_id\030\002 \001(\tR\004txId\022\034\n\toperati" +
       "on\030\003 \001(\tR\toperation\022!\n\014message_type\030\004 \001(" +
@@ -73,22 +73,23 @@ public final class TxProto {
       "cted\022!\n\014cdc_required\030\024 \001(\010R\013cdcRequired\022" +
       ")\n\020require_affected\030\025 \001(\rR\017requireAffect" +
       "ed\022\'\n\017conflict_fields\030\026 \003(\tR\016conflictFie" +
-      "lds\"\240\003\n\010TxStatus\0223\n\005state\030\001 \001(\0162\035.udb.en" +
-      "tity.v1.TxStatus.StateR\005state\022\023\n\005tx_id\030\002" +
-      " \001(\tR\004txId\022\037\n\013mutation_id\030\003 \001(\tR\nmutatio" +
-      "nId\022\030\n\007message\030\004 \001(\tR\007message\022@\n\rwrite_r" +
-      "eceipt\030\005 \001(\0132\033.udb.entity.v1.WriteReceip" +
-      "tR\014writeReceipt\022=\n\014error_detail\030\006 \001(\0132\032." +
-      "udb.entity.v1.ErrorDetailR\013errorDetail\022\022" +
-      "\n\004code\030\007 \001(\005R\004code\"z\n\005State\022\030\n\024TX_STATE_" +
-      "UNSPECIFIED\020\000\022\021\n\rTX_STATE_OPEN\020\001\022\026\n\022TX_S" +
-      "TATE_COMMITTED\020\002\022\030\n\024TX_STATE_ROLLED_BACK" +
-      "\020\003\022\022\n\016TX_STATE_ERROR\020\004B\255\001\n\021com.udb.entit" +
-      "y.v1B\007TxProtoP\001Z9github.com/fahara02/udb" +
-      "/sdk/go/gen/udb/entity/v1;entityv1\242\002\003UEX" +
-      "\252\002\rUdb.Entity.V1\312\002\rUdb\\Entity\\V1\342\002\031Udb\\G" +
-      "PBMetadata\\Entity\\V1\352\002\017Udb::Entity::V1b\006" +
-      "proto3"
+      "lds\022%\n\016skip_unchanged\030\027 \001(\010R\rskipUnchang" +
+      "ed\"\276\003\n\010TxStatus\0223\n\005state\030\001 \001(\0162\035.udb.ent" +
+      "ity.v1.TxStatus.StateR\005state\022\023\n\005tx_id\030\002 " +
+      "\001(\tR\004txId\022\037\n\013mutation_id\030\003 \001(\tR\nmutation" +
+      "Id\022\030\n\007message\030\004 \001(\tR\007message\022@\n\rwrite_re" +
+      "ceipt\030\005 \001(\0132\033.udb.entity.v1.WriteReceipt" +
+      "R\014writeReceipt\022=\n\014error_detail\030\006 \001(\0132\032.u" +
+      "db.entity.v1.ErrorDetailR\013errorDetail\022\022\n" +
+      "\004code\030\007 \001(\005R\004code\022\034\n\tunchanged\030\010 \001(\010R\tun" +
+      "changed\"z\n\005State\022\030\n\024TX_STATE_UNSPECIFIED" +
+      "\020\000\022\021\n\rTX_STATE_OPEN\020\001\022\026\n\022TX_STATE_COMMIT" +
+      "TED\020\002\022\030\n\024TX_STATE_ROLLED_BACK\020\003\022\022\n\016TX_ST" +
+      "ATE_ERROR\020\004B\255\001\n\021com.udb.entity.v1B\007TxPro" +
+      "toP\001Z9github.com/fahara02/udb/sdk/go/gen" +
+      "/udb/entity/v1;entityv1\242\002\003UEX\252\002\rUdb.Enti" +
+      "ty.V1\312\002\rUdb\\Entity\\V1\342\002\031Udb\\GPBMetadata\\" +
+      "Entity\\V1\352\002\017Udb::Entity::V1b\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -105,13 +106,13 @@ public final class TxProto {
     internal_static_udb_entity_v1_Mutation_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_udb_entity_v1_Mutation_descriptor,
-        new java.lang.String[] { "Context", "TxId", "Operation", "MessageType", "RecordJson", "Payload", "Filter", "Collection", "VectorPoints", "Commit", "Rollback", "Bucket", "ObjectKey", "ObjectData", "ContentType", "IdempotencyKey", "Changes", "Increments", "Expected", "CdcRequired", "RequireAffected", "ConflictFields", });
+        new java.lang.String[] { "Context", "TxId", "Operation", "MessageType", "RecordJson", "Payload", "Filter", "Collection", "VectorPoints", "Commit", "Rollback", "Bucket", "ObjectKey", "ObjectData", "ContentType", "IdempotencyKey", "Changes", "Increments", "Expected", "CdcRequired", "RequireAffected", "ConflictFields", "SkipUnchanged", });
     internal_static_udb_entity_v1_TxStatus_descriptor =
       getDescriptor().getMessageTypes().get(1);
     internal_static_udb_entity_v1_TxStatus_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_udb_entity_v1_TxStatus_descriptor,
-        new java.lang.String[] { "State", "TxId", "MutationId", "Message", "WriteReceipt", "ErrorDetail", "Code", });
+        new java.lang.String[] { "State", "TxId", "MutationId", "Message", "WriteReceipt", "ErrorDetail", "Code", "Unchanged", });
     descriptor.resolveAllFeaturesImmutable();
     com.google.protobuf.StructProto.getDescriptor();
     com.udb.entity.v1.ContextProto.getDescriptor();

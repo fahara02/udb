@@ -73,7 +73,7 @@ public interface MfaChallengeOrBuilder extends
    * <pre>
    * VARCHAR(64): the enum NAME is persisted; the longest value
    * (`MFA_CHALLENGE_PURPOSE_SENSITIVE_OPERATION`, 41 chars) overflowed the
-   * former VARCHAR(40), failing every IssueMfaChallenge. bug_report.md A1.
+   * former VARCHAR(40), failing every IssueMfaChallenge.
    * </pre>
    *
    * <code>.udb.core.authn.entity.v1.MfaChallengePurpose purpose = 6 [json_name = "purpose", (.udb.core.common.v1.pg_column) = { ... }</code>
@@ -84,7 +84,7 @@ public interface MfaChallengeOrBuilder extends
    * <pre>
    * VARCHAR(64): the enum NAME is persisted; the longest value
    * (`MFA_CHALLENGE_PURPOSE_SENSITIVE_OPERATION`, 41 chars) overflowed the
-   * former VARCHAR(40), failing every IssueMfaChallenge. bug_report.md A1.
+   * former VARCHAR(40), failing every IssueMfaChallenge.
    * </pre>
    *
    * <code>.udb.core.authn.entity.v1.MfaChallengePurpose purpose = 6 [json_name = "purpose", (.udb.core.common.v1.pg_column) = { ... }</code>

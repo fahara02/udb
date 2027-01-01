@@ -51,7 +51,7 @@ fn catalog_live_config(dsn: &str) -> UdbConfig {
     config
 }
 
-async fn catalog_live_service(dsn: &str) -> DataBrokerService {
+pub(super) async fn catalog_live_service(dsn: &str) -> DataBrokerService {
     let runtime = DataBrokerRuntime::from_config(catalog_live_config(dsn)).await;
     let lifecycle = Arc::new(RwLock::new(FsmState::Completed));
     let metrics: Arc<dyn MetricsRecorder> = Arc::new(NoopMetrics);

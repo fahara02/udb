@@ -816,6 +816,56 @@ public final class CoreProto {
   static final
     com.google.protobuf.GeneratedMessage.FieldAccessorTable
       internal_static_udb_core_authn_services_v1_PollDeviceAuthorizationResponse_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_udb_core_authn_services_v1_SetQuickUnlockPinRequest_descriptor;
+  static final
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_udb_core_authn_services_v1_SetQuickUnlockPinRequest_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_udb_core_authn_services_v1_SetQuickUnlockPinResponse_descriptor;
+  static final
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_udb_core_authn_services_v1_SetQuickUnlockPinResponse_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_udb_core_authn_services_v1_VerifyQuickUnlockPinRequest_descriptor;
+  static final
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_udb_core_authn_services_v1_VerifyQuickUnlockPinRequest_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_udb_core_authn_services_v1_VerifyQuickUnlockPinResponse_descriptor;
+  static final
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_udb_core_authn_services_v1_VerifyQuickUnlockPinResponse_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_udb_core_authn_services_v1_RemoveQuickUnlockPinRequest_descriptor;
+  static final
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_udb_core_authn_services_v1_RemoveQuickUnlockPinRequest_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_udb_core_authn_services_v1_RemoveQuickUnlockPinResponse_descriptor;
+  static final
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_udb_core_authn_services_v1_RemoveQuickUnlockPinResponse_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_udb_core_authn_services_v1_AdminResetQuickUnlockPinRequest_descriptor;
+  static final
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_udb_core_authn_services_v1_AdminResetQuickUnlockPinRequest_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_udb_core_authn_services_v1_AdminResetQuickUnlockPinResponse_descriptor;
+  static final
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_udb_core_authn_services_v1_AdminResetQuickUnlockPinResponse_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_udb_core_authn_services_v1_GetQuickUnlockPinStatusRequest_descriptor;
+  static final
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_udb_core_authn_services_v1_GetQuickUnlockPinStatusRequest_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_udb_core_authn_services_v1_GetQuickUnlockPinStatusResponse_descriptor;
+  static final
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_udb_core_authn_services_v1_GetQuickUnlockPinStatusResponse_fieldAccessorTable;
 
   public static com.google.protobuf.Descriptors.FileDescriptor
       getDescriptor() {
@@ -1442,7 +1492,7 @@ public final class CoreProto {
       "text:\034\232\262\031\030\010\001\032\003udb(\260\352\0010\003@\001J\005authnP\001\"Z\n De" +
       "leteWebAuthnCredentialResponse\022\030\n\007delete" +
       "d\030\001 \001(\010R\007deleted:\034\232\262\031\030\010\001\032\003udb(\260\352\0010\003@\001J\005a" +
-      "uthnP\001\"\360\003\n\032PutTenantAuthPolicyRequest\022\033\n" +
+      "uthnP\001\"\362\004\n\032PutTenantAuthPolicyRequest\022\033\n" +
       "\ttenant_id\030\001 \001(\tR\010tenantId\0220\n\021password_r" +
       "equired\030\002 \001(\010H\000R\020passwordRequired\210\001\001\0223\n\025" +
       "passwordless_channels\030\003 \003(\tR\024passwordles" +
@@ -1452,310 +1502,352 @@ public final class CoreProto {
       "on\030\006 \001(\003R\020expectedRevision\022<\n\007context\030\007 " +
       "\001(\0132\".udb.core.common.v1.RequestContextR" +
       "\007context\0228\n\026device_sign_in_enabled\030\010 \001(\010" +
-      "H\001R\023deviceSignInEnabled\210\001\001:\034\232\262\031\030\010\001\032\003udb(" +
-      "\260\352\0010\003@\001J\005authnP\001B\024\n\022_password_requiredB\031" +
-      "\n\027_device_sign_in_enabled\"\177\n\033PutTenantAu" +
-      "thPolicyResponse\022B\n\006policy\030\001 \001(\0132*.udb.c" +
-      "ore.authn.entity.v1.TenantAuthPolicyR\006po" +
-      "licy:\034\232\262\031\030\010\001\032\003udb(\260\352\0010\003@\001J\005authnP\001\"\225\001\n\032G" +
-      "etTenantAuthPolicyRequest\022\033\n\ttenant_id\030\001" +
-      " \001(\tR\010tenantId\022<\n\007context\030\002 \001(\0132\".udb.co" +
-      "re.common.v1.RequestContextR\007context:\034\232\262" +
-      "\031\030\010\001\032\003udb(\260\352\0010\003@\001J\005authnP\001\"\236\001\n\033GetTenant" +
-      "AuthPolicyResponse\022B\n\006policy\030\001 \001(\0132*.udb" +
-      ".core.authn.entity.v1.TenantAuthPolicyR\006" +
-      "policy\022\035\n\nis_default\030\002 \001(\010R\tisDefault:\034\232" +
-      "\262\031\030\010\001\032\003udb(\260\352\0010\003@\001J\005authnP\001\"\210\002\n\023SendLogi" +
-      "nOtpRequest\022\037\n\013tenant_hint\030\001 \001(\tR\ntenant" +
-      "Hint\022\030\n\007channel\030\002 \001(\tR\007channel\022\030\n\007addres" +
-      "s\030\003 \001(\tR\007address\022!\n\014project_hint\030\004 \001(\tR\013" +
-      "projectHint\022\035\n\nmagic_link\030\005 \001(\010R\tmagicLi" +
-      "nk\022<\n\007context\030\006 \001(\0132\".udb.core.common.v1" +
-      ".RequestContextR\007context:\034\232\262\031\030\010\001\032\003udb(\260\352" +
-      "\0010\003@\001J\005authnP\001\"\225\001\n\024SendLoginOtpResponse\022" +
-      "\025\n\006otp_id\030\001 \001(\tR\005otpId\022&\n\017expires_at_uni" +
-      "x\030\002 \001(\003R\rexpiresAtUnix\022 \n\014dev_otp_code\030\003" +
-      " \001(\tR\ndevOtpCode:\034\232\262\031\030\010\001\032\003udb(\260\352\0010\003@\001J\005a" +
-      "uthnP\001\"\310\002\n\023LoginWithOtpRequest\022\025\n\006otp_id" +
-      "\030\001 \001(\tR\005otpId\022\022\n\004code\030\002 \001(\tR\004code\022E\n\013dev" +
-      "ice_type\030\003 \001(\0162$.udb.core.authn.entity.v" +
-      "1.DeviceTypeR\ndeviceType\022\037\n\013device_name\030" +
-      "\004 \001(\tR\ndeviceName\022\033\n\tdevice_id\030\005 \001(\tR\010de" +
-      "viceId\022\035\n\nip_address\030\006 \001(\tR\tipAddress\022\035\n" +
-      "\nuser_agent\030\007 \001(\tR\tuserAgent\022%\n\016access_s" +
-      "urface\030\010 \001(\tR\raccessSurface:\034\232\262\031\030\010\001\032\003udb" +
-      "(\260\352\0010\003@\001J\005authnP\001\"\325\003\n\024LoginWithOtpRespon" +
-      "se\022\027\n\007user_id\030\001 \001(\tR\006userId\022\035\n\nsession_i" +
-      "d\030\002 \001(\tR\tsessionId\022!\n\014access_token\030\003 \001(\t" +
-      "R\013accessToken\022#\n\rrefresh_token\030\004 \001(\tR\014re" +
-      "freshToken\0225\n\027access_token_expires_in\030\005 " +
-      "\001(\005R\024accessTokenExpiresIn\022#\n\rsession_tok" +
-      "en\030\006 \001(\tR\014sessionToken\022\035\n\ncsrf_token\030\007 \001" +
-      "(\tR\tcsrfToken\022!\n\014mfa_required\030\010 \001(\010R\013mfa" +
-      "Required\022\034\n\nmfa_otp_id\030\t \001(\tR\010mfaOtpId\0227" +
-      "\n\030refresh_token_expires_in\030\n \001(\005R\025refres" +
-      "hTokenExpiresIn\022*\n\021session_public_id\030\013 \001" +
-      "(\tR\017sessionPublicId:\034\232\262\031\030\010\001\032\003udb(\260\352\0010\003@\001" +
-      "J\005authnP\001\"\336\001\n\025StartOidcLoginRequest\022\037\n\013t" +
-      "enant_hint\030\001 \001(\tR\ntenantHint\022\037\n\013provider" +
-      "_id\030\002 \001(\tR\nproviderId\022!\n\014redirect_uri\030\003 " +
-      "\001(\tR\013redirectUri\022#\n\rinvitation_id\030\004 \001(\tR" +
-      "\014invitationId\022\035\n\nlogin_hint\030\005 \001(\tR\tlogin" +
-      "Hint:\034\232\262\031\030\010\001\032\003udb(\260\352\0010\003@\001J\005authnP\001\"\241\001\n\026S" +
-      "tartOidcLoginResponse\022+\n\021authorization_u" +
-      "rl\030\001 \001(\tR\020authorizationUrl\022\024\n\005state\030\002 \001(" +
-      "\tR\005state\022&\n\017expires_at_unix\030\003 \001(\003R\rexpir" +
-      "esAtUnix:\034\232\262\031\030\010\001\032\003udb(\260\352\0010\003@\001J\005authnP\001\"\312" +
-      "\002\n\026FinishOidcLoginRequest\022\024\n\005state\030\001 \001(\t" +
-      "R\005state\022\022\n\004code\030\002 \001(\tR\004code\022E\n\013device_ty" +
-      "pe\030\003 \001(\0162$.udb.core.authn.entity.v1.Devi" +
-      "ceTypeR\ndeviceType\022\037\n\013device_name\030\004 \001(\tR" +
-      "\ndeviceName\022\033\n\tdevice_id\030\005 \001(\tR\010deviceId" +
-      "\022\035\n\nip_address\030\006 \001(\tR\tipAddress\022\035\n\nuser_" +
-      "agent\030\007 \001(\tR\tuserAgent\022%\n\016access_surface" +
-      "\030\010 \001(\tR\raccessSurface:\034\232\262\031\030\010\001\032\003udb(\260\352\0010\003" +
-      "@\001J\005authnP\001\"\372\003\n\027FinishOidcLoginResponse\022" +
-      "\027\n\007user_id\030\001 \001(\tR\006userId\022\035\n\nsession_id\030\002" +
-      " \001(\tR\tsessionId\022!\n\014access_token\030\003 \001(\tR\013a" +
-      "ccessToken\022#\n\rrefresh_token\030\004 \001(\tR\014refre" +
-      "shToken\0225\n\027access_token_expires_in\030\005 \001(\005" +
-      "R\024accessTokenExpiresIn\022#\n\rsession_token\030" +
-      "\006 \001(\tR\014sessionToken\022\035\n\ncsrf_token\030\007 \001(\tR" +
-      "\tcsrfToken\022!\n\014mfa_required\030\010 \001(\010R\013mfaReq" +
-      "uired\022\034\n\nmfa_otp_id\030\t \001(\tR\010mfaOtpId\0227\n\030r" +
-      "efresh_token_expires_in\030\n \001(\005R\025refreshTo" +
-      "kenExpiresIn\022*\n\021session_public_id\030\013 \001(\tR" +
-      "\017sessionPublicId\022 \n\013provisioned\030\014 \001(\010R\013p" +
-      "rovisioned:\034\232\262\031\030\010\001\032\003udb(\260\352\0010\003@\001J\005authnP\001" +
-      "\"\230\003\n\033LoginWithOidcIdTokenRequest\022\037\n\013tena" +
-      "nt_hint\030\001 \001(\tR\ntenantHint\022\037\n\013provider_id" +
-      "\030\002 \001(\tR\nproviderId\022\031\n\010id_token\030\003 \001(\tR\007id" +
-      "Token\022\024\n\005nonce\030\004 \001(\tR\005nonce\022E\n\013device_ty" +
-      "pe\030\005 \001(\0162$.udb.core.authn.entity.v1.Devi" +
-      "ceTypeR\ndeviceType\022\037\n\013device_name\030\006 \001(\tR" +
-      "\ndeviceName\022\033\n\tdevice_id\030\007 \001(\tR\010deviceId" +
-      "\022\035\n\nip_address\030\010 \001(\tR\tipAddress\022\035\n\nuser_" +
-      "agent\030\t \001(\tR\tuserAgent\022%\n\016access_surface" +
-      "\030\n \001(\tR\raccessSurface:\034\232\262\031\030\010\001\032\003udb(\260\352\0010\003" +
-      "@\001J\005authnP\001\"\377\003\n\034LoginWithOidcIdTokenResp" +
-      "onse\022\027\n\007user_id\030\001 \001(\tR\006userId\022\035\n\nsession" +
-      "_id\030\002 \001(\tR\tsessionId\022!\n\014access_token\030\003 \001" +
-      "(\tR\013accessToken\022#\n\rrefresh_token\030\004 \001(\tR\014" +
-      "refreshToken\0225\n\027access_token_expires_in\030" +
-      "\005 \001(\005R\024accessTokenExpiresIn\022#\n\rsession_t" +
-      "oken\030\006 \001(\tR\014sessionToken\022\035\n\ncsrf_token\030\007" +
-      " \001(\tR\tcsrfToken\022!\n\014mfa_required\030\010 \001(\010R\013m" +
-      "faRequired\022\034\n\nmfa_otp_id\030\t \001(\tR\010mfaOtpId" +
-      "\0227\n\030refresh_token_expires_in\030\n \001(\005R\025refr" +
-      "eshTokenExpiresIn\022*\n\021session_public_id\030\013" +
-      " \001(\tR\017sessionPublicId\022 \n\013provisioned\030\014 \001" +
-      "(\010R\013provisioned:\034\232\262\031\030\010\001\032\003udb(\260\352\0010\003@\001J\005au" +
-      "thnP\001\"\376\005\n\016InvitationInfo\022#\n\rinvitation_i" +
-      "d\030\001 \001(\tR\014invitationId\022\033\n\ttenant_id\030\002 \001(\t" +
-      "R\010tenantId\022\035\n\nproject_id\030\003 \001(\tR\tprojectI" +
-      "d\022\030\n\007channel\030\004 \001(\tR\007channel\022\030\n\007address\030\005" +
-      " \001(\tR\007address\022&\n\017idp_provider_id\030\006 \001(\tR\r" +
-      "idpProviderId\022\024\n\005roles\030\007 \003(\tR\005roles\022\033\n\tf" +
-      "ull_name\030\010 \001(\tR\010fullName\022\026\n\006status\030\t \001(\t" +
-      "R\006status\0229\n\nexpires_at\030\n \001(\0132\032.google.pr" +
-      "otobuf.TimestampR\texpiresAt\022\035\n\ncreated_b" +
-      "y\030\013 \001(\tR\tcreatedBy\022(\n\020accepted_user_id\030\014" +
-      " \001(\tR\016acceptedUserId\022;\n\013accepted_at\030\r \001(" +
-      "\0132\032.google.protobuf.TimestampR\nacceptedA" +
-      "t\022\035\n\nsend_count\030\016 \001(\005R\tsendCount\022<\n\014last" +
-      "_sent_at\030\017 \001(\0132\032.google.protobuf.Timesta" +
-      "mpR\nlastSentAt\022\032\n\010revision\030\020 \001(\003R\010revisi" +
-      "on\0229\n\ncreated_at\030\021 \001(\0132\032.google.protobuf" +
-      ".TimestampR\tcreatedAt\0229\n\nupdated_at\030\022 \001(" +
-      "\0132\032.google.protobuf.TimestampR\tupdatedAt" +
-      "\022\026\n\006locale\030\023 \001(\tR\006locale:\034\232\262\031\030\010\001\032\003udb(\260\352" +
-      "\0010\003@\001J\005authnP\001\"\310\002\n\027CreateInvitationReque" +
-      "st\022\033\n\ttenant_id\030\001 \001(\tR\010tenantId\022\035\n\nproje" +
-      "ct_id\030\002 \001(\tR\tprojectId\022\030\n\007channel\030\003 \001(\tR" +
-      "\007channel\022\030\n\007address\030\004 \001(\tR\007address\022&\n\017id" +
-      "p_provider_id\030\005 \001(\tR\ridpProviderId\022\024\n\005ro" +
-      "les\030\006 \003(\tR\005roles\022\033\n\tfull_name\030\007 \001(\tR\010ful" +
-      "lName\022,\n\022expires_in_seconds\030\010 \001(\003R\020expir" +
-      "esInSeconds\022\026\n\006locale\030\t \001(\tR\006locale:\034\232\262\031" +
-      "\030\010\001\032\003udb(\260\352\0010\003@\001J\005authnP\001\"\346\001\n\030CreateInvi" +
-      "tationResponse\022J\n\ninvitation\030\001 \001(\0132*.udb" +
-      ".core.authn.services.v1.InvitationInfoR\n" +
-      "invitation\022!\n\014accept_token\030\002 \001(\tR\013accept" +
-      "Token\022\037\n\013accept_link\030\003 \001(\tR\nacceptLink\022\034" +
-      "\n\tdelivered\030\004 \001(\010R\tdelivered:\034\232\262\031\030\010\001\032\003ud" +
-      "b(\260\352\0010\003@\001J\005authnP\001\"\247\001\n\026ListInvitationsRe" +
-      "quest\022\033\n\ttenant_id\030\001 \001(\tR\010tenantId\022\026\n\006st" +
-      "atus\030\002 \001(\tR\006status\022\033\n\tpage_size\030\003 \001(\005R\010p" +
-      "ageSize\022\035\n\npage_token\030\004 \001(\tR\tpageToken:\034" +
-      "\232\262\031\030\010\001\032\003udb(\260\352\0010\003@\001J\005authnP\001\"\255\001\n\027ListInv" +
-      "itationsResponse\022L\n\013invitations\030\001 \003(\0132*." +
-      "udb.core.authn.services.v1.InvitationInf" +
-      "oR\013invitations\022&\n\017next_page_token\030\002 \001(\tR" +
-      "\rnextPageToken:\034\232\262\031\030\010\001\032\003udb(\260\352\0010\003@\001J\005aut" +
-      "hnP\001\"t\n\027RevokeInvitationRequest\022#\n\rinvit" +
-      "ation_id\030\001 \001(\tR\014invitationId\022\026\n\006reason\030\002" +
-      " \001(\tR\006reason:\034\232\262\031\030\010\001\032\003udb(\260\352\0010\003@\001J\005authn" +
-      "P\001\"\236\001\n\030RevokeInvitationResponse\022\030\n\007revok" +
-      "ed\030\001 \001(\010R\007revoked\022J\n\ninvitation\030\002 \001(\0132*." +
-      "udb.core.authn.services.v1.InvitationInf" +
-      "oR\ninvitation:\034\232\262\031\030\010\001\032\003udb(\260\352\0010\003@\001J\005auth" +
-      "nP\001\"\\\n\027ResendInvitationRequest\022#\n\rinvita" +
-      "tion_id\030\001 \001(\tR\014invitationId:\034\232\262\031\030\010\001\032\003udb" +
-      "(\260\352\0010\003@\001J\005authnP\001\"\346\001\n\030ResendInvitationRe" +
-      "sponse\022J\n\ninvitation\030\001 \001(\0132*.udb.core.au" +
-      "thn.services.v1.InvitationInfoR\ninvitati" +
-      "on\022!\n\014accept_token\030\002 \001(\tR\013acceptToken\022\037\n" +
-      "\013accept_link\030\003 \001(\tR\nacceptLink\022\034\n\tdelive" +
-      "red\030\004 \001(\010R\tdelivered:\034\232\262\031\030\010\001\032\003udb(\260\352\0010\003@" +
-      "\001J\005authnP\001\"o\n\024GetInvitationRequest\022#\n\rin" +
-      "vitation_id\030\001 \001(\tR\014invitationId\022\024\n\005token" +
-      "\030\002 \001(\tR\005token:\034\232\262\031\030\010\001\032\003udb(\260\352\0010\003@\001J\005auth" +
-      "nP\001\"\342\002\n\025GetInvitationResponse\022#\n\rinvitat" +
-      "ion_id\030\001 \001(\tR\014invitationId\022\037\n\013tenant_nam" +
-      "e\030\002 \001(\tR\ntenantName\022\030\n\007channel\030\003 \001(\tR\007ch" +
-      "annel\022\024\n\005roles\030\004 \003(\tR\005roles\0229\n\nexpires_a" +
-      "t\030\005 \001(\0132\032.google.protobuf.TimestampR\texp" +
-      "iresAt\022%\n\016masked_address\030\006 \001(\tR\rmaskedAd" +
-      "dress\022&\n\017idp_provider_id\030\007 \001(\tR\ridpProvi" +
-      "derId\022+\n\021password_required\030\010 \001(\010R\020passwo" +
-      "rdRequired:\034\232\262\031\030\010\001\032\003udb(\260\352\0010\003@\001J\005authnP\001" +
-      "\"\236\001\n StartInvitationAcceptanceRequest\022#\n" +
-      "\rinvitation_id\030\001 \001(\tR\014invitationId\022\024\n\005to" +
-      "ken\030\002 \001(\tR\005token\022!\n\014redirect_uri\030\003 \001(\tR\013" +
-      "redirectUri:\034\232\262\031\030\010\001\032\003udb(\260\352\0010\003@\001J\005authnP" +
-      "\001\"\335\002\n!StartInvitationAcceptanceResponse\022" +
-      "\025\n\006otp_id\030\001 \001(\tR\005otpId\022-\n\023otp_expires_at",
-      "_unix\030\002 \001(\003R\020otpExpiresAtUnix\022 \n\014dev_otp" +
-      "_code\030\003 \001(\tR\ndevOtpCode\0222\n\025webauthn_chal" +
-      "lenge_id\030\004 \001(\tR\023webauthnChallengeId\0222\n\025w" +
-      "ebauthn_options_json\030\005 \001(\tR\023webauthnOpti" +
-      "onsJson\022+\n\021authorization_url\030\006 \001(\tR\020auth" +
-      "orizationUrl\022\035\n\noidc_state\030\007 \001(\tR\toidcSt" +
-      "ate:\034\232\262\031\030\010\001\032\003udb(\260\352\0010\003@\001J\005authnP\001\"\335\004\n\027Ac" +
-      "ceptInvitationRequest\022#\n\rinvitation_id\030\001" +
-      " \001(\tR\014invitationId\022\024\n\005token\030\002 \001(\tR\005token" +
-      "\022\032\n\010username\030\003 \001(\tR\010username\022\033\n\tfull_nam" +
-      "e\030\004 \001(\tR\010fullName\022\032\n\010password\030\005 \001(\tR\010pas" +
-      "sword\022\025\n\006otp_id\030\006 \001(\tR\005otpId\022\022\n\004code\030\007 \001" +
-      "(\tR\004code\022\"\n\roidc_id_token\030\010 \001(\tR\013oidcIdT" +
-      "oken\022\035\n\noidc_nonce\030\t \001(\tR\toidcNonce\0222\n\025w" +
-      "ebauthn_challenge_id\030\n \001(\tR\023webauthnChal" +
-      "lengeId\022:\n\031webauthn_attestation_json\030\013 \001" +
-      "(\tR\027webauthnAttestationJson\022\037\n\013device_na" +
-      "me\030\014 \001(\tR\ndeviceName\022\033\n\tdevice_id\030\r \001(\tR" +
-      "\010deviceId\022\035\n\nip_address\030\016 \001(\tR\tipAddress" +
-      "\022\035\n\nuser_agent\030\017 \001(\tR\tuserAgent\022\035\n\noidc_" +
-      "state\030\020 \001(\tR\toidcState\022\033\n\toidc_code\030\021 \001(" +
-      "\tR\010oidcCode:\034\232\262\031\030\010\001\032\003udb(\260\352\0010\003@\001J\005authnP" +
-      "\001\"\331\003\n\030AcceptInvitationResponse\022\027\n\007user_i" +
-      "d\030\001 \001(\tR\006userId\022\035\n\nsession_id\030\002 \001(\tR\tses" +
-      "sionId\022!\n\014access_token\030\003 \001(\tR\013accessToke" +
-      "n\022#\n\rrefresh_token\030\004 \001(\tR\014refreshToken\0225" +
-      "\n\027access_token_expires_in\030\005 \001(\005R\024accessT" +
-      "okenExpiresIn\022#\n\rsession_token\030\006 \001(\tR\014se" +
-      "ssionToken\022\035\n\ncsrf_token\030\007 \001(\tR\tcsrfToke" +
-      "n\022!\n\014mfa_required\030\010 \001(\010R\013mfaRequired\022\034\n\n" +
-      "mfa_otp_id\030\t \001(\tR\010mfaOtpId\0227\n\030refresh_to" +
-      "ken_expires_in\030\n \001(\005R\025refreshTokenExpire" +
-      "sIn\022*\n\021session_public_id\030\013 \001(\tR\017sessionP" +
-      "ublicId:\034\232\262\031\030\010\001\032\003udb(\260\352\0010\003@\001J\005authnP\001\"\254\001" +
-      "\n\022CheckStepUpRequest\022\026\n\006action\030\001 \001(\tR\006ac" +
-      "tion\022\"\n\rstep_up_token\030\002 \001(\tR\013stepUpToken" +
-      "\022<\n\007context\030\003 \001(\0132\".udb.core.common.v1.R" +
-      "equestContextR\007context:\034\232\262\031\030\010\001\032\003udb(\260\352\0010" +
-      "\003@\001J\005authnP\001\"\266\002\n\023CheckStepUpResponse\022\034\n\t" +
-      "satisfied\030\001 \001(\010R\tsatisfied\022\026\n\006reason\030\002 \001" +
-      "(\tR\006reason\022\020\n\003acr\030\003 \001(\tR\003acr\022\020\n\003amr\030\004 \003(" +
-      "\tR\003amr\022\033\n\tauth_time\030\005 \001(\003R\010authTime\022\027\n\007u" +
-      "ser_id\030\006 \001(\tR\006userId\022I\n\013factor_kind\030\007 \001(" +
-      "\0162(.udb.core.authn.entity.v1.AuthFactorK" +
-      "indR\nfactorKind\022&\n\017max_age_seconds\030\010 \001(\003" +
-      "R\rmaxAgeSeconds:\034\232\262\031\030\010\001\032\003udb(\260\352\0010\003@\001J\005au" +
-      "thnP\001\"\336\002\n\037StartDeviceAuthorizationReques" +
-      "t\022\037\n\013tenant_hint\030\001 \001(\tR\ntenantHint\022!\n\014pr" +
-      "oject_hint\030\002 \001(\tR\013projectHint\022\037\n\013client_" +
-      "name\030\003 \001(\tR\nclientName\022\037\n\013device_name\030\004 " +
-      "\001(\tR\ndeviceName\022\033\n\tdevice_id\030\005 \001(\tR\010devi" +
-      "ceId\022\035\n\nip_address\030\006 \001(\tR\tipAddress\022\035\n\nu" +
-      "ser_agent\030\007 \001(\tR\tuserAgent\022<\n\007context\030\010 " +
-      "\001(\0132\".udb.core.common.v1.RequestContextR" +
-      "\007context:\034\232\262\031\030\010\001\032\003udb(\260\352\0010\003@\001J\005authnP\001\"\327" +
-      "\002\n StartDeviceAuthorizationResponse\022\037\n\013d" +
-      "evice_code\030\001 \001(\tR\ndeviceCode\022\033\n\tuser_cod" +
-      "e\030\002 \001(\tR\010userCode\022)\n\020verification_uri\030\003 " +
-      "\001(\tR\017verificationUri\022:\n\031verification_uri" +
-      "_complete\030\004 \001(\tR\027verificationUriComplete" +
-      "\022\035\n\nexpires_in\030\005 \001(\005R\texpiresIn\022&\n\017expir" +
-      "es_at_unix\030\006 \001(\003R\rexpiresAtUnix\022)\n\020inter" +
-      "val_seconds\030\007 \001(\005R\017intervalSeconds:\034\232\262\031\030" +
-      "\010\001\032\003udb(\260\352\0010\003@\001J\005authnP\001\"\230\001\n\035GetDeviceAu" +
-      "thorizationRequest\022\033\n\tuser_code\030\001 \001(\tR\010u" +
-      "serCode\022<\n\007context\030\002 \001(\0132\".udb.core.comm" +
+      "H\001R\023deviceSignInEnabled\210\001\001\022)\n\016pin_min_le" +
+      "ngth\030\t \001(\005H\002R\014pinMinLength\210\001\001\022-\n\020pin_max" +
+      "_attempts\030\n \001(\005H\003R\016pinMaxAttempts\210\001\001:\034\232\262" +
+      "\031\030\010\001\032\003udb(\260\352\0010\003@\001J\005authnP\001B\024\n\022_password_" +
+      "requiredB\031\n\027_device_sign_in_enabledB\021\n\017_" +
+      "pin_min_lengthB\023\n\021_pin_max_attempts\"\177\n\033P" +
+      "utTenantAuthPolicyResponse\022B\n\006policy\030\001 \001" +
+      "(\0132*.udb.core.authn.entity.v1.TenantAuth" +
+      "PolicyR\006policy:\034\232\262\031\030\010\001\032\003udb(\260\352\0010\003@\001J\005aut" +
+      "hnP\001\"\225\001\n\032GetTenantAuthPolicyRequest\022\033\n\tt" +
+      "enant_id\030\001 \001(\tR\010tenantId\022<\n\007context\030\002 \001(" +
+      "\0132\".udb.core.common.v1.RequestContextR\007c" +
+      "ontext:\034\232\262\031\030\010\001\032\003udb(\260\352\0010\003@\001J\005authnP\001\"\236\001\n" +
+      "\033GetTenantAuthPolicyResponse\022B\n\006policy\030\001" +
+      " \001(\0132*.udb.core.authn.entity.v1.TenantAu" +
+      "thPolicyR\006policy\022\035\n\nis_default\030\002 \001(\010R\tis" +
+      "Default:\034\232\262\031\030\010\001\032\003udb(\260\352\0010\003@\001J\005authnP\001\"\210\002" +
+      "\n\023SendLoginOtpRequest\022\037\n\013tenant_hint\030\001 \001" +
+      "(\tR\ntenantHint\022\030\n\007channel\030\002 \001(\tR\007channel" +
+      "\022\030\n\007address\030\003 \001(\tR\007address\022!\n\014project_hi" +
+      "nt\030\004 \001(\tR\013projectHint\022\035\n\nmagic_link\030\005 \001(" +
+      "\010R\tmagicLink\022<\n\007context\030\006 \001(\0132\".udb.core" +
+      ".common.v1.RequestContextR\007context:\034\232\262\031\030" +
+      "\010\001\032\003udb(\260\352\0010\003@\001J\005authnP\001\"\225\001\n\024SendLoginOt" +
+      "pResponse\022\025\n\006otp_id\030\001 \001(\tR\005otpId\022&\n\017expi" +
+      "res_at_unix\030\002 \001(\003R\rexpiresAtUnix\022 \n\014dev_" +
+      "otp_code\030\003 \001(\tR\ndevOtpCode:\034\232\262\031\030\010\001\032\003udb(" +
+      "\260\352\0010\003@\001J\005authnP\001\"\310\002\n\023LoginWithOtpRequest" +
+      "\022\025\n\006otp_id\030\001 \001(\tR\005otpId\022\022\n\004code\030\002 \001(\tR\004c" +
+      "ode\022E\n\013device_type\030\003 \001(\0162$.udb.core.auth" +
+      "n.entity.v1.DeviceTypeR\ndeviceType\022\037\n\013de" +
+      "vice_name\030\004 \001(\tR\ndeviceName\022\033\n\tdevice_id" +
+      "\030\005 \001(\tR\010deviceId\022\035\n\nip_address\030\006 \001(\tR\tip" +
+      "Address\022\035\n\nuser_agent\030\007 \001(\tR\tuserAgent\022%" +
+      "\n\016access_surface\030\010 \001(\tR\raccessSurface:\034\232" +
+      "\262\031\030\010\001\032\003udb(\260\352\0010\003@\001J\005authnP\001\"\325\003\n\024LoginWit" +
+      "hOtpResponse\022\027\n\007user_id\030\001 \001(\tR\006userId\022\035\n" +
+      "\nsession_id\030\002 \001(\tR\tsessionId\022!\n\014access_t" +
+      "oken\030\003 \001(\tR\013accessToken\022#\n\rrefresh_token" +
+      "\030\004 \001(\tR\014refreshToken\0225\n\027access_token_exp" +
+      "ires_in\030\005 \001(\005R\024accessTokenExpiresIn\022#\n\rs" +
+      "ession_token\030\006 \001(\tR\014sessionToken\022\035\n\ncsrf" +
+      "_token\030\007 \001(\tR\tcsrfToken\022!\n\014mfa_required\030" +
+      "\010 \001(\010R\013mfaRequired\022\034\n\nmfa_otp_id\030\t \001(\tR\010" +
+      "mfaOtpId\0227\n\030refresh_token_expires_in\030\n \001" +
+      "(\005R\025refreshTokenExpiresIn\022*\n\021session_pub" +
+      "lic_id\030\013 \001(\tR\017sessionPublicId:\034\232\262\031\030\010\001\032\003u" +
+      "db(\260\352\0010\003@\001J\005authnP\001\"\336\001\n\025StartOidcLoginRe" +
+      "quest\022\037\n\013tenant_hint\030\001 \001(\tR\ntenantHint\022\037" +
+      "\n\013provider_id\030\002 \001(\tR\nproviderId\022!\n\014redir" +
+      "ect_uri\030\003 \001(\tR\013redirectUri\022#\n\rinvitation" +
+      "_id\030\004 \001(\tR\014invitationId\022\035\n\nlogin_hint\030\005 " +
+      "\001(\tR\tloginHint:\034\232\262\031\030\010\001\032\003udb(\260\352\0010\003@\001J\005aut" +
+      "hnP\001\"\241\001\n\026StartOidcLoginResponse\022+\n\021autho" +
+      "rization_url\030\001 \001(\tR\020authorizationUrl\022\024\n\005" +
+      "state\030\002 \001(\tR\005state\022&\n\017expires_at_unix\030\003 " +
+      "\001(\003R\rexpiresAtUnix:\034\232\262\031\030\010\001\032\003udb(\260\352\0010\003@\001J" +
+      "\005authnP\001\"\312\002\n\026FinishOidcLoginRequest\022\024\n\005s" +
+      "tate\030\001 \001(\tR\005state\022\022\n\004code\030\002 \001(\tR\004code\022E\n" +
+      "\013device_type\030\003 \001(\0162$.udb.core.authn.enti" +
+      "ty.v1.DeviceTypeR\ndeviceType\022\037\n\013device_n" +
+      "ame\030\004 \001(\tR\ndeviceName\022\033\n\tdevice_id\030\005 \001(\t" +
+      "R\010deviceId\022\035\n\nip_address\030\006 \001(\tR\tipAddres" +
+      "s\022\035\n\nuser_agent\030\007 \001(\tR\tuserAgent\022%\n\016acce" +
+      "ss_surface\030\010 \001(\tR\raccessSurface:\034\232\262\031\030\010\001\032" +
+      "\003udb(\260\352\0010\003@\001J\005authnP\001\"\372\003\n\027FinishOidcLogi" +
+      "nResponse\022\027\n\007user_id\030\001 \001(\tR\006userId\022\035\n\nse" +
+      "ssion_id\030\002 \001(\tR\tsessionId\022!\n\014access_toke" +
+      "n\030\003 \001(\tR\013accessToken\022#\n\rrefresh_token\030\004 " +
+      "\001(\tR\014refreshToken\0225\n\027access_token_expire" +
+      "s_in\030\005 \001(\005R\024accessTokenExpiresIn\022#\n\rsess" +
+      "ion_token\030\006 \001(\tR\014sessionToken\022\035\n\ncsrf_to" +
+      "ken\030\007 \001(\tR\tcsrfToken\022!\n\014mfa_required\030\010 \001" +
+      "(\010R\013mfaRequired\022\034\n\nmfa_otp_id\030\t \001(\tR\010mfa" +
+      "OtpId\0227\n\030refresh_token_expires_in\030\n \001(\005R" +
+      "\025refreshTokenExpiresIn\022*\n\021session_public" +
+      "_id\030\013 \001(\tR\017sessionPublicId\022 \n\013provisione" +
+      "d\030\014 \001(\010R\013provisioned:\034\232\262\031\030\010\001\032\003udb(\260\352\0010\003@" +
+      "\001J\005authnP\001\"\230\003\n\033LoginWithOidcIdTokenReque" +
+      "st\022\037\n\013tenant_hint\030\001 \001(\tR\ntenantHint\022\037\n\013p" +
+      "rovider_id\030\002 \001(\tR\nproviderId\022\031\n\010id_token" +
+      "\030\003 \001(\tR\007idToken\022\024\n\005nonce\030\004 \001(\tR\005nonce\022E\n" +
+      "\013device_type\030\005 \001(\0162$.udb.core.authn.enti" +
+      "ty.v1.DeviceTypeR\ndeviceType\022\037\n\013device_n" +
+      "ame\030\006 \001(\tR\ndeviceName\022\033\n\tdevice_id\030\007 \001(\t" +
+      "R\010deviceId\022\035\n\nip_address\030\010 \001(\tR\tipAddres" +
+      "s\022\035\n\nuser_agent\030\t \001(\tR\tuserAgent\022%\n\016acce" +
+      "ss_surface\030\n \001(\tR\raccessSurface:\034\232\262\031\030\010\001\032" +
+      "\003udb(\260\352\0010\003@\001J\005authnP\001\"\377\003\n\034LoginWithOidcI" +
+      "dTokenResponse\022\027\n\007user_id\030\001 \001(\tR\006userId\022" +
+      "\035\n\nsession_id\030\002 \001(\tR\tsessionId\022!\n\014access" +
+      "_token\030\003 \001(\tR\013accessToken\022#\n\rrefresh_tok" +
+      "en\030\004 \001(\tR\014refreshToken\0225\n\027access_token_e" +
+      "xpires_in\030\005 \001(\005R\024accessTokenExpiresIn\022#\n" +
+      "\rsession_token\030\006 \001(\tR\014sessionToken\022\035\n\ncs" +
+      "rf_token\030\007 \001(\tR\tcsrfToken\022!\n\014mfa_require" +
+      "d\030\010 \001(\010R\013mfaRequired\022\034\n\nmfa_otp_id\030\t \001(\t" +
+      "R\010mfaOtpId\0227\n\030refresh_token_expires_in\030\n" +
+      " \001(\005R\025refreshTokenExpiresIn\022*\n\021session_p" +
+      "ublic_id\030\013 \001(\tR\017sessionPublicId\022 \n\013provi" +
+      "sioned\030\014 \001(\010R\013provisioned:\034\232\262\031\030\010\001\032\003udb(\260" +
+      "\352\0010\003@\001J\005authnP\001\"\376\005\n\016InvitationInfo\022#\n\rin" +
+      "vitation_id\030\001 \001(\tR\014invitationId\022\033\n\ttenan" +
+      "t_id\030\002 \001(\tR\010tenantId\022\035\n\nproject_id\030\003 \001(\t" +
+      "R\tprojectId\022\030\n\007channel\030\004 \001(\tR\007channel\022\030\n" +
+      "\007address\030\005 \001(\tR\007address\022&\n\017idp_provider_" +
+      "id\030\006 \001(\tR\ridpProviderId\022\024\n\005roles\030\007 \003(\tR\005" +
+      "roles\022\033\n\tfull_name\030\010 \001(\tR\010fullName\022\026\n\006st" +
+      "atus\030\t \001(\tR\006status\0229\n\nexpires_at\030\n \001(\0132\032" +
+      ".google.protobuf.TimestampR\texpiresAt\022\035\n" +
+      "\ncreated_by\030\013 \001(\tR\tcreatedBy\022(\n\020accepted" +
+      "_user_id\030\014 \001(\tR\016acceptedUserId\022;\n\013accept" +
+      "ed_at\030\r \001(\0132\032.google.protobuf.TimestampR" +
+      "\nacceptedAt\022\035\n\nsend_count\030\016 \001(\005R\tsendCou" +
+      "nt\022<\n\014last_sent_at\030\017 \001(\0132\032.google.protob" +
+      "uf.TimestampR\nlastSentAt\022\032\n\010revision\030\020 \001" +
+      "(\003R\010revision\0229\n\ncreated_at\030\021 \001(\0132\032.googl" +
+      "e.protobuf.TimestampR\tcreatedAt\0229\n\nupdat" +
+      "ed_at\030\022 \001(\0132\032.google.protobuf.TimestampR" +
+      "\tupdatedAt\022\026\n\006locale\030\023 \001(\tR\006locale:\034\232\262\031\030" +
+      "\010\001\032\003udb(\260\352\0010\003@\001J\005authnP\001\"\310\002\n\027CreateInvit" +
+      "ationRequest\022\033\n\ttenant_id\030\001 \001(\tR\010tenantI" +
+      "d\022\035\n\nproject_id\030\002 \001(\tR\tprojectId\022\030\n\007chan" +
+      "nel\030\003 \001(\tR\007channel\022\030\n\007address\030\004 \001(\tR\007add" +
+      "ress\022&\n\017idp_provider_id\030\005 \001(\tR\ridpProvid" +
+      "erId\022\024\n\005roles\030\006 \003(\tR\005roles\022\033\n\tfull_name\030" +
+      "\007 \001(\tR\010fullName\022,\n\022expires_in_seconds\030\010 " +
+      "\001(\003R\020expiresInSeconds\022\026\n\006locale\030\t \001(\tR\006l" +
+      "ocale:\034\232\262\031\030\010\001\032\003udb(\260\352\0010\003@\001J\005authnP\001\"\346\001\n\030" +
+      "CreateInvitationResponse\022J\n\ninvitation\030\001" +
+      " \001(\0132*.udb.core.authn.services.v1.Invita" +
+      "tionInfoR\ninvitation\022!\n\014accept_token\030\002 \001" +
+      "(\tR\013acceptToken\022\037\n\013accept_link\030\003 \001(\tR\nac" +
+      "ceptLink\022\034\n\tdelivered\030\004 \001(\010R\tdelivered:\034" +
+      "\232\262\031\030\010\001\032\003udb(\260\352\0010\003@\001J\005authnP\001\"\247\001\n\026ListInv" +
+      "itationsRequest\022\033\n\ttenant_id\030\001 \001(\tR\010tena" +
+      "ntId\022\026\n\006status\030\002 \001(\tR\006status\022\033\n\tpage_siz" +
+      "e\030\003 \001(\005R\010pageSize\022\035\n\npage_token\030\004 \001(\tR\tp" +
+      "ageToken:\034\232\262\031\030\010\001\032\003udb(\260\352\0010\003@\001J\005authnP\001\"\255" +
+      "\001\n\027ListInvitationsResponse\022L\n\013invitation" +
+      "s\030\001 \003(\0132*.udb.core.authn.services.v1.Inv" +
+      "itationInfoR\013invitations\022&\n\017next_page_to" +
+      "ken\030\002 \001(\tR\rnextPageToken:\034\232\262\031\030\010\001\032\003udb(\260\352" +
+      "\0010\003@\001J\005authnP\001\"t\n\027RevokeInvitationReques" +
+      "t\022#\n\rinvitation_id\030\001 \001(\tR\014invitationId\022\026" +
+      "\n\006reason\030\002 \001(\tR\006reason:\034\232\262\031\030\010\001\032\003udb(\260\352\0010" +
+      "\003@\001J\005authnP\001\"\236\001\n\030RevokeInvitationRespons" +
+      "e\022\030\n\007revoked\030\001 \001(\010R\007revoked\022J\n\ninvitatio" +
+      "n\030\002 \001(\0132*.udb.core.authn.services.v1.Inv" +
+      "itationInfoR\ninvitation:\034\232\262\031\030\010\001\032\003udb(\260\352\001" +
+      "0\003@\001J\005authnP\001\"\\\n\027ResendInvitationRequest" +
+      "\022#\n\rinvitation_id\030\001 \001(\tR\014invitationId:\034\232" +
+      "\262\031\030\010\001\032\003udb(\260\352\0010\003@\001J\005authnP\001\"\346\001\n\030ResendIn" +
+      "vitationResponse\022J\n\ninvitation\030\001 \001(\0132*.u" +
+      "db.core.authn.services.v1.InvitationInfo" +
+      "R\ninvitation\022!\n\014accept_token\030\002 \001(\tR\013acce" +
+      "ptToken\022\037\n\013accept_link\030\003 \001(\tR\nacceptLink" +
+      "\022\034\n\tdelivered\030\004 \001(\010R\tdelivered:\034\232\262\031\030\010\001\032\003" +
+      "udb(\260\352\0010\003@\001J\005authnP\001\"o\n\024GetInvitationReq" +
+      "uest\022#\n\rinvitation_id\030\001 \001(\tR\014invitationI" +
+      "d\022\024\n\005token\030\002 \001(\tR\005token:\034\232\262\031\030\010\001\032\003udb(\260\352\001" +
+      "0\003@\001J\005authnP\001\"\342\002\n\025GetInvitationResponse\022" +
+      "#\n\rinvitation_id\030\001 \001(\tR\014invitationId\022\037\n\013" +
+      "tenant_name\030\002 \001(\tR\ntenantName\022\030\n\007channel" +
+      "\030\003 \001(\tR\007channel\022\024\n\005roles\030\004 \003(\tR\005roles\0229\n" +
+      "\nexpires_at\030\005 \001(\0132\032.google.protobuf.Time" +
+      "stampR\texpiresAt\022%\n\016masked_address\030\006 \001(\t" +
+      "R\rmaskedAddress\022&\n\017idp_provider_id\030\007 \001(\t" +
+      "R\ridpProviderId\022+\n\021password_required\030\010 \001" +
+      "(\010R\020passwordRequired:\034\232\262\031\030\010\001\032\003udb(\260\352\0010\003@" +
+      "\001J\005authnP\001\"\236\001\n StartInvitationAcceptance" +
+      "Request\022#\n\rinvitation_id\030\001 \001(\tR\014invitati" +
+      "onId\022\024\n\005token\030\002 \001(\tR\005token\022!\n\014redirect_u",
+      "ri\030\003 \001(\tR\013redirectUri:\034\232\262\031\030\010\001\032\003udb(\260\352\0010\003" +
+      "@\001J\005authnP\001\"\335\002\n!StartInvitationAcceptanc" +
+      "eResponse\022\025\n\006otp_id\030\001 \001(\tR\005otpId\022-\n\023otp_" +
+      "expires_at_unix\030\002 \001(\003R\020otpExpiresAtUnix\022" +
+      " \n\014dev_otp_code\030\003 \001(\tR\ndevOtpCode\0222\n\025web" +
+      "authn_challenge_id\030\004 \001(\tR\023webauthnChalle" +
+      "ngeId\0222\n\025webauthn_options_json\030\005 \001(\tR\023we" +
+      "bauthnOptionsJson\022+\n\021authorization_url\030\006" +
+      " \001(\tR\020authorizationUrl\022\035\n\noidc_state\030\007 \001" +
+      "(\tR\toidcState:\034\232\262\031\030\010\001\032\003udb(\260\352\0010\003@\001J\005auth" +
+      "nP\001\"\335\004\n\027AcceptInvitationRequest\022#\n\rinvit" +
+      "ation_id\030\001 \001(\tR\014invitationId\022\024\n\005token\030\002 " +
+      "\001(\tR\005token\022\032\n\010username\030\003 \001(\tR\010username\022\033" +
+      "\n\tfull_name\030\004 \001(\tR\010fullName\022\032\n\010password\030" +
+      "\005 \001(\tR\010password\022\025\n\006otp_id\030\006 \001(\tR\005otpId\022\022" +
+      "\n\004code\030\007 \001(\tR\004code\022\"\n\roidc_id_token\030\010 \001(" +
+      "\tR\013oidcIdToken\022\035\n\noidc_nonce\030\t \001(\tR\toidc" +
+      "Nonce\0222\n\025webauthn_challenge_id\030\n \001(\tR\023we" +
+      "bauthnChallengeId\022:\n\031webauthn_attestatio" +
+      "n_json\030\013 \001(\tR\027webauthnAttestationJson\022\037\n" +
+      "\013device_name\030\014 \001(\tR\ndeviceName\022\033\n\tdevice" +
+      "_id\030\r \001(\tR\010deviceId\022\035\n\nip_address\030\016 \001(\tR" +
+      "\tipAddress\022\035\n\nuser_agent\030\017 \001(\tR\tuserAgen" +
+      "t\022\035\n\noidc_state\030\020 \001(\tR\toidcState\022\033\n\toidc" +
+      "_code\030\021 \001(\tR\010oidcCode:\034\232\262\031\030\010\001\032\003udb(\260\352\0010\003" +
+      "@\001J\005authnP\001\"\331\003\n\030AcceptInvitationResponse" +
+      "\022\027\n\007user_id\030\001 \001(\tR\006userId\022\035\n\nsession_id\030" +
+      "\002 \001(\tR\tsessionId\022!\n\014access_token\030\003 \001(\tR\013" +
+      "accessToken\022#\n\rrefresh_token\030\004 \001(\tR\014refr" +
+      "eshToken\0225\n\027access_token_expires_in\030\005 \001(" +
+      "\005R\024accessTokenExpiresIn\022#\n\rsession_token" +
+      "\030\006 \001(\tR\014sessionToken\022\035\n\ncsrf_token\030\007 \001(\t" +
+      "R\tcsrfToken\022!\n\014mfa_required\030\010 \001(\010R\013mfaRe" +
+      "quired\022\034\n\nmfa_otp_id\030\t \001(\tR\010mfaOtpId\0227\n\030" +
+      "refresh_token_expires_in\030\n \001(\005R\025refreshT" +
+      "okenExpiresIn\022*\n\021session_public_id\030\013 \001(\t" +
+      "R\017sessionPublicId:\034\232\262\031\030\010\001\032\003udb(\260\352\0010\003@\001J\005" +
+      "authnP\001\"\254\001\n\022CheckStepUpRequest\022\026\n\006action" +
+      "\030\001 \001(\tR\006action\022\"\n\rstep_up_token\030\002 \001(\tR\013s" +
+      "tepUpToken\022<\n\007context\030\003 \001(\0132\".udb.core.c" +
+      "ommon.v1.RequestContextR\007context:\034\232\262\031\030\010\001" +
+      "\032\003udb(\260\352\0010\003@\001J\005authnP\001\"\266\002\n\023CheckStepUpRe" +
+      "sponse\022\034\n\tsatisfied\030\001 \001(\010R\tsatisfied\022\026\n\006" +
+      "reason\030\002 \001(\tR\006reason\022\020\n\003acr\030\003 \001(\tR\003acr\022\020" +
+      "\n\003amr\030\004 \003(\tR\003amr\022\033\n\tauth_time\030\005 \001(\003R\010aut" +
+      "hTime\022\027\n\007user_id\030\006 \001(\tR\006userId\022I\n\013factor" +
+      "_kind\030\007 \001(\0162(.udb.core.authn.entity.v1.A" +
+      "uthFactorKindR\nfactorKind\022&\n\017max_age_sec" +
+      "onds\030\010 \001(\003R\rmaxAgeSeconds:\034\232\262\031\030\010\001\032\003udb(\260" +
+      "\352\0010\003@\001J\005authnP\001\"\336\002\n\037StartDeviceAuthoriza" +
+      "tionRequest\022\037\n\013tenant_hint\030\001 \001(\tR\ntenant" +
+      "Hint\022!\n\014project_hint\030\002 \001(\tR\013projectHint\022" +
+      "\037\n\013client_name\030\003 \001(\tR\nclientName\022\037\n\013devi" +
+      "ce_name\030\004 \001(\tR\ndeviceName\022\033\n\tdevice_id\030\005" +
+      " \001(\tR\010deviceId\022\035\n\nip_address\030\006 \001(\tR\tipAd" +
+      "dress\022\035\n\nuser_agent\030\007 \001(\tR\tuserAgent\022<\n\007" +
+      "context\030\010 \001(\0132\".udb.core.common.v1.Reque" +
+      "stContextR\007context:\034\232\262\031\030\010\001\032\003udb(\260\352\0010\003@\001J" +
+      "\005authnP\001\"\327\002\n StartDeviceAuthorizationRes" +
+      "ponse\022\037\n\013device_code\030\001 \001(\tR\ndeviceCode\022\033" +
+      "\n\tuser_code\030\002 \001(\tR\010userCode\022)\n\020verificat" +
+      "ion_uri\030\003 \001(\tR\017verificationUri\022:\n\031verifi" +
+      "cation_uri_complete\030\004 \001(\tR\027verificationU" +
+      "riComplete\022\035\n\nexpires_in\030\005 \001(\005R\texpiresI" +
+      "n\022&\n\017expires_at_unix\030\006 \001(\003R\rexpiresAtUni" +
+      "x\022)\n\020interval_seconds\030\007 \001(\005R\017intervalSec" +
+      "onds:\034\232\262\031\030\010\001\032\003udb(\260\352\0010\003@\001J\005authnP\001\"\230\001\n\035G" +
+      "etDeviceAuthorizationRequest\022\033\n\tuser_cod" +
+      "e\030\001 \001(\tR\010userCode\022<\n\007context\030\002 \001(\0132\".udb" +
+      ".core.common.v1.RequestContextR\007context:" +
+      "\034\232\262\031\030\010\001\032\003udb(\260\352\0010\003@\001J\005authnP\001\"\250\004\n\036GetDev" +
+      "iceAuthorizationResponse\0226\n\027device_autho" +
+      "rization_id\030\001 \001(\tR\025deviceAuthorizationId" +
+      "\022K\n\006status\030\002 \001(\01623.udb.core.authn.entity" +
+      ".v1.DeviceAuthorizationStatusR\006status\022\037\n" +
+      "\013client_name\030\003 \001(\tR\nclientName\022\037\n\013device" +
+      "_name\030\004 \001(\tR\ndeviceName\022\035\n\nip_address\030\005 " +
+      "\001(\tR\tipAddress\022\035\n\nuser_agent\030\006 \001(\tR\tuser" +
+      "Agent\022\035\n\nproject_id\030\007 \001(\tR\tprojectId\0229\n\n" +
+      "created_at\030\010 \001(\0132\032.google.protobuf.Times" +
+      "tampR\tcreatedAt\0229\n\nexpires_at\030\t \001(\0132\032.go" +
+      "ogle.protobuf.TimestampR\texpiresAt\022(\n\020st" +
+      "ep_up_required\030\n \001(\010R\016stepUpRequired\022$\n\016" +
+      "step_up_action\030\013 \001(\tR\014stepUpAction:\034\232\262\031\030" +
+      "\010\001\032\003udb(\260\352\0010\003@\001J\005authnP\001\"\300\001\n!ApproveDevi" +
+      "ceAuthorizationRequest\022\033\n\tuser_code\030\001 \001(" +
+      "\tR\010userCode\022\"\n\rstep_up_token\030\002 \001(\tR\013step" +
+      "UpToken\022<\n\007context\030\003 \001(\0132\".udb.core.comm" +
       "on.v1.RequestContextR\007context:\034\232\262\031\030\010\001\032\003u" +
-      "db(\260\352\0010\003@\001J\005authnP\001\"\250\004\n\036GetDeviceAuthori" +
-      "zationResponse\0226\n\027device_authorization_i" +
-      "d\030\001 \001(\tR\025deviceAuthorizationId\022K\n\006status" +
-      "\030\002 \001(\01623.udb.core.authn.entity.v1.Device" +
-      "AuthorizationStatusR\006status\022\037\n\013client_na" +
-      "me\030\003 \001(\tR\nclientName\022\037\n\013device_name\030\004 \001(" +
-      "\tR\ndeviceName\022\035\n\nip_address\030\005 \001(\tR\tipAdd" +
-      "ress\022\035\n\nuser_agent\030\006 \001(\tR\tuserAgent\022\035\n\np" +
-      "roject_id\030\007 \001(\tR\tprojectId\0229\n\ncreated_at" +
-      "\030\010 \001(\0132\032.google.protobuf.TimestampR\tcrea" +
-      "tedAt\0229\n\nexpires_at\030\t \001(\0132\032.google.proto" +
-      "buf.TimestampR\texpiresAt\022(\n\020step_up_requ" +
-      "ired\030\n \001(\010R\016stepUpRequired\022$\n\016step_up_ac" +
-      "tion\030\013 \001(\tR\014stepUpAction:\034\232\262\031\030\010\001\032\003udb(\260\352" +
-      "\0010\003@\001J\005authnP\001\"\300\001\n!ApproveDeviceAuthoriz" +
-      "ationRequest\022\033\n\tuser_code\030\001 \001(\tR\010userCod" +
-      "e\022\"\n\rstep_up_token\030\002 \001(\tR\013stepUpToken\022<\n" +
-      "\007context\030\003 \001(\0132\".udb.core.common.v1.Requ" +
-      "estContextR\007context:\034\232\262\031\030\010\001\032\003udb(\260\352\0010\003@\001" +
-      "J\005authnP\001\"\202\002\n\"ApproveDeviceAuthorization" +
-      "Response\0226\n\027device_authorization_id\030\001 \001(" +
-      "\tR\025deviceAuthorizationId\022K\n\006status\030\002 \001(\016" +
-      "23.udb.core.authn.entity.v1.DeviceAuthor" +
-      "izationStatusR\006status\0229\n\ndecided_at\030\003 \001(" +
-      "\0132\032.google.protobuf.TimestampR\tdecidedAt" +
-      ":\034\232\262\031\030\010\001\032\003udb(\260\352\0010\003@\001J\005authnP\001\"\231\001\n\036DenyD" +
-      "eviceAuthorizationRequest\022\033\n\tuser_code\030\001" +
-      " \001(\tR\010userCode\022<\n\007context\030\002 \001(\0132\".udb.co" +
-      "re.common.v1.RequestContextR\007context:\034\232\262" +
-      "\031\030\010\001\032\003udb(\260\352\0010\003@\001J\005authnP\001\"\377\001\n\037DenyDevic" +
-      "eAuthorizationResponse\0226\n\027device_authori" +
-      "zation_id\030\001 \001(\tR\025deviceAuthorizationId\022K" +
-      "\n\006status\030\002 \001(\01623.udb.core.authn.entity.v" +
-      "1.DeviceAuthorizationStatusR\006status\0229\n\nd" +
-      "ecided_at\030\003 \001(\0132\032.google.protobuf.Timest" +
-      "ampR\tdecidedAt:\034\232\262\031\030\010\001\032\003udb(\260\352\0010\003@\001J\005aut" +
-      "hnP\001\"\333\001\n\036PollDeviceAuthorizationRequest\022" +
-      "\037\n\013device_code\030\001 \001(\tR\ndeviceCode\022\035\n\nip_a" +
-      "ddress\030\002 \001(\tR\tipAddress\022\035\n\nuser_agent\030\003 " +
-      "\001(\tR\tuserAgent\022<\n\007context\030\004 \001(\0132\".udb.co" +
-      "re.common.v1.RequestContextR\007context:\034\232\262" +
-      "\031\030\010\001\032\003udb(\260\352\0010\003@\001J\005authnP\001\"\317\004\n\037PollDevic" +
-      "eAuthorizationResponse\022\027\n\007user_id\030\001 \001(\tR" +
-      "\006userId\022\035\n\nsession_id\030\002 \001(\tR\tsessionId\022!" +
-      "\n\014access_token\030\003 \001(\tR\013accessToken\022#\n\rref" +
-      "resh_token\030\004 \001(\tR\014refreshToken\0225\n\027access" +
-      "_token_expires_in\030\005 \001(\005R\024accessTokenExpi" +
-      "resIn\022#\n\rsession_token\030\006 \001(\tR\014sessionTok" +
-      "en\022\035\n\ncsrf_token\030\007 \001(\tR\tcsrfToken\022!\n\014mfa" +
-      "_required\030\010 \001(\010R\013mfaRequired\022\034\n\nmfa_otp_" +
-      "id\030\t \001(\tR\010mfaOtpId\0227\n\030refresh_token_expi" +
-      "res_in\030\n \001(\005R\025refreshTokenExpiresIn\022*\n\021s" +
-      "ession_public_id\030\013 \001(\tR\017sessionPublicId\022" +
-      "B\n\006status\030\014 \001(\0162*.udb.core.authn.entity." +
-      "v1.DevicePollStatusR\006status\022)\n\020interval_" +
-      "seconds\030\r \001(\005R\017intervalSeconds:\034\232\262\031\030\010\001\032\003" +
-      "udb(\260\352\0010\003@\001J\005authnP\001B\202\002\n\036com.udb.core.au" +
-      "thn.services.v1B\tCoreProtoP\001ZHgithub.com" +
-      "/fahara02/udb/sdk/go/gen/udb/core/authn/" +
-      "services/v1;servicesv1\242\002\004UCAS\252\002\032Udb.Core" +
-      ".Authn.Services.V1\312\002\032Udb\\Core\\Authn\\Serv" +
-      "ices\\V1\342\002&Udb\\GPBMetadata\\Core\\Authn\\Ser" +
-      "vices\\V1\352\002\036Udb::Core::Authn::Services::V" +
-      "1b\006proto3"
+      "db(\260\352\0010\003@\001J\005authnP\001\"\202\002\n\"ApproveDeviceAut" +
+      "horizationResponse\0226\n\027device_authorizati" +
+      "on_id\030\001 \001(\tR\025deviceAuthorizationId\022K\n\006st" +
+      "atus\030\002 \001(\01623.udb.core.authn.entity.v1.De" +
+      "viceAuthorizationStatusR\006status\0229\n\ndecid" +
+      "ed_at\030\003 \001(\0132\032.google.protobuf.TimestampR" +
+      "\tdecidedAt:\034\232\262\031\030\010\001\032\003udb(\260\352\0010\003@\001J\005authnP\001" +
+      "\"\231\001\n\036DenyDeviceAuthorizationRequest\022\033\n\tu" +
+      "ser_code\030\001 \001(\tR\010userCode\022<\n\007context\030\002 \001(" +
+      "\0132\".udb.core.common.v1.RequestContextR\007c" +
+      "ontext:\034\232\262\031\030\010\001\032\003udb(\260\352\0010\003@\001J\005authnP\001\"\377\001\n" +
+      "\037DenyDeviceAuthorizationResponse\0226\n\027devi" +
+      "ce_authorization_id\030\001 \001(\tR\025deviceAuthori" +
+      "zationId\022K\n\006status\030\002 \001(\01623.udb.core.auth" +
+      "n.entity.v1.DeviceAuthorizationStatusR\006s" +
+      "tatus\0229\n\ndecided_at\030\003 \001(\0132\032.google.proto" +
+      "buf.TimestampR\tdecidedAt:\034\232\262\031\030\010\001\032\003udb(\260\352" +
+      "\0010\003@\001J\005authnP\001\"\333\001\n\036PollDeviceAuthorizati" +
+      "onRequest\022\037\n\013device_code\030\001 \001(\tR\ndeviceCo" +
+      "de\022\035\n\nip_address\030\002 \001(\tR\tipAddress\022\035\n\nuse" +
+      "r_agent\030\003 \001(\tR\tuserAgent\022<\n\007context\030\004 \001(" +
+      "\0132\".udb.core.common.v1.RequestContextR\007c" +
+      "ontext:\034\232\262\031\030\010\001\032\003udb(\260\352\0010\003@\001J\005authnP\001\"\317\004\n" +
+      "\037PollDeviceAuthorizationResponse\022\027\n\007user" +
+      "_id\030\001 \001(\tR\006userId\022\035\n\nsession_id\030\002 \001(\tR\ts" +
+      "essionId\022!\n\014access_token\030\003 \001(\tR\013accessTo" +
+      "ken\022#\n\rrefresh_token\030\004 \001(\tR\014refreshToken" +
+      "\0225\n\027access_token_expires_in\030\005 \001(\005R\024acces" +
+      "sTokenExpiresIn\022#\n\rsession_token\030\006 \001(\tR\014" +
+      "sessionToken\022\035\n\ncsrf_token\030\007 \001(\tR\tcsrfTo" +
+      "ken\022!\n\014mfa_required\030\010 \001(\010R\013mfaRequired\022\034" +
+      "\n\nmfa_otp_id\030\t \001(\tR\010mfaOtpId\0227\n\030refresh_" +
+      "token_expires_in\030\n \001(\005R\025refreshTokenExpi" +
+      "resIn\022*\n\021session_public_id\030\013 \001(\tR\017sessio" +
+      "nPublicId\022B\n\006status\030\014 \001(\0162*.udb.core.aut" +
+      "hn.entity.v1.DevicePollStatusR\006status\022)\n" +
+      "\020interval_seconds\030\r \001(\005R\017intervalSeconds" +
+      ":\034\232\262\031\030\010\001\032\003udb(\260\352\0010\003@\001J\005authnP\001\"\327\001\n\030SetQu" +
+      "ickUnlockPinRequest\022\020\n\003pin\030\001 \001(\tR\003pin\022)\n" +
+      "\020current_password\030\002 \001(\tR\017currentPassword" +
+      "\022\"\n\rstep_up_token\030\003 \001(\tR\013stepUpToken\022<\n\007" +
+      "context\030\004 \001(\0132\".udb.core.common.v1.Reque" +
+      "stContextR\007context:\034\232\262\031\030\010\001\032\003udb(\260\352\0010\001@\001J" +
+      "\005authnP\001\"l\n\031SetQuickUnlockPinResponse\0221\n" +
+      "\006set_at\030\001 \001(\0132\032.google.protobuf.Timestam" +
+      "pR\005setAt:\034\232\262\031\030\010\001\032\003udb(\260\352\0010\001@\001J\005authnP\001\"\213" +
+      "\001\n\033VerifyQuickUnlockPinRequest\022\020\n\003pin\030\001 " +
+      "\001(\tR\003pin\022<\n\007context\030\002 \001(\0132\".udb.core.com" +
+      "mon.v1.RequestContextR\007context:\034\232\262\031\030\010\001\032\003" +
+      "udb(\260\352\0010\001@\001J\005authnP\001\"\204\001\n\034VerifyQuickUnlo" +
+      "ckPinResponse\022\032\n\010unlocked\030\001 \001(\010R\010unlocke" +
+      "d\022*\n\021session_public_id\030\002 \001(\tR\017sessionPub" +
+      "licId:\034\232\262\031\030\010\001\032\003udb(\260\352\0010\001@\001J\005authnP\001\"y\n\033R" +
+      "emoveQuickUnlockPinRequest\022<\n\007context\030\001 " +
+      "\001(\0132\".udb.core.common.v1.RequestContextR" +
+      "\007context:\034\232\262\031\030\010\001\032\003udb(\260\352\0010\001@\001J\005authnP\001\"V" +
+      "\n\034RemoveQuickUnlockPinResponse\022\030\n\007remove" +
+      "d\030\001 \001(\010R\007removed:\034\232\262\031\030\010\001\032\003udb(\260\352\0010\001@\001J\005a" +
+      "uthnP\001\"\256\001\n\037AdminResetQuickUnlockPinReque" +
+      "st\022\027\n\007user_id\030\001 \001(\tR\006userId\022\026\n\006reason\030\002 " +
+      "\001(\tR\006reason\022<\n\007context\030\003 \001(\0132\".udb.core." +
+      "common.v1.RequestContextR\007context:\034\232\262\031\030\010" +
+      "\001\032\003udb(\260\352\0010\001@\001J\005authnP\001\"s\n AdminResetQui" +
+      "ckUnlockPinResponse\022\027\n\007user_id\030\001 \001(\tR\006us" +
+      "erId\022\030\n\007removed\030\002 \001(\010R\007removed:\034\232\262\031\030\010\001\032\003" +
+      "udb(\260\352\0010\001@\001J\005authnP\001\"\225\001\n\036GetQuickUnlockP" +
+      "inStatusRequest\022\027\n\007user_id\030\001 \001(\tR\006userId" +
+      "\022<\n\007context\030\002 \001(\0132\".udb.core.common.v1.R" +
+      "equestContextR\007context:\034\232\262\031\030\010\001\032\003udb(\260\352\0010" +
+      "\001@\001J\005authnP\001\"\233\002\n\037GetQuickUnlockPinStatus" +
+      "Response\022\027\n\007user_id\030\001 \001(\tR\006userId\022\025\n\006is_" +
+      "set\030\002 \001(\010R\005isSet\022\026\n\006locked\030\003 \001(\010R\006locked" +
+      "\0221\n\006set_at\030\004 \001(\0132\032.google.protobuf.Times" +
+      "tampR\005setAt\022\035\n\nmin_length\030\005 \001(\005R\tminLeng" +
+      "th\022\035\n\nmax_length\030\006 \001(\005R\tmaxLength\022!\n\014max" +
+      "_attempts\030\007 \001(\005R\013maxAttempts:\034\232\262\031\030\010\001\032\003ud" +
+      "b(\260\352\0010\001@\001J\005authnP\001B\202\002\n\036com.udb.core.auth" +
+      "n.services.v1B\tCoreProtoP\001ZHgithub.com/f" +
+      "ahara02/udb/sdk/go/gen/udb/core/authn/se" +
+      "rvices/v1;servicesv1\242\002\004UCAS\252\002\032Udb.Core.A" +
+      "uthn.Services.V1\312\002\032Udb\\Core\\Authn\\Servic" +
+      "es\\V1\342\002&Udb\\GPBMetadata\\Core\\Authn\\Servi" +
+      "ces\\V1\352\002\036Udb::Core::Authn::Services::V1b" +
+      "\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -2479,7 +2571,7 @@ public final class CoreProto {
     internal_static_udb_core_authn_services_v1_PutTenantAuthPolicyRequest_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_udb_core_authn_services_v1_PutTenantAuthPolicyRequest_descriptor,
-        new java.lang.String[] { "TenantId", "PasswordRequired", "PasswordlessChannels", "MagicLinkBaseUrl", "StepUpRulesJson", "ExpectedRevision", "Context", "DeviceSignInEnabled", });
+        new java.lang.String[] { "TenantId", "PasswordRequired", "PasswordlessChannels", "MagicLinkBaseUrl", "StepUpRulesJson", "ExpectedRevision", "Context", "DeviceSignInEnabled", "PinMinLength", "PinMaxAttempts", });
     internal_static_udb_core_authn_services_v1_PutTenantAuthPolicyResponse_descriptor =
       getDescriptor().getMessageTypes().get(113);
     internal_static_udb_core_authn_services_v1_PutTenantAuthPolicyResponse_fieldAccessorTable = new
@@ -2720,6 +2812,66 @@ public final class CoreProto {
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_udb_core_authn_services_v1_PollDeviceAuthorizationResponse_descriptor,
         new java.lang.String[] { "UserId", "SessionId", "AccessToken", "RefreshToken", "AccessTokenExpiresIn", "SessionToken", "CsrfToken", "MfaRequired", "MfaOtpId", "RefreshTokenExpiresIn", "SessionPublicId", "Status", "IntervalSeconds", });
+    internal_static_udb_core_authn_services_v1_SetQuickUnlockPinRequest_descriptor =
+      getDescriptor().getMessageTypes().get(153);
+    internal_static_udb_core_authn_services_v1_SetQuickUnlockPinRequest_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_udb_core_authn_services_v1_SetQuickUnlockPinRequest_descriptor,
+        new java.lang.String[] { "Pin", "CurrentPassword", "StepUpToken", "Context", });
+    internal_static_udb_core_authn_services_v1_SetQuickUnlockPinResponse_descriptor =
+      getDescriptor().getMessageTypes().get(154);
+    internal_static_udb_core_authn_services_v1_SetQuickUnlockPinResponse_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_udb_core_authn_services_v1_SetQuickUnlockPinResponse_descriptor,
+        new java.lang.String[] { "SetAt", });
+    internal_static_udb_core_authn_services_v1_VerifyQuickUnlockPinRequest_descriptor =
+      getDescriptor().getMessageTypes().get(155);
+    internal_static_udb_core_authn_services_v1_VerifyQuickUnlockPinRequest_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_udb_core_authn_services_v1_VerifyQuickUnlockPinRequest_descriptor,
+        new java.lang.String[] { "Pin", "Context", });
+    internal_static_udb_core_authn_services_v1_VerifyQuickUnlockPinResponse_descriptor =
+      getDescriptor().getMessageTypes().get(156);
+    internal_static_udb_core_authn_services_v1_VerifyQuickUnlockPinResponse_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_udb_core_authn_services_v1_VerifyQuickUnlockPinResponse_descriptor,
+        new java.lang.String[] { "Unlocked", "SessionPublicId", });
+    internal_static_udb_core_authn_services_v1_RemoveQuickUnlockPinRequest_descriptor =
+      getDescriptor().getMessageTypes().get(157);
+    internal_static_udb_core_authn_services_v1_RemoveQuickUnlockPinRequest_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_udb_core_authn_services_v1_RemoveQuickUnlockPinRequest_descriptor,
+        new java.lang.String[] { "Context", });
+    internal_static_udb_core_authn_services_v1_RemoveQuickUnlockPinResponse_descriptor =
+      getDescriptor().getMessageTypes().get(158);
+    internal_static_udb_core_authn_services_v1_RemoveQuickUnlockPinResponse_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_udb_core_authn_services_v1_RemoveQuickUnlockPinResponse_descriptor,
+        new java.lang.String[] { "Removed", });
+    internal_static_udb_core_authn_services_v1_AdminResetQuickUnlockPinRequest_descriptor =
+      getDescriptor().getMessageTypes().get(159);
+    internal_static_udb_core_authn_services_v1_AdminResetQuickUnlockPinRequest_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_udb_core_authn_services_v1_AdminResetQuickUnlockPinRequest_descriptor,
+        new java.lang.String[] { "UserId", "Reason", "Context", });
+    internal_static_udb_core_authn_services_v1_AdminResetQuickUnlockPinResponse_descriptor =
+      getDescriptor().getMessageTypes().get(160);
+    internal_static_udb_core_authn_services_v1_AdminResetQuickUnlockPinResponse_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_udb_core_authn_services_v1_AdminResetQuickUnlockPinResponse_descriptor,
+        new java.lang.String[] { "UserId", "Removed", });
+    internal_static_udb_core_authn_services_v1_GetQuickUnlockPinStatusRequest_descriptor =
+      getDescriptor().getMessageTypes().get(161);
+    internal_static_udb_core_authn_services_v1_GetQuickUnlockPinStatusRequest_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_udb_core_authn_services_v1_GetQuickUnlockPinStatusRequest_descriptor,
+        new java.lang.String[] { "UserId", "Context", });
+    internal_static_udb_core_authn_services_v1_GetQuickUnlockPinStatusResponse_descriptor =
+      getDescriptor().getMessageTypes().get(162);
+    internal_static_udb_core_authn_services_v1_GetQuickUnlockPinStatusResponse_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_udb_core_authn_services_v1_GetQuickUnlockPinStatusResponse_descriptor,
+        new java.lang.String[] { "UserId", "IsSet", "Locked", "SetAt", "MinLength", "MaxLength", "MaxAttempts", });
     descriptor.resolveAllFeaturesImmutable();
     com.google.protobuf.TimestampProto.getDescriptor();
     com.google.protobuf.FieldMaskProto.getDescriptor();

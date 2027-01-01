@@ -38,6 +38,7 @@ u, err := udbclient.ConnectFromEnv(ctx, "UDB_", udbclient.Expect{
 | Flattening `$and` groups into a primary-key equality for CAS | `RowKey{...}` or the generated `<Entity>Key{...}.Row()`; the broker also accepts nested equalities |
 | Stamping `tenant_id` on every filter and record | Nothing. The broker fills the caller's verified tenant in, and refuses a different one with `UDB_TENANT_MISMATCH` |
 | Read the whole row, merge, upsert (to avoid NOT NULL failures) | `table.Patch(ctx, key, udbclient.Record{"status": "DONE"})` |
+| Reading a row to see whether a write would change it | `table.UpsertIfChanged(ctx, row)` or `table.PatchIfChanged(ctx, key, fields)`: the broker compares and writes in one step, and an unchanged row gives no event, revision or audit row. The result says whether it wrote. Comparing a protected column needs `udb:pii:read` |
 | Head-token CAS with a conflict retry loop | `table.UpdateIf(ctx, next, expected)` or `table.UpdateWithRetry(ctx, key, 5, change)` |
 | Hand-written page walkers, `Limit: 2` cardinality checks, `len(rows)==0` checks | `table.SelectAll`, `table.Get` (returns `ErrNotFound`), `TablePage.HasMore`, `SelectOptions{IncludeTotal: true}` |
 | Sorting results in memory because the order varied | Reads are ordered by your sort, then the primary key, every time |

@@ -35,7 +35,7 @@ message SdkLiveRecord {
     }
     // Trivial declared MV so the live suite's CreateMaterializedView
     // (schema=public, name=mv_test, query="SELECT 1") matches a proto-declared
-    // view (the broker rejects any MV not in the catalog AST). bug_report.md F/Lane-1.
+    // view (the broker rejects any MV not in the catalog AST).
     materialized_views: {
       view_name: "mv_test"
       schema_name: "public"

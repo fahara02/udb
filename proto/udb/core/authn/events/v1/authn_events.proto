@@ -425,3 +425,80 @@ message WebauthnRegisteredEvent {
   string correlation_id = 5;
   google.protobuf.Timestamp occurred_at = 6;
 }
+
+// Kafka topic: udb.authn.user.pin.set.v1
+// A person set or replaced their quick-unlock PIN. No PIN, no hash.
+message QuickUnlockPinSetEvent {
+  option (udb.core.common.v1.message_event_contract) = {
+    event_type: "udb.core.authn.events.v1.QuickUnlockPinSetEvent"
+    outbox_topic: "udb.authn.user.pin.set.v1"
+    partition_key_field: "tenant_id"
+    payload_redaction_profile: "standard"
+    delivery_guarantee: "at_least_once"
+    replay_compatibility: "stable"
+  };
+  string event_id = 1;
+  string user_id = 2;
+  string tenant_id = 3;
+  string correlation_id = 4;
+  google.protobuf.Timestamp occurred_at = 5;
+}
+
+// Kafka topic: udb.authn.user.pin.removed.v1
+// A PIN was removed: by the person, or because the password or the account
+// state changed.
+message QuickUnlockPinRemovedEvent {
+  option (udb.core.common.v1.message_event_contract) = {
+    event_type: "udb.core.authn.events.v1.QuickUnlockPinRemovedEvent"
+    outbox_topic: "udb.authn.user.pin.removed.v1"
+    partition_key_field: "tenant_id"
+    payload_redaction_profile: "standard"
+    delivery_guarantee: "at_least_once"
+    replay_compatibility: "stable"
+  };
+  string event_id = 1;
+  string user_id = 2;
+  string tenant_id = 3;
+  string correlation_id = 4;
+  google.protobuf.Timestamp occurred_at = 5;
+  string reason = 6;
+}
+
+// Kafka topic: udb.authn.user.pin.locked.v1
+// Too many wrong tries: the PIN is locked.
+message QuickUnlockPinLockedEvent {
+  option (udb.core.common.v1.message_event_contract) = {
+    event_type: "udb.core.authn.events.v1.QuickUnlockPinLockedEvent"
+    outbox_topic: "udb.authn.user.pin.locked.v1"
+    partition_key_field: "tenant_id"
+    payload_redaction_profile: "standard"
+    delivery_guarantee: "at_least_once"
+    replay_compatibility: "stable"
+  };
+  string event_id = 1;
+  string user_id = 2;
+  string tenant_id = 3;
+  string correlation_id = 4;
+  google.protobuf.Timestamp occurred_at = 5;
+  int32 attempts = 6;
+}
+
+// Kafka topic: udb.authn.user.pin.reset.v1
+// A tenant admin cleared a person's PIN.
+message QuickUnlockPinResetEvent {
+  option (udb.core.common.v1.message_event_contract) = {
+    event_type: "udb.core.authn.events.v1.QuickUnlockPinResetEvent"
+    outbox_topic: "udb.authn.user.pin.reset.v1"
+    partition_key_field: "tenant_id"
+    payload_redaction_profile: "standard"
+    delivery_guarantee: "at_least_once"
+    replay_compatibility: "stable"
+  };
+  string event_id = 1;
+  string user_id = 2;
+  string tenant_id = 3;
+  string correlation_id = 4;
+  google.protobuf.Timestamp occurred_at = 5;
+  string reset_by = 6;
+  string reason = 7;
+}

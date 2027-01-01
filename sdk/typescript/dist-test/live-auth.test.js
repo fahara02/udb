@@ -771,6 +771,7 @@ function fullSurfaceManifestFixtures() {
         // 0.6.6 identity flows (live: scripts/prepare-benchmark-fixtures.py).
         login_otp_send_phone: "+15550000001", login_otp_id: "11111111-1111-4111-8111-000000000301", login_otp_code: "123456",
         temporary_password_username: "sdk-perf-temporary-password-1",
+        pin_step_up_token: "pin-step-up-token-1",
         device_get_user_code: "BCDF-GHJK", device_approve_user_code: "BCDF-GHJL", device_deny_user_code: "BCDF-GHJM", device_poll_code: "device-code-1",
         invitation_get_id: "11111111-1111-4111-8111-000000000302", invitation_get_token: "inv_get-1",
         invitation_start_id: "11111111-1111-4111-8111-000000000303", invitation_start_token: "inv_start-1",
@@ -2205,6 +2206,7 @@ const IDENTITY_FIXTURE_KEYS = [
     "login_otp_id",
     "login_otp_code",
     "temporary_password_username",
+    "pin_step_up_token",
     "device_get_user_code",
     "device_approve_user_code",
     "device_deny_user_code",

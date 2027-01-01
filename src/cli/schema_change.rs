@@ -47,6 +47,9 @@ pub(crate) struct SchemaChangeOptions {
     pub policies: String,
     /// Approve the planned run and carry it through.
     pub yes: bool,
+    /// Accept a change after which an older broker only starts again from a
+    /// restored backup.
+    pub accept_restore_only: bool,
     pub json: bool,
     pub rehearse: bool,
     pub rehearse_dsn: String,
@@ -510,6 +513,9 @@ struct Change<'a> {
     target: &'a CatalogManifest,
     state_path: PathBuf,
     approved: bool,
+    /// What the change does to the broker on the recorded schema, if anything.
+    older: Option<udb::migration::step_back::OlderBrokerImpact>,
+    accept_restore_only: bool,
     /// The rules of `--policies`, for one tenant.
     policies: Vec<AuthzPolicy>,
     /// This command without `--yes`.
@@ -819,6 +825,36 @@ async fn carry_out<T: Transition>(
         return 1;
     }
 
+    // An earlier run that already began was accepted then.
+    let flag = super::upgrade_cli::ACCEPT_RESTORE_ONLY;
+    let mut restore_only = false;
+    if state.rows_before.is_none()
+        && let Some(impact) = &change.older
+    {
+        let warning = impact.warning("applying this change");
+        // In machine mode the warning still reaches stderr.
+        if report.quiet {
+            eprintln!("udb schema change: {warning}");
+        }
+        report.step("older-broker", "warning", warning);
+        restore_only = impact.needs_restore() && !change.accept_restore_only;
+    }
+    let again = if restore_only {
+        format!("{again} {flag}")
+    } else {
+        again
+    };
+    if change.approved && restore_only {
+        report.step(
+            "approve",
+            "waiting",
+            format!("nothing is applied; only a backup restore could undo it, so it needs {flag}"),
+        );
+        report.database_state = unchanged;
+        report.next_command = again;
+        return 3;
+    }
+
     if !change.approved {
         if !report.quiet {
             for operation in &planned.operations {
@@ -1045,7 +1081,17 @@ async fn change_database(
         &inputs.project,
         &target,
     );
+    let older = match super::upgrade_cli::older_broker_impact(&runtime, &target).await {
+        Ok(older) => older,
+        Err(err) => {
+            report.fail("inputs", err, "unchanged", &command);
+            return 1;
+        }
+    };
     let change = Change {
+        older,
+        // A rehearsal works on a copy, which is thrown away.
+        accept_restore_only: options.accept_restore_only || options.rehearsal_child,
         runtime: &runtime,
         dsn: inputs.dsn.clone(),
         active_id: active_id.clone(),

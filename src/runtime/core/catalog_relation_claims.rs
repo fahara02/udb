@@ -334,6 +334,39 @@ impl DataBrokerRuntime {
         ))
     }
 
+    /// The first of `relations` that exists in the database this project's tables are
+    /// made in, whoever made it.
+    pub(crate) async fn first_existing_relation(
+        &self,
+        project_id: &str,
+        relations: &[(String, String)],
+    ) -> Result<Option<String>, tonic::Status> {
+        let target = self
+            .project_postgres_write_target_on_connection(project_id, None, None)
+            .await?;
+        let (schemas, names): (Vec<&str>, Vec<&str>) = relations
+            .iter()
+            .map(|(schema, name)| (schema.as_str(), name.as_str()))
+            .unzip();
+        sqlx::query_scalar(
+            "SELECT wanted.schema_name || '.' || wanted.relation_name
+             FROM unnest($1::text[], $2::text[]) AS wanted(schema_name, relation_name)
+             JOIN pg_catalog.pg_namespace n ON n.nspname = wanted.schema_name
+             JOIN pg_catalog.pg_class c ON c.relnamespace = n.oid AND c.relname = wanted.relation_name
+             ORDER BY 1 LIMIT 1",
+        )
+        .bind(schemas)
+        .bind(names)
+        .fetch_optional(&target.pool)
+        .await
+        .map_err(|err| {
+            catalog_admin_internal_status(
+                "catalog_existing_relation_lookup",
+                format!("existing table lookup failed: {err}"),
+            )
+        })
+    }
+
     /// The relation claims of every ACTIVE project catalog except `exclude`.
     /// A stored catalog that does not decode is a refusal: ownership cannot be
     /// proven without it.

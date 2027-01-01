@@ -152,6 +152,22 @@ private static final long serialVersionUID = 0L;
     }
   }
 
+  public static final int EVERY_TENANT_FIELD_NUMBER = 4;
+  private boolean everyTenant_ = false;
+  /**
+   * <pre>
+   * List the every-tenant declarations instead of one tenant's memberships
+   * (platform admin only; leave target_tenant_id empty).
+   * </pre>
+   *
+   * <code>bool every_tenant = 4 [json_name = "everyTenant"];</code>
+   * @return The everyTenant.
+   */
+  @java.lang.Override
+  public boolean getEveryTenant() {
+    return everyTenant_;
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -175,6 +191,9 @@ private static final long serialVersionUID = 0L;
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(pageToken_)) {
       com.google.protobuf.GeneratedMessage.writeString(output, 3, pageToken_);
     }
+    if (everyTenant_ != false) {
+      output.writeBool(4, everyTenant_);
+    }
     getUnknownFields().writeTo(output);
   }
 
@@ -193,6 +212,10 @@ private static final long serialVersionUID = 0L;
     }
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(pageToken_)) {
       size += com.google.protobuf.GeneratedMessage.computeStringSize(3, pageToken_);
+    }
+    if (everyTenant_ != false) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeBoolSize(4, everyTenant_);
     }
     size += getUnknownFields().getSerializedSize();
     memoizedSize = size;
@@ -215,6 +238,8 @@ private static final long serialVersionUID = 0L;
         != other.getPageSize()) return false;
     if (!getPageToken()
         .equals(other.getPageToken())) return false;
+    if (getEveryTenant()
+        != other.getEveryTenant()) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -232,6 +257,9 @@ private static final long serialVersionUID = 0L;
     hash = (53 * hash) + getPageSize();
     hash = (37 * hash) + PAGE_TOKEN_FIELD_NUMBER;
     hash = (53 * hash) + getPageToken().hashCode();
+    hash = (37 * hash) + EVERY_TENANT_FIELD_NUMBER;
+    hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
+        getEveryTenant());
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -366,6 +394,7 @@ private static final long serialVersionUID = 0L;
       targetTenantId_ = "";
       pageSize_ = 0;
       pageToken_ = "";
+      everyTenant_ = false;
       return this;
     }
 
@@ -408,6 +437,9 @@ private static final long serialVersionUID = 0L;
       if (((from_bitField0_ & 0x00000004) != 0)) {
         result.pageToken_ = pageToken_;
       }
+      if (((from_bitField0_ & 0x00000008) != 0)) {
+        result.everyTenant_ = everyTenant_;
+      }
     }
 
     @java.lang.Override
@@ -434,6 +466,9 @@ private static final long serialVersionUID = 0L;
         pageToken_ = other.pageToken_;
         bitField0_ |= 0x00000004;
         onChanged();
+      }
+      if (other.getEveryTenant() != false) {
+        setEveryTenant(other.getEveryTenant());
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -476,6 +511,11 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000004;
               break;
             } // case 26
+            case 32: {
+              everyTenant_ = input.readBool();
+              bitField0_ |= 0x00000008;
+              break;
+            } // case 32
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -710,6 +750,53 @@ private static final long serialVersionUID = 0L;
       checkByteStringIsUtf8(value);
       pageToken_ = value;
       bitField0_ |= 0x00000004;
+      onChanged();
+      return this;
+    }
+
+    private boolean everyTenant_ ;
+    /**
+     * <pre>
+     * List the every-tenant declarations instead of one tenant's memberships
+     * (platform admin only; leave target_tenant_id empty).
+     * </pre>
+     *
+     * <code>bool every_tenant = 4 [json_name = "everyTenant"];</code>
+     * @return The everyTenant.
+     */
+    @java.lang.Override
+    public boolean getEveryTenant() {
+      return everyTenant_;
+    }
+    /**
+     * <pre>
+     * List the every-tenant declarations instead of one tenant's memberships
+     * (platform admin only; leave target_tenant_id empty).
+     * </pre>
+     *
+     * <code>bool every_tenant = 4 [json_name = "everyTenant"];</code>
+     * @param value The everyTenant to set.
+     * @return This builder for chaining.
+     */
+    public Builder setEveryTenant(boolean value) {
+
+      everyTenant_ = value;
+      bitField0_ |= 0x00000008;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * List the every-tenant declarations instead of one tenant's memberships
+     * (platform admin only; leave target_tenant_id empty).
+     * </pre>
+     *
+     * <code>bool every_tenant = 4 [json_name = "everyTenant"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearEveryTenant() {
+      bitField0_ = (bitField0_ & ~0x00000008);
+      everyTenant_ = false;
       onChanged();
       return this;
     }

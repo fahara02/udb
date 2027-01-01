@@ -1016,6 +1016,7 @@ fn require_role_scopes_approvable(
     approving: &[String],
     already_approved: &[String],
 ) -> Result<(), Status> {
+    super::grants::refuse_schema_permissions(approving, already_approved)?;
     if crate::runtime::service::method_security::claim_context_present()
         && crate::runtime::service::method_security::current_claim_context()
             .has_exact_scope(DELEGATE_ROLE_SCOPES_SCOPE)

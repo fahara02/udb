@@ -1,6 +1,6 @@
 {
   "schema_version": "1",
-  "descriptor_sha256": "6fd27ac10c76ba71d4f519d6fea6d6c3a446fea7a51a8481b2becf64719e30b2",
+  "descriptor_sha256": "7ba5e7337f4196fd483c63532d205d35c9722b5395d6fc17725e60c331d5480c",
   "contract_version": "11.0.0",
   "udb_version": "0.6.34",
   "protocol_version": "1.0.0",
@@ -2686,7 +2686,7 @@
         ],
         "degraded_when_missing": []
       },
-      "rpc_count": 90,
+      "rpc_count": 95,
       "rpcs": [
         {
           "method": "AcceptInvitation",
@@ -2951,6 +2951,102 @@
           "http": {
             "verb": "post",
             "path": "/v1/auth/users/{user_id}/passwords:reset",
+            "body": "*",
+            "response_body": ""
+          }
+        },
+        {
+          "method": "AdminResetQuickUnlockPin",
+          "method_alias": "admin_reset_quick_unlock_pin",
+          "rest_operation_id": "adminResetQuickUnlockPin",
+          "path": "/udb.core.authn.services.v1.AuthnService/AdminResetQuickUnlockPin",
+          "kind": "unary",
+          "operation_kind": "destructive",
+          "read_only": false,
+          "input": ".udb.core.authn.services.v1.AdminResetQuickUnlockPinRequest",
+          "output": ".udb.core.authn.services.v1.AdminResetQuickUnlockPinResponse",
+          "auth_mode": "bearer",
+          "scopes": [
+            "udb:authn:admin-reset-quick-unlock-pin"
+          ],
+          "roles": [],
+          "policy_ref": "",
+          "tenant_required": true,
+          "tenant_field": "",
+          "project_field": "",
+          "endpoint_security": {
+            "auth_mode": "bearer",
+            "roles": [],
+            "scopes": [
+              "udb:authn:admin-reset-quick-unlock-pin"
+            ],
+            "policy_ref": "",
+            "tenant_required": true,
+            "csrf_required": false,
+            "internal_grpc_only": false,
+            "required_assurance_level": 0,
+            "allowed_credential_types": [
+              1,
+              2
+            ],
+            "rate_limit_policy_ref": "",
+            "abuse_policy_ref": "",
+            "audit_event_type": "",
+            "decision_resource": "authn.AdminResetQuickUnlockPin",
+            "owner_field": "",
+            "tenant_field": "",
+            "project_field": "",
+            "idempotency_required": false,
+            "request_context_required": true
+          },
+          "event_contract": {
+            "event_type": "authn.AdminResetQuickUnlockPin",
+            "outbox_topic": "authn.events",
+            "partition_key_field": "tenant_id",
+            "payload_redaction_profile": "standard",
+            "delivery_guarantee": "at_least_once",
+            "replay_compatibility": "stable"
+          },
+          "emits": [],
+          "sdk_surface": {
+            "include_in_facade": true,
+            "method_alias": "admin_reset_quick_unlock_pin",
+            "rest_operation_id": "adminResetQuickUnlockPin",
+            "required_credential_provider": "udb",
+            "streaming_helper_type": "",
+            "default_deadline_ms": 30000,
+            "default_max_attempts": 1,
+            "browser_safe": false,
+            "server_only": true,
+            "boilerplate_recipe_tags": [
+              "auth"
+            ],
+            "generate_minimal_example": true
+          },
+          "dependency_contract": {
+            "required_native_services": [
+              "authn"
+            ],
+            "optional_native_services": [],
+            "required_backends": [
+              "postgres"
+            ],
+            "optional_backends": [],
+            "required_features": [],
+            "required_env": [
+              "UDB_NATIVE_SERVICES_ENABLED",
+              "UDB_GRPC_TARGET"
+            ],
+            "degraded_when_missing": []
+          },
+          "precondition_contract": null,
+          "readback_contract": null,
+          "lifecycle_contract": null,
+          "idempotency_contract": null,
+          "error_contract": null,
+          "http": {
+            "verb": "post",
+            "path": "/v1/auth/users/{user_id}/quick-unlock-pin:reset",
             "body": "*",
             "response_body": ""
           }
@@ -6069,6 +6165,102 @@
           }
         },
         {
+          "method": "GetQuickUnlockPinStatus",
+          "method_alias": "get_quick_unlock_pin_status",
+          "rest_operation_id": "getQuickUnlockPinStatus",
+          "path": "/udb.core.authn.services.v1.AuthnService/GetQuickUnlockPinStatus",
+          "kind": "unary",
+          "operation_kind": "read_only",
+          "read_only": true,
+          "input": ".udb.core.authn.services.v1.GetQuickUnlockPinStatusRequest",
+          "output": ".udb.core.authn.services.v1.GetQuickUnlockPinStatusResponse",
+          "auth_mode": "bearer",
+          "scopes": [
+            "udb:authn:read-quick-unlock-pin"
+          ],
+          "roles": [],
+          "policy_ref": "",
+          "tenant_required": true,
+          "tenant_field": "",
+          "project_field": "",
+          "endpoint_security": {
+            "auth_mode": "bearer",
+            "roles": [],
+            "scopes": [
+              "udb:authn:read-quick-unlock-pin"
+            ],
+            "policy_ref": "",
+            "tenant_required": true,
+            "csrf_required": false,
+            "internal_grpc_only": false,
+            "required_assurance_level": 0,
+            "allowed_credential_types": [
+              1,
+              2
+            ],
+            "rate_limit_policy_ref": "",
+            "abuse_policy_ref": "",
+            "audit_event_type": "",
+            "decision_resource": "authn.GetQuickUnlockPinStatus",
+            "owner_field": "",
+            "tenant_field": "",
+            "project_field": "",
+            "idempotency_required": false,
+            "request_context_required": true
+          },
+          "event_contract": {
+            "event_type": "authn.GetQuickUnlockPinStatus",
+            "outbox_topic": "authn.events",
+            "partition_key_field": "tenant_id",
+            "payload_redaction_profile": "standard",
+            "delivery_guarantee": "at_least_once",
+            "replay_compatibility": "stable"
+          },
+          "emits": [],
+          "sdk_surface": {
+            "include_in_facade": true,
+            "method_alias": "get_quick_unlock_pin_status",
+            "rest_operation_id": "getQuickUnlockPinStatus",
+            "required_credential_provider": "udb",
+            "streaming_helper_type": "",
+            "default_deadline_ms": 30000,
+            "default_max_attempts": 1,
+            "browser_safe": false,
+            "server_only": true,
+            "boilerplate_recipe_tags": [
+              "auth"
+            ],
+            "generate_minimal_example": true
+          },
+          "dependency_contract": {
+            "required_native_services": [
+              "authn"
+            ],
+            "optional_native_services": [],
+            "required_backends": [
+              "postgres"
+            ],
+            "optional_backends": [],
+            "required_features": [],
+            "required_env": [
+              "UDB_NATIVE_SERVICES_ENABLED",
+              "UDB_GRPC_TARGET"
+            ],
+            "degraded_when_missing": []
+          },
+          "precondition_contract": null,
+          "readback_contract": null,
+          "lifecycle_contract": null,
+          "idempotency_contract": null,
+          "error_contract": null,
+          "http": {
+            "verb": "get",
+            "path": "/v1/auth/quick-unlock-pin",
+            "body": "",
+            "response_body": ""
+          }
+        },
+        {
           "method": "GetServiceAccountGrant",
           "method_alias": "get_service_account_grant",
           "rest_operation_id": "getServiceAccountGrant",
@@ -8306,6 +8498,102 @@
           }
         },
         {
+          "method": "RemoveQuickUnlockPin",
+          "method_alias": "remove_quick_unlock_pin",
+          "rest_operation_id": "removeQuickUnlockPin",
+          "path": "/udb.core.authn.services.v1.AuthnService/RemoveQuickUnlockPin",
+          "kind": "unary",
+          "operation_kind": "destructive",
+          "read_only": false,
+          "input": ".udb.core.authn.services.v1.RemoveQuickUnlockPinRequest",
+          "output": ".udb.core.authn.services.v1.RemoveQuickUnlockPinResponse",
+          "auth_mode": "bearer",
+          "scopes": [
+            "udb:authn:quick-unlock"
+          ],
+          "roles": [],
+          "policy_ref": "",
+          "tenant_required": true,
+          "tenant_field": "",
+          "project_field": "",
+          "endpoint_security": {
+            "auth_mode": "bearer",
+            "roles": [],
+            "scopes": [
+              "udb:authn:quick-unlock"
+            ],
+            "policy_ref": "",
+            "tenant_required": true,
+            "csrf_required": false,
+            "internal_grpc_only": false,
+            "required_assurance_level": 0,
+            "allowed_credential_types": [
+              1,
+              2
+            ],
+            "rate_limit_policy_ref": "",
+            "abuse_policy_ref": "",
+            "audit_event_type": "",
+            "decision_resource": "authn.RemoveQuickUnlockPin",
+            "owner_field": "",
+            "tenant_field": "",
+            "project_field": "",
+            "idempotency_required": false,
+            "request_context_required": true
+          },
+          "event_contract": {
+            "event_type": "authn.RemoveQuickUnlockPin",
+            "outbox_topic": "authn.events",
+            "partition_key_field": "tenant_id",
+            "payload_redaction_profile": "standard",
+            "delivery_guarantee": "at_least_once",
+            "replay_compatibility": "stable"
+          },
+          "emits": [],
+          "sdk_surface": {
+            "include_in_facade": true,
+            "method_alias": "remove_quick_unlock_pin",
+            "rest_operation_id": "removeQuickUnlockPin",
+            "required_credential_provider": "udb",
+            "streaming_helper_type": "",
+            "default_deadline_ms": 30000,
+            "default_max_attempts": 1,
+            "browser_safe": false,
+            "server_only": true,
+            "boilerplate_recipe_tags": [
+              "auth"
+            ],
+            "generate_minimal_example": true
+          },
+          "dependency_contract": {
+            "required_native_services": [
+              "authn"
+            ],
+            "optional_native_services": [],
+            "required_backends": [
+              "postgres"
+            ],
+            "optional_backends": [],
+            "required_features": [],
+            "required_env": [
+              "UDB_NATIVE_SERVICES_ENABLED",
+              "UDB_GRPC_TARGET"
+            ],
+            "degraded_when_missing": []
+          },
+          "precondition_contract": null,
+          "readback_contract": null,
+          "lifecycle_contract": null,
+          "idempotency_contract": null,
+          "error_contract": null,
+          "http": {
+            "verb": "post",
+            "path": "/v1/auth/quick-unlock-pin:remove",
+            "body": "*",
+            "response_body": ""
+          }
+        },
+        {
           "method": "RenamePasskey",
           "method_alias": "rename_passkey",
           "rest_operation_id": "renamePasskey",
@@ -9781,6 +10069,102 @@
           }
         },
         {
+          "method": "SetQuickUnlockPin",
+          "method_alias": "set_quick_unlock_pin",
+          "rest_operation_id": "setQuickUnlockPin",
+          "path": "/udb.core.authn.services.v1.AuthnService/SetQuickUnlockPin",
+          "kind": "unary",
+          "operation_kind": "mutation",
+          "read_only": false,
+          "input": ".udb.core.authn.services.v1.SetQuickUnlockPinRequest",
+          "output": ".udb.core.authn.services.v1.SetQuickUnlockPinResponse",
+          "auth_mode": "bearer",
+          "scopes": [
+            "udb:authn:quick-unlock"
+          ],
+          "roles": [],
+          "policy_ref": "",
+          "tenant_required": true,
+          "tenant_field": "",
+          "project_field": "",
+          "endpoint_security": {
+            "auth_mode": "bearer",
+            "roles": [],
+            "scopes": [
+              "udb:authn:quick-unlock"
+            ],
+            "policy_ref": "",
+            "tenant_required": true,
+            "csrf_required": false,
+            "internal_grpc_only": false,
+            "required_assurance_level": 0,
+            "allowed_credential_types": [
+              1,
+              2
+            ],
+            "rate_limit_policy_ref": "",
+            "abuse_policy_ref": "authn.quick_unlock.abuse",
+            "audit_event_type": "",
+            "decision_resource": "authn.SetQuickUnlockPin",
+            "owner_field": "",
+            "tenant_field": "",
+            "project_field": "",
+            "idempotency_required": false,
+            "request_context_required": true
+          },
+          "event_contract": {
+            "event_type": "authn.SetQuickUnlockPin",
+            "outbox_topic": "authn.events",
+            "partition_key_field": "tenant_id",
+            "payload_redaction_profile": "standard",
+            "delivery_guarantee": "at_least_once",
+            "replay_compatibility": "stable"
+          },
+          "emits": [],
+          "sdk_surface": {
+            "include_in_facade": true,
+            "method_alias": "set_quick_unlock_pin",
+            "rest_operation_id": "setQuickUnlockPin",
+            "required_credential_provider": "udb",
+            "streaming_helper_type": "",
+            "default_deadline_ms": 30000,
+            "default_max_attempts": 1,
+            "browser_safe": false,
+            "server_only": true,
+            "boilerplate_recipe_tags": [
+              "auth"
+            ],
+            "generate_minimal_example": true
+          },
+          "dependency_contract": {
+            "required_native_services": [
+              "authn"
+            ],
+            "optional_native_services": [],
+            "required_backends": [
+              "postgres"
+            ],
+            "optional_backends": [],
+            "required_features": [],
+            "required_env": [
+              "UDB_NATIVE_SERVICES_ENABLED",
+              "UDB_GRPC_TARGET"
+            ],
+            "degraded_when_missing": []
+          },
+          "precondition_contract": null,
+          "readback_contract": null,
+          "lifecycle_contract": null,
+          "idempotency_contract": null,
+          "error_contract": null,
+          "http": {
+            "verb": "post",
+            "path": "/v1/auth/quick-unlock-pin:set",
+            "body": "*",
+            "response_body": ""
+          }
+        },
+        {
           "method": "SetServiceAccountPassword",
           "method_alias": "set_service_account_password",
           "rest_operation_id": "setServiceAccountPassword",
@@ -10877,6 +11261,102 @@
           "http": {
             "verb": "post",
             "path": "/v1/auth/otps:verify",
+            "body": "*",
+            "response_body": ""
+          }
+        },
+        {
+          "method": "VerifyQuickUnlockPin",
+          "method_alias": "verify_quick_unlock_pin",
+          "rest_operation_id": "verifyQuickUnlockPin",
+          "path": "/udb.core.authn.services.v1.AuthnService/VerifyQuickUnlockPin",
+          "kind": "unary",
+          "operation_kind": "mutation",
+          "read_only": false,
+          "input": ".udb.core.authn.services.v1.VerifyQuickUnlockPinRequest",
+          "output": ".udb.core.authn.services.v1.VerifyQuickUnlockPinResponse",
+          "auth_mode": "bearer",
+          "scopes": [
+            "udb:authn:quick-unlock"
+          ],
+          "roles": [],
+          "policy_ref": "",
+          "tenant_required": true,
+          "tenant_field": "",
+          "project_field": "",
+          "endpoint_security": {
+            "auth_mode": "bearer",
+            "roles": [],
+            "scopes": [
+              "udb:authn:quick-unlock"
+            ],
+            "policy_ref": "",
+            "tenant_required": true,
+            "csrf_required": false,
+            "internal_grpc_only": false,
+            "required_assurance_level": 0,
+            "allowed_credential_types": [
+              1,
+              2
+            ],
+            "rate_limit_policy_ref": "",
+            "abuse_policy_ref": "authn.quick_unlock.abuse",
+            "audit_event_type": "",
+            "decision_resource": "authn.VerifyQuickUnlockPin",
+            "owner_field": "",
+            "tenant_field": "",
+            "project_field": "",
+            "idempotency_required": false,
+            "request_context_required": true
+          },
+          "event_contract": {
+            "event_type": "authn.VerifyQuickUnlockPin",
+            "outbox_topic": "authn.events",
+            "partition_key_field": "tenant_id",
+            "payload_redaction_profile": "standard",
+            "delivery_guarantee": "at_least_once",
+            "replay_compatibility": "stable"
+          },
+          "emits": [],
+          "sdk_surface": {
+            "include_in_facade": true,
+            "method_alias": "verify_quick_unlock_pin",
+            "rest_operation_id": "verifyQuickUnlockPin",
+            "required_credential_provider": "udb",
+            "streaming_helper_type": "",
+            "default_deadline_ms": 30000,
+            "default_max_attempts": 1,
+            "browser_safe": false,
+            "server_only": true,
+            "boilerplate_recipe_tags": [
+              "auth"
+            ],
+            "generate_minimal_example": true
+          },
+          "dependency_contract": {
+            "required_native_services": [
+              "authn"
+            ],
+            "optional_native_services": [],
+            "required_backends": [
+              "postgres"
+            ],
+            "optional_backends": [],
+            "required_features": [],
+            "required_env": [
+              "UDB_NATIVE_SERVICES_ENABLED",
+              "UDB_GRPC_TARGET"
+            ],
+            "degraded_when_missing": []
+          },
+          "precondition_contract": null,
+          "readback_contract": null,
+          "lifecycle_contract": null,
+          "idempotency_contract": null,
+          "error_contract": null,
+          "http": {
+            "verb": "post",
+            "path": "/v1/auth/quick-unlock-pin:verify",
             "body": "*",
             "response_body": ""
           }
@@ -12909,7 +13389,8 @@
             "required_assurance_level": 0,
             "allowed_credential_types": [
               1,
-              2
+              2,
+              4
             ],
             "rate_limit_policy_ref": "",
             "abuse_policy_ref": "",
@@ -31291,7 +31772,8 @@
             "required_assurance_level": 0,
             "allowed_credential_types": [
               1,
-              2
+              2,
+              4
             ],
             "rate_limit_policy_ref": "",
             "abuse_policy_ref": "",
@@ -31469,7 +31951,8 @@
             "required_assurance_level": 0,
             "allowed_credential_types": [
               1,
-              2
+              2,
+              4
             ],
             "rate_limit_policy_ref": "",
             "abuse_policy_ref": "",
@@ -39067,7 +39550,7 @@
       ]
     }
   ],
-  "message_count": 1216,
+  "message_count": 1231,
   "messages": [
     {
       "message": "udb.core.analytics.entity.v1.ExecutorPerformanceSummary",
@@ -44629,7 +45112,7 @@
       "event_contract": null,
       "dependency_contract": null,
       "table_security": null,
-      "field_count": 3,
+      "field_count": 4,
       "fields": [
         {
           "name": "key_id",
@@ -44687,6 +45170,25 @@
             "security_classification": 0,
             "data_category": 0
           }
+        },
+        {
+          "name": "overlap_seconds",
+          "number": 4,
+          "type": "3",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
         }
       ]
     },
@@ -44711,7 +45213,7 @@
       "event_contract": null,
       "dependency_contract": null,
       "table_security": null,
-      "field_count": 3,
+      "field_count": 4,
       "fields": [
         {
           "name": "key",
@@ -44755,6 +45257,25 @@
           "name": "previous_key_id",
           "number": 3,
           "type": "9",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "previous_key_expires_at",
+          "number": 4,
+          "type": ".google.protobuf.Timestamp",
           "column_security": null,
           "scalar_security": {
             "pii": false,
@@ -50865,6 +51386,191 @@
       ]
     },
     {
+      "message": "udb.core.authn.entity.v1.QuickUnlockPin",
+      "file": "udb/core/authn/entity/v1/quick_unlock_pin.proto",
+      "sdk_surface": null,
+      "event_contract": null,
+      "dependency_contract": null,
+      "table_security": {
+        "tenant_isolation_mode": "tenant",
+        "project_isolation_mode": "",
+        "tenant_column": "tenant_id",
+        "project_column": "",
+        "rls_policy_template": "tenant_id = current_setting('app.current_tenant_id')",
+        "soft_delete_mode": "none",
+        "retention_class": "authn.operational",
+        "retention_days": 2555,
+        "audit_mode": 2,
+        "encryption_profile": "tenant",
+        "pii_profile": "standard",
+        "break_glass_visible": false,
+        "export_eligible": false,
+        "data_residency_policy_ref": "tenant.data_residency"
+      },
+      "field_count": 7,
+      "fields": [
+        {
+          "name": "user_id",
+          "number": 1,
+          "type": "9",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "tenant_id",
+          "number": 2,
+          "type": "9",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "pin_hash",
+          "number": 3,
+          "type": "9",
+          "column_security": {
+            "secret_classification": 3,
+            "output_view": 1,
+            "redaction_strategy": 3,
+            "tokenization_strategy": "",
+            "hashing_strategy": "",
+            "hashing_algorithm": "argon2id",
+            "encryption_key_class": "",
+            "searchable_encrypted": false,
+            "uniqueness_scope": "none",
+            "owner_field": false,
+            "tenant_field": false,
+            "project_field": false
+          },
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": true,
+            "log_redacted": true,
+            "sensitive": true,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "password_fingerprint",
+          "number": 4,
+          "type": "9",
+          "column_security": {
+            "secret_classification": 4,
+            "output_view": 1,
+            "redaction_strategy": 3,
+            "tokenization_strategy": "",
+            "hashing_strategy": "",
+            "hashing_algorithm": "hmac-sha256",
+            "encryption_key_class": "authn-token",
+            "searchable_encrypted": false,
+            "uniqueness_scope": "tenant",
+            "owner_field": false,
+            "tenant_field": false,
+            "project_field": false
+          },
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": true,
+            "sensitive": true,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "failed_attempts",
+          "number": 5,
+          "type": "5",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "last_attempt_at",
+          "number": 6,
+          "type": ".google.protobuf.Timestamp",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "set_at",
+          "number": 7,
+          "type": ".google.protobuf.Timestamp",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        }
+      ]
+    },
+    {
       "message": "udb.core.authn.entity.v1.RecoveryCode",
       "file": "udb/core/authn/entity/v1/recovery_code.proto",
       "sdk_surface": null,
@@ -51293,7 +51999,7 @@
         "export_eligible": false,
         "data_residency_policy_ref": "tenant.data_residency"
       },
-      "field_count": 13,
+      "field_count": 14,
       "fields": [
         {
           "name": "membership_id",
@@ -51527,6 +52233,25 @@
           "name": "updated_at",
           "number": 13,
           "type": ".google.protobuf.Timestamp",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "every_tenant",
+          "number": 14,
+          "type": "8",
           "column_security": null,
           "scalar_security": {
             "pii": false,
@@ -52411,7 +53136,7 @@
         "export_eligible": false,
         "data_residency_policy_ref": "tenant.data_residency"
       },
-      "field_count": 10,
+      "field_count": 12,
       "fields": [
         {
           "name": "tenant_id",
@@ -52588,6 +53313,44 @@
           "name": "device_sign_in_enabled",
           "number": 10,
           "type": "8",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "pin_min_length",
+          "number": 11,
+          "type": "5",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "pin_max_attempts",
+          "number": 12,
+          "type": "5",
           "column_security": null,
           "scalar_security": {
             "pii": false,
@@ -55812,6 +56575,534 @@
       ]
     },
     {
+      "message": "udb.core.authn.events.v1.QuickUnlockPinLockedEvent",
+      "file": "udb/core/authn/events/v1/authn_events.proto",
+      "sdk_surface": null,
+      "event_contract": {
+        "event_type": "udb.core.authn.events.v1.QuickUnlockPinLockedEvent",
+        "outbox_topic": "udb.authn.user.pin.locked.v1",
+        "partition_key_field": "tenant_id",
+        "payload_redaction_profile": "standard",
+        "delivery_guarantee": "at_least_once",
+        "replay_compatibility": "stable"
+      },
+      "dependency_contract": null,
+      "table_security": null,
+      "field_count": 6,
+      "fields": [
+        {
+          "name": "event_id",
+          "number": 1,
+          "type": "9",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "user_id",
+          "number": 2,
+          "type": "9",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "tenant_id",
+          "number": 3,
+          "type": "9",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "correlation_id",
+          "number": 4,
+          "type": "9",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "occurred_at",
+          "number": 5,
+          "type": ".google.protobuf.Timestamp",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "attempts",
+          "number": 6,
+          "type": "5",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        }
+      ]
+    },
+    {
+      "message": "udb.core.authn.events.v1.QuickUnlockPinRemovedEvent",
+      "file": "udb/core/authn/events/v1/authn_events.proto",
+      "sdk_surface": null,
+      "event_contract": {
+        "event_type": "udb.core.authn.events.v1.QuickUnlockPinRemovedEvent",
+        "outbox_topic": "udb.authn.user.pin.removed.v1",
+        "partition_key_field": "tenant_id",
+        "payload_redaction_profile": "standard",
+        "delivery_guarantee": "at_least_once",
+        "replay_compatibility": "stable"
+      },
+      "dependency_contract": null,
+      "table_security": null,
+      "field_count": 6,
+      "fields": [
+        {
+          "name": "event_id",
+          "number": 1,
+          "type": "9",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "user_id",
+          "number": 2,
+          "type": "9",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "tenant_id",
+          "number": 3,
+          "type": "9",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "correlation_id",
+          "number": 4,
+          "type": "9",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "occurred_at",
+          "number": 5,
+          "type": ".google.protobuf.Timestamp",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "reason",
+          "number": 6,
+          "type": "9",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        }
+      ]
+    },
+    {
+      "message": "udb.core.authn.events.v1.QuickUnlockPinResetEvent",
+      "file": "udb/core/authn/events/v1/authn_events.proto",
+      "sdk_surface": null,
+      "event_contract": {
+        "event_type": "udb.core.authn.events.v1.QuickUnlockPinResetEvent",
+        "outbox_topic": "udb.authn.user.pin.reset.v1",
+        "partition_key_field": "tenant_id",
+        "payload_redaction_profile": "standard",
+        "delivery_guarantee": "at_least_once",
+        "replay_compatibility": "stable"
+      },
+      "dependency_contract": null,
+      "table_security": null,
+      "field_count": 7,
+      "fields": [
+        {
+          "name": "event_id",
+          "number": 1,
+          "type": "9",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "user_id",
+          "number": 2,
+          "type": "9",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "tenant_id",
+          "number": 3,
+          "type": "9",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "correlation_id",
+          "number": 4,
+          "type": "9",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "occurred_at",
+          "number": 5,
+          "type": ".google.protobuf.Timestamp",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "reset_by",
+          "number": 6,
+          "type": "9",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "reason",
+          "number": 7,
+          "type": "9",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        }
+      ]
+    },
+    {
+      "message": "udb.core.authn.events.v1.QuickUnlockPinSetEvent",
+      "file": "udb/core/authn/events/v1/authn_events.proto",
+      "sdk_surface": null,
+      "event_contract": {
+        "event_type": "udb.core.authn.events.v1.QuickUnlockPinSetEvent",
+        "outbox_topic": "udb.authn.user.pin.set.v1",
+        "partition_key_field": "tenant_id",
+        "payload_redaction_profile": "standard",
+        "delivery_guarantee": "at_least_once",
+        "replay_compatibility": "stable"
+      },
+      "dependency_contract": null,
+      "table_security": null,
+      "field_count": 5,
+      "fields": [
+        {
+          "name": "event_id",
+          "number": 1,
+          "type": "9",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "user_id",
+          "number": 2,
+          "type": "9",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "tenant_id",
+          "number": 3,
+          "type": "9",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "correlation_id",
+          "number": 4,
+          "type": "9",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "occurred_at",
+          "number": 5,
+          "type": ".google.protobuf.Timestamp",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        }
+      ]
+    },
+    {
       "message": "udb.core.authn.events.v1.RecoveryCodeUsedEvent",
       "file": "udb/core/authn/events/v1/authn_events.proto",
       "sdk_surface": null,
@@ -58555,6 +59846,151 @@
           "name": "otp_id",
           "number": 1,
           "type": "9",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        }
+      ]
+    },
+    {
+      "message": "udb.core.authn.services.v1.AdminResetQuickUnlockPinRequest",
+      "file": "udb/core/authn/services/v1/core.proto",
+      "sdk_surface": {
+        "include_in_facade": true,
+        "method_alias": "",
+        "rest_operation_id": "",
+        "required_credential_provider": "udb",
+        "streaming_helper_type": "",
+        "default_deadline_ms": 30000,
+        "default_max_attempts": 1,
+        "browser_safe": false,
+        "server_only": true,
+        "boilerplate_recipe_tags": [
+          "authn"
+        ],
+        "generate_minimal_example": true
+      },
+      "event_contract": null,
+      "dependency_contract": null,
+      "table_security": null,
+      "field_count": 3,
+      "fields": [
+        {
+          "name": "user_id",
+          "number": 1,
+          "type": "9",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "reason",
+          "number": 2,
+          "type": "9",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "context",
+          "number": 3,
+          "type": ".udb.core.common.v1.RequestContext",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        }
+      ]
+    },
+    {
+      "message": "udb.core.authn.services.v1.AdminResetQuickUnlockPinResponse",
+      "file": "udb/core/authn/services/v1/core.proto",
+      "sdk_surface": {
+        "include_in_facade": true,
+        "method_alias": "",
+        "rest_operation_id": "",
+        "required_credential_provider": "udb",
+        "streaming_helper_type": "",
+        "default_deadline_ms": 30000,
+        "default_max_attempts": 1,
+        "browser_safe": false,
+        "server_only": true,
+        "boilerplate_recipe_tags": [
+          "authn"
+        ],
+        "generate_minimal_example": true
+      },
+      "event_contract": null,
+      "dependency_contract": null,
+      "table_security": null,
+      "field_count": 2,
+      "fields": [
+        {
+          "name": "user_id",
+          "number": 1,
+          "type": "9",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "removed",
+          "number": 2,
+          "type": "8",
           "column_security": null,
           "scalar_security": {
             "pii": false,
@@ -61527,7 +62963,7 @@
       "event_contract": null,
       "dependency_contract": null,
       "table_security": null,
-      "field_count": 8,
+      "field_count": 9,
       "fields": [
         {
           "name": "target_tenant_id",
@@ -61680,6 +63116,25 @@
             "security_classification": 0,
             "data_category": 0
           }
+        },
+        {
+          "name": "every_tenant",
+          "number": 9,
+          "type": "8",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
         }
       ]
     },
@@ -61704,7 +63159,7 @@
       "event_contract": null,
       "dependency_contract": null,
       "table_security": null,
-      "field_count": 3,
+      "field_count": 5,
       "fields": [
         {
           "name": "membership",
@@ -61748,6 +63203,44 @@
           "name": "error",
           "number": 3,
           "type": ".udb.core.common.v1.ApiError",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "tenants_applied",
+          "number": 4,
+          "type": "5",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "tenants_skipped",
+          "number": 5,
+          "type": "5",
           "column_security": null,
           "scalar_security": {
             "pii": false,
@@ -66210,6 +67703,227 @@
       ]
     },
     {
+      "message": "udb.core.authn.services.v1.GetQuickUnlockPinStatusRequest",
+      "file": "udb/core/authn/services/v1/core.proto",
+      "sdk_surface": {
+        "include_in_facade": true,
+        "method_alias": "",
+        "rest_operation_id": "",
+        "required_credential_provider": "udb",
+        "streaming_helper_type": "",
+        "default_deadline_ms": 30000,
+        "default_max_attempts": 1,
+        "browser_safe": false,
+        "server_only": true,
+        "boilerplate_recipe_tags": [
+          "authn"
+        ],
+        "generate_minimal_example": true
+      },
+      "event_contract": null,
+      "dependency_contract": null,
+      "table_security": null,
+      "field_count": 2,
+      "fields": [
+        {
+          "name": "user_id",
+          "number": 1,
+          "type": "9",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "context",
+          "number": 2,
+          "type": ".udb.core.common.v1.RequestContext",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        }
+      ]
+    },
+    {
+      "message": "udb.core.authn.services.v1.GetQuickUnlockPinStatusResponse",
+      "file": "udb/core/authn/services/v1/core.proto",
+      "sdk_surface": {
+        "include_in_facade": true,
+        "method_alias": "",
+        "rest_operation_id": "",
+        "required_credential_provider": "udb",
+        "streaming_helper_type": "",
+        "default_deadline_ms": 30000,
+        "default_max_attempts": 1,
+        "browser_safe": false,
+        "server_only": true,
+        "boilerplate_recipe_tags": [
+          "authn"
+        ],
+        "generate_minimal_example": true
+      },
+      "event_contract": null,
+      "dependency_contract": null,
+      "table_security": null,
+      "field_count": 7,
+      "fields": [
+        {
+          "name": "user_id",
+          "number": 1,
+          "type": "9",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "is_set",
+          "number": 2,
+          "type": "8",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "locked",
+          "number": 3,
+          "type": "8",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "set_at",
+          "number": 4,
+          "type": ".google.protobuf.Timestamp",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "min_length",
+          "number": 5,
+          "type": "5",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "max_length",
+          "number": 6,
+          "type": "5",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "max_attempts",
+          "number": 7,
+          "type": "5",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        }
+      ]
+    },
+    {
       "message": "udb.core.authn.services.v1.GetServiceAccountGrantRequest",
       "file": "udb/core/authn/services/v1/authn_service.proto",
       "sdk_surface": {
@@ -68622,7 +70336,7 @@
       "event_contract": null,
       "dependency_contract": null,
       "table_security": null,
-      "field_count": 3,
+      "field_count": 4,
       "fields": [
         {
           "name": "target_tenant_id",
@@ -68666,6 +70380,25 @@
           "name": "page_token",
           "number": 3,
           "type": "9",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "every_tenant",
+          "number": 4,
+          "type": "8",
           "column_security": null,
           "scalar_security": {
             "pii": false,
@@ -71919,7 +73652,7 @@
       "event_contract": null,
       "dependency_contract": null,
       "table_security": null,
-      "field_count": 8,
+      "field_count": 10,
       "fields": [
         {
           "name": "tenant_id",
@@ -72058,6 +73791,44 @@
           "name": "device_sign_in_enabled",
           "number": 8,
           "type": "8",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "pin_min_length",
+          "number": 9,
+          "type": "5",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "pin_max_attempts",
+          "number": 10,
+          "type": "5",
           "column_security": null,
           "scalar_security": {
             "pii": false,
@@ -72411,6 +74182,94 @@
           "name": "session_public_id",
           "number": 5,
           "type": "9",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        }
+      ]
+    },
+    {
+      "message": "udb.core.authn.services.v1.RemoveQuickUnlockPinRequest",
+      "file": "udb/core/authn/services/v1/core.proto",
+      "sdk_surface": {
+        "include_in_facade": true,
+        "method_alias": "",
+        "rest_operation_id": "",
+        "required_credential_provider": "udb",
+        "streaming_helper_type": "",
+        "default_deadline_ms": 30000,
+        "default_max_attempts": 1,
+        "browser_safe": false,
+        "server_only": true,
+        "boilerplate_recipe_tags": [
+          "authn"
+        ],
+        "generate_minimal_example": true
+      },
+      "event_contract": null,
+      "dependency_contract": null,
+      "table_security": null,
+      "field_count": 1,
+      "fields": [
+        {
+          "name": "context",
+          "number": 1,
+          "type": ".udb.core.common.v1.RequestContext",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        }
+      ]
+    },
+    {
+      "message": "udb.core.authn.services.v1.RemoveQuickUnlockPinResponse",
+      "file": "udb/core/authn/services/v1/core.proto",
+      "sdk_surface": {
+        "include_in_facade": true,
+        "method_alias": "",
+        "rest_operation_id": "",
+        "required_credential_provider": "udb",
+        "streaming_helper_type": "",
+        "default_deadline_ms": 30000,
+        "default_max_attempts": 1,
+        "browser_safe": false,
+        "server_only": true,
+        "boilerplate_recipe_tags": [
+          "authn"
+        ],
+        "generate_minimal_example": true
+      },
+      "event_contract": null,
+      "dependency_contract": null,
+      "table_security": null,
+      "field_count": 1,
+      "fields": [
+        {
+          "name": "removed",
+          "number": 1,
+          "type": "8",
           "column_security": null,
           "scalar_security": {
             "pii": false,
@@ -74013,7 +75872,7 @@
       "event_contract": null,
       "dependency_contract": null,
       "table_security": null,
-      "field_count": 3,
+      "field_count": 4,
       "fields": [
         {
           "name": "target_tenant_id",
@@ -74057,6 +75916,25 @@
           "name": "reason",
           "number": 3,
           "type": "9",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "every_tenant",
+          "number": 4,
+          "type": "8",
           "column_security": null,
           "scalar_security": {
             "pii": false,
@@ -75149,6 +77027,151 @@
           "name": "dev_otp_code",
           "number": 2,
           "type": "9",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        }
+      ]
+    },
+    {
+      "message": "udb.core.authn.services.v1.SetQuickUnlockPinRequest",
+      "file": "udb/core/authn/services/v1/core.proto",
+      "sdk_surface": {
+        "include_in_facade": true,
+        "method_alias": "",
+        "rest_operation_id": "",
+        "required_credential_provider": "udb",
+        "streaming_helper_type": "",
+        "default_deadline_ms": 30000,
+        "default_max_attempts": 1,
+        "browser_safe": false,
+        "server_only": true,
+        "boilerplate_recipe_tags": [
+          "authn"
+        ],
+        "generate_minimal_example": true
+      },
+      "event_contract": null,
+      "dependency_contract": null,
+      "table_security": null,
+      "field_count": 4,
+      "fields": [
+        {
+          "name": "pin",
+          "number": 1,
+          "type": "9",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "current_password",
+          "number": 2,
+          "type": "9",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "step_up_token",
+          "number": 3,
+          "type": "9",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "context",
+          "number": 4,
+          "type": ".udb.core.common.v1.RequestContext",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        }
+      ]
+    },
+    {
+      "message": "udb.core.authn.services.v1.SetQuickUnlockPinResponse",
+      "file": "udb/core/authn/services/v1/core.proto",
+      "sdk_surface": {
+        "include_in_facade": true,
+        "method_alias": "",
+        "rest_operation_id": "",
+        "required_credential_provider": "udb",
+        "streaming_helper_type": "",
+        "default_deadline_ms": 30000,
+        "default_max_attempts": 1,
+        "browser_safe": false,
+        "server_only": true,
+        "boilerplate_recipe_tags": [
+          "authn"
+        ],
+        "generate_minimal_example": true
+      },
+      "event_contract": null,
+      "dependency_contract": null,
+      "table_security": null,
+      "field_count": 1,
+      "fields": [
+        {
+          "name": "set_at",
+          "number": 1,
+          "type": ".google.protobuf.Timestamp",
           "column_security": null,
           "scalar_security": {
             "pii": false,
@@ -78089,6 +80112,132 @@
           "name": "otp_type",
           "number": 3,
           "type": ".udb.core.authn.entity.v1.OTPType",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        }
+      ]
+    },
+    {
+      "message": "udb.core.authn.services.v1.VerifyQuickUnlockPinRequest",
+      "file": "udb/core/authn/services/v1/core.proto",
+      "sdk_surface": {
+        "include_in_facade": true,
+        "method_alias": "",
+        "rest_operation_id": "",
+        "required_credential_provider": "udb",
+        "streaming_helper_type": "",
+        "default_deadline_ms": 30000,
+        "default_max_attempts": 1,
+        "browser_safe": false,
+        "server_only": true,
+        "boilerplate_recipe_tags": [
+          "authn"
+        ],
+        "generate_minimal_example": true
+      },
+      "event_contract": null,
+      "dependency_contract": null,
+      "table_security": null,
+      "field_count": 2,
+      "fields": [
+        {
+          "name": "pin",
+          "number": 1,
+          "type": "9",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "context",
+          "number": 2,
+          "type": ".udb.core.common.v1.RequestContext",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        }
+      ]
+    },
+    {
+      "message": "udb.core.authn.services.v1.VerifyQuickUnlockPinResponse",
+      "file": "udb/core/authn/services/v1/core.proto",
+      "sdk_surface": {
+        "include_in_facade": true,
+        "method_alias": "",
+        "rest_operation_id": "",
+        "required_credential_provider": "udb",
+        "streaming_helper_type": "",
+        "default_deadline_ms": 30000,
+        "default_max_attempts": 1,
+        "browser_safe": false,
+        "server_only": true,
+        "boilerplate_recipe_tags": [
+          "authn"
+        ],
+        "generate_minimal_example": true
+      },
+      "event_contract": null,
+      "dependency_contract": null,
+      "table_security": null,
+      "field_count": 2,
+      "fields": [
+        {
+          "name": "unlocked",
+          "number": 1,
+          "type": "8",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "session_public_id",
+          "number": 2,
+          "type": "9",
           "column_security": null,
           "scalar_security": {
             "pii": false,
@@ -158033,7 +160182,7 @@
         "export_eligible": false,
         "data_residency_policy_ref": "tenant.data_residency"
       },
-      "field_count": 13,
+      "field_count": 14,
       "fields": [
         {
           "name": "delivery_id",
@@ -158267,6 +160416,25 @@
           "name": "audit_info",
           "number": 13,
           "type": ".udb.core.common.v1.AuditInfo",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "next_attempt_at",
+          "number": 14,
+          "type": ".google.protobuf.Timestamp",
           "column_security": null,
           "scalar_security": {
             "pii": false,
@@ -159544,7 +161712,7 @@
       "event_contract": null,
       "dependency_contract": null,
       "table_security": null,
-      "field_count": 8,
+      "field_count": 9,
       "fields": [
         {
           "name": "tenant_id",
@@ -159683,6 +161851,25 @@
           "name": "update_mask",
           "number": 8,
           "type": ".google.protobuf.FieldMask",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "redeliver_delivery_id",
+          "number": 9,
+          "type": "9",
           "column_security": null,
           "scalar_security": {
             "pii": false,
@@ -182424,7 +184611,7 @@
       "event_contract": null,
       "dependency_contract": null,
       "table_security": null,
-      "field_count": 22,
+      "field_count": 23,
       "fields": [
         {
           "name": "context",
@@ -182843,6 +185030,25 @@
             "security_classification": 0,
             "data_category": 0
           }
+        },
+        {
+          "name": "skip_unchanged",
+          "number": 23,
+          "type": "8",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
         }
       ]
     },
@@ -182853,7 +185059,7 @@
       "event_contract": null,
       "dependency_contract": null,
       "table_security": null,
-      "field_count": 12,
+      "field_count": 13,
       "fields": [
         {
           "name": "mutation_id",
@@ -183068,6 +185274,25 @@
           "name": "revision",
           "number": 12,
           "type": "9",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "unchanged",
+          "number": 13,
+          "type": "8",
           "column_security": null,
           "scalar_security": {
             "pii": false,
@@ -189068,7 +191293,7 @@
       "event_contract": null,
       "dependency_contract": null,
       "table_security": null,
-      "field_count": 7,
+      "field_count": 8,
       "fields": [
         {
           "name": "state",
@@ -189202,6 +191427,25 @@
             "security_classification": 0,
             "data_category": 0
           }
+        },
+        {
+          "name": "unchanged",
+          "number": 8,
+          "type": "8",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
         }
       ]
     },
@@ -189212,7 +191456,7 @@
       "event_contract": null,
       "dependency_contract": null,
       "table_security": null,
-      "field_count": 12,
+      "field_count": 13,
       "fields": [
         {
           "name": "context",
@@ -189441,6 +191685,25 @@
             "security_classification": 0,
             "data_category": 0
           }
+        },
+        {
+          "name": "skip_unchanged",
+          "number": 13,
+          "type": "8",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
         }
       ]
     },
@@ -189500,7 +191763,7 @@
       "event_contract": null,
       "dependency_contract": null,
       "table_security": null,
-      "field_count": 11,
+      "field_count": 12,
       "fields": [
         {
           "name": "context",
@@ -189696,6 +191959,25 @@
           "name": "fencing_token",
           "number": 11,
           "type": "3",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "skip_unchanged",
+          "number": 12,
+          "type": "8",
           "column_security": null,
           "scalar_security": {
             "pii": false,
@@ -191674,7 +193956,7 @@
       ]
     }
   ],
-  "table_count": 85,
+  "table_count": 86,
   "tables": [
     {
       "message": "udb.core.analytics.entity.v1.ExecutorPerformanceSummary",
@@ -196720,6 +199002,188 @@
       ]
     },
     {
+      "message": "udb.core.authn.entity.v1.QuickUnlockPin",
+      "file": "udb/core/authn/entity/v1/quick_unlock_pin.proto",
+      "table_security": {
+        "tenant_isolation_mode": "tenant",
+        "project_isolation_mode": "",
+        "tenant_column": "tenant_id",
+        "project_column": "",
+        "rls_policy_template": "tenant_id = current_setting('app.current_tenant_id')",
+        "soft_delete_mode": "none",
+        "retention_class": "authn.operational",
+        "retention_days": 2555,
+        "audit_mode": 2,
+        "encryption_profile": "tenant",
+        "pii_profile": "standard",
+        "break_glass_visible": false,
+        "export_eligible": false,
+        "data_residency_policy_ref": "tenant.data_residency"
+      },
+      "field_count": 7,
+      "fields": [
+        {
+          "name": "user_id",
+          "number": 1,
+          "type": "9",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "tenant_id",
+          "number": 2,
+          "type": "9",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "pin_hash",
+          "number": 3,
+          "type": "9",
+          "column_security": {
+            "secret_classification": 3,
+            "output_view": 1,
+            "redaction_strategy": 3,
+            "tokenization_strategy": "",
+            "hashing_strategy": "",
+            "hashing_algorithm": "argon2id",
+            "encryption_key_class": "",
+            "searchable_encrypted": false,
+            "uniqueness_scope": "none",
+            "owner_field": false,
+            "tenant_field": false,
+            "project_field": false
+          },
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": true,
+            "log_redacted": true,
+            "sensitive": true,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "password_fingerprint",
+          "number": 4,
+          "type": "9",
+          "column_security": {
+            "secret_classification": 4,
+            "output_view": 1,
+            "redaction_strategy": 3,
+            "tokenization_strategy": "",
+            "hashing_strategy": "",
+            "hashing_algorithm": "hmac-sha256",
+            "encryption_key_class": "authn-token",
+            "searchable_encrypted": false,
+            "uniqueness_scope": "tenant",
+            "owner_field": false,
+            "tenant_field": false,
+            "project_field": false
+          },
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": true,
+            "sensitive": true,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "failed_attempts",
+          "number": 5,
+          "type": "5",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "last_attempt_at",
+          "number": 6,
+          "type": ".google.protobuf.Timestamp",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "set_at",
+          "number": 7,
+          "type": ".google.protobuf.Timestamp",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        }
+      ]
+    },
+    {
       "message": "udb.core.authn.entity.v1.RecoveryCode",
       "file": "udb/core/authn/entity/v1/recovery_code.proto",
       "table_security": {
@@ -197139,7 +199603,7 @@
         "export_eligible": false,
         "data_residency_policy_ref": "tenant.data_residency"
       },
-      "field_count": 13,
+      "field_count": 14,
       "fields": [
         {
           "name": "membership_id",
@@ -197373,6 +199837,25 @@
           "name": "updated_at",
           "number": 13,
           "type": ".google.protobuf.Timestamp",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "every_tenant",
+          "number": 14,
+          "type": "8",
           "column_security": null,
           "scalar_security": {
             "pii": false,
@@ -198248,7 +200731,7 @@
         "export_eligible": false,
         "data_residency_policy_ref": "tenant.data_residency"
       },
-      "field_count": 10,
+      "field_count": 12,
       "fields": [
         {
           "name": "tenant_id",
@@ -198425,6 +200908,44 @@
           "name": "device_sign_in_enabled",
           "number": 10,
           "type": "8",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "pin_min_length",
+          "number": 11,
+          "type": "5",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "pin_max_attempts",
+          "number": 12,
+          "type": "5",
           "column_security": null,
           "scalar_security": {
             "pii": false,
@@ -214142,7 +216663,7 @@
         "export_eligible": false,
         "data_residency_policy_ref": "tenant.data_residency"
       },
-      "field_count": 13,
+      "field_count": 14,
       "fields": [
         {
           "name": "delivery_id",
@@ -214376,6 +216897,25 @@
           "name": "audit_info",
           "number": 13,
           "type": ".udb.core.common.v1.AuditInfo",
+          "column_security": null,
+          "scalar_security": {
+            "pii": false,
+            "encrypted_security": false,
+            "log_masked": false,
+            "log_redacted": false,
+            "sensitive": false,
+            "requires_consent": false,
+            "data_purpose": "",
+            "retention_days": 0,
+            "tokenized": false,
+            "security_classification": 0,
+            "data_category": 0
+          }
+        },
+        {
+          "name": "next_attempt_at",
+          "number": 14,
+          "type": ".google.protobuf.Timestamp",
           "column_security": null,
           "scalar_security": {
             "pii": false,
@@ -216310,7 +218850,7 @@
       ]
     }
   ],
-  "event_count": 293,
+  "event_count": 302,
   "events": [
     {
       "event_type": "analytics.GetExecutorPerformance",
@@ -216554,6 +219094,15 @@
       "delivery_guarantee": "at_least_once",
       "replay_compatibility": "stable",
       "source": "/udb.core.authn.services.v1.AuthnService/AdminResetPassword"
+    },
+    {
+      "event_type": "authn.AdminResetQuickUnlockPin",
+      "outbox_topic": "authn.events",
+      "partition_key_field": "tenant_id",
+      "payload_redaction_profile": "standard",
+      "delivery_guarantee": "at_least_once",
+      "replay_compatibility": "stable",
+      "source": "/udb.core.authn.services.v1.AuthnService/AdminResetQuickUnlockPin"
     },
     {
       "event_type": "authn.AdminRevokeAllTenantSessions",
@@ -216835,6 +219384,15 @@
       "source": "/udb.core.authn.services.v1.AuthnService/GetMfaPolicy"
     },
     {
+      "event_type": "authn.GetQuickUnlockPinStatus",
+      "outbox_topic": "authn.events",
+      "partition_key_field": "tenant_id",
+      "payload_redaction_profile": "standard",
+      "delivery_guarantee": "at_least_once",
+      "replay_compatibility": "stable",
+      "source": "/udb.core.authn.services.v1.AuthnService/GetQuickUnlockPinStatus"
+    },
+    {
       "event_type": "authn.GetSession",
       "outbox_topic": "authn.events",
       "partition_key_field": "tenant_id",
@@ -216959,6 +219517,15 @@
       "delivery_guarantee": "at_least_once",
       "replay_compatibility": "stable",
       "source": "/udb.core.authn.services.v1.AuthnService/RefreshToken"
+    },
+    {
+      "event_type": "authn.RemoveQuickUnlockPin",
+      "outbox_topic": "authn.events",
+      "partition_key_field": "tenant_id",
+      "payload_redaction_profile": "standard",
+      "delivery_guarantee": "at_least_once",
+      "replay_compatibility": "stable",
+      "source": "/udb.core.authn.services.v1.AuthnService/RemoveQuickUnlockPin"
     },
     {
       "event_type": "authn.ReplaceServiceAccountGrant",
@@ -217096,6 +219663,15 @@
       "source": "/udb.core.authn.services.v1.AuthnService/SendPhoneVerification"
     },
     {
+      "event_type": "authn.SetQuickUnlockPin",
+      "outbox_topic": "authn.events",
+      "partition_key_field": "tenant_id",
+      "payload_redaction_profile": "standard",
+      "delivery_guarantee": "at_least_once",
+      "replay_compatibility": "stable",
+      "source": "/udb.core.authn.services.v1.AuthnService/SetQuickUnlockPin"
+    },
+    {
       "event_type": "authn.SetServiceAccountPassword",
       "outbox_topic": "authn.events",
       "partition_key_field": "tenant_id",
@@ -217184,6 +219760,15 @@
       "delivery_guarantee": "at_least_once",
       "replay_compatibility": "stable",
       "source": "/udb.core.authn.services.v1.AuthnService/VerifyOTP"
+    },
+    {
+      "event_type": "authn.VerifyQuickUnlockPin",
+      "outbox_topic": "authn.events",
+      "partition_key_field": "tenant_id",
+      "payload_redaction_profile": "standard",
+      "delivery_guarantee": "at_least_once",
+      "replay_compatibility": "stable",
+      "source": "/udb.core.authn.services.v1.AuthnService/VerifyQuickUnlockPin"
     },
     {
       "event_type": "authz.AssignRole",
@@ -218507,6 +221092,42 @@
       "delivery_guarantee": "at_least_once",
       "replay_compatibility": "stable",
       "source": "udb.core.authn.events.v1.PhoneVerifiedEvent"
+    },
+    {
+      "event_type": "udb.core.authn.events.v1.QuickUnlockPinLockedEvent",
+      "outbox_topic": "udb.authn.user.pin.locked.v1",
+      "partition_key_field": "tenant_id",
+      "payload_redaction_profile": "standard",
+      "delivery_guarantee": "at_least_once",
+      "replay_compatibility": "stable",
+      "source": "udb.core.authn.events.v1.QuickUnlockPinLockedEvent"
+    },
+    {
+      "event_type": "udb.core.authn.events.v1.QuickUnlockPinRemovedEvent",
+      "outbox_topic": "udb.authn.user.pin.removed.v1",
+      "partition_key_field": "tenant_id",
+      "payload_redaction_profile": "standard",
+      "delivery_guarantee": "at_least_once",
+      "replay_compatibility": "stable",
+      "source": "udb.core.authn.events.v1.QuickUnlockPinRemovedEvent"
+    },
+    {
+      "event_type": "udb.core.authn.events.v1.QuickUnlockPinResetEvent",
+      "outbox_topic": "udb.authn.user.pin.reset.v1",
+      "partition_key_field": "tenant_id",
+      "payload_redaction_profile": "standard",
+      "delivery_guarantee": "at_least_once",
+      "replay_compatibility": "stable",
+      "source": "udb.core.authn.events.v1.QuickUnlockPinResetEvent"
+    },
+    {
+      "event_type": "udb.core.authn.events.v1.QuickUnlockPinSetEvent",
+      "outbox_topic": "udb.authn.user.pin.set.v1",
+      "partition_key_field": "tenant_id",
+      "payload_redaction_profile": "standard",
+      "delivery_guarantee": "at_least_once",
+      "replay_compatibility": "stable",
+      "source": "udb.core.authn.events.v1.QuickUnlockPinSetEvent"
     },
     {
       "event_type": "udb.core.authn.events.v1.RecoveryCodeUsedEvent",

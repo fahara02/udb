@@ -55,6 +55,34 @@ the grant, and the service can call UDB with the key.
 | A wildcard or admin scope is refused | A grant never holds them. Name each scope |
 | A scope outside the grant is refused for a key | Add it with `udb auth grant replace`, then `udb auth api-key update` |
 
+### An account that changes one project's schema
+
+A deploy pipeline does not need a platform admin. Give it the permission for its
+own project:
+
+```bash
+udb auth grant create --tenant "$TENANT" --user "$USER_ID" --identity shop-deploy \
+  --scope udb:schema:migrate:shop
+```
+
+| Scope | Allows |
+|---|---|
+| `udb:schema:migrate:<project>` | Stage, activate and roll back the project's schema; plan and apply its migrations; read both |
+| `udb:schema:approve:<project>` | Approve a stored plan that needs approval; read plans and schemas |
+
+Give the two to different accounts when a person should approve what the pipeline
+planned. The account's own project must be the one in the scope.
+
+- Only a platform admin can grant either, or make a key for an account that has
+  one. A project's schema is shared by all its tenants.
+- `udb:admin` and `udb:*` do not include them.
+- The schema must stay within the project. These still take a platform admin: SQL
+  scripts, triggers, materialized views and `backfill_sql`; database extensions; a
+  function call beyond the common ones in a default, check or policy; UDB's own
+  tables; a table that already exists but is in no schema of the project; another
+  server to store data on. The refusal names what it found. What a platform admin
+  staged before may stay.
+
 ## A service account in one minute
 
 A service account is two records, and it needs both:
@@ -198,6 +226,48 @@ The same administrator lists memberships with
 `RevokeServiceAccountTenantMembership`. Approvals and revocations are audited
 in both tenants (`udb.authn.service.membership.changed.v1`).
 
+### Every tenant, including new ones
+
+A platform admin can approve an account in every tenant at once: set
+`every_tenant: true` on `CreateServiceAccountTenantMembership` (leave
+`target_tenant_id` empty), or declare `tenants: all` in the identities file.
+
+- Every tenant that exists gets an approval now, and `CreateTenant` adds one in
+  the same transaction as each new tenant.
+- A tenant's own approval is left as it is. An approval of this kind that was
+  revoked in one tenant stays revoked there.
+- `udb auth membership list --target-tenant '*'` shows the declarations.
+  `udb auth membership revoke --target-tenant '*' --membership <id> --reason <r>`
+  stops new tenants from getting the account; approvals already made stay until
+  they are revoked in their tenants.
+- A declaration ends at its `expires_at` like any membership. Running
+  `udb identity apply` again renews it when 30 days or less are left.
+
+Nothing is approved unless a platform admin declares it.
+
+### Declaring it in the identities file
+
+```yaml
+tenant: <home tenant UUID>
+service_accounts:
+  - account: <user UUID>
+    identity: svc-billing
+    scopes: [udb:authz:check-access, udb:authn:exchange-tenant-token]
+    tenants: all              # or a list of tenant UUIDs
+    tenant_scopes: [udb:authz:check-access]   # default: scopes without the exchange scope
+    tenants_expire_in_days: 365
+    api_keys:
+      - name: runtime
+        scopes: [udb:authz:check-access, udb:authn:exchange-tenant-token]
+        secret_output: secrets/billing.key.2
+        rotate_from: udbk_1a2b3c4d5e6f
+        overlap_seconds: 3600
+```
+
+Changing `scopes` and applying again changes what a running service may do
+without a new key: the grant is replaced and the declared keys are reviewed
+against it.
+
 ### The account exchanges its home bearer
 
 The account's own grant must approve `udb:authn:exchange-tenant-token`. With its
@@ -238,7 +308,10 @@ their next call. Approving the account again creates a new revision; tokens of
 the old one stay dead.
 
 An exchange with no membership, or an expired or revoked one, gets a single
-`PERMISSION_DENIED` (`service_tenant_membership_required`). A human, a raw API
+`PERMISSION_DENIED` (`service_tenant_membership_required`). The message names
+the tenant and project asked for and the `udb auth membership create` command
+that adds the membership. It reads the same whether that tenant exists or not.
+A human, a raw API
 key presented as a header (`x-api-key`), or an exchanged token gets
 `PERMISSION_DENIED` too: only a service account's home bearer can exchange. The
 bearer that `Authenticate{api_key}` mints for a service account's key — what every

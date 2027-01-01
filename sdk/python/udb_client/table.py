@@ -249,12 +249,15 @@ class _TableBase(Generic[Row]):
             )
         return page.rows[0]
 
-    def _write_request(self, row: Mapping[str, Any], idempotency_key: str) -> types_pb2.UpsertRequest:
+    def _write_request(
+        self, row: Mapping[str, Any], idempotency_key: str, skip_unchanged: bool = False
+    ) -> types_pb2.UpsertRequest:
         self._fields_of(row)  # An unknown column is refused, not dropped.
         return types_pb2.UpsertRequest(
             message_type=self._spec.message_type,
             record_json=to_record_json(self._spec.to_record(row)),
             idempotency_key=idempotency_key,
+            skip_unchanged=skip_unchanged,
         )
 
     def _bulk_record(self, row: Mapping[str, Any]) -> bytes:
@@ -269,11 +272,13 @@ class _TableBase(Generic[Row]):
             self._spec.message_type, records, (), idempotency_key, batch_id, row_events
         )
 
-    def _after_write(self, response: Any) -> None:
-        # A replay of an idempotency key writes nothing and is still a success.
-        if response.affected_rows == 0 and not response.was_duplicate:
+    def _after_write(self, response: Any) -> bool:
+        # A replay of an idempotency key and an unchanged row write nothing and are
+        # still a success. Returns whether something was written.
+        if response.affected_rows == 0 and not response.was_duplicate and not response.unchanged:
             raise UdbNotFound(f"udb: not found: {self._spec.message_type} was left untouched")
         self._client.remember_write(response)
+        return not response.unchanged
 
     def _patch_fields(self, changes: Mapping[str, Any]) -> dict[str, Any]:
         fields = self._fields_of(changes)
@@ -289,12 +294,14 @@ class _TableBase(Generic[Row]):
         deltas: Mapping[str, float] | None,
         require_affected: int,
         idempotency_key: str,
+        skip_unchanged: bool = False,
     ) -> types_pb2.UpdateRequest:
         request = types_pb2.UpdateRequest(
             message_type=self._spec.message_type,
             filter=to_struct(where),
             require_affected=require_affected,
             idempotency_key=idempotency_key,
+            skip_unchanged=skip_unchanged,
         )
         if changes:
             request.changes.CopyFrom(to_struct(changes))
@@ -449,11 +456,20 @@ class Table(_TableBase[Row]):
 
     def count(self, where: Filter | None = None) -> int:
         """The number of rows matching ``where``."""
-        return self.select(where, limit=1, include_total=True).total
+        return self.select(where, limit=1, include_total=True, fields=self._spec.key).total
 
     def upsert(self, row: Mapping[str, Any], *, idempotency_key: str = "") -> None:
         """Write ``row``: inserted when its key is new, updated when it exists."""
         self._after_write(self._call("Upsert", self._write_request(row, idempotency_key)))
+
+    def upsert_if_changed(self, row: Mapping[str, Any], *, idempotency_key: str = "") -> bool:
+        """:meth:`upsert` that writes nothing when the stored row already holds every
+        value of ``row``: no new version and no change event. Returns whether it wrote.
+        Protected (PII) columns need the scope that reads them. A broker older than
+        0.6.34 always writes."""
+        return self._after_write(
+            self._call("Upsert", self._write_request(row, idempotency_key, skip_unchanged=True))
+        )
 
     def insert(self, row: Mapping[str, Any], *, idempotency_key: str = "") -> None:
         """Create ``row``. A key collision raises and never replaces the row."""
@@ -510,6 +526,17 @@ class Table(_TableBase[Row]):
             self._fields_of(self._require_key(key)), self._patch_fields(changes), None, None, 1, idempotency_key
         )
         self._client.remember_write(self._call("Update", request))
+
+    def patch_if_changed(
+        self, key: Mapping[str, Any], changes: Mapping[str, Any], *, idempotency_key: str = ""
+    ) -> bool:
+        """:meth:`patch` that writes nothing when the row already holds every given
+        value. Returns whether it wrote; see :meth:`upsert_if_changed`."""
+        request = self._update_request(
+            self._fields_of(self._require_key(key)), self._patch_fields(changes), None, None, 1,
+            idempotency_key, skip_unchanged=True,
+        )
+        return self._after_write(self._call("Update", request))
 
     def update_if(
         self, next_row: Mapping[str, Any], expected: Mapping[str, Any], *, idempotency_key: str = ""
@@ -639,11 +666,17 @@ class AsyncTable(_TableBase[Row]):
 
     async def count(self, where: Filter | None = None) -> int:
         """See :meth:`Table.count`."""
-        return (await self.select(where, limit=1, include_total=True)).total
+        return (await self.select(where, limit=1, include_total=True, fields=self._spec.key)).total
 
     async def upsert(self, row: Mapping[str, Any], *, idempotency_key: str = "") -> None:
         """See :meth:`Table.upsert`."""
         self._after_write(await self._call("Upsert", self._write_request(row, idempotency_key)))
+
+    async def upsert_if_changed(self, row: Mapping[str, Any], *, idempotency_key: str = "") -> bool:
+        """See :meth:`Table.upsert_if_changed`."""
+        return self._after_write(
+            await self._call("Upsert", self._write_request(row, idempotency_key, skip_unchanged=True))
+        )
 
     async def insert(self, row: Mapping[str, Any], *, idempotency_key: str = "") -> None:
         """See :meth:`Table.insert`."""
@@ -695,6 +728,16 @@ class AsyncTable(_TableBase[Row]):
             self._fields_of(self._require_key(key)), self._patch_fields(changes), None, None, 1, idempotency_key
         )
         self._client.remember_write(await self._call("Update", request))
+
+    async def patch_if_changed(
+        self, key: Mapping[str, Any], changes: Mapping[str, Any], *, idempotency_key: str = ""
+    ) -> bool:
+        """See :meth:`Table.patch_if_changed`."""
+        request = self._update_request(
+            self._fields_of(self._require_key(key)), self._patch_fields(changes), None, None, 1,
+            idempotency_key, skip_unchanged=True,
+        )
+        return self._after_write(await self._call("Update", request))
 
     async def update_if(
         self, next_row: Mapping[str, Any], expected: Mapping[str, Any], *, idempotency_key: str = ""

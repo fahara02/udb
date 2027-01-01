@@ -6,7 +6,7 @@
 //   UDB version:      0.6.34
 //   Protocol version: 1.0.0
 //   Services:         29
-//   RPCs:             449
+//   RPCs:             454
 //
 // This file is RENDERED by `udb sdk generate` from
 //   sdk-templates/csharp/Udb.Client/GeneratedClient.cs.tmpl
@@ -90,6 +90,7 @@ public static class GeneratedRpcIdentities
         map["/udb.core.authn.services.v1.AuthnService/AcceptInvitation"] = new RpcIdentity("/udb.core.authn.services.v1.AuthnService/AcceptInvitation", "AuthnService", "AcceptInvitation", "accept_invitation", "acceptInvitation", "mutation", "post", "/v1/auth/invitations/{invitation_id}:accept");
         map["/udb.core.authn.services.v1.AuthnService/AdminResetMfa"] = new RpcIdentity("/udb.core.authn.services.v1.AuthnService/AdminResetMfa", "AuthnService", "AdminResetMfa", "admin_reset_mfa", "adminResetMfa", "destructive", "post", "/v1/auth/admin/users/{user_id}/mfa:reset");
         map["/udb.core.authn.services.v1.AuthnService/AdminResetPassword"] = new RpcIdentity("/udb.core.authn.services.v1.AuthnService/AdminResetPassword", "AuthnService", "AdminResetPassword", "admin_reset_password", "adminResetPassword", "destructive", "post", "/v1/auth/users/{user_id}/passwords:reset");
+        map["/udb.core.authn.services.v1.AuthnService/AdminResetQuickUnlockPin"] = new RpcIdentity("/udb.core.authn.services.v1.AuthnService/AdminResetQuickUnlockPin", "AuthnService", "AdminResetQuickUnlockPin", "admin_reset_quick_unlock_pin", "adminResetQuickUnlockPin", "destructive", "post", "/v1/auth/users/{user_id}/quick-unlock-pin:reset");
         map["/udb.core.authn.services.v1.AuthnService/AdminRevokeAllTenantSessions"] = new RpcIdentity("/udb.core.authn.services.v1.AuthnService/AdminRevokeAllTenantSessions", "AuthnService", "AdminRevokeAllTenantSessions", "admin_revoke_all_tenant_sessions", "adminRevokeAllTenantSessions", "destructive", "post", "/v1/auth/admin/tenants/{tenant_id}/sessions:revokeAll");
         map["/udb.core.authn.services.v1.AuthnService/AdminRevokeAllUserSessions"] = new RpcIdentity("/udb.core.authn.services.v1.AuthnService/AdminRevokeAllUserSessions", "AuthnService", "AdminRevokeAllUserSessions", "admin_revoke_all_user_sessions", "adminRevokeAllUserSessions", "destructive", "post", "/v1/auth/admin/users/{user_id}/sessions:revokeAll");
         map["/udb.core.authn.services.v1.AuthnService/AdminRevokeSession"] = new RpcIdentity("/udb.core.authn.services.v1.AuthnService/AdminRevokeSession", "AuthnService", "AdminRevokeSession", "admin_revoke_session", "adminRevokeSession", "destructive", "post", "/v1/auth/admin/users/{user_id}/sessions:revoke");
@@ -124,6 +125,7 @@ public static class GeneratedRpcIdentities
         map["/udb.core.authn.services.v1.AuthnService/GetInvitation"] = new RpcIdentity("/udb.core.authn.services.v1.AuthnService/GetInvitation", "AuthnService", "GetInvitation", "get_invitation", "getInvitation", "read_only", "post", "/v1/auth/invitations/{invitation_id}:preview");
         map["/udb.core.authn.services.v1.AuthnService/GetJwks"] = new RpcIdentity("/udb.core.authn.services.v1.AuthnService/GetJwks", "AuthnService", "GetJwks", "get_jwks", "getJwks", "read_only", "get", "/v1/auth/.well-known/jwks.json");
         map["/udb.core.authn.services.v1.AuthnService/GetMfaPolicy"] = new RpcIdentity("/udb.core.authn.services.v1.AuthnService/GetMfaPolicy", "AuthnService", "GetMfaPolicy", "get_mfa_policy", "getMfaPolicy", "read_only", "get", "/v1/auth/tenants/{tenant_id}/mfa-policy");
+        map["/udb.core.authn.services.v1.AuthnService/GetQuickUnlockPinStatus"] = new RpcIdentity("/udb.core.authn.services.v1.AuthnService/GetQuickUnlockPinStatus", "AuthnService", "GetQuickUnlockPinStatus", "get_quick_unlock_pin_status", "getQuickUnlockPinStatus", "read_only", "get", "/v1/auth/quick-unlock-pin");
         map["/udb.core.authn.services.v1.AuthnService/GetServiceAccountGrant"] = new RpcIdentity("/udb.core.authn.services.v1.AuthnService/GetServiceAccountGrant", "AuthnService", "GetServiceAccountGrant", "get_service_account_grant", "getServiceAccountGrant", "read_only", "get", "/v1/auth/service-accounts/{user_id}/grant");
         map["/udb.core.authn.services.v1.AuthnService/GetSession"] = new RpcIdentity("/udb.core.authn.services.v1.AuthnService/GetSession", "AuthnService", "GetSession", "get_session", "getSession", "read_only", "get", "/v1/auth/sessions/{session_id}");
         map["/udb.core.authn.services.v1.AuthnService/GetTenantAuthPolicy"] = new RpcIdentity("/udb.core.authn.services.v1.AuthnService/GetTenantAuthPolicy", "AuthnService", "GetTenantAuthPolicy", "get_tenant_auth_policy", "getTenantAuthPolicy", "read_only", "get", "/v1/auth/tenants/{tenant_id}/auth-policy");
@@ -149,6 +151,7 @@ public static class GeneratedRpcIdentities
         map["/udb.core.authn.services.v1.AuthnService/PutTenantAuthPolicy"] = new RpcIdentity("/udb.core.authn.services.v1.AuthnService/PutTenantAuthPolicy", "AuthnService", "PutTenantAuthPolicy", "put_tenant_auth_policy", "putTenantAuthPolicy", "mutation", "put", "/v1/auth/tenants/{tenant_id}/auth-policy");
         map["/udb.core.authn.services.v1.AuthnService/RefreshSession"] = new RpcIdentity("/udb.core.authn.services.v1.AuthnService/RefreshSession", "AuthnService", "RefreshSession", "refresh_session", "refreshSession", "mutation", "post", "/v1/auth/sessions/{session_id}:refresh");
         map["/udb.core.authn.services.v1.AuthnService/RefreshToken"] = new RpcIdentity("/udb.core.authn.services.v1.AuthnService/RefreshToken", "AuthnService", "RefreshToken", "refresh_token", "refreshToken", "mutation", "post", "/v1/auth/tokens:refresh");
+        map["/udb.core.authn.services.v1.AuthnService/RemoveQuickUnlockPin"] = new RpcIdentity("/udb.core.authn.services.v1.AuthnService/RemoveQuickUnlockPin", "AuthnService", "RemoveQuickUnlockPin", "remove_quick_unlock_pin", "removeQuickUnlockPin", "destructive", "post", "/v1/auth/quick-unlock-pin:remove");
         map["/udb.core.authn.services.v1.AuthnService/RenamePasskey"] = new RpcIdentity("/udb.core.authn.services.v1.AuthnService/RenamePasskey", "AuthnService", "RenamePasskey", "rename_passkey", "renamePasskey", "mutation", "post", "/v1/auth/users/{user_id}/webauthn/credentials:rename");
         map["/udb.core.authn.services.v1.AuthnService/ReplaceServiceAccountGrant"] = new RpcIdentity("/udb.core.authn.services.v1.AuthnService/ReplaceServiceAccountGrant", "AuthnService", "ReplaceServiceAccountGrant", "replace_service_account_grant", "replaceServiceAccountGrant", "mutation", "post", "/v1/auth/service-accounts/{user_id}/grant:replace");
         map["/udb.core.authn.services.v1.AuthnService/ResendInvitation"] = new RpcIdentity("/udb.core.authn.services.v1.AuthnService/ResendInvitation", "AuthnService", "ResendInvitation", "resend_invitation", "resendInvitation", "mutation", "post", "/v1/auth/invitations/{invitation_id}:resend");
@@ -165,6 +168,7 @@ public static class GeneratedRpcIdentities
         map["/udb.core.authn.services.v1.AuthnService/SendLoginOtp"] = new RpcIdentity("/udb.core.authn.services.v1.AuthnService/SendLoginOtp", "AuthnService", "SendLoginOtp", "send_login_otp", "sendLoginOtp", "mutation", "post", "/v1/auth/sessions:sendLoginOtp");
         map["/udb.core.authn.services.v1.AuthnService/SendOTP"] = new RpcIdentity("/udb.core.authn.services.v1.AuthnService/SendOTP", "AuthnService", "SendOTP", "send_otp", "sendOtp", "mutation", "post", "/v1/auth/otps:send");
         map["/udb.core.authn.services.v1.AuthnService/SendPhoneVerification"] = new RpcIdentity("/udb.core.authn.services.v1.AuthnService/SendPhoneVerification", "AuthnService", "SendPhoneVerification", "send_phone_verification", "sendPhoneVerification", "mutation", "post", "/v1/auth/users/{user_id}/phones:verify");
+        map["/udb.core.authn.services.v1.AuthnService/SetQuickUnlockPin"] = new RpcIdentity("/udb.core.authn.services.v1.AuthnService/SetQuickUnlockPin", "AuthnService", "SetQuickUnlockPin", "set_quick_unlock_pin", "setQuickUnlockPin", "mutation", "post", "/v1/auth/quick-unlock-pin:set");
         map["/udb.core.authn.services.v1.AuthnService/SetServiceAccountPassword"] = new RpcIdentity("/udb.core.authn.services.v1.AuthnService/SetServiceAccountPassword", "AuthnService", "SetServiceAccountPassword", "set_service_account_password", "setServiceAccountPassword", "destructive", "post", "/v1/auth/service-accounts/{user_id}/password");
         map["/udb.core.authn.services.v1.AuthnService/StartDeviceAuthorization"] = new RpcIdentity("/udb.core.authn.services.v1.AuthnService/StartDeviceAuthorization", "AuthnService", "StartDeviceAuthorization", "start_device_authorization", "startDeviceAuthorization", "mutation", "post", "/v1/auth/device-authorizations:start");
         map["/udb.core.authn.services.v1.AuthnService/StartInvitationAcceptance"] = new RpcIdentity("/udb.core.authn.services.v1.AuthnService/StartInvitationAcceptance", "AuthnService", "StartInvitationAcceptance", "start_invitation_acceptance", "startInvitationAcceptance", "mutation", "post", "/v1/auth/invitations/{invitation_id}:startAcceptance");
@@ -177,6 +181,7 @@ public static class GeneratedRpcIdentities
         map["/udb.core.authn.services.v1.AuthnService/ValidateToken"] = new RpcIdentity("/udb.core.authn.services.v1.AuthnService/ValidateToken", "AuthnService", "ValidateToken", "validate_token", "validateToken", "read_only", "post", "/v1/auth/tokens:validate");
         map["/udb.core.authn.services.v1.AuthnService/VerifyMfaChallenge"] = new RpcIdentity("/udb.core.authn.services.v1.AuthnService/VerifyMfaChallenge", "AuthnService", "VerifyMfaChallenge", "verify_mfa_challenge", "verifyMfaChallenge", "mutation", "post", "/v1/auth/mfa/challenges:verify");
         map["/udb.core.authn.services.v1.AuthnService/VerifyOTP"] = new RpcIdentity("/udb.core.authn.services.v1.AuthnService/VerifyOTP", "AuthnService", "VerifyOTP", "verify_otp", "verifyOtp", "read_only", "post", "/v1/auth/otps:verify");
+        map["/udb.core.authn.services.v1.AuthnService/VerifyQuickUnlockPin"] = new RpcIdentity("/udb.core.authn.services.v1.AuthnService/VerifyQuickUnlockPin", "AuthnService", "VerifyQuickUnlockPin", "verify_quick_unlock_pin", "verifyQuickUnlockPin", "mutation", "post", "/v1/auth/quick-unlock-pin:verify");
         map["/udb.core.authz.services.v1.AuthzService/ActivateCanary"] = new RpcIdentity("/udb.core.authz.services.v1.AuthzService/ActivateCanary", "AuthzService", "ActivateCanary", "activate_canary", "activateCanary", "destructive", "post", "/v1/authz/governance/canaries:activate");
         map["/udb.core.authz.services.v1.AuthzService/ActivatePolicyVersion"] = new RpcIdentity("/udb.core.authz.services.v1.AuthzService/ActivatePolicyVersion", "AuthzService", "ActivatePolicyVersion", "activate_policy_version", "activatePolicyVersion", "destructive", "post", "/v1/authz/governance/versions:activate");
         map["/udb.core.authz.services.v1.AuthzService/ApprovePolicyDraft"] = new RpcIdentity("/udb.core.authz.services.v1.AuthzService/ApprovePolicyDraft", "AuthzService", "ApprovePolicyDraft", "approve_policy_draft", "approvePolicyDraft", "mutation", "post", "/v1/authz/governance/drafts:approve");
@@ -605,7 +610,7 @@ public sealed partial class GeneratedAssetServiceClient : GeneratedServiceBase
 }
 /// <summary>
 /// Robustness wrapper for the <c>udb.core.authn.services.v1.AuthnService</c> service
-/// (90 RPCs). Forwards to the buf-generated
+/// (95 RPCs). Forwards to the buf-generated
 /// <c>AuthnServiceClient</c> stub.
 /// </summary>
 public sealed partial class GeneratedAuthnServiceClient : GeneratedServiceBase
@@ -1931,6 +1936,29 @@ public sealed partial class GeneratedAuthnServiceClient
 public sealed partial class GeneratedAuthnServiceClient
 {
     /// <summary>
+    /// <c>admin_reset_quick_unlock_pin</c> (unary) — forwards to <c>AuthnServiceClient.AdminResetQuickUnlockPinAsync</c>.
+    /// gRPC path: <c>/udb.core.authn.services.v1.AuthnService/AdminResetQuickUnlockPin</c>. Retries DEADLINE_EXCEEDED only for read-only RPCs.
+    /// </summary>
+    public Task<dynamic> AdminResetQuickUnlockPinAsync(
+        dynamic request,
+        TimeSpan? deadline = null,
+        CancellationToken cancellationToken = default)
+    {
+        // _stub.AdminResetQuickUnlockPinAsync returns a concrete AsyncUnaryCall<TResp>; box it
+        // as object so no dynamic-to-closed-generic cast is ever attempted.
+        return InvokeUnaryAsync(
+            "/udb.core.authn.services.v1.AuthnService/AdminResetQuickUnlockPin",
+            co => (object)_stub.AdminResetQuickUnlockPinAsync(request, co),
+            deadline,
+            cancellationToken,
+            "destructive" == "read_only",
+            "false" == "true",
+            (object)request);
+    }
+}
+public sealed partial class GeneratedAuthnServiceClient
+{
+    /// <summary>
     /// <c>admin_revoke_all_tenant_sessions</c> (unary) — forwards to <c>AuthnServiceClient.AdminRevokeAllTenantSessionsAsync</c>.
     /// gRPC path: <c>/udb.core.authn.services.v1.AuthnService/AdminRevokeAllTenantSessions</c>. Retries DEADLINE_EXCEEDED only for read-only RPCs.
     /// </summary>
@@ -2713,6 +2741,29 @@ public sealed partial class GeneratedAuthnServiceClient
 public sealed partial class GeneratedAuthnServiceClient
 {
     /// <summary>
+    /// <c>get_quick_unlock_pin_status</c> (unary) — forwards to <c>AuthnServiceClient.GetQuickUnlockPinStatusAsync</c>.
+    /// gRPC path: <c>/udb.core.authn.services.v1.AuthnService/GetQuickUnlockPinStatus</c>. Retries DEADLINE_EXCEEDED only for read-only RPCs.
+    /// </summary>
+    public Task<dynamic> GetQuickUnlockPinStatusAsync(
+        dynamic request,
+        TimeSpan? deadline = null,
+        CancellationToken cancellationToken = default)
+    {
+        // _stub.GetQuickUnlockPinStatusAsync returns a concrete AsyncUnaryCall<TResp>; box it
+        // as object so no dynamic-to-closed-generic cast is ever attempted.
+        return InvokeUnaryAsync(
+            "/udb.core.authn.services.v1.AuthnService/GetQuickUnlockPinStatus",
+            co => (object)_stub.GetQuickUnlockPinStatusAsync(request, co),
+            deadline,
+            cancellationToken,
+            "read_only" == "read_only",
+            "false" == "true",
+            (object)request);
+    }
+}
+public sealed partial class GeneratedAuthnServiceClient
+{
+    /// <summary>
     /// <c>get_service_account_grant</c> (unary) — forwards to <c>AuthnServiceClient.GetServiceAccountGrantAsync</c>.
     /// gRPC path: <c>/udb.core.authn.services.v1.AuthnService/GetServiceAccountGrant</c>. Retries DEADLINE_EXCEEDED only for read-only RPCs.
     /// </summary>
@@ -3288,6 +3339,29 @@ public sealed partial class GeneratedAuthnServiceClient
 public sealed partial class GeneratedAuthnServiceClient
 {
     /// <summary>
+    /// <c>remove_quick_unlock_pin</c> (unary) — forwards to <c>AuthnServiceClient.RemoveQuickUnlockPinAsync</c>.
+    /// gRPC path: <c>/udb.core.authn.services.v1.AuthnService/RemoveQuickUnlockPin</c>. Retries DEADLINE_EXCEEDED only for read-only RPCs.
+    /// </summary>
+    public Task<dynamic> RemoveQuickUnlockPinAsync(
+        dynamic request,
+        TimeSpan? deadline = null,
+        CancellationToken cancellationToken = default)
+    {
+        // _stub.RemoveQuickUnlockPinAsync returns a concrete AsyncUnaryCall<TResp>; box it
+        // as object so no dynamic-to-closed-generic cast is ever attempted.
+        return InvokeUnaryAsync(
+            "/udb.core.authn.services.v1.AuthnService/RemoveQuickUnlockPin",
+            co => (object)_stub.RemoveQuickUnlockPinAsync(request, co),
+            deadline,
+            cancellationToken,
+            "destructive" == "read_only",
+            "false" == "true",
+            (object)request);
+    }
+}
+public sealed partial class GeneratedAuthnServiceClient
+{
+    /// <summary>
     /// <c>rename_passkey</c> (unary) — forwards to <c>AuthnServiceClient.RenamePasskeyAsync</c>.
     /// gRPC path: <c>/udb.core.authn.services.v1.AuthnService/RenamePasskey</c>. Retries DEADLINE_EXCEEDED only for read-only RPCs.
     /// </summary>
@@ -3656,6 +3730,29 @@ public sealed partial class GeneratedAuthnServiceClient
 public sealed partial class GeneratedAuthnServiceClient
 {
     /// <summary>
+    /// <c>set_quick_unlock_pin</c> (unary) — forwards to <c>AuthnServiceClient.SetQuickUnlockPinAsync</c>.
+    /// gRPC path: <c>/udb.core.authn.services.v1.AuthnService/SetQuickUnlockPin</c>. Retries DEADLINE_EXCEEDED only for read-only RPCs.
+    /// </summary>
+    public Task<dynamic> SetQuickUnlockPinAsync(
+        dynamic request,
+        TimeSpan? deadline = null,
+        CancellationToken cancellationToken = default)
+    {
+        // _stub.SetQuickUnlockPinAsync returns a concrete AsyncUnaryCall<TResp>; box it
+        // as object so no dynamic-to-closed-generic cast is ever attempted.
+        return InvokeUnaryAsync(
+            "/udb.core.authn.services.v1.AuthnService/SetQuickUnlockPin",
+            co => (object)_stub.SetQuickUnlockPinAsync(request, co),
+            deadline,
+            cancellationToken,
+            "mutation" == "read_only",
+            "false" == "true",
+            (object)request);
+    }
+}
+public sealed partial class GeneratedAuthnServiceClient
+{
+    /// <summary>
     /// <c>set_service_account_password</c> (unary) — forwards to <c>AuthnServiceClient.SetServiceAccountPasswordAsync</c>.
     /// gRPC path: <c>/udb.core.authn.services.v1.AuthnService/SetServiceAccountPassword</c>. Retries DEADLINE_EXCEEDED only for read-only RPCs.
     /// </summary>
@@ -3925,6 +4022,29 @@ public sealed partial class GeneratedAuthnServiceClient
             deadline,
             cancellationToken,
             "read_only" == "read_only",
+            "false" == "true",
+            (object)request);
+    }
+}
+public sealed partial class GeneratedAuthnServiceClient
+{
+    /// <summary>
+    /// <c>verify_quick_unlock_pin</c> (unary) — forwards to <c>AuthnServiceClient.VerifyQuickUnlockPinAsync</c>.
+    /// gRPC path: <c>/udb.core.authn.services.v1.AuthnService/VerifyQuickUnlockPin</c>. Retries DEADLINE_EXCEEDED only for read-only RPCs.
+    /// </summary>
+    public Task<dynamic> VerifyQuickUnlockPinAsync(
+        dynamic request,
+        TimeSpan? deadline = null,
+        CancellationToken cancellationToken = default)
+    {
+        // _stub.VerifyQuickUnlockPinAsync returns a concrete AsyncUnaryCall<TResp>; box it
+        // as object so no dynamic-to-closed-generic cast is ever attempted.
+        return InvokeUnaryAsync(
+            "/udb.core.authn.services.v1.AuthnService/VerifyQuickUnlockPin",
+            co => (object)_stub.VerifyQuickUnlockPinAsync(request, co),
+            deadline,
+            cancellationToken,
+            "mutation" == "read_only",
             "false" == "true",
             (object)request);
     }
@@ -11510,6 +11630,16 @@ public static class UdbIr
             "tenant_id",
             "",
             "Udb.Core.Authn.Entity.V1.OidcLoginState");
+        entities["udb.core.authn.entity.v1.QuickUnlockPin"] = new EntityBinding(
+            "udb.core.authn.entity.v1.QuickUnlockPin",
+            "quick_unlock_pins",
+            new List<string> { "user_id" },
+            new List<string> { "user_id", "tenant_id", "pin_hash", "password_fingerprint", "failed_attempts", "last_attempt_at", "set_at", "created_at", "updated_at", "created_by" },
+            "[{\"name\":\"user\",\"kind\":\"belongs_to\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.authn.entity.v1.User\",\"target_table\":\"udb_authn.users\",\"target_fields\":[\"user_id\"],\"on_delete\":\"CASCADE\",\"on_update\":\"NO ACTION\"}]",
+            "",
+            "tenant_id",
+            "",
+            "Udb.Core.Authn.Entity.V1.QuickUnlockPin");
         entities["udb.core.authn.entity.v1.RecoveryCode"] = new EntityBinding(
             "udb.core.authn.entity.v1.RecoveryCode",
             "recovery_codes",
@@ -11534,7 +11664,7 @@ public static class UdbIr
             "udb.core.authn.entity.v1.ServiceAccountTenantMembership",
             "service_account_tenant_memberships",
             new List<string> { "membership_id" },
-            new List<string> { "membership_id", "user_id", "home_tenant_id", "target_tenant_id", "target_project_id", "approved_scopes_json", "status", "revision", "approved_by", "reason", "expires_at", "created_at", "updated_at", "created_by" },
+            new List<string> { "membership_id", "user_id", "home_tenant_id", "target_tenant_id", "target_project_id", "approved_scopes_json", "status", "revision", "approved_by", "reason", "expires_at", "created_at", "updated_at", "every_tenant", "created_by" },
             "[{\"name\":\"user\",\"kind\":\"belongs_to\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.authn.entity.v1.User\",\"target_table\":\"udb_authn.users\",\"target_fields\":[\"user_id\"],\"on_delete\":\"CASCADE\",\"on_update\":\"NO ACTION\"}]",
             "revision",
             "target_tenant_id",
@@ -11564,7 +11694,7 @@ public static class UdbIr
             "udb.core.authn.entity.v1.TenantAuthPolicy",
             "tenant_auth_policies",
             new List<string> { "tenant_id" },
-            new List<string> { "tenant_id", "password_required", "passwordless_channels_json", "magic_link_base_url", "step_up_rules_json", "revision", "updated_by", "created_at", "updated_at", "device_sign_in_enabled", "created_by" },
+            new List<string> { "tenant_id", "password_required", "passwordless_channels_json", "magic_link_base_url", "step_up_rules_json", "revision", "updated_by", "created_at", "updated_at", "device_sign_in_enabled", "pin_min_length", "pin_max_attempts", "created_by" },
             "[]",
             "revision",
             "tenant_id",
@@ -11595,7 +11725,7 @@ public static class UdbIr
             "users",
             new List<string> { "user_id" },
             new List<string> { "user_id", "username", "email", "password_hash", "account_kind", "status", "tenant_id", "full_name", "totp_secret_enc", "mfa_enabled", "failed_login_count", "locked_until", "email_verified_at", "last_login_at", "created_by", "created_at", "updated_at", "deleted_at", "deleted_by", "project_id", "external_provider_id", "external_subject", "locale", "timezone", "profile_attributes_json", "external_references_json", "phone", "phone_verified_at", "password_change_required_at", "sms_mfa_enrolled_at" },
-            "[{\"name\":\"certificate_bindings\",\"kind\":\"has_many\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.authn.entity.v1.CertificateBinding\",\"target_table\":\"udb_authn.certificate_bindings\",\"target_fields\":[\"user_id\"],\"on_delete\":\"CASCADE\",\"on_update\":\"NO ACTION\"},{\"name\":\"created_by\",\"kind\":\"belongs_to\",\"local_fields\":[\"created_by\"],\"target_message_type\":\"udb.core.authn.entity.v1.User\",\"target_table\":\"udb_authn.users\",\"target_fields\":[\"user_id\"],\"on_delete\":\"SET NULL\",\"on_update\":\"NO ACTION\"},{\"name\":\"device_authorizations\",\"kind\":\"has_many\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.authn.entity.v1.DeviceAuthorization\",\"target_table\":\"udb_authn.device_authorizations\",\"target_fields\":[\"decided_by_user_id\"],\"on_delete\":\"CASCADE\",\"on_update\":\"NO ACTION\"},{\"name\":\"invitations\",\"kind\":\"has_many\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.authn.entity.v1.Invitation\",\"target_table\":\"udb_authn.invitations\",\"target_fields\":[\"accepted_user_id\"],\"on_delete\":\"SET NULL\",\"on_update\":\"NO ACTION\"},{\"name\":\"invitations\",\"kind\":\"has_many\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.authn.entity.v1.Invitation\",\"target_table\":\"udb_authn.invitations\",\"target_fields\":[\"invitee_user_id\"],\"on_delete\":\"SET NULL\",\"on_update\":\"NO ACTION\"},{\"name\":\"notification_logs\",\"kind\":\"has_many\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.notification.entity.v1.NotificationLog\",\"target_table\":\"udb_notification.notification_logs\",\"target_fields\":[\"recipient_id\"],\"on_delete\":\"SET NULL\",\"on_update\":\"NO ACTION\"},{\"name\":\"otps\",\"kind\":\"has_many\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.authn.entity.v1.OTP\",\"target_table\":\"udb_authn.otps\",\"target_fields\":[\"user_id\"],\"on_delete\":\"CASCADE\",\"on_update\":\"NO ACTION\"},{\"name\":\"recovery_codes\",\"kind\":\"has_many\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.authn.entity.v1.RecoveryCode\",\"target_table\":\"udb_authn.recovery_codes\",\"target_fields\":[\"user_id\"],\"on_delete\":\"CASCADE\",\"on_update\":\"NO ACTION\"},{\"name\":\"role_permissions\",\"kind\":\"has_many\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.authz.entity.v1.RolePermission\",\"target_table\":\"udb_authz.role_permissions\",\"target_fields\":[\"granted_by\"],\"on_delete\":\"SET NULL\",\"on_update\":\"NO ACTION\"},{\"name\":\"service_account_grants\",\"kind\":\"has_many\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.authn.entity.v1.ServiceAccountGrant\",\"target_table\":\"udb_authn.service_account_grants\",\"target_fields\":[\"user_id\"],\"on_delete\":\"CASCADE\",\"on_update\":\"NO ACTION\"},{\"name\":\"service_account_tenant_memberships\",\"kind\":\"has_many\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.authn.entity.v1.ServiceAccountTenantMembership\",\"target_table\":\"udb_authn.service_account_tenant_memberships\",\"target_fields\":[\"user_id\"],\"on_delete\":\"CASCADE\",\"on_update\":\"NO ACTION\"},{\"name\":\"sessions\",\"kind\":\"has_many\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.authn.entity.v1.Session\",\"target_table\":\"udb_authn.sessions\",\"target_fields\":[\"revoked_by\"],\"on_delete\":\"SET NULL\",\"on_update\":\"NO ACTION\"},{\"name\":\"sessions\",\"kind\":\"has_many\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.authn.entity.v1.Session\",\"target_table\":\"udb_authn.sessions\",\"target_fields\":[\"user_id\"],\"on_delete\":\"CASCADE\",\"on_update\":\"NO ACTION\"},{\"name\":\"user_roles\",\"kind\":\"has_many\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.authz.entity.v1.UserRole\",\"target_table\":\"udb_authz.user_roles\",\"target_fields\":[\"user_id\"],\"on_delete\":\"CASCADE\",\"on_update\":\"NO ACTION\"},{\"name\":\"users\",\"kind\":\"has_many\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.authn.entity.v1.User\",\"target_table\":\"udb_authn.users\",\"target_fields\":[\"created_by\"],\"on_delete\":\"SET NULL\",\"on_update\":\"NO ACTION\"},{\"name\":\"webauthn_credentials\",\"kind\":\"has_many\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.authn.entity.v1.WebAuthnCredential\",\"target_table\":\"udb_authn.webauthn_credentials\",\"target_fields\":[\"user_id\"],\"on_delete\":\"CASCADE\",\"on_update\":\"NO ACTION\"}]",
+            "[{\"name\":\"certificate_bindings\",\"kind\":\"has_many\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.authn.entity.v1.CertificateBinding\",\"target_table\":\"udb_authn.certificate_bindings\",\"target_fields\":[\"user_id\"],\"on_delete\":\"CASCADE\",\"on_update\":\"NO ACTION\"},{\"name\":\"created_by\",\"kind\":\"belongs_to\",\"local_fields\":[\"created_by\"],\"target_message_type\":\"udb.core.authn.entity.v1.User\",\"target_table\":\"udb_authn.users\",\"target_fields\":[\"user_id\"],\"on_delete\":\"SET NULL\",\"on_update\":\"NO ACTION\"},{\"name\":\"device_authorizations\",\"kind\":\"has_many\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.authn.entity.v1.DeviceAuthorization\",\"target_table\":\"udb_authn.device_authorizations\",\"target_fields\":[\"decided_by_user_id\"],\"on_delete\":\"CASCADE\",\"on_update\":\"NO ACTION\"},{\"name\":\"invitations\",\"kind\":\"has_many\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.authn.entity.v1.Invitation\",\"target_table\":\"udb_authn.invitations\",\"target_fields\":[\"accepted_user_id\"],\"on_delete\":\"SET NULL\",\"on_update\":\"NO ACTION\"},{\"name\":\"invitations\",\"kind\":\"has_many\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.authn.entity.v1.Invitation\",\"target_table\":\"udb_authn.invitations\",\"target_fields\":[\"invitee_user_id\"],\"on_delete\":\"SET NULL\",\"on_update\":\"NO ACTION\"},{\"name\":\"notification_logs\",\"kind\":\"has_many\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.notification.entity.v1.NotificationLog\",\"target_table\":\"udb_notification.notification_logs\",\"target_fields\":[\"recipient_id\"],\"on_delete\":\"SET NULL\",\"on_update\":\"NO ACTION\"},{\"name\":\"otps\",\"kind\":\"has_many\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.authn.entity.v1.OTP\",\"target_table\":\"udb_authn.otps\",\"target_fields\":[\"user_id\"],\"on_delete\":\"CASCADE\",\"on_update\":\"NO ACTION\"},{\"name\":\"quick_unlock_pins\",\"kind\":\"has_many\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.authn.entity.v1.QuickUnlockPin\",\"target_table\":\"udb_authn.quick_unlock_pins\",\"target_fields\":[\"user_id\"],\"on_delete\":\"CASCADE\",\"on_update\":\"NO ACTION\"},{\"name\":\"recovery_codes\",\"kind\":\"has_many\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.authn.entity.v1.RecoveryCode\",\"target_table\":\"udb_authn.recovery_codes\",\"target_fields\":[\"user_id\"],\"on_delete\":\"CASCADE\",\"on_update\":\"NO ACTION\"},{\"name\":\"role_permissions\",\"kind\":\"has_many\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.authz.entity.v1.RolePermission\",\"target_table\":\"udb_authz.role_permissions\",\"target_fields\":[\"granted_by\"],\"on_delete\":\"SET NULL\",\"on_update\":\"NO ACTION\"},{\"name\":\"service_account_grants\",\"kind\":\"has_many\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.authn.entity.v1.ServiceAccountGrant\",\"target_table\":\"udb_authn.service_account_grants\",\"target_fields\":[\"user_id\"],\"on_delete\":\"CASCADE\",\"on_update\":\"NO ACTION\"},{\"name\":\"service_account_tenant_memberships\",\"kind\":\"has_many\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.authn.entity.v1.ServiceAccountTenantMembership\",\"target_table\":\"udb_authn.service_account_tenant_memberships\",\"target_fields\":[\"user_id\"],\"on_delete\":\"CASCADE\",\"on_update\":\"NO ACTION\"},{\"name\":\"sessions\",\"kind\":\"has_many\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.authn.entity.v1.Session\",\"target_table\":\"udb_authn.sessions\",\"target_fields\":[\"revoked_by\"],\"on_delete\":\"SET NULL\",\"on_update\":\"NO ACTION\"},{\"name\":\"sessions\",\"kind\":\"has_many\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.authn.entity.v1.Session\",\"target_table\":\"udb_authn.sessions\",\"target_fields\":[\"user_id\"],\"on_delete\":\"CASCADE\",\"on_update\":\"NO ACTION\"},{\"name\":\"user_roles\",\"kind\":\"has_many\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.authz.entity.v1.UserRole\",\"target_table\":\"udb_authz.user_roles\",\"target_fields\":[\"user_id\"],\"on_delete\":\"CASCADE\",\"on_update\":\"NO ACTION\"},{\"name\":\"users\",\"kind\":\"has_many\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.authn.entity.v1.User\",\"target_table\":\"udb_authn.users\",\"target_fields\":[\"created_by\"],\"on_delete\":\"SET NULL\",\"on_update\":\"NO ACTION\"},{\"name\":\"webauthn_credentials\",\"kind\":\"has_many\",\"local_fields\":[\"user_id\"],\"target_message_type\":\"udb.core.authn.entity.v1.WebAuthnCredential\",\"target_table\":\"udb_authn.webauthn_credentials\",\"target_fields\":[\"user_id\"],\"on_delete\":\"CASCADE\",\"on_update\":\"NO ACTION\"}]",
             "",
             "tenant_id",
             "project_id",
@@ -12114,7 +12244,7 @@ public static class UdbIr
             "udb.core.webhook.entity.v1.WebhookDelivery",
             "webhook_deliveries",
             new List<string> { "delivery_id" },
-            new List<string> { "delivery_id", "tenant_id", "endpoint_id", "event_id", "topic", "status", "attempt_count", "response_status", "signature", "last_error", "payload_json", "delivered_at", "audit_info", "created_at", "updated_at", "created_by" },
+            new List<string> { "delivery_id", "tenant_id", "endpoint_id", "event_id", "topic", "status", "attempt_count", "response_status", "signature", "last_error", "payload_json", "delivered_at", "audit_info", "next_attempt_at", "created_at", "updated_at", "created_by" },
             "[]",
             "",
             "tenant_id",
@@ -12209,6 +12339,7 @@ public static class UdbIr
     public static EntityRepository MfaPolicyRepository() => Repository("udb.core.authn.entity.v1.MfaPolicy");
     public static EntityRepository OtpRepository() => Repository("udb.core.authn.entity.v1.OTP");
     public static EntityRepository OidcLoginStateRepository() => Repository("udb.core.authn.entity.v1.OidcLoginState");
+    public static EntityRepository QuickUnlockPinRepository() => Repository("udb.core.authn.entity.v1.QuickUnlockPin");
     public static EntityRepository RecoveryCodeRepository() => Repository("udb.core.authn.entity.v1.RecoveryCode");
     public static EntityRepository ServiceAccountGrantRepository() => Repository("udb.core.authn.entity.v1.ServiceAccountGrant");
     public static EntityRepository ServiceAccountTenantMembershipRepository() => Repository("udb.core.authn.entity.v1.ServiceAccountTenantMembership");

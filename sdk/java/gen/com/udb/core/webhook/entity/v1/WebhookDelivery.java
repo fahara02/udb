@@ -9,8 +9,9 @@ package com.udb.core.webhook.entity.v1;
  * <pre>
  * ---------------------------------------------------------------------------
  * WebhookDelivery — the durable, tenant-scoped delivery journal (master-plan
- * 9.4). One row per delivery attempt-run of one event to one endpoint: it
- * records the outcome (PENDING | DELIVERED | FAILED | DEAD), the attempt count,
+ * 9.4). One row per delivery of one event to one endpoint: it records the
+ * state (PENDING = queued to be sent again | FAILED = an attempt failed and
+ * another is scheduled | DELIVERED | DEAD = given up), the attempt count,
  * the last HTTP response status / error, and the `X-Udb-Signature` that was
  * sent, so an operator can audit exactly what was delivered where and why a
  * delivery dead-lettered. RLS scopes rows to the current tenant.
@@ -544,6 +545,50 @@ private static final long serialVersionUID = 0L;
     return auditInfo_ == null ? com.udb.core.common.v1.AuditInfo.getDefaultInstance() : auditInfo_;
   }
 
+  public static final int NEXT_ATTEMPT_AT_FIELD_NUMBER = 14;
+  private com.google.protobuf.Timestamp nextAttemptAt_;
+  /**
+   * <pre>
+   * When the next attempt is due; set while the delivery is PENDING or FAILED,
+   * empty once it is DELIVERED or DEAD. `delivered_at` is when it reached that
+   * final state (for DEAD: when the broker gave up).
+   * </pre>
+   *
+   * <code>.google.protobuf.Timestamp next_attempt_at = 14 [json_name = "nextAttemptAt", (.udb.core.common.v1.pg_column) = { ... }</code>
+   * @return Whether the nextAttemptAt field is set.
+   */
+  @java.lang.Override
+  public boolean hasNextAttemptAt() {
+    return ((bitField0_ & 0x00000004) != 0);
+  }
+  /**
+   * <pre>
+   * When the next attempt is due; set while the delivery is PENDING or FAILED,
+   * empty once it is DELIVERED or DEAD. `delivered_at` is when it reached that
+   * final state (for DEAD: when the broker gave up).
+   * </pre>
+   *
+   * <code>.google.protobuf.Timestamp next_attempt_at = 14 [json_name = "nextAttemptAt", (.udb.core.common.v1.pg_column) = { ... }</code>
+   * @return The nextAttemptAt.
+   */
+  @java.lang.Override
+  public com.google.protobuf.Timestamp getNextAttemptAt() {
+    return nextAttemptAt_ == null ? com.google.protobuf.Timestamp.getDefaultInstance() : nextAttemptAt_;
+  }
+  /**
+   * <pre>
+   * When the next attempt is due; set while the delivery is PENDING or FAILED,
+   * empty once it is DELIVERED or DEAD. `delivered_at` is when it reached that
+   * final state (for DEAD: when the broker gave up).
+   * </pre>
+   *
+   * <code>.google.protobuf.Timestamp next_attempt_at = 14 [json_name = "nextAttemptAt", (.udb.core.common.v1.pg_column) = { ... }</code>
+   */
+  @java.lang.Override
+  public com.google.protobuf.TimestampOrBuilder getNextAttemptAtOrBuilder() {
+    return nextAttemptAt_ == null ? com.google.protobuf.Timestamp.getDefaultInstance() : nextAttemptAt_;
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -597,6 +642,9 @@ private static final long serialVersionUID = 0L;
     if (((bitField0_ & 0x00000002) != 0)) {
       output.writeMessage(13, getAuditInfo());
     }
+    if (((bitField0_ & 0x00000004) != 0)) {
+      output.writeMessage(14, getNextAttemptAt());
+    }
     getUnknownFields().writeTo(output);
   }
 
@@ -649,6 +697,10 @@ private static final long serialVersionUID = 0L;
       size += com.google.protobuf.CodedOutputStream
         .computeMessageSize(13, getAuditInfo());
     }
+    if (((bitField0_ & 0x00000004) != 0)) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeMessageSize(14, getNextAttemptAt());
+    }
     size += getUnknownFields().getSerializedSize();
     memoizedSize = size;
     return size;
@@ -696,6 +748,11 @@ private static final long serialVersionUID = 0L;
       if (!getAuditInfo()
           .equals(other.getAuditInfo())) return false;
     }
+    if (hasNextAttemptAt() != other.hasNextAttemptAt()) return false;
+    if (hasNextAttemptAt()) {
+      if (!getNextAttemptAt()
+          .equals(other.getNextAttemptAt())) return false;
+    }
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -736,6 +793,10 @@ private static final long serialVersionUID = 0L;
     if (hasAuditInfo()) {
       hash = (37 * hash) + AUDIT_INFO_FIELD_NUMBER;
       hash = (53 * hash) + getAuditInfo().hashCode();
+    }
+    if (hasNextAttemptAt()) {
+      hash = (37 * hash) + NEXT_ATTEMPT_AT_FIELD_NUMBER;
+      hash = (53 * hash) + getNextAttemptAt().hashCode();
     }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
@@ -838,8 +899,9 @@ private static final long serialVersionUID = 0L;
    * <pre>
    * ---------------------------------------------------------------------------
    * WebhookDelivery — the durable, tenant-scoped delivery journal (master-plan
-   * 9.4). One row per delivery attempt-run of one event to one endpoint: it
-   * records the outcome (PENDING | DELIVERED | FAILED | DEAD), the attempt count,
+   * 9.4). One row per delivery of one event to one endpoint: it records the
+   * state (PENDING = queued to be sent again | FAILED = an attempt failed and
+   * another is scheduled | DELIVERED | DEAD = given up), the attempt count,
    * the last HTTP response status / error, and the `X-Udb-Signature` that was
    * sent, so an operator can audit exactly what was delivered where and why a
    * delivery dead-lettered. RLS scopes rows to the current tenant.
@@ -880,6 +942,7 @@ private static final long serialVersionUID = 0L;
               .alwaysUseFieldBuilders) {
         internalGetDeliveredAtFieldBuilder();
         internalGetAuditInfoFieldBuilder();
+        internalGetNextAttemptAtFieldBuilder();
       }
     }
     @java.lang.Override
@@ -906,6 +969,11 @@ private static final long serialVersionUID = 0L;
       if (auditInfoBuilder_ != null) {
         auditInfoBuilder_.dispose();
         auditInfoBuilder_ = null;
+      }
+      nextAttemptAt_ = null;
+      if (nextAttemptAtBuilder_ != null) {
+        nextAttemptAtBuilder_.dispose();
+        nextAttemptAtBuilder_ = null;
       }
       return this;
     }
@@ -986,6 +1054,12 @@ private static final long serialVersionUID = 0L;
             : auditInfoBuilder_.build();
         to_bitField0_ |= 0x00000002;
       }
+      if (((from_bitField0_ & 0x00002000) != 0)) {
+        result.nextAttemptAt_ = nextAttemptAtBuilder_ == null
+            ? nextAttemptAt_
+            : nextAttemptAtBuilder_.build();
+        to_bitField0_ |= 0x00000004;
+      }
       result.bitField0_ |= to_bitField0_;
     }
 
@@ -1057,6 +1131,9 @@ private static final long serialVersionUID = 0L;
       }
       if (other.hasAuditInfo()) {
         mergeAuditInfo(other.getAuditInfo());
+      }
+      if (other.hasNextAttemptAt()) {
+        mergeNextAttemptAt(other.getNextAttemptAt());
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -1153,6 +1230,13 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00001000;
               break;
             } // case 106
+            case 114: {
+              input.readMessage(
+                  internalGetNextAttemptAtFieldBuilder().getBuilder(),
+                  extensionRegistry);
+              bitField0_ |= 0x00002000;
+              break;
+            } // case 114
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -2262,6 +2346,181 @@ private static final long serialVersionUID = 0L;
         auditInfo_ = null;
       }
       return auditInfoBuilder_;
+    }
+
+    private com.google.protobuf.Timestamp nextAttemptAt_;
+    private com.google.protobuf.SingleFieldBuilder<
+        com.google.protobuf.Timestamp, com.google.protobuf.Timestamp.Builder, com.google.protobuf.TimestampOrBuilder> nextAttemptAtBuilder_;
+    /**
+     * <pre>
+     * When the next attempt is due; set while the delivery is PENDING or FAILED,
+     * empty once it is DELIVERED or DEAD. `delivered_at` is when it reached that
+     * final state (for DEAD: when the broker gave up).
+     * </pre>
+     *
+     * <code>.google.protobuf.Timestamp next_attempt_at = 14 [json_name = "nextAttemptAt", (.udb.core.common.v1.pg_column) = { ... }</code>
+     * @return Whether the nextAttemptAt field is set.
+     */
+    public boolean hasNextAttemptAt() {
+      return ((bitField0_ & 0x00002000) != 0);
+    }
+    /**
+     * <pre>
+     * When the next attempt is due; set while the delivery is PENDING or FAILED,
+     * empty once it is DELIVERED or DEAD. `delivered_at` is when it reached that
+     * final state (for DEAD: when the broker gave up).
+     * </pre>
+     *
+     * <code>.google.protobuf.Timestamp next_attempt_at = 14 [json_name = "nextAttemptAt", (.udb.core.common.v1.pg_column) = { ... }</code>
+     * @return The nextAttemptAt.
+     */
+    public com.google.protobuf.Timestamp getNextAttemptAt() {
+      if (nextAttemptAtBuilder_ == null) {
+        return nextAttemptAt_ == null ? com.google.protobuf.Timestamp.getDefaultInstance() : nextAttemptAt_;
+      } else {
+        return nextAttemptAtBuilder_.getMessage();
+      }
+    }
+    /**
+     * <pre>
+     * When the next attempt is due; set while the delivery is PENDING or FAILED,
+     * empty once it is DELIVERED or DEAD. `delivered_at` is when it reached that
+     * final state (for DEAD: when the broker gave up).
+     * </pre>
+     *
+     * <code>.google.protobuf.Timestamp next_attempt_at = 14 [json_name = "nextAttemptAt", (.udb.core.common.v1.pg_column) = { ... }</code>
+     */
+    public Builder setNextAttemptAt(com.google.protobuf.Timestamp value) {
+      if (nextAttemptAtBuilder_ == null) {
+        if (value == null) {
+          throw new NullPointerException();
+        }
+        nextAttemptAt_ = value;
+      } else {
+        nextAttemptAtBuilder_.setMessage(value);
+      }
+      bitField0_ |= 0x00002000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * When the next attempt is due; set while the delivery is PENDING or FAILED,
+     * empty once it is DELIVERED or DEAD. `delivered_at` is when it reached that
+     * final state (for DEAD: when the broker gave up).
+     * </pre>
+     *
+     * <code>.google.protobuf.Timestamp next_attempt_at = 14 [json_name = "nextAttemptAt", (.udb.core.common.v1.pg_column) = { ... }</code>
+     */
+    public Builder setNextAttemptAt(
+        com.google.protobuf.Timestamp.Builder builderForValue) {
+      if (nextAttemptAtBuilder_ == null) {
+        nextAttemptAt_ = builderForValue.build();
+      } else {
+        nextAttemptAtBuilder_.setMessage(builderForValue.build());
+      }
+      bitField0_ |= 0x00002000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * When the next attempt is due; set while the delivery is PENDING or FAILED,
+     * empty once it is DELIVERED or DEAD. `delivered_at` is when it reached that
+     * final state (for DEAD: when the broker gave up).
+     * </pre>
+     *
+     * <code>.google.protobuf.Timestamp next_attempt_at = 14 [json_name = "nextAttemptAt", (.udb.core.common.v1.pg_column) = { ... }</code>
+     */
+    public Builder mergeNextAttemptAt(com.google.protobuf.Timestamp value) {
+      if (nextAttemptAtBuilder_ == null) {
+        if (((bitField0_ & 0x00002000) != 0) &&
+          nextAttemptAt_ != null &&
+          nextAttemptAt_ != com.google.protobuf.Timestamp.getDefaultInstance()) {
+          getNextAttemptAtBuilder().mergeFrom(value);
+        } else {
+          nextAttemptAt_ = value;
+        }
+      } else {
+        nextAttemptAtBuilder_.mergeFrom(value);
+      }
+      if (nextAttemptAt_ != null) {
+        bitField0_ |= 0x00002000;
+        onChanged();
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * When the next attempt is due; set while the delivery is PENDING or FAILED,
+     * empty once it is DELIVERED or DEAD. `delivered_at` is when it reached that
+     * final state (for DEAD: when the broker gave up).
+     * </pre>
+     *
+     * <code>.google.protobuf.Timestamp next_attempt_at = 14 [json_name = "nextAttemptAt", (.udb.core.common.v1.pg_column) = { ... }</code>
+     */
+    public Builder clearNextAttemptAt() {
+      bitField0_ = (bitField0_ & ~0x00002000);
+      nextAttemptAt_ = null;
+      if (nextAttemptAtBuilder_ != null) {
+        nextAttemptAtBuilder_.dispose();
+        nextAttemptAtBuilder_ = null;
+      }
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * When the next attempt is due; set while the delivery is PENDING or FAILED,
+     * empty once it is DELIVERED or DEAD. `delivered_at` is when it reached that
+     * final state (for DEAD: when the broker gave up).
+     * </pre>
+     *
+     * <code>.google.protobuf.Timestamp next_attempt_at = 14 [json_name = "nextAttemptAt", (.udb.core.common.v1.pg_column) = { ... }</code>
+     */
+    public com.google.protobuf.Timestamp.Builder getNextAttemptAtBuilder() {
+      bitField0_ |= 0x00002000;
+      onChanged();
+      return internalGetNextAttemptAtFieldBuilder().getBuilder();
+    }
+    /**
+     * <pre>
+     * When the next attempt is due; set while the delivery is PENDING or FAILED,
+     * empty once it is DELIVERED or DEAD. `delivered_at` is when it reached that
+     * final state (for DEAD: when the broker gave up).
+     * </pre>
+     *
+     * <code>.google.protobuf.Timestamp next_attempt_at = 14 [json_name = "nextAttemptAt", (.udb.core.common.v1.pg_column) = { ... }</code>
+     */
+    public com.google.protobuf.TimestampOrBuilder getNextAttemptAtOrBuilder() {
+      if (nextAttemptAtBuilder_ != null) {
+        return nextAttemptAtBuilder_.getMessageOrBuilder();
+      } else {
+        return nextAttemptAt_ == null ?
+            com.google.protobuf.Timestamp.getDefaultInstance() : nextAttemptAt_;
+      }
+    }
+    /**
+     * <pre>
+     * When the next attempt is due; set while the delivery is PENDING or FAILED,
+     * empty once it is DELIVERED or DEAD. `delivered_at` is when it reached that
+     * final state (for DEAD: when the broker gave up).
+     * </pre>
+     *
+     * <code>.google.protobuf.Timestamp next_attempt_at = 14 [json_name = "nextAttemptAt", (.udb.core.common.v1.pg_column) = { ... }</code>
+     */
+    private com.google.protobuf.SingleFieldBuilder<
+        com.google.protobuf.Timestamp, com.google.protobuf.Timestamp.Builder, com.google.protobuf.TimestampOrBuilder>
+        internalGetNextAttemptAtFieldBuilder() {
+      if (nextAttemptAtBuilder_ == null) {
+        nextAttemptAtBuilder_ = new com.google.protobuf.SingleFieldBuilder<
+            com.google.protobuf.Timestamp, com.google.protobuf.Timestamp.Builder, com.google.protobuf.TimestampOrBuilder>(
+                getNextAttemptAt(),
+                getParentForChildren(),
+                isClean());
+        nextAttemptAt_ = null;
+      }
+      return nextAttemptAtBuilder_;
     }
 
     // @@protoc_insertion_point(builder_scope:udb.core.webhook.entity.v1.WebhookDelivery)

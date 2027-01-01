@@ -106,6 +106,13 @@ class ServiceAccountTenantMembership extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>.google.protobuf.Timestamp updated_at = 13 [json_name = "updatedAt", (.udb.core.common.v1.pg_column) = {</code>
      */
     protected $updated_at = null;
+    /**
+     * Made by an every-tenant declaration. The declaration itself is the row
+     * whose target_tenant_id is "*".
+     *
+     * Generated from protobuf field <code>bool every_tenant = 14 [json_name = "everyTenant", (.udb.core.common.v1.pg_column) = {</code>
+     */
+    protected $every_tenant = false;
 
     /**
      * Constructor.
@@ -142,6 +149,9 @@ class ServiceAccountTenantMembership extends \Google\Protobuf\Internal\Message
      *           outlive it.
      *     @type \Google\Protobuf\Timestamp $created_at
      *     @type \Google\Protobuf\Timestamp $updated_at
+     *     @type bool $every_tenant
+     *           Made by an every-tenant declaration. The declaration itself is the row
+     *           whose target_tenant_id is "*".
      * }
      */
     public function __construct($data = NULL) {
@@ -513,6 +523,34 @@ class ServiceAccountTenantMembership extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkMessage($var, \Google\Protobuf\Timestamp::class);
         $this->updated_at = $var;
+
+        return $this;
+    }
+
+    /**
+     * Made by an every-tenant declaration. The declaration itself is the row
+     * whose target_tenant_id is "*".
+     *
+     * Generated from protobuf field <code>bool every_tenant = 14 [json_name = "everyTenant", (.udb.core.common.v1.pg_column) = {</code>
+     * @return bool
+     */
+    public function getEveryTenant()
+    {
+        return $this->every_tenant;
+    }
+
+    /**
+     * Made by an every-tenant declaration. The declaration itself is the row
+     * whose target_tenant_id is "*".
+     *
+     * Generated from protobuf field <code>bool every_tenant = 14 [json_name = "everyTenant", (.udb.core.common.v1.pg_column) = {</code>
+     * @param bool $var
+     * @return $this
+     */
+    public function setEveryTenant($var)
+    {
+        GPBUtil::checkBool($var);
+        $this->every_tenant = $var;
 
         return $this;
     }

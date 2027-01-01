@@ -15,8 +15,9 @@ option php_namespace = "Udb\\Core\\Webhook\\Entity\\V1";
 
 // ---------------------------------------------------------------------------
 // WebhookDelivery — the durable, tenant-scoped delivery journal (master-plan
-// 9.4). One row per delivery attempt-run of one event to one endpoint: it
-// records the outcome (PENDING | DELIVERED | FAILED | DEAD), the attempt count,
+// 9.4). One row per delivery of one event to one endpoint: it records the
+// state (PENDING = queued to be sent again | FAILED = an attempt failed and
+// another is scheduled | DELIVERED | DEAD = given up), the attempt count,
 // the last HTTP response status / error, and the `X-Udb-Signature` that was
 // sent, so an operator can audit exactly what was delivered where and why a
 // delivery dead-lettered. RLS scopes rows to the current tenant.
@@ -99,4 +100,9 @@ message WebhookDelivery {
   google.protobuf.Timestamp delivered_at = 12 [(udb.core.common.v1.pg_column) = { column_name: "delivered_at" sql_type: "TIMESTAMPTZ" comment: "When the delivery reached a terminal outcome" }];
 
   udb.core.common.v1.AuditInfo audit_info = 13 [(udb.core.common.v1.pg_column) = { column_name: "audit_info" sql_type: "JSONB" not_null: true default_value: "'{}'::jsonb" is_json: true comment: "Audit trail stored as JSON" }];
+
+  // When the next attempt is due; set while the delivery is PENDING or FAILED,
+  // empty once it is DELIVERED or DEAD. `delivered_at` is when it reached that
+  // final state (for DEAD: when the broker gave up).
+  google.protobuf.Timestamp next_attempt_at = 14 [(udb.core.common.v1.pg_column) = { column_name: "next_attempt_at" sql_type: "TIMESTAMPTZ" comment: "When the next delivery attempt is due" }];
 }

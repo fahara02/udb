@@ -450,9 +450,13 @@ type UpdateEndpointRequest struct {
 	MaxAttempts  int32                  `protobuf:"varint,7,opt,name=max_attempts,json=maxAttempts,proto3" json:"max_attempts,omitempty"`
 	// Optional PATCH mask relative to the webhook endpoint resource. When omitted,
 	// legacy clients keep the historical non-empty-field patch behavior.
-	UpdateMask    *fieldmaskpb.FieldMask `protobuf:"bytes,8,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	UpdateMask *fieldmaskpb.FieldMask `protobuf:"bytes,8,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
+	// Send this DEAD delivery of the endpoint again, with a fresh attempt budget.
+	// No other endpoint field may be set in the same call. The delivery worker
+	// sends it on its next pass; ListDeliveries shows it as PENDING until then.
+	RedeliverDeliveryId string `protobuf:"bytes,9,opt,name=redeliver_delivery_id,json=redeliverDeliveryId,proto3" json:"redeliver_delivery_id,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
 }
 
 func (x *UpdateEndpointRequest) Reset() {
@@ -539,6 +543,13 @@ func (x *UpdateEndpointRequest) GetUpdateMask() *fieldmaskpb.FieldMask {
 		return x.UpdateMask
 	}
 	return nil
+}
+
+func (x *UpdateEndpointRequest) GetRedeliverDeliveryId() string {
+	if x != nil {
+		return x.RedeliverDeliveryId
+	}
+	return ""
 }
 
 type UpdateEndpointResponse struct {
@@ -890,7 +901,7 @@ const file_udb_core_webhook_services_v1_webhook_service_proto_rawDesc = "" +
 	"\vtotal_count\x18\x02 \x01(\x05R\n" +
 	"totalCount\x122\n" +
 	"\x05error\x18\x03 \x01(\v2\x1c.udb.core.common.v1.ApiErrorR\x05error\x12&\n" +
-	"\x0fnext_page_token\x18\x04 \x01(\tR\rnextPageToken:\x1e\x9a\xb2\x19\x1a\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\awebhookP\x01\"\xc6\x02\n" +
+	"\x0fnext_page_token\x18\x04 \x01(\tR\rnextPageToken:\x1e\x9a\xb2\x19\x1a\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\awebhookP\x01\"\xfa\x02\n" +
 	"\x15UpdateEndpointRequest\x12\x1b\n" +
 	"\ttenant_id\x18\x01 \x01(\tR\btenantId\x12\x1f\n" +
 	"\vendpoint_id\x18\x02 \x01(\tR\n" +
@@ -901,7 +912,8 @@ const file_udb_core_webhook_services_v1_webhook_service_proto_rawDesc = "" +
 	"\x06active\x18\x06 \x01(\bR\x06active\x12!\n" +
 	"\fmax_attempts\x18\a \x01(\x05R\vmaxAttempts\x12;\n" +
 	"\vupdate_mask\x18\b \x01(\v2\x1a.google.protobuf.FieldMaskR\n" +
-	"updateMask:\x1e\x9a\xb2\x19\x1a\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\awebhookP\x01\"\x86\x01\n" +
+	"updateMask\x122\n" +
+	"\x15redeliver_delivery_id\x18\t \x01(\tR\x13redeliverDeliveryId:\x1e\x9a\xb2\x19\x1a\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\awebhookP\x01\"\x86\x01\n" +
 	"\x16UpdateEndpointResponse\x12\x18\n" +
 	"\amessage\x18\x01 \x01(\tR\amessage\x122\n" +
 	"\x05error\x18\x02 \x01(\v2\x1c.udb.core.common.v1.ApiErrorR\x05error:\x1e\x9a\xb2\x19\x1a\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\awebhookP\x01\"u\n" +
@@ -928,7 +940,7 @@ const file_udb_core_webhook_services_v1_webhook_service_proto_rawDesc = "" +
 	"\vtotal_count\x18\x02 \x01(\x05R\n" +
 	"totalCount\x122\n" +
 	"\x05error\x18\x03 \x01(\v2\x1c.udb.core.common.v1.ApiErrorR\x05error\x12&\n" +
-	"\x0fnext_page_token\x18\x04 \x01(\tR\rnextPageToken:\x1e\x9a\xb2\x19\x1a\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\awebhookP\x012\xa6\x17\n" +
+	"\x0fnext_page_token\x18\x04 \x01(\tR\rnextPageToken:\x1e\x9a\xb2\x19\x1a\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\awebhookP\x012\xa8\x17\n" +
 	"\x0eWebhookService\x12\xe6\x03\n" +
 	"\x0eCreateEndpoint\x123.udb.core.webhook.services.v1.CreateEndpointRequest\x1a4.udb.core.webhook.services.v1.CreateEndpointResponse\"\xe8\x02\xca\xf3\x18@\b\x02\x1a\x1budb:webhook:create-endpoint \x01J\x02\x01\x02j\x16webhook.CreateEndpoint\x90\x01\x01\xd2\xf3\x18\x06\b\x01\x10\x01 \x01\xda\xf3\x18B\b\x01\x12\x0fcreate_endpoint\x1a\x03udb(\xb0\xea\x010\x03@\x01J\awebhookP\x01Z\x15createWebhookEndpoint\xea\xf3\x18g\n" +
 	"\x16webhook.CreateEndpoint\x12\x1fudb.webhook.endpoint.created.v1\x1a\vendpoint_id\"\bstandard*\rat_least_once2\x06stable\xf2\xf3\x18A\n" +
@@ -936,14 +948,14 @@ const file_udb_core_webhook_services_v1_webhook_service_proto_rawDesc = "" +
 	"\vGetEndpoint\x120.udb.core.webhook.services.v1.GetEndpointRequest\x1a1.udb.core.webhook.services.v1.GetEndpointResponse\"\xfc\x01\xca\xf3\x18:\b\x02\x1a\x18udb:webhook:get-endpoint \x01J\x02\x01\x02j\x13webhook.GetEndpoint\x90\x01\x01\xd2\xf3\x18\x06\b\x01\x10\x01 \x01\xda\xf3\x18<\b\x01\x12\fget_endpoint\x1a\x03udb(\xb0\xea\x010\x03@\x01J\awebhookP\x01Z\x12getWebhookEndpoint\xf2\xf3\x18A\n" +
 	"\awebhook\x1a\bpostgres2\x1bUDB_NATIVE_SERVICES_ENABLED2\x0fUDB_GRPC_TARGET\xf8\xf3\x18\x01\x82\xd3\xe4\x93\x02%\x12#/v1/webhook/endpoints/{endpoint_id}\x12\xf1\x02\n" +
 	"\rListEndpoints\x122.udb.core.webhook.services.v1.ListEndpointsRequest\x1a3.udb.core.webhook.services.v1.ListEndpointsResponse\"\xf6\x01\xca\xf3\x18>\b\x02\x1a\x1audb:webhook:list-endpoints \x01J\x02\x01\x02j\x15webhook.ListEndpoints\x90\x01\x01\xd2\xf3\x18\x06\b\x01\x10\x01 \x01\xda\xf3\x18@\b\x01\x12\x0elist_endpoints\x1a\x03udb(\xb0\xea\x010\x03@\x01J\awebhookP\x01Z\x14listWebhookEndpoints\xf2\xf3\x18A\n" +
-	"\awebhook\x1a\bpostgres2\x1bUDB_NATIVE_SERVICES_ENABLED2\x0fUDB_GRPC_TARGET\xf8\xf3\x18\x01\x82\xd3\xe4\x93\x02\x17\x12\x15/v1/webhook/endpoints\x12\xf4\x03\n" +
-	"\x0eUpdateEndpoint\x123.udb.core.webhook.services.v1.UpdateEndpointRequest\x1a4.udb.core.webhook.services.v1.UpdateEndpointResponse\"\xf6\x02\xca\xf3\x18@\b\x02\x1a\x1budb:webhook:update-endpoint \x01J\x02\x01\x02j\x16webhook.UpdateEndpoint\x90\x01\x01\xd2\xf3\x18\x06\b\x01\x10\x01 \x01\xda\xf3\x18B\b\x01\x12\x0fupdate_endpoint\x1a\x03udb(\xb0\xea\x010\x03@\x01J\awebhookP\x01Z\x15updateWebhookEndpoint\xea\xf3\x18g\n" +
+	"\awebhook\x1a\bpostgres2\x1bUDB_NATIVE_SERVICES_ENABLED2\x0fUDB_GRPC_TARGET\xf8\xf3\x18\x01\x82\xd3\xe4\x93\x02\x17\x12\x15/v1/webhook/endpoints\x12\xf5\x03\n" +
+	"\x0eUpdateEndpoint\x123.udb.core.webhook.services.v1.UpdateEndpointRequest\x1a4.udb.core.webhook.services.v1.UpdateEndpointResponse\"\xf7\x02\xca\xf3\x18A\b\x02\x1a\x1budb:webhook:update-endpoint \x01J\x03\x01\x02\x04j\x16webhook.UpdateEndpoint\x90\x01\x01\xd2\xf3\x18\x06\b\x01\x10\x01 \x01\xda\xf3\x18B\b\x01\x12\x0fupdate_endpoint\x1a\x03udb(\xb0\xea\x010\x03@\x01J\awebhookP\x01Z\x15updateWebhookEndpoint\xea\xf3\x18g\n" +
 	"\x16webhook.UpdateEndpoint\x12\x1fudb.webhook.endpoint.updated.v1\x1a\vendpoint_id\"\bstandard*\rat_least_once2\x06stable\xf2\xf3\x18A\n" +
 	"\awebhook\x1a\bpostgres2\x1bUDB_NATIVE_SERVICES_ENABLED2\x0fUDB_GRPC_TARGET\xf8\xf3\x18\x02\x82\xd3\xe4\x93\x02(:\x01*2#/v1/webhook/endpoints/{endpoint_id}\x12\xf1\x03\n" +
 	"\x0eDeleteEndpoint\x123.udb.core.webhook.services.v1.DeleteEndpointRequest\x1a4.udb.core.webhook.services.v1.DeleteEndpointResponse\"\xf3\x02\xca\xf3\x18@\b\x02\x1a\x1budb:webhook:delete-endpoint \x01J\x02\x01\x02j\x16webhook.DeleteEndpoint\x90\x01\x01\xd2\xf3\x18\x06\b\x01\x10\x01 \x01\xda\xf3\x18B\b\x01\x12\x0fdelete_endpoint\x1a\x03udb(\xb0\xea\x010\x03@\x01J\awebhookP\x01Z\x15deleteWebhookEndpoint\xea\xf3\x18g\n" +
 	"\x16webhook.DeleteEndpoint\x12\x1fudb.webhook.endpoint.deleted.v1\x1a\vendpoint_id\"\bstandard*\rat_least_once2\x06stable\xf2\xf3\x18A\n" +
-	"\awebhook\x1a\bpostgres2\x1bUDB_NATIVE_SERVICES_ENABLED2\x0fUDB_GRPC_TARGET\xf8\xf3\x18\x03\x82\xd3\xe4\x93\x02%*#/v1/webhook/endpoints/{endpoint_id}\x12\xf9\x02\n" +
-	"\x0eListDeliveries\x123.udb.core.webhook.services.v1.ListDeliveriesRequest\x1a4.udb.core.webhook.services.v1.ListDeliveriesResponse\"\xfb\x01\xca\xf3\x18@\b\x02\x1a\x1budb:webhook:list-deliveries \x01J\x02\x01\x02j\x16webhook.ListDeliveries\x90\x01\x01\xd2\xf3\x18\x06\b\x01\x10\x01 \x01\xda\xf3\x18B\b\x01\x12\x0flist_deliveries\x1a\x03udb(\xb0\xea\x010\x03@\x01J\awebhookP\x01Z\x15listWebhookDeliveries\xf2\xf3\x18A\n" +
+	"\awebhook\x1a\bpostgres2\x1bUDB_NATIVE_SERVICES_ENABLED2\x0fUDB_GRPC_TARGET\xf8\xf3\x18\x03\x82\xd3\xe4\x93\x02%*#/v1/webhook/endpoints/{endpoint_id}\x12\xfa\x02\n" +
+	"\x0eListDeliveries\x123.udb.core.webhook.services.v1.ListDeliveriesRequest\x1a4.udb.core.webhook.services.v1.ListDeliveriesResponse\"\xfc\x01\xca\xf3\x18A\b\x02\x1a\x1budb:webhook:list-deliveries \x01J\x03\x01\x02\x04j\x16webhook.ListDeliveries\x90\x01\x01\xd2\xf3\x18\x06\b\x01\x10\x01 \x01\xda\xf3\x18B\b\x01\x12\x0flist_deliveries\x1a\x03udb(\xb0\xea\x010\x03@\x01J\awebhookP\x01Z\x15listWebhookDeliveries\xf2\xf3\x18A\n" +
 	"\awebhook\x1a\bpostgres2\x1bUDB_NATIVE_SERVICES_ENABLED2\x0fUDB_GRPC_TARGET\xf8\xf3\x18\x01\x82\xd3\xe4\x93\x02\x18\x12\x16/v1/webhook/deliveries\x1a\xdb\x02\xca\xf0\x19b\n" +
 	"\awebhook\x12\awebhook\x1a\awebhook\"\bWebhooks*\awebhook0\x018\x01h\x01z\awebhook\x82\x01\awebhook\x8a\x01\awebhook\x92\x01\x0enative.webhook\xd2\xf0\x19\x1a\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\awebhookP\x01\xda\xf0\x19\x8d\x01\n" +
 	"\awebhook\x12\x12udb/native/webhook\x1a\x1bUDB_NATIVE_SERVICES_ENABLED\x1a\x0fUDB_GRPC_TARGET\"\x19udb.native.webhook.config:\awebhookJ\vUDB_API_KEYZ\x0fudb native lint\xe2\xf0\x19A\n" +

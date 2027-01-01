@@ -64,9 +64,12 @@ type ServiceAccountTenantMembership struct {
 	Reason     string `protobuf:"bytes,10,opt,name=reason,proto3" json:"reason,omitempty"`
 	// Hard end of the membership: at most one year after approval. Tokens never
 	// outlive it.
-	ExpiresAt     *timestamppb.Timestamp `protobuf:"bytes,11,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
-	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,12,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
-	UpdatedAt     *timestamppb.Timestamp `protobuf:"bytes,13,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	ExpiresAt *timestamppb.Timestamp `protobuf:"bytes,11,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	CreatedAt *timestamppb.Timestamp `protobuf:"bytes,12,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	UpdatedAt *timestamppb.Timestamp `protobuf:"bytes,13,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	// Made by an every-tenant declaration. The declaration itself is the row
+	// whose target_tenant_id is "*".
+	EveryTenant   bool `protobuf:"varint,14,opt,name=every_tenant,json=everyTenant,proto3" json:"every_tenant,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -192,11 +195,18 @@ func (x *ServiceAccountTenantMembership) GetUpdatedAt() *timestamppb.Timestamp {
 	return nil
 }
 
+func (x *ServiceAccountTenantMembership) GetEveryTenant() bool {
+	if x != nil {
+		return x.EveryTenant
+	}
+	return false
+}
+
 var File_udb_core_authn_entity_v1_service_account_tenant_membership_proto protoreflect.FileDescriptor
 
 const file_udb_core_authn_entity_v1_service_account_tenant_membership_proto_rawDesc = "" +
 	"\n" +
-	"@udb/core/authn/entity/v1/service_account_tenant_membership.proto\x12\x18udb.core.authn.entity.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1budb/core/common/v1/db.proto\x1a!udb/core/common/v1/security.proto\"\xeb\x0f\n" +
+	"@udb/core/authn/entity/v1/service_account_tenant_membership.proto\x12\x18udb.core.authn.entity.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1budb/core/common/v1/db.proto\x1a!udb/core/common/v1/security.proto\"\xb4\x10\n" +
 	"\x1eServiceAccountTenantMembership\x12U\n" +
 	"\rmembership_id\x18\x01 \x01(\tB0\x82\xb7\x18,\n" +
 	"\rmembership_id\x12\x04UUID\x18\x01(\x01:\x11gen_random_uuid()R\fmembershipId\x12\xa4\x01\n" +
@@ -236,7 +246,9 @@ const file_udb_core_authn_entity_v1_service_account_tenant_membership_proto_rawD
 	"\n" +
 	"updated_at\x18\r \x01(\v2\x1a.google.protobuf.TimestampB&\x82\xb7\x18\"\n" +
 	"\n" +
-	"updated_at\x12\vTIMESTAMPTZ\x18\x01:\x05now()R\tupdatedAt:\xac\x05\xfa\xb6\x18\x8c\x04\n" +
+	"updated_at\x12\vTIMESTAMPTZ\x18\x01:\x05now()R\tupdatedAt\x12G\n" +
+	"\fevery_tenant\x18\x0e \x01(\bB$\x82\xb7\x18 \n" +
+	"\fevery_tenant\x12\aBOOLEAN\x18\x01:\x05falseR\veveryTenant:\xac\x05\xfa\xb6\x18\x8c\x04\n" +
 	"\"service_account_tenant_memberships\x12\tudb_authn\x18\x1c \x01*dTarget-tenant approvals letting a service account exchange its home bearer for a target-tenant token8\x01@\x01b\xa0\x01\n" +
 	"\x10tenant_isolation\x1a\x89\x01((target_tenant_id::text = current_setting('app.current_tenant_id', true)::text) OR current_setting('app.platform_admin', true) = 'true')(\x01\x8a\x01x\n" +
 	",idx_service_account_tenant_memberships_scope\x12\x05BTREE\x18\x01:\x11status = 'ACTIVE'Z\auser_idZ\x10target_tenant_idZ\x11target_project_id\xea\x01\aprimary\xf2\x010udb.authn.service_account_tenant_memberships.cdc\xfa\x01\x11authn:grants:read\x8a\xb2\x19\x96\x01\n" +

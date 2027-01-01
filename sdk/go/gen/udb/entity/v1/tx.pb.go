@@ -146,8 +146,12 @@ type Mutation struct {
 	// Upsert conflict target, with the same semantics as UpsertRequest. Ignored
 	// values are never accepted: only an upsert may set this field.
 	ConflictFields []string `protobuf:"bytes,22,rep,name=conflict_fields,json=conflictFields,proto3" json:"conflict_fields,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// As UpsertRequest.skip_unchanged and UpdateRequest.skip_unchanged: only an
+	// upsert or update may set it, and its status then has `unchanged` set. No
+	// change event is made for an unchanged row, also under `cdc_required`.
+	SkipUnchanged bool `protobuf:"varint,23,opt,name=skip_unchanged,json=skipUnchanged,proto3" json:"skip_unchanged,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *Mutation) Reset() {
@@ -334,6 +338,13 @@ func (x *Mutation) GetConflictFields() []string {
 	return nil
 }
 
+func (x *Mutation) GetSkipUnchanged() bool {
+	if x != nil {
+		return x.SkipUnchanged
+	}
+	return false
+}
+
 type TxStatus struct {
 	state      protoimpl.MessageState `protogen:"open.v1"`
 	State      TxStatus_State         `protobuf:"varint,1,opt,name=state,proto3,enum=udb.entity.v1.TxStatus_State" json:"state,omitempty"`
@@ -348,8 +359,11 @@ type TxStatus struct {
 	WriteReceipt *WriteReceipt `protobuf:"bytes,5,opt,name=write_receipt,json=writeReceipt,proto3" json:"write_receipt,omitempty"`
 	// Original refusal, also carried in the terminal gRPC trailer. Classify this
 	// detail/code instead of matching the human-readable message.
-	ErrorDetail   *ErrorDetail `protobuf:"bytes,6,opt,name=error_detail,json=errorDetail,proto3" json:"error_detail,omitempty"`
-	Code          int32        `protobuf:"varint,7,opt,name=code,proto3" json:"code,omitempty"`
+	ErrorDetail *ErrorDetail `protobuf:"bytes,6,opt,name=error_detail,json=errorDetail,proto3" json:"error_detail,omitempty"`
+	Code        int32        `protobuf:"varint,7,opt,name=code,proto3" json:"code,omitempty"`
+	// The mutation asked for `skip_unchanged` and its row already held every
+	// value sent: nothing was written for it.
+	Unchanged     bool `protobuf:"varint,8,opt,name=unchanged,proto3" json:"unchanged,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -433,11 +447,18 @@ func (x *TxStatus) GetCode() int32 {
 	return 0
 }
 
+func (x *TxStatus) GetUnchanged() bool {
+	if x != nil {
+		return x.Unchanged
+	}
+	return false
+}
+
 var File_udb_entity_v1_tx_proto protoreflect.FileDescriptor
 
 const file_udb_entity_v1_tx_proto_rawDesc = "" +
 	"\n" +
-	"\x16udb/entity/v1/tx.proto\x12\rudb.entity.v1\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1budb/entity/v1/context.proto\x1a\x1audb/entity/v1/vector.proto\x1a\x1eudb/entity/v1/relational.proto\x1a\x1fudb/entity/v1/consistency.proto\x1a\x19udb/entity/v1/error.proto\"\x86\a\n" +
+	"\x16udb/entity/v1/tx.proto\x12\rudb.entity.v1\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1budb/entity/v1/context.proto\x1a\x1audb/entity/v1/vector.proto\x1a\x1eudb/entity/v1/relational.proto\x1a\x1fudb/entity/v1/consistency.proto\x1a\x19udb/entity/v1/error.proto\"\xad\a\n" +
 	"\bMutation\x127\n" +
 	"\acontext\x18\x01 \x01(\v2\x1d.udb.entity.v1.RequestContextR\acontext\x12\x13\n" +
 	"\x05tx_id\x18\x02 \x01(\tR\x04txId\x12\x1c\n" +
@@ -468,7 +489,8 @@ const file_udb_entity_v1_tx_proto_rawDesc = "" +
 	"\bexpected\x18\x13 \x01(\v2\x17.google.protobuf.StructR\bexpected\x12!\n" +
 	"\fcdc_required\x18\x14 \x01(\bR\vcdcRequired\x12)\n" +
 	"\x10require_affected\x18\x15 \x01(\rR\x0frequireAffected\x12'\n" +
-	"\x0fconflict_fields\x18\x16 \x03(\tR\x0econflictFields\"\xa0\x03\n" +
+	"\x0fconflict_fields\x18\x16 \x03(\tR\x0econflictFields\x12%\n" +
+	"\x0eskip_unchanged\x18\x17 \x01(\bR\rskipUnchanged\"\xbe\x03\n" +
 	"\bTxStatus\x123\n" +
 	"\x05state\x18\x01 \x01(\x0e2\x1d.udb.entity.v1.TxStatus.StateR\x05state\x12\x13\n" +
 	"\x05tx_id\x18\x02 \x01(\tR\x04txId\x12\x1f\n" +
@@ -477,7 +499,8 @@ const file_udb_entity_v1_tx_proto_rawDesc = "" +
 	"\amessage\x18\x04 \x01(\tR\amessage\x12@\n" +
 	"\rwrite_receipt\x18\x05 \x01(\v2\x1b.udb.entity.v1.WriteReceiptR\fwriteReceipt\x12=\n" +
 	"\ferror_detail\x18\x06 \x01(\v2\x1a.udb.entity.v1.ErrorDetailR\verrorDetail\x12\x12\n" +
-	"\x04code\x18\a \x01(\x05R\x04code\"z\n" +
+	"\x04code\x18\a \x01(\x05R\x04code\x12\x1c\n" +
+	"\tunchanged\x18\b \x01(\bR\tunchanged\"z\n" +
 	"\x05State\x12\x18\n" +
 	"\x14TX_STATE_UNSPECIFIED\x10\x00\x12\x11\n" +
 	"\rTX_STATE_OPEN\x10\x01\x12\x16\n" +

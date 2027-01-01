@@ -90,6 +90,8 @@ class WebhookServiceServicer(object):
 
     def UpdateEndpoint(self, request, context):
         """Update an endpoint. A changed URL is SSRF-revalidated before it is stored.
+        With `redeliver_delivery_id` set, the call instead queues that abandoned
+        (DEAD) delivery of the endpoint to be sent again.
         """
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
         context.set_details('Method not implemented!')
@@ -104,7 +106,8 @@ class WebhookServiceServicer(object):
 
     def ListDeliveries(self, request, context):
         """List the delivery journal for a tenant, optionally narrowed to one endpoint
-        or one delivery status.
+        or one delivery status. A delivery that still has tries left is listed as
+        FAILED with its attempt count, last failure and next try.
         """
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
         context.set_details('Method not implemented!')

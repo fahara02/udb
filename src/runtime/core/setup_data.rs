@@ -1756,6 +1756,13 @@ impl DataBrokerRuntime {
         insert_only: bool,
     ) -> Result<MutationResponse, tonic::Status> {
         if insert_only {
+            if request.skip_unchanged {
+                return Err(setup_data_invalid_field(
+                    "skip_unchanged",
+                    "must be false for Insert",
+                    "Insert creates a new row and has none to compare; use Upsert",
+                ));
+            }
             if !request.conflict_fields.is_empty() {
                 return Err(setup_data_invalid_field(
                     "conflict_fields",
@@ -1912,6 +1919,42 @@ impl DataBrokerRuntime {
         // No-op (zero extra SQL) when `expected` is unset — the hot path.
         self.enforce_upsert_precondition(&mut tx, table, &request, &record, &context)
             .await?;
+        if request.skip_unchanged {
+            let resolver = crate::planning::broker::column_resolver(table);
+            let key_columns: Vec<String> = if request.conflict_fields.is_empty() {
+                table.primary_key.clone()
+            } else {
+                request
+                    .conflict_fields
+                    .iter()
+                    .map(|field| crate::planning::broker::resolve_column(&resolver, field))
+                    .collect()
+            };
+            let key_values = record_values(&record, &key_columns)?;
+            if let Some(row) = self
+                .unchanged_row(&mut tx, table, &key_columns, &key_values, &record, &context)
+                .await?
+            {
+                return self
+                    .finish_unchanged_write(
+                        tx,
+                        manifest,
+                        table,
+                        &request.message_type,
+                        &context,
+                        UnchangedWrite {
+                            row,
+                            identity: record,
+                            identity_fields: &request.conflict_fields,
+                            key_columns,
+                            key_values,
+                            return_record: request.return_record,
+                            dedup: dedup_ctx,
+                        },
+                    )
+                    .await;
+            }
+        }
         let encrypted_record = self.encrypt_record_for_table(table, &record)?;
         // 2.4 merge: lower the ALREADY key-normalized, encrypted record so the
         // compiled parameter values match what the planner path binds; the
@@ -2366,6 +2409,198 @@ impl DataBrokerRuntime {
         Ok(())
     }
 
+    /// The current row, locked, when a write of `wanted` would change nothing in it.
+    ///
+    /// Compared by column type, like `expected`. Columns the write would not
+    /// touch (server-owned ones, those fixed at insert, the scope columns of the
+    /// lookup) do not count. `None` means "write as usual": no such row, a
+    /// soft-deleted one (the write would revive it), or a value that differs or
+    /// cannot be compared.
+    pub(super) async fn unchanged_row(
+        &self,
+        tx: &mut sqlx::Transaction<'_, sqlx::Postgres>,
+        table: &ManifestTable,
+        key_columns: &[String],
+        key_values: &[JsonValue],
+        wanted: &JsonValue,
+        context: &RequestContext,
+    ) -> Result<Option<JsonValue>, tonic::Status> {
+        if key_columns.is_empty() || key_values.iter().any(JsonValue::is_null) {
+            return Ok(None);
+        }
+        let Some(row) = self
+            .read_locked_row_json(tx, table, key_columns, key_values, context)
+            .await?
+        else {
+            return Ok(None);
+        };
+        Ok(row_already_holds(table, &row, wanted).then_some(row))
+    }
+
+    /// [`Self::unchanged_row`] for an update: the filter must be exactly one key,
+    /// because a further condition would have to be judged here a second time.
+    /// The update is planned first, so its refusals (unknown column, missing
+    /// scope) stay the same whether or not the row would change.
+    #[allow(clippy::too_many_arguments, clippy::type_complexity)]
+    pub(super) async fn unchanged_update_row(
+        &self,
+        tx: &mut sqlx::Transaction<'_, sqlx::Postgres>,
+        manifest: &CatalogManifest,
+        message_type: &str,
+        filter: &JsonValue,
+        changes: &JsonValue,
+        increments: &[(String, f64)],
+        context: &RequestContext,
+    ) -> Result<Option<(Vec<String>, Vec<JsonValue>, JsonValue)>, tonic::Status> {
+        if !increments.is_empty() {
+            return Err(setup_data_invalid_field(
+                "skip_unchanged",
+                "cannot be combined with increments",
+                "skip_unchanged compares fixed values; an increment always changes the row",
+            ));
+        }
+        let plan = crate::planning::broker::build_update_plan(
+            manifest,
+            &crate::planning::broker::UpdatePlanRequest {
+                context: context.clone(),
+                message_type: message_type.to_string(),
+                filter: filter.clone(),
+                changes: changes.clone(),
+                increments: Vec::new(),
+                return_record: false,
+            },
+        );
+        reject_plan(&plan.errors)?;
+        let table = resolve_table_for_message(manifest, message_type)
+            .map_err(|_| message_type_lookup_status(manifest, message_type))?;
+        let resolver = crate::planning::broker::column_resolver(table);
+        let normalized_filter = crate::planning::broker::normalize_filter_keys(&resolver, filter);
+        let (key_columns, key_values) = conditional_mutation_key(table, &normalized_filter)?;
+        if let Some(extra) = filter_column_beyond_key(table, &normalized_filter, &key_columns) {
+            return Err(setup_data_invalid_field(
+                "skip_unchanged",
+                "needs a filter that is exactly the primary key or a declared unique key",
+                format!(
+                    "skip_unchanged needs a filter of exactly one key; `{extra}` is a further condition"
+                ),
+            ));
+        }
+        let wanted = crate::broker::normalize_record_keys(table, changes);
+        crate::runtime::executor_utils::validate_client_encrypted_write(&table.columns, &wanted)?;
+        Ok(self
+            .unchanged_row(tx, table, &key_columns, &key_values, &wanted, context)
+            .await?
+            .map(|row| (key_columns, key_values, row)))
+    }
+
+    /// Answer a write that changed nothing. The transaction only commits the
+    /// idempotency receipt, so no cache, projection, event or audit work follows.
+    async fn finish_unchanged_write(
+        &self,
+        mut tx: sqlx::Transaction<'_, sqlx::Postgres>,
+        manifest: &CatalogManifest,
+        table: &ManifestTable,
+        message_type: &str,
+        context: &RequestContext,
+        write: UnchangedWrite<'_>,
+    ) -> Result<MutationResponse, tonic::Status> {
+        let record_json = if write.return_record {
+            // Read again for the caller: the comparison saw unmasked values.
+            let (sql, columns, values) =
+                scoped_locked_row_lookup(table, &write.key_columns, &write.key_values, context);
+            let row = bind_values(sqlx::query(&sql), table, &columns, &values)?
+                .fetch_one(&mut *tx)
+                .await
+                .map_err(|err| {
+                    crate::runtime::executor_utils::sqlx_error_to_status(
+                        "unchanged row read failed",
+                        &err,
+                    )
+                })?;
+            let record_set = rows_to_record_set(
+                vec![row],
+                Some(table),
+                crate::runtime::core::PiiMasking::ClientVisible,
+                context,
+                self.encryption.as_ref(),
+                &self.encryption_metrics,
+            )?;
+            returned_record_json_or_status(&record_set.records_json)?
+        } else {
+            Vec::new()
+        };
+        let key: Vec<JsonValue> = table
+            .primary_key
+            .iter()
+            .map(|column| write.row.get(column).cloned().unwrap_or(JsonValue::Null))
+            .collect();
+        let revision = if key.is_empty() || key.iter().any(JsonValue::is_null) {
+            None
+        } else {
+            let config = crate::runtime::system::SystemCatalogConfig::current();
+            let revision_key = row_revision_key(
+                &context.tenant_id,
+                &context.project_id,
+                message_type,
+                &pk_tuple_canonical(&key),
+            );
+            sqlx::query_scalar::<_, i64>(&format!(
+                "SELECT revision FROM {} WHERE revision_key = $1",
+                config.row_revisions_relation()
+            ))
+            .bind(&revision_key)
+            .fetch_optional(&mut *tx)
+            .await
+            .map_err(|err| row_revision_store_status("row_revision_lookup", &err))?
+        };
+        let receipt = match self.default_system_stores_clone() {
+            Some(store) => {
+                crate::runtime::consistency_fence::build_write_receipt(
+                    store.as_ref(),
+                    &manifest.checksum_sha256,
+                    Vec::new(),
+                )
+                .await
+            }
+            None => crate::runtime::consistency::WriteReceipt {
+                source_lsn: String::new(),
+                outbox_seq: 0,
+                projection_task_ids: Vec::new(),
+                manifest_checksum: manifest.checksum_sha256.clone(),
+                written_at_unix_ms: unix_millis(),
+            },
+        };
+        let resource_uri = mutation_response_resource_uri_or_fallback(
+            context,
+            message_type,
+            table,
+            &write.identity,
+            &format!("sql://{}/{}", table.schema, table.table),
+            write.dedup.is_some(),
+            write.identity_fields,
+        )?;
+        let response = MutationResponse {
+            mutation_id: Uuid::new_v4().to_string(),
+            resource_uri,
+            record_json,
+            write_receipt_json: write_receipt_json_or_status(&receipt)?,
+            write_receipt: Some(receipt.to_proto()),
+            revision: revision.map(|value| value.to_string()).unwrap_or_default(),
+            unchanged: true,
+            ..MutationResponse::default()
+        };
+        if let Some(dedup) = write.dedup.as_ref() {
+            persist_idempotency_response_in_tx(&mut tx, dedup, &response).await?;
+        }
+        tx.commit().await.map_err(|err| {
+            crate::runtime::executor_utils::sqlx_error_to_status(
+                "PostgreSQL commit of an unchanged write failed",
+                &err,
+            )
+        })?;
+        Ok(response)
+    }
+
     /// gate 25 (lock-fencing-at-commit): validate a caller's `fencing_token` for
     /// `lock_name` against the LockService's durable lock row, IN THE CALLER'S
     /// write transaction. No-op when `lock_name` is empty (fencing not requested).
@@ -2516,7 +2751,7 @@ impl DataBrokerRuntime {
         Ok(rows.into_iter().collect())
     }
 
-    /// mutations→CDC (bug_report.md §R "kafka is not used"): emit a transactional
+    /// mutations→CDC: emit a transactional
     /// outbox change event for a CDC-enabled entity, IN THE GIVEN TX so it is
     /// atomic with the data write. No-op when the entity has no `cdc_topic`, or
     /// when a tenant-scoped (`udb.*`) topic has no tenant to scope the event to
@@ -3577,6 +3812,39 @@ impl DataBrokerRuntime {
                 &guards.expected_revision,
             )
             .await?;
+        }
+        if guards.skip_unchanged
+            && let Some((key_columns, key_values, row)) = self
+                .unchanged_update_row(
+                    &mut tx,
+                    manifest,
+                    message_type,
+                    &filter,
+                    &changes,
+                    &increments,
+                    &context,
+                )
+                .await?
+        {
+            enforce_require_affected(guards.require_affected, 1)?;
+            return self
+                .finish_unchanged_write(
+                    tx,
+                    manifest,
+                    table,
+                    message_type,
+                    &context,
+                    UnchangedWrite {
+                        row,
+                        identity: filter,
+                        identity_fields: &[],
+                        key_columns,
+                        key_values,
+                        return_record,
+                        dedup: dedup_ctx,
+                    },
+                )
+                .await;
         }
         // Plan → bind → execute → projection enqueue → CDC emit, shared verbatim
         // with the BeginTx `update` operation so neither path can drift on the
@@ -6277,6 +6545,70 @@ pub(crate) struct MutationGuards {
     pub(crate) fencing_token: i64,
     /// Exact number of rows the write must change; 0 = not checked.
     pub(crate) require_affected: u32,
+    /// Write nothing when the row already holds every value sent (update only).
+    pub(crate) skip_unchanged: bool,
+}
+
+/// What [`DataBrokerRuntime::finish_unchanged_write`] answers with.
+struct UnchangedWrite<'a> {
+    /// The current row, unmasked.
+    row: JsonValue,
+    /// The record or filter that names the row in the answer.
+    identity: JsonValue,
+    identity_fields: &'a [String],
+    key_columns: Vec<String>,
+    key_values: Vec<JsonValue>,
+    return_record: bool,
+    dedup: Option<IdempotencyPersistContext>,
+}
+
+/// Whether `row` already holds every value of `wanted` that a write would set.
+fn row_already_holds(table: &ManifestTable, row: &JsonValue, wanted: &JsonValue) -> bool {
+    let (Some(row), Some(wanted)) = (row.as_object(), wanted.as_object()) else {
+        return false;
+    };
+    let tombstone = table.soft_delete_column.trim().to_ascii_lowercase();
+    if table.soft_delete
+        && !wanted.contains_key(&tombstone)
+        && row.get(&tombstone).is_none_or(|value| !value.is_null())
+    {
+        return false;
+    }
+    wanted.iter().all(|(column, want)| {
+        if crate::planning::broker::is_server_owned_column(table, column)
+            || crate::planning::broker::is_update_excluded_column(table, column)
+        {
+            return true;
+        }
+        // A column the read did not return cannot be called equal.
+        row.get(column).is_some_and(|have| {
+            typed_values_match(have, want, cas_column_sql_type(Some(table), column, column))
+        })
+    })
+}
+
+/// The first condition of `filter` that is neither part of the key nor the
+/// caller's own tenant or project.
+fn filter_column_beyond_key(
+    table: &ManifestTable,
+    filter: &JsonValue,
+    key_columns: &[String],
+) -> Option<String> {
+    let scope = [
+        crate::generation::sql::resolve_tenant_column(table),
+        crate::generation::sql::resolve_project_column(table),
+    ];
+    filter
+        .as_object()?
+        .keys()
+        .find(|name| {
+            !key_columns.contains(name)
+                && !scope
+                    .iter()
+                    .flatten()
+                    .any(|column| *column == name.as_str())
+        })
+        .cloned()
 }
 
 /// Whether a read must be served from the primary, and therefore never from
@@ -6545,6 +6877,81 @@ fn scoped_locked_row_lookup(
         table = table.table,
     );
     (sql, bind_columns, bind_row_values)
+}
+
+#[cfg(test)]
+mod skip_unchanged_tests {
+    use super::{filter_column_beyond_key, row_already_holds};
+    use crate::generation::{ManifestColumn, ManifestTable};
+    use serde_json::json;
+
+    fn table() -> ManifestTable {
+        let column = |name: &str, sql_type: &str| ManifestColumn {
+            field_name: name.to_string(),
+            column_name: name.to_string(),
+            sql_type: sql_type.to_string(),
+            is_primary: name == "id",
+            is_tenant_column: name == "tenant_id",
+            ..ManifestColumn::default()
+        };
+        ManifestTable {
+            primary_key: vec!["id".to_string()],
+            columns: vec![
+                column("id", "TEXT"),
+                column("tenant_id", "TEXT"),
+                column("price", "NUMERIC(10,2)"),
+                column("seen_at", "TIMESTAMPTZ"),
+                column("deleted_at", "TIMESTAMPTZ"),
+            ],
+            soft_delete: true,
+            soft_delete_column: "deleted_at".to_string(),
+            ..ManifestTable::default()
+        }
+    }
+
+    #[test]
+    fn values_compare_by_column_type_and_unknown_is_never_equal() {
+        let row = json!({
+            "id": "w1", "price": 10.5, "seen_at": "2027-01-01T00:00:00+00:00", "deleted_at": null,
+        });
+        for same in [
+            json!({"id": "w1"}),
+            json!({"price": "10.50"}),
+            json!({"seen_at": "2027-01-01T00:00:00Z"}),
+        ] {
+            assert!(row_already_holds(&table(), &row, &same), "{same}");
+        }
+        for differs in [
+            json!({"price": 11}),
+            json!({"price": null}),
+            json!({"not_read": "x"}),
+            json!("not a record"),
+        ] {
+            assert!(!row_already_holds(&table(), &row, &differs), "{differs}");
+        }
+    }
+
+    #[test]
+    fn a_deleted_row_or_one_without_its_marker_is_not_the_same() {
+        let wanted = json!({"id": "w1"});
+        for row in [
+            json!({"id": "w1", "deleted_at": "2027-01-01T00:00:00Z"}),
+            json!({"id": "w1"}),
+        ] {
+            assert!(!row_already_holds(&table(), &row, &wanted), "{row}");
+        }
+    }
+
+    #[test]
+    fn a_condition_beside_the_key_is_named() {
+        let key = ["id".to_string()];
+        let beyond = |filter| filter_column_beyond_key(&table(), &filter, &key);
+        assert_eq!(beyond(json!({"id": "w1", "tenant_id": "t"})), None);
+        assert_eq!(
+            beyond(json!({"id": "w1", "price": 1})).as_deref(),
+            Some("price")
+        );
+    }
 }
 
 #[cfg(test)]
@@ -7332,6 +7739,7 @@ pub(super) enum RelationalTxIdempotency {
     Replay {
         mutation_id: String,
         affected_rows: u64,
+        unchanged: bool,
     },
 }
 
@@ -7373,6 +7781,9 @@ impl DataBrokerRuntime {
             "require_affected": mutation.require_affected,
             "cdc_required": mutation.cdc_required,
         });
+        if mutation.skip_unchanged {
+            authoritative["skip_unchanged"] = JsonValue::Bool(true);
+        }
         if operation == "upsert" {
             authoritative["record"] =
                 crate::broker::normalize_record_keys(table, &mutation_record_json(mutation)?);
@@ -7457,6 +7868,11 @@ impl DataBrokerRuntime {
             return Ok(RelationalTxIdempotency::Replay {
                 mutation_id: idempotency_replay_mutation_id(prior)?,
                 affected_rows: idempotency_replay_i64(prior, "affected_rows")? as u64,
+                // Absent in receipts of earlier versions, which had no such write.
+                unchanged: prior
+                    .get("unchanged")
+                    .and_then(JsonValue::as_bool)
+                    .unwrap_or(false),
             });
         }
         Ok(RelationalTxIdempotency::Fresh(
@@ -7477,6 +7893,7 @@ pub(super) async fn persist_relational_tx_idempotency(
     claim: &RelationalTxIdempotency,
     mutation_id: &str,
     affected_rows: u64,
+    unchanged: bool,
 ) -> Result<(), tonic::Status> {
     let RelationalTxIdempotency::Fresh(RelationalTxIdempotencyContext(context)) = claim else {
         return Ok(());
@@ -7484,7 +7901,7 @@ pub(super) async fn persist_relational_tx_idempotency(
     let affected_rows = i64::try_from(affected_rows).map_err(|_| {
         idempotency_replay_response_status("affected_rows exceeds signed integer range")
     })?;
-    let summary = serde_json::json!({
+    let mut summary = serde_json::json!({
         "format": RELATIONAL_TX_RECEIPT_FORMAT,
         "tenant_id": context.tenant_id,
         "project_id": context.project_id,
@@ -7492,6 +7909,9 @@ pub(super) async fn persist_relational_tx_idempotency(
         "mutation_id": mutation_id,
         "affected_rows": affected_rows,
     });
+    if unchanged {
+        summary["unchanged"] = JsonValue::Bool(true);
+    }
     idempotency_replay_mutation_id(&summary)?;
     persist_idempotency_summary_in_tx(tx, context, &summary).await
 }
@@ -7597,11 +8017,15 @@ fn idempotency_request_hash_relational_write(
     request: &UpsertRequest,
     record: &JsonValue,
 ) -> String {
-    let authoritative = serde_json::json!({
+    let mut authoritative = serde_json::json!({
         "record": record,
         "conflict_fields": request.conflict_fields,
         "expected": idempotency_expected_json(request.expected.as_ref()),
     });
+    // Named only when set, so receipts written before the option stay replayable.
+    if request.skip_unchanged {
+        authoritative["skip_unchanged"] = JsonValue::Bool(true);
+    }
     idempotency_request_hash(operation, &authoritative)
 }
 
@@ -7618,6 +8042,9 @@ fn idempotency_request_hash_guarded(
     }
     if guards.require_affected != 0 {
         authoritative["require_affected"] = JsonValue::from(guards.require_affected);
+    }
+    if guards.skip_unchanged {
+        authoritative["skip_unchanged"] = JsonValue::Bool(true);
     }
     idempotency_request_hash(operation, &authoritative)
 }
@@ -7961,6 +8388,7 @@ fn mutation_response_idempotency_json(
         "affected_rows": response.affected_rows,
         "write_receipt_json": response.write_receipt_json,
         "revision": response.revision,
+        "unchanged": response.unchanged,
     });
     idempotency_response_write_receipt_lockstep(response, &summary)?;
     mutation_response_from_idempotency_json(&summary)?;
@@ -8860,6 +9288,11 @@ fn mutation_response_from_idempotency_json(
         } else {
             String::new()
         },
+        // Absent in receipts of earlier versions, which had no such write.
+        unchanged: prior
+            .get("unchanged")
+            .and_then(JsonValue::as_bool)
+            .unwrap_or(false),
         write_receipt_json,
         write_receipt: Some(write_receipt.to_proto()),
         ..MutationResponse::default()

@@ -253,7 +253,7 @@ class RevokeCertificateBindingResponse(_message.Message):
     def __init__(self, revoked: bool = ..., message: _Optional[str] = ..., error: _Optional[_Union[_dto_pb2.ApiError, _Mapping]] = ...) -> None: ...
 
 class CreateServiceAccountTenantMembershipRequest(_message.Message):
-    __slots__ = ("target_tenant_id", "user_id", "home_tenant_id", "target_project_id", "approved_scopes", "reason", "expires_at", "replace_active")
+    __slots__ = ("target_tenant_id", "user_id", "home_tenant_id", "target_project_id", "approved_scopes", "reason", "expires_at", "replace_active", "every_tenant")
     TARGET_TENANT_ID_FIELD_NUMBER: _ClassVar[int]
     USER_ID_FIELD_NUMBER: _ClassVar[int]
     HOME_TENANT_ID_FIELD_NUMBER: _ClassVar[int]
@@ -262,6 +262,7 @@ class CreateServiceAccountTenantMembershipRequest(_message.Message):
     REASON_FIELD_NUMBER: _ClassVar[int]
     EXPIRES_AT_FIELD_NUMBER: _ClassVar[int]
     REPLACE_ACTIVE_FIELD_NUMBER: _ClassVar[int]
+    EVERY_TENANT_FIELD_NUMBER: _ClassVar[int]
     target_tenant_id: str
     user_id: str
     home_tenant_id: str
@@ -270,27 +271,34 @@ class CreateServiceAccountTenantMembershipRequest(_message.Message):
     reason: str
     expires_at: _timestamp_pb2.Timestamp
     replace_active: bool
-    def __init__(self, target_tenant_id: _Optional[str] = ..., user_id: _Optional[str] = ..., home_tenant_id: _Optional[str] = ..., target_project_id: _Optional[str] = ..., approved_scopes: _Optional[_Iterable[str]] = ..., reason: _Optional[str] = ..., expires_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., replace_active: bool = ...) -> None: ...
+    every_tenant: bool
+    def __init__(self, target_tenant_id: _Optional[str] = ..., user_id: _Optional[str] = ..., home_tenant_id: _Optional[str] = ..., target_project_id: _Optional[str] = ..., approved_scopes: _Optional[_Iterable[str]] = ..., reason: _Optional[str] = ..., expires_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., replace_active: bool = ..., every_tenant: bool = ...) -> None: ...
 
 class CreateServiceAccountTenantMembershipResponse(_message.Message):
-    __slots__ = ("membership", "message", "error")
+    __slots__ = ("membership", "message", "error", "tenants_applied", "tenants_skipped")
     MEMBERSHIP_FIELD_NUMBER: _ClassVar[int]
     MESSAGE_FIELD_NUMBER: _ClassVar[int]
     ERROR_FIELD_NUMBER: _ClassVar[int]
+    TENANTS_APPLIED_FIELD_NUMBER: _ClassVar[int]
+    TENANTS_SKIPPED_FIELD_NUMBER: _ClassVar[int]
     membership: _service_account_tenant_membership_pb2.ServiceAccountTenantMembership
     message: str
     error: _dto_pb2.ApiError
-    def __init__(self, membership: _Optional[_Union[_service_account_tenant_membership_pb2.ServiceAccountTenantMembership, _Mapping]] = ..., message: _Optional[str] = ..., error: _Optional[_Union[_dto_pb2.ApiError, _Mapping]] = ...) -> None: ...
+    tenants_applied: int
+    tenants_skipped: int
+    def __init__(self, membership: _Optional[_Union[_service_account_tenant_membership_pb2.ServiceAccountTenantMembership, _Mapping]] = ..., message: _Optional[str] = ..., error: _Optional[_Union[_dto_pb2.ApiError, _Mapping]] = ..., tenants_applied: _Optional[int] = ..., tenants_skipped: _Optional[int] = ...) -> None: ...
 
 class ListServiceAccountTenantMembershipsRequest(_message.Message):
-    __slots__ = ("target_tenant_id", "page_size", "page_token")
+    __slots__ = ("target_tenant_id", "page_size", "page_token", "every_tenant")
     TARGET_TENANT_ID_FIELD_NUMBER: _ClassVar[int]
     PAGE_SIZE_FIELD_NUMBER: _ClassVar[int]
     PAGE_TOKEN_FIELD_NUMBER: _ClassVar[int]
+    EVERY_TENANT_FIELD_NUMBER: _ClassVar[int]
     target_tenant_id: str
     page_size: int
     page_token: str
-    def __init__(self, target_tenant_id: _Optional[str] = ..., page_size: _Optional[int] = ..., page_token: _Optional[str] = ...) -> None: ...
+    every_tenant: bool
+    def __init__(self, target_tenant_id: _Optional[str] = ..., page_size: _Optional[int] = ..., page_token: _Optional[str] = ..., every_tenant: bool = ...) -> None: ...
 
 class ListServiceAccountTenantMembershipsResponse(_message.Message):
     __slots__ = ("memberships", "next_page_token", "message", "error")
@@ -321,14 +329,16 @@ class ListOwnTenantMembershipsResponse(_message.Message):
     def __init__(self, memberships: _Optional[_Iterable[_Union[_service_account_tenant_membership_pb2.ServiceAccountTenantMembership, _Mapping]]] = ..., next_page_token: _Optional[str] = ...) -> None: ...
 
 class RevokeServiceAccountTenantMembershipRequest(_message.Message):
-    __slots__ = ("target_tenant_id", "membership_id", "reason")
+    __slots__ = ("target_tenant_id", "membership_id", "reason", "every_tenant")
     TARGET_TENANT_ID_FIELD_NUMBER: _ClassVar[int]
     MEMBERSHIP_ID_FIELD_NUMBER: _ClassVar[int]
     REASON_FIELD_NUMBER: _ClassVar[int]
+    EVERY_TENANT_FIELD_NUMBER: _ClassVar[int]
     target_tenant_id: str
     membership_id: str
     reason: str
-    def __init__(self, target_tenant_id: _Optional[str] = ..., membership_id: _Optional[str] = ..., reason: _Optional[str] = ...) -> None: ...
+    every_tenant: bool
+    def __init__(self, target_tenant_id: _Optional[str] = ..., membership_id: _Optional[str] = ..., reason: _Optional[str] = ..., every_tenant: bool = ...) -> None: ...
 
 class RevokeServiceAccountTenantMembershipResponse(_message.Message):
     __slots__ = ("revoked", "message", "error")

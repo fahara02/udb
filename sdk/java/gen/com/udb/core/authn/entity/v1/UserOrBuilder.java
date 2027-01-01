@@ -36,7 +36,7 @@ public interface UserOrBuilder extends
 
   /**
    * <pre>
-   * SCIM-2 (bug_report.md G): email stays NOT NULL (always a value, maybe '');
+   * SCIM-2: email stays NOT NULL (always a value, maybe '');
    * the column-level `unique` is dropped and uniqueness is enforced by the
    * TABLE-level PARTIAL unique index `idx_users_email` (WHERE email &lt;&gt; '')
    * declared in the pg_table option above — so email-less SCIM users don't
@@ -50,7 +50,7 @@ public interface UserOrBuilder extends
   java.lang.String getEmail();
   /**
    * <pre>
-   * SCIM-2 (bug_report.md G): email stays NOT NULL (always a value, maybe '');
+   * SCIM-2: email stays NOT NULL (always a value, maybe '');
    * the column-level `unique` is dropped and uniqueness is enforced by the
    * TABLE-level PARTIAL unique index `idx_users_email` (WHERE email &lt;&gt; '')
    * declared in the pg_table option above — so email-less SCIM users don't

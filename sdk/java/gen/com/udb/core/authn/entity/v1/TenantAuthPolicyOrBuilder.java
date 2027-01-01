@@ -177,4 +177,24 @@ public interface TenantAuthPolicyOrBuilder extends
    * @return The deviceSignInEnabled.
    */
   boolean getDeviceSignInEnabled();
+
+  /**
+   * <pre>
+   * Fewest digits a new quick-unlock PIN may have: 4 (default) to 12.
+   * </pre>
+   *
+   * <code>int32 pin_min_length = 11 [json_name = "pinMinLength", (.udb.core.common.v1.pg_column) = { ... }</code>
+   * @return The pinMinLength.
+   */
+  int getPinMinLength();
+
+  /**
+   * <pre>
+   * Wrong PINs after which the PIN is locked: 3 to 10, default 5.
+   * </pre>
+   *
+   * <code>int32 pin_max_attempts = 12 [json_name = "pinMaxAttempts", (.udb.core.common.v1.pg_column) = { ... }</code>
+   * @return The pinMaxAttempts.
+   */
+  int getPinMaxAttempts();
 }

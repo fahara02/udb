@@ -55,4 +55,16 @@ public interface RevokeServiceAccountTenantMembershipRequestOrBuilder extends
    */
   com.google.protobuf.ByteString
       getReasonBytes();
+
+  /**
+   * <pre>
+   * Revoke an every-tenant declaration (platform admin only; leave
+   * target_tenant_id empty). New tenants no longer get the account; approvals
+   * already made in existing tenants stay until they are revoked there.
+   * </pre>
+   *
+   * <code>bool every_tenant = 4 [json_name = "everyTenant"];</code>
+   * @return The everyTenant.
+   */
+  boolean getEveryTenant();
 }

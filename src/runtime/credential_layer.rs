@@ -359,6 +359,12 @@ async fn resolve_credentials(
                             if claims.is_delegated() {
                                 audit_delegated_token_use(&claims);
                             }
+                            // A role taken away ends its rights now, on every
+                            // listener, not when the token expires.
+                            let mut principal = principal;
+                            deps.bearer_state_validator
+                                .narrow_to_present_grants(&mut principal)
+                                .await;
                             Ok(principal)
                         }
                         // Signature and expiry already passed, so the token is

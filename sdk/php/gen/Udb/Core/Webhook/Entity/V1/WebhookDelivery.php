@@ -12,8 +12,9 @@ use Google\Protobuf\RepeatedField;
 /**
  * ---------------------------------------------------------------------------
  * WebhookDelivery — the durable, tenant-scoped delivery journal (master-plan
- * 9.4). One row per delivery attempt-run of one event to one endpoint: it
- * records the outcome (PENDING | DELIVERED | FAILED | DEAD), the attempt count,
+ * 9.4). One row per delivery of one event to one endpoint: it records the
+ * state (PENDING = queued to be sent again | FAILED = an attempt failed and
+ * another is scheduled | DELIVERED | DEAD = given up), the attempt count,
  * the last HTTP response status / error, and the `X-Udb-Signature` that was
  * sent, so an operator can audit exactly what was delivered where and why a
  * delivery dead-lettered. RLS scopes rows to the current tenant.
@@ -91,6 +92,14 @@ class WebhookDelivery extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>.udb.core.common.v1.AuditInfo audit_info = 13 [json_name = "auditInfo", (.udb.core.common.v1.pg_column) = {</code>
      */
     protected $audit_info = null;
+    /**
+     * When the next attempt is due; set while the delivery is PENDING or FAILED,
+     * empty once it is DELIVERED or DEAD. `delivered_at` is when it reached that
+     * final state (for DEAD: when the broker gave up).
+     *
+     * Generated from protobuf field <code>.google.protobuf.Timestamp next_attempt_at = 14 [json_name = "nextAttemptAt", (.udb.core.common.v1.pg_column) = {</code>
+     */
+    protected $next_attempt_at = null;
 
     /**
      * Constructor.
@@ -120,6 +129,10 @@ class WebhookDelivery extends \Google\Protobuf\Internal\Message
      *           The delivered event body (the exact bytes the signature was computed over).
      *     @type \Google\Protobuf\Timestamp $delivered_at
      *     @type \Udb\Core\Common\V1\AuditInfo $audit_info
+     *     @type \Google\Protobuf\Timestamp $next_attempt_at
+     *           When the next attempt is due; set while the delivery is PENDING or FAILED,
+     *           empty once it is DELIVERED or DEAD. `delivered_at` is when it reached that
+     *           final state (for DEAD: when the broker gave up).
      * }
      */
     public function __construct($data = NULL) {
@@ -461,6 +474,46 @@ class WebhookDelivery extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkMessage($var, \Udb\Core\Common\V1\AuditInfo::class);
         $this->audit_info = $var;
+
+        return $this;
+    }
+
+    /**
+     * When the next attempt is due; set while the delivery is PENDING or FAILED,
+     * empty once it is DELIVERED or DEAD. `delivered_at` is when it reached that
+     * final state (for DEAD: when the broker gave up).
+     *
+     * Generated from protobuf field <code>.google.protobuf.Timestamp next_attempt_at = 14 [json_name = "nextAttemptAt", (.udb.core.common.v1.pg_column) = {</code>
+     * @return \Google\Protobuf\Timestamp|null
+     */
+    public function getNextAttemptAt()
+    {
+        return $this->next_attempt_at;
+    }
+
+    public function hasNextAttemptAt()
+    {
+        return isset($this->next_attempt_at);
+    }
+
+    public function clearNextAttemptAt()
+    {
+        unset($this->next_attempt_at);
+    }
+
+    /**
+     * When the next attempt is due; set while the delivery is PENDING or FAILED,
+     * empty once it is DELIVERED or DEAD. `delivered_at` is when it reached that
+     * final state (for DEAD: when the broker gave up).
+     *
+     * Generated from protobuf field <code>.google.protobuf.Timestamp next_attempt_at = 14 [json_name = "nextAttemptAt", (.udb.core.common.v1.pg_column) = {</code>
+     * @param \Google\Protobuf\Timestamp $var
+     * @return $this
+     */
+    public function setNextAttemptAt($var)
+    {
+        GPBUtil::checkMessage($var, \Google\Protobuf\Timestamp::class);
+        $this->next_attempt_at = $var;
 
         return $this;
     }

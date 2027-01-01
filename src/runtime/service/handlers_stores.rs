@@ -1583,7 +1583,7 @@ fn collection_of(resource: &Option<crate::proto::StoreResource>) -> String {
 /// an empty identifier never reaches a backend — where the read path returns a
 /// clean `InvalidArgument` (e.g. ClickHouse `select_template_sql`) but the write
 /// path leaked the driver's `identifier '' is invalid` as `Internal`, giving the
-/// two siblings divergent codes for identical bad input. bug_report.md B4
+/// two siblings divergent codes for identical bad input.
 /// (TimeSeries/Document read↔write parity). Key-based ops (cache) and free-query
 /// ops (graph cypher, analytical raw SQL) do not target a named collection and
 /// are not gated here.

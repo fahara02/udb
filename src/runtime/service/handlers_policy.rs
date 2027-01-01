@@ -681,13 +681,19 @@ impl DataBrokerService {
         request: Request<AdminAuditLogRequest>,
     ) -> Result<Response<AdminAuditLogResponse>, Status> {
         let (started, security) = authorized_call!(self, request, "ListAdminAuditLogs");
-        if let Err(err) = self.require_portal_permission(&security, "ListAdminAuditLogs", false) {
-            return self.record_grpc("ListAdminAuditLogs", started, Err(err));
-        }
+        // Two ways in: the portal permission, or the narrow scope that only
+        // reads the caller's own tenant's entries.
+        let portal = self.require_portal_permission(&security, "ListAdminAuditLogs", false);
+        let own_tenant_only = match portal {
+            Ok(()) => false,
+            Err(_) if security.has_scope(TENANT_ADMIN_AUDIT_SCOPE) => true,
+            Err(err) => return self.record_grpc("ListAdminAuditLogs", started, Err(err)),
+        };
         let mut req = request.into_inner();
+        let confined = security.confined_tenant();
         req.tenant_id_filter =
             match crate::runtime::service::method_security::confined_tenant_filter(
-                security.confined_tenant(),
+                confined.clone(),
                 &req.tenant_id_filter,
             ) {
                 Ok(tenant) => tenant,
@@ -708,7 +714,13 @@ impl DataBrokerService {
             )
             .await;
         match result {
-            Ok(rows) => {
+            Ok(mut rows) => {
+                // The store filters on the tenant; a confined caller is checked
+                // again here, so no store can hand out another tenant's entry or
+                // one that has no tenant.
+                if let Some(own) = confined.as_deref() {
+                    rows.retain(|row| admin_audit_row_of_tenant(row, own));
+                }
                 let logs = rows
                     .iter()
                     .map(|row| AdminAuditLogRecord {
@@ -716,9 +728,11 @@ impl DataBrokerService {
                         actor: row["actor"].as_str().unwrap_or_default().to_string(),
                         operation: row["operation"].as_str().unwrap_or_default().to_string(),
                         target: row["target"].as_str().unwrap_or_default().to_string(),
+                        // The narrow scope never decrypts: protected fields
+                        // stay as they are stored.
                         request_json: admin_audit_request_json_for_response(
                             row["request_json"].clone(),
-                            req.redact,
+                            req.redact || own_tenant_only,
                         )
                         .to_string()
                         .into_bytes(),
@@ -809,6 +823,13 @@ impl DataBrokerService {
     }
 }
 
+/// Lists the admin audit entries of the caller's own tenant, and nothing else.
+const TENANT_ADMIN_AUDIT_SCOPE: &str = "udb:audit:list-admin-logs";
+
+fn admin_audit_row_of_tenant(row: &serde_json::Value, tenant: &str) -> bool {
+    !tenant.is_empty() && row["tenant_id"].as_str() == Some(tenant)
+}
+
 fn admin_audit_request_json_for_response(
     value: serde_json::Value,
     redacted: bool,
@@ -829,6 +850,19 @@ fn admin_audit_request_json_for_response(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_confined_reader_keeps_only_its_own_tenants_entries() {
+        let row = |tenant: &str| serde_json::json!({ "tenant_id": tenant });
+        assert!(admin_audit_row_of_tenant(&row("tenant-a"), "tenant-a"));
+        assert!(!admin_audit_row_of_tenant(&row("tenant-b"), "tenant-a"));
+        assert!(!admin_audit_row_of_tenant(&row(""), "tenant-a"));
+        assert!(!admin_audit_row_of_tenant(&row(""), ""));
+        assert!(!admin_audit_row_of_tenant(
+            &serde_json::json!({}),
+            "tenant-a"
+        ));
+    }
     use crate::proto::{ErrorDetail, ErrorKind};
     use crate::runtime::executor_utils::ERROR_DETAIL_METADATA_KEY;
     use tonic::{Code, Status};

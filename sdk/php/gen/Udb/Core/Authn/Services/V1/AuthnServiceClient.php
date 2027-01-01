@@ -322,6 +322,87 @@ class AuthnServiceClient extends \Grpc\BaseStub {
     }
 
     /**
+     * Set or replace the caller's own quick-unlock PIN, after the current password
+     * or a fresh second factor. People only. Needs no scope: it is the caller's
+     * own account.
+     * @param \Udb\Core\Authn\Services\V1\SetQuickUnlockPinRequest $argument input argument
+     * @param array $metadata metadata
+     * @param array $options call options
+     * @return \Grpc\UnaryCall<\Udb\Core\Authn\Services\V1\SetQuickUnlockPinResponse>
+     */
+    public function SetQuickUnlockPin(\Udb\Core\Authn\Services\V1\SetQuickUnlockPinRequest $argument,
+      $metadata = [], $options = []) {
+        return $this->_simpleRequest('/udb.core.authn.services.v1.AuthnService/SetQuickUnlockPin',
+        $argument,
+        ['\Udb\Core\Authn\Services\V1\SetQuickUnlockPinResponse', 'decode'],
+        $metadata, $options);
+    }
+
+    /**
+     * Whether the calling, open session may be unlocked. Never signs anybody in,
+     * issues or extends no token, is no second factor and no step-up. Wrong tries
+     * are counted in the database; at the tenant's limit the PIN is locked until a
+     * new full sign-in or an admin reset.
+     * @param \Udb\Core\Authn\Services\V1\VerifyQuickUnlockPinRequest $argument input argument
+     * @param array $metadata metadata
+     * @param array $options call options
+     * @return \Grpc\UnaryCall<\Udb\Core\Authn\Services\V1\VerifyQuickUnlockPinResponse>
+     */
+    public function VerifyQuickUnlockPin(\Udb\Core\Authn\Services\V1\VerifyQuickUnlockPinRequest $argument,
+      $metadata = [], $options = []) {
+        return $this->_simpleRequest('/udb.core.authn.services.v1.AuthnService/VerifyQuickUnlockPin',
+        $argument,
+        ['\Udb\Core\Authn\Services\V1\VerifyQuickUnlockPinResponse', 'decode'],
+        $metadata, $options);
+    }
+
+    /**
+     * Remove the caller's own quick-unlock PIN.
+     * @param \Udb\Core\Authn\Services\V1\RemoveQuickUnlockPinRequest $argument input argument
+     * @param array $metadata metadata
+     * @param array $options call options
+     * @return \Grpc\UnaryCall<\Udb\Core\Authn\Services\V1\RemoveQuickUnlockPinResponse>
+     */
+    public function RemoveQuickUnlockPin(\Udb\Core\Authn\Services\V1\RemoveQuickUnlockPinRequest $argument,
+      $metadata = [], $options = []) {
+        return $this->_simpleRequest('/udb.core.authn.services.v1.AuthnService/RemoveQuickUnlockPin',
+        $argument,
+        ['\Udb\Core\Authn\Services\V1\RemoveQuickUnlockPinResponse', 'decode'],
+        $metadata, $options);
+    }
+
+    /**
+     * A tenant admin clears a person's PIN. The admin never sets or learns one.
+     * @param \Udb\Core\Authn\Services\V1\AdminResetQuickUnlockPinRequest $argument input argument
+     * @param array $metadata metadata
+     * @param array $options call options
+     * @return \Grpc\UnaryCall<\Udb\Core\Authn\Services\V1\AdminResetQuickUnlockPinResponse>
+     */
+    public function AdminResetQuickUnlockPin(\Udb\Core\Authn\Services\V1\AdminResetQuickUnlockPinRequest $argument,
+      $metadata = [], $options = []) {
+        return $this->_simpleRequest('/udb.core.authn.services.v1.AuthnService/AdminResetQuickUnlockPin',
+        $argument,
+        ['\Udb\Core\Authn\Services\V1\AdminResetQuickUnlockPinResponse', 'decode'],
+        $metadata, $options);
+    }
+
+    /**
+     * Whether a PIN is set and locked: the person's own, or for a tenant admin
+     * another person's. Never the hash.
+     * @param \Udb\Core\Authn\Services\V1\GetQuickUnlockPinStatusRequest $argument input argument
+     * @param array $metadata metadata
+     * @param array $options call options
+     * @return \Grpc\UnaryCall<\Udb\Core\Authn\Services\V1\GetQuickUnlockPinStatusResponse>
+     */
+    public function GetQuickUnlockPinStatus(\Udb\Core\Authn\Services\V1\GetQuickUnlockPinStatusRequest $argument,
+      $metadata = [], $options = []) {
+        return $this->_simpleRequest('/udb.core.authn.services.v1.AuthnService/GetQuickUnlockPinStatus',
+        $argument,
+        ['\Udb\Core\Authn\Services\V1\GetQuickUnlockPinStatusResponse', 'decode'],
+        $metadata, $options);
+    }
+
+    /**
      * ── Session management ───────────────────────────────────────────────────
      * @param \Udb\Core\Authn\Services\V1\CreateSessionRequest $argument input argument
      * @param array $metadata metadata

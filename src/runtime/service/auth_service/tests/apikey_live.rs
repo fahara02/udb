@@ -587,3 +587,113 @@ async fn live_postgres_apikey_usage_stats_contract() {
 
     cleanup_native_auth_db(&pool).await;
 }
+
+/// Rotation with an overlap: the old key works inside it and is refused after
+/// it, and revoking ends it at once inside it. The new key is unaffected.
+#[tokio::test]
+#[ignore = "requires live Postgres; run with UDB_LIVE_AUTH_TESTS=1 cargo test --lib live_postgres_apikey_rotation_overlap -- --ignored"]
+async fn live_postgres_apikey_rotation_overlap() {
+    let _guard = live_auth_db_lock().lock().await;
+    let pool = live_pg_pool().await;
+    migrate_native_auth_db(&pool).await;
+    let authn = authn_service(pool.clone());
+    let svc = api_key_service(pool.clone());
+    let (owner, _) = create_service_account_with_grant(
+        &authn,
+        "apikey_overlap",
+        "CorrectHorse1!",
+        &["data:read"],
+    )
+    .await;
+    let owner_id = owner.user_id;
+    let caller = || test_claim_context(&owner_id, "acme", "billing", &[], &[]);
+    let create = |name: &str| {
+        let request = apikey_pb::CreateApiKeyRequest {
+            owner_id: owner_id.clone(),
+            name: name.into(),
+            scopes: vec!["data:read".into()],
+            context: Some(common_pb::RequestContext {
+                principal_id: owner_id.clone(),
+                tenant: Some(common_pb::TenantContext {
+                    tenant_id: "acme".into(),
+                    project_id: "billing".into(),
+                    ..Default::default()
+                }),
+                ..Default::default()
+            }),
+            ..Default::default()
+        };
+        scope_claim_context_for_test(caller(), svc.create_api_key(Request::new(request)))
+    };
+    let rotate = |key_id: String, overlap_seconds: i64| {
+        scope_claim_context_for_test(
+            caller(),
+            svc.rotate_api_key(Request::new(apikey_pb::RotateApiKeyRequest {
+                key_id,
+                overlap_seconds,
+                ..Default::default()
+            })),
+        )
+    };
+    let svc_ref = &svc;
+    let valid = move |plain_key: String| async move {
+        svc_ref
+            .validate_api_key(Request::new(apikey_pb::ValidateApiKeyRequest {
+                plain_key,
+                ..Default::default()
+            }))
+            .await
+            .expect("validate")
+            .into_inner()
+            .valid
+    };
+
+    let first = create("overlap").await.expect("create").into_inner();
+    let old = first.key.expect("key");
+    let rotated = rotate(old.key_id.clone(), 3)
+        .await
+        .expect("rotate")
+        .into_inner();
+    assert!(rotated.previous_key_expires_at.is_some());
+    assert!(
+        valid(first.plain_key.clone()).await,
+        "old key inside the overlap"
+    );
+    assert!(valid(rotated.plain_key.clone()).await);
+    assert_eq!(
+        rotate(old.key_id.clone(), 3)
+            .await
+            .expect_err("a rotated key is not rotated again")
+            .code(),
+        tonic::Code::FailedPrecondition
+    );
+    tokio::time::sleep(std::time::Duration::from_secs(4)).await;
+    assert!(!valid(first.plain_key).await, "old key after the overlap");
+    assert!(
+        valid(rotated.plain_key).await,
+        "the successor keeps working"
+    );
+
+    let second = create("overlap-revoked")
+        .await
+        .expect("create")
+        .into_inner();
+    let old = second.key.expect("key");
+    rotate(old.key_id.clone(), 600).await.expect("rotate");
+    assert!(valid(second.plain_key.clone()).await);
+    scope_claim_context_for_test(
+        caller(),
+        svc.revoke_api_key(Request::new(apikey_pb::RevokeApiKeyRequest {
+            key_id: old.key_id,
+            revoke_reason: "live_test".into(),
+            ..Default::default()
+        })),
+    )
+    .await
+    .expect("revoke inside the overlap");
+    assert!(
+        !valid(second.plain_key).await,
+        "revoke ends the old key at once"
+    );
+    cleanup_native_auth_db(&pool).await;
+}

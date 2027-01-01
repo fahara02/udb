@@ -102,7 +102,13 @@ type upsertOptions struct {
 	returnRecord   bool
 	idempotencyKey string
 	expected       map[string]any
+	skipUnchanged  bool
 }
+
+// SkipUnchanged writes nothing when the row already holds every value sent: no new
+// version and no change event. UpsertResult.Unchanged says so. A broker older than
+// 0.6.34 writes as usual.
+func SkipUnchanged() UpsertOption { return func(o *upsertOptions) { o.skipUnchanged = true } }
 
 // ReturnRecord requests that Upsert decode the MutationResponse.record_json the
 // broker already returns on the SAME response — it does NOT issue a second Get.
@@ -140,6 +146,8 @@ type UpsertResult struct {
 	// applying a fresh mutation. Mirrors MutationResponse.was_duplicate so a
 	// caller can distinguish an idempotency replay from a fresh write.
 	WasDuplicate bool
+	// Unchanged is true when SkipUnchanged was given and nothing had to be written.
+	Unchanged bool
 }
 
 // Upsert marshals record (a map[string]any or json.RawMessage) to record_json,
@@ -176,15 +184,16 @@ func (e *Entity) Upsert(ctx context.Context, record any, opts ...UpsertOption) (
 		ReturnRecord:   o.returnRecord,
 		IdempotencyKey: o.idempotencyKey,
 		Expected:       expected,
+		SkipUnchanged:  o.skipUnchanged,
 	})
 	if err != nil {
 		return nil, err
 	}
 	// The broker left the row alone because its conflict target was outside the scope.
-	if resp.GetAffectedRows() == 0 && !resp.GetWasDuplicate() {
+	if resp.GetAffectedRows() == 0 && !resp.GetWasDuplicate() && !resp.GetUnchanged() {
 		return nil, ErrNotFound
 	}
-	out := &UpsertResult{Response: resp, WasDuplicate: resp.GetWasDuplicate()}
+	out := &UpsertResult{Response: resp, WasDuplicate: resp.GetWasDuplicate(), Unchanged: resp.GetUnchanged()}
 	if o.returnRecord {
 		if rb := resp.GetRecordJson(); len(rb) > 0 {
 			rec, err := decodeRecordJSON(rb)
@@ -410,6 +419,14 @@ type updateOptions struct {
 	idempotencyKey  string
 	returnRecord    bool
 	requireAffected uint32
+	skipUnchanged   bool
+}
+
+// WithUpdateSkipUnchanged writes nothing when the row already holds every value of
+// changes; MutationResponse.unchanged says so. where must be exactly one key, and
+// Increment refuses it. A broker older than 0.6.34 writes as usual.
+func WithUpdateSkipUnchanged() UpdateOption {
+	return func(o *updateOptions) { o.skipUnchanged = true }
 }
 
 // WithUpdateExpected makes the Update a compare-and-swap: every field -> value
@@ -504,6 +521,7 @@ func (e *Entity) update(ctx context.Context, where map[string]any, changes map[s
 		IdempotencyKey:  o.idempotencyKey,
 		ReturnRecord:    o.returnRecord,
 		RequireAffected: o.requireAffected,
+		SkipUnchanged:   o.skipUnchanged,
 	})
 }
 

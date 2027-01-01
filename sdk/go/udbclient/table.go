@@ -299,7 +299,9 @@ func (t *Table[T]) SelectAll(ctx context.Context, where Filter, fn func(T) error
 
 // Count counts the rows matching where.
 func (t *Table[T]) Count(ctx context.Context, where Filter) (int64, error) {
-	page, err := t.Select(ctx, where, SelectOptions{Limit: 1, IncludeTotal: true})
+	// Naming the key keeps a protected column out of the read, which
+	// StrictOmittedFields would refuse although only the number is used.
+	page, err := t.Select(ctx, where, SelectOptions{Limit: 1, IncludeTotal: true, Fields: PrimaryKeys(t.newT())})
 	if err != nil {
 		return 0, err
 	}
@@ -311,26 +313,35 @@ func (t *Table[T]) Count(ctx context.Context, where Filter) (int64, error) {
 // ErrNotFound means the conflict target was outside the verified scope and
 // the broker left it untouched.
 func (t *Table[T]) Upsert(ctx context.Context, m T, opts ...WriteOption) error {
-	return t.write(ctx, m, false, writeKey(opts))
+	_, err := t.write(ctx, m, false, false, writeKey(opts))
+	return err
+}
+
+// UpsertIfChanged is Upsert that writes nothing when the stored row already holds every
+// value of m: no new version and no change event. It reports whether it wrote. Protected
+// (PII) columns need the scope that reads them. A broker older than 0.6.34 always writes.
+func (t *Table[T]) UpsertIfChanged(ctx context.Context, m T, opts ...WriteOption) (bool, error) {
+	return t.write(ctx, m, false, true, writeKey(opts))
 }
 
 // Insert creates the complete row m in one broker call. A primary or unique-key
 // collision returns CodeUnique and never replaces the existing row. The broker
 // supplies the verified tenant. Older brokers return Unimplemented.
 func (t *Table[T]) Insert(ctx context.Context, m T, opts ...WriteOption) error {
-	return t.write(ctx, m, true, writeKey(opts))
+	_, err := t.write(ctx, m, true, false, writeKey(opts))
+	return err
 }
 
-func (t *Table[T]) write(ctx context.Context, m T, insertOnly bool, idempotencyKey string) error {
+func (t *Table[T]) write(ctx context.Context, m T, insertOnly, skipUnchanged bool, idempotencyKey string) (bool, error) {
 	rec, err := EncodeRecord(m, WriteInsert)
 	if err != nil {
-		return err
+		return false, err
 	}
 	raw, err := json.Marshal(rec)
 	if err != nil {
-		return fmt.Errorf("udb: encode %s: %w", t.messageType, err)
+		return false, fmt.Errorf("udb: encode %s: %w", t.messageType, err)
 	}
-	request := &entityv1.UpsertRequest{MessageType: t.messageType, RecordJson: raw, IdempotencyKey: idempotencyKey}
+	request := &entityv1.UpsertRequest{MessageType: t.messageType, RecordJson: raw, IdempotencyKey: idempotencyKey, SkipUnchanged: skipUnchanged}
 	var res *entityv1.MutationResponse
 	if insertOnly {
 		res, err = t.u.Data.Broker.Insert(ctx, request)
@@ -338,19 +349,26 @@ func (t *Table[T]) write(ctx context.Context, m T, insertOnly bool, idempotencyK
 		res, err = t.u.Data.Broker.Upsert(ctx, request)
 	}
 	if err != nil {
-		return classify(err)
+		return false, classify(err)
 	}
-	if res.GetAffectedRows() == 0 && !res.GetWasDuplicate() {
-		return ErrNotFound
+	if res.GetAffectedRows() == 0 && !res.GetWasDuplicate() && !res.GetUnchanged() {
+		return false, ErrNotFound
 	}
 	t.u.rememberWrite(res)
-	return nil
+	return !res.GetUnchanged(), nil
 }
 
 // Patch sets only the given columns on the row with key. The row must exist
 // (a missing row is ErrNotFound and nothing is written).
 func (t *Table[T]) Patch(ctx context.Context, key RowKey, fields Record, opts ...WriteOption) error {
-	return t.update(ctx, key, fields, nil, nil, writeKey(opts))
+	_, err := t.update(ctx, key, fields, nil, nil, false, writeKey(opts))
+	return err
+}
+
+// PatchIfChanged is Patch that writes nothing when the row already holds every given
+// value. It reports whether it wrote; see UpsertIfChanged.
+func (t *Table[T]) PatchIfChanged(ctx context.Context, key RowKey, fields Record, opts ...WriteOption) (bool, error) {
+	return t.update(ctx, key, fields, nil, nil, true, writeKey(opts))
 }
 
 // UpdateIf writes next's updatable columns only if the stored row still holds
@@ -368,7 +386,8 @@ func (t *Table[T]) UpdateIf(ctx context.Context, next T, expected Record, opts .
 	if err != nil {
 		return err
 	}
-	return t.update(ctx, key, changes, expected, nil, writeKey(opts))
+	_, err = t.update(ctx, key, changes, expected, nil, false, writeKey(opts))
+	return err
 }
 
 // UpdateWithRetry reads the row, applies change, and writes back only the
@@ -418,7 +437,7 @@ func (t *Table[T]) UpdateWithRetry(ctx context.Context, key RowKey, attempts int
 		if len(changes) == 0 {
 			return current, nil
 		}
-		err = t.update(ctx, key, changes, expected, nil, "")
+		_, err = t.update(ctx, key, changes, expected, nil, false, "")
 		if errors.Is(err, ErrConflict) {
 			continue
 		}
@@ -433,7 +452,8 @@ func (t *Table[T]) UpdateWithRetry(ctx context.Context, key RowKey, attempts int
 // Increment adds deltas to numeric columns of the row with key, atomically on
 // the broker (col = col + delta), with no read-modify-write window.
 func (t *Table[T]) Increment(ctx context.Context, key RowKey, deltas map[string]float64, opts ...WriteOption) error {
-	return t.update(ctx, key, nil, nil, deltas, writeKey(opts))
+	_, err := t.update(ctx, key, nil, nil, deltas, false, writeKey(opts))
+	return err
 }
 
 // Delete removes the row with key. A missing row is ErrNotFound.
@@ -455,25 +475,26 @@ func (t *Table[T]) Delete(ctx context.Context, key RowKey, opts ...WriteOption) 
 	return nil
 }
 
-func (t *Table[T]) update(ctx context.Context, key RowKey, changes, expected Record, deltas map[string]float64, idempotencyKey string) error {
+func (t *Table[T]) update(ctx context.Context, key RowKey, changes, expected Record, deltas map[string]float64, skipUnchanged bool, idempotencyKey string) (bool, error) {
 	filter, err := structpb.NewStruct(jsonSafe(Filter(key)))
 	if err != nil {
-		return fmt.Errorf("udb: %s key: %w", t.messageType, err)
+		return false, fmt.Errorf("udb: %s key: %w", t.messageType, err)
 	}
 	req := &entityv1.UpdateRequest{
 		MessageType:     t.messageType,
 		Filter:          filter,
 		RequireAffected: 1,
 		IdempotencyKey:  idempotencyKey,
+		SkipUnchanged:   skipUnchanged,
 	}
 	if len(changes) > 0 {
 		if req.Changes, err = structpb.NewStruct(jsonSafe(changes)); err != nil {
-			return fmt.Errorf("udb: %s changes: %w", t.messageType, err)
+			return false, fmt.Errorf("udb: %s changes: %w", t.messageType, err)
 		}
 	}
 	if len(expected) > 0 {
 		if req.Expected, err = structpb.NewStruct(jsonSafe(expected)); err != nil {
-			return fmt.Errorf("udb: %s expected: %w", t.messageType, err)
+			return false, fmt.Errorf("udb: %s expected: %w", t.messageType, err)
 		}
 	}
 	for column, delta := range deltas {
@@ -481,10 +502,10 @@ func (t *Table[T]) update(ctx context.Context, key RowKey, changes, expected Rec
 	}
 	res, err := t.u.Data.Broker.Update(ctx, req)
 	if err != nil {
-		return classify(err)
+		return false, classify(err)
 	}
 	t.u.rememberWrite(res)
-	return nil
+	return !res.GetUnchanged(), nil
 }
 
 func (t *Table[T]) decode(raw []byte) (T, error) {

@@ -176,6 +176,16 @@ impl AuthnServiceImpl {
         family_id: &str,
         tenant_id: &str,
     ) -> String {
+        let hash = self.family_session_hash(family_id, tenant_id).await;
+        if hash.is_empty() {
+            return String::new();
+        }
+        super::super::mappings::public_session_handle_from_hash(&hash)
+    }
+
+    /// The hash of the login session a refresh family was minted from. Empty as
+    /// for [`Self::family_session_public_id`].
+    pub(super) async fn family_session_hash(&self, family_id: &str, tenant_id: &str) -> String {
         let Some(pool) = self.pg_pool.as_ref() else {
             return String::new();
         };
@@ -211,7 +221,6 @@ impl AuthnServiceImpl {
         let _ = tx.commit().await;
         session_hash
             .filter(|hash| !hash.trim().is_empty())
-            .map(|hash| super::super::mappings::public_session_handle_from_hash(&hash))
             .unwrap_or_default()
     }
 

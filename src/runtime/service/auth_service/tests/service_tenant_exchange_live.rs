@@ -52,6 +52,7 @@ fn membership_request(
         .as_secs() as i64
         + 3_600;
     Request::new(authn_pb::CreateServiceAccountTenantMembershipRequest {
+        every_tenant: false,
         target_tenant_id: target.to_string(),
         user_id: user_id.to_string(),
         home_tenant_id: "acme".to_string(),
@@ -451,7 +452,11 @@ async fn live_postgres_service_tenant_token_exchange() {
     )
     .await
     .expect_err("no membership in a third tenant");
-    assert_eq!(third_denied.message(), denied.message());
+    // Same words for every tenant, existing or not: only the ids differ.
+    assert_eq!(
+        third_denied.message(),
+        denied.message().replace(&target, &third)
+    );
     // An exchanged token never exchanges again.
     let chained = scope_claim_context_for_test(
         token_ctx.clone(),
@@ -488,6 +493,7 @@ async fn live_postgres_service_tenant_token_exchange() {
         target_admin.clone(),
         authn.revoke_service_account_tenant_membership(Request::new(
             authn_pb::RevokeServiceAccountTenantMembershipRequest {
+                every_tenant: false,
                 target_tenant_id: target.clone(),
                 membership_id: membership.membership_id.clone(),
                 reason: "live revoke".to_string(),
@@ -729,4 +735,102 @@ async fn live_postgres_parent_tenant_admin_approves_child_memberships() {
     assert_eq!(previous_status, "REVOKED", "the replaced membership ends");
 
     cleanup_native_auth_db(&pool).await;
+}
+
+/// An account declared for every tenant reaches a tenant created afterwards,
+/// with no further approval; only a platform admin can declare it.
+#[tokio::test]
+#[ignore = "requires live Postgres; run with UDB_LIVE_AUTH_TESTS=1 cargo test --lib live_postgres_a_new_tenant_gets_the_declared_service_account -- --ignored"]
+async fn live_postgres_a_new_tenant_gets_the_declared_service_account() {
+    use crate::proto::udb::core::tenant::services::v1 as tenant_pb;
+    use crate::proto::udb::core::tenant::services::v1::tenant_service_server::TenantService;
+    let _guard = live_auth_db_lock().lock().await;
+    let pool = live_pg_pool().await;
+    migrate_native_auth_db(&pool).await;
+    ensure_outbox_table(&pool).await;
+    let authn = authn_service_with_jwt(pool.clone()).with_event_sink(Arc::new(
+        super::super::events::OutboxAuthEventSink::new(pool.clone(), OUTBOX_RELATION),
+    ));
+    let (account, grant) = create_service_account_with_grant(
+        &authn,
+        "every_tenant",
+        PASSWORD,
+        &["udb:read", "udb:authn:exchange-tenant-token"],
+    )
+    .await;
+    let login = authn
+        .login(Request::new(authn_pb::LoginRequest {
+            username: account.email.clone(),
+            password: PASSWORD.to_string(),
+            device_name: "every-tenant-live".to_string(),
+            ..Default::default()
+        }))
+        .await
+        .expect("service-account login")
+        .into_inner();
+    let home = validate(&authn, &login.access_token).await;
+
+    let declaration = || {
+        let mut request = membership_request("", &account.user_id);
+        request.get_mut().every_tenant = true;
+        request
+    };
+    let tenant_admin =
+        test_claim_context("acme-admin", "acme", "", &["udb:authn:manage-grants"], &[]);
+    let refused = scope_claim_context_for_test(
+        tenant_admin,
+        authn.create_service_account_tenant_membership(declaration()),
+    )
+    .await
+    .expect_err("a tenant admin cannot declare every tenant");
+    assert_eq!(refused.code(), tonic::Code::PermissionDenied);
+    let platform = test_claim_context(
+        "platform",
+        "acme",
+        "",
+        &["udb:authn:manage-grants", "udb:platform_admin"],
+        &[],
+    );
+    scope_claim_context_for_test(
+        platform,
+        authn.create_service_account_tenant_membership(declaration()),
+    )
+    .await
+    .expect("a platform admin declares it");
+
+    let tenants = crate::runtime::service::tenant_service::TenantServiceImpl::new()
+        .with_postgres(Some(pool.clone()))
+        .with_outbox(Some(OUTBOX_RELATION.to_string()));
+    let created = tenants
+        .create_tenant(Request::new(tenant_pb::CreateTenantRequest {
+            code: format!("late-{}", Uuid::new_v4().simple()),
+            name: "Created after the declaration".to_string(),
+            ..Default::default()
+        }))
+        .await
+        .expect("create a tenant")
+        .into_inner();
+
+    let home_context = VerifiedClaimContext {
+        subject: home.user_id.clone(),
+        service_identity: grant.service_identity.clone(),
+        tenant_id: home.tenant_id.clone(),
+        project_id: home.project_id.clone(),
+        scopes: home.scopes.clone(),
+        roles: home.roles.clone(),
+        // CREDENTIAL_TYPE_SERVICE_ACCOUNT
+        credential_type: 4,
+        credential_id: home.token_id.clone(),
+        auth_method: "pwd".to_string(),
+        authenticated: true,
+    };
+    let exchanged = scope_claim_context_for_test(
+        home_context,
+        authn.exchange_service_token_for_tenant(exchange_request(&created.tenant_id)),
+    )
+    .await
+    .expect("the new tenant is reachable")
+    .into_inner();
+    assert_eq!(exchanged.tenant_id, created.tenant_id);
+    assert_eq!(exchanged.scopes, vec!["udb:read"]);
 }

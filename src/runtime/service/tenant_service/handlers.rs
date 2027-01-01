@@ -200,6 +200,16 @@ pub(crate) async fn create_tenant(
                 format!("create tenant event enqueue failed: {err}"),
             )
         })?;
+        // Service accounts declared for every tenant are approved in the same
+        // transaction: the tenant never exists without them.
+        let approved =
+            crate::runtime::service::auth_service::memberships::apply_every_tenant_memberships(
+                &mut tx,
+                pool,
+                svc.outbox_relation.as_deref(),
+                &created_id,
+            )
+            .await?;
         tx.commit().await.map_err(|err| {
             tenant_internal_status(
                 "create_tenant",
@@ -211,7 +221,12 @@ pub(crate) async fn create_tenant(
         gate::mark_tenant_status(&created_id, TENANT_STATUS_ACTIVE_DB);
         return Ok(Response::new(tenant_pb::CreateTenantResponse {
             tenant_id: created_id,
-            message: "tenant created".to_string(),
+            message: match approved {
+                0 => "tenant created".to_string(),
+                n => format!(
+                    "tenant created; {n} service account(s) declared for every tenant approved"
+                ),
+            },
             error: None,
         }));
     }

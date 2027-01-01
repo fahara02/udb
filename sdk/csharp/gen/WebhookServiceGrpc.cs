@@ -178,6 +178,8 @@ namespace Udb.Core.Webhook.Services.V1 {
 
       /// <summary>
       /// Update an endpoint. A changed URL is SSRF-revalidated before it is stored.
+      /// With `redeliver_delivery_id` set, the call instead queues that abandoned
+      /// (DEAD) delivery of the endpoint to be sent again.
       /// </summary>
       /// <param name="request">The request received from the client.</param>
       /// <param name="context">The context of the server-side call handler being invoked.</param>
@@ -202,7 +204,8 @@ namespace Udb.Core.Webhook.Services.V1 {
 
       /// <summary>
       /// List the delivery journal for a tenant, optionally narrowed to one endpoint
-      /// or one delivery status.
+      /// or one delivery status. A delivery that still has tries left is listed as
+      /// FAILED with its attempt count, last failure and next try.
       /// </summary>
       /// <param name="request">The request received from the client.</param>
       /// <param name="context">The context of the server-side call handler being invoked.</param>
@@ -396,6 +399,8 @@ namespace Udb.Core.Webhook.Services.V1 {
       }
       /// <summary>
       /// Update an endpoint. A changed URL is SSRF-revalidated before it is stored.
+      /// With `redeliver_delivery_id` set, the call instead queues that abandoned
+      /// (DEAD) delivery of the endpoint to be sent again.
       /// </summary>
       /// <param name="request">The request to send to the server.</param>
       /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
@@ -409,6 +414,8 @@ namespace Udb.Core.Webhook.Services.V1 {
       }
       /// <summary>
       /// Update an endpoint. A changed URL is SSRF-revalidated before it is stored.
+      /// With `redeliver_delivery_id` set, the call instead queues that abandoned
+      /// (DEAD) delivery of the endpoint to be sent again.
       /// </summary>
       /// <param name="request">The request to send to the server.</param>
       /// <param name="options">The options for the call.</param>
@@ -420,6 +427,8 @@ namespace Udb.Core.Webhook.Services.V1 {
       }
       /// <summary>
       /// Update an endpoint. A changed URL is SSRF-revalidated before it is stored.
+      /// With `redeliver_delivery_id` set, the call instead queues that abandoned
+      /// (DEAD) delivery of the endpoint to be sent again.
       /// </summary>
       /// <param name="request">The request to send to the server.</param>
       /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
@@ -433,6 +442,8 @@ namespace Udb.Core.Webhook.Services.V1 {
       }
       /// <summary>
       /// Update an endpoint. A changed URL is SSRF-revalidated before it is stored.
+      /// With `redeliver_delivery_id` set, the call instead queues that abandoned
+      /// (DEAD) delivery of the endpoint to be sent again.
       /// </summary>
       /// <param name="request">The request to send to the server.</param>
       /// <param name="options">The options for the call.</param>
@@ -492,7 +503,8 @@ namespace Udb.Core.Webhook.Services.V1 {
       }
       /// <summary>
       /// List the delivery journal for a tenant, optionally narrowed to one endpoint
-      /// or one delivery status.
+      /// or one delivery status. A delivery that still has tries left is listed as
+      /// FAILED with its attempt count, last failure and next try.
       /// </summary>
       /// <param name="request">The request to send to the server.</param>
       /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
@@ -506,7 +518,8 @@ namespace Udb.Core.Webhook.Services.V1 {
       }
       /// <summary>
       /// List the delivery journal for a tenant, optionally narrowed to one endpoint
-      /// or one delivery status.
+      /// or one delivery status. A delivery that still has tries left is listed as
+      /// FAILED with its attempt count, last failure and next try.
       /// </summary>
       /// <param name="request">The request to send to the server.</param>
       /// <param name="options">The options for the call.</param>
@@ -518,7 +531,8 @@ namespace Udb.Core.Webhook.Services.V1 {
       }
       /// <summary>
       /// List the delivery journal for a tenant, optionally narrowed to one endpoint
-      /// or one delivery status.
+      /// or one delivery status. A delivery that still has tries left is listed as
+      /// FAILED with its attempt count, last failure and next try.
       /// </summary>
       /// <param name="request">The request to send to the server.</param>
       /// <param name="headers">The initial metadata to send with the call. This parameter is optional.</param>
@@ -532,7 +546,8 @@ namespace Udb.Core.Webhook.Services.V1 {
       }
       /// <summary>
       /// List the delivery journal for a tenant, optionally narrowed to one endpoint
-      /// or one delivery status.
+      /// or one delivery status. A delivery that still has tries left is listed as
+      /// FAILED with its attempt count, last failure and next try.
       /// </summary>
       /// <param name="request">The request to send to the server.</param>
       /// <param name="options">The options for the call.</param>

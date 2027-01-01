@@ -83,6 +83,10 @@ message Mutation {
   // Upsert conflict target, with the same semantics as UpsertRequest. Ignored
   // values are never accepted: only an upsert may set this field.
   repeated string conflict_fields = 22;
+  // As UpsertRequest.skip_unchanged and UpdateRequest.skip_unchanged: only an
+  // upsert or update may set it, and its status then has `unchanged` set. No
+  // change event is made for an unchanged row, also under `cdc_required`.
+  bool skip_unchanged = 23;
 }
 
 message TxStatus {
@@ -108,4 +112,7 @@ message TxStatus {
   // detail/code instead of matching the human-readable message.
   ErrorDetail error_detail = 6;
   int32 code = 7;
+  // The mutation asked for `skip_unchanged` and its row already held every
+  // value sent: nothing was written for it.
+  bool unchanged = 8;
 }

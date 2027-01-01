@@ -685,14 +685,18 @@ func (x *UpdateApiKeyResponse) GetKey() *v1.ApiKey {
 	return nil
 }
 
-// Rotate a key: mint a fresh secret under the same key record + lineage, return
-// the new plain key ONCE, and invalidate the old secret. The rotated key keeps
-// the same key_id, owner, scopes, tenant, and project (rotation lineage).
+// Rotate a key: mint a successor with the same owner, scopes, tenant and
+// project, return the new plain key ONCE, and end the old key: at once, or
+// after `overlap_seconds` so a running service can switch without a gap.
 type RotateApiKeyRequest struct {
 	state          protoimpl.MessageState `protogen:"open.v1"`
 	KeyId          string                 `protobuf:"bytes,1,opt,name=key_id,json=keyId,proto3" json:"key_id,omitempty"`
 	RotationReason string                 `protobuf:"bytes,2,opt,name=rotation_reason,json=rotationReason,proto3" json:"rotation_reason,omitempty"`
 	Context        *v11.RequestContext    `protobuf:"bytes,3,opt,name=context,proto3" json:"context,omitempty"`
+	// Seconds the OLD key keeps working after the rotation, at most 604800
+	// (7 days). 0 (default) ends it at once. A larger or negative value is
+	// refused. RevokeApiKey ends the old key at once also inside the overlap.
+	OverlapSeconds int64 `protobuf:"varint,4,opt,name=overlap_seconds,json=overlapSeconds,proto3" json:"overlap_seconds,omitempty"`
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
 }
@@ -748,14 +752,24 @@ func (x *RotateApiKeyRequest) GetContext() *v11.RequestContext {
 	return nil
 }
 
+func (x *RotateApiKeyRequest) GetOverlapSeconds() int64 {
+	if x != nil {
+		return x.OverlapSeconds
+	}
+	return 0
+}
+
 type RotateApiKeyResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Key   *v1.ApiKey             `protobuf:"bytes,1,opt,name=key,proto3" json:"key,omitempty"`
-	// New plain key returned ONCE; the prior secret is invalidated immediately.
+	// New plain key returned ONCE. The prior secret ends at once, or at
+	// `previous_key_expires_at` when an overlap was asked for.
 	PlainKey      string `protobuf:"bytes,2,opt,name=plain_key,json=plainKey,proto3" json:"plain_key,omitempty"`
 	PreviousKeyId string `protobuf:"bytes,3,opt,name=previous_key_id,json=previousKeyId,proto3" json:"previous_key_id,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	// When the old key stops working; empty when it ended with this call.
+	PreviousKeyExpiresAt *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=previous_key_expires_at,json=previousKeyExpiresAt,proto3" json:"previous_key_expires_at,omitempty"`
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
 }
 
 func (x *RotateApiKeyResponse) Reset() {
@@ -807,6 +821,13 @@ func (x *RotateApiKeyResponse) GetPreviousKeyId() string {
 		return x.PreviousKeyId
 	}
 	return ""
+}
+
+func (x *RotateApiKeyResponse) GetPreviousKeyExpiresAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.PreviousKeyExpiresAt
+	}
+	return nil
 }
 
 // Emergency revoke matching keys by one or more selectors. At least one selector
@@ -1372,15 +1393,17 @@ const file_udb_core_apikey_services_v1_core_proto_rawDesc = "" +
 	" \x01(\v2\x1a.google.protobuf.FieldMaskR\n" +
 	"updateMask:\x1d\x9a\xb2\x19\x19\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x06apikeyP\x01\"j\n" +
 	"\x14UpdateApiKeyResponse\x123\n" +
-	"\x03key\x18\x01 \x01(\v2!.udb.core.apikey.entity.v1.ApiKeyR\x03key:\x1d\x9a\xb2\x19\x19\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x06apikeyP\x01\"\xb2\x01\n" +
+	"\x03key\x18\x01 \x01(\v2!.udb.core.apikey.entity.v1.ApiKeyR\x03key:\x1d\x9a\xb2\x19\x19\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x06apikeyP\x01\"\xdb\x01\n" +
 	"\x13RotateApiKeyRequest\x12\x15\n" +
 	"\x06key_id\x18\x01 \x01(\tR\x05keyId\x12'\n" +
 	"\x0frotation_reason\x18\x02 \x01(\tR\x0erotationReason\x12<\n" +
-	"\acontext\x18\x03 \x01(\v2\".udb.core.common.v1.RequestContextR\acontext:\x1d\x9a\xb2\x19\x19\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x06apikeyP\x01\"\xaf\x01\n" +
+	"\acontext\x18\x03 \x01(\v2\".udb.core.common.v1.RequestContextR\acontext\x12'\n" +
+	"\x0foverlap_seconds\x18\x04 \x01(\x03R\x0eoverlapSeconds:\x1d\x9a\xb2\x19\x19\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x06apikeyP\x01\"\x82\x02\n" +
 	"\x14RotateApiKeyResponse\x123\n" +
 	"\x03key\x18\x01 \x01(\v2!.udb.core.apikey.entity.v1.ApiKeyR\x03key\x12\x1b\n" +
 	"\tplain_key\x18\x02 \x01(\tR\bplainKey\x12&\n" +
-	"\x0fprevious_key_id\x18\x03 \x01(\tR\rpreviousKeyId:\x1d\x9a\xb2\x19\x19\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x06apikeyP\x01\"\xe3\x02\n" +
+	"\x0fprevious_key_id\x18\x03 \x01(\tR\rpreviousKeyId\x12Q\n" +
+	"\x17previous_key_expires_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\x14previousKeyExpiresAt:\x1d\x9a\xb2\x19\x19\b\x01\x1a\x03udb(\xb0\xea\x010\x03@\x01J\x06apikeyP\x01\"\xe3\x02\n" +
 	"\x1dEmergencyRevokeApiKeysRequest\x12\x1d\n" +
 	"\n" +
 	"key_prefix\x18\x01 \x01(\tR\tkeyPrefix\x12\x19\n" +
@@ -1490,18 +1513,19 @@ var file_udb_core_apikey_services_v1_core_proto_depIdxs = []int32{
 	23, // 15: udb.core.apikey.services.v1.UpdateApiKeyResponse.key:type_name -> udb.core.apikey.entity.v1.ApiKey
 	22, // 16: udb.core.apikey.services.v1.RotateApiKeyRequest.context:type_name -> udb.core.common.v1.RequestContext
 	23, // 17: udb.core.apikey.services.v1.RotateApiKeyResponse.key:type_name -> udb.core.apikey.entity.v1.ApiKey
-	21, // 18: udb.core.apikey.services.v1.EmergencyRevokeApiKeysRequest.created_before:type_name -> google.protobuf.Timestamp
-	22, // 19: udb.core.apikey.services.v1.EmergencyRevokeApiKeysRequest.context:type_name -> udb.core.common.v1.RequestContext
-	20, // 20: udb.core.apikey.services.v1.ValidateApiKeyResponse.owner_type:type_name -> udb.core.apikey.entity.v1.ApiKeyOwnerType
-	21, // 21: udb.core.apikey.services.v1.GetApiKeyUsageStatsRequest.from:type_name -> google.protobuf.Timestamp
-	21, // 22: udb.core.apikey.services.v1.GetApiKeyUsageStatsRequest.to:type_name -> google.protobuf.Timestamp
-	19, // 23: udb.core.apikey.services.v1.ApiKeyDailyStat.status_counts:type_name -> udb.core.apikey.services.v1.ApiKeyDailyStat.StatusCountsEntry
-	17, // 24: udb.core.apikey.services.v1.GetApiKeyUsageStatsResponse.stats:type_name -> udb.core.apikey.services.v1.ApiKeyDailyStat
-	25, // [25:25] is the sub-list for method output_type
-	25, // [25:25] is the sub-list for method input_type
-	25, // [25:25] is the sub-list for extension type_name
-	25, // [25:25] is the sub-list for extension extendee
-	0,  // [0:25] is the sub-list for field type_name
+	21, // 18: udb.core.apikey.services.v1.RotateApiKeyResponse.previous_key_expires_at:type_name -> google.protobuf.Timestamp
+	21, // 19: udb.core.apikey.services.v1.EmergencyRevokeApiKeysRequest.created_before:type_name -> google.protobuf.Timestamp
+	22, // 20: udb.core.apikey.services.v1.EmergencyRevokeApiKeysRequest.context:type_name -> udb.core.common.v1.RequestContext
+	20, // 21: udb.core.apikey.services.v1.ValidateApiKeyResponse.owner_type:type_name -> udb.core.apikey.entity.v1.ApiKeyOwnerType
+	21, // 22: udb.core.apikey.services.v1.GetApiKeyUsageStatsRequest.from:type_name -> google.protobuf.Timestamp
+	21, // 23: udb.core.apikey.services.v1.GetApiKeyUsageStatsRequest.to:type_name -> google.protobuf.Timestamp
+	19, // 24: udb.core.apikey.services.v1.ApiKeyDailyStat.status_counts:type_name -> udb.core.apikey.services.v1.ApiKeyDailyStat.StatusCountsEntry
+	17, // 25: udb.core.apikey.services.v1.GetApiKeyUsageStatsResponse.stats:type_name -> udb.core.apikey.services.v1.ApiKeyDailyStat
+	26, // [26:26] is the sub-list for method output_type
+	26, // [26:26] is the sub-list for method input_type
+	26, // [26:26] is the sub-list for extension type_name
+	26, // [26:26] is the sub-list for extension extendee
+	0,  // [0:26] is the sub-list for field type_name
 }
 
 func init() { file_udb_core_apikey_services_v1_core_proto_init() }

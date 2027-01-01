@@ -35,7 +35,7 @@ use crate::runtime::native_catalog::native_model;
 use crate::runtime::security::MEMBERSHIP_TOKEN_AUTH_METHOD;
 
 use super::authn::AuthnServiceImpl;
-use super::events::{AuthEvent, ComplianceEnvelope};
+use super::events::{AuthEvent, AuthEventSink as _, ComplianceEnvelope};
 use super::grants::{
     STATUS_ACTIVE, STATUS_REVOKED, begin_grants_tx, caller_updated_by, commit_grants_tx,
     event_auth_method, get_grant_by_user, grants_invalid_fields, map_err, next_page_token,
@@ -78,12 +78,24 @@ pub(crate) const TOPIC_TENANT_TOKEN_EXCHANGED: &str = "udb.authn.service.token.e
 /// The ONE refusal for "no usable membership": none, expired, revoked, other
 /// project, or the caller's own tenant. Identical so the exchange reveals
 /// nothing about other tenants' approvals.
-fn membership_required_status() -> Status {
+///
+/// It repeats only what the caller sent or is, and the command that adds the
+/// membership; nothing in it depends on whether the tenant exists.
+fn membership_required_status(user: &str, home: &str, target: &str, project: &str) -> Status {
+    let (in_project, project_flag) = match project {
+        "" => (String::new(), String::new()),
+        p => (format!(" (project '{p}')"), format!(" --project {p}")),
+    };
     crate::runtime::executor_utils::policy_status_with_code(
         Code::PermissionDenied,
         "exchange_service_token_for_tenant",
         "service_tenant_membership_required",
-        "no active membership lets this service account act in the requested tenant and project",
+        format!(
+            "no active membership lets this service account act in tenant {target}{in_project}. \
+             An administrator of that tenant adds one with `udb auth membership create \
+             --target-tenant {target} --user {user} --home-tenant {home}{project_flag} \
+             --scope <scope> --reason <text>`"
+        ),
     )
 }
 
@@ -260,6 +272,8 @@ pub(crate) struct MembershipRecord {
     pub expires_at_unix: u64,
     pub created_at_unix: u64,
     pub updated_at_unix: u64,
+    /// Made by an every-tenant declaration (or is the declaration itself).
+    pub every_tenant: bool,
 }
 
 impl MembershipRecord {
@@ -278,6 +292,7 @@ impl MembershipRecord {
             expires_at: timestamp_from_unix(self.expires_at_unix),
             created_at: timestamp_from_unix(self.created_at_unix),
             updated_at: timestamp_from_unix(self.updated_at_unix),
+            every_tenant: self.every_tenant,
         }
     }
 
@@ -302,6 +317,7 @@ fn membership_select_columns() -> Vec<&'static str> {
         "expires_at",
         "created_at",
         "updated_at",
+        "every_tenant",
     ]
 }
 
@@ -321,6 +337,7 @@ fn membership_select_clause() -> String {
         m.timestamp_unix_as("expires_at", "expires_at_unix"),
         m.timestamp_unix_as("created_at", "created_at_unix"),
         m.timestamp_unix_as("updated_at", "updated_at_unix"),
+        format!("{} AS every_tenant", m.q("every_tenant")),
     ]
     .join(", ")
 }
@@ -345,6 +362,7 @@ fn membership_row_from(row: &sqlx::postgres::PgRow) -> MembershipRecord {
         expires_at_unix: row.try_get::<i64, _>("expires_at_unix").unwrap_or(0).max(0) as u64,
         created_at_unix: row.try_get::<i64, _>("created_at_unix").unwrap_or(0).max(0) as u64,
         updated_at_unix: row.try_get::<i64, _>("updated_at_unix").unwrap_or(0).max(0) as u64,
+        every_tenant: row.try_get("every_tenant").unwrap_or(false),
     }
 }
 
@@ -432,6 +450,7 @@ async fn insert_membership(
     approved_by: &str,
     reason: &str,
     expires_at_unix: u64,
+    every_tenant: bool,
 ) -> Result<MembershipRecord, Status> {
     let m = native_model(MEMBERSHIP_MSG, &membership_select_columns());
     // Raw escape hatch: the partial unique index collision must map to a
@@ -440,9 +459,9 @@ async fn insert_membership(
     let sql = format!(
         "INSERT INTO {rel} \
             ({mid}, {uid}, {home}, {target}, {project}, {scopes}, {status}, {revision}, \
-             {approved_by}, {reason}, {expires}) \
+             {approved_by}, {reason}, {expires}, {every}) \
          VALUES (gen_random_uuid(), $1, $2, $3, $4, $5::JSONB, $6, 1, $7, $8, \
-                 to_timestamp($9::DOUBLE PRECISION)) \
+                 to_timestamp($9::DOUBLE PRECISION), $10) \
          RETURNING {cols}",
         rel = m.relation,
         mid = m.q("membership_id"),
@@ -456,6 +475,7 @@ async fn insert_membership(
         approved_by = m.q("approved_by"),
         reason = m.q("reason"),
         expires = m.q("expires_at"),
+        every = m.q("every_tenant"),
         cols = membership_select_clause(),
     );
     let row = sqlx::query(&sql)
@@ -468,6 +488,7 @@ async fn insert_membership(
         .bind(approved_by)
         .bind(reason)
         .bind(expires_at_unix as f64)
+        .bind(every_tenant)
         .fetch_one(&mut *conn)
         .await
         .map_err(|err| match unique_violation_constraint(&err) {
@@ -975,6 +996,225 @@ fn require_scopes_within_home_grant(approved: &[String], grant: &[String]) -> Re
     ))
 }
 
+// ── Every-tenant declarations ────────────────────────────────────────────────
+
+/// `target_tenant_id` of an every-tenant declaration row. No tenant has it, so
+/// the row is never exchanged into or validated.
+pub(crate) const EVERY_TENANT_TARGET: &str = "*";
+
+/// Only platform authority may declare, list or revoke "every tenant": it
+/// crosses tenants.
+fn require_every_tenant_authority(raw_target: &str) -> Result<MembershipAuthority, Status> {
+    let authority = if !crate::runtime::service::method_security::claim_context_present() {
+        MembershipAuthority::InProcess
+    } else {
+        let ctx = crate::runtime::service::method_security::current_claim_context();
+        if !(ctx.authenticated && ctx.is_cross_tenant_admin()) {
+            return Err(crate::runtime::executor_utils::policy_status_with_code(
+                Code::PermissionDenied,
+                "service_tenant_membership",
+                "service_tenant_membership_platform_admin_required",
+                "only a platform admin can manage an every-tenant approval",
+            ));
+        }
+        MembershipAuthority::Platform
+    };
+    if !raw_target.trim().is_empty() {
+        return Err(grants_invalid_fields(
+            "every_tenant and target_tenant_id are exclusive",
+            [("target_tenant_id", "must be empty with every_tenant")],
+        ));
+    }
+    Ok(authority)
+}
+
+/// What an every-tenant declaration does in one tenant.
+#[derive(Debug, PartialEq, Eq)]
+enum EveryTenantStep {
+    Add,
+    /// A live approval from an earlier declaration: replaced when asked to.
+    Replace,
+    /// The tenant's own approval, or a revocation that stands.
+    Keep,
+}
+
+fn every_tenant_step(latest: Option<&MembershipRecord>, now: u64) -> EveryTenantStep {
+    match latest {
+        None => EveryTenantStep::Add,
+        Some(record) if record.is_live(now) && record.every_tenant => EveryTenantStep::Replace,
+        Some(record) if record.is_live(now) => EveryTenantStep::Keep,
+        Some(record) if record.every_tenant && record.status == STATUS_REVOKED => {
+            EveryTenantStep::Keep
+        }
+        Some(_) => EveryTenantStep::Add,
+    }
+}
+
+/// The newest membership of (account, tenant, project), live or not.
+async fn latest_membership(
+    conn: &mut sqlx::PgConnection,
+    user: &Uuid,
+    target_tenant: &str,
+    target_project: &str,
+) -> Result<Option<MembershipRecord>, Status> {
+    let m = native_model(MEMBERSHIP_MSG, &membership_select_columns());
+    let sql = format!(
+        "SELECT {cols} FROM {rel} WHERE {uid} = $1 AND {target} = $2 AND {project} = $3 \
+         ORDER BY ({status} = $4) DESC, {created} DESC LIMIT 1",
+        cols = membership_select_clause(),
+        rel = m.relation,
+        uid = m.q("user_id"),
+        target = m.q("target_tenant_id"),
+        project = m.q("target_project_id"),
+        status = m.q("status"),
+        created = m.q("created_at"),
+    );
+    let row = sqlx::query(&sql)
+        .bind(user)
+        .bind(target_tenant)
+        .bind(target_project)
+        .bind(STATUS_ACTIVE)
+        .fetch_optional(&mut *conn)
+        .await
+        .map_err(map_err("service tenant membership lookup failed"))?;
+    Ok(row.map(|row| membership_row_from(&row)))
+}
+
+/// Every live tenant except `home`; empty when this database holds no tenants.
+async fn existing_tenants_except(
+    conn: &mut sqlx::PgConnection,
+    home: &str,
+) -> Result<Vec<String>, Status> {
+    let tm = native_model(
+        "udb.core.tenant.entity.v1.Tenant",
+        &["tenant_id", "deleted_at"],
+    );
+    let present: bool = sqlx::query_scalar("SELECT to_regclass($1) IS NOT NULL")
+        .bind(&tm.relation)
+        .fetch_one(&mut *conn)
+        .await
+        .map_err(map_err(
+            "service tenant membership tenant table check failed",
+        ))?;
+    if !present {
+        return Ok(Vec::new());
+    }
+    let sql = format!(
+        "SELECT {id}::text FROM {rel} WHERE {deleted} IS NULL AND {id}::text <> $1 ORDER BY {id}",
+        id = tm.q("tenant_id"),
+        rel = tm.relation,
+        deleted = tm.q("deleted_at"),
+    );
+    sqlx::query_scalar(&sql)
+        .bind(home)
+        .fetch_all(&mut *conn)
+        .await
+        .map_err(map_err("service tenant membership tenant list failed"))
+}
+
+/// Give a tenant that is being created the accounts declared for every tenant,
+/// on the CALLER'S transaction, so the tenant and its approvals commit together.
+/// Returns how many were approved. Nothing is declared, nothing happens.
+pub(crate) async fn apply_every_tenant_memberships(
+    conn: &mut sqlx::PgConnection,
+    pool: &PgPool,
+    outbox_relation: Option<&str>,
+    new_tenant_id: &str,
+) -> Result<usize, Status> {
+    let m = native_model(MEMBERSHIP_MSG, &membership_select_columns());
+    let present: bool = sqlx::query_scalar("SELECT to_regclass($1) IS NOT NULL")
+        .bind(&m.relation)
+        .fetch_one(&mut *conn)
+        .await
+        .map_err(map_err("service tenant membership table check failed"))?;
+    if !present {
+        return Ok(0);
+    }
+    // The declarations belong to no tenant, so the new tenant's row-security
+    // scope hides them; open the platform clause for this one read.
+    set_platform_scope(conn, "true").await?;
+    let sql = format!(
+        "SELECT {cols} FROM {rel} WHERE {target} = $1 AND {status} = $2 AND {expires} > now() \
+         ORDER BY {mid}",
+        cols = membership_select_clause(),
+        rel = m.relation,
+        target = m.q("target_tenant_id"),
+        status = m.q("status"),
+        expires = m.q("expires_at"),
+        mid = m.q("membership_id"),
+    );
+    let declared = sqlx::query(&sql)
+        .bind(EVERY_TENANT_TARGET)
+        .bind(STATUS_ACTIVE)
+        .fetch_all(&mut *conn)
+        .await
+        .map_err(map_err("service tenant membership declaration read failed"))?;
+    set_platform_scope(conn, "").await?;
+    if declared.is_empty() {
+        return Ok(0);
+    }
+    let sink = outbox_relation.map(|relation| {
+        super::events::OutboxAuthEventSink::new(pool.clone(), relation.to_string())
+            .with_exports(super::audit_export::export_sinks_from_env(Some(pool)))
+    });
+    let actor = caller_updated_by();
+    let mut applied = 0;
+    for row in &declared {
+        let declaration = membership_row_from(row);
+        if declaration.home_tenant_id == new_tenant_id {
+            continue;
+        }
+        let user = parse_uuid(&declaration.user_id, "user_id")?;
+        let record = insert_membership(
+            conn,
+            &user,
+            &declaration.home_tenant_id,
+            new_tenant_id,
+            &declaration.target_project_id,
+            &declaration.scopes,
+            &declaration.approved_by,
+            &declaration.reason,
+            declaration.expires_at_unix,
+            true,
+        )
+        .await?;
+        if let Some(sink) = &sink {
+            for event_tenant in [&record.target_tenant_id, &record.home_tenant_id] {
+                sink.write_in_tx(
+                    conn,
+                    build_membership_event(
+                        event_tenant,
+                        &record,
+                        "create",
+                        "service_tenant_membership_created",
+                        &actor,
+                    ),
+                )
+                .await
+                .map_err(|error| {
+                    crate::runtime::executor_utils::internal_status(
+                        "authn",
+                        "service_tenant_membership_event",
+                        format!("membership event write failed: {error}"),
+                    )
+                })?;
+            }
+        }
+        applied += 1;
+    }
+    Ok(applied)
+}
+
+async fn set_platform_scope(conn: &mut sqlx::PgConnection, value: &str) -> Result<(), Status> {
+    sqlx::query("SELECT set_config($1, $2, true)")
+        .bind(crate::runtime::system_scope::PLATFORM_ADMIN_SETTING)
+        .bind(value)
+        .execute(&mut *conn)
+        .await
+        .map_err(map_err("service tenant membership scope failed"))?;
+    Ok(())
+}
+
 // ── AuthnService handler impls (trait wiring lives in authn/mod.rs) ──────────
 
 pub(crate) async fn create_service_account_tenant_membership(
@@ -983,7 +1223,12 @@ pub(crate) async fn create_service_account_tenant_membership(
     request: Request<authn_pb::CreateServiceAccountTenantMembershipRequest>,
 ) -> Result<Response<authn_pb::CreateServiceAccountTenantMembershipResponse>, Status> {
     let req = request.into_inner();
-    let (target, authority) = require_membership_admin(pool, &req.target_tenant_id).await?;
+    let (target, authority) = if req.every_tenant {
+        let authority = require_every_tenant_authority(&req.target_tenant_id)?;
+        (EVERY_TENANT_TARGET.to_string(), authority)
+    } else {
+        require_membership_admin(pool, &req.target_tenant_id).await?
+    };
     let user = parse_uuid(&req.user_id, "user_id")?;
     let home = validated_bounded_text(&req.home_tenant_id, "home_tenant_id", 120)?;
     if home.is_empty() {
@@ -1051,9 +1296,16 @@ pub(crate) async fn create_service_account_tenant_membership(
         &approved_by,
         &reason,
         expires_at,
+        req.every_tenant,
     )
     .await?;
-    for event_tenant in [&record.target_tenant_id, &record.home_tenant_id] {
+    // The declaration row has no tenant of its own to publish in.
+    let event_tenants: &[&String] = if req.every_tenant {
+        &[&record.home_tenant_id]
+    } else {
+        &[&record.target_tenant_id, &record.home_tenant_id]
+    };
+    for event_tenant in event_tenants {
         svc.emit_event_in_tx(
             &mut *tx,
             build_membership_event(
@@ -1066,12 +1318,80 @@ pub(crate) async fn create_service_account_tenant_membership(
         )
         .await?;
     }
+    let (mut applied, mut skipped) = (0, 0);
+    if req.every_tenant {
+        for tenant in existing_tenants_except(&mut *tx, &home).await? {
+            let latest = latest_membership(&mut *tx, &user, &tenant, &target_project).await?;
+            match every_tenant_step(latest.as_ref(), now_unix()) {
+                EveryTenantStep::Keep => {
+                    skipped += 1;
+                    continue;
+                }
+                EveryTenantStep::Add => {}
+                EveryTenantStep::Replace => {
+                    if !req.replace_active {
+                        skipped += 1;
+                        continue;
+                    }
+                }
+            }
+            expire_lapsed_membership(&mut *tx, &user, &tenant, &target_project).await?;
+            let previous = retire_active_membership(
+                &mut *tx,
+                &user,
+                &tenant,
+                &target_project,
+                &approved_by,
+                &reason,
+            )
+            .await?;
+            let added = insert_membership(
+                &mut *tx,
+                &user,
+                &home,
+                &tenant,
+                &target_project,
+                &scopes,
+                &approved_by,
+                &reason,
+                expires_at,
+                true,
+            )
+            .await?;
+            for (changed, operation, code) in [
+                (
+                    previous.as_ref(),
+                    "revoke",
+                    "service_tenant_membership_replaced",
+                ),
+                (Some(&added), "create", "service_tenant_membership_created"),
+            ] {
+                let Some(changed) = changed else { continue };
+                for event_tenant in [&changed.target_tenant_id, &changed.home_tenant_id] {
+                    svc.emit_event_in_tx(
+                        &mut *tx,
+                        build_membership_event(
+                            event_tenant,
+                            changed,
+                            operation,
+                            code,
+                            &approved_by,
+                        ),
+                    )
+                    .await?;
+                }
+            }
+            applied += 1;
+        }
+    }
     commit_grants_tx(tx, "service_tenant_membership_create_tx").await?;
     Ok(Response::new(
         authn_pb::CreateServiceAccountTenantMembershipResponse {
             membership: Some(record.to_pb()),
             message: "service-account tenant membership created".to_string(),
             error: None,
+            tenants_applied: applied,
+            tenants_skipped: skipped,
         },
     ))
 }
@@ -1082,7 +1402,14 @@ pub(crate) async fn list_service_account_tenant_memberships(
     request: Request<authn_pb::ListServiceAccountTenantMembershipsRequest>,
 ) -> Result<Response<authn_pb::ListServiceAccountTenantMembershipsResponse>, Status> {
     let req = request.into_inner();
-    let (target, _authority) = require_membership_admin(pool, &req.target_tenant_id).await?;
+    let target = if req.every_tenant {
+        require_every_tenant_authority(&req.target_tenant_id)?;
+        EVERY_TENANT_TARGET.to_string()
+    } else {
+        require_membership_admin(pool, &req.target_tenant_id)
+            .await?
+            .0
+    };
     let (limit, offset) = page_window(req.page_size, &req.page_token);
     let records = list_memberships(pool, &target, limit, offset).await?;
     let next_page_token = next_page_token(records.len(), limit, offset);
@@ -1102,7 +1429,14 @@ pub(crate) async fn revoke_service_account_tenant_membership(
     request: Request<authn_pb::RevokeServiceAccountTenantMembershipRequest>,
 ) -> Result<Response<authn_pb::RevokeServiceAccountTenantMembershipResponse>, Status> {
     let req = request.into_inner();
-    let (target, _authority) = require_membership_admin(pool, &req.target_tenant_id).await?;
+    let target = if req.every_tenant {
+        require_every_tenant_authority(&req.target_tenant_id)?;
+        EVERY_TENANT_TARGET.to_string()
+    } else {
+        require_membership_admin(pool, &req.target_tenant_id)
+            .await?
+            .0
+    };
     let membership_id = parse_uuid(&req.membership_id, "membership_id")?;
     let reason = validated_bounded_text(&req.reason, "reason", 1024)?;
     let approved_by = caller_updated_by();
@@ -1177,6 +1511,7 @@ pub(crate) async fn list_own_tenant_memberships(
     let m = native_model(MEMBERSHIP_MSG, &membership_select_columns());
     let sql = format!(
         "SELECT {cols} FROM {rel} WHERE {uid} = $1 AND {home} = $2 AND {status} = $3 \
+           AND {target} <> '{EVERY_TENANT_TARGET}' \
          ORDER BY {target} ASC, {project} ASC, {mid} ASC LIMIT $4 OFFSET $5",
         cols = membership_select_clause(),
         rel = m.relation,
@@ -1238,8 +1573,10 @@ pub(crate) async fn exchange_service_token_for_tenant(
     let home = ctx.tenant_id.trim().to_string();
     let target = validated_target_tenant(&req.target_tenant_id)?;
     let target_project = validated_bounded_text(&req.target_project_id, "target_project_id", 255)?;
+    let refused =
+        || membership_required_status(&subject.to_string(), &home, &target, &target_project);
     if home.is_empty() || home.eq_ignore_ascii_case(&target) {
-        return Err(membership_required_status());
+        return Err(refused());
     }
     // The home grant this bearer was minted from must still stand, for this
     // exact identity and project.
@@ -1267,16 +1604,15 @@ pub(crate) async fn exchange_service_token_for_tenant(
     let membership = find_active_membership(pool, &subject, &home, &target, &target_project)
         .await?
         .filter(|membership| membership.is_live(now))
-        .ok_or_else(membership_required_status)?;
+        .ok_or_else(refused)?;
     // The token never carries more than the service still holds at home: a
     // scope removed from the home grant stops reaching every tenant at once.
     let allowed = exchangeable_scopes(&membership.scopes, &grant.scopes);
     let scopes = validate_service_scopes(&req.requested_scopes, &allowed)?;
     if scopes.is_empty() {
-        return Err(membership_required_status());
+        return Err(refused());
     }
-    let ttl = membership_token_ttl(membership.expires_at_unix, now)
-        .ok_or_else(membership_required_status)?;
+    let ttl = membership_token_ttl(membership.expires_at_unix, now).ok_or_else(refused)?;
     let jti = format!("{MEMBERSHIP_TOKEN_JTI_PREFIX}{}", Uuid::new_v4().simple());
     let pin = membership_pin(&membership.membership_id, membership.revision);
     let subject = subject.to_string();
@@ -1466,6 +1802,48 @@ mod tests {
             strings(&["udb:read"])
         );
         assert!(validate_service_scopes(&strings(&["udb:delete"]), &approved).is_err());
+    }
+
+    #[test]
+    fn the_missing_membership_refusal_names_the_command() {
+        let status = membership_required_status("svc-user", "home-t", "target-t", "clinic");
+        assert_eq!(status.code(), Code::PermissionDenied);
+        assert!(
+            status.message().contains(
+                "udb auth membership create --target-tenant target-t --user svc-user \
+                 --home-tenant home-t --project clinic"
+            ),
+            "{}",
+            status.message()
+        );
+    }
+
+    #[test]
+    fn an_every_tenant_approval_respects_own_approvals_and_revocations() {
+        let now = 1_800_000_000;
+        let record = |status: &str, every_tenant: bool| MembershipRecord {
+            status: status.to_string(),
+            every_tenant,
+            expires_at_unix: now + 10,
+            ..MembershipRecord::default()
+        };
+        assert_eq!(every_tenant_step(None, now), EveryTenantStep::Add);
+        assert_eq!(
+            every_tenant_step(Some(&record(STATUS_ACTIVE, true)), now),
+            EveryTenantStep::Replace
+        );
+        assert_eq!(
+            every_tenant_step(Some(&record(STATUS_ACTIVE, false)), now),
+            EveryTenantStep::Keep
+        );
+        assert_eq!(
+            every_tenant_step(Some(&record(STATUS_REVOKED, true)), now),
+            EveryTenantStep::Keep
+        );
+        assert_eq!(
+            every_tenant_step(Some(&record(STATUS_EXPIRED, true)), now),
+            EveryTenantStep::Add
+        );
     }
 
     #[test]

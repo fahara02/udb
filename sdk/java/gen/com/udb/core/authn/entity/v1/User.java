@@ -157,7 +157,7 @@ private static final long serialVersionUID = 0L;
   private volatile java.lang.Object email_ = "";
   /**
    * <pre>
-   * SCIM-2 (bug_report.md G): email stays NOT NULL (always a value, maybe '');
+   * SCIM-2: email stays NOT NULL (always a value, maybe '');
    * the column-level `unique` is dropped and uniqueness is enforced by the
    * TABLE-level PARTIAL unique index `idx_users_email` (WHERE email &lt;&gt; '')
    * declared in the pg_table option above — so email-less SCIM users don't
@@ -183,7 +183,7 @@ private static final long serialVersionUID = 0L;
   }
   /**
    * <pre>
-   * SCIM-2 (bug_report.md G): email stays NOT NULL (always a value, maybe '');
+   * SCIM-2: email stays NOT NULL (always a value, maybe '');
    * the column-level `unique` is dropped and uniqueness is enforced by the
    * TABLE-level PARTIAL unique index `idx_users_email` (WHERE email &lt;&gt; '')
    * declared in the pg_table option above — so email-less SCIM users don't
@@ -2380,7 +2380,7 @@ private static final long serialVersionUID = 0L;
     private java.lang.Object email_ = "";
     /**
      * <pre>
-     * SCIM-2 (bug_report.md G): email stays NOT NULL (always a value, maybe '');
+     * SCIM-2: email stays NOT NULL (always a value, maybe '');
      * the column-level `unique` is dropped and uniqueness is enforced by the
      * TABLE-level PARTIAL unique index `idx_users_email` (WHERE email &lt;&gt; '')
      * declared in the pg_table option above — so email-less SCIM users don't
@@ -2405,7 +2405,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * SCIM-2 (bug_report.md G): email stays NOT NULL (always a value, maybe '');
+     * SCIM-2: email stays NOT NULL (always a value, maybe '');
      * the column-level `unique` is dropped and uniqueness is enforced by the
      * TABLE-level PARTIAL unique index `idx_users_email` (WHERE email &lt;&gt; '')
      * declared in the pg_table option above — so email-less SCIM users don't
@@ -2431,7 +2431,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * SCIM-2 (bug_report.md G): email stays NOT NULL (always a value, maybe '');
+     * SCIM-2: email stays NOT NULL (always a value, maybe '');
      * the column-level `unique` is dropped and uniqueness is enforced by the
      * TABLE-level PARTIAL unique index `idx_users_email` (WHERE email &lt;&gt; '')
      * declared in the pg_table option above — so email-less SCIM users don't
@@ -2453,7 +2453,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * SCIM-2 (bug_report.md G): email stays NOT NULL (always a value, maybe '');
+     * SCIM-2: email stays NOT NULL (always a value, maybe '');
      * the column-level `unique` is dropped and uniqueness is enforced by the
      * TABLE-level PARTIAL unique index `idx_users_email` (WHERE email &lt;&gt; '')
      * declared in the pg_table option above — so email-less SCIM users don't
@@ -2472,7 +2472,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * SCIM-2 (bug_report.md G): email stays NOT NULL (always a value, maybe '');
+     * SCIM-2: email stays NOT NULL (always a value, maybe '');
      * the column-level `unique` is dropped and uniqueness is enforced by the
      * TABLE-level PARTIAL unique index `idx_users_email` (WHERE email &lt;&gt; '')
      * declared in the pg_table option above — so email-less SCIM users don't

@@ -737,8 +737,8 @@ mod invalid_input_message_tests {
     }
 }
 
-/// Central classifier for `sqlx::Error` -> typed `tonic::Status` (bug_report.md
-/// B1/B2/B3). When the failure is a database error carrying a SQLSTATE we
+/// Central classifier for `sqlx::Error` -> typed `tonic::Status`.
+/// When the failure is a database error carrying a SQLSTATE we
 /// recognise, map it to the correct gRPC code with a clean, leak-free message;
 /// otherwise fall back to `Internal` with the supplied `context` (the raw DB
 /// string is intentionally NOT echoed for the recognised classes).
@@ -913,7 +913,7 @@ pub(crate) fn sqlx_error_to_status(context: &str, err: &sqlx::Error) -> tonic::S
                     // target column (e.g. a text param meeting a typed column with
                     // no cast). Surface a clear client-facing InvalidArgument naming
                     // the column when the driver message exposes it, instead of an
-                    // opaque Internal. (bug_report 2026-07-16 minor-obs #5)
+                    // opaque Internal.
                     let column = not_null_column(db.message());
                     let msg = match &column {
                         Some(c) => format!("value type does not match column '{c}'"),
@@ -1138,7 +1138,7 @@ pub(crate) fn prefix_status(context: &str, status: tonic::Status) -> tonic::Stat
 /// `String`, not `Status`). The leaf sqlx write classifies its error via
 /// [`sqlx_error_to_status`] then tags the resulting message so the RPC boundary
 /// can reconstruct the correct code instead of forcing every store String into
-/// `Status::internal`. Format: `"<TAG><code-number>:<message>"`. bug_report.md B2/B3.
+/// `Status::internal`. Format: `"<TAG><code-number>:<message>"`.
 const STATUS_TAG_PREFIX: &str = "\u{1}udb-status:";
 const STATUS_DETAIL_TAG_PREFIX: &str = "\u{1}udb-error-detail-v1:";
 const MAX_STORED_ERROR_DETAIL_BYTES: usize = 512 * 1024;

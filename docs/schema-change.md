@@ -8,7 +8,9 @@ You need:
 - an ACTIVE catalog for the project (`udb catalog status --project <id>` exits 3
   when there is none; `udb catalog bootstrap --project <id>` creates the first one
   from the protos the database already matches);
-- an operator bearer in `UDB_AUTH_TOKEN`, or `operator:` in `udb.yaml`;
+- an operator bearer in `UDB_AUTH_TOKEN`, or `operator:` in `udb.yaml`: a platform
+  admin, or an account with the
+  [schema permission of this project](service-accounts.md#an-account-that-changes-one-projects-schema);
 - `--dsn` (or `UDB_PG_DSN`) with a database role that can read every row of the
   touched tables.
 
@@ -56,6 +58,25 @@ udb schema change --project billing --tenant "$TENANT" --yes
 
 It applies the change, makes the new catalog ACTIVE, and compares the database
 with the protos.
+
+## Going back to the broker that runs now
+
+A broker compares its schema with the last one recorded in the database. After a
+change, a broker with the earlier protos refuses to start. When the database has
+such a record, `udb schema change` and `udb up` say so before they apply
+anything, name the release, and name the way back:
+
+| The change | Way back | What you must pass |
+|---|---|---|
+| Only adds things | Stop newer brokers, `udb upgrade step-back --yes`. Nothing is lost | `--yes` as usual |
+| Anything `step-back` refuses (a removed, renamed or retyped column, a column that became required, a new unique index) | Restore a database backup taken before ([backup.md](backup.md)) | `--yes` and `--accept-restore-only` |
+
+A reviewed transition applied while the recorded release is older than 0.6.32, or
+not recorded, also counts as the second row.
+
+In a deploy script nothing is asked. The warning goes to stderr. Without
+`--accept-restore-only` a change of the second kind applies nothing and exits 3.
+A first install and a run that changes no schema say nothing.
 
 ## How to see it worked
 

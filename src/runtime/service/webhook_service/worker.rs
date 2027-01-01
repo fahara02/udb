@@ -19,9 +19,9 @@ use futures::StreamExt as _;
 
 #[cfg(feature = "http-client")]
 use super::config::{
-    SIGNATURE_HEADER, STATUS_DEAD, STATUS_DELIVERED, TIMESTAMP_HEADER, TOPIC_DELIVERY_DEAD,
-    TOPIC_DELIVERY_SUCCEEDED, TOPIC_WEBHOOK_DELIVERY_CDC, clamp_max_attempts, delivery_backoff,
-    webhook_delivery_concurrency, webhook_delivery_timeout,
+    SIGNATURE_HEADER, STATUS_DEAD, STATUS_DELIVERED, STATUS_FAILED, STATUS_PENDING,
+    TIMESTAMP_HEADER, TOPIC_DELIVERY_DEAD, TOPIC_DELIVERY_SUCCEEDED, TOPIC_WEBHOOK_DELIVERY_CDC,
+    clamp_max_attempts, delivery_backoff, webhook_delivery_concurrency, webhook_delivery_timeout,
 };
 #[cfg(feature = "http-client")]
 use super::model::delivery_model;
@@ -63,6 +63,19 @@ struct WebhookDeliveryJob {
     event: WebhookEventCandidate,
     /// The event's journal position; the dispatcher's reader cursor follows it.
     position: i64,
+    /// Set for a delivery resumed from its own row: a retry that was still
+    /// owed (also across a broker restart) or a requested redelivery.
+    prior: Option<PriorAttempts>,
+}
+
+/// What an unfinished delivery row already records.
+#[cfg(feature = "http-client")]
+#[derive(Debug, Clone)]
+pub(crate) struct PriorAttempts {
+    delivery_id: String,
+    attempt_count: i32,
+    response_status: i32,
+    last_error: String,
 }
 
 /// The dispatcher's row in the journal reader cursors.
@@ -157,7 +170,7 @@ pub(super) fn webhook_delivery_jobs_sql(journal_relation: &str) -> String {
                SELECT 1 FROM {delivery_rel} d \
                WHERE d.{delivery_endpoint_id} = e.{endpoint_id} \
                  AND d.{delivery_event_id} = j.event_id::TEXT \
-                 AND d.{delivery_status} IN ($4, $5) \
+                 AND d.{delivery_status} IN ($4, $5, '{pending}', '{failed}') \
            ) \
          ORDER BY j.journal_position ASC, e.{endpoint_id} ASC \
          LIMIT $6",
@@ -174,7 +187,114 @@ pub(super) fn webhook_delivery_jobs_sql(journal_relation: &str) -> String {
         delivery_event_id = delivery.q("event_id"),
         delivery_status = delivery.q("status"),
         shared = crate::broker::SHARED_TENANT_MARKER,
+        // An unfinished row belongs to the retry loader, which resumes it.
+        pending = super::config::STATUS_PENDING,
+        failed = super::config::STATUS_FAILED,
     )
+}
+
+/// Unfinished deliveries that are due: `$1`/`$2` the unfinished statuses, `$3`
+/// the batch. Read from the delivery rows themselves, so a retry survives a
+/// restart and a redelivery does not need the event to still be in the journal.
+/// Rows of an inactive or deleted endpoint wait until it is active again.
+#[cfg(any(feature = "http-client", test))]
+pub(super) fn webhook_due_retries_sql() -> String {
+    let endpoint = super::model::endpoint_model();
+    let delivery = super::model::delivery_model();
+    format!(
+        "SELECT \
+            d.{delivery_id}::TEXT AS delivery_id, \
+            d.{event_id} AS event_id, \
+            d.{topic} AS topic, \
+            d.{payload_json}::TEXT AS payload_json, \
+            d.{attempt_count} AS attempt_count, \
+            d.{response_status} AS response_status, \
+            COALESCE(d.{last_error}, '') AS last_error, \
+            e.{e_endpoint_id}::TEXT AS endpoint_id, \
+            e.{e_tenant_id}::TEXT AS tenant_id, \
+            e.{url} AS url, \
+            e.{topic_pattern} AS topic_pattern, \
+            e.{signing_secret} AS signing_secret, \
+            e.{max_attempts} AS max_attempts \
+         FROM {delivery_rel} d \
+         JOIN {endpoint_rel} e \
+           ON e.{e_endpoint_id} = d.{d_endpoint_id} \
+          AND e.{e_tenant_id} = d.{d_tenant_id} \
+          AND e.{active} = true \
+          AND e.{deleted_at} IS NULL \
+         WHERE d.{status} IN ($1, $2) \
+           AND (d.{next_attempt_at} IS NULL OR d.{next_attempt_at} <= now()) \
+         ORDER BY d.{next_attempt_at} ASC NULLS FIRST, d.{delivery_id} \
+         LIMIT $3",
+        delivery_rel = delivery.relation,
+        endpoint_rel = endpoint.relation,
+        delivery_id = delivery.q("delivery_id"),
+        event_id = delivery.q("event_id"),
+        topic = delivery.q("topic"),
+        payload_json = delivery.q("payload_json"),
+        attempt_count = delivery.q("attempt_count"),
+        response_status = delivery.q("response_status"),
+        last_error = delivery.q("last_error"),
+        status = delivery.q("status"),
+        next_attempt_at = delivery.q("next_attempt_at"),
+        d_endpoint_id = delivery.q("endpoint_id"),
+        d_tenant_id = delivery.q("tenant_id"),
+        e_endpoint_id = endpoint.q("endpoint_id"),
+        e_tenant_id = endpoint.q("tenant_id"),
+        url = endpoint.q("url"),
+        topic_pattern = endpoint.q("topic_pattern"),
+        signing_secret = endpoint.q("signing_secret"),
+        max_attempts = endpoint.q("max_attempts"),
+        active = endpoint.q("active"),
+        deleted_at = endpoint.q("deleted_at"),
+    )
+}
+
+#[cfg(feature = "http-client")]
+async fn load_due_retry_jobs(pool: &PgPool, batch: i64) -> Result<Vec<WebhookDeliveryJob>, String> {
+    let rows = sqlx::query(&webhook_due_retries_sql())
+        .bind(STATUS_PENDING)
+        .bind(STATUS_FAILED)
+        .bind(batch.max(1))
+        .fetch_all(crate::runtime::system_scope::system(pool))
+        .await
+        .map_err(|err| format!("load due webhook retries failed: {err}"))?;
+    let mut jobs = Vec::with_capacity(rows.len());
+    for row in rows {
+        let text = |column: &str| -> Result<String, String> {
+            row.try_get(column)
+                .map_err(|err| format!("decode webhook retry {column} failed: {err}"))
+        };
+        let number = |column: &str| -> Result<i32, String> {
+            row.try_get(column)
+                .map_err(|err| format!("decode webhook retry {column} failed: {err}"))
+        };
+        let payload = serde_json::from_str(&text("payload_json")?)
+            .map_err(|err| format!("decode webhook retry payload JSON failed: {err}"))?;
+        jobs.push(WebhookDeliveryJob {
+            target: WebhookDeliveryTarget {
+                endpoint_id: text("endpoint_id")?,
+                tenant_id: text("tenant_id")?,
+                url: text("url")?,
+                topic_pattern: text("topic_pattern")?,
+                signing_secret: text("signing_secret")?,
+                max_attempts: number("max_attempts")?,
+            },
+            event: WebhookEventCandidate {
+                topic: text("topic")?,
+                event_id: text("event_id")?,
+                payload,
+            },
+            position: 0,
+            prior: Some(PriorAttempts {
+                delivery_id: text("delivery_id")?,
+                attempt_count: number("attempt_count")?,
+                response_status: number("response_status")?,
+                last_error: text("last_error")?,
+            }),
+        });
+    }
+    Ok(jobs)
 }
 
 #[cfg(feature = "http-client")]
@@ -238,6 +358,7 @@ async fn load_webhook_delivery_jobs(
             position: row
                 .try_get("journal_position")
                 .map_err(|err| format!("decode webhook event position failed: {err}"))?,
+            prior: None,
         });
     }
     Ok(jobs)
@@ -279,6 +400,8 @@ async fn write_delivery_record(
         .bind(row.signature)
         .bind(row.last_error)
         .bind(row.payload_text)
+        .bind(row.status == STATUS_DELIVERED || row.status == STATUS_DEAD)
+        .bind(row.retry_in_secs)
         .execute(&mut *tx)
         .await?;
     if let Some((relation, event)) = outbox {
@@ -309,14 +432,19 @@ struct DeliveryJournalRow<'a> {
     signature: &'a str,
     last_error: &'a str,
     payload_text: &'a str,
+    /// Seconds until the next attempt; 0 for a finished delivery.
+    retry_in_secs: i64,
 }
 
-/// Insert one terminal delivery-journal row plus its delivery event, in one
+/// Write one delivery row (inserted, or updated in place while it is being
+/// retried) plus, for a finished delivery, its delivery event, in one
 /// transaction (best-effort; logged on failure).
 #[cfg(feature = "http-client")]
 #[allow(clippy::too_many_arguments)]
 async fn insert_delivery_journal(
     pool: &PgPool,
+    delivery_id: &str,
+    retry_in_secs: i64,
     tenant_id: &str,
     endpoint_id: &str,
     event_id: &str,
@@ -338,13 +466,20 @@ async fn insert_delivery_journal(
 ) {
     let m = delivery_model();
     let rel = m.relation.clone();
-    let delivery_id = Uuid::new_v4().to_string();
+    let delivery_row_id = delivery_id;
     let payload_text = serde_json::to_string(payload).unwrap_or_else(|_| "{}".to_string());
     // Hoisted so the retry below reuses the EXACT same statement.
     let sql = format!(
         "INSERT INTO {rel} \
-         ({delivery_id}, {tenant_id}, {endpoint_id}, {event_id}, {topic}, {status}, {attempt_count}, {response_status}, {signature}, {last_error}, {payload_json}, {delivered_at}) \
-         VALUES ($1::UUID, $2::UUID, $3::UUID, $4, $5, $6, $7, $8, NULLIF($9, ''), NULLIF($10, ''), $11::JSONB, now())",
+         ({delivery_id}, {tenant_id}, {endpoint_id}, {event_id}, {topic}, {status}, {attempt_count}, {response_status}, {signature}, {last_error}, {payload_json}, {delivered_at}, {next_attempt_at}) \
+         VALUES ($1::UUID, $2::UUID, $3::UUID, $4, $5, $6, $7, $8, NULLIF($9, ''), NULLIF($10, ''), $11::JSONB, \
+                 CASE WHEN $12::BOOLEAN THEN now() END, \
+                 CASE WHEN $13::BIGINT > 0 THEN now() + ($13::BIGINT * INTERVAL '1 second') END) \
+         ON CONFLICT ({delivery_id}) DO UPDATE SET \
+           {status} = EXCLUDED.{status}, {attempt_count} = EXCLUDED.{attempt_count}, \
+           {response_status} = EXCLUDED.{response_status}, {signature} = EXCLUDED.{signature}, \
+           {last_error} = EXCLUDED.{last_error}, {delivered_at} = EXCLUDED.{delivered_at}, \
+           {next_attempt_at} = EXCLUDED.{next_attempt_at}",
         delivery_id = m.q("delivery_id"),
         tenant_id = m.q("tenant_id"),
         endpoint_id = m.q("endpoint_id"),
@@ -357,9 +492,10 @@ async fn insert_delivery_journal(
         last_error = m.q("last_error"),
         payload_json = m.q("payload_json"),
         delivered_at = m.q("delivered_at"),
+        next_attempt_at = m.q("next_attempt_at"),
     );
     let row = DeliveryJournalRow {
-        delivery_id: &delivery_id,
+        delivery_id: delivery_row_id,
         tenant_id,
         endpoint_id,
         event_id,
@@ -370,6 +506,7 @@ async fn insert_delivery_journal(
         signature,
         last_error,
         payload_text: &payload_text,
+        retry_in_secs,
     };
     let result = write_delivery_record(pool, &sql, &row, outbox.as_ref()).await;
     if let Err(err) = result {
@@ -469,6 +606,20 @@ pub(crate) async fn run_webhook_delivery_once(
     events: &[WebhookEventCandidate],
     metrics: Option<&Arc<dyn MetricsRecorder>>,
 ) -> Result<u64, String> {
+    deliver_events(pool, outbox_relation, endpoints, events, None, metrics).await
+}
+
+/// [`run_webhook_delivery_once`], optionally resuming the unfinished delivery
+/// row `prior` of the one (endpoint, event) pair it is then given.
+#[cfg(feature = "http-client")]
+async fn deliver_events(
+    pool: &PgPool,
+    outbox_relation: Option<&str>,
+    endpoints: &[WebhookDeliveryTarget],
+    events: &[WebhookEventCandidate],
+    prior: Option<&PriorAttempts>,
+    metrics: Option<&Arc<dyn MetricsRecorder>>,
+) -> Result<u64, String> {
     let mut delivered: u64 = 0;
     for event in events {
         let body = serde_json::to_vec(&event.payload).unwrap_or_default();
@@ -481,6 +632,27 @@ pub(crate) async fn run_webhook_delivery_once(
                 &event.topic,
                 &event.payload,
             ) {
+                // A queued row whose endpoint no longer subscribes to it would
+                // otherwise stay due for ever.
+                if let Some(prior) = prior {
+                    insert_delivery_journal(
+                        pool,
+                        &prior.delivery_id,
+                        0,
+                        &endpoint.tenant_id,
+                        &endpoint.endpoint_id,
+                        &event.event_id,
+                        &event.topic,
+                        STATUS_DEAD,
+                        prior.attempt_count,
+                        prior.response_status,
+                        "",
+                        "the endpoint no longer subscribes to this event",
+                        &event.payload,
+                        None,
+                    )
+                    .await;
+                }
                 continue;
             }
             if terminal_delivery_exists(pool, &endpoint.endpoint_id, &event.event_id).await? {
@@ -493,11 +665,16 @@ pub(crate) async fn run_webhook_delivery_once(
             let signature =
                 sign_webhook_body_with_timestamp(&endpoint.signing_secret, timestamp, &body);
             let max_attempts = clamp_max_attempts(endpoint.max_attempts).max(1) as u32;
-            let mut last_status: i32 = 0;
-            let mut last_error = String::new();
+            let delivery_id = prior.map_or_else(
+                || Uuid::new_v4().to_string(),
+                |prior| prior.delivery_id.clone(),
+            );
+            let mut last_status: i32 = prior.map_or(0, |prior| prior.response_status);
+            let mut last_error = prior.map_or_else(String::new, |prior| prior.last_error.clone());
             let mut ok = false;
-            let mut attempts_observed: i32 = 0;
-            for attempt in 1..=max_attempts {
+            let mut attempts_observed: i32 = prior.map_or(0, |prior| prior.attempt_count.max(0));
+            // Attempts already made before a restart count against the budget.
+            for attempt in (attempts_observed as u32 + 1)..=max_attempts {
                 attempts_observed = attempt as i32;
                 if !crate::runtime::security::outbound_delivery_enabled() {
                     last_error = crate::runtime::security::OUTBOUND_DELIVERY_OFF.to_string();
@@ -552,6 +729,7 @@ pub(crate) async fn run_webhook_delivery_once(
                         last_status = i32::from(resp.status().as_u16());
                         if resp.status().is_success() {
                             ok = true;
+                            last_error.clear();
                             break;
                         }
                         last_error = format!("non-success status {last_status}");
@@ -561,7 +739,27 @@ pub(crate) async fn run_webhook_delivery_once(
                     }
                 }
                 if attempt < max_attempts {
-                    tokio::time::sleep(delivery_backoff(attempt)).await;
+                    let backoff = delivery_backoff(attempt);
+                    // Recorded BEFORE the wait: the failure and the next try are
+                    // readable now, and a restart resumes from here.
+                    insert_delivery_journal(
+                        pool,
+                        &delivery_id,
+                        backoff.as_secs().max(1) as i64,
+                        &endpoint.tenant_id,
+                        &endpoint.endpoint_id,
+                        &event.event_id,
+                        &event.topic,
+                        STATUS_FAILED,
+                        attempts_observed,
+                        last_status,
+                        &signature,
+                        &last_error,
+                        &event.payload,
+                        None,
+                    )
+                    .await;
+                    tokio::time::sleep(backoff).await;
                 }
             }
 
@@ -637,6 +835,8 @@ pub(crate) async fn run_webhook_delivery_once(
             });
             insert_delivery_journal(
                 pool,
+                &delivery_id,
+                0,
                 &endpoint.tenant_id,
                 &endpoint.endpoint_id,
                 &event.event_id,
@@ -728,15 +928,21 @@ async fn dead_letter_unsignable(
             }
         }
     });
+    let delivery_id = job.prior.as_ref().map_or_else(
+        || Uuid::new_v4().to_string(),
+        |prior| prior.delivery_id.clone(),
+    );
     insert_delivery_journal(
         pool,
+        &delivery_id,
+        0,
         &endpoint.tenant_id,
         &endpoint.endpoint_id,
         &event.event_id,
         &event.topic,
         STATUS_DEAD,
-        0,
-        0,
+        job.prior.as_ref().map_or(0, |prior| prior.attempt_count),
+        job.prior.as_ref().map_or(0, |prior| prior.response_status),
         "",
         reason,
         &event.payload,
@@ -807,6 +1013,10 @@ pub(crate) async fn run_webhook_delivery_worker_once(
             .map_or(window.1, |job| job.position - 1)
             .max(window.0)
     };
+    // Owed retries and requested redeliveries, after the journal positions were
+    // taken from the new events alone.
+    let mut loaded = loaded;
+    loaded.extend(load_due_retry_jobs(pool, batch).await?);
     // NTF1: the loaded signing_secret is sealed at rest (see create_endpoint);
     // decrypt it to the plaintext HMAC key before signing. `decrypt_secret_at_rest`
     // returns a plaintext value unchanged, so a mixed plaintext/ciphertext rollout
@@ -843,11 +1053,12 @@ pub(crate) async fn run_webhook_delivery_worker_once(
     let deliveries: Vec<_> = jobs
         .iter()
         .map(|job| {
-            run_webhook_delivery_once(
+            deliver_events(
                 pool,
                 outbox_relation,
                 std::slice::from_ref(&job.target),
                 std::slice::from_ref(&job.event),
+                job.prior.as_ref(),
                 metrics,
             )
         })

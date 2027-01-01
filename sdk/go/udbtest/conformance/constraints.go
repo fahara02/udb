@@ -29,6 +29,7 @@ func matchesKeyedReplay(first, replay *entityv1.MutationResponse) bool {
 // so a fake which accepts a write production refuses cannot pass conformance.
 func runConstraints(t *testing.T, connect Connect, tenant func() string) {
 	runRevisions(t, connect, tenant)
+	runUnchanged(t, connect, tenant)
 	t.Run("update admission preserves identity and rolls back transaction prefixes", func(t *testing.T) {
 		u := connect(t, tenant())
 		ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)

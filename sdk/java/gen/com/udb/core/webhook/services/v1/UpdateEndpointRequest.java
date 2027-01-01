@@ -33,6 +33,7 @@ private static final long serialVersionUID = 0L;
     url_ = "";
     topicPattern_ = "";
     description_ = "";
+    redeliverDeliveryId_ = "";
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -307,6 +308,57 @@ private static final long serialVersionUID = 0L;
     return updateMask_ == null ? com.google.protobuf.FieldMask.getDefaultInstance() : updateMask_;
   }
 
+  public static final int REDELIVER_DELIVERY_ID_FIELD_NUMBER = 9;
+  @SuppressWarnings("serial")
+  private volatile java.lang.Object redeliverDeliveryId_ = "";
+  /**
+   * <pre>
+   * Send this DEAD delivery of the endpoint again, with a fresh attempt budget.
+   * No other endpoint field may be set in the same call. The delivery worker
+   * sends it on its next pass; ListDeliveries shows it as PENDING until then.
+   * </pre>
+   *
+   * <code>string redeliver_delivery_id = 9 [json_name = "redeliverDeliveryId"];</code>
+   * @return The redeliverDeliveryId.
+   */
+  @java.lang.Override
+  public java.lang.String getRedeliverDeliveryId() {
+    java.lang.Object ref = redeliverDeliveryId_;
+    if (ref instanceof java.lang.String) {
+      return (java.lang.String) ref;
+    } else {
+      com.google.protobuf.ByteString bs =
+          (com.google.protobuf.ByteString) ref;
+      java.lang.String s = bs.toStringUtf8();
+      redeliverDeliveryId_ = s;
+      return s;
+    }
+  }
+  /**
+   * <pre>
+   * Send this DEAD delivery of the endpoint again, with a fresh attempt budget.
+   * No other endpoint field may be set in the same call. The delivery worker
+   * sends it on its next pass; ListDeliveries shows it as PENDING until then.
+   * </pre>
+   *
+   * <code>string redeliver_delivery_id = 9 [json_name = "redeliverDeliveryId"];</code>
+   * @return The bytes for redeliverDeliveryId.
+   */
+  @java.lang.Override
+  public com.google.protobuf.ByteString
+      getRedeliverDeliveryIdBytes() {
+    java.lang.Object ref = redeliverDeliveryId_;
+    if (ref instanceof java.lang.String) {
+      com.google.protobuf.ByteString b =
+          com.google.protobuf.ByteString.copyFromUtf8(
+              (java.lang.String) ref);
+      redeliverDeliveryId_ = b;
+      return b;
+    } else {
+      return (com.google.protobuf.ByteString) ref;
+    }
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -345,6 +397,9 @@ private static final long serialVersionUID = 0L;
     if (((bitField0_ & 0x00000001) != 0)) {
       output.writeMessage(8, getUpdateMask());
     }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(redeliverDeliveryId_)) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 9, redeliverDeliveryId_);
+    }
     getUnknownFields().writeTo(output);
   }
 
@@ -381,6 +436,9 @@ private static final long serialVersionUID = 0L;
       size += com.google.protobuf.CodedOutputStream
         .computeMessageSize(8, getUpdateMask());
     }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(redeliverDeliveryId_)) {
+      size += com.google.protobuf.GeneratedMessage.computeStringSize(9, redeliverDeliveryId_);
+    }
     size += getUnknownFields().getSerializedSize();
     memoizedSize = size;
     return size;
@@ -415,6 +473,8 @@ private static final long serialVersionUID = 0L;
       if (!getUpdateMask()
           .equals(other.getUpdateMask())) return false;
     }
+    if (!getRedeliverDeliveryId()
+        .equals(other.getRedeliverDeliveryId())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -445,6 +505,8 @@ private static final long serialVersionUID = 0L;
       hash = (37 * hash) + UPDATE_MASK_FIELD_NUMBER;
       hash = (53 * hash) + getUpdateMask().hashCode();
     }
+    hash = (37 * hash) + REDELIVER_DELIVERY_ID_FIELD_NUMBER;
+    hash = (53 * hash) + getRedeliverDeliveryId().hashCode();
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -594,6 +656,7 @@ private static final long serialVersionUID = 0L;
         updateMaskBuilder_.dispose();
         updateMaskBuilder_ = null;
       }
+      redeliverDeliveryId_ = "";
       return this;
     }
 
@@ -655,6 +718,9 @@ private static final long serialVersionUID = 0L;
             : updateMaskBuilder_.build();
         to_bitField0_ |= 0x00000001;
       }
+      if (((from_bitField0_ & 0x00000100) != 0)) {
+        result.redeliverDeliveryId_ = redeliverDeliveryId_;
+      }
       result.bitField0_ |= to_bitField0_;
     }
 
@@ -703,6 +769,11 @@ private static final long serialVersionUID = 0L;
       }
       if (other.hasUpdateMask()) {
         mergeUpdateMask(other.getUpdateMask());
+      }
+      if (!other.getRedeliverDeliveryId().isEmpty()) {
+        redeliverDeliveryId_ = other.redeliverDeliveryId_;
+        bitField0_ |= 0x00000100;
+        onChanged();
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -772,6 +843,11 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000080;
               break;
             } // case 66
+            case 74: {
+              redeliverDeliveryId_ = input.readStringRequireUtf8();
+              bitField0_ |= 0x00000100;
+              break;
+            } // case 74
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -1377,6 +1453,108 @@ private static final long serialVersionUID = 0L;
         updateMask_ = null;
       }
       return updateMaskBuilder_;
+    }
+
+    private java.lang.Object redeliverDeliveryId_ = "";
+    /**
+     * <pre>
+     * Send this DEAD delivery of the endpoint again, with a fresh attempt budget.
+     * No other endpoint field may be set in the same call. The delivery worker
+     * sends it on its next pass; ListDeliveries shows it as PENDING until then.
+     * </pre>
+     *
+     * <code>string redeliver_delivery_id = 9 [json_name = "redeliverDeliveryId"];</code>
+     * @return The redeliverDeliveryId.
+     */
+    public java.lang.String getRedeliverDeliveryId() {
+      java.lang.Object ref = redeliverDeliveryId_;
+      if (!(ref instanceof java.lang.String)) {
+        com.google.protobuf.ByteString bs =
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        redeliverDeliveryId_ = s;
+        return s;
+      } else {
+        return (java.lang.String) ref;
+      }
+    }
+    /**
+     * <pre>
+     * Send this DEAD delivery of the endpoint again, with a fresh attempt budget.
+     * No other endpoint field may be set in the same call. The delivery worker
+     * sends it on its next pass; ListDeliveries shows it as PENDING until then.
+     * </pre>
+     *
+     * <code>string redeliver_delivery_id = 9 [json_name = "redeliverDeliveryId"];</code>
+     * @return The bytes for redeliverDeliveryId.
+     */
+    public com.google.protobuf.ByteString
+        getRedeliverDeliveryIdBytes() {
+      java.lang.Object ref = redeliverDeliveryId_;
+      if (ref instanceof String) {
+        com.google.protobuf.ByteString b =
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        redeliverDeliveryId_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+    /**
+     * <pre>
+     * Send this DEAD delivery of the endpoint again, with a fresh attempt budget.
+     * No other endpoint field may be set in the same call. The delivery worker
+     * sends it on its next pass; ListDeliveries shows it as PENDING until then.
+     * </pre>
+     *
+     * <code>string redeliver_delivery_id = 9 [json_name = "redeliverDeliveryId"];</code>
+     * @param value The redeliverDeliveryId to set.
+     * @return This builder for chaining.
+     */
+    public Builder setRedeliverDeliveryId(
+        java.lang.String value) {
+      if (value == null) { throw new NullPointerException(); }
+      redeliverDeliveryId_ = value;
+      bitField0_ |= 0x00000100;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Send this DEAD delivery of the endpoint again, with a fresh attempt budget.
+     * No other endpoint field may be set in the same call. The delivery worker
+     * sends it on its next pass; ListDeliveries shows it as PENDING until then.
+     * </pre>
+     *
+     * <code>string redeliver_delivery_id = 9 [json_name = "redeliverDeliveryId"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearRedeliverDeliveryId() {
+      redeliverDeliveryId_ = getDefaultInstance().getRedeliverDeliveryId();
+      bitField0_ = (bitField0_ & ~0x00000100);
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Send this DEAD delivery of the endpoint again, with a fresh attempt budget.
+     * No other endpoint field may be set in the same call. The delivery worker
+     * sends it on its next pass; ListDeliveries shows it as PENDING until then.
+     * </pre>
+     *
+     * <code>string redeliver_delivery_id = 9 [json_name = "redeliverDeliveryId"];</code>
+     * @param value The bytes for redeliverDeliveryId to set.
+     * @return This builder for chaining.
+     */
+    public Builder setRedeliverDeliveryIdBytes(
+        com.google.protobuf.ByteString value) {
+      if (value == null) { throw new NullPointerException(); }
+      checkByteStringIsUtf8(value);
+      redeliverDeliveryId_ = value;
+      bitField0_ |= 0x00000100;
+      onChanged();
+      return this;
     }
 
     // @@protoc_insertion_point(builder_scope:udb.core.webhook.services.v1.UpdateEndpointRequest)

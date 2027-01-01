@@ -131,24 +131,28 @@ class UpdateApiKeyResponse(_message.Message):
     def __init__(self, key: _Optional[_Union[_api_key_pb2.ApiKey, _Mapping]] = ...) -> None: ...
 
 class RotateApiKeyRequest(_message.Message):
-    __slots__ = ("key_id", "rotation_reason", "context")
+    __slots__ = ("key_id", "rotation_reason", "context", "overlap_seconds")
     KEY_ID_FIELD_NUMBER: _ClassVar[int]
     ROTATION_REASON_FIELD_NUMBER: _ClassVar[int]
     CONTEXT_FIELD_NUMBER: _ClassVar[int]
+    OVERLAP_SECONDS_FIELD_NUMBER: _ClassVar[int]
     key_id: str
     rotation_reason: str
     context: _types_pb2.RequestContext
-    def __init__(self, key_id: _Optional[str] = ..., rotation_reason: _Optional[str] = ..., context: _Optional[_Union[_types_pb2.RequestContext, _Mapping]] = ...) -> None: ...
+    overlap_seconds: int
+    def __init__(self, key_id: _Optional[str] = ..., rotation_reason: _Optional[str] = ..., context: _Optional[_Union[_types_pb2.RequestContext, _Mapping]] = ..., overlap_seconds: _Optional[int] = ...) -> None: ...
 
 class RotateApiKeyResponse(_message.Message):
-    __slots__ = ("key", "plain_key", "previous_key_id")
+    __slots__ = ("key", "plain_key", "previous_key_id", "previous_key_expires_at")
     KEY_FIELD_NUMBER: _ClassVar[int]
     PLAIN_KEY_FIELD_NUMBER: _ClassVar[int]
     PREVIOUS_KEY_ID_FIELD_NUMBER: _ClassVar[int]
+    PREVIOUS_KEY_EXPIRES_AT_FIELD_NUMBER: _ClassVar[int]
     key: _api_key_pb2.ApiKey
     plain_key: str
     previous_key_id: str
-    def __init__(self, key: _Optional[_Union[_api_key_pb2.ApiKey, _Mapping]] = ..., plain_key: _Optional[str] = ..., previous_key_id: _Optional[str] = ...) -> None: ...
+    previous_key_expires_at: _timestamp_pb2.Timestamp
+    def __init__(self, key: _Optional[_Union[_api_key_pb2.ApiKey, _Mapping]] = ..., plain_key: _Optional[str] = ..., previous_key_id: _Optional[str] = ..., previous_key_expires_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ...) -> None: ...
 
 class EmergencyRevokeApiKeysRequest(_message.Message):
     __slots__ = ("key_prefix", "owner_id", "tenant_id", "project_id", "scope", "created_before", "reason", "context")

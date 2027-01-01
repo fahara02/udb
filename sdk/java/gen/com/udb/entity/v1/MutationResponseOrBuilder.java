@@ -215,4 +215,16 @@ java.lang.String defaultValue);
    */
   com.google.protobuf.ByteString
       getRevisionBytes();
+
+  /**
+   * <pre>
+   * The request asked for `skip_unchanged` and the row already held every value
+   * sent: nothing was written, `affected_rows` is 0 and `revision` is the
+   * current one (empty when the row has none yet).
+   * </pre>
+   *
+   * <code>bool unchanged = 13 [json_name = "unchanged"];</code>
+   * @return The unchanged.
+   */
+  boolean getUnchanged();
 }

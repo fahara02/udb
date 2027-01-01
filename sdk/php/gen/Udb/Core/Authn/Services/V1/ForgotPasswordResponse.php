@@ -25,7 +25,7 @@ class ForgotPasswordResponse extends \Google\Protobuf\Internal\Message
      * Dev-only echo of the plaintext PASSWORD_RESET OTP code, populated ONLY when the
      * broker runs with UDB_OTP_DEV_ECHO=1 (non-production posture). Empty in
      * production. Lets conformance harnesses complete ResetPassword without a
-     * delivery channel. bug_report.md F/Lane-2.
+     * delivery channel.
      *
      * Generated from protobuf field <code>string dev_otp_code = 2 [json_name = "devOtpCode"];</code>
      */
@@ -44,7 +44,7 @@ class ForgotPasswordResponse extends \Google\Protobuf\Internal\Message
      *           Dev-only echo of the plaintext PASSWORD_RESET OTP code, populated ONLY when the
      *           broker runs with UDB_OTP_DEV_ECHO=1 (non-production posture). Empty in
      *           production. Lets conformance harnesses complete ResetPassword without a
-     *           delivery channel. bug_report.md F/Lane-2.
+     *           delivery channel.
      * }
      */
     public function __construct($data = NULL) {
@@ -84,7 +84,7 @@ class ForgotPasswordResponse extends \Google\Protobuf\Internal\Message
      * Dev-only echo of the plaintext PASSWORD_RESET OTP code, populated ONLY when the
      * broker runs with UDB_OTP_DEV_ECHO=1 (non-production posture). Empty in
      * production. Lets conformance harnesses complete ResetPassword without a
-     * delivery channel. bug_report.md F/Lane-2.
+     * delivery channel.
      *
      * Generated from protobuf field <code>string dev_otp_code = 2 [json_name = "devOtpCode"];</code>
      * @return string
@@ -98,7 +98,7 @@ class ForgotPasswordResponse extends \Google\Protobuf\Internal\Message
      * Dev-only echo of the plaintext PASSWORD_RESET OTP code, populated ONLY when the
      * broker runs with UDB_OTP_DEV_ECHO=1 (non-production posture). Empty in
      * production. Lets conformance harnesses complete ResetPassword without a
-     * delivery channel. bug_report.md F/Lane-2.
+     * delivery channel.
      *
      * Generated from protobuf field <code>string dev_otp_code = 2 [json_name = "devOtpCode"];</code>
      * @param string $var

@@ -770,7 +770,7 @@ mod tests {
 
     fn status_command() -> TransitionCommand {
         parse(
-            &["catalog", "transition", "status", "--project", "virtued"]
+            &["catalog", "transition", "status", "--project", "billing"]
                 .iter()
                 .map(|s| s.to_string())
                 .collect::<Vec<_>>(),

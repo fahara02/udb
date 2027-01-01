@@ -28,7 +28,7 @@ namespace Udb.Core.Authn.Entity.V1 {
             "bmFudF9tZW1iZXJzaGlwLnByb3RvEhh1ZGIuY29yZS5hdXRobi5lbnRpdHku",
             "djEaH2dvb2dsZS9wcm90b2J1Zi90aW1lc3RhbXAucHJvdG8aG3VkYi9jb3Jl",
             "L2NvbW1vbi92MS9kYi5wcm90bxohdWRiL2NvcmUvY29tbW9uL3YxL3NlY3Vy",
-            "aXR5LnByb3RvIusPCh5TZXJ2aWNlQWNjb3VudFRlbmFudE1lbWJlcnNoaXAS",
+            "aXR5LnByb3RvIrQQCh5TZXJ2aWNlQWNjb3VudFRlbmFudE1lbWJlcnNoaXAS",
             "VQoNbWVtYmVyc2hpcF9pZBgBIAEoCUIwgrcYLAoNbWVtYmVyc2hpcF9pZBIE",
             "VVVJRBgBKAE6EWdlbl9yYW5kb21fdXVpZCgpUgxtZW1iZXJzaGlwSWQSpAEK",
             "B3VzZXJfaWQYAiABKAlCigGCtxiFAQoHdXNlcl9pZBIEVVVJRBgBSh0KBXVz",
@@ -58,32 +58,34 @@ namespace Udb.Core.Authn.Entity.V1 {
             "ZWRfYXQSC1RJTUVTVEFNUFRaGAE6BW5vdygpUgljcmVhdGVkQXQSYQoKdXBk",
             "YXRlZF9hdBgNIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCJoK3",
             "GCIKCnVwZGF0ZWRfYXQSC1RJTUVTVEFNUFRaGAE6BW5vdygpUgl1cGRhdGVk",
-            "QXQ6rAX6thiMBAoic2VydmljZV9hY2NvdW50X3RlbmFudF9tZW1iZXJzaGlw",
-            "cxIJdWRiX2F1dGhuGBwgASpkVGFyZ2V0LXRlbmFudCBhcHByb3ZhbHMgbGV0",
-            "dGluZyBhIHNlcnZpY2UgYWNjb3VudCBleGNoYW5nZSBpdHMgaG9tZSBiZWFy",
-            "ZXIgZm9yIGEgdGFyZ2V0LXRlbmFudCB0b2tlbjgBQAFioAEKEHRlbmFudF9p",
-            "c29sYXRpb24aiQEoKHRhcmdldF90ZW5hbnRfaWQ6OnRleHQgPSBjdXJyZW50",
-            "X3NldHRpbmcoJ2FwcC5jdXJyZW50X3RlbmFudF9pZCcsIHRydWUpOjp0ZXh0",
-            "KSBPUiBjdXJyZW50X3NldHRpbmcoJ2FwcC5wbGF0Zm9ybV9hZG1pbicsIHRy",
-            "dWUpID0gJ3RydWUnKSgBigF4CixpZHhfc2VydmljZV9hY2NvdW50X3RlbmFu",
-            "dF9tZW1iZXJzaGlwc19zY29wZRIFQlRSRUUYAToRc3RhdHVzID0gJ0FDVElW",
-            "RSdaB3VzZXJfaWRaEHRhcmdldF90ZW5hbnRfaWRaEXRhcmdldF9wcm9qZWN0",
-            "X2lk6gEHcHJpbWFyefIBMHVkYi5hdXRobi5zZXJ2aWNlX2FjY291bnRfdGVu",
-            "YW50X21lbWJlcnNoaXBzLmNkY/oBEWF1dGhuOmdyYW50czpyZWFkirIZlgEK",
-            "BnRlbmFudBoQdGFyZ2V0X3RlbmFudF9pZCo7dGFyZ2V0X3RlbmFudF9pZCA9",
-            "IGN1cnJlbnRfc2V0dGluZygnYXBwLmN1cnJlbnRfdGVuYW50X2lkJykyBG5v",
-            "bmU6DGF1dGhuLnBvbGljeUgCUgZ0ZW5hbnRaCHN0YW5kYXJkchV0ZW5hbnQu",
-            "ZGF0YV9yZXNpZGVuY3lCjgIKHGNvbS51ZGIuY29yZS5hdXRobi5lbnRpdHku",
-            "djFCI1NlcnZpY2VBY2NvdW50VGVuYW50TWVtYmVyc2hpcFByb3RvUAFaRGdp",
-            "dGh1Yi5jb20vZmFoYXJhMDIvdWRiL3Nkay9nby9nZW4vdWRiL2NvcmUvYXV0",
-            "aG4vZW50aXR5L3YxO2VudGl0eXYxogIEVUNBRaoCGFVkYi5Db3JlLkF1dGhu",
-            "LkVudGl0eS5WMcoCGFVkYlxDb3JlXEF1dGhuXEVudGl0eVxWMeICJFVkYlxH",
-            "UEJNZXRhZGF0YVxDb3JlXEF1dGhuXEVudGl0eVxWMeoCHFVkYjo6Q29yZTo6",
-            "QXV0aG46OkVudGl0eTo6VjFiBnByb3RvMw=="));
+            "QXQSRwoMZXZlcnlfdGVuYW50GA4gASgIQiSCtxggCgxldmVyeV90ZW5hbnQS",
+            "B0JPT0xFQU4YAToFZmFsc2VSC2V2ZXJ5VGVuYW50OqwF+rYYjAQKInNlcnZp",
+            "Y2VfYWNjb3VudF90ZW5hbnRfbWVtYmVyc2hpcHMSCXVkYl9hdXRobhgcIAEq",
+            "ZFRhcmdldC10ZW5hbnQgYXBwcm92YWxzIGxldHRpbmcgYSBzZXJ2aWNlIGFj",
+            "Y291bnQgZXhjaGFuZ2UgaXRzIGhvbWUgYmVhcmVyIGZvciBhIHRhcmdldC10",
+            "ZW5hbnQgdG9rZW44AUABYqABChB0ZW5hbnRfaXNvbGF0aW9uGokBKCh0YXJn",
+            "ZXRfdGVuYW50X2lkOjp0ZXh0ID0gY3VycmVudF9zZXR0aW5nKCdhcHAuY3Vy",
+            "cmVudF90ZW5hbnRfaWQnLCB0cnVlKTo6dGV4dCkgT1IgY3VycmVudF9zZXR0",
+            "aW5nKCdhcHAucGxhdGZvcm1fYWRtaW4nLCB0cnVlKSA9ICd0cnVlJykoAYoB",
+            "eAosaWR4X3NlcnZpY2VfYWNjb3VudF90ZW5hbnRfbWVtYmVyc2hpcHNfc2Nv",
+            "cGUSBUJUUkVFGAE6EXN0YXR1cyA9ICdBQ1RJVkUnWgd1c2VyX2lkWhB0YXJn",
+            "ZXRfdGVuYW50X2lkWhF0YXJnZXRfcHJvamVjdF9pZOoBB3ByaW1hcnnyATB1",
+            "ZGIuYXV0aG4uc2VydmljZV9hY2NvdW50X3RlbmFudF9tZW1iZXJzaGlwcy5j",
+            "ZGP6ARFhdXRobjpncmFudHM6cmVhZIqyGZYBCgZ0ZW5hbnQaEHRhcmdldF90",
+            "ZW5hbnRfaWQqO3RhcmdldF90ZW5hbnRfaWQgPSBjdXJyZW50X3NldHRpbmco",
+            "J2FwcC5jdXJyZW50X3RlbmFudF9pZCcpMgRub25lOgxhdXRobi5wb2xpY3lI",
+            "AlIGdGVuYW50WghzdGFuZGFyZHIVdGVuYW50LmRhdGFfcmVzaWRlbmN5Qo4C",
+            "Chxjb20udWRiLmNvcmUuYXV0aG4uZW50aXR5LnYxQiNTZXJ2aWNlQWNjb3Vu",
+            "dFRlbmFudE1lbWJlcnNoaXBQcm90b1ABWkRnaXRodWIuY29tL2ZhaGFyYTAy",
+            "L3VkYi9zZGsvZ28vZ2VuL3VkYi9jb3JlL2F1dGhuL2VudGl0eS92MTtlbnRp",
+            "dHl2MaICBFVDQUWqAhhVZGIuQ29yZS5BdXRobi5FbnRpdHkuVjHKAhhVZGJc",
+            "Q29yZVxBdXRoblxFbnRpdHlcVjHiAiRVZGJcR1BCTWV0YWRhdGFcQ29yZVxB",
+            "dXRoblxFbnRpdHlcVjHqAhxVZGI6OkNvcmU6OkF1dGhuOjpFbnRpdHk6OlYx",
+            "YgZwcm90bzM="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::Google.Protobuf.WellKnownTypes.TimestampReflection.Descriptor, global::Udb.Core.Common.V1.DbReflection.Descriptor, global::Udb.Core.Common.V1.SecurityReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Core.Authn.Entity.V1.ServiceAccountTenantMembership), global::Udb.Core.Authn.Entity.V1.ServiceAccountTenantMembership.Parser, new[]{ "MembershipId", "UserId", "HomeTenantId", "TargetTenantId", "TargetProjectId", "ApprovedScopesJson", "Status", "Revision", "ApprovedBy", "Reason", "ExpiresAt", "CreatedAt", "UpdatedAt" }, null, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Core.Authn.Entity.V1.ServiceAccountTenantMembership), global::Udb.Core.Authn.Entity.V1.ServiceAccountTenantMembership.Parser, new[]{ "MembershipId", "UserId", "HomeTenantId", "TargetTenantId", "TargetProjectId", "ApprovedScopesJson", "Status", "Revision", "ApprovedBy", "Reason", "ExpiresAt", "CreatedAt", "UpdatedAt", "EveryTenant" }, null, null, null, null)
           }));
     }
     #endregion
@@ -153,6 +155,7 @@ namespace Udb.Core.Authn.Entity.V1 {
       expiresAt_ = other.expiresAt_ != null ? other.expiresAt_.Clone() : null;
       createdAt_ = other.createdAt_ != null ? other.createdAt_.Clone() : null;
       updatedAt_ = other.updatedAt_ != null ? other.updatedAt_.Clone() : null;
+      everyTenant_ = other.everyTenant_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -354,6 +357,22 @@ namespace Udb.Core.Authn.Entity.V1 {
       }
     }
 
+    /// <summary>Field number for the "every_tenant" field.</summary>
+    public const int EveryTenantFieldNumber = 14;
+    private bool everyTenant_;
+    /// <summary>
+    /// Made by an every-tenant declaration. The declaration itself is the row
+    /// whose target_tenant_id is "*".
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool EveryTenant {
+      get { return everyTenant_; }
+      set {
+        everyTenant_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -382,6 +401,7 @@ namespace Udb.Core.Authn.Entity.V1 {
       if (!object.Equals(ExpiresAt, other.ExpiresAt)) return false;
       if (!object.Equals(CreatedAt, other.CreatedAt)) return false;
       if (!object.Equals(UpdatedAt, other.UpdatedAt)) return false;
+      if (EveryTenant != other.EveryTenant) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -402,6 +422,7 @@ namespace Udb.Core.Authn.Entity.V1 {
       if (expiresAt_ != null) hash ^= ExpiresAt.GetHashCode();
       if (createdAt_ != null) hash ^= CreatedAt.GetHashCode();
       if (updatedAt_ != null) hash ^= UpdatedAt.GetHashCode();
+      if (EveryTenant != false) hash ^= EveryTenant.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -472,6 +493,10 @@ namespace Udb.Core.Authn.Entity.V1 {
         output.WriteRawTag(106);
         output.WriteMessage(UpdatedAt);
       }
+      if (EveryTenant != false) {
+        output.WriteRawTag(112);
+        output.WriteBool(EveryTenant);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -534,6 +559,10 @@ namespace Udb.Core.Authn.Entity.V1 {
         output.WriteRawTag(106);
         output.WriteMessage(UpdatedAt);
       }
+      if (EveryTenant != false) {
+        output.WriteRawTag(112);
+        output.WriteBool(EveryTenant);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -582,6 +611,9 @@ namespace Udb.Core.Authn.Entity.V1 {
       }
       if (updatedAt_ != null) {
         size += 1 + pb::CodedOutputStream.ComputeMessageSize(UpdatedAt);
+      }
+      if (EveryTenant != false) {
+        size += 1 + 1;
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -642,6 +674,9 @@ namespace Udb.Core.Authn.Entity.V1 {
           UpdatedAt = new global::Google.Protobuf.WellKnownTypes.Timestamp();
         }
         UpdatedAt.MergeFrom(other.UpdatedAt);
+      }
+      if (other.EveryTenant != false) {
+        EveryTenant = other.EveryTenant;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -723,6 +758,10 @@ namespace Udb.Core.Authn.Entity.V1 {
             input.ReadMessage(UpdatedAt);
             break;
           }
+          case 112: {
+            EveryTenant = input.ReadBool();
+            break;
+          }
         }
       }
     #endif
@@ -801,6 +840,10 @@ namespace Udb.Core.Authn.Entity.V1 {
               UpdatedAt = new global::Google.Protobuf.WellKnownTypes.Timestamp();
             }
             input.ReadMessage(UpdatedAt);
+            break;
+          }
+          case 112: {
+            EveryTenant = input.ReadBool();
             break;
           }
         }

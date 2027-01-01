@@ -2080,6 +2080,351 @@ func (x *WebauthnRegisteredEvent) GetOccurredAt() *timestamppb.Timestamp {
 	return nil
 }
 
+// Kafka topic: udb.authn.user.pin.set.v1
+// A person set or replaced their quick-unlock PIN. No PIN, no hash.
+type QuickUnlockPinSetEvent struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	EventId       string                 `protobuf:"bytes,1,opt,name=event_id,json=eventId,proto3" json:"event_id,omitempty"`
+	UserId        string                 `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	TenantId      string                 `protobuf:"bytes,3,opt,name=tenant_id,json=tenantId,proto3" json:"tenant_id,omitempty"`
+	CorrelationId string                 `protobuf:"bytes,4,opt,name=correlation_id,json=correlationId,proto3" json:"correlation_id,omitempty"`
+	OccurredAt    *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=occurred_at,json=occurredAt,proto3" json:"occurred_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *QuickUnlockPinSetEvent) Reset() {
+	*x = QuickUnlockPinSetEvent{}
+	mi := &file_udb_core_authn_events_v1_authn_events_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *QuickUnlockPinSetEvent) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*QuickUnlockPinSetEvent) ProtoMessage() {}
+
+func (x *QuickUnlockPinSetEvent) ProtoReflect() protoreflect.Message {
+	mi := &file_udb_core_authn_events_v1_authn_events_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use QuickUnlockPinSetEvent.ProtoReflect.Descriptor instead.
+func (*QuickUnlockPinSetEvent) Descriptor() ([]byte, []int) {
+	return file_udb_core_authn_events_v1_authn_events_proto_rawDescGZIP(), []int{20}
+}
+
+func (x *QuickUnlockPinSetEvent) GetEventId() string {
+	if x != nil {
+		return x.EventId
+	}
+	return ""
+}
+
+func (x *QuickUnlockPinSetEvent) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+func (x *QuickUnlockPinSetEvent) GetTenantId() string {
+	if x != nil {
+		return x.TenantId
+	}
+	return ""
+}
+
+func (x *QuickUnlockPinSetEvent) GetCorrelationId() string {
+	if x != nil {
+		return x.CorrelationId
+	}
+	return ""
+}
+
+func (x *QuickUnlockPinSetEvent) GetOccurredAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.OccurredAt
+	}
+	return nil
+}
+
+// Kafka topic: udb.authn.user.pin.removed.v1
+// A PIN was removed: by the person, or because the password or the account
+// state changed.
+type QuickUnlockPinRemovedEvent struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	EventId       string                 `protobuf:"bytes,1,opt,name=event_id,json=eventId,proto3" json:"event_id,omitempty"`
+	UserId        string                 `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	TenantId      string                 `protobuf:"bytes,3,opt,name=tenant_id,json=tenantId,proto3" json:"tenant_id,omitempty"`
+	CorrelationId string                 `protobuf:"bytes,4,opt,name=correlation_id,json=correlationId,proto3" json:"correlation_id,omitempty"`
+	OccurredAt    *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=occurred_at,json=occurredAt,proto3" json:"occurred_at,omitempty"`
+	Reason        string                 `protobuf:"bytes,6,opt,name=reason,proto3" json:"reason,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *QuickUnlockPinRemovedEvent) Reset() {
+	*x = QuickUnlockPinRemovedEvent{}
+	mi := &file_udb_core_authn_events_v1_authn_events_proto_msgTypes[21]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *QuickUnlockPinRemovedEvent) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*QuickUnlockPinRemovedEvent) ProtoMessage() {}
+
+func (x *QuickUnlockPinRemovedEvent) ProtoReflect() protoreflect.Message {
+	mi := &file_udb_core_authn_events_v1_authn_events_proto_msgTypes[21]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use QuickUnlockPinRemovedEvent.ProtoReflect.Descriptor instead.
+func (*QuickUnlockPinRemovedEvent) Descriptor() ([]byte, []int) {
+	return file_udb_core_authn_events_v1_authn_events_proto_rawDescGZIP(), []int{21}
+}
+
+func (x *QuickUnlockPinRemovedEvent) GetEventId() string {
+	if x != nil {
+		return x.EventId
+	}
+	return ""
+}
+
+func (x *QuickUnlockPinRemovedEvent) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+func (x *QuickUnlockPinRemovedEvent) GetTenantId() string {
+	if x != nil {
+		return x.TenantId
+	}
+	return ""
+}
+
+func (x *QuickUnlockPinRemovedEvent) GetCorrelationId() string {
+	if x != nil {
+		return x.CorrelationId
+	}
+	return ""
+}
+
+func (x *QuickUnlockPinRemovedEvent) GetOccurredAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.OccurredAt
+	}
+	return nil
+}
+
+func (x *QuickUnlockPinRemovedEvent) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
+
+// Kafka topic: udb.authn.user.pin.locked.v1
+// Too many wrong tries: the PIN is locked.
+type QuickUnlockPinLockedEvent struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	EventId       string                 `protobuf:"bytes,1,opt,name=event_id,json=eventId,proto3" json:"event_id,omitempty"`
+	UserId        string                 `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	TenantId      string                 `protobuf:"bytes,3,opt,name=tenant_id,json=tenantId,proto3" json:"tenant_id,omitempty"`
+	CorrelationId string                 `protobuf:"bytes,4,opt,name=correlation_id,json=correlationId,proto3" json:"correlation_id,omitempty"`
+	OccurredAt    *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=occurred_at,json=occurredAt,proto3" json:"occurred_at,omitempty"`
+	Attempts      int32                  `protobuf:"varint,6,opt,name=attempts,proto3" json:"attempts,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *QuickUnlockPinLockedEvent) Reset() {
+	*x = QuickUnlockPinLockedEvent{}
+	mi := &file_udb_core_authn_events_v1_authn_events_proto_msgTypes[22]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *QuickUnlockPinLockedEvent) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*QuickUnlockPinLockedEvent) ProtoMessage() {}
+
+func (x *QuickUnlockPinLockedEvent) ProtoReflect() protoreflect.Message {
+	mi := &file_udb_core_authn_events_v1_authn_events_proto_msgTypes[22]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use QuickUnlockPinLockedEvent.ProtoReflect.Descriptor instead.
+func (*QuickUnlockPinLockedEvent) Descriptor() ([]byte, []int) {
+	return file_udb_core_authn_events_v1_authn_events_proto_rawDescGZIP(), []int{22}
+}
+
+func (x *QuickUnlockPinLockedEvent) GetEventId() string {
+	if x != nil {
+		return x.EventId
+	}
+	return ""
+}
+
+func (x *QuickUnlockPinLockedEvent) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+func (x *QuickUnlockPinLockedEvent) GetTenantId() string {
+	if x != nil {
+		return x.TenantId
+	}
+	return ""
+}
+
+func (x *QuickUnlockPinLockedEvent) GetCorrelationId() string {
+	if x != nil {
+		return x.CorrelationId
+	}
+	return ""
+}
+
+func (x *QuickUnlockPinLockedEvent) GetOccurredAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.OccurredAt
+	}
+	return nil
+}
+
+func (x *QuickUnlockPinLockedEvent) GetAttempts() int32 {
+	if x != nil {
+		return x.Attempts
+	}
+	return 0
+}
+
+// Kafka topic: udb.authn.user.pin.reset.v1
+// A tenant admin cleared a person's PIN.
+type QuickUnlockPinResetEvent struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	EventId       string                 `protobuf:"bytes,1,opt,name=event_id,json=eventId,proto3" json:"event_id,omitempty"`
+	UserId        string                 `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	TenantId      string                 `protobuf:"bytes,3,opt,name=tenant_id,json=tenantId,proto3" json:"tenant_id,omitempty"`
+	CorrelationId string                 `protobuf:"bytes,4,opt,name=correlation_id,json=correlationId,proto3" json:"correlation_id,omitempty"`
+	OccurredAt    *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=occurred_at,json=occurredAt,proto3" json:"occurred_at,omitempty"`
+	ResetBy       string                 `protobuf:"bytes,6,opt,name=reset_by,json=resetBy,proto3" json:"reset_by,omitempty"`
+	Reason        string                 `protobuf:"bytes,7,opt,name=reason,proto3" json:"reason,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *QuickUnlockPinResetEvent) Reset() {
+	*x = QuickUnlockPinResetEvent{}
+	mi := &file_udb_core_authn_events_v1_authn_events_proto_msgTypes[23]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *QuickUnlockPinResetEvent) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*QuickUnlockPinResetEvent) ProtoMessage() {}
+
+func (x *QuickUnlockPinResetEvent) ProtoReflect() protoreflect.Message {
+	mi := &file_udb_core_authn_events_v1_authn_events_proto_msgTypes[23]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use QuickUnlockPinResetEvent.ProtoReflect.Descriptor instead.
+func (*QuickUnlockPinResetEvent) Descriptor() ([]byte, []int) {
+	return file_udb_core_authn_events_v1_authn_events_proto_rawDescGZIP(), []int{23}
+}
+
+func (x *QuickUnlockPinResetEvent) GetEventId() string {
+	if x != nil {
+		return x.EventId
+	}
+	return ""
+}
+
+func (x *QuickUnlockPinResetEvent) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+func (x *QuickUnlockPinResetEvent) GetTenantId() string {
+	if x != nil {
+		return x.TenantId
+	}
+	return ""
+}
+
+func (x *QuickUnlockPinResetEvent) GetCorrelationId() string {
+	if x != nil {
+		return x.CorrelationId
+	}
+	return ""
+}
+
+func (x *QuickUnlockPinResetEvent) GetOccurredAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.OccurredAt
+	}
+	return nil
+}
+
+func (x *QuickUnlockPinResetEvent) GetResetBy() string {
+	if x != nil {
+		return x.ResetBy
+	}
+	return ""
+}
+
+func (x *QuickUnlockPinResetEvent) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
+
 var File_udb_core_authn_events_v1_authn_events_proto protoreflect.FileDescriptor
 
 const file_udb_core_authn_events_v1_authn_events_proto_rawDesc = "" +
@@ -2344,7 +2689,43 @@ const file_udb_core_authn_events_v1_authn_events_proto_rawDesc = "" +
 	"\x0ecorrelation_id\x18\x05 \x01(\tR\rcorrelationId\x12;\n" +
 	"\voccurred_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
 	"occurredAt:\x85\x01\x92\xb2\x19\x80\x01\n" +
-	"0udb.core.authn.events.v1.WebauthnRegisteredEvent\x12 udb.authn.webauthn.registered.v1\x1a\ttenant_id\"\bstandard*\rat_least_once2\x06stableB\xfb\x01\n" +
+	"0udb.core.authn.events.v1.WebauthnRegisteredEvent\x12 udb.authn.webauthn.registered.v1\x1a\ttenant_id\"\bstandard*\rat_least_once2\x06stable\"\xcb\x02\n" +
+	"\x16QuickUnlockPinSetEvent\x12\x19\n" +
+	"\bevent_id\x18\x01 \x01(\tR\aeventId\x12\x17\n" +
+	"\auser_id\x18\x02 \x01(\tR\x06userId\x12\x1b\n" +
+	"\ttenant_id\x18\x03 \x01(\tR\btenantId\x12%\n" +
+	"\x0ecorrelation_id\x18\x04 \x01(\tR\rcorrelationId\x12;\n" +
+	"\voccurred_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
+	"occurredAt:|\x92\xb2\x19x\n" +
+	"/udb.core.authn.events.v1.QuickUnlockPinSetEvent\x12\x19udb.authn.user.pin.set.v1\x1a\ttenant_id\"\bstandard*\rat_least_once2\x06stable\"\xf1\x02\n" +
+	"\x1aQuickUnlockPinRemovedEvent\x12\x19\n" +
+	"\bevent_id\x18\x01 \x01(\tR\aeventId\x12\x17\n" +
+	"\auser_id\x18\x02 \x01(\tR\x06userId\x12\x1b\n" +
+	"\ttenant_id\x18\x03 \x01(\tR\btenantId\x12%\n" +
+	"\x0ecorrelation_id\x18\x04 \x01(\tR\rcorrelationId\x12;\n" +
+	"\voccurred_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
+	"occurredAt\x12\x16\n" +
+	"\x06reason\x18\x06 \x01(\tR\x06reason:\x85\x01\x92\xb2\x19\x80\x01\n" +
+	"3udb.core.authn.events.v1.QuickUnlockPinRemovedEvent\x12\x1dudb.authn.user.pin.removed.v1\x1a\ttenant_id\"\bstandard*\rat_least_once2\x06stable\"\xf1\x02\n" +
+	"\x19QuickUnlockPinLockedEvent\x12\x19\n" +
+	"\bevent_id\x18\x01 \x01(\tR\aeventId\x12\x17\n" +
+	"\auser_id\x18\x02 \x01(\tR\x06userId\x12\x1b\n" +
+	"\ttenant_id\x18\x03 \x01(\tR\btenantId\x12%\n" +
+	"\x0ecorrelation_id\x18\x04 \x01(\tR\rcorrelationId\x12;\n" +
+	"\voccurred_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
+	"occurredAt\x12\x1a\n" +
+	"\battempts\x18\x06 \x01(\x05R\battempts:\x82\x01\x92\xb2\x19~\n" +
+	"2udb.core.authn.events.v1.QuickUnlockPinLockedEvent\x12\x1cudb.authn.user.pin.locked.v1\x1a\ttenant_id\"\bstandard*\rat_least_once2\x06stable\"\x85\x03\n" +
+	"\x18QuickUnlockPinResetEvent\x12\x19\n" +
+	"\bevent_id\x18\x01 \x01(\tR\aeventId\x12\x17\n" +
+	"\auser_id\x18\x02 \x01(\tR\x06userId\x12\x1b\n" +
+	"\ttenant_id\x18\x03 \x01(\tR\btenantId\x12%\n" +
+	"\x0ecorrelation_id\x18\x04 \x01(\tR\rcorrelationId\x12;\n" +
+	"\voccurred_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
+	"occurredAt\x12\x19\n" +
+	"\breset_by\x18\x06 \x01(\tR\aresetBy\x12\x16\n" +
+	"\x06reason\x18\a \x01(\tR\x06reason:\x80\x01\x92\xb2\x19|\n" +
+	"1udb.core.authn.events.v1.QuickUnlockPinResetEvent\x12\x1budb.authn.user.pin.reset.v1\x1a\ttenant_id\"\bstandard*\rat_least_once2\x06stableB\xfb\x01\n" +
 	"\x1ccom.udb.core.authn.events.v1B\x10AuthnEventsProtoP\x01ZDgithub.com/fahara02/udb/sdk/go/gen/udb/core/authn/events/v1;eventsv1\xa2\x02\x04UCAE\xaa\x02\x18Udb.Core.Authn.Events.V1\xca\x02\x18Udb\\Core\\Authn\\Events\\V1\xe2\x02$Udb\\GPBMetadata\\Core\\Authn\\Events\\V1\xea\x02\x1cUdb::Core::Authn::Events::V1b\x06proto3"
 
 var (
@@ -2359,7 +2740,7 @@ func file_udb_core_authn_events_v1_authn_events_proto_rawDescGZIP() []byte {
 	return file_udb_core_authn_events_v1_authn_events_proto_rawDescData
 }
 
-var file_udb_core_authn_events_v1_authn_events_proto_msgTypes = make([]protoimpl.MessageInfo, 20)
+var file_udb_core_authn_events_v1_authn_events_proto_msgTypes = make([]protoimpl.MessageInfo, 24)
 var file_udb_core_authn_events_v1_authn_events_proto_goTypes = []any{
 	(*UserRegisteredEvent)(nil),                // 0: udb.core.authn.events.v1.UserRegisteredEvent
 	(*UserLoggedInEvent)(nil),                  // 1: udb.core.authn.events.v1.UserLoggedInEvent
@@ -2381,47 +2762,55 @@ var file_udb_core_authn_events_v1_authn_events_proto_goTypes = []any{
 	(*SessionRefreshedEvent)(nil),              // 17: udb.core.authn.events.v1.SessionRefreshedEvent
 	(*PhoneVerifiedEvent)(nil),                 // 18: udb.core.authn.events.v1.PhoneVerifiedEvent
 	(*WebauthnRegisteredEvent)(nil),            // 19: udb.core.authn.events.v1.WebauthnRegisteredEvent
-	(*timestamppb.Timestamp)(nil),              // 20: google.protobuf.Timestamp
-	(v1.AccountKind)(0),                        // 21: udb.core.authn.entity.v1.AccountKind
-	(v1.SessionType)(0),                        // 22: udb.core.authn.entity.v1.SessionType
-	(v1.DeviceType)(0),                         // 23: udb.core.authn.entity.v1.DeviceType
-	(v1.OTPType)(0),                            // 24: udb.core.authn.entity.v1.OTPType
-	(v1.UserStatus)(0),                         // 25: udb.core.authn.entity.v1.UserStatus
+	(*QuickUnlockPinSetEvent)(nil),             // 20: udb.core.authn.events.v1.QuickUnlockPinSetEvent
+	(*QuickUnlockPinRemovedEvent)(nil),         // 21: udb.core.authn.events.v1.QuickUnlockPinRemovedEvent
+	(*QuickUnlockPinLockedEvent)(nil),          // 22: udb.core.authn.events.v1.QuickUnlockPinLockedEvent
+	(*QuickUnlockPinResetEvent)(nil),           // 23: udb.core.authn.events.v1.QuickUnlockPinResetEvent
+	(*timestamppb.Timestamp)(nil),              // 24: google.protobuf.Timestamp
+	(v1.AccountKind)(0),                        // 25: udb.core.authn.entity.v1.AccountKind
+	(v1.SessionType)(0),                        // 26: udb.core.authn.entity.v1.SessionType
+	(v1.DeviceType)(0),                         // 27: udb.core.authn.entity.v1.DeviceType
+	(v1.OTPType)(0),                            // 28: udb.core.authn.entity.v1.OTPType
+	(v1.UserStatus)(0),                         // 29: udb.core.authn.entity.v1.UserStatus
 }
 var file_udb_core_authn_events_v1_authn_events_proto_depIdxs = []int32{
-	20, // 0: udb.core.authn.events.v1.UserRegisteredEvent.occurred_at:type_name -> google.protobuf.Timestamp
-	21, // 1: udb.core.authn.events.v1.UserRegisteredEvent.account_kind:type_name -> udb.core.authn.entity.v1.AccountKind
-	22, // 2: udb.core.authn.events.v1.UserLoggedInEvent.session_type:type_name -> udb.core.authn.entity.v1.SessionType
-	23, // 3: udb.core.authn.events.v1.UserLoggedInEvent.device_type:type_name -> udb.core.authn.entity.v1.DeviceType
-	20, // 4: udb.core.authn.events.v1.UserLoggedInEvent.occurred_at:type_name -> google.protobuf.Timestamp
-	20, // 5: udb.core.authn.events.v1.SessionRevokedEvent.occurred_at:type_name -> google.protobuf.Timestamp
-	20, // 6: udb.core.authn.events.v1.UserLockedEvent.locked_until:type_name -> google.protobuf.Timestamp
-	20, // 7: udb.core.authn.events.v1.UserLockedEvent.occurred_at:type_name -> google.protobuf.Timestamp
-	20, // 8: udb.core.authn.events.v1.PasswordChangedEvent.occurred_at:type_name -> google.protobuf.Timestamp
-	20, // 9: udb.core.authn.events.v1.TemporaryPasswordSetEvent.occurred_at:type_name -> google.protobuf.Timestamp
-	24, // 10: udb.core.authn.events.v1.OTPSentEvent.otp_type:type_name -> udb.core.authn.entity.v1.OTPType
-	20, // 11: udb.core.authn.events.v1.OTPSentEvent.occurred_at:type_name -> google.protobuf.Timestamp
-	25, // 12: udb.core.authn.events.v1.UserStatusChangedEvent.old_status:type_name -> udb.core.authn.entity.v1.UserStatus
-	25, // 13: udb.core.authn.events.v1.UserStatusChangedEvent.new_status:type_name -> udb.core.authn.entity.v1.UserStatus
-	20, // 14: udb.core.authn.events.v1.UserStatusChangedEvent.occurred_at:type_name -> google.protobuf.Timestamp
-	20, // 15: udb.core.authn.events.v1.UserErasedEvent.occurred_at:type_name -> google.protobuf.Timestamp
-	20, // 16: udb.core.authn.events.v1.EmailVerifiedEvent.occurred_at:type_name -> google.protobuf.Timestamp
-	23, // 17: udb.core.authn.events.v1.PasswordResetRequestedEvent.device_type:type_name -> udb.core.authn.entity.v1.DeviceType
-	20, // 18: udb.core.authn.events.v1.PasswordResetRequestedEvent.occurred_at:type_name -> google.protobuf.Timestamp
-	20, // 19: udb.core.authn.events.v1.PasswordResetByEmailRequestedEvent.occurred_at:type_name -> google.protobuf.Timestamp
-	20, // 20: udb.core.authn.events.v1.LoginFailedEvent.occurred_at:type_name -> google.protobuf.Timestamp
-	20, // 21: udb.core.authn.events.v1.MfaEnrolledEvent.occurred_at:type_name -> google.protobuf.Timestamp
-	20, // 22: udb.core.authn.events.v1.MfaChangedEvent.occurred_at:type_name -> google.protobuf.Timestamp
-	20, // 23: udb.core.authn.events.v1.RecoveryCodesGeneratedEvent.occurred_at:type_name -> google.protobuf.Timestamp
-	20, // 24: udb.core.authn.events.v1.RecoveryCodeUsedEvent.occurred_at:type_name -> google.protobuf.Timestamp
-	20, // 25: udb.core.authn.events.v1.SessionRefreshedEvent.occurred_at:type_name -> google.protobuf.Timestamp
-	20, // 26: udb.core.authn.events.v1.PhoneVerifiedEvent.occurred_at:type_name -> google.protobuf.Timestamp
-	20, // 27: udb.core.authn.events.v1.WebauthnRegisteredEvent.occurred_at:type_name -> google.protobuf.Timestamp
-	28, // [28:28] is the sub-list for method output_type
-	28, // [28:28] is the sub-list for method input_type
-	28, // [28:28] is the sub-list for extension type_name
-	28, // [28:28] is the sub-list for extension extendee
-	0,  // [0:28] is the sub-list for field type_name
+	24, // 0: udb.core.authn.events.v1.UserRegisteredEvent.occurred_at:type_name -> google.protobuf.Timestamp
+	25, // 1: udb.core.authn.events.v1.UserRegisteredEvent.account_kind:type_name -> udb.core.authn.entity.v1.AccountKind
+	26, // 2: udb.core.authn.events.v1.UserLoggedInEvent.session_type:type_name -> udb.core.authn.entity.v1.SessionType
+	27, // 3: udb.core.authn.events.v1.UserLoggedInEvent.device_type:type_name -> udb.core.authn.entity.v1.DeviceType
+	24, // 4: udb.core.authn.events.v1.UserLoggedInEvent.occurred_at:type_name -> google.protobuf.Timestamp
+	24, // 5: udb.core.authn.events.v1.SessionRevokedEvent.occurred_at:type_name -> google.protobuf.Timestamp
+	24, // 6: udb.core.authn.events.v1.UserLockedEvent.locked_until:type_name -> google.protobuf.Timestamp
+	24, // 7: udb.core.authn.events.v1.UserLockedEvent.occurred_at:type_name -> google.protobuf.Timestamp
+	24, // 8: udb.core.authn.events.v1.PasswordChangedEvent.occurred_at:type_name -> google.protobuf.Timestamp
+	24, // 9: udb.core.authn.events.v1.TemporaryPasswordSetEvent.occurred_at:type_name -> google.protobuf.Timestamp
+	28, // 10: udb.core.authn.events.v1.OTPSentEvent.otp_type:type_name -> udb.core.authn.entity.v1.OTPType
+	24, // 11: udb.core.authn.events.v1.OTPSentEvent.occurred_at:type_name -> google.protobuf.Timestamp
+	29, // 12: udb.core.authn.events.v1.UserStatusChangedEvent.old_status:type_name -> udb.core.authn.entity.v1.UserStatus
+	29, // 13: udb.core.authn.events.v1.UserStatusChangedEvent.new_status:type_name -> udb.core.authn.entity.v1.UserStatus
+	24, // 14: udb.core.authn.events.v1.UserStatusChangedEvent.occurred_at:type_name -> google.protobuf.Timestamp
+	24, // 15: udb.core.authn.events.v1.UserErasedEvent.occurred_at:type_name -> google.protobuf.Timestamp
+	24, // 16: udb.core.authn.events.v1.EmailVerifiedEvent.occurred_at:type_name -> google.protobuf.Timestamp
+	27, // 17: udb.core.authn.events.v1.PasswordResetRequestedEvent.device_type:type_name -> udb.core.authn.entity.v1.DeviceType
+	24, // 18: udb.core.authn.events.v1.PasswordResetRequestedEvent.occurred_at:type_name -> google.protobuf.Timestamp
+	24, // 19: udb.core.authn.events.v1.PasswordResetByEmailRequestedEvent.occurred_at:type_name -> google.protobuf.Timestamp
+	24, // 20: udb.core.authn.events.v1.LoginFailedEvent.occurred_at:type_name -> google.protobuf.Timestamp
+	24, // 21: udb.core.authn.events.v1.MfaEnrolledEvent.occurred_at:type_name -> google.protobuf.Timestamp
+	24, // 22: udb.core.authn.events.v1.MfaChangedEvent.occurred_at:type_name -> google.protobuf.Timestamp
+	24, // 23: udb.core.authn.events.v1.RecoveryCodesGeneratedEvent.occurred_at:type_name -> google.protobuf.Timestamp
+	24, // 24: udb.core.authn.events.v1.RecoveryCodeUsedEvent.occurred_at:type_name -> google.protobuf.Timestamp
+	24, // 25: udb.core.authn.events.v1.SessionRefreshedEvent.occurred_at:type_name -> google.protobuf.Timestamp
+	24, // 26: udb.core.authn.events.v1.PhoneVerifiedEvent.occurred_at:type_name -> google.protobuf.Timestamp
+	24, // 27: udb.core.authn.events.v1.WebauthnRegisteredEvent.occurred_at:type_name -> google.protobuf.Timestamp
+	24, // 28: udb.core.authn.events.v1.QuickUnlockPinSetEvent.occurred_at:type_name -> google.protobuf.Timestamp
+	24, // 29: udb.core.authn.events.v1.QuickUnlockPinRemovedEvent.occurred_at:type_name -> google.protobuf.Timestamp
+	24, // 30: udb.core.authn.events.v1.QuickUnlockPinLockedEvent.occurred_at:type_name -> google.protobuf.Timestamp
+	24, // 31: udb.core.authn.events.v1.QuickUnlockPinResetEvent.occurred_at:type_name -> google.protobuf.Timestamp
+	32, // [32:32] is the sub-list for method output_type
+	32, // [32:32] is the sub-list for method input_type
+	32, // [32:32] is the sub-list for extension type_name
+	32, // [32:32] is the sub-list for extension extendee
+	0,  // [0:32] is the sub-list for field type_name
 }
 
 func init() { file_udb_core_authn_events_v1_authn_events_proto_init() }
@@ -2435,7 +2824,7 @@ func file_udb_core_authn_events_v1_authn_events_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_udb_core_authn_events_v1_authn_events_proto_rawDesc), len(file_udb_core_authn_events_v1_authn_events_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   20,
+			NumMessages:   24,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

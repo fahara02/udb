@@ -148,8 +148,8 @@ pub(crate) fn reconciliation_analytics_read() -> LogicalRead {
 }
 
 // B12: retained for the typed-aggregate throughput path. `get_throughput` currently
-// serves via raw SQL because this typed `LogicalAggregate` returns 0 rows at runtime
-// (see bug_report.md B12); restore the call site once that defect is root-caused.
+// serves via raw SQL because this typed `LogicalAggregate` returns 0 rows at runtime;
+// restore the call site once that defect is root-caused.
 #[allow(dead_code)]
 fn throughput_aggregate(req: &ana_pb::GetThroughputRequest) -> LogicalAggregate {
     LogicalAggregate {

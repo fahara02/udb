@@ -197,65 +197,68 @@ public final class CoreProto {
       "0\003@\001J\006apikeyP\001\"j\n\024UpdateApiKeyResponse\0223" +
       "\n\003key\030\001 \001(\0132!.udb.core.apikey.entity.v1." +
       "ApiKeyR\003key:\035\232\262\031\031\010\001\032\003udb(\260\352\0010\003@\001J\006apikey" +
-      "P\001\"\262\001\n\023RotateApiKeyRequest\022\025\n\006key_id\030\001 \001" +
+      "P\001\"\333\001\n\023RotateApiKeyRequest\022\025\n\006key_id\030\001 \001" +
       "(\tR\005keyId\022\'\n\017rotation_reason\030\002 \001(\tR\016rota" +
       "tionReason\022<\n\007context\030\003 \001(\0132\".udb.core.c" +
-      "ommon.v1.RequestContextR\007context:\035\232\262\031\031\010\001" +
-      "\032\003udb(\260\352\0010\003@\001J\006apikeyP\001\"\257\001\n\024RotateApiKey" +
-      "Response\0223\n\003key\030\001 \001(\0132!.udb.core.apikey." +
-      "entity.v1.ApiKeyR\003key\022\033\n\tplain_key\030\002 \001(\t" +
-      "R\010plainKey\022&\n\017previous_key_id\030\003 \001(\tR\rpre" +
-      "viousKeyId:\035\232\262\031\031\010\001\032\003udb(\260\352\0010\003@\001J\006apikeyP" +
-      "\001\"\343\002\n\035EmergencyRevokeApiKeysRequest\022\035\n\nk" +
-      "ey_prefix\030\001 \001(\tR\tkeyPrefix\022\031\n\010owner_id\030\002" +
-      " \001(\tR\007ownerId\022\033\n\ttenant_id\030\003 \001(\tR\010tenant" +
-      "Id\022\035\n\nproject_id\030\004 \001(\tR\tprojectId\022\024\n\005sco" +
-      "pe\030\005 \001(\tR\005scope\022A\n\016created_before\030\006 \001(\0132" +
-      "\032.google.protobuf.TimestampR\rcreatedBefo" +
-      "re\022\026\n\006reason\030\007 \001(\tR\006reason\022<\n\007context\030\010 " +
-      "\001(\0132\".udb.core.common.v1.RequestContextR" +
-      "\007context:\035\232\262\031\031\010\001\032\003udb(\260\352\0010\003@\001J\006apikeyP\001\"" +
-      "\257\001\n\036EmergencyRevokeApiKeysResponse\022#\n\rre" +
-      "voked_count\030\001 \001(\003R\014revokedCount\022&\n\017revok" +
-      "ed_key_ids\030\002 \003(\tR\rrevokedKeyIds\022!\n\014opera" +
-      "tion_id\030\003 \001(\tR\013operationId:\035\232\262\031\031\010\001\032\003udb(" +
-      "\260\352\0010\003@\001J\006apikeyP\001\"\265\001\n\025ValidateApiKeyRequ" +
-      "est\022\033\n\tplain_key\030\001 \001(\tR\010plainKey\022\032\n\010endp" +
-      "oint\030\002 \001(\tR\010endpoint\022%\n\016required_scope\030\003" +
-      " \001(\tR\rrequiredScope\022\035\n\nip_address\030\004 \001(\tR" +
-      "\tipAddress:\035\232\262\031\031\010\001\032\003udb(\260\352\0010\003@\001J\006apikeyP" +
-      "\001\"\205\002\n\026ValidateApiKeyResponse\022\024\n\005valid\030\001 " +
-      "\001(\010R\005valid\022\025\n\006key_id\030\002 \001(\tR\005keyId\022\031\n\010own" +
-      "er_id\030\003 \001(\tR\007ownerId\022I\n\nowner_type\030\004 \001(\016" +
-      "2*.udb.core.apikey.entity.v1.ApiKeyOwner" +
-      "TypeR\townerType\022\026\n\006scopes\030\005 \003(\tR\006scopes\022" +
-      "!\n\014rate_limited\030\006 \001(\010R\013rateLimited:\035\232\262\031\031" +
-      "\010\001\032\003udb(\260\352\0010\003@\001J\006apikeyP\001\"\256\001\n\032GetApiKeyU" +
-      "sageStatsRequest\022\025\n\006key_id\030\001 \001(\tR\005keyId\022" +
-      ".\n\004from\030\002 \001(\0132\032.google.protobuf.Timestam" +
-      "pR\004from\022*\n\002to\030\003 \001(\0132\032.google.protobuf.Ti" +
-      "mestampR\002to:\035\232\262\031\031\010\001\032\003udb(\260\352\0010\003@\001J\006apikey" +
-      "P\001\"\345\002\n\017ApiKeyDailyStat\022\022\n\004date\030\001 \001(\tR\004da" +
-      "te\022%\n\016total_requests\030\002 \001(\003R\rtotalRequest" +
-      "s\022,\n\022rate_limited_count\030\003 \001(\003R\020rateLimit" +
-      "edCount\022$\n\016avg_latency_ms\030\004 \001(\001R\014avgLate" +
-      "ncyMs\022c\n\rstatus_counts\030\005 \003(\0132>.udb.core." +
-      "apikey.services.v1.ApiKeyDailyStat.Statu" +
-      "sCountsEntryR\014statusCounts\032?\n\021StatusCoun" +
-      "tsEntry\022\020\n\003key\030\001 \001(\tR\003key\022\024\n\005value\030\002 \001(\003" +
-      "R\005value:\0028\001:\035\232\262\031\031\010\001\032\003udb(\260\352\0010\003@\001J\006apikey" +
-      "P\001\"\247\001\n\033GetApiKeyUsageStatsResponse\022B\n\005st" +
-      "ats\030\001 \003(\0132,.udb.core.apikey.services.v1." +
-      "ApiKeyDailyStatR\005stats\022%\n\016total_requests" +
-      "\030\002 \001(\003R\rtotalRequests:\035\232\262\031\031\010\001\032\003udb(\260\352\0010\003" +
-      "@\001J\006apikeyP\001B\210\002\n\037com.udb.core.apikey.ser" +
-      "vices.v1B\tCoreProtoP\001ZIgithub.com/fahara" +
-      "02/udb/sdk/go/gen/udb/core/apikey/servic" +
-      "es/v1;servicesv1\242\002\004UCAS\252\002\033Udb.Core.Apike" +
-      "y.Services.V1\312\002\033Udb\\Core\\Apikey\\Services" +
-      "\\V1\342\002\'Udb\\GPBMetadata\\Core\\Apikey\\Servic" +
-      "es\\V1\352\002\037Udb::Core::Apikey::Services::V1b" +
-      "\006proto3"
+      "ommon.v1.RequestContextR\007context\022\'\n\017over" +
+      "lap_seconds\030\004 \001(\003R\016overlapSeconds:\035\232\262\031\031\010" +
+      "\001\032\003udb(\260\352\0010\003@\001J\006apikeyP\001\"\202\002\n\024RotateApiKe" +
+      "yResponse\0223\n\003key\030\001 \001(\0132!.udb.core.apikey" +
+      ".entity.v1.ApiKeyR\003key\022\033\n\tplain_key\030\002 \001(" +
+      "\tR\010plainKey\022&\n\017previous_key_id\030\003 \001(\tR\rpr" +
+      "eviousKeyId\022Q\n\027previous_key_expires_at\030\004" +
+      " \001(\0132\032.google.protobuf.TimestampR\024previo" +
+      "usKeyExpiresAt:\035\232\262\031\031\010\001\032\003udb(\260\352\0010\003@\001J\006api" +
+      "keyP\001\"\343\002\n\035EmergencyRevokeApiKeysRequest\022" +
+      "\035\n\nkey_prefix\030\001 \001(\tR\tkeyPrefix\022\031\n\010owner_" +
+      "id\030\002 \001(\tR\007ownerId\022\033\n\ttenant_id\030\003 \001(\tR\010te" +
+      "nantId\022\035\n\nproject_id\030\004 \001(\tR\tprojectId\022\024\n" +
+      "\005scope\030\005 \001(\tR\005scope\022A\n\016created_before\030\006 " +
+      "\001(\0132\032.google.protobuf.TimestampR\rcreated" +
+      "Before\022\026\n\006reason\030\007 \001(\tR\006reason\022<\n\007contex" +
+      "t\030\010 \001(\0132\".udb.core.common.v1.RequestCont" +
+      "extR\007context:\035\232\262\031\031\010\001\032\003udb(\260\352\0010\003@\001J\006apike" +
+      "yP\001\"\257\001\n\036EmergencyRevokeApiKeysResponse\022#" +
+      "\n\rrevoked_count\030\001 \001(\003R\014revokedCount\022&\n\017r" +
+      "evoked_key_ids\030\002 \003(\tR\rrevokedKeyIds\022!\n\014o" +
+      "peration_id\030\003 \001(\tR\013operationId:\035\232\262\031\031\010\001\032\003" +
+      "udb(\260\352\0010\003@\001J\006apikeyP\001\"\265\001\n\025ValidateApiKey" +
+      "Request\022\033\n\tplain_key\030\001 \001(\tR\010plainKey\022\032\n\010" +
+      "endpoint\030\002 \001(\tR\010endpoint\022%\n\016required_sco" +
+      "pe\030\003 \001(\tR\rrequiredScope\022\035\n\nip_address\030\004 " +
+      "\001(\tR\tipAddress:\035\232\262\031\031\010\001\032\003udb(\260\352\0010\003@\001J\006api" +
+      "keyP\001\"\205\002\n\026ValidateApiKeyResponse\022\024\n\005vali" +
+      "d\030\001 \001(\010R\005valid\022\025\n\006key_id\030\002 \001(\tR\005keyId\022\031\n" +
+      "\010owner_id\030\003 \001(\tR\007ownerId\022I\n\nowner_type\030\004" +
+      " \001(\0162*.udb.core.apikey.entity.v1.ApiKeyO" +
+      "wnerTypeR\townerType\022\026\n\006scopes\030\005 \003(\tR\006sco" +
+      "pes\022!\n\014rate_limited\030\006 \001(\010R\013rateLimited:\035" +
+      "\232\262\031\031\010\001\032\003udb(\260\352\0010\003@\001J\006apikeyP\001\"\256\001\n\032GetApi" +
+      "KeyUsageStatsRequest\022\025\n\006key_id\030\001 \001(\tR\005ke" +
+      "yId\022.\n\004from\030\002 \001(\0132\032.google.protobuf.Time" +
+      "stampR\004from\022*\n\002to\030\003 \001(\0132\032.google.protobu" +
+      "f.TimestampR\002to:\035\232\262\031\031\010\001\032\003udb(\260\352\0010\003@\001J\006ap" +
+      "ikeyP\001\"\345\002\n\017ApiKeyDailyStat\022\022\n\004date\030\001 \001(\t" +
+      "R\004date\022%\n\016total_requests\030\002 \001(\003R\rtotalReq" +
+      "uests\022,\n\022rate_limited_count\030\003 \001(\003R\020rateL" +
+      "imitedCount\022$\n\016avg_latency_ms\030\004 \001(\001R\014avg" +
+      "LatencyMs\022c\n\rstatus_counts\030\005 \003(\0132>.udb.c" +
+      "ore.apikey.services.v1.ApiKeyDailyStat.S" +
+      "tatusCountsEntryR\014statusCounts\032?\n\021Status" +
+      "CountsEntry\022\020\n\003key\030\001 \001(\tR\003key\022\024\n\005value\030\002" +
+      " \001(\003R\005value:\0028\001:\035\232\262\031\031\010\001\032\003udb(\260\352\0010\003@\001J\006ap" +
+      "ikeyP\001\"\247\001\n\033GetApiKeyUsageStatsResponse\022B" +
+      "\n\005stats\030\001 \003(\0132,.udb.core.apikey.services" +
+      ".v1.ApiKeyDailyStatR\005stats\022%\n\016total_requ" +
+      "ests\030\002 \001(\003R\rtotalRequests:\035\232\262\031\031\010\001\032\003udb(\260" +
+      "\352\0010\003@\001J\006apikeyP\001B\210\002\n\037com.udb.core.apikey" +
+      ".services.v1B\tCoreProtoP\001ZIgithub.com/fa" +
+      "hara02/udb/sdk/go/gen/udb/core/apikey/se" +
+      "rvices/v1;servicesv1\242\002\004UCAS\252\002\033Udb.Core.A" +
+      "pikey.Services.V1\312\002\033Udb\\Core\\Apikey\\Serv" +
+      "ices\\V1\342\002\'Udb\\GPBMetadata\\Core\\Apikey\\Se" +
+      "rvices\\V1\352\002\037Udb::Core::Apikey::Services:" +
+      ":V1b\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -333,13 +336,13 @@ public final class CoreProto {
     internal_static_udb_core_apikey_services_v1_RotateApiKeyRequest_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_udb_core_apikey_services_v1_RotateApiKeyRequest_descriptor,
-        new java.lang.String[] { "KeyId", "RotationReason", "Context", });
+        new java.lang.String[] { "KeyId", "RotationReason", "Context", "OverlapSeconds", });
     internal_static_udb_core_apikey_services_v1_RotateApiKeyResponse_descriptor =
       getDescriptor().getMessageTypes().get(11);
     internal_static_udb_core_apikey_services_v1_RotateApiKeyResponse_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_udb_core_apikey_services_v1_RotateApiKeyResponse_descriptor,
-        new java.lang.String[] { "Key", "PlainKey", "PreviousKeyId", });
+        new java.lang.String[] { "Key", "PlainKey", "PreviousKeyId", "PreviousKeyExpiresAt", });
     internal_static_udb_core_apikey_services_v1_EmergencyRevokeApiKeysRequest_descriptor =
       getDescriptor().getMessageTypes().get(12);
     internal_static_udb_core_apikey_services_v1_EmergencyRevokeApiKeysRequest_fieldAccessorTable = new

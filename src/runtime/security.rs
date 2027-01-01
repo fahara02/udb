@@ -1578,6 +1578,56 @@ pub fn sign_access_token_proven_at(
     .map(Some)
 }
 
+/// [`sign_access_token`] with a lifetime of at most `ttl_secs` (never more than
+/// the configured access lifetime), for a token that must not outlive the
+/// credential it was exchanged from. Uses the ACTIVE registry key, else the env
+/// key; `Ok(None)` when no signing key is configured.
+#[allow(clippy::too_many_arguments)]
+pub fn sign_access_token_bounded(
+    config: &SecurityConfig,
+    subject: &str,
+    tenant_id: &str,
+    project_id: &str,
+    scopes: &[String],
+    roles: &[String],
+    service_identity: &str,
+    jti: &str,
+    auth_method: &str,
+    account_kind: i32,
+    now_unix: u64,
+    ttl_secs: u64,
+) -> Result<Option<(String, i64)>, String> {
+    let (kid, private_pem) = match active_signing_key() {
+        Some(active) => active,
+        None => {
+            let Some(pem) = env_signing_key(config)? else {
+                return Ok(None);
+            };
+            (UDB_RS256_KID.to_string(), pem)
+        }
+    };
+    sign_access_token_claims(
+        config,
+        subject,
+        tenant_id,
+        project_id,
+        scopes,
+        roles,
+        service_identity,
+        jti,
+        auth_method,
+        account_kind,
+        now_unix,
+        &private_pem,
+        &kid,
+        ttl_secs.clamp(1, config.jwt_access_ttl_secs.max(1)),
+        None,
+        None,
+        None,
+    )
+    .map(Some)
+}
+
 /// The `auth_method` claim of every tenant-membership access token.
 pub const MEMBERSHIP_TOKEN_AUTH_METHOD: &str = "membership_exchange";
 
@@ -3444,6 +3494,38 @@ pub fn enforce_expected_export_controls(
                 "pii_cas_scope_required",
                 "an expected (compare-and-swap) value on a PII/encrypted field requires \
                  purpose export, verification, or audit, or scope udb:pii:read",
+            ),
+            crate::runtime::error_reasons::SCOPE_MISSING,
+            Some(&column),
+            None,
+            &[("scope", "udb:pii:read")],
+        )),
+        None => Ok(()),
+    }
+}
+
+/// A write with `skip_unchanged` answers whether the row already holds the values
+/// sent, so it reads every column it names: the same rule as `expected`.
+pub fn enforce_skip_unchanged_export_controls(
+    manifest: &CatalogManifest,
+    context: &SecurityContext,
+    message_type: &str,
+    written: &serde_json::Value,
+) -> Result<(), Status> {
+    if may_read_protected_columns(context) {
+        return Ok(());
+    }
+    let keys: Vec<String> = written
+        .as_object()
+        .map(|fields| fields.keys().cloned().collect())
+        .unwrap_or_default();
+    match first_protected_column_named(manifest, message_type, &keys) {
+        Some(column) => Err(crate::runtime::error_reasons::annotate_with(
+            export_control_policy_status(
+                "pii_cas_scope_required",
+                "skip_unchanged on a PII/encrypted field tells whether the stored value is the \
+                 same, so it requires purpose export, verification, or audit, or scope \
+                 udb:pii:read; write without it otherwise",
             ),
             crate::runtime::error_reasons::SCOPE_MISSING,
             Some(&column),

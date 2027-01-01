@@ -25,8 +25,9 @@ const (
 
 // ---------------------------------------------------------------------------
 // WebhookDelivery — the durable, tenant-scoped delivery journal (master-plan
-// 9.4). One row per delivery attempt-run of one event to one endpoint: it
-// records the outcome (PENDING | DELIVERED | FAILED | DEAD), the attempt count,
+// 9.4). One row per delivery of one event to one endpoint: it records the
+// state (PENDING = queued to be sent again | FAILED = an attempt failed and
+// another is scheduled | DELIVERED | DEAD = given up), the attempt count,
 // the last HTTP response status / error, and the `X-Udb-Signature` that was
 // sent, so an operator can audit exactly what was delivered where and why a
 // delivery dead-lettered. RLS scopes rows to the current tenant.
@@ -52,9 +53,13 @@ type WebhookDelivery struct {
 	// The last failure reason (empty on success).
 	LastError string `protobuf:"bytes,10,opt,name=last_error,json=lastError,proto3" json:"last_error,omitempty"`
 	// The delivered event body (the exact bytes the signature was computed over).
-	PayloadJson   string                 `protobuf:"bytes,11,opt,name=payload_json,json=payloadJson,proto3" json:"payload_json,omitempty"`
-	DeliveredAt   *timestamppb.Timestamp `protobuf:"bytes,12,opt,name=delivered_at,json=deliveredAt,proto3" json:"delivered_at,omitempty"`
-	AuditInfo     *v1.AuditInfo          `protobuf:"bytes,13,opt,name=audit_info,json=auditInfo,proto3" json:"audit_info,omitempty"`
+	PayloadJson string                 `protobuf:"bytes,11,opt,name=payload_json,json=payloadJson,proto3" json:"payload_json,omitempty"`
+	DeliveredAt *timestamppb.Timestamp `protobuf:"bytes,12,opt,name=delivered_at,json=deliveredAt,proto3" json:"delivered_at,omitempty"`
+	AuditInfo   *v1.AuditInfo          `protobuf:"bytes,13,opt,name=audit_info,json=auditInfo,proto3" json:"audit_info,omitempty"`
+	// When the next attempt is due; set while the delivery is PENDING or FAILED,
+	// empty once it is DELIVERED or DEAD. `delivered_at` is when it reached that
+	// final state (for DEAD: when the broker gave up).
+	NextAttemptAt *timestamppb.Timestamp `protobuf:"bytes,14,opt,name=next_attempt_at,json=nextAttemptAt,proto3" json:"next_attempt_at,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -180,11 +185,18 @@ func (x *WebhookDelivery) GetAuditInfo() *v1.AuditInfo {
 	return nil
 }
 
+func (x *WebhookDelivery) GetNextAttemptAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.NextAttemptAt
+	}
+	return nil
+}
+
 var File_udb_core_webhook_entity_v1_webhook_delivery_proto protoreflect.FileDescriptor
 
 const file_udb_core_webhook_entity_v1_webhook_delivery_proto_rawDesc = "" +
 	"\n" +
-	"1udb/core/webhook/entity/v1/webhook_delivery.proto\x12\x1audb.core.webhook.entity.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1budb/core/common/v1/db.proto\x1a!udb/core/common/v1/security.proto\x1a\x1eudb/core/common/v1/types.proto\"\x84\r\n" +
+	"1udb/core/webhook/entity/v1/webhook_delivery.proto\x12\x1audb.core.webhook.entity.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1budb/core/common/v1/db.proto\x1a!udb/core/common/v1/security.proto\x1a\x1eudb/core/common/v1/types.proto\"\x94\x0e\n" +
 	"\x0fWebhookDelivery\x12O\n" +
 	"\vdelivery_id\x18\x01 \x01(\tB.\x82\xb7\x18*\n" +
 	"\vdelivery_id\x12\x04UUID\x18\x01(\x01:\x11gen_random_uuid()R\n" +
@@ -219,7 +231,9 @@ const file_udb_core_webhook_entity_v1_webhook_delivery_proto_rawDesc = "" +
 	"\n" +
 	"audit_info\x18\r \x01(\v2\x1d.udb.core.common.v1.AuditInfoBD\x82\xb7\x18@\n" +
 	"\n" +
-	"audit_info\x12\x05JSONB\x18\x01:\v'{}'::jsonbZ\x1aAudit trail stored as JSONx\x01R\tauditInfo:\xd1\x04\xfa\xb6\x18\xbb\x03\n" +
+	"audit_info\x12\x05JSONB\x18\x01:\v'{}'::jsonbZ\x1aAudit trail stored as JSONx\x01R\tauditInfo\x12\x8d\x01\n" +
+	"\x0fnext_attempt_at\x18\x0e \x01(\v2\x1a.google.protobuf.TimestampBI\x82\xb7\x18E\n" +
+	"\x0fnext_attempt_at\x12\vTIMESTAMPTZZ%When the next delivery attempt is dueR\rnextAttemptAt:\xd1\x04\xfa\xb6\x18\xbb\x03\n" +
 	"\x12webhook_deliveries\x12\vudb_webhook\x18\x02 \x01*2Durable webhook delivery journal (master-plan 9.4)8\x01@\x01b\xae\x01\n" +
 	"!webhook_delivery_tenant_isolation\x1a\x86\x01(tenant_id = NULLIF(current_setting('app.current_tenant_id', true), '')::uuid OR current_setting('app.platform_admin', true) = 'true')(\x01h\x01\x8a\x011\n" +
 	"\x1didx_webhook_deliveries_tenant\x12\x05BTREEZ\ttenant_id\x8a\x01@\n" +
@@ -248,11 +262,12 @@ var file_udb_core_webhook_entity_v1_webhook_delivery_proto_goTypes = []any{
 var file_udb_core_webhook_entity_v1_webhook_delivery_proto_depIdxs = []int32{
 	1, // 0: udb.core.webhook.entity.v1.WebhookDelivery.delivered_at:type_name -> google.protobuf.Timestamp
 	2, // 1: udb.core.webhook.entity.v1.WebhookDelivery.audit_info:type_name -> udb.core.common.v1.AuditInfo
-	2, // [2:2] is the sub-list for method output_type
-	2, // [2:2] is the sub-list for method input_type
-	2, // [2:2] is the sub-list for extension type_name
-	2, // [2:2] is the sub-list for extension extendee
-	0, // [0:2] is the sub-list for field type_name
+	1, // 2: udb.core.webhook.entity.v1.WebhookDelivery.next_attempt_at:type_name -> google.protobuf.Timestamp
+	3, // [3:3] is the sub-list for method output_type
+	3, // [3:3] is the sub-list for method input_type
+	3, // [3:3] is the sub-list for extension type_name
+	3, // [3:3] is the sub-list for extension extendee
+	0, // [0:3] is the sub-list for field type_name
 }
 
 func init() { file_udb_core_webhook_entity_v1_webhook_delivery_proto_init() }

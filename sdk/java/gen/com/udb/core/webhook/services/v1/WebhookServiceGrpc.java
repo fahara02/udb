@@ -316,6 +316,8 @@ public final class WebhookServiceGrpc {
     /**
      * <pre>
      * Update an endpoint. A changed URL is SSRF-revalidated before it is stored.
+     * With `redeliver_delivery_id` set, the call instead queues that abandoned
+     * (DEAD) delivery of the endpoint to be sent again.
      * </pre>
      */
     default void updateEndpoint(com.udb.core.webhook.services.v1.UpdateEndpointRequest request,
@@ -336,7 +338,8 @@ public final class WebhookServiceGrpc {
     /**
      * <pre>
      * List the delivery journal for a tenant, optionally narrowed to one endpoint
-     * or one delivery status.
+     * or one delivery status. A delivery that still has tries left is listed as
+     * FAILED with its attempt count, last failure and next try.
      * </pre>
      */
     default void listDeliveries(com.udb.core.webhook.services.v1.ListDeliveriesRequest request,
@@ -430,6 +433,8 @@ public final class WebhookServiceGrpc {
     /**
      * <pre>
      * Update an endpoint. A changed URL is SSRF-revalidated before it is stored.
+     * With `redeliver_delivery_id` set, the call instead queues that abandoned
+     * (DEAD) delivery of the endpoint to be sent again.
      * </pre>
      */
     public void updateEndpoint(com.udb.core.webhook.services.v1.UpdateEndpointRequest request,
@@ -452,7 +457,8 @@ public final class WebhookServiceGrpc {
     /**
      * <pre>
      * List the delivery journal for a tenant, optionally narrowed to one endpoint
-     * or one delivery status.
+     * or one delivery status. A delivery that still has tries left is listed as
+     * FAILED with its attempt count, last failure and next try.
      * </pre>
      */
     public void listDeliveries(com.udb.core.webhook.services.v1.ListDeliveriesRequest request,
@@ -523,6 +529,8 @@ public final class WebhookServiceGrpc {
     /**
      * <pre>
      * Update an endpoint. A changed URL is SSRF-revalidated before it is stored.
+     * With `redeliver_delivery_id` set, the call instead queues that abandoned
+     * (DEAD) delivery of the endpoint to be sent again.
      * </pre>
      */
     public com.udb.core.webhook.services.v1.UpdateEndpointResponse updateEndpoint(com.udb.core.webhook.services.v1.UpdateEndpointRequest request) throws io.grpc.StatusException {
@@ -543,7 +551,8 @@ public final class WebhookServiceGrpc {
     /**
      * <pre>
      * List the delivery journal for a tenant, optionally narrowed to one endpoint
-     * or one delivery status.
+     * or one delivery status. A delivery that still has tries left is listed as
+     * FAILED with its attempt count, last failure and next try.
      * </pre>
      */
     public com.udb.core.webhook.services.v1.ListDeliveriesResponse listDeliveries(com.udb.core.webhook.services.v1.ListDeliveriesRequest request) throws io.grpc.StatusException {
@@ -613,6 +622,8 @@ public final class WebhookServiceGrpc {
     /**
      * <pre>
      * Update an endpoint. A changed URL is SSRF-revalidated before it is stored.
+     * With `redeliver_delivery_id` set, the call instead queues that abandoned
+     * (DEAD) delivery of the endpoint to be sent again.
      * </pre>
      */
     public com.udb.core.webhook.services.v1.UpdateEndpointResponse updateEndpoint(com.udb.core.webhook.services.v1.UpdateEndpointRequest request) {
@@ -633,7 +644,8 @@ public final class WebhookServiceGrpc {
     /**
      * <pre>
      * List the delivery journal for a tenant, optionally narrowed to one endpoint
-     * or one delivery status.
+     * or one delivery status. A delivery that still has tries left is listed as
+     * FAILED with its attempt count, last failure and next try.
      * </pre>
      */
     public com.udb.core.webhook.services.v1.ListDeliveriesResponse listDeliveries(com.udb.core.webhook.services.v1.ListDeliveriesRequest request) {
@@ -706,6 +718,8 @@ public final class WebhookServiceGrpc {
     /**
      * <pre>
      * Update an endpoint. A changed URL is SSRF-revalidated before it is stored.
+     * With `redeliver_delivery_id` set, the call instead queues that abandoned
+     * (DEAD) delivery of the endpoint to be sent again.
      * </pre>
      */
     public com.google.common.util.concurrent.ListenableFuture<com.udb.core.webhook.services.v1.UpdateEndpointResponse> updateEndpoint(
@@ -728,7 +742,8 @@ public final class WebhookServiceGrpc {
     /**
      * <pre>
      * List the delivery journal for a tenant, optionally narrowed to one endpoint
-     * or one delivery status.
+     * or one delivery status. A delivery that still has tries left is listed as
+     * FAILED with its attempt count, last failure and next try.
      * </pre>
      */
     public com.google.common.util.concurrent.ListenableFuture<com.udb.core.webhook.services.v1.ListDeliveriesResponse> listDeliveries(

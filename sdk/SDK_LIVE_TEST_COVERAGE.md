@@ -7,7 +7,7 @@ Inputs:
 - `sdk/go/udbclient/generated_client.go`
 - `docs/site/bench-results.json`
 
-Current generated RPC surface: 449 RPCs across 29 services.
+Current generated RPC surface: 454 RPCs across 29 services.
 
 The benchmark body manifest is checked against generated SDK metadata before this
 file is written. A missing row, extra row, alias drift, operationId drift, or
@@ -37,7 +37,7 @@ stack, with request bodies taken from the plan the shared Python seed exports.
 | AnalyticsService | 7 | 5 | 2 | 0 | 0 |
 | ApiKeyService | 9 | 4 | 4 | 1 | 0 |
 | AssetService | 8 | 4 | 4 | 0 | 0 |
-| AuthnService | 90 | 24 | 50 | 16 | 0 |
+| AuthnService | 95 | 25 | 52 | 18 | 0 |
 | AuthzService | 41 | 18 | 17 | 6 | 0 |
 | BackupService | 8 | 4 | 3 | 1 | 0 |
 | CacheService | 8 | 3 | 4 | 1 | 0 |
@@ -98,6 +98,7 @@ benchmark harnesses.
 | AuthnService | `AuthnService/AcceptInvitation` | `accept_invitation` | `acceptInvitation` | MUTATION | authn.md |
 | AuthnService | `AuthnService/AdminResetMfa` | `admin_reset_mfa` | `adminResetMfa` | DESTRUCTIVE | authn.md |
 | AuthnService | `AuthnService/AdminResetPassword` | `admin_reset_password` | `adminResetPassword` | DESTRUCTIVE | authn.md |
+| AuthnService | `AuthnService/AdminResetQuickUnlockPin` | `admin_reset_quick_unlock_pin` | `adminResetQuickUnlockPin` | DESTRUCTIVE | authn.md |
 | AuthnService | `AuthnService/AdminRevokeAllTenantSessions` | `admin_revoke_all_tenant_sessions` | `adminRevokeAllTenantSessions` | DESTRUCTIVE | authn.md |
 | AuthnService | `AuthnService/AdminRevokeAllUserSessions` | `admin_revoke_all_user_sessions` | `adminRevokeAllUserSessions` | DESTRUCTIVE | authn.md |
 | AuthnService | `AuthnService/AdminRevokeSession` | `admin_revoke_session` | `adminRevokeSession` | DESTRUCTIVE | authn.md |
@@ -132,6 +133,7 @@ benchmark harnesses.
 | AuthnService | `AuthnService/GetInvitation` | `get_invitation` | `getInvitation` | READ_ONLY | authn.md |
 | AuthnService | `AuthnService/GetJwks` | `get_jwks` | `getJwks` | READ_ONLY | authn.md |
 | AuthnService | `AuthnService/GetMfaPolicy` | `get_mfa_policy` | `getMfaPolicy` | READ_ONLY | authn.md |
+| AuthnService | `AuthnService/GetQuickUnlockPinStatus` | `get_quick_unlock_pin_status` | `getQuickUnlockPinStatus` | READ_ONLY | authn.md |
 | AuthnService | `AuthnService/GetServiceAccountGrant` | `get_service_account_grant` | `getServiceAccountGrant` | READ_ONLY | authn.md |
 | AuthnService | `AuthnService/GetSession` | `get_session` | `getSession` | READ_ONLY | authn.md |
 | AuthnService | `AuthnService/GetTenantAuthPolicy` | `get_tenant_auth_policy` | `getTenantAuthPolicy` | READ_ONLY | authn.md |
@@ -157,6 +159,7 @@ benchmark harnesses.
 | AuthnService | `AuthnService/PutTenantAuthPolicy` | `put_tenant_auth_policy` | `putTenantAuthPolicy` | MUTATION | authn.md |
 | AuthnService | `AuthnService/RefreshSession` | `refresh_session` | `refreshSession` | MUTATION | authn.md |
 | AuthnService | `AuthnService/RefreshToken` | `refresh_token` | `refreshToken` | MUTATION | authn.md |
+| AuthnService | `AuthnService/RemoveQuickUnlockPin` | `remove_quick_unlock_pin` | `removeQuickUnlockPin` | DESTRUCTIVE | authn.md |
 | AuthnService | `AuthnService/RenamePasskey` | `rename_passkey` | `renamePasskey` | MUTATION | authn.md |
 | AuthnService | `AuthnService/ReplaceServiceAccountGrant` | `replace_service_account_grant` | `replaceServiceAccountGrant` | MUTATION | authn.md |
 | AuthnService | `AuthnService/ResendInvitation` | `resend_invitation` | `resendInvitation` | MUTATION | authn.md |
@@ -173,6 +176,7 @@ benchmark harnesses.
 | AuthnService | `AuthnService/SendLoginOtp` | `send_login_otp` | `sendLoginOtp` | MUTATION | authn.md |
 | AuthnService | `AuthnService/SendOTP` | `send_otp` | `sendOtp` | MUTATION | authn.md |
 | AuthnService | `AuthnService/SendPhoneVerification` | `send_phone_verification` | `sendPhoneVerification` | MUTATION | authn.md |
+| AuthnService | `AuthnService/SetQuickUnlockPin` | `set_quick_unlock_pin` | `setQuickUnlockPin` | MUTATION | authn.md |
 | AuthnService | `AuthnService/SetServiceAccountPassword` | `set_service_account_password` | `setServiceAccountPassword` | DESTRUCTIVE | authn.md |
 | AuthnService | `AuthnService/StartDeviceAuthorization` | `start_device_authorization` | `startDeviceAuthorization` | MUTATION | authn.md |
 | AuthnService | `AuthnService/StartInvitationAcceptance` | `start_invitation_acceptance` | `startInvitationAcceptance` | MUTATION | authn.md |
@@ -185,6 +189,7 @@ benchmark harnesses.
 | AuthnService | `AuthnService/ValidateToken` | `validate_token` | `validateToken` | READ_ONLY | authn.md |
 | AuthnService | `AuthnService/VerifyMfaChallenge` | `verify_mfa_challenge` | `verifyMfaChallenge` | MUTATION | authn.md |
 | AuthnService | `AuthnService/VerifyOTP` | `verify_otp` | `verifyOtp` | READ_ONLY | authn.md |
+| AuthnService | `AuthnService/VerifyQuickUnlockPin` | `verify_quick_unlock_pin` | `verifyQuickUnlockPin` | MUTATION | authn.md |
 | AuthzService | `AuthzService/ActivateCanary` | `activate_canary` | `activateCanary` | DESTRUCTIVE | authz.md |
 | AuthzService | `AuthzService/ActivatePolicyVersion` | `activate_policy_version` | `activatePolicyVersion` | DESTRUCTIVE | authz.md |
 | AuthzService | `AuthzService/ApprovePolicyDraft` | `approve_policy_draft` | `approvePolicyDraft` | MUTATION | authz.md |

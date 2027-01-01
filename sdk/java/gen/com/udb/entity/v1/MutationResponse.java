@@ -520,6 +520,23 @@ java.lang.String defaultValue) {
     }
   }
 
+  public static final int UNCHANGED_FIELD_NUMBER = 13;
+  private boolean unchanged_ = false;
+  /**
+   * <pre>
+   * The request asked for `skip_unchanged` and the row already held every value
+   * sent: nothing was written, `affected_rows` is 0 and `revision` is the
+   * current one (empty when the row has none yet).
+   * </pre>
+   *
+   * <code>bool unchanged = 13 [json_name = "unchanged"];</code>
+   * @return The unchanged.
+   */
+  @java.lang.Override
+  public boolean getUnchanged() {
+    return unchanged_;
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -572,6 +589,9 @@ java.lang.String defaultValue) {
     }
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(revision_)) {
       com.google.protobuf.GeneratedMessage.writeString(output, 12, revision_);
+    }
+    if (unchanged_ != false) {
+      output.writeBool(13, unchanged_);
     }
     getUnknownFields().writeTo(output);
   }
@@ -630,6 +650,10 @@ java.lang.String defaultValue) {
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(revision_)) {
       size += com.google.protobuf.GeneratedMessage.computeStringSize(12, revision_);
     }
+    if (unchanged_ != false) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeBoolSize(13, unchanged_);
+    }
     size += getUnknownFields().getSerializedSize();
     memoizedSize = size;
     return size;
@@ -672,6 +696,8 @@ java.lang.String defaultValue) {
     }
     if (!getRevision()
         .equals(other.getRevision())) return false;
+    if (getUnchanged()
+        != other.getUnchanged()) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -715,6 +741,9 @@ java.lang.String defaultValue) {
     }
     hash = (37 * hash) + REVISION_FIELD_NUMBER;
     hash = (53 * hash) + getRevision().hashCode();
+    hash = (37 * hash) + UNCHANGED_FIELD_NUMBER;
+    hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
+        getUnchanged());
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -897,6 +926,7 @@ java.lang.String defaultValue) {
         writeReceiptBuilder_ = null;
       }
       revision_ = "";
+      unchanged_ = false;
       return this;
     }
 
@@ -980,6 +1010,9 @@ java.lang.String defaultValue) {
       }
       if (((from_bitField0_ & 0x00000800) != 0)) {
         result.revision_ = revision_;
+      }
+      if (((from_bitField0_ & 0x00001000) != 0)) {
+        result.unchanged_ = unchanged_;
       }
       result.bitField0_ |= to_bitField0_;
     }
@@ -1066,6 +1099,9 @@ java.lang.String defaultValue) {
         revision_ = other.revision_;
         bitField0_ |= 0x00000800;
         onChanged();
+      }
+      if (other.getUnchanged() != false) {
+        setUnchanged(other.getUnchanged());
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -1167,6 +1203,11 @@ java.lang.String defaultValue) {
               bitField0_ |= 0x00000800;
               break;
             } // case 98
+            case 104: {
+              unchanged_ = input.readBool();
+              bitField0_ |= 0x00001000;
+              break;
+            } // case 104
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -2311,6 +2352,56 @@ java.lang.String defaultValue) {
       checkByteStringIsUtf8(value);
       revision_ = value;
       bitField0_ |= 0x00000800;
+      onChanged();
+      return this;
+    }
+
+    private boolean unchanged_ ;
+    /**
+     * <pre>
+     * The request asked for `skip_unchanged` and the row already held every value
+     * sent: nothing was written, `affected_rows` is 0 and `revision` is the
+     * current one (empty when the row has none yet).
+     * </pre>
+     *
+     * <code>bool unchanged = 13 [json_name = "unchanged"];</code>
+     * @return The unchanged.
+     */
+    @java.lang.Override
+    public boolean getUnchanged() {
+      return unchanged_;
+    }
+    /**
+     * <pre>
+     * The request asked for `skip_unchanged` and the row already held every value
+     * sent: nothing was written, `affected_rows` is 0 and `revision` is the
+     * current one (empty when the row has none yet).
+     * </pre>
+     *
+     * <code>bool unchanged = 13 [json_name = "unchanged"];</code>
+     * @param value The unchanged to set.
+     * @return This builder for chaining.
+     */
+    public Builder setUnchanged(boolean value) {
+
+      unchanged_ = value;
+      bitField0_ |= 0x00001000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * The request asked for `skip_unchanged` and the row already held every value
+     * sent: nothing was written, `affected_rows` is 0 and `revision` is the
+     * current one (empty when the row has none yet).
+     * </pre>
+     *
+     * <code>bool unchanged = 13 [json_name = "unchanged"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearUnchanged() {
+      bitField0_ = (bitField0_ & ~0x00001000);
+      unchanged_ = false;
       onChanged();
       return this;
     }

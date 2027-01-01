@@ -194,4 +194,19 @@ public interface CreateServiceAccountTenantMembershipRequestOrBuilder extends
    * @return The replaceActive.
    */
   boolean getReplaceActive();
+
+  /**
+   * <pre>
+   * Approve the account in EVERY tenant: each tenant that exists now and each
+   * one CreateTenant adds later (in the same transaction as the tenant).
+   * Platform admin only; leave target_tenant_id empty. The scopes must be held
+   * by the account's home grant. A tenant whose approval from such a
+   * declaration was revoked stays revoked, and an approval a tenant made itself
+   * is left as it is.
+   * </pre>
+   *
+   * <code>bool every_tenant = 9 [json_name = "everyTenant"];</code>
+   * @return The everyTenant.
+   */
+  boolean getEveryTenant();
 }

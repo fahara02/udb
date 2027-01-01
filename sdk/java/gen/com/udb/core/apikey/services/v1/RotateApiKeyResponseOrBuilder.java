@@ -27,7 +27,8 @@ public interface RotateApiKeyResponseOrBuilder extends
 
   /**
    * <pre>
-   * New plain key returned ONCE; the prior secret is invalidated immediately.
+   * New plain key returned ONCE. The prior secret ends at once, or at
+   * `previous_key_expires_at` when an overlap was asked for.
    * </pre>
    *
    * <code>string plain_key = 2 [json_name = "plainKey"];</code>
@@ -36,7 +37,8 @@ public interface RotateApiKeyResponseOrBuilder extends
   java.lang.String getPlainKey();
   /**
    * <pre>
-   * New plain key returned ONCE; the prior secret is invalidated immediately.
+   * New plain key returned ONCE. The prior secret ends at once, or at
+   * `previous_key_expires_at` when an overlap was asked for.
    * </pre>
    *
    * <code>string plain_key = 2 [json_name = "plainKey"];</code>
@@ -56,4 +58,31 @@ public interface RotateApiKeyResponseOrBuilder extends
    */
   com.google.protobuf.ByteString
       getPreviousKeyIdBytes();
+
+  /**
+   * <pre>
+   * When the old key stops working; empty when it ended with this call.
+   * </pre>
+   *
+   * <code>.google.protobuf.Timestamp previous_key_expires_at = 4 [json_name = "previousKeyExpiresAt"];</code>
+   * @return Whether the previousKeyExpiresAt field is set.
+   */
+  boolean hasPreviousKeyExpiresAt();
+  /**
+   * <pre>
+   * When the old key stops working; empty when it ended with this call.
+   * </pre>
+   *
+   * <code>.google.protobuf.Timestamp previous_key_expires_at = 4 [json_name = "previousKeyExpiresAt"];</code>
+   * @return The previousKeyExpiresAt.
+   */
+  com.google.protobuf.Timestamp getPreviousKeyExpiresAt();
+  /**
+   * <pre>
+   * When the old key stops working; empty when it ended with this call.
+   * </pre>
+   *
+   * <code>.google.protobuf.Timestamp previous_key_expires_at = 4 [json_name = "previousKeyExpiresAt"];</code>
+   */
+  com.google.protobuf.TimestampOrBuilder getPreviousKeyExpiresAtOrBuilder();
 }

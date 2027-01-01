@@ -162,6 +162,37 @@ async fn a_tenant_admin_sees_and_writes_its_own_records_only_live() {
     assert!(!audit.logs.is_empty());
     assert!(audit.logs.iter().all(|row| row.tenant_id == mine));
 
+    // The narrow audit scope reads this tenant's entries and nothing else.
+    let narrow = |tenant_filter: &str| {
+        service.list_admin_audit_logs(as_caller(
+            AdminAuditLogRequest {
+                operation_filter: "Boundary".to_string(),
+                tenant_id_filter: tenant_filter.to_string(),
+                limit: 500,
+                ..Default::default()
+            },
+            &mine,
+            "udb:audit:list-admin-logs",
+        ))
+    };
+    let own_only = narrow("").await.expect("own audit rows").into_inner();
+    assert!(!own_only.logs.is_empty());
+    assert!(own_only.logs.iter().all(|row| row.tenant_id == mine));
+    assert_eq!(
+        narrow(&other)
+            .await
+            .expect_err("another tenant's audit rows")
+            .code(),
+        Code::PermissionDenied
+    );
+    assert_eq!(
+        list("", "udb:audit:list-admin-logs")
+            .await
+            .expect_err("the audit scope opens nothing else")
+            .code(),
+        Code::PermissionDenied
+    );
+
     let policies = service
         .list_policies(as_caller(
             PolicyListRequest {

@@ -9,8 +9,9 @@
 // names) is supplied by the caller (or, once lane 07 ships {{ENTITY_*}}, read
 // from the generated ENTITY_REGISTRY by `UdbProject.entity`).
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.UdbColumn = exports.TypedRepo = exports.TypedTable = exports.UdbConflictError = exports.UdbNotFoundError = exports.EntityHandle = void 0;
+exports.UdbColumn = exports.TypedRepo = exports.TypedTable = exports.FieldsOmittedError = exports.UdbConflictError = exports.UdbNotFoundError = exports.EntityHandle = void 0;
 exports.parseRecordJson = parseRecordJson;
+exports.reportOmitted = reportOmitted;
 exports.udbEnumToText = udbEnumToText;
 exports.udbEnumFromText = udbEnumFromText;
 exports.udbBigInt = udbBigInt;
@@ -160,6 +161,7 @@ class EntityHandle {
             response: resp,
             record: opts?.returnRecord ? decodeRecord(resp?.record_json) : null,
             wasDuplicate: resp?.was_duplicate === true,
+            unchanged: resp?.unchanged === true,
         };
     }
     async sendUpsert(record, returnRecord, opts) {
@@ -175,6 +177,8 @@ class EntityHandle {
             request.idempotency_key = opts.idempotencyKey;
         if (opts?.expected && Object.keys(opts.expected).length > 0)
             request.expected = opts.expected;
+        if (opts?.skipUnchanged)
+            request.skip_unchanged = true;
         return this.mutate("Upsert", request, opts?.call);
     }
     /** Select records matching a plain-object filter. Emits exactly ONE `Select`
@@ -249,6 +253,7 @@ class EntityHandle {
             hasMore: Boolean(resp?.has_more),
             total: Number(resp?.exact_total ?? 0),
             redactedFields: Array.isArray(resp?.redacted_fields) ? resp.redacted_fields : [],
+            omittedFields: Array.isArray(resp?.omitted_fields) ? resp.omitted_fields : [],
         };
     }
     /** Write one record and return the broker's mutation response. `Insert` never
@@ -261,6 +266,8 @@ class EntityHandle {
         };
         if (opts?.idempotencyKey)
             request.idempotency_key = opts.idempotencyKey;
+        if (opts?.skipUnchanged)
+            request.skip_unchanged = true;
         return this.mutate(rpc, request, opts?.call);
     }
     /** Set `changes` on the records matching a plain-object filter; a null value
@@ -287,6 +294,8 @@ class EntityHandle {
             request.idempotency_key = opts.idempotencyKey;
         if (opts?.returnRecord)
             request.return_record = true;
+        if (opts?.skipUnchanged)
+            request.skip_unchanged = true;
         return this.mutate("Update", request, opts?.call);
     }
     /** Apply atomic counter deltas (`column = column + delta`) to the matched rows in
@@ -339,6 +348,30 @@ class UdbConflictError extends Error {
     }
 }
 exports.UdbConflictError = UdbConflictError;
+/** A read that named no `fields` left protected columns out, under
+ *  `strictOmittedFields`. */
+class FieldsOmittedError extends Error {
+    omitted;
+    constructor(messageType, omitted) {
+        super(`udb: a read of ${messageType} left out protected columns ${omitted.join(", ")}; name them in fields or ask for all of them`);
+        this.omitted = omitted;
+        this.name = "FieldsOmittedError";
+    }
+}
+exports.FieldsOmittedError = FieldsOmittedError;
+const omittedWarned = new Set();
+/** Say that a read left protected columns out: an error under `strict`, else one
+ *  warning per entity. They are absent from the rows, which is not the same as empty. */
+function reportOmitted(messageType, omitted, strict) {
+    if (omitted.length === 0)
+        return;
+    if (strict)
+        throw new FieldsOmittedError(messageType, omitted);
+    if (omittedWarned.has(messageType))
+        return;
+    omittedWarned.add(messageType);
+    console.warn(`udb: a read of ${messageType} named no fields, so the broker left out ${omitted.join(", ")} (logged once per entity)`);
+}
 /** Map a broker status to the errors callers test with `instanceof`. */
 function classifyTableError(err) {
     const failure = err;
@@ -362,8 +395,10 @@ function classifyTableError(err) {
 class TypedTable {
     spec;
     handle;
+    strictOmittedFields;
     constructor(host, spec) {
         this.spec = spec;
+        this.strictOmittedFields = host.strictOmittedFields ?? false;
         this.handle = host.entity(spec.messageType, { key: [...spec.key] });
     }
     /** The entity's udb message type (its proto full name). */
@@ -417,6 +452,7 @@ class TypedTable {
                         : undefined,
                 call: opts.call,
             });
+            reportOmitted(this.spec.messageType, page.omittedFields ?? [], this.strictOmittedFields);
             return { ...page, rows: page.rows.map((row) => this.spec.fromRow(row)) };
         }
         catch (err) {
@@ -438,13 +474,28 @@ class TypedTable {
     }
     /** The number of rows matching `where`. */
     async count(where = {}, opts = {}) {
-        const page = await this.select({ where, limit: 1, includeTotal: true, call: opts.call });
-        return page.total;
+        try {
+            // Only the number is used, so columns left out of the row do not matter here.
+            const page = await this.handle.selectPage({
+                where: this.fieldsOf(where), limit: 1, includeTotal: true, call: opts.call,
+            });
+            return page.total;
+        }
+        catch (err) {
+            throw classifyTableError(err);
+        }
     }
     /** Write `row`: inserted when its key is new, updated when it exists. A property
      *  set to null writes SQL NULL. */
     async upsert(row, opts = {}) {
         await this.write("Upsert", row, opts);
+    }
+    /** {@link upsert} that writes nothing when the stored row already holds every value
+     *  of `row`: no new version and no change event. Resolves to whether it wrote.
+     *  Protected (PII) columns need the scope that reads them. A broker older than 0.6.34
+     *  always writes. */
+    async upsertIfChanged(row, opts = {}) {
+        return this.write("Upsert", row, opts, true);
     }
     /** Create `row`. A primary or unique-key collision throws and never replaces
      *  the existing row. */
@@ -454,11 +505,19 @@ class TypedTable {
     /** Set only the given columns on the row with `key`; null clears a column. A
      *  missing row throws {@link UdbNotFoundError} and nothing is written. */
     async patch(key, changes, opts = {}) {
+        await this.update(key, this.patchFields(changes), undefined, undefined, opts);
+    }
+    /** {@link patch} that writes nothing when the row already holds every given value.
+     *  Resolves to whether it wrote; see {@link upsertIfChanged}. */
+    async patchIfChanged(key, changes, opts = {}) {
+        return this.update(key, this.patchFields(changes), undefined, undefined, opts, true);
+    }
+    patchFields(changes) {
         const fields = this.fieldsOf(changes);
         if (Object.keys(fields).length === 0) {
             throw new Error(`udb: patch on ${this.spec.messageType} has no columns to change`);
         }
-        await this.update(key, fields, undefined, undefined, opts);
+        return fields;
     }
     /** Write the updatable columns of `next` only if the stored row still holds
      *  `expected`. A lost race throws {@link UdbConflictError}. */
@@ -543,33 +602,38 @@ class TypedTable {
             throw classifyTableError(err);
         }
     }
-    async write(rpc, row, opts) {
+    async write(rpc, row, opts, skipUnchanged = false) {
         this.fieldsOf(row); // An unknown property is refused, not dropped.
         let response;
         try {
-            response = await this.handle.write(rpc, this.spec.toRecord(row), opts);
+            response = await this.handle.write(rpc, this.spec.toRecord(row), { ...opts, skipUnchanged });
         }
         catch (err) {
             throw classifyTableError(err);
         }
-        // A replay of an idempotency key writes nothing and is still a success.
-        if (Number(response?.affected_rows ?? 0) === 0 && response?.was_duplicate !== true) {
+        // A replay of an idempotency key and an unchanged row write nothing and are still a success.
+        if (Number(response?.affected_rows ?? 0) === 0 &&
+            response?.was_duplicate !== true &&
+            response?.unchanged !== true) {
             throw new UdbNotFoundError(`udb: not found: ${this.spec.messageType} was left untouched`);
         }
+        return response?.unchanged !== true;
     }
-    async update(key, changes, expected, deltas, opts) {
+    async update(key, changes, expected, deltas, opts, skipUnchanged = false) {
         this.requireKey(key);
         const increments = Object.entries(deltas ?? {}).map(([name, delta]) => ({
             column: this.fieldOf(name),
             delta,
         }));
         try {
-            await this.handle.update(this.fieldsOf(key), changes ?? {}, {
+            const response = await this.handle.update(this.fieldsOf(key), changes ?? {}, {
                 ...opts,
                 expected,
                 increments,
                 requireAffected: 1,
+                skipUnchanged,
             });
+            return response?.unchanged !== true;
         }
         catch (err) {
             throw classifyTableError(err);

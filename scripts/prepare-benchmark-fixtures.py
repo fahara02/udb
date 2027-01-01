@@ -279,8 +279,11 @@ BENCH_TEMPORARY_PASSWORD = "Bench-Temp!2026x"
 #: The step-up action CheckStepUp measures, with a rule whose max age (the
 #: step-up token's lifetime) outlasts a full benchmark run.
 STEP_UP_ACTION = "sdk.bench.step-up"
+#: The broker's own step-up action for SetQuickUnlockPin.
+PIN_STEP_UP_ACTION = "authn.quick_unlock_pin.set"
 AUTH_POLICY_STEP_UP_RULES = json.dumps(
-    [{"action": STEP_UP_ACTION, "max_age_seconds": 3600, "factors": ["RECOVERY_CODE", "OTP"]}],
+    [{"action": action, "max_age_seconds": 3600, "factors": ["RECOVERY_CODE", "OTP"]}
+     for action in (STEP_UP_ACTION, PIN_STEP_UP_ACTION)],
     separators=(",", ":"))
 #: The dev in-process OpenID provider the broker serves under
 #: UDB_OIDC_TEST_MODE (never in production), its client and redirect URI.
@@ -307,6 +310,7 @@ def seed_identity_flows(channel, headers, tenant: str, project: str, subject: st
       `invitation_resend_id` (the broker's 60 s resend interval);
     - `step_up_token`: VerifyMfaChallenge's step-up token for the benchmark
       principal itself (a recovery-code challenge for `STEP_UP_ACTION`);
+      `pin_step_up_token` is the same for `PIN_STEP_UP_ACTION`;
     - `oidc_provider_id` / `oidc_state`: a provider on the dev OpenID issuer and
       a started sign-in for FinishOidcLogin (needs UDB_OIDC_TEST_MODE).
 
@@ -408,20 +412,23 @@ def seed_identity_flows(channel, headers, tenant: str, project: str, subject: st
         })
 
     def step_up() -> None:
-        # The benchmark principal proves a recovery code for STEP_UP_ACTION on
-        # its own session, so CheckStepUp (called by that same user) is satisfied.
+        # The benchmark principal proves a recovery code for each action on its
+        # own session, so CheckStepUp and SetQuickUnlockPin (called by that same
+        # user) accept it.
         codes = authn.GenerateRecoveryCodes(authn_pb.GenerateRecoveryCodesRequest(
             user_id=subject, count=4), metadata=headers, timeout=20.0).codes
-        challenge = authn.IssueMfaChallenge(authn_pb.IssueMfaChallengeRequest(
-            user_id=subject, factor_kind=authn_enums.AUTH_FACTOR_KIND_RECOVERY_CODE,
-            purpose=authn_enums.MFA_CHALLENGE_PURPOSE_SENSITIVE_OPERATION, action=STEP_UP_ACTION,
-            context=scope), metadata=headers, timeout=20.0)
-        verified = authn.VerifyMfaChallenge(authn_pb.VerifyMfaChallengeRequest(
-            challenge_id=challenge.challenge_id, code=codes[0], context=scope),
-            metadata=headers, timeout=20.0)
-        if not verified.verified or not verified.step_up_token:
-            raise RuntimeError("VerifyMfaChallenge returned no step-up token")
-        fixtures["step_up_token"] = verified.step_up_token
+        for code, action, name in ((codes[0], STEP_UP_ACTION, "step_up_token"),
+                                   (codes[1], PIN_STEP_UP_ACTION, "pin_step_up_token")):
+            challenge = authn.IssueMfaChallenge(authn_pb.IssueMfaChallengeRequest(
+                user_id=subject, factor_kind=authn_enums.AUTH_FACTOR_KIND_RECOVERY_CODE,
+                purpose=authn_enums.MFA_CHALLENGE_PURPOSE_SENSITIVE_OPERATION, action=action,
+                context=scope), metadata=headers, timeout=20.0)
+            verified = authn.VerifyMfaChallenge(authn_pb.VerifyMfaChallengeRequest(
+                challenge_id=challenge.challenge_id, code=code, context=scope),
+                metadata=headers, timeout=20.0)
+            if not verified.verified or not verified.step_up_token:
+                raise RuntimeError("VerifyMfaChallenge returned no step-up token")
+            fixtures[name] = verified.step_up_token
 
     def oidc() -> None:
         # A provider on the broker's dev OpenID issuer. StartOidcLogin answers

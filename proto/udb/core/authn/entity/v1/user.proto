@@ -68,7 +68,7 @@ message User {
     }
     replica_hint: "primary"
     required_scope: "authn:admin"
-    // SCIM-2 (bug_report.md G): email uniqueness is a PARTIAL unique index
+    // SCIM-2: email uniqueness is a PARTIAL unique index
     // excluding the empty string, so multiple email-less external/SCIM users
     // (email='') can coexist while real emails stay unique. Declared at the
     // TABLE level (not the column's singular `index`) because the descriptor
@@ -110,7 +110,7 @@ message User {
 
   string username = 2 [(udb.core.common.v1.pg_column) = { column_name: "username" sql_type: "VARCHAR(80)" not_null: true unique: true trigram_index: true check_constraint: "username ~ '^[a-z][a-z0-9._-]{2,79}$'" comment: "Lowercase alphanumeric; used as login identifier" index: { index_name: "idx_users_username" index_type: "BTREE" unique: true } }, (udb.core.common.v1.log_masked) = true];
 
-  // SCIM-2 (bug_report.md G): email stays NOT NULL (always a value, maybe '');
+  // SCIM-2: email stays NOT NULL (always a value, maybe '');
   // the column-level `unique` is dropped and uniqueness is enforced by the
   // TABLE-level PARTIAL unique index `idx_users_email` (WHERE email <> '')
   // declared in the pg_table option above — so email-less SCIM users don't

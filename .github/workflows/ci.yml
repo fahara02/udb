@@ -1906,6 +1906,9 @@ jobs:
       UDB_ALLOW_DEGRADED_BACKENDS: "true"
       UDB_CDC_ENABLED: "false"
       UDB_SESSION_ENABLED: "true"
+      UDB_MINIO_ENDPOINT: http://localhost:9000
+      UDB_MINIO_ACCESS_KEY: minio
+      UDB_MINIO_SECRET_KEY: minio123
       UDB_SESSION_HASH_SECRET: ci-vault-session
       UDB_PASSWORD_HASH_SECRET: ci-vault-password
       UDB_ENCRYPTION_KEY: QkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkI=
@@ -1920,6 +1923,11 @@ jobs:
           path: target/debug
       - name: Mark broker executable
         run: chmod +x target/debug/udb
+      - name: Start the object store
+        uses: ./.github/actions/start-backends
+        with:
+          kafka: "false"
+          qdrant: "false"
       - name: Launch broker
         uses: ./.github/actions/launch-broker
         with:

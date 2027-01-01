@@ -50,7 +50,7 @@ namespace Udb.Entity.V1 {
             "BHNvcnQSMQoFY2FjaGUYCCABKAsyGy51ZGIuZW50aXR5LnYxLkNhY2hlT3B0",
             "aW9uc1IFY2FjaGUSKQoQaW5jbHVkZV9yZXZpc2lvbhgJIAEoCFIPaW5jbHVk",
             "ZVJldmlzaW9uEiMKDWluY2x1ZGVfdG90YWwYCiABKAhSDGluY2x1ZGVUb3Rh",
-            "bBInCg9pbmNsdWRlX2RlbGV0ZWQYCyABKAhSDmluY2x1ZGVEZWxldGVkIuAD",
+            "bBInCg9pbmNsdWRlX2RlbGV0ZWQYCyABKAhSDmluY2x1ZGVEZWxldGVkIocE",
             "Cg1VcHNlcnRSZXF1ZXN0EjcKB2NvbnRleHQYASABKAsyHS51ZGIuZW50aXR5",
             "LnYxLlJlcXVlc3RDb250ZXh0Ugdjb250ZXh0EiEKDG1lc3NhZ2VfdHlwZRgC",
             "IAEoCVILbWVzc2FnZVR5cGUSHwoLcmVjb3JkX2pzb24YAyABKAxSCnJlY29y",
@@ -61,72 +61,74 @@ namespace Udb.Entity.V1 {
             "Y2FjaGUSJwoPaWRlbXBvdGVuY3lfa2V5GAggASgJUg5pZGVtcG90ZW5jeUtl",
             "eRIzCghleHBlY3RlZBgJIAEoCzIXLmdvb2dsZS5wcm90b2J1Zi5TdHJ1Y3RS",
             "CGV4cGVjdGVkEhsKCWxvY2tfbmFtZRgKIAEoCVIIbG9ja05hbWUSIwoNZmVu",
-            "Y2luZ190b2tlbhgLIAEoA1IMZmVuY2luZ1Rva2VuIpQDCg1EZWxldGVSZXF1",
-            "ZXN0EjcKB2NvbnRleHQYASABKAsyHS51ZGIuZW50aXR5LnYxLlJlcXVlc3RD",
-            "b250ZXh0Ugdjb250ZXh0EiEKDG1lc3NhZ2VfdHlwZRgCIAEoCVILbWVzc2Fn",
-            "ZVR5cGUSLwoGZmlsdGVyGAMgASgLMhcuZ29vZ2xlLnByb3RvYnVmLlN0cnVj",
-            "dFIGZmlsdGVyEicKD2lkZW1wb3RlbmN5X2tleRgEIAEoCVIOaWRlbXBvdGVu",
-            "Y3lLZXkSMwoIZXhwZWN0ZWQYBSABKAsyFy5nb29nbGUucHJvdG9idWYuU3Ry",
-            "dWN0UghleHBlY3RlZBIrChFleHBlY3RlZF9yZXZpc2lvbhgGIAEoCVIQZXhw",
-            "ZWN0ZWRSZXZpc2lvbhIbCglsb2NrX25hbWUYByABKAlSCGxvY2tOYW1lEiMK",
-            "DWZlbmNpbmdfdG9rZW4YCCABKANSDGZlbmNpbmdUb2tlbhIpChByZXF1aXJl",
-            "X2FmZmVjdGVkGAkgASgNUg9yZXF1aXJlQWZmZWN0ZWQi7wQKDVVwZGF0ZVJl",
-            "cXVlc3QSNwoHY29udGV4dBgBIAEoCzIdLnVkYi5lbnRpdHkudjEuUmVxdWVz",
-            "dENvbnRleHRSB2NvbnRleHQSIQoMbWVzc2FnZV90eXBlGAIgASgJUgttZXNz",
-            "YWdlVHlwZRIvCgZmaWx0ZXIYAyABKAsyFy5nb29nbGUucHJvdG9idWYuU3Ry",
-            "dWN0UgZmaWx0ZXISMQoHY2hhbmdlcxgEIAEoCzIXLmdvb2dsZS5wcm90b2J1",
-            "Zi5TdHJ1Y3RSB2NoYW5nZXMSMwoIZXhwZWN0ZWQYBSABKAsyFy5nb29nbGUu",
-            "cHJvdG9idWYuU3RydWN0UghleHBlY3RlZBJGCgppbmNyZW1lbnRzGAYgAygL",
-            "MiYudWRiLmVudGl0eS52MS5VcGRhdGVSZXF1ZXN0LkluY3JlbWVudFIKaW5j",
-            "cmVtZW50cxInCg9pZGVtcG90ZW5jeV9rZXkYByABKAlSDmlkZW1wb3RlbmN5",
-            "S2V5EiMKDXJldHVybl9yZWNvcmQYCCABKAhSDHJldHVyblJlY29yZBIrChFl",
-            "eHBlY3RlZF9yZXZpc2lvbhgJIAEoCVIQZXhwZWN0ZWRSZXZpc2lvbhIbCgls",
-            "b2NrX25hbWUYCiABKAlSCGxvY2tOYW1lEiMKDWZlbmNpbmdfdG9rZW4YCyAB",
-            "KANSDGZlbmNpbmdUb2tlbhIpChByZXF1aXJlX2FmZmVjdGVkGAwgASgNUg9y",
-            "ZXF1aXJlQWZmZWN0ZWQaOQoJSW5jcmVtZW50EhYKBmNvbHVtbhgBIAEoCVIG",
-            "Y29sdW1uEhQKBWRlbHRhGAIgASgBUgVkZWx0YSLDAQoOVmlld0RlZmluaXRp",
-            "b24SNwoHY29udGV4dBgBIAEoCzIdLnVkYi5lbnRpdHkudjEuUmVxdWVzdENv",
-            "bnRleHRSB2NvbnRleHQSFgoGc2NoZW1hGAIgASgJUgZzY2hlbWESEgoEbmFt",
-            "ZRgDIAEoCVIEbmFtZRIUCgVxdWVyeRgEIAEoCVIFcXVlcnkSGwoJd2l0aF9k",
-            "YXRhGAUgASgIUgh3aXRoRGF0YRIZCgh0dGxfZGF5cxgGIAEoBVIHdHRsRGF5",
-            "cyKbAgoLQnVsa0Nhc0l0ZW0SLwoGZmlsdGVyGAEgASgLMhcuZ29vZ2xlLnBy",
-            "b3RvYnVmLlN0cnVjdFIGZmlsdGVyEjEKB2NoYW5nZXMYAiABKAsyFy5nb29n",
-            "bGUucHJvdG9idWYuU3RydWN0UgdjaGFuZ2VzEisKEWV4cGVjdGVkX3Jldmlz",
-            "aW9uGAMgASgJUhBleHBlY3RlZFJldmlzaW9uEjMKCGV4cGVjdGVkGAQgASgL",
-            "MhcuZ29vZ2xlLnByb3RvYnVmLlN0cnVjdFIIZXhwZWN0ZWQSRgoKaW5jcmVt",
-            "ZW50cxgFIAMoCzImLnVkYi5lbnRpdHkudjEuVXBkYXRlUmVxdWVzdC5JbmNy",
-            "ZW1lbnRSCmluY3JlbWVudHMi4gEKDkJ1bGtDYXNSZXF1ZXN0EjcKB2NvbnRl",
-            "eHQYASABKAsyHS51ZGIuZW50aXR5LnYxLlJlcXVlc3RDb250ZXh0Ugdjb250",
-            "ZXh0EiEKDG1lc3NhZ2VfdHlwZRgCIAEoCVILbWVzc2FnZVR5cGUSMAoFaXRl",
-            "bXMYAyADKAsyGi51ZGIuZW50aXR5LnYxLkJ1bGtDYXNJdGVtUgVpdGVtcxIn",
-            "Cg9pZGVtcG90ZW5jeV9rZXkYBCABKAlSDmlkZW1wb3RlbmN5S2V5EhkKCG1h",
-            "eF9yb3dzGAUgASgFUgdtYXhSb3dzIoMBChFCdWxrQ2FzSXRlbVJlc3VsdBIY",
-            "CgdtYXRjaGVkGAEgASgIUgdtYXRjaGVkEhgKB2NoYW5nZWQYAiABKAhSB2No",
-            "YW5nZWQSHgoKY29uZmxpY3RlZBgDIAEoCFIKY29uZmxpY3RlZBIaCghyZXZp",
-            "c2lvbhgEIAEoCVIIcmV2aXNpb24izwEKD0J1bGtDYXNSZXNwb25zZRIYCgdt",
-            "YXRjaGVkGAEgASgFUgdtYXRjaGVkEhgKB2NoYW5nZWQYAiABKAVSB2NoYW5n",
-            "ZWQSHgoKY29uZmxpY3RlZBgDIAEoBVIKY29uZmxpY3RlZBIsChJ3cml0ZV9y",
-            "ZWNlaXB0X2pzb24YBCABKAlSEHdyaXRlUmVjZWlwdEpzb24SOgoHcmVzdWx0",
-            "cxgFIAMoCzIgLnVkYi5lbnRpdHkudjEuQnVsa0Nhc0l0ZW1SZXN1bHRSB3Jl",
-            "c3VsdHMingIKEUJ1bGtVcHNlcnRSZXF1ZXN0EjcKB2NvbnRleHQYASABKAsy",
-            "HS51ZGIuZW50aXR5LnYxLlJlcXVlc3RDb250ZXh0Ugdjb250ZXh0EiEKDG1l",
-            "c3NhZ2VfdHlwZRgCIAEoCVILbWVzc2FnZVR5cGUSIQoMcmVjb3Jkc19qc29u",
-            "GAMgAygMUgtyZWNvcmRzSnNvbhInCg9jb25mbGljdF9maWVsZHMYBCADKAlS",
-            "DmNvbmZsaWN0RmllbGRzEicKD2lkZW1wb3RlbmN5X2tleRgFIAEoCVIOaWRl",
-            "bXBvdGVuY3lLZXkSGQoIYmF0Y2hfaWQYBiABKAlSB2JhdGNoSWQSHQoKcm93",
-            "X2V2ZW50cxgHIAEoCFIJcm93RXZlbnRzIuECChJCdWxrVXBzZXJ0UmVzcG9u",
-            "c2USGQoIYmF0Y2hfaWQYASABKAlSB2JhdGNoSWQSGwoJcm93X2NvdW50GAIg",
-            "ASgNUghyb3dDb3VudBIjCg1hZmZlY3RlZF9yb3dzGAMgASgDUgxhZmZlY3Rl",
-            "ZFJvd3MSHwoLa2V5c19zaGEyNTYYBCABKAlSCmtleXNTaGEyNTYSGwoJZmly",
-            "c3Rfa2V5GAUgASgJUghmaXJzdEtleRIZCghsYXN0X2tleRgGIAEoCVIHbGFz",
-            "dEtleRIsChJ3cml0ZV9yZWNlaXB0X2pzb24YByABKAlSEHdyaXRlUmVjZWlw",
-            "dEpzb24SJwoPc3RhdGVtZW50X2NvdW50GAggASgNUg5zdGF0ZW1lbnRDb3Vu",
-            "dBIZCghldmVudF9pZBgJIAEoCVIHZXZlbnRJZBIjCg13YXNfZHVwbGljYXRl",
-            "GAogASgIUgx3YXNEdXBsaWNhdGVCtQEKEWNvbS51ZGIuZW50aXR5LnYxQg9S",
-            "ZWxhdGlvbmFsUHJvdG9QAVo5Z2l0aHViLmNvbS9mYWhhcmEwMi91ZGIvc2Rr",
-            "L2dvL2dlbi91ZGIvZW50aXR5L3YxO2VudGl0eXYxogIDVUVYqgINVWRiLkVu",
-            "dGl0eS5WMcoCDVVkYlxFbnRpdHlcVjHiAhlVZGJcR1BCTWV0YWRhdGFcRW50",
-            "aXR5XFYx6gIPVWRiOjpFbnRpdHk6OlYxYgZwcm90bzM="));
+            "Y2luZ190b2tlbhgLIAEoA1IMZmVuY2luZ1Rva2VuEiUKDnNraXBfdW5jaGFu",
+            "Z2VkGAwgASgIUg1za2lwVW5jaGFuZ2VkIpQDCg1EZWxldGVSZXF1ZXN0EjcK",
+            "B2NvbnRleHQYASABKAsyHS51ZGIuZW50aXR5LnYxLlJlcXVlc3RDb250ZXh0",
+            "Ugdjb250ZXh0EiEKDG1lc3NhZ2VfdHlwZRgCIAEoCVILbWVzc2FnZVR5cGUS",
+            "LwoGZmlsdGVyGAMgASgLMhcuZ29vZ2xlLnByb3RvYnVmLlN0cnVjdFIGZmls",
+            "dGVyEicKD2lkZW1wb3RlbmN5X2tleRgEIAEoCVIOaWRlbXBvdGVuY3lLZXkS",
+            "MwoIZXhwZWN0ZWQYBSABKAsyFy5nb29nbGUucHJvdG9idWYuU3RydWN0Ughl",
+            "eHBlY3RlZBIrChFleHBlY3RlZF9yZXZpc2lvbhgGIAEoCVIQZXhwZWN0ZWRS",
+            "ZXZpc2lvbhIbCglsb2NrX25hbWUYByABKAlSCGxvY2tOYW1lEiMKDWZlbmNp",
+            "bmdfdG9rZW4YCCABKANSDGZlbmNpbmdUb2tlbhIpChByZXF1aXJlX2FmZmVj",
+            "dGVkGAkgASgNUg9yZXF1aXJlQWZmZWN0ZWQilgUKDVVwZGF0ZVJlcXVlc3QS",
+            "NwoHY29udGV4dBgBIAEoCzIdLnVkYi5lbnRpdHkudjEuUmVxdWVzdENvbnRl",
+            "eHRSB2NvbnRleHQSIQoMbWVzc2FnZV90eXBlGAIgASgJUgttZXNzYWdlVHlw",
+            "ZRIvCgZmaWx0ZXIYAyABKAsyFy5nb29nbGUucHJvdG9idWYuU3RydWN0UgZm",
+            "aWx0ZXISMQoHY2hhbmdlcxgEIAEoCzIXLmdvb2dsZS5wcm90b2J1Zi5TdHJ1",
+            "Y3RSB2NoYW5nZXMSMwoIZXhwZWN0ZWQYBSABKAsyFy5nb29nbGUucHJvdG9i",
+            "dWYuU3RydWN0UghleHBlY3RlZBJGCgppbmNyZW1lbnRzGAYgAygLMiYudWRi",
+            "LmVudGl0eS52MS5VcGRhdGVSZXF1ZXN0LkluY3JlbWVudFIKaW5jcmVtZW50",
+            "cxInCg9pZGVtcG90ZW5jeV9rZXkYByABKAlSDmlkZW1wb3RlbmN5S2V5EiMK",
+            "DXJldHVybl9yZWNvcmQYCCABKAhSDHJldHVyblJlY29yZBIrChFleHBlY3Rl",
+            "ZF9yZXZpc2lvbhgJIAEoCVIQZXhwZWN0ZWRSZXZpc2lvbhIbCglsb2NrX25h",
+            "bWUYCiABKAlSCGxvY2tOYW1lEiMKDWZlbmNpbmdfdG9rZW4YCyABKANSDGZl",
+            "bmNpbmdUb2tlbhIpChByZXF1aXJlX2FmZmVjdGVkGAwgASgNUg9yZXF1aXJl",
+            "QWZmZWN0ZWQSJQoOc2tpcF91bmNoYW5nZWQYDSABKAhSDXNraXBVbmNoYW5n",
+            "ZWQaOQoJSW5jcmVtZW50EhYKBmNvbHVtbhgBIAEoCVIGY29sdW1uEhQKBWRl",
+            "bHRhGAIgASgBUgVkZWx0YSLDAQoOVmlld0RlZmluaXRpb24SNwoHY29udGV4",
+            "dBgBIAEoCzIdLnVkYi5lbnRpdHkudjEuUmVxdWVzdENvbnRleHRSB2NvbnRl",
+            "eHQSFgoGc2NoZW1hGAIgASgJUgZzY2hlbWESEgoEbmFtZRgDIAEoCVIEbmFt",
+            "ZRIUCgVxdWVyeRgEIAEoCVIFcXVlcnkSGwoJd2l0aF9kYXRhGAUgASgIUgh3",
+            "aXRoRGF0YRIZCgh0dGxfZGF5cxgGIAEoBVIHdHRsRGF5cyKbAgoLQnVsa0Nh",
+            "c0l0ZW0SLwoGZmlsdGVyGAEgASgLMhcuZ29vZ2xlLnByb3RvYnVmLlN0cnVj",
+            "dFIGZmlsdGVyEjEKB2NoYW5nZXMYAiABKAsyFy5nb29nbGUucHJvdG9idWYu",
+            "U3RydWN0UgdjaGFuZ2VzEisKEWV4cGVjdGVkX3JldmlzaW9uGAMgASgJUhBl",
+            "eHBlY3RlZFJldmlzaW9uEjMKCGV4cGVjdGVkGAQgASgLMhcuZ29vZ2xlLnBy",
+            "b3RvYnVmLlN0cnVjdFIIZXhwZWN0ZWQSRgoKaW5jcmVtZW50cxgFIAMoCzIm",
+            "LnVkYi5lbnRpdHkudjEuVXBkYXRlUmVxdWVzdC5JbmNyZW1lbnRSCmluY3Jl",
+            "bWVudHMi4gEKDkJ1bGtDYXNSZXF1ZXN0EjcKB2NvbnRleHQYASABKAsyHS51",
+            "ZGIuZW50aXR5LnYxLlJlcXVlc3RDb250ZXh0Ugdjb250ZXh0EiEKDG1lc3Nh",
+            "Z2VfdHlwZRgCIAEoCVILbWVzc2FnZVR5cGUSMAoFaXRlbXMYAyADKAsyGi51",
+            "ZGIuZW50aXR5LnYxLkJ1bGtDYXNJdGVtUgVpdGVtcxInCg9pZGVtcG90ZW5j",
+            "eV9rZXkYBCABKAlSDmlkZW1wb3RlbmN5S2V5EhkKCG1heF9yb3dzGAUgASgF",
+            "UgdtYXhSb3dzIoMBChFCdWxrQ2FzSXRlbVJlc3VsdBIYCgdtYXRjaGVkGAEg",
+            "ASgIUgdtYXRjaGVkEhgKB2NoYW5nZWQYAiABKAhSB2NoYW5nZWQSHgoKY29u",
+            "ZmxpY3RlZBgDIAEoCFIKY29uZmxpY3RlZBIaCghyZXZpc2lvbhgEIAEoCVII",
+            "cmV2aXNpb24izwEKD0J1bGtDYXNSZXNwb25zZRIYCgdtYXRjaGVkGAEgASgF",
+            "UgdtYXRjaGVkEhgKB2NoYW5nZWQYAiABKAVSB2NoYW5nZWQSHgoKY29uZmxp",
+            "Y3RlZBgDIAEoBVIKY29uZmxpY3RlZBIsChJ3cml0ZV9yZWNlaXB0X2pzb24Y",
+            "BCABKAlSEHdyaXRlUmVjZWlwdEpzb24SOgoHcmVzdWx0cxgFIAMoCzIgLnVk",
+            "Yi5lbnRpdHkudjEuQnVsa0Nhc0l0ZW1SZXN1bHRSB3Jlc3VsdHMingIKEUJ1",
+            "bGtVcHNlcnRSZXF1ZXN0EjcKB2NvbnRleHQYASABKAsyHS51ZGIuZW50aXR5",
+            "LnYxLlJlcXVlc3RDb250ZXh0Ugdjb250ZXh0EiEKDG1lc3NhZ2VfdHlwZRgC",
+            "IAEoCVILbWVzc2FnZVR5cGUSIQoMcmVjb3Jkc19qc29uGAMgAygMUgtyZWNv",
+            "cmRzSnNvbhInCg9jb25mbGljdF9maWVsZHMYBCADKAlSDmNvbmZsaWN0Rmll",
+            "bGRzEicKD2lkZW1wb3RlbmN5X2tleRgFIAEoCVIOaWRlbXBvdGVuY3lLZXkS",
+            "GQoIYmF0Y2hfaWQYBiABKAlSB2JhdGNoSWQSHQoKcm93X2V2ZW50cxgHIAEo",
+            "CFIJcm93RXZlbnRzIuECChJCdWxrVXBzZXJ0UmVzcG9uc2USGQoIYmF0Y2hf",
+            "aWQYASABKAlSB2JhdGNoSWQSGwoJcm93X2NvdW50GAIgASgNUghyb3dDb3Vu",
+            "dBIjCg1hZmZlY3RlZF9yb3dzGAMgASgDUgxhZmZlY3RlZFJvd3MSHwoLa2V5",
+            "c19zaGEyNTYYBCABKAlSCmtleXNTaGEyNTYSGwoJZmlyc3Rfa2V5GAUgASgJ",
+            "UghmaXJzdEtleRIZCghsYXN0X2tleRgGIAEoCVIHbGFzdEtleRIsChJ3cml0",
+            "ZV9yZWNlaXB0X2pzb24YByABKAlSEHdyaXRlUmVjZWlwdEpzb24SJwoPc3Rh",
+            "dGVtZW50X2NvdW50GAggASgNUg5zdGF0ZW1lbnRDb3VudBIZCghldmVudF9p",
+            "ZBgJIAEoCVIHZXZlbnRJZBIjCg13YXNfZHVwbGljYXRlGAogASgIUgx3YXNE",
+            "dXBsaWNhdGVCtQEKEWNvbS51ZGIuZW50aXR5LnYxQg9SZWxhdGlvbmFsUHJv",
+            "dG9QAVo5Z2l0aHViLmNvbS9mYWhhcmEwMi91ZGIvc2RrL2dvL2dlbi91ZGIv",
+            "ZW50aXR5L3YxO2VudGl0eXYxogIDVUVYqgINVWRiLkVudGl0eS5WMcoCDVVk",
+            "YlxFbnRpdHlcVjHiAhlVZGJcR1BCTWV0YWRhdGFcRW50aXR5XFYx6gIPVWRi",
+            "OjpFbnRpdHk6OlYxYgZwcm90bzM="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::Google.Protobuf.WellKnownTypes.StructReflection.Descriptor, global::Udb.Entity.V1.ContextReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
@@ -135,9 +137,9 @@ namespace Udb.Entity.V1 {
             new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Entity.V1.Row), global::Udb.Entity.V1.Row.Parser, new[]{ "Fields" }, null, null, null, new pbr::GeneratedClrTypeInfo[] { null, }),
             new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Entity.V1.RecordSet), global::Udb.Entity.V1.RecordSet.Parser, new[]{ "RecordsJson", "Rows", "NextPageToken", "RecordRevisions", "HasMore", "ExactTotal", "RedactedFields", "OmittedFields" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Entity.V1.SelectRequest), global::Udb.Entity.V1.SelectRequest.Parser, new[]{ "Context", "MessageType", "Filter", "Fields", "Limit", "PageToken", "Sort", "Cache", "IncludeRevision", "IncludeTotal", "IncludeDeleted" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Entity.V1.UpsertRequest), global::Udb.Entity.V1.UpsertRequest.Parser, new[]{ "Context", "MessageType", "RecordJson", "Payload", "ConflictFields", "ReturnRecord", "Cache", "IdempotencyKey", "Expected", "LockName", "FencingToken" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Entity.V1.UpsertRequest), global::Udb.Entity.V1.UpsertRequest.Parser, new[]{ "Context", "MessageType", "RecordJson", "Payload", "ConflictFields", "ReturnRecord", "Cache", "IdempotencyKey", "Expected", "LockName", "FencingToken", "SkipUnchanged" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Entity.V1.DeleteRequest), global::Udb.Entity.V1.DeleteRequest.Parser, new[]{ "Context", "MessageType", "Filter", "IdempotencyKey", "Expected", "ExpectedRevision", "LockName", "FencingToken", "RequireAffected" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Entity.V1.UpdateRequest), global::Udb.Entity.V1.UpdateRequest.Parser, new[]{ "Context", "MessageType", "Filter", "Changes", "Expected", "Increments", "IdempotencyKey", "ReturnRecord", "ExpectedRevision", "LockName", "FencingToken", "RequireAffected" }, null, null, null, new pbr::GeneratedClrTypeInfo[] { new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Entity.V1.UpdateRequest.Types.Increment), global::Udb.Entity.V1.UpdateRequest.Types.Increment.Parser, new[]{ "Column", "Delta" }, null, null, null, null)}),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Entity.V1.UpdateRequest), global::Udb.Entity.V1.UpdateRequest.Parser, new[]{ "Context", "MessageType", "Filter", "Changes", "Expected", "Increments", "IdempotencyKey", "ReturnRecord", "ExpectedRevision", "LockName", "FencingToken", "RequireAffected", "SkipUnchanged" }, null, null, null, new pbr::GeneratedClrTypeInfo[] { new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Entity.V1.UpdateRequest.Types.Increment), global::Udb.Entity.V1.UpdateRequest.Types.Increment.Parser, new[]{ "Column", "Delta" }, null, null, null, null)}),
             new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Entity.V1.ViewDefinition), global::Udb.Entity.V1.ViewDefinition.Parser, new[]{ "Context", "Schema", "Name", "Query", "WithData", "TtlDays" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Entity.V1.BulkCasItem), global::Udb.Entity.V1.BulkCasItem.Parser, new[]{ "Filter", "Changes", "ExpectedRevision", "Expected", "Increments" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Entity.V1.BulkCasRequest), global::Udb.Entity.V1.BulkCasRequest.Parser, new[]{ "Context", "MessageType", "Items", "IdempotencyKey", "MaxRows" }, null, null, null, null),
@@ -1958,6 +1960,7 @@ namespace Udb.Entity.V1 {
       expected_ = other.expected_ != null ? other.expected_.Clone() : null;
       lockName_ = other.lockName_;
       fencingToken_ = other.fencingToken_;
+      skipUnchanged_ = other.skipUnchanged_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -2137,6 +2140,25 @@ namespace Udb.Entity.V1 {
       }
     }
 
+    /// <summary>Field number for the "skip_unchanged" field.</summary>
+    public const int SkipUnchangedFieldNumber = 12;
+    private bool skipUnchanged_;
+    /// <summary>
+    /// Write nothing when the row already holds every value sent. The current row
+    /// is locked and compared by column type first; when nothing differs, no
+    /// version, change event, projection, trigger or audit entry is made, and the
+    /// answer has `unchanged` set and `affected_rows` 0. A missing or soft-deleted
+    /// row is written as usual. Costs one more read, so it is off by default.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool SkipUnchanged {
+      get { return skipUnchanged_; }
+      set {
+        skipUnchanged_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -2163,6 +2185,7 @@ namespace Udb.Entity.V1 {
       if (!object.Equals(Expected, other.Expected)) return false;
       if (LockName != other.LockName) return false;
       if (FencingToken != other.FencingToken) return false;
+      if (SkipUnchanged != other.SkipUnchanged) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -2181,6 +2204,7 @@ namespace Udb.Entity.V1 {
       if (expected_ != null) hash ^= Expected.GetHashCode();
       if (LockName.Length != 0) hash ^= LockName.GetHashCode();
       if (FencingToken != 0L) hash ^= FencingToken.GetHashCode();
+      if (SkipUnchanged != false) hash ^= SkipUnchanged.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -2240,6 +2264,10 @@ namespace Udb.Entity.V1 {
         output.WriteRawTag(88);
         output.WriteInt64(FencingToken);
       }
+      if (SkipUnchanged != false) {
+        output.WriteRawTag(96);
+        output.WriteBool(SkipUnchanged);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -2291,6 +2319,10 @@ namespace Udb.Entity.V1 {
         output.WriteRawTag(88);
         output.WriteInt64(FencingToken);
       }
+      if (SkipUnchanged != false) {
+        output.WriteRawTag(96);
+        output.WriteBool(SkipUnchanged);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -2331,6 +2363,9 @@ namespace Udb.Entity.V1 {
       }
       if (FencingToken != 0L) {
         size += 1 + pb::CodedOutputStream.ComputeInt64Size(FencingToken);
+      }
+      if (SkipUnchanged != false) {
+        size += 1 + 1;
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -2386,6 +2421,9 @@ namespace Udb.Entity.V1 {
       }
       if (other.FencingToken != 0L) {
         FencingToken = other.FencingToken;
+      }
+      if (other.SkipUnchanged != false) {
+        SkipUnchanged = other.SkipUnchanged;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -2462,6 +2500,10 @@ namespace Udb.Entity.V1 {
             FencingToken = input.ReadInt64();
             break;
           }
+          case 96: {
+            SkipUnchanged = input.ReadBool();
+            break;
+          }
         }
       }
     #endif
@@ -2535,6 +2577,10 @@ namespace Udb.Entity.V1 {
           }
           case 88: {
             FencingToken = input.ReadInt64();
+            break;
+          }
+          case 96: {
+            SkipUnchanged = input.ReadBool();
             break;
           }
         }
@@ -3142,6 +3188,7 @@ namespace Udb.Entity.V1 {
       lockName_ = other.lockName_;
       fencingToken_ = other.fencingToken_;
       requireAffected_ = other.requireAffected_;
+      skipUnchanged_ = other.skipUnchanged_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -3334,6 +3381,28 @@ namespace Udb.Entity.V1 {
       }
     }
 
+    /// <summary>Field number for the "skip_unchanged" field.</summary>
+    public const int SkipUnchangedFieldNumber = 13;
+    private bool skipUnchanged_;
+    /// <summary>
+    /// Write nothing when the row already holds every value sent. The current row
+    /// is locked and compared by column type first; when nothing differs, no
+    /// version, change event, projection, trigger or audit entry is made, and the
+    /// answer has `unchanged` set and `affected_rows` 0. A missing or soft-deleted
+    /// row is written as usual. Costs one more read, so it is off by default.
+    /// Needs a filter that is exactly the primary key or a declared unique key,
+    /// and no `increments`; anything else is refused with INVALID_ARGUMENT. An
+    /// unchanged row satisfies `require_affected: 1`.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool SkipUnchanged {
+      get { return skipUnchanged_; }
+      set {
+        skipUnchanged_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -3361,6 +3430,7 @@ namespace Udb.Entity.V1 {
       if (LockName != other.LockName) return false;
       if (FencingToken != other.FencingToken) return false;
       if (RequireAffected != other.RequireAffected) return false;
+      if (SkipUnchanged != other.SkipUnchanged) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -3380,6 +3450,7 @@ namespace Udb.Entity.V1 {
       if (LockName.Length != 0) hash ^= LockName.GetHashCode();
       if (FencingToken != 0L) hash ^= FencingToken.GetHashCode();
       if (RequireAffected != 0) hash ^= RequireAffected.GetHashCode();
+      if (SkipUnchanged != false) hash ^= SkipUnchanged.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -3443,6 +3514,10 @@ namespace Udb.Entity.V1 {
         output.WriteRawTag(96);
         output.WriteUInt32(RequireAffected);
       }
+      if (SkipUnchanged != false) {
+        output.WriteRawTag(104);
+        output.WriteBool(SkipUnchanged);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -3498,6 +3573,10 @@ namespace Udb.Entity.V1 {
         output.WriteRawTag(96);
         output.WriteUInt32(RequireAffected);
       }
+      if (SkipUnchanged != false) {
+        output.WriteRawTag(104);
+        output.WriteBool(SkipUnchanged);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -3541,6 +3620,9 @@ namespace Udb.Entity.V1 {
       }
       if (RequireAffected != 0) {
         size += 1 + pb::CodedOutputStream.ComputeUInt32Size(RequireAffected);
+      }
+      if (SkipUnchanged != false) {
+        size += 1 + 1;
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -3599,6 +3681,9 @@ namespace Udb.Entity.V1 {
       }
       if (other.RequireAffected != 0) {
         RequireAffected = other.RequireAffected;
+      }
+      if (other.SkipUnchanged != false) {
+        SkipUnchanged = other.SkipUnchanged;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -3679,6 +3764,10 @@ namespace Udb.Entity.V1 {
             RequireAffected = input.ReadUInt32();
             break;
           }
+          case 104: {
+            SkipUnchanged = input.ReadBool();
+            break;
+          }
         }
       }
     #endif
@@ -3756,6 +3845,10 @@ namespace Udb.Entity.V1 {
           }
           case 96: {
             RequireAffected = input.ReadUInt32();
+            break;
+          }
+          case 104: {
+            SkipUnchanged = input.ReadBool();
             break;
           }
         }

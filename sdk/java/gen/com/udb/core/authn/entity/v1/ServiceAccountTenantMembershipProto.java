@@ -44,7 +44,7 @@ public final class ServiceAccountTenantMembershipProto {
       "nt_tenant_membership.proto\022\030udb.core.aut" +
       "hn.entity.v1\032\037google/protobuf/timestamp." +
       "proto\032\033udb/core/common/v1/db.proto\032!udb/" +
-      "core/common/v1/security.proto\"\353\017\n\036Servic" +
+      "core/common/v1/security.proto\"\264\020\n\036Servic" +
       "eAccountTenantMembership\022U\n\rmembership_i" +
       "d\030\001 \001(\tB0\202\267\030,\n\rmembership_id\022\004UUID\030\001(\001:\021" +
       "gen_random_uuid()R\014membershipId\022\244\001\n\007user" +
@@ -78,31 +78,33 @@ public final class ServiceAccountTenantMembershipProto {
       "\022\013TIMESTAMPTZ\030\001:\005now()R\tcreatedAt\022a\n\nupd" +
       "ated_at\030\r \001(\0132\032.google.protobuf.Timestam" +
       "pB&\202\267\030\"\n\nupdated_at\022\013TIMESTAMPTZ\030\001:\005now(" +
-      ")R\tupdatedAt:\254\005\372\266\030\214\004\n\"service_account_te" +
-      "nant_memberships\022\tudb_authn\030\034 \001*dTarget-" +
-      "tenant approvals letting a service accou" +
-      "nt exchange its home bearer for a target" +
-      "-tenant token8\001@\001b\240\001\n\020tenant_isolation\032\211" +
-      "\001((target_tenant_id::text = current_sett" +
-      "ing(\'app.current_tenant_id\', true)::text" +
-      ") OR current_setting(\'app.platform_admin" +
-      "\', true) = \'true\')(\001\212\001x\n,idx_service_acc" +
-      "ount_tenant_memberships_scope\022\005BTREE\030\001:\021" +
-      "status = \'ACTIVE\'Z\007user_idZ\020target_tenan" +
-      "t_idZ\021target_project_id\352\001\007primary\362\0010udb." +
-      "authn.service_account_tenant_memberships" +
-      ".cdc\372\001\021authn:grants:read\212\262\031\226\001\n\006tenant\032\020t" +
-      "arget_tenant_id*;target_tenant_id = curr" +
-      "ent_setting(\'app.current_tenant_id\')2\004no" +
-      "ne:\014authn.policyH\002R\006tenantZ\010standardr\025te" +
-      "nant.data_residencyB\216\002\n\034com.udb.core.aut" +
-      "hn.entity.v1B#ServiceAccountTenantMember" +
-      "shipProtoP\001ZDgithub.com/fahara02/udb/sdk" +
-      "/go/gen/udb/core/authn/entity/v1;entityv" +
-      "1\242\002\004UCAE\252\002\030Udb.Core.Authn.Entity.V1\312\002\030Ud" +
-      "b\\Core\\Authn\\Entity\\V1\342\002$Udb\\GPBMetadata" +
-      "\\Core\\Authn\\Entity\\V1\352\002\034Udb::Core::Authn" +
-      "::Entity::V1b\006proto3"
+      ")R\tupdatedAt\022G\n\014every_tenant\030\016 \001(\010B$\202\267\030 " +
+      "\n\014every_tenant\022\007BOOLEAN\030\001:\005falseR\013everyT" +
+      "enant:\254\005\372\266\030\214\004\n\"service_account_tenant_me" +
+      "mberships\022\tudb_authn\030\034 \001*dTarget-tenant " +
+      "approvals letting a service account exch" +
+      "ange its home bearer for a target-tenant" +
+      " token8\001@\001b\240\001\n\020tenant_isolation\032\211\001((targ" +
+      "et_tenant_id::text = current_setting(\'ap" +
+      "p.current_tenant_id\', true)::text) OR cu" +
+      "rrent_setting(\'app.platform_admin\', true" +
+      ") = \'true\')(\001\212\001x\n,idx_service_account_te" +
+      "nant_memberships_scope\022\005BTREE\030\001:\021status " +
+      "= \'ACTIVE\'Z\007user_idZ\020target_tenant_idZ\021t" +
+      "arget_project_id\352\001\007primary\362\0010udb.authn.s" +
+      "ervice_account_tenant_memberships.cdc\372\001\021" +
+      "authn:grants:read\212\262\031\226\001\n\006tenant\032\020target_t" +
+      "enant_id*;target_tenant_id = current_set" +
+      "ting(\'app.current_tenant_id\')2\004none:\014aut" +
+      "hn.policyH\002R\006tenantZ\010standardr\025tenant.da" +
+      "ta_residencyB\216\002\n\034com.udb.core.authn.enti" +
+      "ty.v1B#ServiceAccountTenantMembershipPro" +
+      "toP\001ZDgithub.com/fahara02/udb/sdk/go/gen" +
+      "/udb/core/authn/entity/v1;entityv1\242\002\004UCA" +
+      "E\252\002\030Udb.Core.Authn.Entity.V1\312\002\030Udb\\Core\\" +
+      "Authn\\Entity\\V1\342\002$Udb\\GPBMetadata\\Core\\A" +
+      "uthn\\Entity\\V1\352\002\034Udb::Core::Authn::Entit" +
+      "y::V1b\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -116,7 +118,7 @@ public final class ServiceAccountTenantMembershipProto {
     internal_static_udb_core_authn_entity_v1_ServiceAccountTenantMembership_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_udb_core_authn_entity_v1_ServiceAccountTenantMembership_descriptor,
-        new java.lang.String[] { "MembershipId", "UserId", "HomeTenantId", "TargetTenantId", "TargetProjectId", "ApprovedScopesJson", "Status", "Revision", "ApprovedBy", "Reason", "ExpiresAt", "CreatedAt", "UpdatedAt", });
+        new java.lang.String[] { "MembershipId", "UserId", "HomeTenantId", "TargetTenantId", "TargetProjectId", "ApprovedScopesJson", "Status", "Revision", "ApprovedBy", "Reason", "ExpiresAt", "CreatedAt", "UpdatedAt", "EveryTenant", });
     descriptor.resolveAllFeaturesImmutable();
     com.google.protobuf.TimestampProto.getDescriptor();
     com.udb.core.common.v1.DbProto.getDescriptor();

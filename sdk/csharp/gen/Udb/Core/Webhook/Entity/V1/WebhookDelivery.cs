@@ -28,7 +28,7 @@ namespace Udb.Core.Webhook.Entity.V1 {
             "LnByb3RvEhp1ZGIuY29yZS53ZWJob29rLmVudGl0eS52MRofZ29vZ2xlL3By",
             "b3RvYnVmL3RpbWVzdGFtcC5wcm90bxobdWRiL2NvcmUvY29tbW9uL3YxL2Ri",
             "LnByb3RvGiF1ZGIvY29yZS9jb21tb24vdjEvc2VjdXJpdHkucHJvdG8aHnVk",
-            "Yi9jb3JlL2NvbW1vbi92MS90eXBlcy5wcm90byKEDQoPV2ViaG9va0RlbGl2",
+            "Yi9jb3JlL2NvbW1vbi92MS90eXBlcy5wcm90byKUDgoPV2ViaG9va0RlbGl2",
             "ZXJ5Ek8KC2RlbGl2ZXJ5X2lkGAEgASgJQi6CtxgqCgtkZWxpdmVyeV9pZBIE",
             "VVVJRBgBKAE6EWdlbl9yYW5kb21fdXVpZCgpUgpkZWxpdmVyeUlkEjcKCXRl",
             "bmFudF9pZBgCIAEoCUIagrcYFgoJdGVuYW50X2lkEgRVVUlEGAGYAgFSCHRl",
@@ -52,30 +52,34 @@ namespace Udb.Core.Webhook.Entity.V1 {
             "aW5hbCBvdXRjb21lUgtkZWxpdmVyZWRBdBKCAQoKYXVkaXRfaW5mbxgNIAEo",
             "CzIdLnVkYi5jb3JlLmNvbW1vbi52MS5BdWRpdEluZm9CRIK3GEAKCmF1ZGl0",
             "X2luZm8SBUpTT05CGAE6Cyd7fSc6Ompzb25iWhpBdWRpdCB0cmFpbCBzdG9y",
-            "ZWQgYXMgSlNPTngBUglhdWRpdEluZm860QT6thi7AwoSd2ViaG9va19kZWxp",
-            "dmVyaWVzEgt1ZGJfd2ViaG9vaxgCIAEqMkR1cmFibGUgd2ViaG9vayBkZWxp",
-            "dmVyeSBqb3VybmFsIChtYXN0ZXItcGxhbiA5LjQpOAFAAWKuAQohd2ViaG9v",
-            "a19kZWxpdmVyeV90ZW5hbnRfaXNvbGF0aW9uGoYBKHRlbmFudF9pZCA9IE5V",
-            "TExJRihjdXJyZW50X3NldHRpbmcoJ2FwcC5jdXJyZW50X3RlbmFudF9pZCcs",
-            "IHRydWUpLCAnJyk6OnV1aWQgT1IgY3VycmVudF9zZXR0aW5nKCdhcHAucGxh",
-            "dGZvcm1fYWRtaW4nLCB0cnVlKSA9ICd0cnVlJykoAWgBigExCh1pZHhfd2Vi",
-            "aG9va19kZWxpdmVyaWVzX3RlbmFudBIFQlRSRUVaCXRlbmFudF9pZIoBQAof",
-            "aWR4X3dlYmhvb2tfZGVsaXZlcmllc19lbmRwb2ludBIFQlRSRUVaCXRlbmFu",
-            "dF9pZFoLZW5kcG9pbnRfaWTyASJ1ZGIud2ViaG9vay53ZWJob29rX2RlbGl2",
-            "ZXJpZXMuY2Rj+gEMd2ViaG9vazpyZWFkirIZjAEKBnRlbmFudBoJdGVuYW50",
-            "X2lkKjR0ZW5hbnRfaWQgPSBjdXJyZW50X3NldHRpbmcoJ2FwcC5jdXJyZW50",
-            "X3RlbmFudF9pZCcpMgRub25lOg13ZWJob29rLmF1ZGl0QPsTSAJSBnRlbmFu",
-            "dFoIc3RhbmRhcmRyFXRlbmFudC5kYXRhX3Jlc2lkZW5jeUKLAgoeY29tLnVk",
-            "Yi5jb3JlLndlYmhvb2suZW50aXR5LnYxQhRXZWJob29rRGVsaXZlcnlQcm90",
-            "b1ABWkZnaXRodWIuY29tL2ZhaGFyYTAyL3VkYi9zZGsvZ28vZ2VuL3VkYi9j",
-            "b3JlL3dlYmhvb2svZW50aXR5L3YxO2VudGl0eXYxogIEVUNXRaoCGlVkYi5D",
-            "b3JlLldlYmhvb2suRW50aXR5LlYxygIaVWRiXENvcmVcV2ViaG9va1xFbnRp",
-            "dHlcVjHiAiZVZGJcR1BCTWV0YWRhdGFcQ29yZVxXZWJob29rXEVudGl0eVxW",
-            "MeoCHlVkYjo6Q29yZTo6V2ViaG9vazo6RW50aXR5OjpWMWIGcHJvdG8z"));
+            "ZWQgYXMgSlNPTngBUglhdWRpdEluZm8SjQEKD25leHRfYXR0ZW1wdF9hdBgO",
+            "IAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCSYK3GEUKD25leHRf",
+            "YXR0ZW1wdF9hdBILVElNRVNUQU1QVFpaJVdoZW4gdGhlIG5leHQgZGVsaXZl",
+            "cnkgYXR0ZW1wdCBpcyBkdWVSDW5leHRBdHRlbXB0QXQ60QT6thi7AwoSd2Vi",
+            "aG9va19kZWxpdmVyaWVzEgt1ZGJfd2ViaG9vaxgCIAEqMkR1cmFibGUgd2Vi",
+            "aG9vayBkZWxpdmVyeSBqb3VybmFsIChtYXN0ZXItcGxhbiA5LjQpOAFAAWKu",
+            "AQohd2ViaG9va19kZWxpdmVyeV90ZW5hbnRfaXNvbGF0aW9uGoYBKHRlbmFu",
+            "dF9pZCA9IE5VTExJRihjdXJyZW50X3NldHRpbmcoJ2FwcC5jdXJyZW50X3Rl",
+            "bmFudF9pZCcsIHRydWUpLCAnJyk6OnV1aWQgT1IgY3VycmVudF9zZXR0aW5n",
+            "KCdhcHAucGxhdGZvcm1fYWRtaW4nLCB0cnVlKSA9ICd0cnVlJykoAWgBigEx",
+            "Ch1pZHhfd2ViaG9va19kZWxpdmVyaWVzX3RlbmFudBIFQlRSRUVaCXRlbmFu",
+            "dF9pZIoBQAofaWR4X3dlYmhvb2tfZGVsaXZlcmllc19lbmRwb2ludBIFQlRS",
+            "RUVaCXRlbmFudF9pZFoLZW5kcG9pbnRfaWTyASJ1ZGIud2ViaG9vay53ZWJo",
+            "b29rX2RlbGl2ZXJpZXMuY2Rj+gEMd2ViaG9vazpyZWFkirIZjAEKBnRlbmFu",
+            "dBoJdGVuYW50X2lkKjR0ZW5hbnRfaWQgPSBjdXJyZW50X3NldHRpbmcoJ2Fw",
+            "cC5jdXJyZW50X3RlbmFudF9pZCcpMgRub25lOg13ZWJob29rLmF1ZGl0QPsT",
+            "SAJSBnRlbmFudFoIc3RhbmRhcmRyFXRlbmFudC5kYXRhX3Jlc2lkZW5jeUKL",
+            "AgoeY29tLnVkYi5jb3JlLndlYmhvb2suZW50aXR5LnYxQhRXZWJob29rRGVs",
+            "aXZlcnlQcm90b1ABWkZnaXRodWIuY29tL2ZhaGFyYTAyL3VkYi9zZGsvZ28v",
+            "Z2VuL3VkYi9jb3JlL3dlYmhvb2svZW50aXR5L3YxO2VudGl0eXYxogIEVUNX",
+            "RaoCGlVkYi5Db3JlLldlYmhvb2suRW50aXR5LlYxygIaVWRiXENvcmVcV2Vi",
+            "aG9va1xFbnRpdHlcVjHiAiZVZGJcR1BCTWV0YWRhdGFcQ29yZVxXZWJob29r",
+            "XEVudGl0eVxWMeoCHlVkYjo6Q29yZTo6V2ViaG9vazo6RW50aXR5OjpWMWIG",
+            "cHJvdG8z"));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::Google.Protobuf.WellKnownTypes.TimestampReflection.Descriptor, global::Udb.Core.Common.V1.DbReflection.Descriptor, global::Udb.Core.Common.V1.SecurityReflection.Descriptor, global::Udb.Core.Common.V1.TypesReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Core.Webhook.Entity.V1.WebhookDelivery), global::Udb.Core.Webhook.Entity.V1.WebhookDelivery.Parser, new[]{ "DeliveryId", "TenantId", "EndpointId", "EventId", "Topic", "Status", "AttemptCount", "ResponseStatus", "Signature", "LastError", "PayloadJson", "DeliveredAt", "AuditInfo" }, null, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Core.Webhook.Entity.V1.WebhookDelivery), global::Udb.Core.Webhook.Entity.V1.WebhookDelivery.Parser, new[]{ "DeliveryId", "TenantId", "EndpointId", "EventId", "Topic", "Status", "AttemptCount", "ResponseStatus", "Signature", "LastError", "PayloadJson", "DeliveredAt", "AuditInfo", "NextAttemptAt" }, null, null, null, null)
           }));
     }
     #endregion
@@ -85,8 +89,9 @@ namespace Udb.Core.Webhook.Entity.V1 {
   /// <summary>
   /// ---------------------------------------------------------------------------
   /// WebhookDelivery — the durable, tenant-scoped delivery journal (master-plan
-  /// 9.4). One row per delivery attempt-run of one event to one endpoint: it
-  /// records the outcome (PENDING | DELIVERED | FAILED | DEAD), the attempt count,
+  /// 9.4). One row per delivery of one event to one endpoint: it records the
+  /// state (PENDING = queued to be sent again | FAILED = an attempt failed and
+  /// another is scheduled | DELIVERED | DEAD = given up), the attempt count,
   /// the last HTTP response status / error, and the `X-Udb-Signature` that was
   /// sent, so an operator can audit exactly what was delivered where and why a
   /// delivery dead-lettered. RLS scopes rows to the current tenant.
@@ -140,6 +145,7 @@ namespace Udb.Core.Webhook.Entity.V1 {
       payloadJson_ = other.payloadJson_;
       deliveredAt_ = other.deliveredAt_ != null ? other.deliveredAt_.Clone() : null;
       auditInfo_ = other.auditInfo_ != null ? other.auditInfo_.Clone() : null;
+      nextAttemptAt_ = other.nextAttemptAt_ != null ? other.nextAttemptAt_.Clone() : null;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -328,6 +334,23 @@ namespace Udb.Core.Webhook.Entity.V1 {
       }
     }
 
+    /// <summary>Field number for the "next_attempt_at" field.</summary>
+    public const int NextAttemptAtFieldNumber = 14;
+    private global::Google.Protobuf.WellKnownTypes.Timestamp nextAttemptAt_;
+    /// <summary>
+    /// When the next attempt is due; set while the delivery is PENDING or FAILED,
+    /// empty once it is DELIVERED or DEAD. `delivered_at` is when it reached that
+    /// final state (for DEAD: when the broker gave up).
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Google.Protobuf.WellKnownTypes.Timestamp NextAttemptAt {
+      get { return nextAttemptAt_; }
+      set {
+        nextAttemptAt_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -356,6 +379,7 @@ namespace Udb.Core.Webhook.Entity.V1 {
       if (PayloadJson != other.PayloadJson) return false;
       if (!object.Equals(DeliveredAt, other.DeliveredAt)) return false;
       if (!object.Equals(AuditInfo, other.AuditInfo)) return false;
+      if (!object.Equals(NextAttemptAt, other.NextAttemptAt)) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -376,6 +400,7 @@ namespace Udb.Core.Webhook.Entity.V1 {
       if (PayloadJson.Length != 0) hash ^= PayloadJson.GetHashCode();
       if (deliveredAt_ != null) hash ^= DeliveredAt.GetHashCode();
       if (auditInfo_ != null) hash ^= AuditInfo.GetHashCode();
+      if (nextAttemptAt_ != null) hash ^= NextAttemptAt.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -446,6 +471,10 @@ namespace Udb.Core.Webhook.Entity.V1 {
         output.WriteRawTag(106);
         output.WriteMessage(AuditInfo);
       }
+      if (nextAttemptAt_ != null) {
+        output.WriteRawTag(114);
+        output.WriteMessage(NextAttemptAt);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -508,6 +537,10 @@ namespace Udb.Core.Webhook.Entity.V1 {
         output.WriteRawTag(106);
         output.WriteMessage(AuditInfo);
       }
+      if (nextAttemptAt_ != null) {
+        output.WriteRawTag(114);
+        output.WriteMessage(NextAttemptAt);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -556,6 +589,9 @@ namespace Udb.Core.Webhook.Entity.V1 {
       }
       if (auditInfo_ != null) {
         size += 1 + pb::CodedOutputStream.ComputeMessageSize(AuditInfo);
+      }
+      if (nextAttemptAt_ != null) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(NextAttemptAt);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -613,6 +649,12 @@ namespace Udb.Core.Webhook.Entity.V1 {
           AuditInfo = new global::Udb.Core.Common.V1.AuditInfo();
         }
         AuditInfo.MergeFrom(other.AuditInfo);
+      }
+      if (other.nextAttemptAt_ != null) {
+        if (nextAttemptAt_ == null) {
+          NextAttemptAt = new global::Google.Protobuf.WellKnownTypes.Timestamp();
+        }
+        NextAttemptAt.MergeFrom(other.NextAttemptAt);
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -691,6 +733,13 @@ namespace Udb.Core.Webhook.Entity.V1 {
             input.ReadMessage(AuditInfo);
             break;
           }
+          case 114: {
+            if (nextAttemptAt_ == null) {
+              NextAttemptAt = new global::Google.Protobuf.WellKnownTypes.Timestamp();
+            }
+            input.ReadMessage(NextAttemptAt);
+            break;
+          }
         }
       }
     #endif
@@ -766,6 +815,13 @@ namespace Udb.Core.Webhook.Entity.V1 {
               AuditInfo = new global::Udb.Core.Common.V1.AuditInfo();
             }
             input.ReadMessage(AuditInfo);
+            break;
+          }
+          case 114: {
+            if (nextAttemptAt_ == null) {
+              NextAttemptAt = new global::Google.Protobuf.WellKnownTypes.Timestamp();
+            }
+            input.ReadMessage(NextAttemptAt);
             break;
           }
         }

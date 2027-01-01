@@ -2807,7 +2807,7 @@ impl IdentityProviderServiceImpl {
         provider_id: &str,
         scim_user_id: &str,
     ) -> Result<Option<ExternalIdentityRow>, Status> {
-        // SCIM-1 (bug_report.md G): ScimCreateUser returns id = external_identity_id
+        // SCIM-1: ScimCreateUser returns id = external_identity_id
         // (a UUID), so the standard Create→{id}→Get/Patch/Put/Delete-by-id flow
         // passes that UUID. Resolve by external_identity_id first; otherwise fall
         // back to subject (the SCIM userName == subject case).

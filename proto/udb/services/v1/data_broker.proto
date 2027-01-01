@@ -307,38 +307,38 @@ service DataBroker {
   // Stage a new catalog manifest version (validate + store as STAGED).
   // Ordinary compatibility is unchanged. An explicit reviewed migration run
   // must prove the exact authorized, approved and applied candidate transition.
-  // Requires scope: udb:admin
+  // Requires scope: udb:admin, or udb:schema:migrate:<project>
   rpc StageCatalog(udb.entity.v1.StageCatalogRequest) returns (udb.entity.v1.CatalogVersionResponse) {
     option (udb.core.common.v1.operation_kind) = OPERATION_KIND_DESTRUCTIVE;
     option (udb.core.common.v1.sdk_surface) = { include_in_facade: true method_alias: "stage_catalog" rest_operation_id: "stageCatalog" };
   }
   // Activate a STAGED catalog version. Reviewed candidates require the same
   // durable run reference; approval/application/base evidence is checked again.
-  // Requires scope: udb:admin
+  // Requires scope: udb:admin, or udb:schema:migrate:<project>
   rpc ActivateCatalog(udb.entity.v1.CatalogVersionRequest) returns (udb.entity.v1.CatalogVersionResponse) {
     option (udb.core.common.v1.operation_kind) = OPERATION_KIND_DESTRUCTIVE;
     option (udb.core.common.v1.sdk_surface) = { include_in_facade: true method_alias: "activate_catalog" rest_operation_id: "activateCatalog" };
   }
   // Roll back to the previous ACTIVE catalog version.
-  // Requires scope: udb:admin
+  // Requires scope: udb:admin, or udb:schema:migrate:<project>
   rpc RollbackCatalog(udb.entity.v1.CatalogVersionRequest) returns (udb.entity.v1.CatalogVersionResponse) {
     option (udb.core.common.v1.operation_kind) = OPERATION_KIND_DESTRUCTIVE;
     option (udb.core.common.v1.sdk_surface) = { include_in_facade: true method_alias: "rollback_catalog" rest_operation_id: "rollbackCatalog" };
   }
   // Validate a catalog manifest JSON without storing it.
-  // Requires scope: udb:admin
+  // Requires scope: udb:admin, or udb:schema:migrate:<project> or udb:schema:approve:<project>
   rpc ValidateCatalog(udb.entity.v1.StageCatalogRequest) returns (udb.entity.v1.CatalogValidationResponse) {
     option (udb.core.common.v1.operation_kind) = OPERATION_KIND_DESTRUCTIVE;
     option (udb.core.common.v1.sdk_surface) = { include_in_facade: true method_alias: "validate_catalog" rest_operation_id: "validateCatalog" };
   }
   // Return the list of known catalog versions.
-  // Requires scope: udb:admin
+  // Requires scope: udb:admin, or udb:schema:migrate:<project> or udb:schema:approve:<project>
   rpc GetCatalogVersions(udb.entity.v1.CatalogManifestRequest) returns (udb.entity.v1.CatalogVersionListResponse) {
     option (udb.core.common.v1.operation_kind) = OPERATION_KIND_READ_ONLY;
     option (udb.core.common.v1.sdk_surface) = { include_in_facade: true method_alias: "get_catalog_versions" rest_operation_id: "getCatalogVersions" };
   }
   // Return one catalog version by catalog_id/version, or active version when empty.
-  // Requires scope: udb:admin
+  // Requires scope: udb:admin, or udb:schema:migrate:<project> or udb:schema:approve:<project>
   rpc GetCatalogVersion(udb.entity.v1.CatalogVersionRequest) returns (udb.entity.v1.CatalogVersionResponse) {
     option (udb.core.common.v1.operation_kind) = OPERATION_KIND_READ_ONLY;
     option (udb.core.common.v1.sdk_surface) = { include_in_facade: true method_alias: "get_catalog_version" rest_operation_id: "getCatalogVersion" };
@@ -348,7 +348,7 @@ service DataBroker {
   // Plan a migration without executing it. Ordinary mode uses the ACTIVE
   // catalog. Candidate mode durably binds an unstaged manifest to the exact
   // proven ACTIVE base and computes the immutable native review/application plan.
-  // Requires scope: udb:admin
+  // Requires scope: udb:admin, or udb:schema:migrate:<project>
   rpc PlanMigration(udb.entity.v1.MigrationPlanRequest) returns (udb.entity.v1.MigrationPlanResponse) {
     option (udb.core.common.v1.operation_kind) = OPERATION_KIND_MUTATION;
     option (udb.core.common.v1.sdk_surface) = { include_in_facade: true method_alias: "plan_migration" rest_operation_id: "planMigration" };
@@ -363,7 +363,7 @@ service DataBroker {
   // Apply a previously approved migration, or resume APPLYING/VERIFYING work
   // with its exact durable token. Reviewed candidates also bind caller tenant
   // and verified actor; their native application evidence is exposed in status.
-  // Requires scope: udb:admin
+  // Requires scope: udb:admin, or udb:schema:migrate:<project>
   rpc ApplyMigration(udb.entity.v1.MigrationApplyRequest) returns (udb.entity.v1.MigrationStatusResponse) {
     option (udb.core.common.v1.operation_kind) = OPERATION_KIND_MUTATION;
     option (udb.core.common.v1.sdk_surface) = { include_in_facade: true method_alias: "apply_migration" rest_operation_id: "applyMigration" };
@@ -381,13 +381,14 @@ service DataBroker {
     };
   }
   // Return the status of a migration run.
-  // Requires scope: udb:admin
+  // Requires scope: udb:admin, or udb:schema:migrate:<project> or udb:schema:approve:<project>
   rpc GetMigrationStatus(udb.entity.v1.MigrationRunRequest) returns (udb.entity.v1.MigrationStatusResponse) {
     option (udb.core.common.v1.operation_kind) = OPERATION_KIND_READ_ONLY;
     option (udb.core.common.v1.sdk_surface) = { include_in_facade: true method_alias: "get_migration_status" rest_operation_id: "getMigrationStatus" };
   }
   // Return migration runs for an admin console page.
-  // Requires scope: udb:admin, udb:admin:viewer, or legacy udb:portal:viewer.
+  // Requires scope: udb:admin, udb:admin:viewer, legacy udb:portal:viewer,
+  // udb:schema:migrate:<project> or udb:schema:approve:<project>.
   rpc ListMigrationRuns(udb.entity.v1.MigrationRunListRequest) returns (udb.entity.v1.MigrationRunListResponse) {
     option (udb.core.common.v1.operation_kind) = OPERATION_KIND_READ_ONLY;
     option (udb.core.common.v1.sdk_surface) = { include_in_facade: true method_alias: "list_migration_runs" rest_operation_id: "listMigrationRuns" };
@@ -395,7 +396,7 @@ service DataBroker {
   // Approve a migration plan that requires review. Candidate approval records
   // the verified authorized actor and exact operations hash/fingerprint echoes;
   // it cannot authorize blocked work or accept a filesystem review receipt.
-  // Requires scope: udb:admin
+  // Requires scope: udb:admin, or udb:schema:approve:<project>
   rpc ApproveMigrationPlan(udb.entity.v1.MigrationRunRequest) returns (udb.entity.v1.MigrationStatusResponse) {
     option (udb.core.common.v1.operation_kind) = OPERATION_KIND_MUTATION;
     option (udb.core.common.v1.sdk_surface) = { include_in_facade: true method_alias: "approve_migration_plan" rest_operation_id: "approveMigrationPlan" };
@@ -557,7 +558,9 @@ service DataBroker {
     option (udb.core.common.v1.sdk_surface) = { include_in_facade: true method_alias: "get_admin_summary" rest_operation_id: "getAdminSummary" };
   }
   // Paginated admin audit log view for the admin console.
-  // Requires scope: udb:admin, udb:admin:viewer, or legacy udb:portal:viewer.
+  // Requires scope: udb:admin, udb:portal:viewer (or operator/admin), or
+  // udb:audit:list-admin-logs. A caller without platform authority sees only the
+  // entries of the tenant of its verified credential.
   rpc ListAdminAuditLogs(udb.entity.v1.AdminAuditLogRequest) returns (udb.entity.v1.AdminAuditLogResponse) {
     option (udb.core.common.v1.operation_kind) = OPERATION_KIND_READ_ONLY;
     option (udb.core.common.v1.sdk_surface) = { include_in_facade: true method_alias: "list_admin_audit_logs" rest_operation_id: "listAdminAuditLogs" };

@@ -13,7 +13,7 @@ from typing import ClassVar as _ClassVar, Optional as _Optional, Union as _Union
 DESCRIPTOR: _descriptor.FileDescriptor
 
 class WebhookDelivery(_message.Message):
-    __slots__ = ("delivery_id", "tenant_id", "endpoint_id", "event_id", "topic", "status", "attempt_count", "response_status", "signature", "last_error", "payload_json", "delivered_at", "audit_info")
+    __slots__ = ("delivery_id", "tenant_id", "endpoint_id", "event_id", "topic", "status", "attempt_count", "response_status", "signature", "last_error", "payload_json", "delivered_at", "audit_info", "next_attempt_at")
     DELIVERY_ID_FIELD_NUMBER: _ClassVar[int]
     TENANT_ID_FIELD_NUMBER: _ClassVar[int]
     ENDPOINT_ID_FIELD_NUMBER: _ClassVar[int]
@@ -27,6 +27,7 @@ class WebhookDelivery(_message.Message):
     PAYLOAD_JSON_FIELD_NUMBER: _ClassVar[int]
     DELIVERED_AT_FIELD_NUMBER: _ClassVar[int]
     AUDIT_INFO_FIELD_NUMBER: _ClassVar[int]
+    NEXT_ATTEMPT_AT_FIELD_NUMBER: _ClassVar[int]
     delivery_id: str
     tenant_id: str
     endpoint_id: str
@@ -40,4 +41,5 @@ class WebhookDelivery(_message.Message):
     payload_json: str
     delivered_at: _timestamp_pb2.Timestamp
     audit_info: _types_pb2.AuditInfo
-    def __init__(self, delivery_id: _Optional[str] = ..., tenant_id: _Optional[str] = ..., endpoint_id: _Optional[str] = ..., event_id: _Optional[str] = ..., topic: _Optional[str] = ..., status: _Optional[str] = ..., attempt_count: _Optional[int] = ..., response_status: _Optional[int] = ..., signature: _Optional[str] = ..., last_error: _Optional[str] = ..., payload_json: _Optional[str] = ..., delivered_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., audit_info: _Optional[_Union[_types_pb2.AuditInfo, _Mapping]] = ...) -> None: ...
+    next_attempt_at: _timestamp_pb2.Timestamp
+    def __init__(self, delivery_id: _Optional[str] = ..., tenant_id: _Optional[str] = ..., endpoint_id: _Optional[str] = ..., event_id: _Optional[str] = ..., topic: _Optional[str] = ..., status: _Optional[str] = ..., attempt_count: _Optional[int] = ..., response_status: _Optional[int] = ..., signature: _Optional[str] = ..., last_error: _Optional[str] = ..., payload_json: _Optional[str] = ..., delivered_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., audit_info: _Optional[_Union[_types_pb2.AuditInfo, _Mapping]] = ..., next_attempt_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ...) -> None: ...

@@ -39,6 +39,8 @@ const (
 //     (`{action, max_age_seconds, factors}`), checked by CheckStepUp.
 //   - `device_sign_in_enabled` lets devices without a browser ask a signed-in
 //     person of the tenant to sign them in (StartDeviceAuthorization).
+//   - `pin_min_length` and `pin_max_attempts` rule the quick-unlock PIN
+//     (SetQuickUnlockPin / VerifyQuickUnlockPin).
 //
 // Written only by PutTenantAuthPolicy, by an administrator of the tenant.
 // `revision` grows on every write so a writer can refuse to overwrite a change
@@ -69,8 +71,12 @@ type TenantAuthPolicy struct {
 	// true: people of the tenant can approve device sign-ins. false (default):
 	// StartDeviceAuthorization is refused.
 	DeviceSignInEnabled bool `protobuf:"varint,10,opt,name=device_sign_in_enabled,json=deviceSignInEnabled,proto3" json:"device_sign_in_enabled,omitempty"`
-	unknownFields       protoimpl.UnknownFields
-	sizeCache           protoimpl.SizeCache
+	// Fewest digits a new quick-unlock PIN may have: 4 (default) to 12.
+	PinMinLength int32 `protobuf:"varint,11,opt,name=pin_min_length,json=pinMinLength,proto3" json:"pin_min_length,omitempty"`
+	// Wrong PINs after which the PIN is locked: 3 to 10, default 5.
+	PinMaxAttempts int32 `protobuf:"varint,12,opt,name=pin_max_attempts,json=pinMaxAttempts,proto3" json:"pin_max_attempts,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *TenantAuthPolicy) Reset() {
@@ -173,11 +179,25 @@ func (x *TenantAuthPolicy) GetDeviceSignInEnabled() bool {
 	return false
 }
 
+func (x *TenantAuthPolicy) GetPinMinLength() int32 {
+	if x != nil {
+		return x.PinMinLength
+	}
+	return 0
+}
+
+func (x *TenantAuthPolicy) GetPinMaxAttempts() int32 {
+	if x != nil {
+		return x.PinMaxAttempts
+	}
+	return 0
+}
+
 var File_udb_core_authn_entity_v1_tenant_auth_policy_proto protoreflect.FileDescriptor
 
 const file_udb_core_authn_entity_v1_tenant_auth_policy_proto_rawDesc = "" +
 	"\n" +
-	"1udb/core/authn/entity/v1/tenant_auth_policy.proto\x12\x18udb.core.authn.entity.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1budb/core/common/v1/db.proto\x1a!udb/core/common/v1/security.proto\"\x8f\v\n" +
+	"1udb/core/authn/entity/v1/tenant_auth_policy.proto\x12\x18udb.core.authn.entity.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1budb/core/common/v1/db.proto\x1a!udb/core/common/v1/security.proto\"\xa9\f\n" +
 	"\x10TenantAuthPolicy\x12A\n" +
 	"\ttenant_id\x18\x01 \x01(\tB$\x82\xb7\x18 \n" +
 	"\ttenant_id\x12\fVARCHAR(120)\x18\x01(\x01\x98\x02\x01R\btenantId\x12U\n" +
@@ -205,7 +225,11 @@ const file_udb_core_authn_entity_v1_tenant_auth_policy_proto_rawDesc = "" +
 	"updated_at\x12\vTIMESTAMPTZ\x18\x01:\x05now()R\tupdatedAt\x12c\n" +
 	"\x16device_sign_in_enabled\x18\n" +
 	" \x01(\bB.\x82\xb7\x18*\n" +
-	"\x16device_sign_in_enabled\x12\aBOOLEAN\x18\x01:\x05FALSER\x13deviceSignInEnabled:\x8f\x04\xfa\xb6\x18\xfd\x02\n" +
+	"\x16device_sign_in_enabled\x12\aBOOLEAN\x18\x01:\x05FALSER\x13deviceSignInEnabled\x12H\n" +
+	"\x0epin_min_length\x18\v \x01(\x05B\"\x82\xb7\x18\x1e\n" +
+	"\x0epin_min_length\x12\aINTEGER\x18\x01:\x014R\fpinMinLength\x12N\n" +
+	"\x10pin_max_attempts\x18\f \x01(\x05B$\x82\xb7\x18 \n" +
+	"\x10pin_max_attempts\x12\aINTEGER\x18\x01:\x015R\x0epinMaxAttempts:\x8f\x04\xfa\xb6\x18\xfd\x02\n" +
 	"\x14tenant_auth_policies\x12\tudb_authn\x18\x1d \x01*jPer-tenant sign-in policy: password requirement, passwordless channels, magic-link base URL, step-up rules8\x01@\x01b\x99\x01\n" +
 	"\x10tenant_isolation\x1a\x82\x01((tenant_id::text = current_setting('app.current_tenant_id', true)::text) OR current_setting('app.platform_admin', true) = 'true')(\x01\xea\x01\aprimary\xf2\x01\"udb.authn.tenant_auth_policies.cdc\xfa\x01\x1audb:authn:read-auth-policy\x8a\xb2\x19\x88\x01\n" +
 	"\x06tenant\x1a\ttenant_id*4tenant_id = current_setting('app.current_tenant_id')2\x04none:\fauthn.policyH\x02R\x06tenantZ\bstandardr\x15tenant.data_residencyB\x80\x02\n" +

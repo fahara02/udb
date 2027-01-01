@@ -160,7 +160,7 @@ control plane.
 | `MeteringService` | Records usage events and enforces per-tenant quotas | `RecordUsage`, `QueryUsage`, `PutQuota`, `GetQuota`, `CheckQuota` |
 | `SchedulerService` | Durable cron / one-shot job scheduling | `CreateJob`, `GetJob`, `ListJobs`, `PauseJob`, `ResumeJob`, `DeleteJob` |
 | `SearchService` | Managed search indexes over app data | `CreateIndex`, `Reindex`, `Search`, `ListIndexes`, `DeleteIndex` |
-| `WebhookService` | Outbound webhooks with SSRF-guarded endpoints and delivery logs | `CreateEndpoint`, `UpdateEndpoint`, `DeleteEndpoint`, `ListDeliveries` |
+| `WebhookService` | Outbound webhooks with SSRF-guarded endpoints and delivery logs ([retries](#webhook-deliveries-and-retries)) | `CreateEndpoint`, `UpdateEndpoint`, `DeleteEndpoint`, `ListDeliveries` |
 | `WorkflowService` | Long-running workflows / sagas with signals and compensation | `StartWorkflow`, `SignalWorkflow`, `CancelWorkflow`, `GetWorkflow`, `ListWorkflows` |
 | `LockService` | Distributed advisory locks with monotonic fencing tokens | `AcquireLock`, `RenewLock`, `ReleaseLock` |
 | `LiveQueryService` | Streams live changes to a subscribed query | `Subscribe` (server-streaming) |
@@ -236,6 +236,34 @@ idempotency key field, replay safety, and typed error detail — lives in
 To be clear, these are native-service RPCs: calling them is **not** the banned
 `GenericDispatch` against internal `udb_*` schemas. You are calling each service's
 own public API.
+
+## Webhook Deliveries And Retries
+
+`ListDeliveries` shows one row per event and endpoint. A tenant admin, or a
+service of the tenant holding `udb:webhook:list-deliveries`, can read it.
+
+| Field | Meaning |
+|---|---|
+| `status` | `FAILED` (another try is scheduled), `DELIVERED`, `DEAD` (given up), `PENDING` (queued to be sent again) |
+| `attempt_count` | Tries made so far |
+| `last_error`, `response_status` | The last failure |
+| `next_attempt_at` | When the next try is due |
+| `delivered_at` | When the delivery reached `DELIVERED` or `DEAD` |
+
+The row is written after each failed try, so a broker restart continues the
+count instead of starting again. Deliveries of an inactive endpoint wait until
+it is active.
+
+To send a `DEAD` delivery again, call `UpdateEndpoint` with `tenant_id`,
+`endpoint_id` and `redeliver_delivery_id` only (scope
+`udb:webhook:update-endpoint`). It gets a fresh attempt budget.
+
+## Rotating An API Key Without A Gap
+
+`RotateApiKey` takes `overlap_seconds` (at most 604800). The old key keeps
+working that long and is then refused; `RevokeApiKey` ends it at once. A bearer
+exchanged from a key with an expiry does not outlive the key. The CLI is
+`udb auth api-key rotate --key-id <prefix> --overlap-seconds 3600 --out <file>`.
 
 ## Native Store Path
 
@@ -377,7 +405,8 @@ separate check:
 | Platform admin | yes | yes | yes |
 
 - So you can give everybody `udb:authn:enroll-mfa` to set up their own second factor.
-- `Logout` and `ChangePassword` need no scope for the caller's own account.
+- `Logout`, `ChangePassword` and the person's own
+  [quick-unlock PIN](#quick-unlock-pin) need no scope.
 - For the admin methods (`UpdateUser`, `ChangeUserStatus`, `AdminResetMfa`,
   `AdminResetPassword`, `AdminSetTemporaryPassword`, `AdminRevokeSession`), the method's own
   scope is enough to act on other accounts in the tenant.
@@ -409,6 +438,49 @@ does the same: without `--confirm` it only counts.
 - Repeat the call after an error: it continues, and a second erasure changes nothing.
 - Your own tables are not touched. `udb subject purge` erases a subject's rows there.
 - Deleting a user through SCIM removes the same data.
+
+### Quick-unlock PIN
+
+For a screen that several people share: the app locks an open session, and the
+person unlocks it with a short PIN.
+
+A PIN is not a sign-in. A right PIN only answers that the calling session may be
+unlocked. It issues and extends no token, is no second factor, satisfies no
+`CheckStepUp`, and does not lift a required password change. The app, not the
+broker, keeps the screen locked: the session's token stays valid while the
+screen is locked.
+
+| Method | Who | What it does |
+| --- | --- | --- |
+| `SetQuickUnlockPin` | the signed-in person | Sets or replaces the PIN, after `current_password` or a `step_up_token` for the action `authn.quick_unlock_pin.set` |
+| `VerifyQuickUnlockPin` | the signed-in person | Says whether the calling session may be unlocked |
+| `RemoveQuickUnlockPin` | the signed-in person | Removes the PIN |
+| `GetQuickUnlockPinStatus` | the person; a tenant admin (`udb:authn:read-quick-unlock-pin`) | Whether a PIN is set and locked, and the tenant's rules |
+| `AdminResetQuickUnlockPin` | a tenant admin (`udb:authn:admin-reset-quick-unlock-pin`) | Clears a person's PIN. The admin never sets or learns one |
+
+The person needs no scope for their own PIN. Service accounts, API keys and
+delegated tokens have none.
+
+- A PIN is 4 to 12 digits. One repeated digit (`0000`) and straight runs
+  (`1234`, `4321`, `7890`) are refused. It is stored as a salted Argon2id hash.
+- `PutTenantAuthPolicy` sets `pin_min_length` (4 to 12, default 4) and
+  `pin_max_attempts` (3 to 10, default 5).
+- Wrong tries are counted in the database, so parallel guesses on several
+  brokers cannot exceed the limit. At the limit the PIN is locked until the
+  person signs in again with the full method, or an admin resets it.
+- The two calls that check a secret share a per-client rate limit,
+  `UDB_ABUSE_POLICY_AUTHN_QUICK_UNLOCK_ABUSE` (requests per minute).
+- A password change or reset, a temporary password, suspending or deactivating
+  the account, SCIM deprovisioning and `EraseUser` clear the PIN.
+- Events: `udb.authn.user.pin.set.v1`, `removed.v1`, `locked.v1` and
+  `reset.v1`, never with the PIN.
+
+| Refusal | Meaning |
+| --- | --- |
+| `quick_unlock_pin_wrong` | Wrong PIN; the message says how many tries are left |
+| `quick_unlock_pin_not_set` | No PIN is set, or the password changed since it was set |
+| `quick_unlock_pin_locked` | Too many wrong tries |
+| `quick_unlock_no_open_session` | The token's session is closed; sign in again |
 
 ## API Keys, Tenants, Notifications, And Analytics
 

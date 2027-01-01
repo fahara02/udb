@@ -38,6 +38,16 @@ pub(crate) fn webhook_endpoint_not_found_status(operation: &'static str) -> Stat
     )
 }
 
+pub(crate) fn webhook_delivery_not_found_status() -> Status {
+    crate::runtime::executor_utils::schema_status(
+        tonic::Code::NotFound,
+        "webhook",
+        "redeliver",
+        "webhook_delivery_not_found",
+        "webhook delivery not found",
+    )
+}
+
 pub(crate) fn webhook_internal_status(
     operation: impl Into<String>,
     message: impl Into<String>,

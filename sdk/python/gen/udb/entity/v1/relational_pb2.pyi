@@ -86,7 +86,7 @@ class SelectRequest(_message.Message):
     def __init__(self, context: _Optional[_Union[_context_pb2.RequestContext, _Mapping]] = ..., message_type: _Optional[str] = ..., filter: _Optional[_Union[_struct_pb2.Struct, _Mapping]] = ..., fields: _Optional[_Iterable[str]] = ..., limit: _Optional[int] = ..., page_token: _Optional[str] = ..., sort: _Optional[_Iterable[_Union[Sort, _Mapping]]] = ..., cache: _Optional[_Union[CacheOptions, _Mapping]] = ..., include_revision: bool = ..., include_total: bool = ..., include_deleted: bool = ...) -> None: ...
 
 class UpsertRequest(_message.Message):
-    __slots__ = ("context", "message_type", "record_json", "payload", "conflict_fields", "return_record", "cache", "idempotency_key", "expected", "lock_name", "fencing_token")
+    __slots__ = ("context", "message_type", "record_json", "payload", "conflict_fields", "return_record", "cache", "idempotency_key", "expected", "lock_name", "fencing_token", "skip_unchanged")
     CONTEXT_FIELD_NUMBER: _ClassVar[int]
     MESSAGE_TYPE_FIELD_NUMBER: _ClassVar[int]
     RECORD_JSON_FIELD_NUMBER: _ClassVar[int]
@@ -98,6 +98,7 @@ class UpsertRequest(_message.Message):
     EXPECTED_FIELD_NUMBER: _ClassVar[int]
     LOCK_NAME_FIELD_NUMBER: _ClassVar[int]
     FENCING_TOKEN_FIELD_NUMBER: _ClassVar[int]
+    SKIP_UNCHANGED_FIELD_NUMBER: _ClassVar[int]
     context: _context_pb2.RequestContext
     message_type: str
     record_json: bytes
@@ -109,7 +110,8 @@ class UpsertRequest(_message.Message):
     expected: _struct_pb2.Struct
     lock_name: str
     fencing_token: int
-    def __init__(self, context: _Optional[_Union[_context_pb2.RequestContext, _Mapping]] = ..., message_type: _Optional[str] = ..., record_json: _Optional[bytes] = ..., payload: _Optional[_Union[_struct_pb2.Struct, _Mapping]] = ..., conflict_fields: _Optional[_Iterable[str]] = ..., return_record: bool = ..., cache: _Optional[_Union[CacheOptions, _Mapping]] = ..., idempotency_key: _Optional[str] = ..., expected: _Optional[_Union[_struct_pb2.Struct, _Mapping]] = ..., lock_name: _Optional[str] = ..., fencing_token: _Optional[int] = ...) -> None: ...
+    skip_unchanged: bool
+    def __init__(self, context: _Optional[_Union[_context_pb2.RequestContext, _Mapping]] = ..., message_type: _Optional[str] = ..., record_json: _Optional[bytes] = ..., payload: _Optional[_Union[_struct_pb2.Struct, _Mapping]] = ..., conflict_fields: _Optional[_Iterable[str]] = ..., return_record: bool = ..., cache: _Optional[_Union[CacheOptions, _Mapping]] = ..., idempotency_key: _Optional[str] = ..., expected: _Optional[_Union[_struct_pb2.Struct, _Mapping]] = ..., lock_name: _Optional[str] = ..., fencing_token: _Optional[int] = ..., skip_unchanged: bool = ...) -> None: ...
 
 class DeleteRequest(_message.Message):
     __slots__ = ("context", "message_type", "filter", "idempotency_key", "expected", "expected_revision", "lock_name", "fencing_token", "require_affected")
@@ -134,7 +136,7 @@ class DeleteRequest(_message.Message):
     def __init__(self, context: _Optional[_Union[_context_pb2.RequestContext, _Mapping]] = ..., message_type: _Optional[str] = ..., filter: _Optional[_Union[_struct_pb2.Struct, _Mapping]] = ..., idempotency_key: _Optional[str] = ..., expected: _Optional[_Union[_struct_pb2.Struct, _Mapping]] = ..., expected_revision: _Optional[str] = ..., lock_name: _Optional[str] = ..., fencing_token: _Optional[int] = ..., require_affected: _Optional[int] = ...) -> None: ...
 
 class UpdateRequest(_message.Message):
-    __slots__ = ("context", "message_type", "filter", "changes", "expected", "increments", "idempotency_key", "return_record", "expected_revision", "lock_name", "fencing_token", "require_affected")
+    __slots__ = ("context", "message_type", "filter", "changes", "expected", "increments", "idempotency_key", "return_record", "expected_revision", "lock_name", "fencing_token", "require_affected", "skip_unchanged")
     class Increment(_message.Message):
         __slots__ = ("column", "delta")
         COLUMN_FIELD_NUMBER: _ClassVar[int]
@@ -154,6 +156,7 @@ class UpdateRequest(_message.Message):
     LOCK_NAME_FIELD_NUMBER: _ClassVar[int]
     FENCING_TOKEN_FIELD_NUMBER: _ClassVar[int]
     REQUIRE_AFFECTED_FIELD_NUMBER: _ClassVar[int]
+    SKIP_UNCHANGED_FIELD_NUMBER: _ClassVar[int]
     context: _context_pb2.RequestContext
     message_type: str
     filter: _struct_pb2.Struct
@@ -166,7 +169,8 @@ class UpdateRequest(_message.Message):
     lock_name: str
     fencing_token: int
     require_affected: int
-    def __init__(self, context: _Optional[_Union[_context_pb2.RequestContext, _Mapping]] = ..., message_type: _Optional[str] = ..., filter: _Optional[_Union[_struct_pb2.Struct, _Mapping]] = ..., changes: _Optional[_Union[_struct_pb2.Struct, _Mapping]] = ..., expected: _Optional[_Union[_struct_pb2.Struct, _Mapping]] = ..., increments: _Optional[_Iterable[_Union[UpdateRequest.Increment, _Mapping]]] = ..., idempotency_key: _Optional[str] = ..., return_record: bool = ..., expected_revision: _Optional[str] = ..., lock_name: _Optional[str] = ..., fencing_token: _Optional[int] = ..., require_affected: _Optional[int] = ...) -> None: ...
+    skip_unchanged: bool
+    def __init__(self, context: _Optional[_Union[_context_pb2.RequestContext, _Mapping]] = ..., message_type: _Optional[str] = ..., filter: _Optional[_Union[_struct_pb2.Struct, _Mapping]] = ..., changes: _Optional[_Union[_struct_pb2.Struct, _Mapping]] = ..., expected: _Optional[_Union[_struct_pb2.Struct, _Mapping]] = ..., increments: _Optional[_Iterable[_Union[UpdateRequest.Increment, _Mapping]]] = ..., idempotency_key: _Optional[str] = ..., return_record: bool = ..., expected_revision: _Optional[str] = ..., lock_name: _Optional[str] = ..., fencing_token: _Optional[int] = ..., require_affected: _Optional[int] = ..., skip_unchanged: bool = ...) -> None: ...
 
 class ViewDefinition(_message.Message):
     __slots__ = ("context", "schema", "name", "query", "with_data", "ttl_days")

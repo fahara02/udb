@@ -252,6 +252,50 @@ pub(crate) fn validate_service_scopes(
     Ok(out)
 }
 
+/// A project's schema is shared by all its tenants, so the permission to change it
+/// comes from a platform admin. No tenant's administrator can approve it, however
+/// broad their own scopes are.
+pub(crate) fn refuse_schema_permissions(
+    approving: &[String],
+    already_approved: &[String],
+) -> Result<(), Status> {
+    if !crate::runtime::service::method_security::claim_context_present()
+        || crate::runtime::service::method_security::current_claim_context().is_cross_tenant_admin()
+    {
+        return Ok(());
+    }
+    let new: Vec<String> = normalized_scope_list(approving)
+        .into_iter()
+        .filter(|scope| {
+            crate::runtime::service::schema_permission::is_schema_permission_scope(scope)
+                && !already_approved
+                    .iter()
+                    .any(|held| held.trim() == scope.as_str())
+        })
+        .collect();
+    if new.is_empty() {
+        return Ok(());
+    }
+    Err(grant_policy_denied(
+        "schema_permission_from_platform_admin",
+        format!(
+            "only a platform admin can approve a permission to change a project's schema: {}",
+            new.join(", ")
+        ),
+    ))
+}
+
+/// A new credential for an account is that account's rights in the hands of
+/// whoever receives it. For an account that may change a project's schema, that is
+/// a platform admin or an account with the same permission.
+pub(crate) fn require_may_issue_credential(scopes: &[String]) -> Result<(), Status> {
+    if !crate::runtime::service::method_security::claim_context_present() {
+        return Ok(());
+    }
+    let own = crate::runtime::service::method_security::current_claim_context().scopes;
+    refuse_schema_permissions(scopes, &own)
+}
+
 /// Nobody hands out authority they do not have. Every scope a caller newly
 /// approves for someone else (a service account's grant, a tenant membership, a
 /// role's token scopes) must be one the caller holds, or the caller must be a
@@ -271,6 +315,7 @@ pub(crate) fn require_caller_holds_scopes(
     if claim.is_cross_tenant_admin() {
         return Ok(());
     }
+    refuse_schema_permissions(approving, already_approved)?;
     let missing: Vec<String> = normalized_scope_list(approving)
         .into_iter()
         .filter(|scope| {
@@ -1503,7 +1548,7 @@ pub(crate) async fn create_binding(
     // Validate the attenuation against the grant (the central helper). The
     // stored value stays the normalized SUBSET (not the expansion), so an empty
     // subset keeps meaning "the full current grant" at resolution time.
-    let _ = validate_service_scopes(scope_subset, &grant.scopes)?;
+    require_may_issue_credential(&validate_service_scopes(scope_subset, &grant.scopes)?)?;
     let stored_subset = normalized_scope_list(scope_subset);
     let m = native_model(BINDING_MSG, &binding_select_columns());
     // HIGH-3: check-first under a row lock — the unique index on
@@ -3332,6 +3377,29 @@ mod tests {
                 .expect("a broad admin");
         }
         require_caller_holds_scopes(&strings(&["udb:write"]), &[]).expect("in-process caller");
+
+        // A project's schema is shared by its tenants: no tenant admin grants it.
+        let schema: &[&str] = &["udb:schema:migrate:shop"];
+        for held in [&["udb:admin"][..], &["udb:*"][..], schema] {
+            let err = check(held, schema, &[])
+                .await
+                .expect_err("not a platform admin");
+            assert!(err.message().contains("only a platform admin"), "{err}");
+            check(held, schema, schema).await.expect("kept as it was");
+        }
+        check(&["udb:platform_admin"], schema, &[])
+            .await
+            .expect("a platform admin");
+        let issue = |held: &'static [&'static str]| {
+            scope_claim_context_for_test(
+                test_claim_context("manager", "acme", "shop", held, &[]),
+                async move { require_may_issue_credential(&strings(schema)) },
+            )
+        };
+        issue(&["udb:*"])
+            .await
+            .expect_err("the account's rights would change hands");
+        issue(schema).await.expect("it renews its own credential");
     }
 
     #[test]

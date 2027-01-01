@@ -201,6 +201,15 @@ udb sdk generate --project-proto ./proto --lang ts --out ./gen --entities-only
 udb sdk diff --project-proto ./proto --against ./gen/typescript/udb_entities_gen.ts # for CI
 ```
 
+One file per proto package: add `--per-package`. Each package gets
+`udb_entities_<package>_gen.ts` (dots become `_`), so two branches that change
+different packages do not change the same file. `--only acme.billing.v1`
+regenerates that package and leaves the other files as they are; an unknown name
+is refused with the known ones. A package without any entity left loses its
+generated file, and `--check` reports it. Run once without `--only` to switch
+over. Then import from the package files; the single
+`udb_entities_gen.ts` is removed.
+
 For each table, `gen/typescript/udb_entities_gen.ts` exports:
 
 | Name | What it is |
@@ -227,6 +236,10 @@ const invoice = await invoices.get({ invoiceId }); // throws UdbNotFoundError wh
 await invoices.patch({ invoiceId }, { paidAt: "2031-02-03T04:05:06Z" });
 await invoices.patch({ invoiceId }, { paidAt: null }); // clears the column
 await invoices.increment({ invoiceId }, { retries: 1 }); // atomic on the broker
+
+// Writes only a row that differs, so a sync that runs again makes no events. true = written.
+let wrote = await invoices.upsertIfChanged({ invoiceId, amountCents: 1300 });
+wrote = await invoices.patchIfChanged({ invoiceId }, { amountCents: 1300 });
 
 // A compare-and-swap, and the same with the read and the retry handled for you.
 await invoices.updateIf({ invoiceId, status: "INVOICE_STATUS_PAID" }, { status: "INVOICE_STATUS_OPEN" });

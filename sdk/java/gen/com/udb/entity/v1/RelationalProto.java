@@ -150,7 +150,7 @@ public final class RelationalProto {
       "ionsR\005cache\022)\n\020include_revision\030\t \001(\010R\017i" +
       "ncludeRevision\022#\n\rinclude_total\030\n \001(\010R\014i" +
       "ncludeTotal\022\'\n\017include_deleted\030\013 \001(\010R\016in" +
-      "cludeDeleted\"\340\003\n\rUpsertRequest\0227\n\007contex" +
+      "cludeDeleted\"\207\004\n\rUpsertRequest\0227\n\007contex" +
       "t\030\001 \001(\0132\035.udb.entity.v1.RequestContextR\007" +
       "context\022!\n\014message_type\030\002 \001(\tR\013messageTy" +
       "pe\022\037\n\013record_json\030\003 \001(\014R\nrecordJson\0221\n\007p" +
@@ -162,80 +162,82 @@ public final class RelationalProto {
       "R\016idempotencyKey\0223\n\010expected\030\t \001(\0132\027.goo" +
       "gle.protobuf.StructR\010expected\022\033\n\tlock_na" +
       "me\030\n \001(\tR\010lockName\022#\n\rfencing_token\030\013 \001(" +
-      "\003R\014fencingToken\"\224\003\n\rDeleteRequest\0227\n\007con" +
-      "text\030\001 \001(\0132\035.udb.entity.v1.RequestContex" +
-      "tR\007context\022!\n\014message_type\030\002 \001(\tR\013messag" +
-      "eType\022/\n\006filter\030\003 \001(\0132\027.google.protobuf." +
-      "StructR\006filter\022\'\n\017idempotency_key\030\004 \001(\tR" +
-      "\016idempotencyKey\0223\n\010expected\030\005 \001(\0132\027.goog" +
-      "le.protobuf.StructR\010expected\022+\n\021expected" +
-      "_revision\030\006 \001(\tR\020expectedRevision\022\033\n\tloc" +
-      "k_name\030\007 \001(\tR\010lockName\022#\n\rfencing_token\030" +
-      "\010 \001(\003R\014fencingToken\022)\n\020require_affected\030" +
-      "\t \001(\rR\017requireAffected\"\357\004\n\rUpdateRequest" +
-      "\0227\n\007context\030\001 \001(\0132\035.udb.entity.v1.Reques" +
-      "tContextR\007context\022!\n\014message_type\030\002 \001(\tR" +
-      "\013messageType\022/\n\006filter\030\003 \001(\0132\027.google.pr" +
-      "otobuf.StructR\006filter\0221\n\007changes\030\004 \001(\0132\027" +
-      ".google.protobuf.StructR\007changes\0223\n\010expe" +
-      "cted\030\005 \001(\0132\027.google.protobuf.StructR\010exp" +
-      "ected\022F\n\nincrements\030\006 \003(\0132&.udb.entity.v" +
-      "1.UpdateRequest.IncrementR\nincrements\022\'\n" +
-      "\017idempotency_key\030\007 \001(\tR\016idempotencyKey\022#" +
-      "\n\rreturn_record\030\010 \001(\010R\014returnRecord\022+\n\021e" +
-      "xpected_revision\030\t \001(\tR\020expectedRevision" +
-      "\022\033\n\tlock_name\030\n \001(\tR\010lockName\022#\n\rfencing" +
-      "_token\030\013 \001(\003R\014fencingToken\022)\n\020require_af" +
-      "fected\030\014 \001(\rR\017requireAffected\0329\n\tIncreme" +
-      "nt\022\026\n\006column\030\001 \001(\tR\006column\022\024\n\005delta\030\002 \001(" +
-      "\001R\005delta\"\303\001\n\016ViewDefinition\0227\n\007context\030\001" +
-      " \001(\0132\035.udb.entity.v1.RequestContextR\007con" +
-      "text\022\026\n\006schema\030\002 \001(\tR\006schema\022\022\n\004name\030\003 \001" +
-      "(\tR\004name\022\024\n\005query\030\004 \001(\tR\005query\022\033\n\twith_d" +
-      "ata\030\005 \001(\010R\010withData\022\031\n\010ttl_days\030\006 \001(\005R\007t" +
-      "tlDays\"\233\002\n\013BulkCasItem\022/\n\006filter\030\001 \001(\0132\027" +
-      ".google.protobuf.StructR\006filter\0221\n\007chang" +
-      "es\030\002 \001(\0132\027.google.protobuf.StructR\007chang" +
-      "es\022+\n\021expected_revision\030\003 \001(\tR\020expectedR" +
-      "evision\0223\n\010expected\030\004 \001(\0132\027.google.proto" +
-      "buf.StructR\010expected\022F\n\nincrements\030\005 \003(\013" +
-      "2&.udb.entity.v1.UpdateRequest.Increment" +
-      "R\nincrements\"\342\001\n\016BulkCasRequest\0227\n\007conte" +
-      "xt\030\001 \001(\0132\035.udb.entity.v1.RequestContextR" +
-      "\007context\022!\n\014message_type\030\002 \001(\tR\013messageT" +
-      "ype\0220\n\005items\030\003 \003(\0132\032.udb.entity.v1.BulkC" +
-      "asItemR\005items\022\'\n\017idempotency_key\030\004 \001(\tR\016" +
-      "idempotencyKey\022\031\n\010max_rows\030\005 \001(\005R\007maxRow" +
-      "s\"\203\001\n\021BulkCasItemResult\022\030\n\007matched\030\001 \001(\010" +
-      "R\007matched\022\030\n\007changed\030\002 \001(\010R\007changed\022\036\n\nc" +
-      "onflicted\030\003 \001(\010R\nconflicted\022\032\n\010revision\030" +
-      "\004 \001(\tR\010revision\"\317\001\n\017BulkCasResponse\022\030\n\007m" +
-      "atched\030\001 \001(\005R\007matched\022\030\n\007changed\030\002 \001(\005R\007" +
-      "changed\022\036\n\nconflicted\030\003 \001(\005R\nconflicted\022" +
-      ",\n\022write_receipt_json\030\004 \001(\tR\020writeReceip" +
-      "tJson\022:\n\007results\030\005 \003(\0132 .udb.entity.v1.B" +
-      "ulkCasItemResultR\007results\"\236\002\n\021BulkUpsert" +
-      "Request\0227\n\007context\030\001 \001(\0132\035.udb.entity.v1" +
-      ".RequestContextR\007context\022!\n\014message_type" +
-      "\030\002 \001(\tR\013messageType\022!\n\014records_json\030\003 \003(" +
-      "\014R\013recordsJson\022\'\n\017conflict_fields\030\004 \003(\tR" +
-      "\016conflictFields\022\'\n\017idempotency_key\030\005 \001(\t" +
-      "R\016idempotencyKey\022\031\n\010batch_id\030\006 \001(\tR\007batc" +
-      "hId\022\035\n\nrow_events\030\007 \001(\010R\trowEvents\"\341\002\n\022B" +
-      "ulkUpsertResponse\022\031\n\010batch_id\030\001 \001(\tR\007bat" +
-      "chId\022\033\n\trow_count\030\002 \001(\rR\010rowCount\022#\n\raff" +
-      "ected_rows\030\003 \001(\003R\014affectedRows\022\037\n\013keys_s" +
-      "ha256\030\004 \001(\tR\nkeysSha256\022\033\n\tfirst_key\030\005 \001" +
-      "(\tR\010firstKey\022\031\n\010last_key\030\006 \001(\tR\007lastKey\022" +
-      ",\n\022write_receipt_json\030\007 \001(\tR\020writeReceip" +
-      "tJson\022\'\n\017statement_count\030\010 \001(\rR\016statemen" +
-      "tCount\022\031\n\010event_id\030\t \001(\tR\007eventId\022#\n\rwas" +
-      "_duplicate\030\n \001(\010R\014wasDuplicateB\265\001\n\021com.u" +
-      "db.entity.v1B\017RelationalProtoP\001Z9github." +
-      "com/fahara02/udb/sdk/go/gen/udb/entity/v" +
-      "1;entityv1\242\002\003UEX\252\002\rUdb.Entity.V1\312\002\rUdb\\E" +
-      "ntity\\V1\342\002\031Udb\\GPBMetadata\\Entity\\V1\352\002\017U" +
-      "db::Entity::V1b\006proto3"
+      "\003R\014fencingToken\022%\n\016skip_unchanged\030\014 \001(\010R" +
+      "\rskipUnchanged\"\224\003\n\rDeleteRequest\0227\n\007cont" +
+      "ext\030\001 \001(\0132\035.udb.entity.v1.RequestContext" +
+      "R\007context\022!\n\014message_type\030\002 \001(\tR\013message" +
+      "Type\022/\n\006filter\030\003 \001(\0132\027.google.protobuf.S" +
+      "tructR\006filter\022\'\n\017idempotency_key\030\004 \001(\tR\016" +
+      "idempotencyKey\0223\n\010expected\030\005 \001(\0132\027.googl" +
+      "e.protobuf.StructR\010expected\022+\n\021expected_" +
+      "revision\030\006 \001(\tR\020expectedRevision\022\033\n\tlock" +
+      "_name\030\007 \001(\tR\010lockName\022#\n\rfencing_token\030\010" +
+      " \001(\003R\014fencingToken\022)\n\020require_affected\030\t" +
+      " \001(\rR\017requireAffected\"\226\005\n\rUpdateRequest\022" +
+      "7\n\007context\030\001 \001(\0132\035.udb.entity.v1.Request" +
+      "ContextR\007context\022!\n\014message_type\030\002 \001(\tR\013" +
+      "messageType\022/\n\006filter\030\003 \001(\0132\027.google.pro" +
+      "tobuf.StructR\006filter\0221\n\007changes\030\004 \001(\0132\027." +
+      "google.protobuf.StructR\007changes\0223\n\010expec" +
+      "ted\030\005 \001(\0132\027.google.protobuf.StructR\010expe" +
+      "cted\022F\n\nincrements\030\006 \003(\0132&.udb.entity.v1" +
+      ".UpdateRequest.IncrementR\nincrements\022\'\n\017" +
+      "idempotency_key\030\007 \001(\tR\016idempotencyKey\022#\n" +
+      "\rreturn_record\030\010 \001(\010R\014returnRecord\022+\n\021ex" +
+      "pected_revision\030\t \001(\tR\020expectedRevision\022" +
+      "\033\n\tlock_name\030\n \001(\tR\010lockName\022#\n\rfencing_" +
+      "token\030\013 \001(\003R\014fencingToken\022)\n\020require_aff" +
+      "ected\030\014 \001(\rR\017requireAffected\022%\n\016skip_unc" +
+      "hanged\030\r \001(\010R\rskipUnchanged\0329\n\tIncrement" +
+      "\022\026\n\006column\030\001 \001(\tR\006column\022\024\n\005delta\030\002 \001(\001R" +
+      "\005delta\"\303\001\n\016ViewDefinition\0227\n\007context\030\001 \001" +
+      "(\0132\035.udb.entity.v1.RequestContextR\007conte" +
+      "xt\022\026\n\006schema\030\002 \001(\tR\006schema\022\022\n\004name\030\003 \001(\t" +
+      "R\004name\022\024\n\005query\030\004 \001(\tR\005query\022\033\n\twith_dat" +
+      "a\030\005 \001(\010R\010withData\022\031\n\010ttl_days\030\006 \001(\005R\007ttl" +
+      "Days\"\233\002\n\013BulkCasItem\022/\n\006filter\030\001 \001(\0132\027.g" +
+      "oogle.protobuf.StructR\006filter\0221\n\007changes" +
+      "\030\002 \001(\0132\027.google.protobuf.StructR\007changes" +
+      "\022+\n\021expected_revision\030\003 \001(\tR\020expectedRev" +
+      "ision\0223\n\010expected\030\004 \001(\0132\027.google.protobu" +
+      "f.StructR\010expected\022F\n\nincrements\030\005 \003(\0132&" +
+      ".udb.entity.v1.UpdateRequest.IncrementR\n" +
+      "increments\"\342\001\n\016BulkCasRequest\0227\n\007context" +
+      "\030\001 \001(\0132\035.udb.entity.v1.RequestContextR\007c" +
+      "ontext\022!\n\014message_type\030\002 \001(\tR\013messageTyp" +
+      "e\0220\n\005items\030\003 \003(\0132\032.udb.entity.v1.BulkCas" +
+      "ItemR\005items\022\'\n\017idempotency_key\030\004 \001(\tR\016id" +
+      "empotencyKey\022\031\n\010max_rows\030\005 \001(\005R\007maxRows\"" +
+      "\203\001\n\021BulkCasItemResult\022\030\n\007matched\030\001 \001(\010R\007" +
+      "matched\022\030\n\007changed\030\002 \001(\010R\007changed\022\036\n\ncon" +
+      "flicted\030\003 \001(\010R\nconflicted\022\032\n\010revision\030\004 " +
+      "\001(\tR\010revision\"\317\001\n\017BulkCasResponse\022\030\n\007mat" +
+      "ched\030\001 \001(\005R\007matched\022\030\n\007changed\030\002 \001(\005R\007ch" +
+      "anged\022\036\n\nconflicted\030\003 \001(\005R\nconflicted\022,\n" +
+      "\022write_receipt_json\030\004 \001(\tR\020writeReceiptJ" +
+      "son\022:\n\007results\030\005 \003(\0132 .udb.entity.v1.Bul" +
+      "kCasItemResultR\007results\"\236\002\n\021BulkUpsertRe" +
+      "quest\0227\n\007context\030\001 \001(\0132\035.udb.entity.v1.R" +
+      "equestContextR\007context\022!\n\014message_type\030\002" +
+      " \001(\tR\013messageType\022!\n\014records_json\030\003 \003(\014R" +
+      "\013recordsJson\022\'\n\017conflict_fields\030\004 \003(\tR\016c" +
+      "onflictFields\022\'\n\017idempotency_key\030\005 \001(\tR\016" +
+      "idempotencyKey\022\031\n\010batch_id\030\006 \001(\tR\007batchI" +
+      "d\022\035\n\nrow_events\030\007 \001(\010R\trowEvents\"\341\002\n\022Bul" +
+      "kUpsertResponse\022\031\n\010batch_id\030\001 \001(\tR\007batch" +
+      "Id\022\033\n\trow_count\030\002 \001(\rR\010rowCount\022#\n\raffec" +
+      "ted_rows\030\003 \001(\003R\014affectedRows\022\037\n\013keys_sha" +
+      "256\030\004 \001(\tR\nkeysSha256\022\033\n\tfirst_key\030\005 \001(\t" +
+      "R\010firstKey\022\031\n\010last_key\030\006 \001(\tR\007lastKey\022,\n" +
+      "\022write_receipt_json\030\007 \001(\tR\020writeReceiptJ" +
+      "son\022\'\n\017statement_count\030\010 \001(\rR\016statementC" +
+      "ount\022\031\n\010event_id\030\t \001(\tR\007eventId\022#\n\rwas_d" +
+      "uplicate\030\n \001(\010R\014wasDuplicateB\265\001\n\021com.udb" +
+      ".entity.v1B\017RelationalProtoP\001Z9github.co" +
+      "m/fahara02/udb/sdk/go/gen/udb/entity/v1;" +
+      "entityv1\242\002\003UEX\252\002\rUdb.Entity.V1\312\002\rUdb\\Ent" +
+      "ity\\V1\342\002\031Udb\\GPBMetadata\\Entity\\V1\352\002\017Udb" +
+      "::Entity::V1b\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -284,7 +286,7 @@ public final class RelationalProto {
     internal_static_udb_entity_v1_UpsertRequest_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_udb_entity_v1_UpsertRequest_descriptor,
-        new java.lang.String[] { "Context", "MessageType", "RecordJson", "Payload", "ConflictFields", "ReturnRecord", "Cache", "IdempotencyKey", "Expected", "LockName", "FencingToken", });
+        new java.lang.String[] { "Context", "MessageType", "RecordJson", "Payload", "ConflictFields", "ReturnRecord", "Cache", "IdempotencyKey", "Expected", "LockName", "FencingToken", "SkipUnchanged", });
     internal_static_udb_entity_v1_DeleteRequest_descriptor =
       getDescriptor().getMessageTypes().get(6);
     internal_static_udb_entity_v1_DeleteRequest_fieldAccessorTable = new
@@ -296,7 +298,7 @@ public final class RelationalProto {
     internal_static_udb_entity_v1_UpdateRequest_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_udb_entity_v1_UpdateRequest_descriptor,
-        new java.lang.String[] { "Context", "MessageType", "Filter", "Changes", "Expected", "Increments", "IdempotencyKey", "ReturnRecord", "ExpectedRevision", "LockName", "FencingToken", "RequireAffected", });
+        new java.lang.String[] { "Context", "MessageType", "Filter", "Changes", "Expected", "Increments", "IdempotencyKey", "ReturnRecord", "ExpectedRevision", "LockName", "FencingToken", "RequireAffected", "SkipUnchanged", });
     internal_static_udb_entity_v1_UpdateRequest_Increment_descriptor =
       internal_static_udb_entity_v1_UpdateRequest_descriptor.getNestedTypes().get(0);
     internal_static_udb_entity_v1_UpdateRequest_Increment_fieldAccessorTable = new

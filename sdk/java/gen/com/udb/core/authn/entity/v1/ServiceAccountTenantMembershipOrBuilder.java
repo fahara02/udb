@@ -260,4 +260,15 @@ public interface ServiceAccountTenantMembershipOrBuilder extends
    * <code>.google.protobuf.Timestamp updated_at = 13 [json_name = "updatedAt", (.udb.core.common.v1.pg_column) = { ... }</code>
    */
   com.google.protobuf.TimestampOrBuilder getUpdatedAtOrBuilder();
+
+  /**
+   * <pre>
+   * Made by an every-tenant declaration. The declaration itself is the row
+   * whose target_tenant_id is "*".
+   * </pre>
+   *
+   * <code>bool every_tenant = 14 [json_name = "everyTenant", (.udb.core.common.v1.pg_column) = { ... }</code>
+   * @return The everyTenant.
+   */
+  boolean getEveryTenant();
 }

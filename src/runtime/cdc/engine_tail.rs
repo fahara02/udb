@@ -2381,7 +2381,7 @@ impl CdcEngine {
         };
 
         Ok(Box::pin(try_stream! {
-            // Hybrid delivery (bug_report.md §R "kafka is not used"): an in-process
+            // Hybrid delivery: an in-process
             // broadcast FAST-PATH for low latency, plus a durable cdc_journal
             // BACKSTOP that is cross-replica (shared Postgres) and race-free
             // (subscribe-time cursor), de-duplicated by event_id. The journal row is

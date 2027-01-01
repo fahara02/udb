@@ -10,9 +10,9 @@ use Google\Protobuf\Internal\GPBUtil;
 use Google\Protobuf\RepeatedField;
 
 /**
- * Rotate a key: mint a fresh secret under the same key record + lineage, return
- * the new plain key ONCE, and invalidate the old secret. The rotated key keeps
- * the same key_id, owner, scopes, tenant, and project (rotation lineage).
+ * Rotate a key: mint a successor with the same owner, scopes, tenant and
+ * project, return the new plain key ONCE, and end the old key: at once, or
+ * after `overlap_seconds` so a running service can switch without a gap.
  *
  * Generated from protobuf message <code>udb.core.apikey.services.v1.RotateApiKeyRequest</code>
  */
@@ -30,6 +30,14 @@ class RotateApiKeyRequest extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>.udb.core.common.v1.RequestContext context = 3 [json_name = "context"];</code>
      */
     protected $context = null;
+    /**
+     * Seconds the OLD key keeps working after the rotation, at most 604800
+     * (7 days). 0 (default) ends it at once. A larger or negative value is
+     * refused. RevokeApiKey ends the old key at once also inside the overlap.
+     *
+     * Generated from protobuf field <code>int64 overlap_seconds = 4 [json_name = "overlapSeconds"];</code>
+     */
+    protected $overlap_seconds = 0;
 
     /**
      * Constructor.
@@ -40,6 +48,10 @@ class RotateApiKeyRequest extends \Google\Protobuf\Internal\Message
      *     @type string $key_id
      *     @type string $rotation_reason
      *     @type \Udb\Core\Common\V1\RequestContext $context
+     *     @type int|string $overlap_seconds
+     *           Seconds the OLD key keeps working after the rotation, at most 604800
+     *           (7 days). 0 (default) ends it at once. A larger or negative value is
+     *           refused. RevokeApiKey ends the old key at once also inside the overlap.
      * }
      */
     public function __construct($data = NULL) {
@@ -119,6 +131,36 @@ class RotateApiKeyRequest extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkMessage($var, \Udb\Core\Common\V1\RequestContext::class);
         $this->context = $var;
+
+        return $this;
+    }
+
+    /**
+     * Seconds the OLD key keeps working after the rotation, at most 604800
+     * (7 days). 0 (default) ends it at once. A larger or negative value is
+     * refused. RevokeApiKey ends the old key at once also inside the overlap.
+     *
+     * Generated from protobuf field <code>int64 overlap_seconds = 4 [json_name = "overlapSeconds"];</code>
+     * @return int|string
+     */
+    public function getOverlapSeconds()
+    {
+        return $this->overlap_seconds;
+    }
+
+    /**
+     * Seconds the OLD key keeps working after the rotation, at most 604800
+     * (7 days). 0 (default) ends it at once. A larger or negative value is
+     * refused. RevokeApiKey ends the old key at once also inside the overlap.
+     *
+     * Generated from protobuf field <code>int64 overlap_seconds = 4 [json_name = "overlapSeconds"];</code>
+     * @param int|string $var
+     * @return $this
+     */
+    public function setOverlapSeconds($var)
+    {
+        GPBUtil::checkInt64($var);
+        $this->overlap_seconds = $var;
 
         return $this;
     }

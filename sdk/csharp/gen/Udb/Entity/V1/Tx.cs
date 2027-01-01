@@ -28,7 +28,7 @@ namespace Udb.Entity.V1 {
             "bGUvcHJvdG9idWYvc3RydWN0LnByb3RvGht1ZGIvZW50aXR5L3YxL2NvbnRl",
             "eHQucHJvdG8aGnVkYi9lbnRpdHkvdjEvdmVjdG9yLnByb3RvGh51ZGIvZW50",
             "aXR5L3YxL3JlbGF0aW9uYWwucHJvdG8aH3VkYi9lbnRpdHkvdjEvY29uc2lz",
-            "dGVuY3kucHJvdG8aGXVkYi9lbnRpdHkvdjEvZXJyb3IucHJvdG8ihgcKCE11",
+            "dGVuY3kucHJvdG8aGXVkYi9lbnRpdHkvdjEvZXJyb3IucHJvdG8irQcKCE11",
             "dGF0aW9uEjcKB2NvbnRleHQYASABKAsyHS51ZGIuZW50aXR5LnYxLlJlcXVl",
             "c3RDb250ZXh0Ugdjb250ZXh0EhMKBXR4X2lkGAIgASgJUgR0eElkEhwKCW9w",
             "ZXJhdGlvbhgDIAEoCVIJb3BlcmF0aW9uEiEKDG1lc3NhZ2VfdHlwZRgEIAEo",
@@ -48,26 +48,27 @@ namespace Udb.Entity.V1 {
             "ZW1lbnRzEjMKCGV4cGVjdGVkGBMgASgLMhcuZ29vZ2xlLnByb3RvYnVmLlN0",
             "cnVjdFIIZXhwZWN0ZWQSIQoMY2RjX3JlcXVpcmVkGBQgASgIUgtjZGNSZXF1",
             "aXJlZBIpChByZXF1aXJlX2FmZmVjdGVkGBUgASgNUg9yZXF1aXJlQWZmZWN0",
-            "ZWQSJwoPY29uZmxpY3RfZmllbGRzGBYgAygJUg5jb25mbGljdEZpZWxkcyKg",
-            "AwoIVHhTdGF0dXMSMwoFc3RhdGUYASABKA4yHS51ZGIuZW50aXR5LnYxLlR4",
-            "U3RhdHVzLlN0YXRlUgVzdGF0ZRITCgV0eF9pZBgCIAEoCVIEdHhJZBIfCgtt",
-            "dXRhdGlvbl9pZBgDIAEoCVIKbXV0YXRpb25JZBIYCgdtZXNzYWdlGAQgASgJ",
-            "UgdtZXNzYWdlEkAKDXdyaXRlX3JlY2VpcHQYBSABKAsyGy51ZGIuZW50aXR5",
-            "LnYxLldyaXRlUmVjZWlwdFIMd3JpdGVSZWNlaXB0Ej0KDGVycm9yX2RldGFp",
-            "bBgGIAEoCzIaLnVkYi5lbnRpdHkudjEuRXJyb3JEZXRhaWxSC2Vycm9yRGV0",
-            "YWlsEhIKBGNvZGUYByABKAVSBGNvZGUiegoFU3RhdGUSGAoUVFhfU1RBVEVf",
-            "VU5TUEVDSUZJRUQQABIRCg1UWF9TVEFURV9PUEVOEAESFgoSVFhfU1RBVEVf",
-            "Q09NTUlUVEVEEAISGAoUVFhfU1RBVEVfUk9MTEVEX0JBQ0sQAxISCg5UWF9T",
-            "VEFURV9FUlJPUhAEQq0BChFjb20udWRiLmVudGl0eS52MUIHVHhQcm90b1AB",
-            "WjlnaXRodWIuY29tL2ZhaGFyYTAyL3VkYi9zZGsvZ28vZ2VuL3VkYi9lbnRp",
-            "dHkvdjE7ZW50aXR5djGiAgNVRViqAg1VZGIuRW50aXR5LlYxygINVWRiXEVu",
-            "dGl0eVxWMeICGVVkYlxHUEJNZXRhZGF0YVxFbnRpdHlcVjHqAg9VZGI6OkVu",
-            "dGl0eTo6VjFiBnByb3RvMw=="));
+            "ZWQSJwoPY29uZmxpY3RfZmllbGRzGBYgAygJUg5jb25mbGljdEZpZWxkcxIl",
+            "Cg5za2lwX3VuY2hhbmdlZBgXIAEoCFINc2tpcFVuY2hhbmdlZCK+AwoIVHhT",
+            "dGF0dXMSMwoFc3RhdGUYASABKA4yHS51ZGIuZW50aXR5LnYxLlR4U3RhdHVz",
+            "LlN0YXRlUgVzdGF0ZRITCgV0eF9pZBgCIAEoCVIEdHhJZBIfCgttdXRhdGlv",
+            "bl9pZBgDIAEoCVIKbXV0YXRpb25JZBIYCgdtZXNzYWdlGAQgASgJUgdtZXNz",
+            "YWdlEkAKDXdyaXRlX3JlY2VpcHQYBSABKAsyGy51ZGIuZW50aXR5LnYxLldy",
+            "aXRlUmVjZWlwdFIMd3JpdGVSZWNlaXB0Ej0KDGVycm9yX2RldGFpbBgGIAEo",
+            "CzIaLnVkYi5lbnRpdHkudjEuRXJyb3JEZXRhaWxSC2Vycm9yRGV0YWlsEhIK",
+            "BGNvZGUYByABKAVSBGNvZGUSHAoJdW5jaGFuZ2VkGAggASgIUgl1bmNoYW5n",
+            "ZWQiegoFU3RhdGUSGAoUVFhfU1RBVEVfVU5TUEVDSUZJRUQQABIRCg1UWF9T",
+            "VEFURV9PUEVOEAESFgoSVFhfU1RBVEVfQ09NTUlUVEVEEAISGAoUVFhfU1RB",
+            "VEVfUk9MTEVEX0JBQ0sQAxISCg5UWF9TVEFURV9FUlJPUhAEQq0BChFjb20u",
+            "dWRiLmVudGl0eS52MUIHVHhQcm90b1ABWjlnaXRodWIuY29tL2ZhaGFyYTAy",
+            "L3VkYi9zZGsvZ28vZ2VuL3VkYi9lbnRpdHkvdjE7ZW50aXR5djGiAgNVRViq",
+            "Ag1VZGIuRW50aXR5LlYxygINVWRiXEVudGl0eVxWMeICGVVkYlxHUEJNZXRh",
+            "ZGF0YVxFbnRpdHlcVjHqAg9VZGI6OkVudGl0eTo6VjFiBnByb3RvMw=="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::Google.Protobuf.WellKnownTypes.StructReflection.Descriptor, global::Udb.Entity.V1.ContextReflection.Descriptor, global::Udb.Entity.V1.VectorReflection.Descriptor, global::Udb.Entity.V1.RelationalReflection.Descriptor, global::Udb.Entity.V1.ConsistencyReflection.Descriptor, global::Udb.Entity.V1.ErrorReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Entity.V1.Mutation), global::Udb.Entity.V1.Mutation.Parser, new[]{ "Context", "TxId", "Operation", "MessageType", "RecordJson", "Payload", "Filter", "Collection", "VectorPoints", "Commit", "Rollback", "Bucket", "ObjectKey", "ObjectData", "ContentType", "IdempotencyKey", "Changes", "Increments", "Expected", "CdcRequired", "RequireAffected", "ConflictFields" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Entity.V1.TxStatus), global::Udb.Entity.V1.TxStatus.Parser, new[]{ "State", "TxId", "MutationId", "Message", "WriteReceipt", "ErrorDetail", "Code" }, null, new[]{ typeof(global::Udb.Entity.V1.TxStatus.Types.State) }, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Entity.V1.Mutation), global::Udb.Entity.V1.Mutation.Parser, new[]{ "Context", "TxId", "Operation", "MessageType", "RecordJson", "Payload", "Filter", "Collection", "VectorPoints", "Commit", "Rollback", "Bucket", "ObjectKey", "ObjectData", "ContentType", "IdempotencyKey", "Changes", "Increments", "Expected", "CdcRequired", "RequireAffected", "ConflictFields", "SkipUnchanged" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Udb.Entity.V1.TxStatus), global::Udb.Entity.V1.TxStatus.Parser, new[]{ "State", "TxId", "MutationId", "Message", "WriteReceipt", "ErrorDetail", "Code", "Unchanged" }, null, new[]{ typeof(global::Udb.Entity.V1.TxStatus.Types.State) }, null, null)
           }));
     }
     #endregion
@@ -131,6 +132,7 @@ namespace Udb.Entity.V1 {
       cdcRequired_ = other.cdcRequired_;
       requireAffected_ = other.requireAffected_;
       conflictFields_ = other.conflictFields_.Clone();
+      skipUnchanged_ = other.skipUnchanged_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -462,6 +464,23 @@ namespace Udb.Entity.V1 {
       get { return conflictFields_; }
     }
 
+    /// <summary>Field number for the "skip_unchanged" field.</summary>
+    public const int SkipUnchangedFieldNumber = 23;
+    private bool skipUnchanged_;
+    /// <summary>
+    /// As UpsertRequest.skip_unchanged and UpdateRequest.skip_unchanged: only an
+    /// upsert or update may set it, and its status then has `unchanged` set. No
+    /// change event is made for an unchanged row, also under `cdc_required`.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool SkipUnchanged {
+      get { return skipUnchanged_; }
+      set {
+        skipUnchanged_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -499,6 +518,7 @@ namespace Udb.Entity.V1 {
       if (CdcRequired != other.CdcRequired) return false;
       if (RequireAffected != other.RequireAffected) return false;
       if(!conflictFields_.Equals(other.conflictFields_)) return false;
+      if (SkipUnchanged != other.SkipUnchanged) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -528,6 +548,7 @@ namespace Udb.Entity.V1 {
       if (CdcRequired != false) hash ^= CdcRequired.GetHashCode();
       if (RequireAffected != 0) hash ^= RequireAffected.GetHashCode();
       hash ^= conflictFields_.GetHashCode();
+      if (SkipUnchanged != false) hash ^= SkipUnchanged.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -625,6 +646,10 @@ namespace Udb.Entity.V1 {
         output.WriteUInt32(RequireAffected);
       }
       conflictFields_.WriteTo(output, _repeated_conflictFields_codec);
+      if (SkipUnchanged != false) {
+        output.WriteRawTag(184, 1);
+        output.WriteBool(SkipUnchanged);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -714,6 +739,10 @@ namespace Udb.Entity.V1 {
         output.WriteUInt32(RequireAffected);
       }
       conflictFields_.WriteTo(ref output, _repeated_conflictFields_codec);
+      if (SkipUnchanged != false) {
+        output.WriteRawTag(184, 1);
+        output.WriteBool(SkipUnchanged);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -784,6 +813,9 @@ namespace Udb.Entity.V1 {
         size += 2 + pb::CodedOutputStream.ComputeUInt32Size(RequireAffected);
       }
       size += conflictFields_.CalculateSize(_repeated_conflictFields_codec);
+      if (SkipUnchanged != false) {
+        size += 2 + 1;
+      }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
       }
@@ -871,6 +903,9 @@ namespace Udb.Entity.V1 {
         RequireAffected = other.RequireAffected;
       }
       conflictFields_.Add(other.conflictFields_);
+      if (other.SkipUnchanged != false) {
+        SkipUnchanged = other.SkipUnchanged;
+      }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
 
@@ -991,6 +1026,10 @@ namespace Udb.Entity.V1 {
           }
           case 178: {
             conflictFields_.AddEntriesFrom(input, _repeated_conflictFields_codec);
+            break;
+          }
+          case 184: {
+            SkipUnchanged = input.ReadBool();
             break;
           }
         }
@@ -1115,6 +1154,10 @@ namespace Udb.Entity.V1 {
             conflictFields_.AddEntriesFrom(ref input, _repeated_conflictFields_codec);
             break;
           }
+          case 184: {
+            SkipUnchanged = input.ReadBool();
+            break;
+          }
         }
       }
     }
@@ -1164,6 +1207,7 @@ namespace Udb.Entity.V1 {
       writeReceipt_ = other.writeReceipt_ != null ? other.writeReceipt_.Clone() : null;
       errorDetail_ = other.errorDetail_ != null ? other.errorDetail_.Clone() : null;
       code_ = other.code_;
+      unchanged_ = other.unchanged_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -1268,6 +1312,22 @@ namespace Udb.Entity.V1 {
       }
     }
 
+    /// <summary>Field number for the "unchanged" field.</summary>
+    public const int UnchangedFieldNumber = 8;
+    private bool unchanged_;
+    /// <summary>
+    /// The mutation asked for `skip_unchanged` and its row already held every
+    /// value sent: nothing was written for it.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Unchanged {
+      get { return unchanged_; }
+      set {
+        unchanged_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -1290,6 +1350,7 @@ namespace Udb.Entity.V1 {
       if (!object.Equals(WriteReceipt, other.WriteReceipt)) return false;
       if (!object.Equals(ErrorDetail, other.ErrorDetail)) return false;
       if (Code != other.Code) return false;
+      if (Unchanged != other.Unchanged) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -1304,6 +1365,7 @@ namespace Udb.Entity.V1 {
       if (writeReceipt_ != null) hash ^= WriteReceipt.GetHashCode();
       if (errorDetail_ != null) hash ^= ErrorDetail.GetHashCode();
       if (Code != 0) hash ^= Code.GetHashCode();
+      if (Unchanged != false) hash ^= Unchanged.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -1350,6 +1412,10 @@ namespace Udb.Entity.V1 {
         output.WriteRawTag(56);
         output.WriteInt32(Code);
       }
+      if (Unchanged != false) {
+        output.WriteRawTag(64);
+        output.WriteBool(Unchanged);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -1388,6 +1454,10 @@ namespace Udb.Entity.V1 {
         output.WriteRawTag(56);
         output.WriteInt32(Code);
       }
+      if (Unchanged != false) {
+        output.WriteRawTag(64);
+        output.WriteBool(Unchanged);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -1418,6 +1488,9 @@ namespace Udb.Entity.V1 {
       }
       if (Code != 0) {
         size += 1 + pb::CodedOutputStream.ComputeInt32Size(Code);
+      }
+      if (Unchanged != false) {
+        size += 1 + 1;
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -1457,6 +1530,9 @@ namespace Udb.Entity.V1 {
       }
       if (other.Code != 0) {
         Code = other.Code;
+      }
+      if (other.Unchanged != false) {
+        Unchanged = other.Unchanged;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -1511,6 +1587,10 @@ namespace Udb.Entity.V1 {
             Code = input.ReadInt32();
             break;
           }
+          case 64: {
+            Unchanged = input.ReadBool();
+            break;
+          }
         }
       }
     #endif
@@ -1562,6 +1642,10 @@ namespace Udb.Entity.V1 {
           }
           case 56: {
             Code = input.ReadInt32();
+            break;
+          }
+          case 64: {
+            Unchanged = input.ReadBool();
             break;
           }
         }

@@ -1856,6 +1856,11 @@ export class UdbProject {
     this.sharedMeta.tenantId = tenantId;
   }
 
+  /** The client's setting, read by the generated tables. */
+  get strictOmittedFields(): boolean {
+    return this.config.strictOmittedFields ?? false;
+  }
+
   /** A typed entity handle bound to a DataBroker message type. Hides
    *  `record_json`/`conflict_fields`/Struct-filter/decode. The key (and optional
    *  tenant/project field names) come from `opts` or, when omitted, from the

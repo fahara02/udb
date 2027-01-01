@@ -31,6 +31,13 @@ class ListServiceAccountTenantMembershipsRequest extends \Google\Protobuf\Intern
      * Generated from protobuf field <code>string page_token = 3 [json_name = "pageToken"];</code>
      */
     protected $page_token = '';
+    /**
+     * List the every-tenant declarations instead of one tenant's memberships
+     * (platform admin only; leave target_tenant_id empty).
+     *
+     * Generated from protobuf field <code>bool every_tenant = 4 [json_name = "everyTenant"];</code>
+     */
+    protected $every_tenant = false;
 
     /**
      * Constructor.
@@ -44,6 +51,9 @@ class ListServiceAccountTenantMembershipsRequest extends \Google\Protobuf\Intern
      *     @type int $page_size
      *     @type string $page_token
      *           Opaque continuation token from a previous response.
+     *     @type bool $every_tenant
+     *           List the every-tenant declarations instead of one tenant's memberships
+     *           (platform admin only; leave target_tenant_id empty).
      * }
      */
     public function __construct($data = NULL) {
@@ -123,6 +133,34 @@ class ListServiceAccountTenantMembershipsRequest extends \Google\Protobuf\Intern
     {
         GPBUtil::checkString($var, True);
         $this->page_token = $var;
+
+        return $this;
+    }
+
+    /**
+     * List the every-tenant declarations instead of one tenant's memberships
+     * (platform admin only; leave target_tenant_id empty).
+     *
+     * Generated from protobuf field <code>bool every_tenant = 4 [json_name = "everyTenant"];</code>
+     * @return bool
+     */
+    public function getEveryTenant()
+    {
+        return $this->every_tenant;
+    }
+
+    /**
+     * List the every-tenant declarations instead of one tenant's memberships
+     * (platform admin only; leave target_tenant_id empty).
+     *
+     * Generated from protobuf field <code>bool every_tenant = 4 [json_name = "everyTenant"];</code>
+     * @param bool $var
+     * @return $this
+     */
+    public function setEveryTenant($var)
+    {
+        GPBUtil::checkBool($var);
+        $this->every_tenant = $var;
 
         return $this;
     }

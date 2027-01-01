@@ -25,6 +25,8 @@ use Google\Protobuf\RepeatedField;
  *   (`{action, max_age_seconds, factors}`), checked by CheckStepUp.
  * * `device_sign_in_enabled` lets devices without a browser ask a signed-in
  *   person of the tenant to sign them in (StartDeviceAuthorization).
+ * * `pin_min_length` and `pin_max_attempts` rule the quick-unlock PIN
+ *   (SetQuickUnlockPin / VerifyQuickUnlockPin).
  * Written only by PutTenantAuthPolicy, by an administrator of the tenant.
  * `revision` grows on every write so a writer can refuse to overwrite a change
  * it has not seen.
@@ -95,6 +97,18 @@ class TenantAuthPolicy extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>bool device_sign_in_enabled = 10 [json_name = "deviceSignInEnabled", (.udb.core.common.v1.pg_column) = {</code>
      */
     protected $device_sign_in_enabled = false;
+    /**
+     * Fewest digits a new quick-unlock PIN may have: 4 (default) to 12.
+     *
+     * Generated from protobuf field <code>int32 pin_min_length = 11 [json_name = "pinMinLength", (.udb.core.common.v1.pg_column) = {</code>
+     */
+    protected $pin_min_length = 0;
+    /**
+     * Wrong PINs after which the PIN is locked: 3 to 10, default 5.
+     *
+     * Generated from protobuf field <code>int32 pin_max_attempts = 12 [json_name = "pinMaxAttempts", (.udb.core.common.v1.pg_column) = {</code>
+     */
+    protected $pin_max_attempts = 0;
 
     /**
      * Constructor.
@@ -125,6 +139,10 @@ class TenantAuthPolicy extends \Google\Protobuf\Internal\Message
      *     @type bool $device_sign_in_enabled
      *           true: people of the tenant can approve device sign-ins. false (default):
      *           StartDeviceAuthorization is refused.
+     *     @type int $pin_min_length
+     *           Fewest digits a new quick-unlock PIN may have: 4 (default) to 12.
+     *     @type int $pin_max_attempts
+     *           Wrong PINs after which the PIN is locked: 3 to 10, default 5.
      * }
      */
     public function __construct($data = NULL) {
@@ -410,6 +428,58 @@ class TenantAuthPolicy extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkBool($var);
         $this->device_sign_in_enabled = $var;
+
+        return $this;
+    }
+
+    /**
+     * Fewest digits a new quick-unlock PIN may have: 4 (default) to 12.
+     *
+     * Generated from protobuf field <code>int32 pin_min_length = 11 [json_name = "pinMinLength", (.udb.core.common.v1.pg_column) = {</code>
+     * @return int
+     */
+    public function getPinMinLength()
+    {
+        return $this->pin_min_length;
+    }
+
+    /**
+     * Fewest digits a new quick-unlock PIN may have: 4 (default) to 12.
+     *
+     * Generated from protobuf field <code>int32 pin_min_length = 11 [json_name = "pinMinLength", (.udb.core.common.v1.pg_column) = {</code>
+     * @param int $var
+     * @return $this
+     */
+    public function setPinMinLength($var)
+    {
+        GPBUtil::checkInt32($var);
+        $this->pin_min_length = $var;
+
+        return $this;
+    }
+
+    /**
+     * Wrong PINs after which the PIN is locked: 3 to 10, default 5.
+     *
+     * Generated from protobuf field <code>int32 pin_max_attempts = 12 [json_name = "pinMaxAttempts", (.udb.core.common.v1.pg_column) = {</code>
+     * @return int
+     */
+    public function getPinMaxAttempts()
+    {
+        return $this->pin_max_attempts;
+    }
+
+    /**
+     * Wrong PINs after which the PIN is locked: 3 to 10, default 5.
+     *
+     * Generated from protobuf field <code>int32 pin_max_attempts = 12 [json_name = "pinMaxAttempts", (.udb.core.common.v1.pg_column) = {</code>
+     * @param int $var
+     * @return $this
+     */
+    public function setPinMaxAttempts($var)
+    {
+        GPBUtil::checkInt32($var);
+        $this->pin_max_attempts = $var;
 
         return $this;
     }

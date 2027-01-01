@@ -1198,6 +1198,308 @@ service AuthnService {
     };
   }
 
+  // Set or replace the caller's own quick-unlock PIN, after the current password
+  // or a fresh second factor. People only. Needs no scope: it is the caller's
+  // own account.
+  rpc SetQuickUnlockPin(SetQuickUnlockPinRequest) returns (SetQuickUnlockPinResponse) {
+    option (udb.core.common.v1.operation_kind) = OPERATION_KIND_MUTATION;
+    option (udb.core.common.v1.endpoint_security) = {
+      mode: AUTH_MODE_BEARER
+      scopes: "udb:authn:quick-unlock"
+      allowed_credential_types: CREDENTIAL_TYPE_BEARER_JWT
+      allowed_credential_types: CREDENTIAL_TYPE_SESSION
+      abuse_policy_ref: "authn.quick_unlock.abuse"
+      decision_resource: "authn.SetQuickUnlockPin"
+      request_context_required: true
+      tenant_required: true
+    };
+    option (udb.core.common.v1.sdk_surface) = {
+      include_in_facade: true
+      method_alias: "set_quick_unlock_pin" rest_operation_id: "setQuickUnlockPin"
+      required_credential_provider: "udb"
+      default_deadline_ms: 30000
+      default_max_attempts: 1
+      server_only: true
+      boilerplate_recipe_tags: "auth"
+      generate_minimal_example: true
+    };
+    option (udb.core.common.v1.method_cli_scaffold) = {
+      scaffold_package: "auth"
+      import_path: "udb/native/auth"
+      required_env: "UDB_NATIVE_SERVICES_ENABLED"
+      required_env: "UDB_GRPC_TARGET"
+      generated_files: "udb.native.auth.set_quick_unlock_pin.boilerplate"
+      route_name: "set_quick_unlock_pin"
+      middleware_name: "udb_auth"
+      required_native_services: "authn"
+      secret_placeholders: "UDB_API_KEY"
+      smoke_test_command: "udb native smoke"
+    };
+    option (udb.core.common.v1.method_dependency_contract) = {
+      required_native_services: "authn"
+      required_backends: "postgres"
+      required_env: "UDB_NATIVE_SERVICES_ENABLED"
+      required_env: "UDB_GRPC_TARGET"
+    };
+    option (udb.core.common.v1.method_event_contract) = {
+      event_type: "authn.SetQuickUnlockPin"
+      outbox_topic: "authn.events"
+      partition_key_field: "tenant_id"
+      payload_redaction_profile: "standard"
+      delivery_guarantee: "at_least_once"
+      replay_compatibility: "stable"
+    };
+    option (udb.core.common.v1.rest_contract) = {
+      response_envelope: true
+      api_error: true
+      explicit_nulls: true
+    };
+    option (google.api.http) = {
+      post: "/v1/auth/quick-unlock-pin:set"
+      body: "*"
+    };
+  }
+
+  // Whether the calling, open session may be unlocked. Never signs anybody in,
+  // issues or extends no token, is no second factor and no step-up. Wrong tries
+  // are counted in the database; at the tenant's limit the PIN is locked until a
+  // new full sign-in or an admin reset.
+  rpc VerifyQuickUnlockPin(VerifyQuickUnlockPinRequest) returns (VerifyQuickUnlockPinResponse) {
+    option (udb.core.common.v1.operation_kind) = OPERATION_KIND_MUTATION;
+    option (udb.core.common.v1.endpoint_security) = {
+      mode: AUTH_MODE_BEARER
+      scopes: "udb:authn:quick-unlock"
+      allowed_credential_types: CREDENTIAL_TYPE_BEARER_JWT
+      allowed_credential_types: CREDENTIAL_TYPE_SESSION
+      abuse_policy_ref: "authn.quick_unlock.abuse"
+      decision_resource: "authn.VerifyQuickUnlockPin"
+      request_context_required: true
+      tenant_required: true
+    };
+    option (udb.core.common.v1.sdk_surface) = {
+      include_in_facade: true
+      method_alias: "verify_quick_unlock_pin" rest_operation_id: "verifyQuickUnlockPin"
+      required_credential_provider: "udb"
+      default_deadline_ms: 30000
+      default_max_attempts: 1
+      server_only: true
+      boilerplate_recipe_tags: "auth"
+      generate_minimal_example: true
+    };
+    option (udb.core.common.v1.method_cli_scaffold) = {
+      scaffold_package: "auth"
+      import_path: "udb/native/auth"
+      required_env: "UDB_NATIVE_SERVICES_ENABLED"
+      required_env: "UDB_GRPC_TARGET"
+      generated_files: "udb.native.auth.verify_quick_unlock_pin.boilerplate"
+      route_name: "verify_quick_unlock_pin"
+      middleware_name: "udb_auth"
+      required_native_services: "authn"
+      secret_placeholders: "UDB_API_KEY"
+      smoke_test_command: "udb native smoke"
+    };
+    option (udb.core.common.v1.method_dependency_contract) = {
+      required_native_services: "authn"
+      required_backends: "postgres"
+      required_env: "UDB_NATIVE_SERVICES_ENABLED"
+      required_env: "UDB_GRPC_TARGET"
+    };
+    option (udb.core.common.v1.method_event_contract) = {
+      event_type: "authn.VerifyQuickUnlockPin"
+      outbox_topic: "authn.events"
+      partition_key_field: "tenant_id"
+      payload_redaction_profile: "standard"
+      delivery_guarantee: "at_least_once"
+      replay_compatibility: "stable"
+    };
+    option (udb.core.common.v1.rest_contract) = {
+      response_envelope: true
+      api_error: true
+      explicit_nulls: true
+    };
+    option (google.api.http) = {
+      post: "/v1/auth/quick-unlock-pin:verify"
+      body: "*"
+    };
+  }
+
+  // Remove the caller's own quick-unlock PIN.
+  rpc RemoveQuickUnlockPin(RemoveQuickUnlockPinRequest) returns (RemoveQuickUnlockPinResponse) {
+    option (udb.core.common.v1.operation_kind) = OPERATION_KIND_DESTRUCTIVE;
+    option (udb.core.common.v1.endpoint_security) = {
+      mode: AUTH_MODE_BEARER
+      scopes: "udb:authn:quick-unlock"
+      allowed_credential_types: CREDENTIAL_TYPE_BEARER_JWT
+      allowed_credential_types: CREDENTIAL_TYPE_SESSION
+      decision_resource: "authn.RemoveQuickUnlockPin"
+      request_context_required: true
+      tenant_required: true
+    };
+    option (udb.core.common.v1.sdk_surface) = {
+      include_in_facade: true
+      method_alias: "remove_quick_unlock_pin" rest_operation_id: "removeQuickUnlockPin"
+      required_credential_provider: "udb"
+      default_deadline_ms: 30000
+      default_max_attempts: 1
+      server_only: true
+      boilerplate_recipe_tags: "auth"
+      generate_minimal_example: true
+    };
+    option (udb.core.common.v1.method_cli_scaffold) = {
+      scaffold_package: "auth"
+      import_path: "udb/native/auth"
+      required_env: "UDB_NATIVE_SERVICES_ENABLED"
+      required_env: "UDB_GRPC_TARGET"
+      generated_files: "udb.native.auth.remove_quick_unlock_pin.boilerplate"
+      route_name: "remove_quick_unlock_pin"
+      middleware_name: "udb_auth"
+      required_native_services: "authn"
+      secret_placeholders: "UDB_API_KEY"
+      smoke_test_command: "udb native smoke"
+    };
+    option (udb.core.common.v1.method_dependency_contract) = {
+      required_native_services: "authn"
+      required_backends: "postgres"
+      required_env: "UDB_NATIVE_SERVICES_ENABLED"
+      required_env: "UDB_GRPC_TARGET"
+    };
+    option (udb.core.common.v1.method_event_contract) = {
+      event_type: "authn.RemoveQuickUnlockPin"
+      outbox_topic: "authn.events"
+      partition_key_field: "tenant_id"
+      payload_redaction_profile: "standard"
+      delivery_guarantee: "at_least_once"
+      replay_compatibility: "stable"
+    };
+    option (udb.core.common.v1.rest_contract) = {
+      response_envelope: true
+      api_error: true
+      explicit_nulls: true
+    };
+    option (google.api.http) = {
+      post: "/v1/auth/quick-unlock-pin:remove"
+      body: "*"
+    };
+  }
+
+  // A tenant admin clears a person's PIN. The admin never sets or learns one.
+  rpc AdminResetQuickUnlockPin(AdminResetQuickUnlockPinRequest) returns (AdminResetQuickUnlockPinResponse) {
+    option (udb.core.common.v1.operation_kind) = OPERATION_KIND_DESTRUCTIVE;
+    option (udb.core.common.v1.endpoint_security) = {
+      mode: AUTH_MODE_BEARER
+      scopes: "udb:authn:admin-reset-quick-unlock-pin"
+      allowed_credential_types: CREDENTIAL_TYPE_BEARER_JWT
+      allowed_credential_types: CREDENTIAL_TYPE_SESSION
+      decision_resource: "authn.AdminResetQuickUnlockPin"
+      request_context_required: true
+      tenant_required: true
+    };
+    option (udb.core.common.v1.sdk_surface) = {
+      include_in_facade: true
+      method_alias: "admin_reset_quick_unlock_pin" rest_operation_id: "adminResetQuickUnlockPin"
+      required_credential_provider: "udb"
+      default_deadline_ms: 30000
+      default_max_attempts: 1
+      server_only: true
+      boilerplate_recipe_tags: "auth"
+      generate_minimal_example: true
+    };
+    option (udb.core.common.v1.method_cli_scaffold) = {
+      scaffold_package: "auth"
+      import_path: "udb/native/auth"
+      required_env: "UDB_NATIVE_SERVICES_ENABLED"
+      required_env: "UDB_GRPC_TARGET"
+      generated_files: "udb.native.auth.admin_reset_quick_unlock_pin.boilerplate"
+      route_name: "admin_reset_quick_unlock_pin"
+      middleware_name: "udb_auth"
+      required_native_services: "authn"
+      secret_placeholders: "UDB_API_KEY"
+      smoke_test_command: "udb native smoke"
+    };
+    option (udb.core.common.v1.method_dependency_contract) = {
+      required_native_services: "authn"
+      required_backends: "postgres"
+      required_env: "UDB_NATIVE_SERVICES_ENABLED"
+      required_env: "UDB_GRPC_TARGET"
+    };
+    option (udb.core.common.v1.method_event_contract) = {
+      event_type: "authn.AdminResetQuickUnlockPin"
+      outbox_topic: "authn.events"
+      partition_key_field: "tenant_id"
+      payload_redaction_profile: "standard"
+      delivery_guarantee: "at_least_once"
+      replay_compatibility: "stable"
+    };
+    option (udb.core.common.v1.rest_contract) = {
+      response_envelope: true
+      api_error: true
+      explicit_nulls: true
+    };
+    option (google.api.http) = {
+      post: "/v1/auth/users/{user_id}/quick-unlock-pin:reset"
+      body: "*"
+    };
+  }
+
+  // Whether a PIN is set and locked: the person's own, or for a tenant admin
+  // another person's. Never the hash.
+  rpc GetQuickUnlockPinStatus(GetQuickUnlockPinStatusRequest) returns (GetQuickUnlockPinStatusResponse) {
+    option (udb.core.common.v1.operation_kind) = OPERATION_KIND_READ_ONLY;
+    option (udb.core.common.v1.endpoint_security) = {
+      mode: AUTH_MODE_BEARER
+      scopes: "udb:authn:read-quick-unlock-pin"
+      allowed_credential_types: CREDENTIAL_TYPE_BEARER_JWT
+      allowed_credential_types: CREDENTIAL_TYPE_SESSION
+      decision_resource: "authn.GetQuickUnlockPinStatus"
+      request_context_required: true
+      tenant_required: true
+    };
+    option (udb.core.common.v1.sdk_surface) = {
+      include_in_facade: true
+      method_alias: "get_quick_unlock_pin_status" rest_operation_id: "getQuickUnlockPinStatus"
+      required_credential_provider: "udb"
+      default_deadline_ms: 30000
+      default_max_attempts: 1
+      server_only: true
+      boilerplate_recipe_tags: "auth"
+      generate_minimal_example: true
+    };
+    option (udb.core.common.v1.method_cli_scaffold) = {
+      scaffold_package: "auth"
+      import_path: "udb/native/auth"
+      required_env: "UDB_NATIVE_SERVICES_ENABLED"
+      required_env: "UDB_GRPC_TARGET"
+      generated_files: "udb.native.auth.get_quick_unlock_pin_status.boilerplate"
+      route_name: "get_quick_unlock_pin_status"
+      middleware_name: "udb_auth"
+      required_native_services: "authn"
+      secret_placeholders: "UDB_API_KEY"
+      smoke_test_command: "udb native smoke"
+    };
+    option (udb.core.common.v1.method_dependency_contract) = {
+      required_native_services: "authn"
+      required_backends: "postgres"
+      required_env: "UDB_NATIVE_SERVICES_ENABLED"
+      required_env: "UDB_GRPC_TARGET"
+    };
+    option (udb.core.common.v1.method_event_contract) = {
+      event_type: "authn.GetQuickUnlockPinStatus"
+      outbox_topic: "authn.events"
+      partition_key_field: "tenant_id"
+      payload_redaction_profile: "standard"
+      delivery_guarantee: "at_least_once"
+      replay_compatibility: "stable"
+    };
+    option (udb.core.common.v1.rest_contract) = {
+      response_envelope: true
+      api_error: true
+      explicit_nulls: true
+    };
+    option (google.api.http) = {
+      get: "/v1/auth/quick-unlock-pin"
+    };
+  }
+
   // ── Session management ───────────────────────────────────────────────────
   rpc CreateSession(CreateSessionRequest) returns (CreateSessionResponse) {
     option (udb.core.common.v1.operation_kind) = OPERATION_KIND_MUTATION;
@@ -5052,6 +5354,13 @@ message CreateServiceAccountTenantMembershipRequest {
   // instead of refusing the approval. How a scope change reaches a standing
   // membership.
   bool replace_active = 8;
+  // Approve the account in EVERY tenant: each tenant that exists now and each
+  // one CreateTenant adds later (in the same transaction as the tenant).
+  // Platform admin only; leave target_tenant_id empty. The scopes must be held
+  // by the account's home grant. A tenant whose approval from such a
+  // declaration was revoked stays revoked, and an approval a tenant made itself
+  // is left as it is.
+  bool every_tenant = 9;
 }
 
 message CreateServiceAccountTenantMembershipResponse {
@@ -5068,6 +5377,10 @@ message CreateServiceAccountTenantMembershipResponse {
   string message = 2;
   // Error information if operation failed
   udb.core.common.v1.ApiError error = 3;
+  // With every_tenant: how many existing tenants got the approval now, and how
+  // many were left as they are (own approval, or revoked earlier).
+  int32 tenants_applied = 4;
+  int32 tenants_skipped = 5;
 }
 
 message ListServiceAccountTenantMembershipsRequest {
@@ -5086,6 +5399,9 @@ message ListServiceAccountTenantMembershipsRequest {
   int32 page_size = 2;
   // Opaque continuation token from a previous response.
   string page_token = 3;
+  // List the every-tenant declarations instead of one tenant's memberships
+  // (platform admin only; leave target_tenant_id empty).
+  bool every_tenant = 4;
 }
 
 message ListServiceAccountTenantMembershipsResponse {
@@ -5152,6 +5468,10 @@ message RevokeServiceAccountTenantMembershipRequest {
   string target_tenant_id = 1;
   string membership_id = 2;
   string reason = 3;
+  // Revoke an every-tenant declaration (platform admin only; leave
+  // target_tenant_id empty). New tenants no longer get the account; approvals
+  // already made in existing tenants stay until they are revoked there.
+  bool every_tenant = 4;
 }
 
 message RevokeServiceAccountTenantMembershipResponse {

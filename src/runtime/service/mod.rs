@@ -5232,6 +5232,7 @@ mod handlers_resource;
 mod handlers_stores;
 mod handlers_tx;
 mod handlers_vector;
+pub(crate) mod schema_permission;
 
 #[tonic::async_trait]
 

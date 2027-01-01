@@ -44,7 +44,11 @@ type MutationResponse struct {
 	// Opaque + monotonically increasing; feed it back as
 	// `UpdateRequest.expected_revision` / `DeleteRequest.expected_revision` for
 	// optimistic-concurrency (compare-and-swap) writes.
-	Revision      string `protobuf:"bytes,12,opt,name=revision,proto3" json:"revision,omitempty"`
+	Revision string `protobuf:"bytes,12,opt,name=revision,proto3" json:"revision,omitempty"`
+	// The request asked for `skip_unchanged` and the row already held every value
+	// sent: nothing was written, `affected_rows` is 0 and `revision` is the
+	// current one (empty when the row has none yet).
+	Unchanged     bool `protobuf:"varint,13,opt,name=unchanged,proto3" json:"unchanged,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -163,11 +167,18 @@ func (x *MutationResponse) GetRevision() string {
 	return ""
 }
 
+func (x *MutationResponse) GetUnchanged() bool {
+	if x != nil {
+		return x.Unchanged
+	}
+	return false
+}
+
 var File_udb_entity_v1_mutation_proto protoreflect.FileDescriptor
 
 const file_udb_entity_v1_mutation_proto_rawDesc = "" +
 	"\n" +
-	"\x1cudb/entity/v1/mutation.proto\x12\rudb.entity.v1\x1a\x1dudb/entity/v1/operation.proto\x1a\x1fudb/entity/v1/consistency.proto\"\xe6\x04\n" +
+	"\x1cudb/entity/v1/mutation.proto\x12\rudb.entity.v1\x1a\x1dudb/entity/v1/operation.proto\x1a\x1fudb/entity/v1/consistency.proto\"\x84\x05\n" +
 	"\x10MutationResponse\x12\x1f\n" +
 	"\vmutation_id\x18\x01 \x01(\tR\n" +
 	"mutationId\x12!\n" +
@@ -183,7 +194,8 @@ const file_udb_entity_v1_mutation_proto_rawDesc = "" +
 	"\bwarnings\x18\n" +
 	" \x03(\v2\x1f.udb.entity.v1.OperationWarningR\bwarnings\x12@\n" +
 	"\rwrite_receipt\x18\v \x01(\v2\x1b.udb.entity.v1.WriteReceiptR\fwriteReceipt\x12\x1a\n" +
-	"\brevision\x18\f \x01(\tR\brevision\x1a;\n" +
+	"\brevision\x18\f \x01(\tR\brevision\x12\x1c\n" +
+	"\tunchanged\x18\r \x01(\bR\tunchanged\x1a;\n" +
 	"\rMetadataEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\xb3\x01\n" +

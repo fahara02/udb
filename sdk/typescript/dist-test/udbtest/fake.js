@@ -869,10 +869,14 @@ class Fake {
         if (insertOnly && ((req.conflict_fields ?? []).length > 0 || hasFields(req.expected))) {
             throw (0, refusal_1.refuse)(codes.INVALID_ARGUMENT, "", "Insert does not accept conflict_fields or expected");
         }
+        if (insertOnly && req.skip_unchanged) {
+            throw (0, refusal_1.refuse)(codes.INVALID_ARGUMENT, "", "Insert creates a new row and has none to compare; use Upsert");
+        }
         const entity = this.entity(req.message_type);
         const record = entity.normalize(req.payload ? struct(req.payload) : decodeObject(req.record_json));
         entity.bindRecordScope(record, identity);
         entity.conflictFields(req.conflict_fields ?? []);
+        const sent = { ...record };
         entity.defaults(record);
         const key = entity.keyOf(record);
         const byTenant = this.rowsByType.get(entity.messageType);
@@ -902,6 +906,17 @@ class Fake {
                 throw (0, refusal_1.refuse)(codes.FAILED_PRECONDITION, "UDB_CAS_ROW_MISSING", "compare-and-swap precondition failed: the target row does not exist");
             if (!(0, filter_1.holds)(current, expected))
                 throw (0, refusal_1.refuse)(codes.FAILED_PRECONDITION, "UDB_CAS_CONFLICT", "compare-and-swap precondition failed: a field did not match the current row");
+        }
+        if (req.skip_unchanged) {
+            this.mayCompare(entity, identity, sent);
+            if (entity.tenantColumn)
+                delete sent[entity.tenantColumn];
+            if (entity.projectColumn)
+                delete sent[entity.projectColumn];
+            const stored = table.get(key);
+            if (stored && entity.live(stored) && (0, filter_1.holds)(stored, sent)) {
+                return { mutation_id: key, affected_rows: 0, unchanged: true, revision: this.revision(identity, entity, key) };
+            }
         }
         if (entity.softDelete && !insertOnly && !(entity.softDelete in record))
             record[entity.softDelete] = null;
@@ -948,6 +963,30 @@ class Fake {
         }
         return keys;
     }
+    /** Whether the filter pins one declared key by equality and says nothing else,
+     *  apart from the caller's own tenant and project. */
+    exactKey(entity, filter) {
+        try {
+            entity.validateCasKey(filter);
+        }
+        catch {
+            return false;
+        }
+        const named = Object.keys(filter).filter((name) => name !== entity.tenantColumn && name !== entity.projectColumn);
+        const keys = [entity.primaryKey, ...entity.unique.filter((unique) => !unique.where).map((unique) => unique.columns)];
+        return keys.some((key) => key.length > 0 && named.every((name) => key.includes(name)));
+    }
+    /** A comparison tells whether the stored value is the same, so a protected column
+     *  needs the scope that reads it. */
+    mayCompare(entity, identity, sent) {
+        if (hasScope(identity, "udb:pii:read"))
+            return;
+        for (const name of Object.keys(sent)) {
+            const field = entity.columns.get(name);
+            if (field && (field.pii || field.encrypted || field.column?.encrypted))
+                throw missingScopeRefusal("udb:pii:read");
+        }
+    }
     update(identity, req) {
         const tenant = identity.tenantId;
         const entity = this.entity(req.message_type);
@@ -962,6 +1001,15 @@ class Fake {
         if (Object.keys(expected).length > 0)
             entity.validateCasKey(filter);
         const changes = entity.normalize(rawChanges);
+        if (req.skip_unchanged) {
+            if (increments.length > 0) {
+                throw (0, refusal_1.refuse)(codes.INVALID_ARGUMENT, "", "skip_unchanged compares fixed values; an increment always changes the row");
+            }
+            if (!this.exactKey(entity, filter)) {
+                throw (0, refusal_1.refuse)(codes.INVALID_ARGUMENT, "", "skip_unchanged needs a filter that is exactly the primary key or a declared unique key");
+            }
+            this.mayCompare(entity, identity, changes);
+        }
         const table = this.table(entity.messageType, tenant);
         const keys = this.matchedKeys(entity, identity, table, filter);
         if (Object.keys(expected).length > 0) {
@@ -974,6 +1022,9 @@ class Fake {
         this.checkRevision(identity, entity, filter, req.expected_revision);
         if (req.require_affected > 0 && keys.length !== req.require_affected) {
             throw (0, refusal_1.refuse)(codes.NOT_FOUND, "UDB_NO_ROWS_AFFECTED", "write matched a different number of rows than require_affected");
+        }
+        if (req.skip_unchanged && keys.length === 1 && (0, filter_1.holds)(table.get(keys[0]), changes)) {
+            return { affected_rows: 0, unchanged: true, revision: this.revision(identity, entity, keys[0]) };
         }
         // Build the entire statement result before publishing it. A late unique or NOT
         // NULL violation rolls back every earlier matched row, like PostgreSQL.
@@ -1244,6 +1295,8 @@ class Fake {
     }
     mutationInputs(entity, identity, operation, req) {
         const inputs = { expected: hasFields(req.expected) ? struct(req.expected) : null };
+        if (req.skip_unchanged)
+            inputs.skip_unchanged = true;
         if (operation === "bulk_upsert") {
             inputs.records = (req.records_json ?? []).map((raw) => {
                 const record = entity.normalize(decodeObject(raw));
@@ -1435,6 +1488,12 @@ class Fake {
                     field_violations: [{ field: "idempotency_key", description: "must be empty or contain no whitespace or control characters" }],
                 });
             }
+            if (m.skip_unchanged && !["upsert", "update"].includes(operation)) {
+                throw (0, refusal_1.refuse)(codes.INVALID_ARGUMENT, "", "skip_unchanged requires an upsert or update mutation", {
+                    kind: "ERROR_KIND_VALIDATION",
+                    field_violations: [{ field: `mutations[${index}].skip_unchanged`, description: "only supported on upsert and update mutations" }],
+                });
+            }
             if (Number(m.require_affected ?? 0) !== 0 && !["upsert", "update", "delete"].includes(operation)) {
                 throw (0, refusal_1.refuse)(codes.INVALID_ARGUMENT, "", "require_affected requires an upsert, update or delete mutation", {
                     kind: "ERROR_KIND_VALIDATION",
@@ -1466,6 +1525,7 @@ class Fake {
             changes: m.changes,
             increments: m.increments,
             expected: m.expected,
+            skip_unchanged: m.skip_unchanged,
         });
         inputs.require_affected = Number(m.require_affected ?? 0);
         inputs.cdc_required = Boolean(m.cdc_required);
@@ -1494,7 +1554,7 @@ class Fake {
         const response = this.applyTxMutationUnchecked(identity, m);
         const want = Number(m.require_affected ?? 0);
         const affected = Number(response.affected_rows ?? 0);
-        if (want > 0 && affected !== want) {
+        if (want > 0 && affected !== want && !response.unchanged) {
             throw (0, refusal_1.refuse)(codes.NOT_FOUND, "UDB_NO_ROWS_AFFECTED", `no external compensation was needed: the write matched ${affected} row(s) but require_affected is ${want}; nothing was changed`);
         }
         return response;
@@ -1503,9 +1563,9 @@ class Fake {
         switch (m.operation) {
             case "upsert":
             case "insert":
-                return this.write(identity, { message_type: m.message_type, record_json: m.record_json, payload: m.payload, expected: m.expected }, m.operation === "insert");
+                return this.write(identity, { message_type: m.message_type, record_json: m.record_json, payload: m.payload, expected: m.expected, skip_unchanged: m.skip_unchanged }, m.operation === "insert");
             case "update":
-                return this.update(identity, { message_type: m.message_type, filter: m.filter, changes: m.changes, expected: m.expected, increments: m.increments });
+                return this.update(identity, { message_type: m.message_type, filter: m.filter, changes: m.changes, expected: m.expected, increments: m.increments, skip_unchanged: m.skip_unchanged });
             case "delete":
                 return this.remove(identity, { message_type: m.message_type, filter: m.filter, expected: m.expected });
             case "enqueue_outbox_event": {

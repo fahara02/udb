@@ -192,4 +192,44 @@ public interface PutTenantAuthPolicyRequestOrBuilder extends
    * @return The deviceSignInEnabled.
    */
   boolean getDeviceSignInEnabled();
+
+  /**
+   * <pre>
+   * Put replaces the whole policy. Unset means 4: the fewest digits a new
+   * quick-unlock PIN may have (4 to 12).
+   * </pre>
+   *
+   * <code>optional int32 pin_min_length = 9 [json_name = "pinMinLength"];</code>
+   * @return Whether the pinMinLength field is set.
+   */
+  boolean hasPinMinLength();
+  /**
+   * <pre>
+   * Put replaces the whole policy. Unset means 4: the fewest digits a new
+   * quick-unlock PIN may have (4 to 12).
+   * </pre>
+   *
+   * <code>optional int32 pin_min_length = 9 [json_name = "pinMinLength"];</code>
+   * @return The pinMinLength.
+   */
+  int getPinMinLength();
+
+  /**
+   * <pre>
+   * Unset means 5: wrong PINs after which the PIN is locked (3 to 10).
+   * </pre>
+   *
+   * <code>optional int32 pin_max_attempts = 10 [json_name = "pinMaxAttempts"];</code>
+   * @return Whether the pinMaxAttempts field is set.
+   */
+  boolean hasPinMaxAttempts();
+  /**
+   * <pre>
+   * Unset means 5: wrong PINs after which the PIN is locked (3 to 10).
+   * </pre>
+   *
+   * <code>optional int32 pin_max_attempts = 10 [json_name = "pinMaxAttempts"];</code>
+   * @return The pinMaxAttempts.
+   */
+  int getPinMaxAttempts();
 }

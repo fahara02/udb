@@ -112,3 +112,46 @@ const id = (n) => `0190f1b2-0000-4000-8000-${String(n).padStart(12, "0")}`;
     await RunTable(hostAnswering({ affected_rows: "0", was_duplicate: true })).upsert(row);
     await strict_1.default.rejects(RunTable(hostAnswering({ affected_rows: "0", was_duplicate: false })).upsert(row), { name: "UdbNotFoundError" });
 });
+(0, node_test_1.test)("a generated table writes only a changed row and says so", async () => {
+    const requests = [];
+    const hostAnswering = (response) => ({
+        entity: () => ({
+            write: async (_rpc, _record, opts) => (requests.push(opts), response),
+            update: async (_key, _changes, opts) => (requests.push(opts), response),
+        }),
+    });
+    const row = { workflowId: id(1), workflowType: "typed" };
+    const same = RunTable(hostAnswering({ affected_rows: "0", unchanged: true }));
+    strict_1.default.equal(await same.upsertIfChanged(row), false);
+    strict_1.default.equal(await same.patchIfChanged({ workflowId: id(1) }, { currentStep: 1 }), false);
+    strict_1.default.deepEqual(requests.map((opts) => opts.skipUnchanged), [true, true]);
+    const other = RunTable(hostAnswering({ affected_rows: "1", unchanged: false }));
+    strict_1.default.equal(await other.upsertIfChanged(row), true);
+    await other.upsert(row);
+    strict_1.default.equal(requests.at(-1)?.skipUnchanged, false, "a plain upsert always writes");
+});
+(0, node_test_1.test)("a generated table says which protected columns a read left out", async () => {
+    const hostWith = (strictOmittedFields) => ({
+        strictOmittedFields,
+        entity: () => ({
+            selectPage: async () => ({
+                rows: [], nextPageToken: "", hasMore: false, total: 4, redactedFields: [], omittedFields: ["last_error"],
+            }),
+        }),
+    });
+    const warn = console.warn;
+    const warnings = [];
+    console.warn = (text) => void warnings.push(text);
+    try {
+        const page = await RunTable(hostWith(false)).select();
+        strict_1.default.deepEqual(page.omittedFields, ["last_error"]);
+        await RunTable(hostWith(false)).select();
+        strict_1.default.equal(warnings.length, 1, "one warning per entity");
+        strict_1.default.match(warnings[0], /last_error/);
+    }
+    finally {
+        console.warn = warn;
+    }
+    await strict_1.default.rejects(RunTable(hostWith(true)).select(), { name: "FieldsOmittedError" });
+    strict_1.default.equal(await RunTable(hostWith(true)).count(), 4, "a count needs no column");
+});

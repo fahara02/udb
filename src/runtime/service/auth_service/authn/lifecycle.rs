@@ -694,7 +694,7 @@ impl AuthnServiceImpl {
         request: Request<authn_pb::RevokeDeviceRequest>,
     ) -> Result<Response<authn_pb::RevokeDeviceResponse>, Status> {
         let req = request.into_inner();
-        // bug_report.md B1: validate device_id is a UUID at the boundary so a
+        // Validate device_id is a UUID at the boundary so a
         // malformed id never reaches the `WHERE {id} = $1::UUID` query (which
         // would leak a raw Postgres `22P02` error as Internal).
         Self::require_uuid_arg(&req.device_id, "device_id")?;
@@ -1714,7 +1714,7 @@ impl AuthnServiceImpl {
         request: Request<authn_pb::VerifyMfaChallengeRequest>,
     ) -> Result<Response<authn_pb::VerifyMfaChallengeResponse>, Status> {
         let req = request.into_inner();
-        // bug_report.md B1/B4: validate the id is a UUID at the boundary so a
+        // Validate the id is a UUID at the boundary so a
         // malformed challenge_id never reaches native dispatch / the
         // `WHERE {id} = $1::UUID` query (whose inner InvalidArgument was being
         // re-wrapped as Internal).

@@ -421,6 +421,13 @@ fn validate_tx_mutation_guards(mutations: &[Mutation]) -> Result<(), tonic::Stat
                 "conflict_fields requires an upsert mutation",
             ));
         }
+        if mutation.skip_unchanged && !matches!(operation.as_str(), "upsert" | "update") {
+            return Err(tx_object_invalid_field(
+                format!("mutations[{index}].skip_unchanged"),
+                "only supported on upsert and update mutations",
+                "skip_unchanged requires an upsert or update mutation",
+            ));
+        }
     }
     Ok(())
 }
@@ -640,8 +647,24 @@ impl DataBrokerRuntime {
                 }
                 Err(err) => Err(err),
             };
+            let mut unchanged = matches!(
+                &idempotency,
+                super::setup_data::RelationalTxIdempotency::Replay {
+                    unchanged: true,
+                    ..
+                }
+            );
+            let cas_check = match cas_check {
+                Ok(()) if mutation.skip_unchanged && !idempotency.is_replay() => self
+                    .tx_row_is_unchanged(&mut tx, manifest, mutation, &operation, &context)
+                    .await
+                    .map(|same| unchanged = same),
+                other => other,
+            };
             let result = if let Err(err) = cas_check {
                 Err(err)
+            } else if unchanged && !idempotency.is_replay() {
+                Ok(0)
             } else if let super::setup_data::RelationalTxIdempotency::Replay {
                 affected_rows, ..
             } = &idempotency
@@ -1142,7 +1165,8 @@ impl DataBrokerRuntime {
                     async {
                         super::setup_data::enforce_require_affected(
                             mutation.require_affected,
-                            affected,
+                            // The row is there and holds the values sent.
+                            if unchanged { 1 } else { affected },
                         )?;
                         if affected > 0 {
                             self.bump_tx_row_revision(&mut tx, manifest, mutation, &context)
@@ -1153,6 +1177,7 @@ impl DataBrokerRuntime {
                             &idempotency,
                             &mutation_id,
                             affected,
+                            unchanged,
                         )
                         .await?;
                         Ok(affected)
@@ -1177,6 +1202,7 @@ impl DataBrokerRuntime {
                         tx_id: tx_id.clone(),
                         mutation_id,
                         message: format!("{affected} row(s) affected"),
+                        unchanged,
                         ..TxStatus::default()
                     }))
                 }
@@ -1665,6 +1691,84 @@ impl DataBrokerRuntime {
             )
             .await
         }
+    }
+
+    /// Whether this upsert or update asks for `skip_unchanged` and its row already
+    /// holds every value sent: the comparison of the single write, in this
+    /// transaction, so it also sees what an earlier mutation of it wrote.
+    async fn tx_row_is_unchanged(
+        &self,
+        tx: &mut sqlx::Transaction<'_, sqlx::Postgres>,
+        manifest: &CatalogManifest,
+        mutation: &Mutation,
+        operation: &str,
+        context: &RequestContext,
+    ) -> Result<bool, tonic::Status> {
+        let table =
+            resolve_table_for_message(manifest, &mutation.message_type).map_err(|error| {
+                tx_object_invalid_field(
+                    "message_type",
+                    "must match exactly one manifest table message type",
+                    error.to_string(),
+                )
+            })?;
+        let resolver = crate::planning::broker::column_resolver(table);
+        if operation == "update" {
+            let as_json = |value: &Option<prost_types::Struct>| {
+                value
+                    .as_ref()
+                    .map(struct_to_json)
+                    .unwrap_or(JsonValue::Null)
+            };
+            let filter =
+                self.prepare_filter(table, &as_json(&mutation.filter), &context.tenant_id)?;
+            let increments: Vec<(String, f64)> = mutation
+                .increments
+                .iter()
+                .map(|increment| (increment.column.clone(), increment.delta))
+                .collect();
+            return Ok(self
+                .unchanged_update_row(
+                    tx,
+                    manifest,
+                    &mutation.message_type,
+                    &filter,
+                    &as_json(&mutation.changes),
+                    &increments,
+                    context,
+                )
+                .await?
+                .is_some());
+        }
+        let raw = mutation_record_json(mutation)?;
+        // Planned first, so a refused record is refused whether or not it changes a row.
+        let plan = build_upsert_plan(
+            manifest,
+            &UpsertPlanRequest {
+                context: context.clone(),
+                message_type: mutation.message_type.clone(),
+                record: raw.clone(),
+                conflict_fields: mutation.conflict_fields.clone(),
+                ..UpsertPlanRequest::default()
+            },
+        );
+        reject_plan(&plan.errors)?;
+        let record = crate::broker::normalize_record_keys(table, &raw);
+        crate::runtime::executor_utils::validate_client_encrypted_write(&table.columns, &record)?;
+        let key_columns: Vec<String> = if mutation.conflict_fields.is_empty() {
+            table.primary_key.clone()
+        } else {
+            mutation
+                .conflict_fields
+                .iter()
+                .map(|field| crate::planning::broker::resolve_column(&resolver, field))
+                .collect()
+        };
+        let key_values = record_values(&record, &key_columns)?;
+        Ok(self
+            .unchanged_row(tx, table, &key_columns, &key_values, &record, context)
+            .await?
+            .is_some())
     }
 
     pub async fn create_materialized_view(

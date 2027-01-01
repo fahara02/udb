@@ -68,6 +68,17 @@ class CreateServiceAccountTenantMembershipRequest extends \Google\Protobuf\Inter
      * Generated from protobuf field <code>bool replace_active = 8 [json_name = "replaceActive"];</code>
      */
     protected $replace_active = false;
+    /**
+     * Approve the account in EVERY tenant: each tenant that exists now and each
+     * one CreateTenant adds later (in the same transaction as the tenant).
+     * Platform admin only; leave target_tenant_id empty. The scopes must be held
+     * by the account's home grant. A tenant whose approval from such a
+     * declaration was revoked stays revoked, and an approval a tenant made itself
+     * is left as it is.
+     *
+     * Generated from protobuf field <code>bool every_tenant = 9 [json_name = "everyTenant"];</code>
+     */
+    protected $every_tenant = false;
 
     /**
      * Constructor.
@@ -98,6 +109,13 @@ class CreateServiceAccountTenantMembershipRequest extends \Google\Protobuf\Inter
      *           and project in the same transaction (its tokens stop validating at once)
      *           instead of refusing the approval. How a scope change reaches a standing
      *           membership.
+     *     @type bool $every_tenant
+     *           Approve the account in EVERY tenant: each tenant that exists now and each
+     *           one CreateTenant adds later (in the same transaction as the tenant).
+     *           Platform admin only; leave target_tenant_id empty. The scopes must be held
+     *           by the account's home grant. A tenant whose approval from such a
+     *           declaration was revoked stays revoked, and an approval a tenant made itself
+     *           is left as it is.
      * }
      */
     public function __construct($data = NULL) {
@@ -331,6 +349,42 @@ class CreateServiceAccountTenantMembershipRequest extends \Google\Protobuf\Inter
     {
         GPBUtil::checkBool($var);
         $this->replace_active = $var;
+
+        return $this;
+    }
+
+    /**
+     * Approve the account in EVERY tenant: each tenant that exists now and each
+     * one CreateTenant adds later (in the same transaction as the tenant).
+     * Platform admin only; leave target_tenant_id empty. The scopes must be held
+     * by the account's home grant. A tenant whose approval from such a
+     * declaration was revoked stays revoked, and an approval a tenant made itself
+     * is left as it is.
+     *
+     * Generated from protobuf field <code>bool every_tenant = 9 [json_name = "everyTenant"];</code>
+     * @return bool
+     */
+    public function getEveryTenant()
+    {
+        return $this->every_tenant;
+    }
+
+    /**
+     * Approve the account in EVERY tenant: each tenant that exists now and each
+     * one CreateTenant adds later (in the same transaction as the tenant).
+     * Platform admin only; leave target_tenant_id empty. The scopes must be held
+     * by the account's home grant. A tenant whose approval from such a
+     * declaration was revoked stays revoked, and an approval a tenant made itself
+     * is left as it is.
+     *
+     * Generated from protobuf field <code>bool every_tenant = 9 [json_name = "everyTenant"];</code>
+     * @param bool $var
+     * @return $this
+     */
+    public function setEveryTenant($var)
+    {
+        GPBUtil::checkBool($var);
+        $this->every_tenant = $var;
 
         return $this;
     }
