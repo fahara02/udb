@@ -6,6 +6,13 @@ using AuthnV1 = Udb.Core.Authn.Services.V1;
 
 namespace Udb.Client.Tests;
 
+/// <summary>Tests that fill the process-wide thread pool run alone.</summary>
+[CollectionDefinition("thread pool", DisableParallelization = true)]
+public sealed class ThreadPoolTests
+{
+}
+
+[Collection("thread pool")]
 public sealed class UdbApiKeySessionTests
 {
     /// <summary>Longer than the fake's bearer life, so every call is due for renewal.</summary>
@@ -19,6 +26,9 @@ public sealed class UdbApiKeySessionTests
 
         public volatile StatusCode Refusal = StatusCode.OK;
 
+        /// <summary>When set, an exchange is answered only after this is released.</summary>
+        public volatile ManualResetEventSlim? Hold;
+
         public int Exchanges => Volatile.Read(ref _exchanges);
 
         public static async Task<Fake> StartAsync()
@@ -28,6 +38,7 @@ public sealed class UdbApiKeySessionTests
             {
                 var n = Interlocked.Increment(ref fake._exchanges);
                 Thread.Sleep(50); // long enough for concurrent callers to pile up
+                fake.Hold?.Wait(TimeSpan.FromSeconds(10));
                 if (fake.Refusal != StatusCode.OK)
                 {
                     return (fake.Refusal, null);
@@ -68,6 +79,52 @@ public sealed class UdbApiKeySessionTests
             Enumerable.Range(0, 32).Select(_ => Task.Run(session.AccessToken)));
         Assert.All(tokens, token => Assert.Equal("access-1", token));
         Assert.Equal(1, fake.Exchanges);
+    }
+
+    [Fact]
+    public async Task ManyAsyncCallsHoldNoThread()
+    {
+        await using var fake = await Fake.StartAsync();
+        var session = Session(fake);
+        var calls = Task.WhenAll(
+            Enumerable.Range(0, 500).Select(_ => Task.Run(() => session.AccessTokenAsync())));
+        Assert.Same(calls, await Task.WhenAny(calls, Task.Delay(TimeSpan.FromSeconds(10))));
+        Assert.All(await calls, token => Assert.Equal("access-1", token));
+        Assert.Equal(1, fake.Exchanges);
+    }
+
+    [Fact]
+    public async Task ACancelledWaitLeavesTheExchangeToTheOthers()
+    {
+        await using var fake = await Fake.StartAsync();
+        fake.Hold = new ManualResetEventSlim();
+        var session = Session(fake);
+        var other = session.AccessTokenAsync();
+        using var stop = new CancellationTokenSource();
+        var cancelled = session.AccessTokenAsync(stop.Token);
+        stop.Cancel();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => cancelled);
+        fake.Hold.Set();
+        Assert.Equal("access-1", await other);
+        Assert.Equal(1, fake.Exchanges);
+    }
+
+    [Fact]
+    public async Task ACallDuringARenewalUsesTheValidBearer()
+    {
+        await using var fake = await Fake.StartAsync();
+        var session = Session(fake, AlwaysDue);
+        Assert.Equal("access-1", session.AccessToken());
+        fake.Hold = new ManualResetEventSlim();
+        var renewing = Task.Run(session.AccessToken);
+        while (fake.Exchanges < 2)
+        {
+            await Task.Delay(5);
+        }
+        Assert.Equal("access-1", session.AccessToken());
+        fake.Hold.Set();
+        Assert.Equal("access-2", await renewing);
+        Assert.Equal(2, fake.Exchanges);
     }
 
     [Fact]

@@ -106,6 +106,9 @@ refused (revoked) key is thrown at once and is not tried again until a backoff
 still valid. For your own channels, attach a `UdbApiKeySession` with
 `UdbCredentials.UseApiKeySession(...)`.
 
+In code that serves many calls at once, use `await project.HeadersAsync()`: `Headers()` blocks its
+thread while the key is exchanged.
+
 ## A Job That Acts For A User: Delegated Job Tokens
 
 A durable job (an export, a report, a nightly sync) that must act for the user

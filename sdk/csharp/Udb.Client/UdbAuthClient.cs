@@ -83,6 +83,12 @@ public sealed class UdbAuthClient : IAsyncDisposable
     /// <summary>Raw generated Authz client, for RPCs not yet wrapped.</summary>
     public AuthzV1.AuthzService.AuthzServiceClient Authz => _authz;
 
+    private async Task<Metadata> HeadersAsync(CancellationToken ct)
+    {
+        await _credentials.RenewAsync(ct).ConfigureAwait(false);
+        return Headers();
+    }
+
     private Metadata Headers()
     {
         var headers = new Metadata
@@ -121,11 +127,11 @@ public sealed class UdbAuthClient : IAsyncDisposable
     }
 
     // ── Authentication ──────────────────────────────────────────────────────
-    public Task<AuthnV1.AuthnResponse> AuthenticateAsync(AuthnV1.AuthnRequest request, CancellationToken ct = default)
-        => _authn.AuthenticateAsync(request, Headers(), cancellationToken: ct).ResponseAsync;
+    public async Task<AuthnV1.AuthnResponse> AuthenticateAsync(AuthnV1.AuthnRequest request, CancellationToken ct = default)
+        => await _authn.AuthenticateAsync(request, await HeadersAsync(ct), cancellationToken: ct).ResponseAsync;
 
-    public Task<AuthnV1.LoginResponse> LoginAsync(AuthnV1.LoginRequest request, CancellationToken ct = default)
-        => _authn.LoginAsync(request, Headers(), cancellationToken: ct).ResponseAsync;
+    public async Task<AuthnV1.LoginResponse> LoginAsync(AuthnV1.LoginRequest request, CancellationToken ct = default)
+        => await _authn.LoginAsync(request, await HeadersAsync(ct), cancellationToken: ct).ResponseAsync;
 
     public Task<AuthnV1.AuthnResponse> AuthenticateBearerAsync(string token, CancellationToken ct = default)
         => AuthenticateAsync(new AuthnV1.AuthnRequest { BearerToken = token, TenantHint = _metadata.TenantId, ProjectHint = _metadata.ProjectId }, ct);
@@ -149,7 +155,7 @@ public sealed class UdbAuthClient : IAsyncDisposable
         {
             request.SessionId = sessionId;
         }
-        return await _authn.RefreshTokenAsync(request, Headers(), cancellationToken: ct).ResponseAsync;
+        return await _authn.RefreshTokenAsync(request, await HeadersAsync(ct), cancellationToken: ct).ResponseAsync;
     }
 
     // ── Delegated job tokens ──────────────────────────────────────────────────
@@ -179,7 +185,7 @@ public sealed class UdbAuthClient : IAsyncDisposable
         string subjectToken, string purpose, string jobId, long ttlSeconds = 0, CancellationToken ct = default)
     {
         var request = JobTokenRequest(subjectToken, purpose, jobId, ttlSeconds);
-        var response = await _authn.ExchangeTokenForJobAsync(request, Headers(), cancellationToken: ct).ResponseAsync;
+        var response = await _authn.ExchangeTokenForJobAsync(request, await HeadersAsync(ct), cancellationToken: ct).ResponseAsync;
         return ToDelegatedJobToken(response, jobId);
     }
 
@@ -286,7 +292,7 @@ public sealed class UdbAuthClient : IAsyncDisposable
     // ── Authorization ─────────────────────────────────────────────────────────
     public async Task<AuthzV1.Decision> AuthorizeAsync(AuthzV1.AuthzRequest request, CancellationToken ct = default)
     {
-        var resp = await _authz.AuthorizeAsync(request, Headers(), cancellationToken: ct).ResponseAsync;
+        var resp = await _authz.AuthorizeAsync(request, await HeadersAsync(ct), cancellationToken: ct).ResponseAsync;
         return resp.Decision;
     }
 
@@ -363,7 +369,7 @@ public sealed class UdbAuthClient : IAsyncDisposable
         {
             request.Checks.Add(new AuthzV1.PermissionCheck { Object = obj, Action = action });
         }
-        var resp = await _authz.BatchCheckPermissionsAsync(request, Headers(), cancellationToken: ct).ResponseAsync;
+        var resp = await _authz.BatchCheckPermissionsAsync(request, await HeadersAsync(ct), cancellationToken: ct).ResponseAsync;
         return new Dictionary<string, bool>(resp.Results);
     }
 
@@ -390,7 +396,7 @@ public sealed class UdbAuthClient : IAsyncDisposable
             Purpose = string.IsNullOrEmpty(purpose) ? _metadata.Purpose : purpose,
         };
         request.RequestedScopes.AddRange(MergeScopes(scopes));
-        var resp = await _authz.GetNativeAccessAsync(request, Headers(), cancellationToken: ct).ResponseAsync;
+        var resp = await _authz.GetNativeAccessAsync(request, await HeadersAsync(ct), cancellationToken: ct).ResponseAsync;
         if (resp.Decision is { Allowed: false })
         {
             throw new UdbAuthzDeniedException(RenderResource(resource), action, resp.Decision);
@@ -406,7 +412,7 @@ public sealed class UdbAuthClient : IAsyncDisposable
             TenantId = _metadata.TenantId,
             ProjectId = _metadata.ProjectId,
         };
-        var resp = await _authz.GetPolicyBundleAsync(request, Headers(), cancellationToken: ct).ResponseAsync;
+        var resp = await _authz.GetPolicyBundleAsync(request, await HeadersAsync(ct), cancellationToken: ct).ResponseAsync;
         if (!string.IsNullOrEmpty(_bundleSecret))
         {
             VerifyPolicyBundle(resp.Bundle, _bundleSecret!);

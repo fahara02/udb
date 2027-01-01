@@ -93,6 +93,9 @@ release line was tagged.
 - **`udb doctor --dsn` checks the database it is given.** The option was accepted and ignored.
 - **A file remembers who uploaded it.** `RegisterUpload` did not store the caller, so erasing a
   person and `ListFiles` by uploader found nothing. `UpdateFile` sets the owner of older files.
+- **C#: many calls at the moment an API key is exchanged no longer stall.** Each waiting call held a
+  thread the exchange needed, for up to half a minute. Calls during a renewal now go on with the
+  bearer that is still valid, and `HeadersAsync` and `AccessTokenAsync` wait without a thread.
 - **A webhook retry survives a restart.** The count of tries began again at 1.
 - **A token exchanged from an API key ends no later than the key.**
 - **Counting a table works with `strictOmittedFields`.**

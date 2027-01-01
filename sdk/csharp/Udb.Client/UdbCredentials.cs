@@ -26,6 +26,13 @@ public sealed class UdbCredentials
     /// </summary>
     public string BearerToken => _session?.AccessToken() ?? _bearerToken;
 
+    /// <summary>
+    /// Exchange the attached session's key now when it is due, without holding a
+    /// thread. <see cref="BearerToken"/> then answers at once.
+    /// </summary>
+    public Task RenewAsync(CancellationToken ct = default)
+        => _session?.AccessTokenAsync(ct) ?? Task.CompletedTask;
+
     /// <summary>Current API key (empty when unset, or when a session holds it).</summary>
     public string ApiKey => _session is null ? _apiKey : "";
 

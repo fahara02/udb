@@ -11,8 +11,9 @@ namespace Udb.Client;
 /// bearer <c>AuthnService.Authenticate</c> returns for a key has no refresh
 /// token. So the key travels only inside that typed request, and this session
 /// exchanges it again before the bearer expires: a call made in the last fifth
-/// of the bearer's life (or within the skew of its expiry) renews it first, and
-/// concurrent calls share one exchange. A refused key (revoked, expired,
+/// of the bearer's life (or within the skew of its expiry) renews it first.
+/// Concurrent calls share one exchange, and go on with the bearer they have while
+/// it is valid. A refused key (revoked, expired,
 /// unknown) is thrown to the caller at once and the old bearer is dropped; the
 /// key is not tried again before a backoff (1s doubling to 60s) has passed. A
 /// temporary outage keeps the bearer that is still valid.
@@ -31,6 +32,9 @@ public sealed class UdbApiKeySession
     private readonly Action<AuthnV1.Principal>? _onExchange;
     private readonly object _gate = new();
 
+    // Other calls use the valid bearer during a renewal, unless it ends this soon.
+    private static readonly TimeSpan AlmostExpired = TimeSpan.FromSeconds(5);
+
     // All guarded by _gate.
     private string _bearer = "";
     private DateTimeOffset _expiresAt;
@@ -39,6 +43,7 @@ public sealed class UdbApiKeySession
     private int _failures;
     private DateTimeOffset _retryAt;
     private RpcException? _lastError;
+    private Task<string>? _renewal;
 
     /// <param name="channel">Reaches the listener that serves AuthnService (the native listener).</param>
     /// <param name="metadata">Supplies the tenant and project hints, the requested scopes and the audit fields.</param>
@@ -71,29 +76,65 @@ public sealed class UdbApiKeySession
         get { lock (_gate) { return _lastError; } }
     }
 
-    /// <summary>The bearer to send, exchanging the key first when it is due.</summary>
+    /// <summary>
+    /// The bearer to send, exchanging the key first when it is due. It blocks the
+    /// calling thread during an exchange: in code that serves many calls at once use
+    /// <see cref="AccessTokenAsync"/>.
+    /// </summary>
     /// <exception cref="RpcException">There is no valid bearer and the exchange failed.</exception>
-    public string AccessToken()
+    // Waits on the task, never on a lock: the thread pool adds threads for callers
+    // blocked on a task, and the exchange needs one of them to finish.
+    public string AccessToken() => AccessTokenAsync().GetAwaiter().GetResult();
+
+    /// <summary>The bearer to send, exchanging the key first when it is due, without holding a thread.</summary>
+    /// <param name="ct">Stops this wait only; the exchange goes on for the other callers.</param>
+    /// <exception cref="RpcException">There is no valid bearer and the exchange failed.</exception>
+    public Task<string> AccessTokenAsync(CancellationToken ct = default)
     {
-        // Holding the gate across the exchange is what makes it single-flighted.
+        Task<string> renewal;
         lock (_gate)
         {
             var now = DateTimeOffset.UtcNow;
             if (Usable(now) && now < _renewAt)
             {
+                return Task.FromResult(_bearer);
+            }
+            if (_renewal is not null)
+            {
+                if (Usable(now + AlmostExpired))
+                {
+                    return Task.FromResult(_bearer);
+                }
+                renewal = _renewal;
+            }
+            else
+            {
+                if (_lastError is not null && now < _retryAt)
+                {
+                    return Usable(now)
+                        ? Task.FromResult(_bearer)
+                        : Task.FromException<string>(new RpcException(_lastError.Status));
+                }
+                renewal = RenewAsync(Usable(now) ? 1 : UdbProject.LoginAttempts);
+                _renewal = renewal.IsCompleted ? null : renewal;
+            }
+        }
+        return renewal.WaitAsync(ct);
+    }
+
+    private async Task<string> RenewAsync(int attempts)
+    {
+        try
+        {
+            await ExchangeWithRetryAsync(attempts).ConfigureAwait(false);
+            lock (_gate)
+            {
                 return _bearer;
             }
-            if (_lastError is not null && now < _retryAt)
-            {
-                return Usable(now) ? _bearer : throw new RpcException(_lastError.Status);
-            }
-            var attempts = Usable(now) ? 1 : UdbProject.LoginAttempts;
-            try
-            {
-                ExchangeWithRetry(attempts);
-                return _bearer;
-            }
-            catch (RpcException err)
+        }
+        catch (RpcException err)
+        {
+            lock (_gate)
             {
                 if (Refused(err.StatusCode))
                 {
@@ -107,30 +148,37 @@ public sealed class UdbApiKeySession
                 {
                     return _bearer;
                 }
-                throw;
+            }
+            throw;
+        }
+        finally
+        {
+            lock (_gate)
+            {
+                _renewal = null;
             }
         }
     }
 
     private bool Usable(DateTimeOffset now) => _bearer.Length > 0 && now < _expiresAt;
 
-    private void ExchangeWithRetry(int attempts)
+    private async Task ExchangeWithRetryAsync(int attempts)
     {
         for (var attempt = 1; ; attempt++)
         {
             try
             {
-                Exchange();
+                await ExchangeAsync().ConfigureAwait(false);
                 return;
             }
             catch (RpcException err) when (attempt < attempts && UdbProject.TransientSignInFailure(err.StatusCode))
             {
-                Thread.Sleep(UdbProject.LoginBackoff(attempt));
+                await Task.Delay(UdbProject.LoginBackoff(attempt)).ConfigureAwait(false);
             }
         }
     }
 
-    private void Exchange()
+    private async Task ExchangeAsync()
     {
         // The key is in the request body; no credential header goes with it.
         var headers = global::Udb.Client.Generated.UdbRequestContext.Ensure(new Metadata
@@ -148,7 +196,8 @@ public sealed class UdbApiKeySession
             ProjectHint = _configured.ProjectId,
         };
         request.RequestedScopes.AddRange(_configured.Scopes);
-        var reply = _authn.Authenticate(request, headers, DateTime.UtcNow + ExchangeTimeout);
+        var reply = await _authn.AuthenticateAsync(request, headers, DateTime.UtcNow + ExchangeTimeout)
+            .ConfigureAwait(false);
 
         if (string.IsNullOrWhiteSpace(reply.AccessToken) || reply.Principal is null)
         {
@@ -165,22 +214,25 @@ public sealed class UdbApiKeySession
                 "udb: exchange API key: returned bearer is expired"));
         }
         var verified = reply.Principal;
-        if (_principal is not null
-            && (_principal.PrincipalId != verified.PrincipalId
-                || _principal.Subject != verified.Subject
-                || _principal.AccountKind != verified.AccountKind))
+        if (Principal is { } known
+            && (known.PrincipalId != verified.PrincipalId
+                || known.Subject != verified.Subject
+                || known.AccountKind != verified.AccountKind))
         {
             throw new RpcException(new Status(StatusCode.FailedPrecondition,
                 "udb: exchange API key: the renewal verified as a different principal"));
         }
         var lead = TimeSpan.FromTicks(Math.Min(Math.Max(lifetime.Ticks / 5, _skew.Ticks), lifetime.Ticks));
-        _bearer = reply.AccessToken;
-        _expiresAt = expires;
-        _renewAt = expires - lead;
-        _principal = verified;
-        _failures = 0;
-        _retryAt = default;
-        _lastError = null;
+        lock (_gate)
+        {
+            _bearer = reply.AccessToken;
+            _expiresAt = expires;
+            _renewAt = expires - lead;
+            _principal = verified;
+            _failures = 0;
+            _retryAt = default;
+            _lastError = null;
+        }
         _onExchange?.Invoke(verified);
     }
 

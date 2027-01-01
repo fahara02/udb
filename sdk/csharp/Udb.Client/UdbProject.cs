@@ -200,7 +200,20 @@ public sealed class UdbProject : IAsyncDisposable, IDisposable
     /// <summary>Synchronous constructor for callers that don't need the async form.</summary>
     public static UdbProject Open(UdbProjectConfig config) => new(config);
 
-    /// <summary>Shared metadata headers (eight wire/identity headers).</summary>
+    /// <summary>
+    /// <see cref="Headers"/> for code that serves many calls at once: an API key that
+    /// is due is exchanged first, without holding a thread.
+    /// </summary>
+    public async Task<Grpc.Core.Metadata> HeadersAsync(CancellationToken ct = default)
+    {
+        await _credentials.RenewAsync(ct).ConfigureAwait(false);
+        return Headers();
+    }
+
+    /// <summary>
+    /// Shared metadata headers (eight wire/identity headers). With an API key it blocks
+    /// the thread while the key is exchanged; see <see cref="HeadersAsync"/>.
+    /// </summary>
     public Grpc.Core.Metadata Headers()
     {
         var headers = new Grpc.Core.Metadata

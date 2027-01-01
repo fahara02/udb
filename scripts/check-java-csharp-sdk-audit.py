@@ -196,8 +196,8 @@ CHECKS: tuple[SourceCheck, ...] = (
         "csharp auth exposes Login wrapper and metadata rebind",
         "sdk/csharp/Udb.Client/UdbAuthClient.cs",
         (
-            "public Task<AuthnV1.LoginResponse> LoginAsync(",
-            "=> _authn.LoginAsync(request, Headers(), cancellationToken: ct).ResponseAsync",
+            "public async Task<AuthnV1.LoginResponse> LoginAsync(",
+            "=> await _authn.LoginAsync(request, await HeadersAsync(ct), cancellationToken: ct).ResponseAsync",
             "internal void UpdateMetadata(UdbMetadata metadata)",
         ),
     ),
